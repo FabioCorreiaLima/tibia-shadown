@@ -216,3 +216,199 @@ Execute o teste de arquitetura em modo headless:
 
 O teste verifica as quatro listas completas, cenas de efeito, dano de uma magia,
 aplicação de `EnemyData` e transição de fase do boss.
+
+## 7. UI, telas e fluxo de navegação
+
+### Telas disponíveis
+
+| Cena | Caminho | Responsabilidade |
+|------|---------|------------------|
+| Login | `scenes/ui/LoginScreen.tscn` | Autenticação, login social, "Lembrar-me" (persistido em `SaveManager`). |
+| Seleção de personagem | `scenes/ui/CharacterSelectScreen.tscn` | Escolhe classe/vocação e salva em `selected_character` na raiz da árvore. |
+| Hub principal | `scenes/ui/MainHubScreen.tscn` | Área central com atalhos, navegação inferior, preview de mapas e início de caça. |
+| Menu principal | `scenes/ui/main_menu.tscn` | Play, Classes, Melhorias, Opções, Sair. |
+| Classes | `scenes/ui/class_menu.tscn` | Grid de classes jogáveis (`PlayerClass`). |
+| Melhorias (Meta) | `scenes/ui/meta_menu.tscn` | Upgrades meta-progressão compráveis com moeda. |
+| Opções | `scenes/ui/options_menu.tscn` | Janela/cheia, volume SFX/Música. |
+| Pausa | `scenes/ui/pause_menu.gd` | Retomar, Opções, Sair para o menu (jogo pausado). |
+| Fim de jogo | `scenes/ui/end_screen.tscn` | Vitória/derrota com jingle e botões Continuar/Sair. |
+| **Perfil** | `scenes/ui/profile_screen.tscn` | Atributos do personagem (vida, mana, defesa, velocidade, nível, XP, classe equipada). |
+| **Missões** | `scenes/ui/missions_screen.tscn` | Lista de missões com progresso e recompensa em moeda. |
+| **Mercado** | `scenes/ui/shop_screen.tscn` | Itens compráveis (poções, impulso de XP) com débito da moeda do save. |
+| **Mochila** | `scenes/ui/inventory_screen.tscn` | Inventário de itens com quantidade e descrição. |
+| **Bestiário** | `scenes/ui/bestiary_screen.tscn` | Catálogo de inimigos/chefes com HP, dano, elemento e família. |
+
+### Fluxo de navegação
+
+```
+LoginScreen → CharacterSelectScreen → MainHubScreen
+                                    ↳ main_menu.tscn
+                                          ↳ class_menu.tscn
+                                          ↳ meta_menu.tscn
+                                          ↳ options_menu.tscn
+MainHubScreen (atalhos/navegação inferior)
+  ↳ "Stats" / "Personagem" → profile_screen.tscn
+  ↳ "Missões"              → missions_screen.tscn
+  ↳ "Mercado"              → shop_screen.tscn
+  ↳ "Mochila"              → inventory_screen.tscn
+  ↳ "Chefes"               → bestiary_screen.tscn
+  ↳ demais atalhos         → toast "em desenvolvimento"
+  ↳ "Iniciar caça"         → cena de stage selecionada (main.tscn / stages/*.tscn)
+```
+
+### Autoloads relacionados à UI
+
+| Autoload | Caminho | Uso na UI |
+|----------|---------|-----------|
+| `SaveManager` | `scenes/auto_load/save_manager.gd` | Moeda, upgrades, classes (nível/XP), stats do jogador, login ("Lembrar-me"). |
+| `ClassManager` | `scenes/auto_load/class_manager.gd` | Classe/vocação equipada atualmente. |
+| `MetaProgression` | `scenes/auto_load/meta_progression.gd` | Aplica upgrades e acumula moeda de experiência. |
+| `GameEvents` | `scenes/auto_load/game_events.gd` | Sinais de experiência coletada, dano do jogador e upgrade de habilidade. |
+| `ScreenTransition` | `scenes/auto_load/screen_transition.tscn` | Transições entre cenas/modais. |
+
+### Paleta de cores (tema pixel)
+
+- `INK` `#402630` — texto principal e bordas.
+- `PEACH` `#F7C59F` — painéis de fundo e destaques.
+- `TERRACOTTA` `#B06161` / `SELECTED` `#985D62` — botões normal/selecionado.
+- `GOLD` `#F5C64E` — preços/recompensas.
+- `GREEN` `#6FAE72` / `LIGHT_GREEN` `#9FE0A7` — vida e sucesso.
+- `BLUE` `#70B9D2` — mana.
+- `RED` `#B85354` — dano/derrota.
+
+Todos os helpers de UI estão em `scripts/ui/pixel_ui.gd` (`prepare_screen`, `make_panel`, `make_button`, `make_label`, `make_dark_panel`, `style_line_edit`) e os ícones pixel em `scripts/ui/pixel_icon.gd`.
+
+### Balanceamento de magias
+
+O `SpellData` (`src/abilities/spell_data.gd`) recebeu dois novos campos:
+
+- `level_required` (int, padrão 1): nível mínimo da classe para desbloquear a magia.
+- `unlocked_by_default` (bool, padrão true): se a magia está disponível desde o início.
+
+**Todas as 4 vocações agora possuem magias de cura**, cada uma com valores diferentes:
+
+| Magia | Vocação | Cura | Mana | Cooldown | Nível req. | Observação |
+|-------|---------|------|------|----------|------------|------------|
+| Exura Ico | Knight | 35 | 20 | 5.0 | 1 | Cura básica |
+| Exura Med Ico | Knight | 70 | 70 | 10.0 | 5 | Cura média |
+| Exura San | Paladin | 45 | 25 | 5.0 | 1 | Cura básica |
+| Exura Gran San | Paladin | 85 | 60 | 10.0 | 8 | Cura forte |
+| Exura Sio | Druid | 55 | 35 | 4.0 | 1 | Cura básica |
+| Utura Sio | Druid | 30 | 25 | 12.0 | 1 | Cura leve |
+| Exura Gran Mas Res | Druid | 45 | 100 | 12.0 | 8 | Cura de grupo |
+| Exura Vita | Sorcerer | 60 | 40 | 6.0 | 1 | Cura do Sorcerer (NOVA) |
+
+Outros ajustes de valores aplicados:
+
+| Magia | Vocação | Dano | Mana | Cooldown | Nível req. | Observação |
+|-------|---------|------|------|----------|------------|------------|
+| Exori Gran | Knight | 58 | 55 | 4.0 | 8 | Dano/mana melhorado |
+| Exevo Max Mort | Sorcerer | 95 | 90 | 7.0 | 8 | Dano aumentado, mana reduzida |
+| Exeta Res | Knight | taunt | 50 | 8.0 | 8 | Área 160, provocação |
+| Utito Tempo | Knight | buff | 60 | 20.0 | 8 | Dano +35%, vel +15% |
+
+Outras magias mantêm `level_required = 1` e `unlocked_by_default = true`.
+
+### Persistência de progressão
+
+O `ExperienceManager` (`scenes/manager/experience_manager.gd`) agora carrega e salva o nível/XP por classe no `SaveManager`:
+
+- Ao iniciar (`_ready` → `_load_progress`), restaura nível e XP da classe equipada (`ClassManager.current_class.id`).
+- Ao ganhar XP (`increment_experience`) e ao subir de nível (`level_up`), persiste imediatamente via `SaveManager.set_class_stat` e `SaveManager.set_player_stat`.
+
+Isso evita que o jogador perca a evolução ao reiniciar o jogo.
+
+### Tela de Talentos / Habilidades
+
+Nova cena `scenes/ui/talent_screen.tscn` (CanvasLayer, camada 2):
+
+- **Árvore de talentos** dividida em 4 categorias: Combate, Magia, Sobrevivência, Utilidade.
+- **Pontos de talento**: 1 ponto a cada 2 níveis (a partir do nível 3).
+- Cada talento pode conceder bônus de atributo (vida, mana, defesa, velocidade, dano, etc.) ou desbloquear magias.
+- O progresso é salvo por classe via `SaveManager.set_class_stat` / `get_class_stat`.
+- Acessível pelo atalho **"Talentos"** no hub principal.
+
+Acessado pelo atalho **"Talentos"** no hub principal.
+
+### Chat Global e de Guilda
+
+Novo autoload `ChatManager` (`scenes/auto_load/chat_manager.gd`, registrado em `project.godot`):
+
+- Dois canais: **global** e **guild**.
+- Sinais `message_received(channel, message)` e `channel_switched(channel)`.
+- Persiste até 100 mensagens por canal na memória.
+- Mensagens de sistema (boas-vindas, sem guilda, etc.).
+
+Nova cena `scenes/ui/chat_panel.tscn` (CanvasLayer, camada 3):
+
+- Seletor de canal (Global / Guilda).
+- Lista de mensagens com autor, horário e texto.
+- Campo de entrada com botão Enviar (Enter também funciona).
+- Acessível pelo atalho **"Chat"** no hub principal.
+
+### HUD unificado do jogo
+
+Nova cena `scenes/ui/game_hud.tscn` (CanvasLayer) que reúne em uma única interface o jogo em tempo real:
+
+- Barra de vida (conectada ao `HealthComponent` do player).
+- Barra de mana (do `EntityBase` do player).
+- Barra de XP (do `ExperienceManager`).
+- Cronômetro da arena (do `ArenaTimeManager`).
+- Botão de pausa (abre o `pause_menu.tscn`).
+
+O `main.gd` instancia o HUD automaticamente ao carregar a cena principal (`_setup_game_hud`). Se o `game_hud_scene` não for atribuído no Inspector, o jogo segue sem o HUD (sem quebrar o fluxo existente).
+
+### Modo Couch Co-op (Dupla)
+
+Nova funcionalidade que permite dois jogadores jogarem no mesmo teclado/computador:
+
+- **Tela de seleção**: `scenes/ui/select_mode.tscn` - Escolha entre "Jogar Sozinho" ou "Jogar em Dupla"
+- **Interface do modo dupla**: `scenes/ui/dual_screen.tscn` - Exibe vida e mana de ambos os jogadores
+- **Integração no Hub**: Atalho "Dupla" no hub principal (`scripts/ui/main_hub_screen.gd`) abre a tela dupla
+- **HUD compartilhado**: O `scenes/ui/game_hud.tscn` exibe as barras de ambos os jogadores (Player 1 e Player 2)
+- **Controles**: O Jogador 1 usa as ações padrão de movimento/ataque, o Jogador 2 usa o segundo conjunto de ações do teclado (configuráveis via `Input` do Godot)
+
+**Fluxo:**
+1. Jogador inicia o jogo → Tela `SelectMode` aparece
+2. Escolhe "Jogar em Dupla" → Jogo inicia com duas instâncias do `Player`
+3. Cada jogador controla seu personagem usando as teclas atribuídas
+4. As barras de vida/mana são compartilhadas/exibidas para ambos
+5. O jogo prossegue normalmente com dois jogadores cooperando
+
+**Notas Importantes:**
+- Não requer infraestrutura online/internet - funciona localmente (couch co-op)
+- O `DataPersistenceManager` salva o progresso de ambos os jogadores
+- O `ExperienceManager` concede XP a ambos os jogadores ao coletar esferas
+- O `SaveManager` salva os dados de ambos os jogadores separadamente ou combinados
+
+### Prioridade de Implementação
+
+O modo dupla é uma funcionalidade **opcional** que pode ser ativada a partir do hub. Os jogadores existentes que preferirem jogar sozinho podem continuar usando o modo solo sem alterações.
+
+### Banco de Dados Provisório (JSON)
+
+Como todos os dados de magias, vocações, talentos e progressão futura irão para um banco de dados real, foi criado um banco provisório em JSON:
+
+- **Caminho:** `data/database.json` (390 linhas)
+- **Autoload:** `DatabaseManager` (`scenes/auto_load/database_manager.gd`, registrado em `project.godot`)
+
+**Conteúdo do banco:**
+
+| Tabela | Descrição |
+|--------|-----------|
+| `vocations` | 4 vocações com atributos (vida, mana, defesa, velocidade, etc.) e lista de magias |
+| `spells` | Magias organizadas por vocação, com dano, cura, mana, cooldown, nível requerido |
+| `talents` | Árvore de talentos com categoria, nível, custo, título, descrição e efeito |
+| `default_save` | Estrutura padrão do save do jogador |
+
+**Métodos do `DatabaseManager`:**
+
+- `get_vocations()` / `get_vocation(id)` — dados de vocações
+- `get_spells_for_vocation(id)` / `get_spell(vocation, name)` — dados de magias
+- `get_talents()` / `get_talent(id)` — dados de talentos
+- `get_default_save()` — estrutura padrão de save
+- `save_vocation_data()` / `save_spell_data()` — placeholders para futura migração para banco real
+
+O `DatabaseManager` emite sinais `database_loaded`, `vocation_data_loaded` e `spell_data_loaded` para notificar quando os dados estão prontos.
+
+**Migração futura:** Quando o banco de dados real estiver disponível, basta substituir a implementação de `load_database()` no `DatabaseManager` para consumir a API/DB real, mantendo a mesma interface para o resto do jogo.

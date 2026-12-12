@@ -31,6 +31,14 @@ const LOGO_TROPHY: Texture2D = preload("res://assets/image/uı-fonts/uı-logos/u
 const LOGO_LOCK: Texture2D = preload("res://assets/image/uı-fonts/uı-logos/uı-logos/u244.png")
 const LOGO_BELL: Texture2D = preload("res://assets/image/uı-fonts/uı-logos/uı-logos/u250.png")
 const LOGO_DISCORD: Texture2D = preload("res://assets/image/uı-fonts/uı-logos/uı-logos/u251.png")
+const PROFILE_SCREEN: PackedScene = preload("res://scenes/ui/profile_screen.tscn")
+const MISSIONS_SCREEN: PackedScene = preload("res://scenes/ui/missions_screen.tscn")
+const SHOP_SCREEN: PackedScene = preload("res://scenes/ui/shop_screen.tscn")
+const INVENTORY_SCREEN: PackedScene = preload("res://scenes/ui/inventory_screen.tscn")
+const BESTIARY_SCREEN: PackedScene = preload("res://scenes/ui/bestiary_screen.tscn")
+const TALENT_SCREEN: PackedScene = preload("res://scenes/ui/talent_screen.tscn")
+const CHAT_PANEL: PackedScene = preload("res://scenes/ui/chat_panel.tscn")
+const DUAL_SCREEN: PackedScene = preload("res://scenes/ui/dual_screen.tscn")
 
 signal shortcut_pressed(shortcut_name: String)
 signal navigation_selected(tab_name: String)
@@ -61,6 +69,8 @@ func _ready() -> void:
 		character_data = get_tree().root.get_meta("selected_character")
 	var safe_area := PixelUI.prepare_screen(self, background_art, pixel_font)
 	_build_hub(safe_area)
+	shortcut_pressed.connect(_on_shortcut_pressed)
+	navigation_selected.connect(_on_navigation_selected)
 
 func set_character(data: Dictionary) -> void:
 	character_data = data.duplicate(true)
@@ -129,8 +139,8 @@ func _build_hub(safe_area: MarginContainer) -> void:
 	_select_mode("Caça")
 
 	columns.add_child(_build_shortcut_rail(
-		["Correio", "Classif.", "Clã", "Amigos", "Evento"],
-		["mail", "rank", "clan", "friends", "event"]
+		["Correio", "Classif.", "Talentos", "Chat", "Evento"],
+		["mail", "rank", "talent", "chat", "event"]
 	))
 	layout.add_child(_build_bottom_navigation())
 
@@ -190,7 +200,10 @@ func _build_header() -> Control:
 
 	var resources := HBoxContainer.new()
 	resources.add_theme_constant_override("separation", 4)
-	for resource in [["energy", "0/25"], ["gem", "0"], ["gold", "0"]]:
+	var currency := 0
+	if SaveManager.save_data.has("player") and SaveManager.save_data["player"].has("meta_upgrade_currency"):
+		currency = SaveManager.save_data["player"]["meta_upgrade_currency"]
+	for resource in [["energy", "0/25"], ["gem", "0"], ["gold", str(currency)]]:
 		resources.add_child(_resource_tile(resource[0], resource[1]))
 	header.add_child(resources)
 	return header
@@ -309,6 +322,10 @@ func _shortcut_logo(shortcut_name: String) -> Texture2D:
 			return LOGO_DISCORD
 		"Evento":
 			return LOGO_BELL
+		"Talentos":
+			return null
+		"Chat":
+			return null
 	return null
 
 func _build_bottom_navigation() -> HBoxContainer:
@@ -392,3 +409,43 @@ func _navigation_icon(tab_name: String) -> String:
 		"Itens":
 			return "items"
 	return "items"
+
+	func _on_shortcut_pressed(shortcut_name: String) -> void:
+		match shortcut_name:
+			"Stats": _open_modal(PROFILE_SCREEN)
+			"Missões": _open_modal(MISSIONS_SCREEN)
+			"Mercado": _open_modal(SHOP_SCREEN)
+			"Mochila": _open_modal(INVENTORY_SCREEN)
+			"Chefes": _open_modal(BESTIARY_SCREEN)
+			"Talentos": _open_modal(TALENT_SCREEN)
+			"Chat": _open_chat()
+			"Dupla": _open_dual()
+			_: _show_soon("%s em desenvolvimento" % shortcut_name)
+
+	func _on_navigation_selected(tab_name: String) -> void:
+		if tab_name == "Personagem":
+			_open_modal(PROFILE_SCREEN)
+
+	func _open_modal(screen_scene: PackedScene) -> void:
+		var screen := screen_scene.instantiate()
+		screen.back_pressed.connect(func() -> void: screen.queue_free())
+		add_child(screen)
+
+	func _show_soon(message: String) -> void:
+		var toast := PixelUI.make_label(message, 16, Color.WHITE, true)
+		toast.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
+		toast.add_theme_constant_override("outline_size", 2)
+		toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		toast.offset_top = -120
+		add_child(toast)
+		var tween := create_tween()
+		tween.tween_property(toast, "modulate:a", 0.0, 1.2).set_delay(2.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_callback(func() -> void: toast.queue_free())
+
+func _open_dual() -> void:
+	var dual := DUAL_SCREEN.instantiate()
+	add_child(dual)
+
+	func _open_chat() -> void:
+		var chat := CHAT_PANEL.instantiate()
+		add_child(chat)

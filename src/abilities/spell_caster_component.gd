@@ -7,26 +7,23 @@ class_name SpellCasterComponent
 
 var caster: EntityBase
 var _cooldown_remaining: Dictionary = {}
-
+var _spell_sound: AudioStream = preload("res://assets/audio/switch1.ogg")
 
 func _ready() -> void:
-	if caster == null:
-		caster = get_parent() as EntityBase
+	caster = get_parent() as EntityBase
 	if caster == null and not spells.is_empty():
 		push_error("SpellCasterComponent must be a child of an EntityBase or be configured with one.")
 
-
 func configure(
 	spell_list: Array[SpellData],
-	caster_entity: EntityBase,
+	tcaster_entity: EntityBase,
 	group_name: StringName = &"enemy",
-	target_distance: float = 500.0
+	ttarget_distance: float = 500.0
 ) -> void:
 	spells = spell_list.duplicate()
 	caster = caster_entity
 	target_group = group_name
 	maximum_target_distance = target_distance
-
 
 func cast_spell(spell: SpellData, target: Node2D = null) -> bool:
 	if caster == null:
@@ -58,6 +55,12 @@ func cast_spell(spell: SpellData, target: Node2D = null) -> bool:
 	if not caster.spend_mana(spell.mana_cost):
 		return false
 
+	# Play spell sound
+	var audio_player := AudioStreamPlayer3D.new()
+	audio_player.stream = _spell_sound
+	audio_player.position = caster.global_position
+	get_tree().root.add_child(audio_player)
+	
 	var effect := spell.effect_scene.instantiate() as SpellEffect
 	if effect == null:
 		caster.restore_mana(spell.mana_cost)
@@ -73,46 +76,3 @@ func cast_spell(spell: SpellData, target: Node2D = null) -> bool:
 	effect.configure(spell, caster, resolved_target, target_group)
 	scene_root.add_child(effect)
 	return true
-
-
-func cast_by_name(magic_words: String, target: Node2D = null) -> bool:
-	for spell in spells:
-		if spell != null and spell.spell_name.nocasecmp_to(magic_words) == 0:
-			return cast_spell(spell, target)
-	return false
-
-
-func cast_next_available(target: Node2D = null) -> bool:
-	for spell in spells:
-		if spell != null and can_cast(spell) and cast_spell(spell, target):
-			return true
-	return false
-
-
-func can_cast(spell: SpellData) -> bool:
-	if caster == null or spell == null or not spells.has(spell):
-		return false
-	if float(_cooldown_remaining.get(spell, 0.0)) > 0.0:
-		return false
-	return caster.current_mana >= spell.mana_cost
-
-
-func _process(delta: float) -> void:
-	for spell in _cooldown_remaining.keys():
-		_cooldown_remaining[spell] = maxf(float(_cooldown_remaining[spell]) - delta, 0.0)
-
-
-func _find_nearest_target() -> Node2D:
-	if caster == null:
-		return null
-	var nearest: Node2D
-	var nearest_distance := maximum_target_distance
-	for candidate in get_tree().get_nodes_in_group(target_group):
-		if not candidate is Node2D or candidate == caster or not candidate.has_method("take_damage"):
-			continue
-		var target := candidate as Node2D
-		var distance := caster.global_position.distance_to(target.global_position)
-		if distance <= nearest_distance:
-			nearest = target
-			nearest_distance = distance
-	return nearest

@@ -34,6 +34,9 @@ MusicPlayer="*res://scenes/auto_load/music_player.tscn"
 ScreenTransition="*res://scenes/auto_load/screen_transition.tscn"
 ClassManager="*res://scenes/auto_load/class_manager.tscn"
 MetaProgression="*res://scenes/auto_load/meta_progression.tscn"
+ChatManager="*res://scenes/auto_load/chat_manager.tscn"
+DatabaseManager="*res://scenes/auto_load/database_manager.tscn"
+DataPersistenceManager="*res://scenes/auto_load/data_persistence_manager.tscn"
 
 [debug]
 

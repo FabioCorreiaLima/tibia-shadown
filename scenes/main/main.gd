@@ -1,6 +1,8 @@
 extends Node
 
 @export var end_screen_scene: PackedScene
+@export var game_hud_scene: PackedScene
+@export var dual_screen_scene: PackedScene
 
 @onready var player: Player = %Player
 
@@ -9,6 +11,17 @@ var pause_menu_scene = preload('res://scenes/ui/pause_menu.tscn')
 func _ready():
 	player.health_component.died.connect(on_player_died)
 	$ArenaTimeUI.connect("pause_requested", _open_pause_menu)
+	_setup_game_hud()
+
+func _setup_game_hud() -> void:
+	if game_hud_scene == null:
+		return
+	var hud = game_hud_scene.instantiate()
+	add_child(hud)
+
+	if dual_screen_scene != null:
+		var dual = dual_screen_scene.instantiate()
+		add_child(dual)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed('pause'):

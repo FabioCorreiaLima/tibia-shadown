@@ -29,6 +29,7 @@ var _email_field: LineEdit
 var _password_field: LineEdit
 var _card: PanelContainer
 var _logo: TextureRect
+var _remember_me: bool = false
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -124,6 +125,8 @@ func _build_ui() -> void:
 	_email_field.custom_minimum_size = Vector2(0, 34)
 	_email_field.text_submitted.connect(func(_txt: String) -> void: _password_field.grab_focus())
 	_apply_underline_style(_email_field)
+	if SaveManager.get_remember_me() and not SaveManager.get_last_email().is_empty():
+		_email_field.text = SaveManager.get_last_email()
 	form.add_child(_email_field)
 
 	# Senha + botão mostrar/ocultar
@@ -145,6 +148,19 @@ func _build_ui() -> void:
 	var visibility_button := _make_button("◉", Vector2(36, 34), 15)
 	visibility_button.pressed.connect(_toggle_password_visibility.bind(visibility_button))
 	password_row.add_child(visibility_button)
+
+	# Lembrar-me
+	var remember_row := HBoxContainer.new()
+	remember_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	remember_row.add_theme_constant_override("separation", 8)
+	form.add_child(remember_row)
+
+	var remember_check := CheckButton.new()
+	remember_check.text = "Lembrar-me"
+	remember_check.toggled.connect(func(pressed: bool) -> void: _remember_me = pressed)
+	_apply_font(remember_check, 13)
+	remember_check.add_theme_color_override("font_color", COLOR_INK)
+	remember_row.add_child(remember_check)
 
 	# Links Criar conta / Esqueceu a senha
 	var links := HBoxContainer.new()
@@ -326,4 +342,9 @@ func _toggle_password_visibility(button: Button) -> void:
 
 func _submit_login() -> void:
 	login_submitted.emit(_email_field.text.strip_edges(), _password_field.text)
+	if _remember_me:
+		SaveManager.set_last_email(_email_field.text.strip_edges())
+		SaveManager.set_remember_me(true)
+	else:
+		SaveManager.set_remember_me(false)
 	get_tree().change_scene_to_file(CHARACTER_SELECT_SCENE)

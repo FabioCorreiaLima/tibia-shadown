@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://data_persistence_root_01"]
+
+[ext_resource type="Script" path="res://scenes/auto_load/data_persistence_manager.gd" id="1_script"]
+
+[node name="DataPersistenceManager" type="Node"]
+script = ExtResource("1_script")

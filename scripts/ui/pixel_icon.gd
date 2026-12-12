@@ -11,7 +11,8 @@ const LIGHT := Color("#FFF0D7")
 @export_enum(
 	"stats", "missions", "market", "npc", "boss", "premium",
 	"mail", "rank", "clan", "friends", "event",
-	"energy", "gem", "gold", "person", "bag", "battle", "shield", "items"
+	"energy", "gem", "gold", "person", "bag", "battle", "shield", "items",
+	"talent", "chat"
 ) var icon_name := "stats"
 
 func _ready() -> void:
@@ -65,6 +66,10 @@ func _draw() -> void:
 			_sword()
 		"shield":
 			_shield(false)
+		"talent":
+			_talent()
+		"chat":
+			_chat()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _pixel(x: int, y: int, width: int, height: int, color: Color) -> void:
@@ -207,3 +212,20 @@ func _sword() -> void:
 	_pixel(3, 12, 3, 3, INK)
 	_pixel(8, 10, 2, 2, GOLD)
 	_pixel(5, 8, 3, 2, INK)
+
+func _talent() -> void:
+	_pixel(4, 2, 8, 2, INK)
+	_pixel(5, 4, 6, 4, GOLD)
+	_pixel(6, 8, 4, 2, INK)
+	_pixel(7, 10, 2, 2, GOLD)
+
+func _chat() -> void:
+	_pixel(2, 3, 12, 11, INK)
+	_pixel(4, 5, 8, 7, PAPER)
+	_pixel(4, 5, 8, 1, LIGHT)
+	_pixel(4, 7, 4, 1, BLUE)
+	_pixel(8, 7, 4, 1, BLUE)
+	_pixel(4, 9, 4, 1, BLUE)
+	_pixel(8, 9, 4, 1, BLUE)
+	_pixel(3, 11, 2, 1, INK)
+	_pixel(11, 11, 2, 1, INK)
