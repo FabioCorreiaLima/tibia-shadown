@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/abilities/spell_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/abilities/spell_effect.tscn" id="2_effect"]
+
+[resource]
+script = ExtResource("1_script")
+spell_name = "enemy claw"
+display_name = "Enemy Claw"
+mana_cost = 0.0
+cooldown = 1.2
+damage = 8.0
+cast_type = 0
+element = 0
+effect_scene = ExtResource("2_effect")
+duration = 0.2
+area_radius = 36.0

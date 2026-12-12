@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/entities/enemies/enemy_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://src/abilities/spell_data.gd" id="2_spell_script"]
+[ext_resource type="SpriteFrames" path="res://resources/elusion/frames/skeleton.tres" id="3_frames"]
+[ext_resource type="Resource" path="res://data/spells/enemies/enemy_claw.tres" id="4_claw"]
+
+[resource]
+script = ExtResource("1_script")
+enemy_id = "skeleton"
+display_name = "Skeleton"
+sprite_frames = ExtResource("3_frames")
+max_health = 100.0
+movement_speed = 38.0
+aggro_range = 420.0
+attack_range = 38.0
+attack_interval = 1.5
+experience_reward = 25.0
+target_group = "player"
+spells = Array[ExtResource("2_spell_script")]([ExtResource("4_claw")])

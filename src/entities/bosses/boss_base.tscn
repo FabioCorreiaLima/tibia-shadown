@@ -1,0 +1,31 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/entities/bosses/boss_base.gd" id="1_script"]
+[ext_resource type="Script" path="res://src/abilities/spell_caster_component.gd" id="2_caster"]
+
+[sub_resource type="CircleShape2D" id="BossShape"]
+radius = 18.0
+
+[node name="BossBase" type="CharacterBody2D" groups=["enemy", "boss"]]
+collision_layer = 8
+collision_mask = 3
+motion_mode = 1
+script = ExtResource("1_script")
+
+[node name="Visuals" type="Node2D" parent="."]
+
+[node name="Texture" type="AnimatedSprite2D" parent="Visuals"]
+
+[node name="HealthBar" type="ProgressBar" parent="."]
+offset_left = -30.0
+offset_top = -38.0
+offset_right = 30.0
+offset_bottom = -32.0
+mouse_filter = 2
+show_percentage = false
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("BossShape")
+
+[node name="SpellCaster" type="Node" parent="."]
+script = ExtResource("2_caster")

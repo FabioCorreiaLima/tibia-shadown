@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/abilities/spell_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/abilities/spell_effect.tscn" id="2_effect"]
+
+[resource]
+script = ExtResource("1_script")
+spell_name = "exori san"
+display_name = "Exori San"
+mana_cost = 30.0
+cooldown = 2.0
+damage = 30.0
+cast_type = 0
+element = 5
+effect_scene = ExtResource("2_effect")
+duration = 0.2
+area_radius = 44.0

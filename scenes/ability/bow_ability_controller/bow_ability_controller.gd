@@ -1,0 +1,120 @@
+extends Node
+
+const MAX_RANGE := 360.0
+const MAGE_DIAMOND_SPACING := 32.0
+const ARROW_SCENE: PackedScene = preload("res://scenes/game_object/bullet/bullet.tscn")
+const MAGE_ICE_SPELL_SCENE: PackedScene = preload(
+	"res://scenes/game_object/player/mage_ice_spell.tscn"
+)
+
+@onready var timer: Timer = $Timer
+
+var _mage_uses_diamond_attack := false
+
+func _ready() -> void:
+	match ClassManager.current_class.id:
+		"sorcerer":
+			timer.wait_time = 1.2
+		_:
+			timer.wait_time = 1.0
+	timer.timeout.connect(_on_timer_timeout)
+	timer.start()
+
+func _on_timer_timeout() -> void:
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if player == null:
+		return
+
+	var target := _get_nearest_enemy(player)
+	if target == null:
+		return
+
+	var foreground := get_tree().get_first_node_in_group("foreground_layer") as Node
+	if foreground == null:
+		push_error("Cannot spawn a player attack: foreground_layer group was not found.")
+		return
+
+	var class_id := ClassManager.current_class.id
+	player.play_attack(target.global_position)
+	if class_id == "sorcerer":
+		var impact_positions: Array[Vector2]
+		var impact_scale: float
+		var ring_radius := 0.0
+		var ring_width := 0.0
+		if _mage_uses_diamond_attack:
+			impact_positions = _get_mage_diamond_pattern(MAGE_DIAMOND_SPACING)
+			impact_scale = 0.5
+			ring_radius = MAGE_DIAMOND_SPACING * 5.5
+			ring_width = MAGE_DIAMOND_SPACING * 0.65
+		else:
+			var direction := target.global_position - player.global_position
+			var spacing := maxf(24.0, direction.length() / 4.0)
+			impact_positions = _get_mage_ice_pattern(direction, spacing)
+			impact_scale = clampf(spacing / 64.0, 0.45, 0.95)
+		_mage_uses_diamond_attack = not _mage_uses_diamond_attack
+
+		var ice_spell := MAGE_ICE_SPELL_SCENE.instantiate() as MageIceSpell
+		if ice_spell == null:
+			push_error("Could not instantiate the mage's ice spell.")
+			return
+		ice_spell.configure(
+			impact_positions,
+			8,
+			{},
+			impact_scale,
+			ring_radius,
+			ring_width
+		)
+		foreground.add_child(ice_spell)
+		ice_spell.global_position = player.global_position
+		return
+
+	var arrow := ARROW_SCENE.instantiate() as Bullet
+	foreground.add_child(arrow)
+	arrow.global_position = player.global_position + Vector2(0, -20)
+	var damage := 5
+	var projectile_speed := 350.0
+	arrow.speed = projectile_speed
+	arrow.launch(target.global_position - arrow.global_position, damage)
+
+func _get_mage_ice_pattern(
+	direction: Vector2,
+	spacing: float
+) -> Array[Vector2]:
+	var forward := direction.normalized()
+	if forward.is_zero_approx():
+		forward = Vector2.UP
+	var side := Vector2(-forward.y, forward.x)
+	var cells: Array[Vector2] = [
+		Vector2(0, 1),
+		Vector2(-1, 2), Vector2(0, 2), Vector2(1, 2),
+		Vector2(-1, 3), Vector2(0, 3), Vector2(1, 3),
+		Vector2(-2, 4), Vector2(-1, 4), Vector2(0, 4),
+		Vector2(1, 4), Vector2(2, 4)
+	]
+	var positions: Array[Vector2] = []
+	for cell in cells:
+		positions.append(side * cell.x * spacing + forward * cell.y * spacing)
+	return positions
+
+func _get_mage_diamond_pattern(spacing: float) -> Array[Vector2]:
+	var positions: Array[Vector2] = []
+	for forward in range(-5, 6):
+		for side in range(-5, 6):
+			if abs(forward) + abs(side) > 5 or (forward == 0 and side == 0):
+				continue
+			positions.append(Vector2(side * spacing, forward * spacing))
+	return positions
+
+func _get_nearest_enemy(player: Player) -> Node2D:
+	var nearest_enemy: Node2D
+	var nearest_distance_squared := MAX_RANGE * MAX_RANGE
+	for node in get_tree().get_nodes_in_group("enemy"):
+		var enemy := node as Node2D
+		if enemy == null or not is_instance_valid(enemy):
+			continue
+		var distance_squared := player.global_position.distance_squared_to(enemy.global_position)
+		if distance_squared < nearest_distance_squared:
+			nearest_distance_squared = distance_squared
+			nearest_enemy = enemy
+	return nearest_enemy

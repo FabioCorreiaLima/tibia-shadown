@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyStageProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/stages/enemy_stage_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "ice_caverns"
+title = "Cavernas Geladas"
+description = "Slime, espírito, arqueiro e espírito de fogo do gelo; o chefe surge depois."
+enemy_profile_ids = PackedStringArray("iceslime", "icesprite", "icefiresprite", "icebushsniper", "iceboss")

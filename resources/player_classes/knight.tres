@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PlayerClass" load_steps=3 format=3 uid="uid://b4obu0jjlraor"]
+
+[ext_resource type="Script" path="res://resources/player_classes/player_class.gd" id="1_18b8q"]
+[ext_resource type="Resource" path="res://data/vocations/knight.tres" id="2_vocation"]
+
+[resource]
+script = ExtResource("1_18b8q")
+id = "knight"
+max_level = 10
+experience_cost = 10
+texture_path = "res://assets/player/skins/soldier_idle.png"
+texture_region = Rect2(0, 0, 100, 100)
+walk_texture_path = "res://assets/player/skins/soldier_walk.png"
+attack_texture_path = "res://assets/enimies/Tiny RPG Character Asset Pack 01 v2.0 -Free Soldier&Orc/Characters(100x100 split)/Soldier/Soldier with shadows/Soldier_Attack03.png"
+vocation_data = ExtResource("2_vocation")
+max_health = 140.0
+move_speed = 75
+title = "Knight"
+description = "Lutador resistente que domina ataques corpo a corpo."

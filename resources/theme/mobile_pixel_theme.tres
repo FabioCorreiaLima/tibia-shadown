@@ -1,0 +1,80 @@
+[gd_resource type="Theme" format=3 uid="uid://2301x3mbtqoe"]
+
+[ext_resource type="FontFile" uid="uid://di31ok0sye8e0" path="res://resources/theme/Rockboxcond12.ttf" id="1_font"]
+
+[sub_resource type="StyleBoxFlat" id="ButtonPressed"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.56, 0.31, 0.36, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.25, 0.15, 0.19, 1)
+
+[sub_resource type="StyleBoxFlat" id="ButtonHover"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.78, 0.46, 0.43, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.31, 0.18, 0.25, 1)
+
+[sub_resource type="StyleBoxFlat" id="ButtonNormal"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.69, 0.38, 0.38, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.25, 0.15, 0.19, 1)
+
+[sub_resource type="StyleBoxFlat" id="LineEditPeach"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.99, 0.84, 0.72, 1)
+border_width_bottom = 3
+border_color = Color(0.45, 0.27, 0.32, 1)
+
+[sub_resource type="StyleBoxFlat" id="PanelPeach"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.969, 0.773, 0.624, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.25, 0.15, 0.19, 1)
+
+[resource]
+default_font = ExtResource("1_font")
+default_font_size = 20
+Button/colors/font_color = Color(1, 0.91, 0.82, 1)
+Button/colors/font_disabled_color = Color(0.61, 0.52, 0.51, 1)
+Button/colors/font_hover_color = Color(1, 0.96, 0.82, 1)
+Button/colors/font_pressed_color = Color(1, 0.91, 0.82, 1)
+Button/styles/disabled = SubResource("ButtonPressed")
+Button/styles/hover = SubResource("ButtonHover")
+Button/styles/normal = SubResource("ButtonNormal")
+Button/styles/pressed = SubResource("ButtonPressed")
+Label/colors/font_color = Color(0.25, 0.15, 0.19, 1)
+Label/colors/font_outline_color = Color(0.99, 0.84, 0.72, 1)
+Label/constants/outline_size = 1
+LineEdit/colors/font_color = Color(0.25, 0.15, 0.19, 1)
+LineEdit/colors/font_placeholder_color = Color(0.45, 0.34, 0.35, 1)
+LineEdit/styles/focus = SubResource("LineEditPeach")
+LineEdit/styles/normal = SubResource("LineEditPeach")
+PanelContainer/styles/panel = SubResource("PanelPeach")

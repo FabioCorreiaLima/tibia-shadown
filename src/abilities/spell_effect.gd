@@ -1,0 +1,174 @@
+extends Node2D
+class_name SpellEffect
+
+var spell_data: SpellData
+var caster: EntityBase
+var target: Node2D
+var target_group: StringName = &"enemy"
+
+var _elapsed: float = 0.0
+var _applied_targets: Dictionary = {}
+var _projectile_direction: Vector2 = Vector2.ZERO
+var _visual_color: Color = Color.WHITE
+var _support_applied: bool = false
+var _buff_applied: bool = false
+var _healed_targets: Dictionary = {}
+
+
+func configure(
+	data: SpellData,
+	caster_entity: EntityBase,
+	target_entity: Node2D,
+	group_name: StringName
+) -> void:
+	spell_data = data
+	caster = caster_entity
+	target = target_entity
+	target_group = group_name
+	global_position = caster.global_position
+	_visual_color = _color_for_element(spell_data.element)
+	if target != null:
+		_projectile_direction = (target.global_position - global_position).normalized()
+	queue_redraw()
+
+
+func _ready() -> void:
+	if spell_data == null or caster == null:
+		push_error("SpellEffect must be configured before it enters the scene tree.")
+		queue_free()
+
+
+func _process(delta: float) -> void:
+	if spell_data == null or caster == null:
+		return
+	_elapsed += delta
+	match spell_data.cast_type:
+		SpellData.CastType.TARGET:
+			_apply_to_target(target)
+			queue_free()
+		SpellData.CastType.AREA:
+			_apply_in_radius(spell_data.area_radius)
+			queue_free()
+		SpellData.CastType.WAVE:
+			var progress := clampf(_elapsed / spell_data.duration, 0.0, 1.0)
+			_apply_in_radius(spell_data.area_radius * progress)
+			queue_redraw()
+		SpellData.CastType.PROJECTILE:
+			_process_projectile(delta)
+		SpellData.CastType.BUFF, SpellData.CastType.STANCE:
+			_apply_support_effect()
+			queue_free()
+	if spell_data.heal_amount > 0.0 and not _support_applied:
+		_apply_support_effect()
+	if _elapsed >= spell_data.duration:
+		queue_free()
+
+
+func _draw() -> void:
+	if spell_data == null:
+		return
+	var radius := spell_data.area_radius
+	if spell_data.cast_type == SpellData.CastType.WAVE:
+		radius *= clampf(_elapsed / spell_data.duration, 0.0, 1.0)
+	if spell_data.cast_type in [SpellData.CastType.AREA, SpellData.CastType.WAVE]:
+		draw_arc(Vector2.ZERO, maxf(radius, 1.0), 0.0, TAU, 48, _visual_color, 3.0, true)
+	else:
+		draw_circle(Vector2.ZERO, 7.0, _visual_color)
+
+
+func _process_projectile(delta: float) -> void:
+	if not is_instance_valid(target):
+		target = _find_nearest_target()
+		if target == null:
+			return
+		_projectile_direction = (target.global_position - global_position).normalized()
+	global_position += _projectile_direction * spell_data.projectile_speed * delta
+	if global_position.distance_to(target.global_position) <= 16.0:
+		_apply_to_target(target)
+		queue_free()
+
+
+func _apply_in_radius(radius: float) -> void:
+	if radius <= 0.0:
+		return
+	for candidate in get_tree().get_nodes_in_group(target_group):
+		if not candidate is Node2D:
+			continue
+		var entity := candidate as Node2D
+		if global_position.distance_to(entity.global_position) <= radius:
+			_apply_to_target(entity)
+
+
+func _apply_to_target(entity: Node2D) -> void:
+	if not is_instance_valid(entity) or entity == caster or _applied_targets.has(entity):
+		return
+	_applied_targets[entity] = true
+	if spell_data.damage > 0.0 and entity.has_method("take_damage"):
+		entity.call("take_damage", spell_data.damage * caster.damage_multiplier, spell_data.element)
+	if spell_data.taunt_targets and entity.has_method("set_forced_target"):
+		entity.call("set_forced_target", caster, spell_data.duration)
+
+
+func _apply_support_effect() -> void:
+	if spell_data.heal_amount > 0.0:
+		if spell_data.cast_type in [SpellData.CastType.AREA, SpellData.CastType.WAVE]:
+			var radius := spell_data.area_radius
+			if spell_data.cast_type == SpellData.CastType.WAVE:
+				radius *= clampf(_elapsed / spell_data.duration, 0.0, 1.0)
+			for candidate in get_tree().get_nodes_in_group(spell_data.support_target_group):
+				if candidate is Node2D \
+				and global_position.distance_to((candidate as Node2D).global_position) \
+				<= radius \
+				and not _healed_targets.has(candidate) \
+				and candidate.has_method("heal"):
+					candidate.call("heal", spell_data.heal_amount)
+					_healed_targets[candidate] = true
+		elif is_instance_valid(target) and target.has_method("heal"):
+			if not _support_applied:
+				target.call("heal", spell_data.heal_amount)
+				_support_applied = true
+		else:
+			if not _support_applied:
+				caster.heal(spell_data.heal_amount)
+				_support_applied = true
+	if spell_data.cast_type in [SpellData.CastType.BUFF, SpellData.CastType.STANCE]:
+		if _buff_applied:
+			return
+		_buff_applied = true
+		caster.apply_spell_buff(
+			spell_data.damage_buff_multiplier,
+			spell_data.defense_buff,
+			spell_data.speed_buff_multiplier,
+			spell_data.duration
+		)
+
+
+func _find_nearest_target() -> Node2D:
+	var nearest: Node2D
+	var nearest_distance := spell_data.area_radius * 8.0
+	for candidate in get_tree().get_nodes_in_group(target_group):
+		if not candidate is Node2D or candidate == caster:
+			continue
+		var entity := candidate as Node2D
+		var distance := global_position.distance_to(entity.global_position)
+		if distance < nearest_distance:
+			nearest = entity
+			nearest_distance = distance
+	return nearest
+
+
+func _color_for_element(element: SpellData.Element) -> Color:
+	match element:
+		SpellData.Element.FIRE:
+			return Color("#ff6847")
+		SpellData.Element.ENERGY:
+			return Color("#f5df62")
+		SpellData.Element.ICE:
+			return Color("#6be7ff")
+		SpellData.Element.EARTH:
+			return Color("#97bf62")
+		SpellData.Element.HOLY:
+			return Color("#fff0ad")
+		SpellData.Element.DEATH:
+			return Color("#bc77e8")
+	return Color("#e8d2b0")

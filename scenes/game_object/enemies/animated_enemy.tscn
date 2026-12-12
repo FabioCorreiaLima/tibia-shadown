@@ -1,0 +1,71 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scenes/game_object/enemies/animated_enemy.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/component/health_component.tscn" id="2_health"]
+[ext_resource type="PackedScene" path="res://scenes/component/velocity_component.tscn" id="3_velocity"]
+[ext_resource type="PackedScene" path="res://scenes/component/vial_drop_component.tscn" id="4_vial"]
+[ext_resource type="PackedScene" path="res://scenes/component/death_component.tscn" id="5_death"]
+[ext_resource type="PackedScene" path="res://scenes/component/hurtbox_component.tscn" id="6_hurtbox"]
+[ext_resource type="PackedScene" path="res://scenes/component/hit_flash_component.tscn" id="7_hit_flash"]
+[ext_resource type="Shader" path="res://scenes/component/hit_flash_component.gdshader" id="8_shader"]
+[ext_resource type="PackedScene" path="res://scenes/component/random_stream_player_2d_component.tscn" id="9_audio"]
+[ext_resource type="AudioStream" path="res://assets/audio/impactGeneric_light_000.ogg" id="10_hit_0"]
+[ext_resource type="AudioStream" path="res://assets/audio/impactGeneric_light_001.ogg" id="11_hit_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/impactGeneric_light_002.ogg" id="12_hit_2"]
+[ext_resource type="PackedScene" path="res://scenes/component/shadow_component.tscn" id="13_shadow"]
+
+[sub_resource type="ShaderMaterial" id="HitFlashMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("8_shader")
+shader_parameter/lerp_percent = 0.0
+
+[sub_resource type="CircleShape2D" id="HurtboxShape"]
+radius = 12.0
+
+[sub_resource type="CircleShape2D" id="BodyShape"]
+radius = 5.0
+
+[node name="AnimatedEnemy" type="CharacterBody2D" groups=["enemy"]]
+collision_layer = 8
+collision_mask = 9
+motion_mode = 1
+script = ExtResource("1_script")
+
+[node name="HealthComponent" parent="." instance=ExtResource("2_health")]
+
+[node name="VelocityComponent" parent="." instance=ExtResource("3_velocity")]
+
+[node name="VialDropComponent" parent="." node_paths=PackedStringArray("health_component") instance=ExtResource("4_vial")]
+health_component = NodePath("../HealthComponent")
+
+[node name="HitFlashComponent" parent="." node_paths=PackedStringArray("health_component", "sprite") instance=ExtResource("7_hit_flash")]
+health_component = NodePath("../HealthComponent")
+sprite = NodePath("../Visuals/Texture")
+hit_flash_material = SubResource("HitFlashMaterial")
+
+[node name="DeathComponent" parent="." node_paths=PackedStringArray("health_component", "sprite") instance=ExtResource("5_death")]
+health_component = NodePath("../HealthComponent")
+sprite = NodePath("../Visuals/Texture")
+
+[node name="HitRandomAudioPlayerComponent" parent="." instance=ExtResource("9_audio")]
+streams = Array[AudioStream]([ExtResource("10_hit_0"), ExtResource("11_hit_1"), ExtResource("12_hit_2")])
+
+[node name="Visuals" type="Node2D" parent="."]
+
+[node name="ShadowComponent" parent="Visuals" instance=ExtResource("13_shadow")]
+
+[node name="Texture" type="AnimatedSprite2D" parent="Visuals"]
+position = Vector2(0, -25)
+
+[node name="HurtboxComponent" parent="." node_paths=PackedStringArray("health_component") instance=ExtResource("6_hurtbox")]
+visible = false
+position = Vector2(0, -7)
+health_component = NodePath("../HealthComponent")
+
+[node name="Collision" type="CollisionShape2D" parent="HurtboxComponent"]
+shape = SubResource("HurtboxShape")
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+visible = false
+position = Vector2(0, -5)
+shape = SubResource("BodyShape")
