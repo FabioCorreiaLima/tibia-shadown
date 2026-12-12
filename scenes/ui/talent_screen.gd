@@ -180,7 +180,7 @@ func _populate_spells(grid: GridContainer) -> void:
 		var cost_lbl := PixelUI.make_label("%d MP" % int(spell.mana_cost), 12, BLUE, true)
 		row.add_child(cost_lbl)
 
-		var unlocked := save_spells.has(spell.spell_name) or spell.unlocked_by_default
+		var unlocked := (save_spells.has(spell.spell_name) or spell.unlocked_by_default) : bool
 		var status_lbl := PixelUI.make_label(unlocked ? "Desbloqueado" : "Bloqueado", 12, unlocked ? GREEN : RED, true)
 		row.add_child(status_lbl)
 

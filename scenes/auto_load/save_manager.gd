@@ -130,24 +130,24 @@ func unlock_spell(class_id: String, spell_name: String) -> void:
 		_data_persistence.unlock_spell(class_id, spell_name)
 	else:
 		ensure_class(class_id)
-		var unlocked := save_data['player']['classes'][class_id].get('unlocked_spells', [])
-		if not unlocked.has(spell_name):
-			unlocked.append(spell_name)
-			save_data['player']['classes'][class_id]['unlocked_spells'] = unlocked
-			save()
+	var unlocked: Array = save_data['player']['classes'][class_id].get('unlocked_spells', [])
+	if not unlocked.has(spell_name):
+		unlocked.append(spell_name)
+		save_data['player']['classes'][class_id]['unlocked_spells'] = unlocked
+		save()
 
 func is_spell_unlocked(class_id: String, spell_name: String) -> bool:
 	if _data_persistence != null:
 		return _data_persistence.is_spell_unlocked(class_id, spell_name)
-	var unlocked := save_data['player']['classes'].get(class_id, {}).get('unlocked_spells', [])
+	var unlocked: Array = save_data['player']['classes'].get(class_id, {}).get('unlocked_spells', [])
 	if unlocked is Array:
 		return unlocked.has(spell_name)
 	return false
 
-func get_unlocked_spells(class_id: String) -> Array[String]:
+func get_unlocked_spells(class_id: String) -> Array:
 	if _data_persistence != null:
 		return _data_persistence.get_unlocked_spells(class_id)
-	var unlocked := save_data['player']['classes'].get(class_id, {}).get('unlocked_spells', [])
+	var unlocked: Array = save_data['player']['classes'].get(class_id, {}).get('unlocked_spells', [])
 	if unlocked is Array:
 		return unlocked.duplicate()
 	return []
@@ -157,7 +157,7 @@ func spend_talent(class_id: String, talent_id: String) -> void:
 		_data_persistence.spend_talent(class_id, talent_id)
 	else:
 		ensure_class(class_id)
-		var spent := save_data['player']['classes'][class_id].get('spent_talents', [])
+		var spent: Array = save_data['player']['classes'][class_id].get('spent_talents', [])
 		if not spent.has(talent_id):
 			spent.append(talent_id)
 			save_data['player']['classes'][class_id]['spent_talents'] = spent
@@ -166,15 +166,15 @@ func spend_talent(class_id: String, talent_id: String) -> void:
 func is_talent_spent(class_id: String, talent_id: String) -> bool:
 	if _data_persistence != null:
 		return _data_persistence.is_talent_spent(class_id, talent_id)
-	var spent := save_data['player']['classes'].get(class_id, {}).get('spent_talents', [])
+	var spent: Array = save_data['player']['classes'].get(class_id, {}).get('spent_talents', [])
 	if spent is Array:
 		return spent.has(talent_id)
 	return false
 
-func get_spent_talents(class_id: String) -> Array[String]:
+func get_spent_talents(class_id: String) -> Array:
 	if _data_persistence != null:
 		return _data_persistence.get_spent_talents(class_id)
-	var spent := save_data['player']['classes'].get(class_id, {}).get('spent_talents', [])
+	var spent: Array = save_data['player']['classes'].get(class_id, {}).get('spent_talents', [])
 	if spent is Array:
 		return spent.duplicate()
 	return []
