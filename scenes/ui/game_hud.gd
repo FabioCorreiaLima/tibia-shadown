@@ -2,13 +2,6 @@ extends CanvasLayer
 
 const PixelUI = preload("res://scripts/ui/pixel_ui.gd")
 
-const INK := Color("#402630")
-const PEACH := Color("#F7C59F")
-const RED := Color("#B85354")
-const BLUE := Color("#70B9D2")
-const GOLD := Color("#F5C64E")
-const GREEN := Color("#6FAE72")
-
 @export var health_bar: ProgressBar
 @export var mana_bar: ProgressBar
 @export var xp_bar: ProgressBar
@@ -21,8 +14,10 @@ var _entity_base: EntityBase
 var _experience_manager: ExperienceManager
 var _arena_time_manager: ArenaTimeManager
 
+
 func _ready() -> void:
-	# Barra de vida do player (grupo 'player')
+	_build_responsive_hud_if_needed()
+
 	_player = get_tree().get_first_node_in_group("player") as Node2D
 	if _player != null:
 		_health_component = _player.get_node_or_null("HealthComponent") as HealthComponent
@@ -34,71 +29,147 @@ func _ready() -> void:
 		if _entity_base != null:
 			_refresh_mana()
 
-	# Barra de XP via ExperienceManager (autoload de cena ou busca na árvore)
 	_experience_manager = get_tree().get_first_node_in_group("experience_manager") as ExperienceManager
 	if _experience_manager == null:
 		_experience_manager = get_node_or_null("/root/ExperienceManager") as ExperienceManager
 	if _experience_manager != null:
 		_experience_manager.experience_updated.connect(_on_xp_updated)
 		_refresh_xp()
-	else:
-		if xp_bar != null:
-			xp_bar.visible = false
+	elif xp_bar != null:
+		xp_bar.visible = false
 
-	# Tempo da arena
 	_arena_time_manager = get_tree().get_first_node_in_group("arena_time_manager") as ArenaTimeManager
 	if _arena_time_manager == null:
 		_arena_time_manager = get_node_or_null("/root/ArenaTimeManager") as ArenaTimeManager
 	if _arena_time_manager != null:
 		_refresh_time()
 
-	# Botão pausa
 	if pause_button != null:
 		pause_button.pressed.connect(_on_pause_pressed)
 
-	# Referências diretas do inspector (fallback)
-	if health_bar == null and _health_component != null:
-		health_bar = _player.get_node_or_null("HealthBar") as ProgressBar
-	if mana_bar == null and _entity_base != null:
-		mana_bar = _player.get_node_or_null("ManaBar") as ProgressBar
 
-func _process(delta: float) -> void:
+func _build_responsive_hud_if_needed() -> void:
+	if health_bar != null and mana_bar != null and xp_bar != null and time_label != null and pause_button != null:
+		return
+
+	var safe := MarginContainer.new()
+	safe.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	safe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	safe.set_script(PixelUI.SAFE_AREA_SCRIPT)
+	add_child(safe)
+
+	var root := VBoxContainer.new()
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_theme_constant_override("separation", 6)
+	safe.add_child(root)
+
+	var top_bar := HBoxContainer.new()
+	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_bar.add_theme_constant_override("separation", 10)
+	root.add_child(top_bar)
+
+	var bars_col := VBoxContainer.new()
+	bars_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bars_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bars_col.add_theme_constant_override("separation", 4)
+	top_bar.add_child(bars_col)
+
+	var vitals_row := HBoxContainer.new()
+	vitals_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vitals_row.add_theme_constant_override("separation", 8)
+	bars_col.add_child(vitals_row)
+
+	health_bar = ProgressBar.new()
+	health_bar.custom_minimum_size = Vector2(90, 14)
+	health_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	health_bar.show_percentage = false
+	PixelUI.style_progress_bar(health_bar, PixelUI.GREEN)
+	vitals_row.add_child(health_bar)
+
+	mana_bar = ProgressBar.new()
+	mana_bar.custom_minimum_size = Vector2(90, 14)
+	mana_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mana_bar.show_percentage = false
+	PixelUI.style_progress_bar(mana_bar, PixelUI.BLUE)
+	vitals_row.add_child(mana_bar)
+
+	xp_bar = ProgressBar.new()
+	xp_bar.custom_minimum_size = Vector2(0, 8)
+	xp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	xp_bar.show_percentage = false
+	PixelUI.style_progress_bar(xp_bar, PixelUI.GOLD)
+	bars_col.add_child(xp_bar)
+
+	var right_box := HBoxContainer.new()
+	right_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	right_box.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	right_box.add_theme_constant_override("separation", 8)
+	top_bar.add_child(right_box)
+
+	time_label = PixelUI.make_label("0:00", 16, PixelUI.LIGHT_TEXT, true)
+	time_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	right_box.add_child(time_label)
+
+	pause_button = PixelUI.make_button("Pausa", Vector2(72, 34))
+	pause_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	pause_button.add_theme_font_size_override("font_size", 13)
+	right_box.add_child(pause_button)
+
+
+func _process(_delta: float) -> void:
 	if _arena_time_manager != null and time_label != null:
 		var elapsed := _arena_time_manager.get_time_elapsed()
 		time_label.text = format_seconds_to_string(elapsed)
 
+
 func _refresh_health() -> void:
-	if _health_component == null: return
+	if _health_component == null:
+		return
 	if health_bar != null:
 		health_bar.max_value = _health_component.max_health
 		health_bar.value = _health_component.current_health
 
+
 func _refresh_mana() -> void:
-	if _entity_base == null: return
+	if _entity_base == null:
+		return
 	if mana_bar != null:
 		mana_bar.max_value = _entity_base.base_max_mana
 		mana_bar.value = _entity_base.current_mana
 
+
 func _refresh_xp() -> void:
-	if _experience_manager == null: return
+	if _experience_manager == null:
+		return
 	if xp_bar != null:
 		xp_bar.max_value = _experience_manager.target_experience
 		xp_bar.value = _experience_manager.current_experience
+
 
 func _refresh_time() -> void:
 	if time_label != null and _arena_time_manager != null:
 		time_label.text = format_seconds_to_string(_arena_time_manager.get_time_elapsed())
 
+
 func _on_health_changed() -> void:
 	_refresh_health()
 
+
 func _on_player_died() -> void:
 	if time_label != null:
-		time_label.text = "00:00"
+		time_label.text = "0:00"
 
-func _on_xp_updated(current: float, target: float) -> void:
+
+func _on_xp_updated(_current: float, _target: float) -> void:
 	_refresh_xp()
 
+
 func _on_pause_pressed() -> void:
-	var pause_scene = preload("res://scenes/ui/pause_menu.tscn")
+	var pause_scene := preload("res://scenes/ui/pause_menu.tscn")
 	add_child(pause_scene.instantiate())
+
+
+func format_seconds_to_string(seconds: float) -> String:
+	var minutes := int(floor(seconds / 60.0))
+	var remaining_seconds := int(floor(seconds)) % 60
+	return "%d:%02d" % [minutes, remaining_seconds]

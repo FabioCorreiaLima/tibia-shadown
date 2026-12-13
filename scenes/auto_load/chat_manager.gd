@@ -1,5 +1,4 @@
 extends Node
-class_name ChatManager
 
 signal message_received(channel: String, message: Dictionary)
 signal channel_switched(channel: String)
@@ -43,7 +42,11 @@ func switch_channel(channel: String) -> void:
 	channel_switched.emit(channel)
 
 func get_messages(channel: String) -> Array[Dictionary]:
-	return _messages.get(channel, []).duplicate()
+	var result: Array[Dictionary] = []
+	for msg in _messages.get(channel, []):
+		if msg is Dictionary:
+			result.append(msg)
+	return result
 
 func add_message(channel: String, author: String, text: String, is_system: bool = false) -> void:
 	if not _messages.has(channel):

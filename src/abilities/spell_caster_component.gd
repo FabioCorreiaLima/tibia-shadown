@@ -14,16 +14,43 @@ func _ready() -> void:
 	if caster == null and not spells.is_empty():
 		push_error("SpellCasterComponent must be a child of an EntityBase or be configured with one.")
 
+func _process(delta: float) -> void:
+	for spell in _cooldown_remaining.keys():
+		var remaining: float = float(_cooldown_remaining[spell]) - delta
+		if remaining <= 0.0:
+			_cooldown_remaining.erase(spell)
+		else:
+			_cooldown_remaining[spell] = remaining
+
 func configure(
 	spell_list: Array[SpellData],
-	tcaster_entity: EntityBase,
+	caster_entity: EntityBase,
 	group_name: StringName = &"enemy",
-	ttarget_distance: float = 500.0
+	target_distance: float = 500.0
 ) -> void:
 	spells = spell_list.duplicate()
 	caster = caster_entity
 	target_group = group_name
 	maximum_target_distance = target_distance
+
+func can_cast(spell: SpellData) -> bool:
+	if spell == null or caster == null or not spells.has(spell):
+		return false
+	if float(_cooldown_remaining.get(spell, 0.0)) > 0.0:
+		return false
+	return caster.current_mana >= spell.mana_cost
+
+func cast_by_name(spell_name: String, target: Node2D = null) -> bool:
+	for spell in spells:
+		if spell != null and spell.spell_name == spell_name:
+			return cast_spell(spell, target)
+	return false
+
+func cast_next_available(target: Node2D = null) -> bool:
+	for spell in spells:
+		if can_cast(spell) and cast_spell(spell, target):
+			return true
+	return false
 
 func cast_spell(spell: SpellData, target: Node2D = null) -> bool:
 	if caster == null:
@@ -56,10 +83,12 @@ func cast_spell(spell: SpellData, target: Node2D = null) -> bool:
 		return false
 
 	# Play spell sound
-	var audio_player := AudioStreamPlayer3D.new()
+	var audio_player := AudioStreamPlayer2D.new()
 	audio_player.stream = _spell_sound
 	audio_player.position = caster.global_position
+	audio_player.finished.connect(audio_player.queue_free)
 	get_tree().root.add_child(audio_player)
+	audio_player.play()
 	
 	var effect := spell.effect_scene.instantiate() as SpellEffect
 	if effect == null:
@@ -76,3 +105,18 @@ func cast_spell(spell: SpellData, target: Node2D = null) -> bool:
 	effect.configure(spell, caster, resolved_target, target_group)
 	scene_root.add_child(effect)
 	return true
+
+func _find_nearest_target() -> Node2D:
+	if caster == null:
+		return null
+	var nearest: Node2D
+	var nearest_distance := maximum_target_distance
+	for candidate in get_tree().get_nodes_in_group(target_group):
+		if not candidate is Node2D or candidate == caster:
+			continue
+		var target_node := candidate as Node2D
+		var distance := caster.global_position.distance_to(target_node.global_position)
+		if distance <= nearest_distance:
+			nearest = target_node
+			nearest_distance = distance
+	return nearest

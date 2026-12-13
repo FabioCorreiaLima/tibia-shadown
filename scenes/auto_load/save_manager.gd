@@ -4,7 +4,7 @@ extends Node
 # Todos os métodos agora delegam para DataPersistenceManager (banco de dados).
 # Se o DataPersistenceManager não estiver pronto, usa save_data local como fallback.
 
-var _data_persistence: DataPersistenceManager
+var _data_persistence: Node
 
 var save_data: Dictionary = {
 	'player': {
@@ -30,7 +30,7 @@ var save_data: Dictionary = {
 }
 
 func _ready() -> void:
-	_data_persistence = get_node("/root/DataPersistenceManager") as DataPersistenceManager
+	_data_persistence = get_node_or_null("/root/DataPersistenceManager")
 	if _data_persistence != null:
 		_data_persistence.player_data_loaded.connect(_on_player_data_loaded)
 

@@ -1,7 +1,7 @@
 extends Control
 
 signal start_singleplayer
-start_dualplayer
+signal start_dualplayer
 
 const PixelUI = preload("res://scripts/ui/pixel_ui.gd")
 
@@ -34,11 +34,11 @@ func _ready() -> void:
 	content.add_child(title)
 
 	var vs_single := PixelUI.make_button("Jogar Sozinho", Vector2(0, 50))
-	vs_single.pressed.connect(() -> void: start_singleplayer.emit())
+	vs_single.pressed.connect(func() -> void: start_singleplayer.emit())
 	content.add_child(vs_single)
 
 	var vs_dual := PixelUI.make_button("Jogar em Dupla (Couch Co-op)", Vector2(0, 50))
-	vs_dual.pressed.connect(() -> void: start_dualplayer.emit())
+	vs_dual.pressed.connect(func() -> void: start_dualplayer.emit())
 	content.add_child(vs_dual)
 
 	var credits := PixelUI.make_label("Tibia Shadown - Modo Local\nDois jogadores no mesmo teclado", 14, Color("#888888"))

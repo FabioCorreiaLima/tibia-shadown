@@ -19,8 +19,8 @@
 script = ExtResource("1_script")
 vocation_id = "sorcerer"
 display_name = "Sorcerer"
-sprite_frames = ExtResource("12_frames")
-texture = ExtResource("13_texture")
+sprite_frames = ExtResource("13_frames")
+texture = ExtResource("14_texture")
 max_health = 80.0
 max_mana = 150.0
 mana_regeneration = 2.0

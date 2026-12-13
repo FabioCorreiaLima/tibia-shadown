@@ -1,13 +1,11 @@
 extends Control
 
-
 const PixelUI = preload("res://scripts/ui/pixel_ui.gd")
 const HUB_SCENE := "res://scenes/ui/MainHubScreen.tscn"
 
 signal character_selected(character_data: Dictionary)
 signal close_pressed
 
-# Assign the castle background and character portrait sheet in the Inspector.
 @export var background_art: Texture2D
 @export var character_portrait: Texture2D
 @export var pixel_font: Font
@@ -15,21 +13,30 @@ signal close_pressed
 
 var characters: Array[Dictionary] = []
 var _selected_index := -1
-var _character_list: VBoxContainer
+var _modal: PanelContainer
+var _character_grid: GridContainer
 var _confirm_button: Button
 var _back_button: Button
+var _card_panels: Array[PanelContainer] = []
+var _last_clicked_index := -1
+var _last_click_time_msec := 0
+
 
 func _ready() -> void:
 	var safe_area := PixelUI.prepare_screen(self, background_art, pixel_font)
 	_build_modal(safe_area)
+	resized.connect(_update_responsive_layout)
+	call_deferred("_update_responsive_layout")
 	if characters.is_empty():
 		set_characters(_available_player_classes())
 
+
 func set_characters(new_characters: Array[Dictionary]) -> void:
 	characters = new_characters.duplicate(true)
-	if not is_inside_tree() or _character_list == null:
+	if not is_inside_tree() or _character_grid == null:
 		return
 	_rebuild_character_list()
+
 
 func _build_modal(safe_area: MarginContainer) -> void:
 	var center := CenterContainer.new()
@@ -37,58 +44,89 @@ func _build_modal(safe_area: MarginContainer) -> void:
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	safe_area.add_child(center)
 
-	var modal_width := minf(480.0, get_viewport_rect().size.x - 32.0)
-	var modal_height := minf(820.0, get_viewport_rect().size.y - 56.0)
-	var modal := PixelUI.make_panel(
+	_modal = PixelUI.make_panel(
 		PixelUI.PEACH,
-		Vector2(maxf(modal_width, 280.0), maxf(modal_height, 440.0)),
+		Vector2(300.0, 360.0),
 		PixelUI.INK,
 		panel_frame_art
 	)
-	modal.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	modal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	center.add_child(modal)
+	_modal.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_modal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	center.add_child(_modal)
 
 	var content := VBoxContainer.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_theme_constant_override("separation", 10)
-	modal.add_child(content)
+	_modal.add_child(content)
+
 	var title_row := HBoxContainer.new()
+	title_row.add_theme_constant_override("separation", 8)
 	content.add_child(title_row)
-	var title := PixelUI.make_label("Selecione o personagem", 24, PixelUI.INK, true)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_row.add_child(title)
-	var close_button := PixelUI.make_button("X", Vector2(56, 56))
+
+	var title_box := VBoxContainer.new()
+	title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_box.add_theme_constant_override("separation", 2)
+	title_row.add_child(title_box)
+
+	var title := PixelUI.make_label("Selecione o personagem", 22, PixelUI.INK, false)
+	title_box.add_child(title)
+	title_box.add_child(PixelUI.make_label("Toque para escolher e clique em Jogar", 13, PixelUI.MUTED_TEXT, false))
+
+	var close_button := PixelUI.make_button("X", Vector2(40, 40))
 	close_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	close_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	close_button.pressed.connect(_close)
 	title_row.add_child(close_button)
+
+	var divider := ColorRect.new()
+	divider.custom_minimum_size = Vector2(0, 2)
+	divider.color = Color(0.25, 0.15, 0.19, 0.25)
+	content.add_child(divider)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	content.add_child(scroll)
-	_character_list = VBoxContainer.new()
-	_character_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_character_list.add_theme_constant_override("separation", 8)
-	scroll.add_child(_character_list)
+
+	_character_grid = GridContainer.new()
+	_character_grid.columns = 1
+	_character_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_character_grid.add_theme_constant_override("h_separation", 10)
+	_character_grid.add_theme_constant_override("v_separation", 10)
+	scroll.add_child(_character_grid)
 
 	var footer := HBoxContainer.new()
-	footer.add_theme_constant_override("separation", 12)
+	footer.add_theme_constant_override("separation", 10)
 	content.add_child(footer)
-	_back_button = PixelUI.make_button("Voltar", Vector2(108, 64))
+
+	_back_button = PixelUI.make_button("Voltar", Vector2(100, 48))
 	_back_button.pressed.connect(_close)
 	footer.add_child(_back_button)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	footer.add_child(spacer)
-	_confirm_button = PixelUI.make_button("Jogar", Vector2(132, 64), true)
+
+	_confirm_button = PixelUI.make_button("Jogar", Vector2(120, 48), true)
 	_confirm_button.disabled = true
 	_confirm_button.pressed.connect(_confirm_selection)
 	footer.add_child(_confirm_button)
 
+
+func _update_responsive_layout() -> void:
+	var vp := get_viewport_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return
+	if _modal != null:
+		var modal_w := clampf(vp.x - 28.0, 270.0, 740.0)
+		var modal_h := clampf(vp.y - 36.0, 320.0, 820.0)
+		_modal.custom_minimum_size = Vector2(modal_w, modal_h)
+	if _character_grid != null:
+		_character_grid.columns = 2 if vp.x >= 680.0 else 1
+
+
 func _rebuild_character_list() -> void:
-	for child in _character_list.get_children():
+	for child in _character_grid.get_children():
 		child.queue_free()
+	_card_panels.clear()
 
 	if characters.is_empty():
 		_selected_index = -1
@@ -102,52 +140,36 @@ func _rebuild_character_list() -> void:
 		var icon := character_portrait
 		if data.get("icon") is Texture2D:
 			icon = data["icon"] as Texture2D
-		var is_selected: bool = index == _selected_index
-		var border_color := Color("#D6A94E") if is_selected else PixelUI.INK
-		var card := PixelUI.make_button("", Vector2(0, 82))
-		card.add_theme_stylebox_override(
-			"hover",
-			_card_style(Color("#E2B59D"), border_color)
-		)
-		card.add_theme_stylebox_override(
-			"pressed",
-			_card_style(PixelUI.SELECTED, border_color)
-		)
-		card.add_theme_stylebox_override(
-			"normal",
-			_card_style(
-				PixelUI.SELECTED if is_selected else Color("#D5A08F"),
-				border_color
-			)
-		)
-		var card_inset := MarginContainer.new()
-		card_inset.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		card_inset.add_theme_constant_override("margin_left", 9)
-		card_inset.add_theme_constant_override("margin_top", 6)
-		card_inset.add_theme_constant_override("margin_right", 9)
-		card_inset.add_theme_constant_override("margin_bottom", 6)
-		card_inset.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card.add_child(card_inset)
+
+		var card := PanelContainer.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.mouse_filter = Control.MOUSE_FILTER_STOP
+		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		card.gui_input.connect(_on_card_gui_input.bind(index))
+		_card_panels.append(card)
 
 		var card_content := HBoxContainer.new()
-		card_content.add_theme_constant_override("separation", 8)
+		card_content.add_theme_constant_override("separation", 10)
 		card_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card_inset.add_child(card_content)
+		card.add_child(card_content)
 
 		var portrait_frame := PanelContainer.new()
-		portrait_frame.custom_minimum_size = Vector2(56, 56)
+		portrait_frame.custom_minimum_size = Vector2(60, 60)
 		portrait_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		portrait_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var frame_style := StyleBoxFlat.new()
-		frame_style.bg_color = Color("#65464A")
-		frame_style.border_color = border_color
+		frame_style.bg_color = Color("#583E45")
+		frame_style.border_color = PixelUI.INK
 		frame_style.set_border_width_all(3)
-		frame_style.content_margin_left = 2.0
-		frame_style.content_margin_top = 2.0
-		frame_style.content_margin_right = 2.0
-		frame_style.content_margin_bottom = 2.0
+		frame_style.set_corner_radius_all(6)
+		frame_style.content_margin_left = 4.0
+		frame_style.content_margin_top = 4.0
+		frame_style.content_margin_right = 4.0
+		frame_style.content_margin_bottom = 4.0
 		portrait_frame.add_theme_stylebox_override("panel", frame_style)
 		card_content.add_child(portrait_frame)
+
 		if icon != null:
 			var portrait := TextureRect.new()
 			portrait.custom_minimum_size = Vector2(48, 48)
@@ -162,46 +184,90 @@ func _rebuild_character_list() -> void:
 				portrait.texture = atlas
 			portrait_frame.add_child(portrait)
 		else:
-			var portrait_fallback := PixelUI.make_label("A", 24, PixelUI.INK, true)
+			var portrait_fallback := PixelUI.make_label("?", 24, PixelUI.LIGHT_TEXT, true)
 			portrait_fallback.custom_minimum_size = Vector2(48, 48)
 			portrait_fallback.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			portrait_frame.add_child(portrait_fallback)
+
 		var details := VBoxContainer.new()
 		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		details.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		details.add_theme_constant_override("separation", 2)
 		details.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
 		if data.has("class_id"):
-			details.add_child(PixelUI.make_label(str(data.get("name", "Aventureiro")), 18, PixelUI.INK))
-			details.add_child(PixelUI.make_label(
-				"Classe: %s" % str(data.get("vocation", "Aventureiro")),
+			var title_lbl := PixelUI.make_label(str(data.get("name", "Aventureiro")), 18, PixelUI.INK)
+			title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			details.add_child(title_lbl)
+
+			var class_lbl := PixelUI.make_label(
+				"Vocação: %s" % str(data.get("vocation", "Aventureiro")),
 				14,
-				PixelUI.INK
-			))
-			details.add_child(PixelUI.make_label(
+				PixelUI.SELECTED
+			)
+			class_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			details.add_child(class_lbl)
+
+			var desc_lbl := PixelUI.make_label(
 				str(data.get("description", "Escolha esta classe para iniciar a aventura.")),
 				13,
-				PixelUI.INK
-			))
+				PixelUI.MUTED_TEXT
+			)
+			desc_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			details.add_child(desc_lbl)
 		else:
 			details.add_child(PixelUI.make_label(
-				"%s (%s)" % [str(data.get("name", "Aventureiro")), str(data.get("level", 1))],
+				"%s (Nv. %s)" % [str(data.get("name", "Aventureiro")), str(data.get("level", 1))],
 				17,
 				PixelUI.INK
 			))
-			details.add_child(PixelUI.make_label("Mundo: %s" % str(data.get("world", "Tenebra")), 13, PixelUI.INK))
-			details.add_child(PixelUI.make_label("Vocação: %s" % str(data.get("vocation", "Paladin")), 13, PixelUI.INK))
+			details.add_child(PixelUI.make_label("Mundo: %s" % str(data.get("world", "Tenebra")), 13, PixelUI.MUTED_TEXT))
+			details.add_child(PixelUI.make_label("Vocação: %s" % str(data.get("vocation", "Paladin")), 13, PixelUI.SELECTED))
+
 		card_content.add_child(details)
-		card.pressed.connect(_select_character.bind(index))
-		_character_list.add_child(card)
+		_character_grid.add_child(card)
+
+	_refresh_card_styles()
 	_update_footer()
+
+
+func _on_card_gui_input(event: InputEvent, index: int) -> void:
+	var pressed := false
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		pressed = true
+	elif event is InputEventScreenTouch and event.pressed:
+		pressed = true
+	if not pressed:
+		return
+
+	var now := Time.get_ticks_msec()
+	var is_double_tap := (_last_clicked_index == index and (now - _last_click_time_msec) <= 450)
+	_last_clicked_index = index
+	_last_click_time_msec = now
+
+	_select_character(index)
+	if is_double_tap:
+		_confirm_selection()
+
 
 func _select_character(index: int) -> void:
 	_selected_index = index
-	_confirm_selection()
+	_refresh_card_styles()
+	_update_footer()
+
+
+func _refresh_card_styles() -> void:
+	for index in range(_card_panels.size()):
+		var is_selected := index == _selected_index
+		var fill := Color("#FFE7C4") if is_selected else PixelUI.PEACH_CARD
+		var border := PixelUI.GOLD if is_selected else Color("#68414A")
+		_card_panels[index].add_theme_stylebox_override("panel", _card_style(fill, border, 4 if is_selected else 2))
+
 
 func _update_footer() -> void:
 	var has_selection := _selected_index >= 0 and _selected_index < characters.size()
 	_confirm_button.disabled = not has_selection
+
 
 func _confirm_selection() -> void:
 	if _selected_index < 0 or _selected_index >= characters.size():
@@ -217,17 +283,24 @@ func _confirm_selection() -> void:
 	get_tree().root.set_meta("selected_character", selected)
 	get_tree().change_scene_to_file(HUB_SCENE)
 
+
 func _close() -> void:
 	close_pressed.emit()
 	get_tree().change_scene_to_file("res://scenes/ui/LoginScreen.tscn")
 
-func _card_style(fill: Color, outline: Color) -> StyleBoxFlat:
+
+func _card_style(fill: Color, outline: Color, border_width: int = 3) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = fill
 	style.border_color = outline
-	style.set_border_width_all(3)
-	style.set_corner_radius_all(10)
+	style.set_border_width_all(border_width)
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 10.0
+	style.content_margin_top = 8.0
+	style.content_margin_right = 10.0
+	style.content_margin_bottom = 8.0
 	return style
+
 
 func _available_player_classes() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -248,23 +321,23 @@ func _available_player_classes() -> Array[Dictionary]:
 		result.append({
 			"class_id": class_id,
 			"name": player_class.title,
-			"level": 1,
-			"world": "Local",
 			"vocation": player_class.title,
 			"description": player_class.description,
 			"icon": texture,
-			"portrait_region": portrait_region
+			"portrait_region": portrait_region,
+			"level": SaveManager.get_class_stat(class_id, "level", 1),
+			"world": "Tenebra",
 		})
 	return result
 
+
 func _class_has_attack_animation(player_class: PlayerClass) -> bool:
+	if player_class == null:
+		return false
 	if not player_class.sprite_frames_path.is_empty():
 		var frames := load(player_class.sprite_frames_path) as SpriteFrames
-		if frames == null:
-			push_error("Could not load player animation resource: %s" % player_class.sprite_frames_path)
-			return false
-		for animation_name in frames.get_animation_names():
-			if str(animation_name).begins_with("attack"):
-				return true
-		return false
-	return not player_class.attack_texture_path.is_empty()
+		if frames != null:
+			for animation_name in frames.get_animation_names():
+				if str(animation_name).begins_with("attack"):
+					return true
+	return not player_class.attack_texture_path.is_empty() and ResourceLoader.exists(player_class.attack_texture_path)

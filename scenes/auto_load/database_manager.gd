@@ -1,5 +1,4 @@
 extends Node
-class_name DatabaseManager
 
 signal database_loaded
 signal vocation_data_loaded(vocation_id: String, data: Dictionary)
@@ -31,9 +30,13 @@ func get_database() -> Dictionary:
 	return _database.duplicate()
 
 func get_vocations() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
 	if not _loaded:
-		return []
-	return _database.get("vocations", []).duplicate()
+		return result
+	for v in _database.get("vocations", []):
+		if v is Dictionary:
+			result.append(v)
+	return result
 
 func get_vocation(vocation_id: String) -> Dictionary:
 	for v in get_vocations():
@@ -42,9 +45,12 @@ func get_vocation(vocation_id: String) -> Dictionary:
 	return {}
 
 func get_spells_for_vocation(vocation_id: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
 	var spells_section = _database.get("spells", {})
-	var vocation_spells = spells_section.get(vocation_id, [])
-	return vocation_spells.duplicate()
+	for s in spells_section.get(vocation_id, []):
+		if s is Dictionary:
+			result.append(s)
+	return result
 
 func get_spell(vocation_id: String, spell_name: String) -> Dictionary:
 	for s in get_spells_for_vocation(vocation_id):
@@ -53,7 +59,11 @@ func get_spell(vocation_id: String, spell_name: String) -> Dictionary:
 	return {}
 
 func get_talents() -> Array[Dictionary]:
-	return _database.get("talents", []).duplicate()
+	var result: Array[Dictionary] = []
+	for t in _database.get("talents", []):
+		if t is Dictionary:
+			result.append(t)
+	return result
 
 func get_talent(talent_id: String) -> Dictionary:
 	for t in get_talents():

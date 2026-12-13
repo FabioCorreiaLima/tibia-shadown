@@ -4,51 +4,56 @@ signal back_pressed
 
 const PixelUI = preload("res://scripts/ui/pixel_ui.gd")
 
-const INK := Color("#402630")
-const PEACH := Color("#F7C59F")
-const GREEN := Color("#6FAE72")
-const BLUE := Color("#70B9D2")
-const GOLD := Color("#F5C64E")
-const LIGHT_GREEN := Color("#9FE0A7")
 
 func _ready() -> void:
-	var backdrop := ColorRect.new()
-	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	backdrop.color = Color(0, 0, 0, 0.6)
-	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(backdrop)
+	var shell := PixelUI.create_modal_shell(
+		self,
+		"Perfil do Personagem",
+		_on_back,
+		Vector2(520.0, 720.0)
+	)
+	var body: VBoxContainer = shell["body"]
 
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-
-	var panel := PixelUI.make_panel(PEACH, Vector2(340, 660), INK)
-	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	center.add_child(panel)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(scroll)
 
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 10)
-	panel.add_child(content)
-
-	var title := PixelUI.make_label("Perfil do Personagem", 24, INK, true)
-	content.add_child(title)
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 12)
+	scroll.add_child(content)
 
 	var player_class := ClassManager.current_class
 	var vocation := ClassManager.current_vocation_data
-	var class_id := player_class.id if player_class != null else "no_class"
-	var level := SaveManager.get_class_stat(class_id, "level", 1)
+	var class_id := player_class.id if player_class != null else "knight"
+	var level: int = int(SaveManager.get_class_stat(class_id, "level", 1))
 	var vocation_name := vocation.display_name if vocation != null else ""
 	if vocation_name.is_empty():
 		vocation_name = player_class.title if player_class != null else "Aventureiro"
 
+	var identity_card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#68414A"))
+	content.add_child(identity_card)
+
 	var identity := HBoxContainer.new()
-	identity.add_theme_constant_override("separation", 10)
-	identity.alignment = BoxContainer.ALIGNMENT_CENTER
-	content.add_child(identity)
+	identity.add_theme_constant_override("separation", 12)
+	identity_card.add_child(identity)
+
+	var avatar_frame := PanelContainer.new()
+	avatar_frame.custom_minimum_size = Vector2(72, 72)
+	avatar_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	avatar_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var frame_style := StyleBoxFlat.new()
+	frame_style.bg_color = Color("#583E45")
+	frame_style.border_color = PixelUI.INK
+	frame_style.set_border_width_all(2)
+	frame_style.set_corner_radius_all(6)
+	avatar_frame.add_theme_stylebox_override("panel", frame_style)
+	identity.add_child(avatar_frame)
 
 	var avatar := TextureRect.new()
-	avatar.custom_minimum_size = Vector2(72, 72)
+	avatar.custom_minimum_size = Vector2(60, 60)
 	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	avatar.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -60,72 +65,70 @@ func _ready() -> void:
 		var fallback := load("res://assets/player/skins/soldier_idle.png") as Texture2D
 		if fallback != null:
 			avatar.texture = fallback
-	identity.add_child(avatar)
+	avatar_frame.add_child(avatar)
 
 	var details := VBoxContainer.new()
-	details.add_theme_constant_override("separation", 2)
-	var name_lbl := PixelUI.make_label(vocation_name, 20, INK, true)
-	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	details.add_child(name_lbl)
-	var sub_lbl := PixelUI.make_label("Nível %d  •  %s" % [level, vocation_name], 14, Color("#6F5B5A"), true)
-	sub_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	details.add_child(sub_lbl)
+	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	details.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	details.add_theme_constant_override("separation", 3)
+	details.add_child(PixelUI.make_label(vocation_name, 20, PixelUI.INK, false))
+	details.add_child(PixelUI.make_label("Nível %d  •  %s" % [level, vocation_name], 14, PixelUI.MUTED_TEXT, false))
 	identity.add_child(details)
 
-	var stats_title := PixelUI.make_label("Atributos", 18, INK, true)
-	content.add_child(stats_title)
+	content.add_child(PixelUI.make_label("Atributos", 18, PixelUI.INK, false))
+
+	var stats_card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#68414A"))
+	content.add_child(stats_card)
 
 	var stats_grid := GridContainer.new()
 	stats_grid.columns = 2
-	stats_grid.add_theme_constant_override("h_separation", 8)
-	stats_grid.add_theme_constant_override("v_separation", 6)
+	stats_grid.add_theme_constant_override("h_separation", 12)
+	stats_grid.add_theme_constant_override("v_separation", 8)
 	stats_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_child(stats_grid)
+	stats_card.add_child(stats_grid)
 
-	var max_health := SaveManager.get_player_stat("max_health", vocation.max_health if vocation != null else (player_class.max_health if player_class != null else 100.0))
-	var max_mana := SaveManager.get_player_stat("max_mana", vocation.max_mana if vocation != null else 50.0)
-	var defense := SaveManager.get_player_stat("defense", vocation.defense if vocation != null else 0.0)
-	var speed := SaveManager.get_player_stat("movement_speed", vocation.movement_speed if vocation != null else (player_class.move_speed if player_class != null else 80))
+	var max_health: float = float(SaveManager.get_player_stat("max_health", vocation.max_health if vocation != null else (player_class.max_health if player_class != null else 100.0)))
+	var max_mana: float = float(SaveManager.get_player_stat("max_mana", vocation.max_mana if vocation != null else 50.0))
+	var defense: float = float(SaveManager.get_player_stat("defense", vocation.defense if vocation != null else 0.0))
+	var speed: float = float(SaveManager.get_player_stat("movement_speed", vocation.movement_speed if vocation != null else (player_class.move_speed if player_class != null else 80)))
 
-	_stats_grid_add(stats_grid, "Vida máxima", "%d" % int(max_health), GREEN)
-	_stats_grid_add(stats_grid, "Mana máxima", "%d" % int(max_mana), BLUE)
-	_stats_grid_add(stats_grid, "Defesa", "%d" % int(defense), GOLD)
-	_stats_grid_add(stats_grid, "Velocidade", "%d" % int(speed), LIGHT_GREEN)
+	_stats_grid_add(stats_grid, "Vida máxima", "%d" % int(max_health), Color("#2E6D44"))
+	_stats_grid_add(stats_grid, "Mana máxima", "%d" % int(max_mana), Color("#23688A"))
+	_stats_grid_add(stats_grid, "Defesa", "%d" % int(defense), Color("#8B5A12"))
+	_stats_grid_add(stats_grid, "Velocidade", "%d" % int(speed), Color("#2E6D44"))
 
-	var xp_title := PixelUI.make_label("Experiência", 18, INK, true)
-	content.add_child(xp_title)
+	content.add_child(PixelUI.make_label("Experiência", 18, PixelUI.INK, false))
 
 	var xp_bar := ProgressBar.new()
-	xp_bar.custom_minimum_size = Vector2(0, 10)
+	xp_bar.custom_minimum_size = Vector2(0, 18)
 	xp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	xp_bar.max_value = 100
 	xp_bar.value = minf(100.0, float(level) * 10.0)
 	xp_bar.show_percentage = true
+	PixelUI.style_progress_bar(xp_bar, PixelUI.GREEN)
 	content.add_child(xp_bar)
 
-	var equip_title := PixelUI.make_label("Classe equipada", 18, INK, true)
-	content.add_child(equip_title)
+	content.add_child(PixelUI.make_label("Classe equipada", 18, PixelUI.INK, false))
+	var equip_card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#68414A"))
+	content.add_child(equip_card)
+	equip_card.add_child(PixelUI.make_label(
+		player_class.title if player_class != null else "Aventureiro",
+		16,
+		PixelUI.INK,
+		false
+	))
 
-	var equip_lbl := PixelUI.make_label(player_class.title if player_class != null else "Aventureiro", 16, INK, true)
-	content.add_child(equip_lbl)
 
-	var filler := Control.new()
-	filler.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	filler.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	content.add_child(filler)
-
-	var back_btn := PixelUI.make_button("Voltar", Vector2(0, 46))
-	back_btn.pressed.connect(_on_back)
-	content.add_child(back_btn)
-
-func _stats_grid_add(grid: GridContainer, label: String, value: String, color: Color) -> void:
-	var lbl := PixelUI.make_label(label, 14, INK, false)
-	lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+func _stats_grid_add(grid: GridContainer, label_text: String, value_text: String, color: Color) -> void:
+	var lbl := PixelUI.make_label(label_text, 14, PixelUI.INK, false)
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_child(lbl)
-	var val := PixelUI.make_label(value, 14, color, true)
+
+	var val := PixelUI.make_label(value_text, 15, color, false)
+	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	val.autowrap_mode = TextServer.AUTOWRAP_OFF
-	val.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_child(val)
+
 
 func _on_back() -> void:
 	back_pressed.emit()

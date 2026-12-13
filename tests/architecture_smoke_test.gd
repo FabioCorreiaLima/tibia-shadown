@@ -25,7 +25,7 @@ const EXPECTED_SPELLS: Dictionary = {
 	],
 	"sorcerer": [
 		"exevo vis hur", "exevo flam hur", "exevo max mort", "exevo mort ora",
-		"exevo gran mas vis", "exevo gran mas flam", "utamo vita",
+		"exevo gran mas vis", "exevo gran mas flam", "exura vita", "utamo vita",
 		"exori moe tempo", "exori kor tempo"
 	],
 	"druid": [
@@ -83,14 +83,14 @@ func _run() -> void:
 		)
 
 	var player := load("res://src/entities/player/player_base.tscn").instantiate() as PlayerBase
-	var enemy := load("res://enemies/core/enemies/enemy_base.tscn").instantiate() as EnemyBase
+	var enemy := load("res://src/entities/enemies/enemy_base.tscn").instantiate() as EnemyBase
 	_check(player != null, "Could not instantiate PlayerBase.")
 	_check(enemy != null, "Could not instantiate EnemyBase.")
 	if player == null or enemy == null:
 		_finish()
 		return
 	player.vocation_data = loaded_vocations.get("knight") as VocationData
-	enemy.enemy_data = load("res://enemies/data/mobs/skeleton.tres") as EnemyData
+	enemy.enemy_data = load("res://data/enemies/skeleton.tres") as EnemyData
 	add_child(player)
 	add_child(enemy)
 	enemy.global_position = Vector2(16.0, 0.0)
@@ -103,10 +103,10 @@ func _run() -> void:
 	await get_tree().process_frame
 	_check(enemy.current_health < health_before_cast, "Exori did not damage the nearby enemy.")
 
-	var boss := load("res://enemies/core/bosses/boss_base.tscn").instantiate() as BossBase
+	var boss := load("res://src/entities/bosses/boss_base.tscn").instantiate() as BossBase
 	_check(boss != null, "Could not instantiate BossBase.")
 	if boss != null:
-		boss.boss_data = load("res://enemies/data/bosses/crowned_beholder.tres") as BossData
+		boss.boss_data = load("res://data/bosses/crowned_beholder.tres") as BossData
 		add_child(boss)
 		await get_tree().process_frame
 		_check(boss.current_health == 1800.0, "BossData health was not applied.")

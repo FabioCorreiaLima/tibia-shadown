@@ -5,6 +5,7 @@ const DEFAULT_LOGIN_BACKGROUND: Texture2D = preload("res://assets/image/image_lo
 const DEFAULT_LOGIN_LOGO: Texture2D = preload("res://assets/image/logo_tibia.png")
 const FACEBOOK_LOGO: Texture2D = preload("res://assets/image/uı-fonts/uı-logos/uı-logos/u211.png")
 const DragonHudButtons = preload("res://scripts/ui/dragon_hud_buttons.gd")
+const PixelUI = preload("res://scripts/ui/pixel_ui.gd")
 
 const COLOR_PEACH := Color("#F7C59F")
 const COLOR_INK := Color("#402630")
@@ -94,23 +95,23 @@ func _build_ui() -> void:
 	# Email field
 	var email_label := PixelUI.make_label("E-mail", 18, COLOR_INK)
 	form.add_child(email_label)
-	_email_field := LineEdit.new()
+	_email_field = LineEdit.new()
 	_email_field.placeholder_text = "seu@email.com"
-	_email_field.virtual_keyboard_type := LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
+	_email_field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
 	_email_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_email_field.custom_minimum_size := Vector2(0, 44)
-	_email_field.text_submitted := func(_txt: String) -> void: _password_field.grab_focus()
+	_email_field.custom_minimum_size = Vector2(0, 44)
+	_email_field.text_submitted.connect(func(_txt: String) -> void: _password_field.grab_focus())
 	_apply_underline_style(_email_field)
 	form.add_child(_email_field)
 
 	# Password field
 	var password_label := PixelUI.make_label("Senha", 18, COLOR_INK)
 	form.add_child(password_label)
-	_password_field := LineEdit.new()
+	_password_field = LineEdit.new()
 	_password_field.placeholder_text = "Sua senha"
 	_password_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_password_field.custom_minimum_size := Vector2(0, 44)
-	_password_field.text_submitted := func(_txt: String) -> void: _submit_login()
+	_password_field.custom_minimum_size = Vector2(0, 44)
+	_password_field.text_submitted.connect(func(_txt: String) -> void: _submit_login())
 	_apply_underline_style(_password_field)
 	form.add_child(_password_field)
 
@@ -134,7 +135,7 @@ func _build_ui() -> void:
 	buttons_row.add_theme_constant_override("separation", 16)
 	form.add_child(buttons_row)
 
-	var forgot_btn := PixelUI.make_link_button("Esqueceu a senha?", HorizontalAlignment.ALIGNMENT_LEFT)
+	var forgot_btn := _make_link_button("Esqueceu a senha?", HORIZONTAL_ALIGNMENT_LEFT)
 	forgot_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
 	buttons_row.add_child(forgot_btn)
 
@@ -208,15 +209,15 @@ func _make_label(text_value: String, font_size: int, color: Color, bold_outline:
 	if bold_outline:
 		lbl.add_theme_color_override("font_outline_color", Color(1, 1, 1, 0.25))
 		lbl.add_theme_constant_override("outline_size", 1)
-	lbl.autowrap_mode := TextServer.AUTOWRAP_WORD_SMART
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return lbl
 
 func _make_button(text_value: String, btn_size: Vector2, font_size: int) -> Button:
 	var btn := Button.new()
 	btn.text = text_value
 	btn.custom_minimum_size = btn_size
-	btn.size_flags_horizontal := Control.SIZE_SHRINK_CENTER
-	btn.size_flags_vertical := Control.SIZE_SHRINK_CENTER
+	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_apply_font(btn, font_size)
 	btn.add_theme_color_override("font_color", COLOR_LIGHT_TEXT)
 	btn.add_theme_color_override("font_hover_color", Color.WHITE)
@@ -230,10 +231,10 @@ func _make_button(text_value: String, btn_size: Vector2, font_size: int) -> Butt
 func _make_link_button(text_value: String, align: HorizontalAlignment) -> Button:
 	var btn := Button.new()
 	btn.text = text_value
-	btn.flat := true
-	btn.alignment := align
-	btn.size_flags_horizontal := Control.SIZE_EXPAND_FILL
-	btn.custom_minimum_size := Vector2(0, 32)
+	btn.flat = true
+	btn.alignment = align
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn.custom_minimum_size = Vector2(0, 32)
 	_apply_font(btn, 14)
 	btn.add_theme_color_override("font_color", COLOR_INK)
 	btn.add_theme_color_override("font_hover_color", COLOR_TERRACOTTA)
@@ -262,8 +263,8 @@ func _update_responsive_layout() -> void:
 		_logo.custom_minimum_size = Vector2(logo_side, logo_side * 0.90)
 
 func _toggle_password_visibility(button: Button) -> void:
-	_password_field.secret := not _password_field.secret
-	button.text := "◉" if _password_field.secret else "◎"
+	_password_field.secret = not _password_field.secret
+	button.text = "◉" if _password_field.secret else "◎"
 
 func _submit_login() -> void:
 	login_submitted.emit(_email_field.text.strip_edges(), _password_field.text)
