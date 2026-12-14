@@ -1,7 +1,7 @@
 extends Control
 
 const PixelUI = preload("res://scripts/ui/pixel_ui.gd")
-const HUB_SCENE := "res://scenes/ui/MainHubScreen.tscn"
+const HUB_SCENE := "res://scenes/world/hub_world.tscn"
 
 signal character_selected(character_data: Dictionary)
 signal close_pressed

@@ -1,0 +1,196 @@
+{
+ "tile": 16,
+ "size": [
+  768,
+  640
+ ],
+ "spawn": [
+  392,
+  448
+ ],
+ "walls": [
+  [
+   362,
+   320,
+   60,
+   46
+  ],
+  [
+   128,
+   128,
+   144,
+   112
+  ],
+  [
+   496,
+   128,
+   144,
+   112
+  ],
+  [
+   128,
+   448,
+   144,
+   112
+  ],
+  [
+   496,
+   448,
+   144,
+   112
+  ],
+  [
+   660,
+   216,
+   18,
+   12
+  ],
+  [
+   240,
+   302,
+   28,
+   16
+  ],
+  [
+   0,
+   0,
+   768,
+   32
+  ],
+  [
+   0,
+   608,
+   768,
+   32
+  ],
+  [
+   0,
+   0,
+   32,
+   640
+  ],
+  [
+   736,
+   0,
+   32,
+   640
+  ],
+  [
+   74,
+   316,
+   12,
+   12
+  ],
+  [
+   90,
+   380,
+   12,
+   12
+  ],
+  [
+   666,
+   300,
+   12,
+   12
+  ],
+  [
+   682,
+   380,
+   12,
+   12
+  ],
+  [
+   314,
+   508,
+   12,
+   12
+  ],
+  [
+   442,
+   524,
+   12,
+   12
+  ],
+  [
+   48,
+   80,
+   288,
+   16
+  ],
+  [
+   448,
+   80,
+   272,
+   16
+  ]
+ ],
+ "portal": [
+  392,
+  64
+ ],
+ "npcs": [
+  {
+   "id": "merchant",
+   "name": "Mercador Bruno",
+   "pos": [
+    200,
+    260
+   ],
+   "role": "shop",
+   "merchant": "general",
+   "greeting": "Bem-vindo! Poções, cordas, anéis e amuletos. Quer dar uma olhada?"
+  },
+  {
+   "id": "smith",
+   "name": "Ferreira Tália",
+   "pos": [
+    584,
+    260
+   ],
+   "role": "shop",
+   "merchant": "smith",
+   "greeting": "Armas e armaduras feitas aqui mesmo, na forja. Escolha com calma."
+  },
+  {
+   "id": "banker",
+   "name": "Banqueira Odete",
+   "pos": [
+    200,
+    428
+   ],
+   "role": "bank",
+   "greeting": "Ouro guardado no banco não se perde nas caçadas. Quer depositar ou sacar?"
+  },
+  {
+   "id": "mage",
+   "name": "Maga Selene",
+   "pos": [
+    584,
+    428
+   ],
+   "role": "shop",
+   "merchant": "magic",
+   "greeting": "Varinhas, bastões e grimórios para quem usa magia."
+  },
+  {
+   "id": "quest",
+   "name": "Mestra Iara",
+   "pos": [
+    280,
+    340
+   ],
+   "role": "quests",
+   "greeting": "Tenho missões para quem tem coragem. E uma recompensa por dia para quem aparece."
+  },
+  {
+   "id": "guard",
+   "name": "Guarda Rui",
+   "pos": [
+    354,
+    112
+   ],
+   "role": "talk",
+   "greeting": "O portal leva às terras de caça. Novas regiões abrem conforme você fica mais forte."
+  }
+ ]
+}

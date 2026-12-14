@@ -50,17 +50,32 @@ static func detail(item_id: String, quantity: int = 1, actions: Array = [], note
 	grid.add_theme_constant_override("h_separation", 14)
 	grid.add_theme_constant_override("v_separation", 3)
 	v.add_child(grid)
-	for pair in [["attack", "Ataque"], ["defense", "Defesa"], ["armor", "Armadura"]]:
+	# Numbers are compared with what is worn in the same slot.
+	var worn_slot := str(item.get("slot", ""))
+	var worn_id := str(PlayerInventory.equipped(worn_slot)) if not worn_slot.is_empty() else ""
+	var worn := ItemDatabase.attributes(worn_id) if not worn_id.is_empty() and worn_id != item_id else {}
+	var mine := ItemDatabase.attributes(item_id)
+	if item.has("damage"):
+		_stat(grid, "Dano", str(item["damage"]) + _diff_text(mine, worn, "damage"), _diff_color(mine, worn, "damage"))
+	for pair in [["attack", "Ataque"], ["defense", "Defesa"], ["armor", "Armadura"], ["range", "Alcance"]]:
 		if item.has(pair[0]):
-			_stat(grid, pair[1], str(int(item[pair[0]])), PixelUI.LIGHT_TEXT)
+			_stat(grid, pair[1], str(int(item[pair[0]])) + _diff_text(mine, worn, pair[0]), _diff_color(mine, worn, pair[0]))
+	if item.has("element"):
+		_stat(grid, "Elemento", str(item["element"]), Color("#F0A65E"))
+	if int(item.get("hands", 1)) == 2:
+		_stat(grid, "Mãos", "Duas mãos", PixelUI.LIGHT_TEXT)
 	if item.has("bonus"):
 		_stat(grid, "Bônus", str(item["bonus"]), Color("#8EE08A"))
 	if item.has("effect"):
 		_stat(grid, "Efeito", str(item["effect"]), Color("#8FD3F0"))
 	if ItemDatabase.is_equipment(item_id):
 		var needed := int(item.get("level", 1))
-		_stat(grid, "Nível", "%d+" % needed, PixelUI.LIGHT_TEXT)
-		_stat(grid, "Vocação", ItemDatabase.vocation_text(item_id), PixelUI.LIGHT_TEXT)
+		var problem := str(PlayerInventory.equip_problem(item_id))
+		var bad := Color("#F07A6A")
+		_stat(grid, "Nível", "%d+" % needed, bad if problem.begins_with("Requer") else PixelUI.LIGHT_TEXT)
+		_stat(grid, "Vocação", ItemDatabase.vocation_text(item_id), bad if problem.begins_with("Só") else PixelUI.LIGHT_TEXT)
+	if not worn.is_empty():
+		v.add_child(PixelUI.make_label("Comparado com %s, que você usa." % str(ItemDatabase.get_item(worn_id).get("name", "")), 12, PixelUI.MUTED_TEXT, false))
 
 	var desc := PixelUI.make_label("\"%s\"" % str(item.get("desc", "")), 13, PixelUI.MUTED_TEXT, false)
 	v.add_child(desc)
@@ -97,7 +112,8 @@ static func listing(item_id: String, quantity: int, price_text: String, selected
 	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	card.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
-			on_press.call()
+			if on_press.is_valid():
+				on_press.call()
 	)
 
 	var row := HBoxContainer.new()
@@ -145,6 +161,24 @@ static func listing(item_id: String, quantity: int, price_text: String, selected
 		price_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		price.add_child(price_lbl)
 	return card
+
+
+static func _diff_text(mine: Dictionary, worn: Dictionary, key: String) -> String:
+	if worn.is_empty() or not mine.has(key):
+		return ""
+	var diff := float(mine[key]) - float(worn.get(key, 0.0))
+	if is_zero_approx(diff):
+		return ""
+	return "  (%s%d)" % ["+" if diff > 0.0 else "", int(round(diff))]
+
+
+static func _diff_color(mine: Dictionary, worn: Dictionary, key: String) -> Color:
+	if worn.is_empty() or not mine.has(key):
+		return PixelUI.LIGHT_TEXT
+	var diff := float(mine[key]) - float(worn.get(key, 0.0))
+	if is_zero_approx(diff):
+		return PixelUI.LIGHT_TEXT
+	return Color("#8EE08A") if diff > 0.0 else Color("#F07A6A")
 
 
 static func _stat(grid: GridContainer, label_text: String, value_text: String, color: Color) -> void:

@@ -78,7 +78,7 @@ func on_options_pressed() -> void:
 	options_menu_instance.back_pressed.connect(on_options_back_pressed.bind(options_menu_instance))
 
 func on_quit_pressed() -> void:
-	ScreenTransition.transition_to_scene('res://scenes/ui/MainHubScreen.tscn', true)
+	ScreenTransition.transition_to_scene('res://scenes/world/hub_world.tscn', true)
 
 func on_options_back_pressed(options_menu: Node):
 	ScreenTransition.transition()

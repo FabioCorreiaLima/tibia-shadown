@@ -38,6 +38,7 @@ ChatManager="*res://scenes/auto_load/chat_manager.tscn"
 DatabaseManager="*res://scenes/auto_load/database_manager.tscn"
 DataPersistenceManager="*res://scenes/auto_load/data_persistence_manager.tscn"
 PlayerInventory="*res://scenes/auto_load/player_inventory.tscn"
+NetworkManager="*res://scenes/auto_load/network_manager.tscn"
 
 [debug]
 

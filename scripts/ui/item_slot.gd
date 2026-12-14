@@ -14,6 +14,11 @@ var selected := false:
 		selected = value
 		queue_redraw()
 
+## Drag and drop: what this slot holds ({} = nothing to drag), and who
+## handles an item dropped on it (called with the dragged slot's drag_source).
+var drag_source: Dictionary = {}
+var drop_target: Callable = Callable()
+
 var _icon: TextureRect
 var _qty_label: Label
 
@@ -89,3 +94,30 @@ func _draw() -> void:
 			draw_rect(rect, Color(rarity, 0.85), false, 2.0)
 	if selected:
 		draw_rect(Rect2(Vector2(1, 1), size - Vector2(2, 2)), Color("#F2D27A"), false, 3.0)
+
+
+
+func _get_drag_data(_at_position: Vector2) -> Variant:
+	if item_id.is_empty() or drag_source.is_empty():
+		return null
+	var preview := TextureRect.new()
+	preview.texture = ItemDatabase.icon(item_id)
+	preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	preview.custom_minimum_size = size * 0.9
+	preview.size = size * 0.9
+	preview.modulate = Color(1, 1, 1, 0.85)
+	var holder := Control.new()
+	holder.add_child(preview)
+	preview.position = -preview.size * 0.5
+	set_drag_preview(holder)
+	return {"item_slot_drag": true, "source": drag_source.duplicate(), "item_id": item_id}
+
+
+func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
+	return drop_target.is_valid() and data is Dictionary and bool(data.get("item_slot_drag", false))
+
+
+func _drop_data(_at_position: Vector2, data: Variant) -> void:
+	if drop_target.is_valid():
+		drop_target.call(data.get("source", {}))

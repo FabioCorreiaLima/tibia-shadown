@@ -100,7 +100,7 @@ func _build_equipment() -> Control:
 	doll.add_theme_constant_override("h_separation", 6)
 	doll.add_theme_constant_override("v_separation", 6)
 	row.add_child(doll)
-	var layout := ["amulet", "head", "backpack", "weapon", "body", "shield", "ring", "legs", "", "", "boots", ""]
+	var layout := ["amulet", "head", "backpack", "weapon", "body", "shield", "ring", "legs", "ammo", "", "boots", ""]
 	for slot_name in layout:
 		if slot_name == "":
 			var spacer := Control.new()
@@ -110,6 +110,7 @@ func _build_equipment() -> Control:
 		var slot := ItemSlot.new(SLOT_SIZE)
 		slot.name = "Equip_%s" % slot_name
 		slot.pressed.connect(_select_equip.bind(slot_name))
+		slot.drop_target = _on_drop.bind({"kind": "equip", "slot": slot_name})
 		doll.add_child(slot)
 		_equip_slots[slot_name] = slot
 
@@ -145,13 +146,17 @@ func _refresh() -> void:
 		var slot: ItemSlot = _bag_slots[i]
 		if i < bag.size():
 			slot.set_item(bag[i]["id"], int(bag[i]["qty"]))
+			slot.drag_source = {"kind": "bag", "index": i}
 		else:
 			slot.set_item("", 0)
+			slot.drag_source = {}
+		slot.drop_target = _on_drop.bind({"kind": "bag", "index": i})
 		slot.selected = _selection.get("kind", "") == "bag" and int(_selection.get("index", -1)) == i
 	for slot_name in _equip_slots:
 		var slot: ItemSlot = _equip_slots[slot_name]
 		var worn := PlayerInventory.equipped(slot_name)
-		slot.set_item(worn, 1, slot_name)
+		slot.set_item(worn, PlayerInventory.ammo_count if slot_name == "ammo" else 1, slot_name)
+		slot.drag_source = {} if worn.is_empty() else {"kind": "equip", "slot": slot_name}
 		slot.selected = _selection.get("kind", "") == "equip" and _selection.get("slot", "") == slot_name
 	var totals := PlayerInventory.totals()
 	for key in ["attack", "defense", "armor"]:
@@ -244,6 +249,28 @@ func _drop(index: int) -> void:
 	_selection = {}
 	_refresh()
 	PixelUI.show_toast(self, "Largou: %s" % item_name, PixelUI.MUTED_TEXT)
+
+
+## Drag and drop between bag slots and the character's equipment.
+func _on_drop(source: Dictionary, target: Dictionary) -> void:
+	var from_kind := str(source.get("kind", ""))
+	var to_kind := str(target.get("kind", ""))
+	if from_kind == "bag" and to_kind == "bag":
+		var from := int(source["index"])
+		PlayerInventory.move_in_bag(from, mini(int(target["index"]), PlayerInventory.bag.size() - 1))
+		_selection = {"kind": "bag", "index": mini(int(target["index"]), PlayerInventory.bag.size() - 1)}
+		_refresh()
+	elif from_kind == "bag" and to_kind == "equip":
+		var index := int(source["index"])
+		if index >= PlayerInventory.bag.size():
+			return
+		var item_slot := str(ItemDatabase.get_item(str(PlayerInventory.bag[index]["id"])).get("slot", ""))
+		if item_slot != str(target["slot"]):
+			PixelUI.show_toast(self, "Esse item não vai em %s." % ItemDatabase.SLOT_NAMES.get(str(target["slot"]), ""), PixelUI.RED)
+			return
+		_equip(index)
+	elif from_kind == "equip" and to_kind == "bag":
+		_unequip(str(source["slot"]))
 
 
 func _on_back() -> void:

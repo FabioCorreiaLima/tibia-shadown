@@ -45,6 +45,7 @@ func _ready() -> void:
 		base_movement_speed = vocation.movement_speed
 	else:
 		velocity_component.max_speed = player_class.move_speed
+	_apply_equipment_bonuses()
 	health_component.current_health = health_component.max_health
 	player_texture.animation_finished.connect(_on_player_animation_finished)
 	mobile_controls.set_pause_button_visible(!town_mode)
@@ -180,3 +181,19 @@ func on_arena_difficulty_increased(difficulty: int):
 		var is_thirty_second_interval = (difficulty % 6) == 0
 		if is_thirty_second_interval:
 			health_component.heal(health_regeneration_quantity)
+
+
+
+## Adds what the worn equipment gives (bag screen) to this character.
+func _apply_equipment_bonuses() -> void:
+	var inventory := get_node_or_null("/root/PlayerInventory")
+	if inventory == null:
+		return
+	var bonus: Dictionary = inventory.combat_bonuses()
+	health_component.max_health += float(bonus.get("max_health", 0.0))
+	var speed := float(bonus.get("speed", 0.0)) * 0.5
+	velocity_component.max_speed = maxi(velocity_component.max_speed + int(round(speed)), 10)
+	base_movement_speed = maxf(base_movement_speed + speed, 10.0)
+	base_defense += float(bonus.get("defense", 0.0))
+	base_damage_multiplier = float(bonus.get("damage_multiplier", 1.0))
+	damage_multiplier = base_damage_multiplier

@@ -6,7 +6,8 @@ extends RefCounted
 const ICON_DIR := "res://assets/items/"
 
 ## Equipment slots in the order the paperdoll shows them.
-const SLOTS := ["amulet", "head", "backpack", "weapon", "body", "shield", "ring", "legs", "boots"]
+const SLOTS := ["amulet", "head", "backpack", "weapon", "body", "shield", "ring", "legs", "ammo", "boots"]
+const DATA_PATH := "res://data/items/items.json"
 
 const SLOT_NAMES := {
 	"amulet": "Amuleto",
@@ -17,6 +18,7 @@ const SLOT_NAMES := {
 	"shield": "Escudo",
 	"ring": "Anel",
 	"legs": "Pernas",
+	"ammo": "Munição",
 	"boots": "Botas",
 }
 
@@ -30,6 +32,7 @@ const SLOT_PLACEHOLDER := {
 	"shield": "shield_iron",
 	"ring": "ring_life",
 	"legs": "legs_plate",
+	"ammo": "arrow",
 	"boots": "boots_steel",
 }
 
@@ -50,8 +53,15 @@ const CATEGORIES := {
 }
 
 const TYPE_NAMES := {
-	"weapon": "Arma",
+	"sword": "Espada",
+	"axe": "Machado",
+	"club": "Clava",
+	"distance": "Distância",
+	"ammo": "Munição",
+	"wand": "Varinha",
+	"rod": "Bastão",
 	"shield": "Escudo",
+	"spellbook": "Grimório",
 	"head": "Capacete",
 	"body": "Armadura",
 	"legs": "Calças",
@@ -63,6 +73,8 @@ const TYPE_NAMES := {
 	"tool": "Ferramenta",
 }
 
+const WEAPON_TYPES := ["sword", "axe", "club", "distance", "wand", "rod"]
+
 const VOCATION_NAMES := {
 	"knight": "Cavaleiro",
 	"paladin": "Paladino",
@@ -70,59 +82,71 @@ const VOCATION_NAMES := {
 	"druid": "Druida",
 }
 
-## Fields: name, type, slot (equipment slot or ""), rarity, icon, level,
-## vocations (empty = all), attack, defense, armor, bonus (text), effect
-## (consumables), price (buy), sell, stack, desc.
-const ITEMS := {
-	"sword_short": {"name": "Espada Curta", "type": "weapon", "slot": "weapon", "rarity": "common", "attack": 8, "defense": 6, "level": 1, "vocations": ["knight", "paladin"], "price": 60, "sell": 15, "desc": "Lâmina simples de ferro, boa para quem está começando."},
-	"sword_steel": {"name": "Espada de Aço", "type": "weapon", "slot": "weapon", "rarity": "uncommon", "attack": 16, "defense": 12, "level": 8, "vocations": ["knight"], "price": 420, "sell": 110, "desc": "Forjada nas oficinas da cidade, equilibrada e resistente."},
-	"sword_fire": {"name": "Lâmina Flamejante", "type": "weapon", "slot": "weapon", "rarity": "epic", "attack": 30, "defense": 18, "level": 30, "vocations": ["knight"], "bonus": "+10% dano de fogo", "price": 4800, "sell": 1200, "desc": "O metal nunca esfria. Queima quem estiver no caminho."},
-	"axe": {"name": "Machado de Batalha", "type": "weapon", "slot": "weapon", "rarity": "uncommon", "attack": 20, "defense": 8, "level": 12, "vocations": ["knight"], "price": 640, "sell": 160, "desc": "Pesado, mas abre caminho entre escudos."},
-	"mace": {"name": "Maça Cravejada", "type": "weapon", "slot": "weapon", "rarity": "rare", "attack": 24, "defense": 14, "level": 20, "vocations": ["knight"], "price": 1500, "sell": 380, "desc": "Cravos de aço que amassam qualquer armadura."},
-	"bow": {"name": "Arco de Caça", "type": "weapon", "slot": "weapon", "rarity": "uncommon", "attack": 18, "defense": 0, "level": 8, "vocations": ["paladin"], "bonus": "Alcance 6", "price": 520, "sell": 130, "desc": "Madeira flexível e corda trançada. Preciso a distância."},
-	"staff_wood": {"name": "Cajado da Floresta", "type": "weapon", "slot": "weapon", "rarity": "uncommon", "attack": 14, "defense": 4, "level": 8, "vocations": ["druid"], "bonus": "+8% cura", "price": 480, "sell": 120, "desc": "Uma esmeralda viva pulsa no topo do cajado."},
-	"staff_arcane": {"name": "Cajado Arcano", "type": "weapon", "slot": "weapon", "rarity": "rare", "attack": 22, "defense": 6, "level": 20, "vocations": ["sorcerer"], "bonus": "+10% dano mágico", "price": 1800, "sell": 450, "desc": "Concentra energia arcana em um cristal violeta."},
-	"shield_wood": {"name": "Escudo de Madeira", "type": "shield", "slot": "shield", "rarity": "common", "defense": 10, "level": 1, "vocations": [], "price": 40, "sell": 10, "desc": "Tábuas reforçadas com um disco de ferro."},
-	"shield_iron": {"name": "Escudo de Ferro", "type": "shield", "slot": "shield", "rarity": "uncommon", "defense": 18, "level": 10, "vocations": ["knight", "paladin"], "price": 520, "sell": 130, "desc": "Chapa grossa que segura golpes pesados."},
-	"shield_royal": {"name": "Escudo Real", "type": "shield", "slot": "shield", "rarity": "legendary", "defense": 32, "level": 40, "vocations": ["knight", "paladin"], "bonus": "+5% resistência a tudo", "price": 9500, "sell": 2400, "desc": "Carrega o brasão da antiga guarda do reino."},
-	"helmet_leather": {"name": "Capacete de Couro", "type": "head", "slot": "head", "rarity": "common", "armor": 1, "level": 1, "vocations": [], "price": 25, "sell": 6, "desc": "Couro curtido que protege de arranhões."},
-	"helmet_steel": {"name": "Elmo de Aço", "type": "head", "slot": "head", "rarity": "rare", "armor": 6, "level": 15, "vocations": ["knight", "paladin"], "price": 1100, "sell": 280, "desc": "Elmo com viseira e uma pluma vermelha."},
-	"hood_mage": {"name": "Capuz Místico", "type": "head", "slot": "head", "rarity": "uncommon", "armor": 2, "level": 8, "vocations": ["sorcerer", "druid"], "bonus": "+5 mana", "price": 380, "sell": 95, "desc": "Tecido encantado que guarda energia mágica."},
-	"armor_leather": {"name": "Armadura de Couro", "type": "body", "slot": "body", "rarity": "common", "armor": 4, "level": 1, "vocations": [], "price": 70, "sell": 18, "desc": "Leve e confortável para longas caçadas."},
-	"armor_plate": {"name": "Armadura de Placas", "type": "body", "slot": "body", "rarity": "rare", "armor": 11, "level": 20, "vocations": ["knight", "paladin"], "price": 2200, "sell": 550, "desc": "Placas de aço sobrepostas. Pesada e muito segura."},
-	"robe_mage": {"name": "Manto Azul", "type": "body", "slot": "body", "rarity": "uncommon", "armor": 5, "level": 10, "vocations": ["sorcerer", "druid"], "bonus": "+10 mana", "price": 640, "sell": 160, "desc": "Bordado com fios de ouro e runas de proteção."},
-	"legs_leather": {"name": "Calça de Couro", "type": "legs", "slot": "legs", "rarity": "common", "armor": 1, "level": 1, "vocations": [], "price": 30, "sell": 8, "desc": "Proteção básica para as pernas."},
-	"legs_plate": {"name": "Calça de Placas", "type": "legs", "slot": "legs", "rarity": "rare", "armor": 7, "level": 20, "vocations": ["knight", "paladin"], "price": 1600, "sell": 400, "desc": "Combina com a armadura de placas."},
-	"boots_leather": {"name": "Botas de Couro", "type": "boots", "slot": "boots", "rarity": "common", "armor": 1, "level": 1, "vocations": [], "price": 20, "sell": 5, "desc": "Solado firme para andar longe."},
-	"boots_steel": {"name": "Botas de Aço", "type": "boots", "slot": "boots", "rarity": "uncommon", "armor": 3, "level": 12, "vocations": [], "bonus": "+5 velocidade", "price": 700, "sell": 175, "desc": "Biqueira de aço e passos firmes."},
-	"amulet_ruby": {"name": "Amuleto de Rubi", "type": "amulet", "slot": "amulet", "rarity": "rare", "armor": 1, "level": 15, "vocations": [], "bonus": "+20 vida", "price": 1300, "sell": 330, "desc": "A pedra aquece quando o perigo se aproxima."},
-	"amulet_sapphire": {"name": "Amuleto de Safira", "type": "amulet", "slot": "amulet", "rarity": "epic", "armor": 2, "level": 25, "vocations": ["sorcerer", "druid"], "bonus": "+40 mana", "price": 3600, "sell": 900, "desc": "Guarda o brilho de um lago congelado."},
-	"ring_life": {"name": "Anel da Vida", "type": "ring", "slot": "ring", "rarity": "uncommon", "level": 5, "vocations": [], "bonus": "Regenera 2 vida/s", "price": 450, "sell": 110, "desc": "Uma pequena esmeralda que acelera a cura."},
-	"ring_power": {"name": "Anel do Poder", "type": "ring", "slot": "ring", "rarity": "legendary", "level": 35, "vocations": [], "bonus": "+8% dano", "price": 8000, "sell": 2000, "desc": "Dizem que pertenceu a um rei esquecido."},
-	"backpack": {"name": "Mochila de Couro", "type": "backpack", "slot": "backpack", "rarity": "common", "level": 1, "vocations": [], "bonus": "20 espaços", "price": 20, "sell": 5, "desc": "Guarda tudo o que você encontra pelo caminho."},
-	"potion_health": {"name": "Poção de Vida", "type": "consumable", "slot": "", "rarity": "common", "effect": "Recupera 150 de vida", "level": 1, "vocations": [], "price": 45, "sell": 10, "stack": 100, "desc": "Líquido vermelho de gosto amargo."},
-	"potion_mana": {"name": "Poção de Mana", "type": "consumable", "slot": "", "rarity": "common", "effect": "Recupera 80 de mana", "level": 1, "vocations": [], "price": 50, "sell": 12, "stack": 100, "desc": "Brilha em azul mesmo no escuro."},
-	"potion_antidote": {"name": "Antídoto", "type": "consumable", "slot": "", "rarity": "common", "effect": "Cura envenenamento", "level": 1, "vocations": [], "price": 30, "sell": 7, "stack": 100, "desc": "Feito com ervas do pântano."},
-	"scroll_xp": {"name": "Pergaminho da Sabedoria", "type": "consumable", "slot": "", "rarity": "rare", "effect": "+25% de experiência na próxima caçada", "level": 1, "vocations": [], "price": 150, "sell": 35, "stack": 20, "desc": "Palavras antigas que aguçam a mente."},
-	"rope": {"name": "Corda", "type": "tool", "slot": "", "rarity": "common", "effect": "Sobe por buracos", "level": 1, "vocations": [], "price": 50, "sell": 8, "stack": 1, "desc": "Útil para escapar de armadilhas."},
-	"torch": {"name": "Tocha", "type": "tool", "slot": "", "rarity": "common", "effect": "Ilumina por 60s", "level": 1, "vocations": [], "price": 4, "sell": 1, "stack": 20, "desc": "Ilumina áreas escuras."},
-}
+## Items come from data/items/items.json, built by tools/items/build_items.py.
+## Fields: name, type, slot (equipment slot or ""), rarity, level,
+## vocations (empty = all), attack, defense, armor, damage, element, range,
+## hands, bonus (text), effect (consumables), price (buy), sell, stack, desc.
+static var _items: Dictionary = {}
+static var _order: Array[String] = []
+static var _merchants: Dictionary = {}
 
-const SHOP_STOCK := [
-	"potion_health", "potion_mana", "potion_antidote", "scroll_xp", "rope", "torch",
-	"sword_short", "sword_steel", "axe", "mace", "bow", "staff_wood", "staff_arcane",
-	"shield_wood", "shield_iron", "helmet_leather", "hood_mage", "helmet_steel",
-	"armor_leather", "robe_mage", "armor_plate", "legs_leather", "legs_plate",
-	"boots_leather", "boots_steel", "amulet_ruby", "ring_life",
-]
+
+static func _ensure_loaded() -> void:
+	if not _items.is_empty():
+		return
+	var file := FileAccess.open(DATA_PATH, FileAccess.READ)
+	if file == null:
+		push_error("ItemDatabase: cannot open %s" % DATA_PATH)
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if not parsed is Dictionary:
+		push_error("ItemDatabase: bad JSON in %s" % DATA_PATH)
+		return
+	_items = parsed.get("items", {})
+	_merchants = parsed.get("merchants", {})
+	_order.clear()
+	for key in _items.keys():
+		_order.append(str(key))
+
+
+static func all_ids() -> Array[String]:
+	_ensure_loaded()
+	return _order.duplicate()
 
 
 static func has(item_id: String) -> bool:
-	return ITEMS.has(item_id)
+	_ensure_loaded()
+	return _items.has(item_id)
 
 
 static func get_item(item_id: String) -> Dictionary:
-	return ITEMS.get(item_id, {})
+	_ensure_loaded()
+	return _items.get(item_id, {})
+
+
+## Items an NPC sells: "general" (Mercado), "smith" (Ferreiro), "magic".
+static func merchant_stock(merchant: String = "general") -> Array[String]:
+	_ensure_loaded()
+	var ids: Array[String] = []
+	for item_id in _merchants.get(merchant, {}).get("items", []):
+		ids.append(str(item_id))
+	return ids
+
+
+static func merchant_name(merchant: String) -> String:
+	_ensure_loaded()
+	return str(_merchants.get(merchant, {}).get("name", "Mercado"))
+
+
+## Every item that any NPC sells, without repeats.
+static func all_stock() -> Array[String]:
+	_ensure_loaded()
+	var ids: Array[String] = []
+	for key in _merchants.keys():
+		for item_id in merchant_stock(str(key)):
+			if not ids.has(item_id):
+				ids.append(item_id)
+	return ids
 
 
 static func icon(item_id: String) -> Texture2D:
@@ -147,13 +171,13 @@ static func type_name(item_id: String) -> String:
 
 
 static func category(item_id: String) -> String:
-	match str(get_item(item_id).get("type", "")):
-		"weapon":
-			return "weapon"
-		"shield", "head", "body", "legs", "boots":
-			return "armor"
-		"amulet", "ring", "backpack":
-			return "accessory"
+	var kind := str(get_item(item_id).get("type", ""))
+	if WEAPON_TYPES.has(kind) or kind == "ammo":
+		return "weapon"
+	if ["shield", "spellbook", "head", "body", "legs", "boots"].has(kind):
+		return "armor"
+	if ["amulet", "ring", "backpack"].has(kind):
+		return "accessory"
 	return "consumable"
 
 
@@ -166,7 +190,7 @@ static func is_usable(item_id: String) -> bool:
 
 
 static func max_stack(item_id: String) -> int:
-	if is_equipment(item_id):
+	if is_equipment(item_id) and not get_item(item_id).has("stack"):
 		return 1
 	return int(get_item(item_id).get("stack", 1))
 
@@ -184,6 +208,8 @@ static func vocation_text(item_id: String) -> String:
 ## Short line for listings: the stat that matters most for this item.
 static func key_stat(item_id: String) -> String:
 	var item := get_item(item_id)
+	if item.has("damage"):
+		return "Dano %s" % str(item["damage"])
 	if item.has("attack"):
 		return "Ataque %d" % int(item["attack"])
 	if item.has("defense"):
@@ -193,3 +219,45 @@ static func key_stat(item_id: String) -> String:
 	if item.has("bonus"):
 		return str(item["bonus"])
 	return str(item.get("effect", ""))
+
+
+## Numbers that can be compared between two items of the same slot.
+static func attributes(item_id: String) -> Dictionary:
+	var item := get_item(item_id)
+	var out := {}
+	for key in ["attack", "defense", "armor", "range"]:
+		if item.has(key):
+			out[key] = float(item[key])
+	if item.has("damage"):
+		var parts := str(item["damage"]).split("-")
+		if parts.size() == 2:
+			out["damage"] = (float(parts[0]) + float(parts[1])) * 0.5
+	return out
+
+
+## Picks a random item for hunt loot, weighted by rarity, up to max_level.
+static func random_loot(max_level: int, rng: RandomNumberGenerator = null) -> String:
+	_ensure_loaded()
+	if rng == null:
+		rng = RandomNumberGenerator.new()
+		rng.randomize()
+	var weights := {"common": 50.0, "uncommon": 25.0, "rare": 10.0, "epic": 3.0, "legendary": 0.6}
+	var pool: Array[String] = []
+	var pool_weights: Array[float] = []
+	var total := 0.0
+	for item_id in _order:
+		var item: Dictionary = _items[item_id]
+		if int(item.get("level", 1)) > max_level or str(item.get("type", "")) == "backpack":
+			continue
+		var weight := float(weights.get(str(item.get("rarity", "common")), 1.0))
+		pool.append(item_id)
+		pool_weights.append(weight)
+		total += weight
+	if pool.is_empty():
+		return ""
+	var roll := rng.randf() * total
+	for i in pool.size():
+		roll -= pool_weights[i]
+		if roll <= 0.0:
+			return pool[i]
+	return pool[pool.size() - 1]

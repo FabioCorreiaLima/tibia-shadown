@@ -7,6 +7,7 @@ const SCENES := [
 	"res://scenes/ui/profile_screen.tscn",
 	"res://scenes/ui/missions_screen.tscn",
 	"res://scenes/ui/shop_screen.tscn",
+	"res://scenes/world/hub_world.tscn",
 	"res://scenes/ui/inventory_screen.tscn",
 	"res://scenes/ui/bestiary_screen.tscn",
 	"res://scenes/ui/talent_screen.tscn",

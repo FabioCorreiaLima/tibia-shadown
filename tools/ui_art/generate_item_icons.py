@@ -337,3 +337,219 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+# ------------------------------------------------------------ more shapes
+# Used by tools/items/build_items.py for the full equipment list.
+ORANGE = [c("#FFD08A"), c("#F09A3C"), c("#B8621E"), c("#743A10")]
+ICE = [c("#E8FAFF"), c("#9ADCF0"), c("#5AA8C8"), c("#2E6A88")]
+BLACK = [c("#8A8494"), c("#4E4A58"), c("#2E2B36"), c("#18161E")]
+BRONZE = [c("#F0C890"), c("#C8904E"), c("#94602C"), c("#5E3A16")]
+SILVER = [c("#FFFFFF"), c("#D4D8DE"), c("#9CA4AE"), c("#646B74")]
+TEAL = [c("#B0FFE8"), c("#40D0B0"), c("#1E8E78"), c("#0E5446")]
+CLOTH_RED = [c("#F09A8A"), c("#B8463C"), c("#842A24"), c("#521612")]
+DRAGON = [c("#9CE08A"), c("#4E9E3E"), c("#2E6A26"), c("#183E14")]
+
+PALETTES = {
+    "steel": STEEL, "iron": IRON, "gold": GOLD, "wood": WOOD, "leather": LEATHER,
+    "red": RED, "blue": BLUE, "green": GREEN, "purple": PURPLE, "orange": ORANGE,
+    "ice": ICE, "black": BLACK, "bronze": BRONZE, "silver": SILVER, "teal": TEAL,
+    "cloth_red": CLOTH_RED, "dragon": DRAGON,
+}
+
+
+def crossbow(pal=WOOD, metal=IRON):
+    im = new(); d = ImageDraw.Draw(im)
+    d.line([(6, 26), (22, 10)], fill=pal[1], width=3)
+    d.arc([10, -2, 34, 22], 100, 170, fill=metal[1], width=2)
+    d.arc([10, -2, 34, 22], 100, 170, fill=metal[0], width=1)
+    d.line([(13, 6), (26, 19)], fill=c("#EDE4D0"))
+    d.rectangle([5, 25, 8, 28], fill=pal[2])
+    d.polygon([(22, 8), (27, 5), (25, 10)], fill=metal[1])
+    return outline(im)
+
+
+def spear(pal=STEEL, shaft=WOOD):
+    im = new(); d = ImageDraw.Draw(im)
+    d.line([(4, 29), (22, 11)], fill=shaft[1], width=2)
+    d.polygon([(20, 9), (28, 3), (24, 12)], fill=pal[1])
+    d.line([(21, 10), (28, 3)], fill=pal[0])
+    d.rectangle([19, 11, 21, 13], fill=GOLD[1])
+    return outline(im)
+
+
+def arrows(tip=STEEL, fletch=RED, bolt=False):
+    im = new(); d = ImageDraw.Draw(im)
+    for i, off in enumerate((-4, 0, 4)):
+        x0, y0 = 6 + off, 27
+        x1, y1 = 24 + off, 7
+        d.line([(x0, y0), (x1, y1)], fill=WOOD[1] if not bolt else IRON[1], width=1 if not bolt else 2)
+        d.polygon([(x1 - 1, y1 + 2), (x1 + 3, y1 - 3), (x1 + 2, y1 + 1)], fill=tip[1])
+        d.polygon([(x0, y0 - 3), (x0 - 2, y0 - 1), (x0 + 1, y0 + 1)], fill=fletch[1])
+    return outline(im)
+
+
+def wand(gem=RED, shaft=BLACK):
+    im = new(); d = ImageDraw.Draw(im)
+    d.line([(7, 26), (21, 12)], fill=shaft[1], width=3)
+    d.line([(8, 26), (21, 13)], fill=shaft[0])
+    d.rectangle([5, 25, 8, 28], fill=GOLD[1])
+    d.polygon([(20, 11), (24, 5), (28, 9), (23, 14)], fill=gem[1])
+    d.point((23, 8), fill=gem[0]); d.point((24, 7), fill=(255, 255, 255, 255))
+    for p in [(27, 3), (29, 12), (18, 6)]:
+        d.point(p, fill=gem[0])
+    return outline(im)
+
+
+def rod(orb=GREEN, shaft=WOOD):
+    im = new(); d = ImageDraw.Draw(im)
+    d.line([(6, 28), (20, 13)], fill=shaft[1], width=2)
+    d.line([(17, 13), (21, 9)], fill=shaft[2], width=1)
+    d.line([(21, 17), (25, 13)], fill=shaft[2], width=1)
+    d.ellipse([18, 4, 28, 14], fill=orb[1])
+    d.ellipse([20, 6, 24, 10], fill=orb[0])
+    d.point((21, 7), fill=(255, 255, 255, 255))
+    return outline(im)
+
+
+def spellbook(cover=BLUE, trim=GOLD):
+    im = new(); d = ImageDraw.Draw(im)
+    d.rectangle([7, 5, 25, 27], fill=cover[1])
+    d.rectangle([7, 5, 9, 27], fill=cover[2])
+    d.rectangle([24, 7, 26, 27], fill=c("#EDE4D0"))
+    d.rectangle([12, 10, 21, 20], outline=trim[1])
+    d.ellipse([14, 12, 19, 17], fill=trim[1])
+    d.point((15, 13), fill=trim[0])
+    return outline(im)
+
+
+def round_shield(face, rim, boss):
+    im = new(); d = ImageDraw.Draw(im)
+    d.ellipse([4, 4, 28, 28], fill=rim[1])
+    d.ellipse([7, 7, 25, 25], fill=face[1])
+    d.arc([7, 7, 25, 25], 150, 260, fill=face[0], width=2)
+    d.ellipse([13, 13, 19, 19], fill=boss[1]); d.point((14, 14), fill=boss[0])
+    return outline(im)
+
+
+def tower_shield(face, rim, emblem):
+    im = new(); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([7, 2, 25, 29], 4, fill=rim[1])
+    d.rounded_rectangle([9, 4, 23, 27], 3, fill=face[1])
+    d.line([(9, 5), (9, 26)], fill=face[0])
+    d.polygon([(16, 8), (20, 14), (16, 22), (12, 14)], fill=emblem[1])
+    d.point((15, 11), fill=emblem[0])
+    return outline(im)
+
+
+def wizard_hat(pal, band=GOLD):
+    im = new(); d = ImageDraw.Draw(im)
+    d.polygon([(16, 2), (24, 22), (8, 22)], fill=pal[1])
+    d.line([(16, 3), (9, 21)], fill=pal[0])
+    d.ellipse([3, 20, 29, 27], fill=pal[2])
+    d.rectangle([9, 19, 23, 21], fill=band[1])
+    d.point((16, 12), fill=band[0]); d.point((14, 15), fill=band[0])
+    return outline(im)
+
+
+def crown(pal=GOLD, gem=RED):
+    im = new(); d = ImageDraw.Draw(im)
+    d.polygon([(5, 24), (5, 10), (10, 16), (16, 7), (22, 16), (27, 10), (27, 24)], fill=pal[1])
+    d.rectangle([5, 20, 27, 24], fill=pal[2])
+    d.line([(6, 12), (6, 23)], fill=pal[0])
+    for x, g in [(10, gem), (16, BLUE), (22, gem)]:
+        d.rectangle([x - 1, 21, x + 1, 23], fill=g[1])
+    return outline(im)
+
+
+def winged_helmet(pal, wing=SILVER):
+    im = helmet(pal, None, True)
+    d = ImageDraw.Draw(im)
+    d.polygon([(4, 12), (0, 5), (6, 8)], fill=wing[1])
+    d.polygon([(28, 12), (31, 5), (26, 8)], fill=wing[1])
+    return im
+
+
+def horned_helmet(pal, horn=c("#EDE4D0")):
+    im = helmet(pal, None, True)
+    d = ImageDraw.Draw(im)
+    d.polygon([(6, 14), (2, 4), (9, 11)], fill=horn)
+    d.polygon([(26, 14), (30, 4), (23, 11)], fill=horn)
+    return im
+
+
+def chain_armor(pal, trim):
+    im = armor(pal, trim)
+    d = ImageDraw.Draw(im)
+    for y in range(10, 22, 2):
+        for x in range(9 + (y % 4) // 2, 24, 2):
+            if im.getpixel((x, y))[3] > 0 and im.getpixel((x, y))[:3] != OUTLINE[:3]:
+                d.point((x, y), fill=pal[2])
+    return im
+
+
+def scale_armor(pal, trim):
+    im = armor(pal, trim)
+    d = ImageDraw.Draw(im)
+    for y in range(10, 22, 3):
+        for x in range(9, 24, 3):
+            d.arc([x, y, x + 3, y + 3], 0, 180, fill=pal[0])
+    return im
+
+
+def winged_boots(pal, wing=SILVER):
+    im = boots(pal, pal)
+    d = ImageDraw.Draw(im)
+    for x in (2, 15):
+        d.polygon([(x + 1, 10), (x - 2, 5), (x + 4, 7)], fill=wing[1])
+    return im
+
+
+def necklace(pal=SILVER, gem=BLUE):
+    im = new(); d = ImageDraw.Draw(im)
+    d.arc([6, 3, 26, 26], 20, 160, fill=pal[1], width=2)
+    d.arc([6, 3, 26, 26], 30, 90, fill=pal[0], width=1)
+    d.ellipse([13, 22, 19, 28], fill=gem[1]); d.point((15, 23), fill=gem[0])
+    return outline(im)
+
+
+def star_amulet(pal=GOLD, gem=PURPLE):
+    im = new(); d = ImageDraw.Draw(im)
+    d.arc([6, 2, 26, 24], 200, 340, fill=pal[1], width=1)
+    d.line([(7, 10), (14, 17)], fill=pal[1]); d.line([(25, 10), (18, 17)], fill=pal[1])
+    pts = [(16, 13), (18, 19), (24, 19), (19, 23), (21, 29), (16, 25), (11, 29), (13, 23), (8, 19), (14, 19)]
+    d.polygon(pts, fill=gem[1])
+    d.point((16, 18), fill=gem[0])
+    return outline(im)
+
+
+def club(head=IRON, shaft=WOOD):
+    im = new(); d = ImageDraw.Draw(im)
+    d.line([(6, 28), (18, 15)], fill=shaft[1], width=3)
+    d.polygon([(16, 12), (24, 3), (29, 8), (20, 17)], fill=head[1])
+    d.line([(24, 3), (29, 8)], fill=head[0])
+    d.line([(16, 12), (20, 17)], fill=head[2])
+    return outline(im)
+
+
+def hammer(head=STEEL, shaft=WOOD):
+    im = new(); d = ImageDraw.Draw(im)
+    d.line([(6, 28), (20, 12)], fill=shaft[1], width=2)
+    d.polygon([(14, 6), (22, 0), (30, 8), (22, 14)], fill=head[1])
+    d.line([(22, 0), (30, 8)], fill=head[0])
+    d.line([(14, 6), (22, 14)], fill=head[2])
+    return outline(im)
+
+
+def big_axe(blade=STEEL, shaft=WOOD):
+    im = new(); d = ImageDraw.Draw(im)
+    d.line([(6, 28), (22, 5)], fill=shaft[1], width=2)
+    d.polygon([(16, 2), (28, 2), (30, 14), (22, 18), (18, 10)], fill=blade[1])
+    d.polygon([(14, 10), (8, 6), (8, 16), (14, 14)], fill=blade[1])
+    d.line([(28, 3), (30, 14)], fill=blade[0])
+    d.line([(18, 10), (22, 18)], fill=blade[2])
+    return outline(im)
+
+
+def tunic(pal, trim):
+    return robe(pal, trim)

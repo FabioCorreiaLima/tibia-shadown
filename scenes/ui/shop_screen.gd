@@ -18,10 +18,14 @@ var _category := "all"
 var _selected_id := ""
 var _selected_index := -1
 var _panel: Control
+## Which NPC is selling: "general", "smith", "magic", or "" for everything.
+var merchant := ""
+var _only_mine: CheckBox
+var _only_level: CheckBox
 
 
 func _ready() -> void:
-	var shell := PixelUI.create_modal_shell(self, "Mercado", _on_back, Vector2(900.0, 940.0), " ")
+	var shell := PixelUI.create_modal_shell(self, ItemDatabase.merchant_name(merchant) if not merchant.is_empty() else "Mercado", _on_back, Vector2(900.0, 940.0), " ")
 	_currency_label = shell["subtitle"]
 	_panel = shell["panel"]
 	var body: VBoxContainer = shell["body"]
@@ -49,6 +53,21 @@ func _ready() -> void:
 		chip.pressed.connect(_set_category.bind(key))
 		chips.add_child(chip)
 		_category_buttons[key] = chip
+
+	var toggles := HFlowContainer.new()
+	toggles.add_theme_constant_override("h_separation", 12)
+	body.add_child(toggles)
+	_only_mine = CheckBox.new()
+	_only_mine.name = "OnlyMyVocation"
+	_only_mine.text = "Só da minha vocação"
+	_only_level = CheckBox.new()
+	_only_level.name = "OnlyMyLevel"
+	_only_level.text = "Só do meu nível"
+	for box in [_only_mine, _only_level]:
+		box.add_theme_font_size_override("font_size", 14)
+		box.add_theme_color_override("font_color", PixelUI.LIGHT_TEXT)
+		box.toggled.connect(func(_on: bool) -> void: _refresh())
+		toggles.add_child(box)
 
 	_layout = BoxContainer.new()
 	_layout.vertical = true
@@ -115,9 +134,23 @@ func _set_category(category: String) -> void:
 func _entries() -> Array:
 	var result := []
 	if _mode == "buy":
-		for item_id in ItemDatabase.SHOP_STOCK:
-			if _category == "all" or ItemDatabase.category(item_id) == _category:
-				result.append({"id": item_id, "qty": 1, "index": -1})
+		var stock := ItemDatabase.merchant_stock(merchant) if not merchant.is_empty() else ItemDatabase.all_stock()
+		stock.sort_custom(func(a: String, b: String) -> bool:
+			var la := int(ItemDatabase.get_item(a).get("level", 1))
+			var lb := int(ItemDatabase.get_item(b).get("level", 1))
+			if la != lb:
+				return la < lb
+			return int(ItemDatabase.get_item(a).get("price", 0)) < int(ItemDatabase.get_item(b).get("price", 0))
+		)
+		for item_id in stock:
+			if not (_category == "all" or ItemDatabase.category(item_id) == _category):
+				continue
+			var problem := str(PlayerInventory.equip_problem(item_id)) if ItemDatabase.is_equipment(item_id) else ""
+			if _only_mine.button_pressed and problem.begins_with("Só"):
+				continue
+			if _only_level.button_pressed and problem.begins_with("Requer"):
+				continue
+			result.append({"id": item_id, "qty": 1, "index": -1})
 	else:
 		for i in PlayerInventory.bag.size():
 			var entry: Dictionary = PlayerInventory.bag[i]

@@ -8,6 +8,7 @@ extends SceneTree
 
 const HUB := "res://scenes/ui/MainHubScreen.tscn"
 const GAME := "res://scenes/main/main.tscn"
+const TOWN := "res://scenes/world/hub_world.tscn"
 const RAIL_SHORTCUTS: Array[String] = [
 	"Stats", "Missões", "Mercado", "NPCs", "Chefes", "Premium",
 	"Correio", "Classif.", "Talentos", "Chat", "Dupla", "Evento",
@@ -29,6 +30,7 @@ func _run() -> void:
 	await _check_legacy_back("res://scenes/ui/class_menu.tscn")
 	await _check_legacy_back("res://scenes/ui/meta_menu.tscn")
 	await _check_game_hud_and_pause()
+	await _check_town()
 
 	if _failures.is_empty():
 		print("UI_NAVIGATION_PASSED at ", root.get_visible_rect().size)
@@ -136,8 +138,68 @@ func _check_game_hud_and_pause() -> void:
 		return
 	pause_menu.get_node("%QuitButton").pressed.emit()
 	await _seconds(1.2)
-	if current_scene == null or current_scene.scene_file_path != HUB or paused:
-		_failures.append("Menu principal da pausa não voltou para o hub")
+	if current_scene == null or current_scene.scene_file_path != TOWN or paused:
+		_failures.append("Sair da pausa não voltou para a cidade")
+
+
+func _check_town() -> void:
+	await _open_scene(TOWN)
+	await _frames(5)
+	var town := current_scene
+	if town.get_node_or_null("NPCs") == null or town.get_node("NPCs").get_child_count() < 5:
+		_failures.append("Cidade sem NPCs")
+		return
+	for npc_id in ["merchant", "smith", "banker", "mage", "quest", "guard"]:
+		town.open_npc(npc_id)
+		await _frames(2)
+		var modal := _last_modal(town)
+		if modal == null:
+			_failures.append("NPC %s não abriu conversa" % npc_id)
+			continue
+		var buttons := modal.find_children("*", "Button", true, false)
+		if buttons.size() < 3:
+			_failures.append("Conversa com %s sem opções" % npc_id)
+		modal.queue_free()
+		await _frames(2)
+	town.open_npc("smith")
+	await _frames(2)
+	_last_modal(town).find_child("TradeButton", true, false).pressed.emit()
+	await _frames(3)
+	var shop := town.get_children().filter(func(n: Node) -> bool: return n.get("merchant") == "smith")
+	if shop.is_empty() or shop[0].find_children("Item_sword_steel", "", true, false).is_empty():
+		_failures.append("Ferreiro não abriu a loja de armas")
+	else:
+		shop[0].queue_free()
+	await _frames(2)
+	town.open_portal()
+	await _frames(3)
+	var portal := _last_modal(town)
+	if portal == null or portal.find_children("Stage_*", "", true, false).size() < 5:
+		_failures.append("Portal não mostrou as fases")
+	else:
+		var go := portal.find_child("Stage_dark_forest", true, false).find_child("Go", true, false) as Button
+		if go == null or go.disabled:
+			_failures.append("Portal não deixa entrar na Floresta Sombria")
+		var soon := portal.find_child("Stage_poison_swamp", true, false).find_child("Go", true, false) as Button
+		if soon == null or not soon.disabled:
+			_failures.append("Fase futura deveria aparecer como Em breve")
+		portal.queue_free()
+	await _frames(2)
+	town.find_child("OnlineButton", true, false).pressed.emit()
+	await _frames(2)
+	var online := _last_modal(town)
+	if online == null or online.find_child("HostButton", true, false) == null:
+		_failures.append("Painel Online não abriu")
+	elif online != null:
+		online.queue_free()
+
+
+func _last_modal(town: Node) -> Node:
+	var found: Node = null
+	for child in town.get_children():
+		if str(child.name).begins_with("Modal_") and not child.is_queued_for_deletion():
+			found = child
+	return found
 
 
 func _find_pause_menu(game: Node) -> Node:

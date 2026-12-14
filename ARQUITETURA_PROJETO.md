@@ -412,3 +412,11 @@ Como todos os dados de magias, vocações, talentos e progressão futura irão p
 O `DatabaseManager` emite sinais `database_loaded`, `vocation_data_loaded` e `spell_data_loaded` para notificar quando os dados estão prontos.
 
 **Migração futura:** Quando o banco de dados real estiver disponível, basta substituir a implementação de `load_database()` no `DatabaseManager` para consumir a API/DB real, mantendo a mesma interface para o resto do jogo.
+
+## Equipamentos, cidade e modo online
+
+- **Itens:** `data/items/items.json` traz 107 itens (espadas, machados, clavas, arcos, bestas, lanças, munição, varinhas, bastões, escudos, grimórios, capacetes, armaduras, calças, botas, amuletos, anéis e consumíveis), com nível, vocação, raridade e atributos. A lista e os ícones são gerados por `python3 tools/items/build_items.py`; para criar um item, acrescente uma linha lá. `ItemDatabase` lê o JSON.
+- **Mochila e equipamento:** `PlayerInventory` (autoload) guarda bolsa, equipamento, munição, banco e recompensa diária. Itens de outra vocação ou de nível acima não podem ser equipados. Os atributos equipados entram na caçada (`player.gd` e as habilidades de espada e machado), e a vitória dá espólio.
+- **Cidade:** `scenes/world/hub_world.tscn` abre depois da escolha do personagem. Tem Mercador, Ferreira, Maga (lojas com estoques diferentes), Banqueira, Mestra de missões (recompensa diária) e um portal. O mapa e os NPCs são gerados por `python3 tools/world/build_hub_map.py` (`data/world/hub_layout.json`).
+- **Fases do portal:** `scripts/world/stage_registry.gd`. Uma fase com `scene` vazio aparece como "Em breve"; basta preencher o caminho da cena quando ela existir.
+- **Online:** `NetworkManager` (autoload, ENet do Godot) cria ou entra numa sala por IP e porta e sincroniza posição, nome e vocação dos jogadores na cidade. Não há servidor dedicado: quem cria a sala é o servidor. Teste: `tests/network_test.gd` (rodar um com `-- host` e outro com `-- join`).
