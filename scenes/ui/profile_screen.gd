@@ -4,6 +4,8 @@ signal back_pressed
 
 const PixelUI = preload("res://scripts/ui/pixel_ui.gd")
 
+var _detail_holder: VBoxContainer
+
 
 func _ready() -> void:
 	var shell := PixelUI.create_modal_shell(
@@ -108,15 +110,40 @@ func _ready() -> void:
 	PixelUI.style_progress_bar(xp_bar, PixelUI.GREEN)
 	content.add_child(xp_bar)
 
-	content.add_child(PixelUI.make_label("Classe equipada", 18, PixelUI.INK, false))
+	content.add_child(PixelUI.make_label("Equipamento", 18, PixelUI.GOLD, false))
 	var equip_card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#A8843E"))
 	content.add_child(equip_card)
-	equip_card.add_child(PixelUI.make_label(
-		player_class.title if player_class != null else "Aventureiro",
-		16,
-		PixelUI.INK,
-		false
+	var equip_box := VBoxContainer.new()
+	equip_box.add_theme_constant_override("separation", 8)
+	equip_card.add_child(equip_box)
+
+	var slots := HFlowContainer.new()
+	slots.add_theme_constant_override("h_separation", 6)
+	slots.add_theme_constant_override("v_separation", 6)
+	equip_box.add_child(slots)
+	for slot_name in ItemDatabase.SLOTS:
+		var slot := ItemSlot.new(48.0)
+		slot.set_item(PlayerInventory.equipped(slot_name), 1, slot_name)
+		slot.pressed.connect(_show_item.bind(PlayerInventory.equipped(slot_name), slot_name))
+		slots.add_child(slot)
+
+	var totals := PlayerInventory.totals()
+	equip_box.add_child(PixelUI.make_label(
+		"Ataque %d   •   Defesa %d   •   Armadura %d" % [totals["attack"], totals["defense"], totals["armor"]],
+		14, PixelUI.LIGHT_TEXT, false
 	))
+
+	_detail_holder = VBoxContainer.new()
+	content.add_child(_detail_holder)
+
+
+func _show_item(item_id: String, slot_name: String) -> void:
+	for child in _detail_holder.get_children():
+		child.queue_free()
+	if item_id.is_empty():
+		PixelUI.show_toast(self, "Nada equipado em %s." % ItemDatabase.SLOT_NAMES.get(slot_name, ""), PixelUI.MUTED_TEXT)
+		return
+	_detail_holder.add_child(ItemCard.detail(item_id, 1, [], "Equipado em: %s" % ItemDatabase.SLOT_NAMES.get(slot_name, "")))
 
 
 func _stats_grid_add(grid: GridContainer, label_text: String, value_text: String, color: Color) -> void:
