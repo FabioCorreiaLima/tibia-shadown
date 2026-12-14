@@ -14,6 +14,7 @@ var meta_menu_scene = preload('res://scenes/ui/meta_menu.tscn')
 
 func _ready() -> void:
 	LegacyMenuLayout.install(self, $MarginContainer/PanelContainer, true, 280.0, 380.0)
+	FantasySkin.apply_button(play_button, "green")
 	play_button.pressed.connect(on_play_pressed)
 	class_button.pressed.connect(on_class_pressed)
 	upgrades_button.pressed.connect(on_upgrade_pressed)

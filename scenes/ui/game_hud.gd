@@ -67,10 +67,15 @@ func _build_responsive_hud_if_needed() -> void:
 	root.add_theme_constant_override("separation", 6)
 	safe.add_child(root)
 
+	# framed top bar, same card style as the menus
+	var top_panel := PixelUI.make_panel(PixelUI.PEACH_CARD)
+	top_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(top_panel)
+
 	var top_bar := HBoxContainer.new()
 	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_bar.add_theme_constant_override("separation", 10)
-	root.add_child(top_bar)
+	top_panel.add_child(top_bar)
 
 	var bars_col := VBoxContainer.new()
 	bars_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -84,21 +89,21 @@ func _build_responsive_hud_if_needed() -> void:
 	bars_col.add_child(vitals_row)
 
 	health_bar = ProgressBar.new()
-	health_bar.custom_minimum_size = Vector2(90, 14)
+	health_bar.custom_minimum_size = Vector2(90, 20)
 	health_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	health_bar.show_percentage = false
 	PixelUI.style_progress_bar(health_bar, PixelUI.GREEN)
 	vitals_row.add_child(health_bar)
 
 	mana_bar = ProgressBar.new()
-	mana_bar.custom_minimum_size = Vector2(90, 14)
+	mana_bar.custom_minimum_size = Vector2(90, 20)
 	mana_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mana_bar.show_percentage = false
 	PixelUI.style_progress_bar(mana_bar, PixelUI.BLUE)
 	vitals_row.add_child(mana_bar)
 
 	xp_bar = ProgressBar.new()
-	xp_bar.custom_minimum_size = Vector2(0, 8)
+	xp_bar.custom_minimum_size = Vector2(0, 16)
 	xp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	xp_bar.show_percentage = false
 	PixelUI.style_progress_bar(xp_bar, PixelUI.GOLD)
@@ -106,11 +111,11 @@ func _build_responsive_hud_if_needed() -> void:
 
 	var right_box := HBoxContainer.new()
 	right_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	right_box.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	right_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	right_box.add_theme_constant_override("separation", 8)
 	top_bar.add_child(right_box)
 
-	time_label = PixelUI.make_label("0:00", 16, PixelUI.LIGHT_TEXT, true)
+	time_label = PixelUI.make_label("0:00", 16, PixelUI.GOLD, true)
 	time_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	right_box.add_child(time_label)
 

@@ -51,7 +51,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.607843, 0.298039, 0.639216, 0.388235)
+color = Color(0.03, 0.05, 0.12, 0.62)
 
 [node name="MarginContainer" type="MarginContainer" parent="."]
 anchors_preset = 15
@@ -85,7 +85,7 @@ theme_override_constants/separation = 12
 layout_mode = 2
 theme_type_variation = &"BlueOutlineLabel"
 theme_override_font_sizes/font_size = 32
-text = "PAUSED
+text = "PAUSADO
 "
 horizontal_alignment = 1
 
@@ -98,19 +98,19 @@ theme_override_constants/separation = 10
 [node name="ResumeButton" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer/VBoxContainer" instance=ExtResource("3_dsc6m")]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Resume
+text = "Continuar
 "
 
 [node name="OptionsButton" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer/VBoxContainer" instance=ExtResource("3_dsc6m")]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Options
+text = "Opções
 "
 
 [node name="QuitButton" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer/VBoxContainer" instance=ExtResource("3_dsc6m")]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Quit to Menu
+text = "Menu principal
 "
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]

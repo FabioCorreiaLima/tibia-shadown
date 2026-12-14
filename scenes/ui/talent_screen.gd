@@ -120,7 +120,7 @@ func _populate_spells(grid: GridContainer) -> void:
 		var card := PixelUI.make_panel(
 			PixelUI.PEACH_CARD if unlocked else PixelUI.PEACH_CARD_ALT,
 			Vector2(0, 0),
-			Color("#68414A")
+			Color("#C48A2C")
 		)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -136,14 +136,14 @@ func _populate_spells(grid: GridContainer) -> void:
 		lvl_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 		row.add_child(lvl_lbl)
 
-		var cost_lbl := PixelUI.make_label("%d MP" % int(spell.mana_cost), 12, Color("#23688A"), false)
+		var cost_lbl := PixelUI.make_label("%d MP" % int(spell.mana_cost), 12, Color("#8FD3F0"), false)
 		cost_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 		row.add_child(cost_lbl)
 
 		var status_lbl := PixelUI.make_label(
 			"Liberada" if unlocked else "Bloq.",
 			12,
-			Color("#2E6D44") if unlocked else PixelUI.RED,
+			Color("#8EE08A") if unlocked else PixelUI.RED,
 			false
 		)
 		status_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -189,9 +189,9 @@ func _add_talent_card(talent: Dictionary, player_level: int) -> void:
 	var can_afford: bool = _talent_points >= int(talent["cost"]) and not already_spent
 
 	var card := PixelUI.make_panel(
-		Color("#E2F2D9") if already_spent else PixelUI.PEACH_CARD,
+		Color("#16331F") if already_spent else PixelUI.PEACH_CARD,
 		Vector2(0, 0),
-		Color("#3A6D44") if already_spent else Color("#68414A")
+		Color("#8EE08A") if already_spent else Color("#C48A2C")
 	)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -221,7 +221,7 @@ func _add_talent_card(talent: Dictionary, player_level: int) -> void:
 	v.add_child(footer_row)
 
 	footer_row.add_child(PixelUI.make_pixel_icon("gem", Vector2(16, 16)))
-	var cost_lbl := PixelUI.make_label("%d pt" % int(talent["cost"]), 13, Color("#8B5A12"), false)
+	var cost_lbl := PixelUI.make_label("%d pt" % int(talent["cost"]), 13, Color("#FFD66B"), false)
 	cost_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	footer_row.add_child(cost_lbl)
 
@@ -231,7 +231,7 @@ func _add_talent_card(talent: Dictionary, player_level: int) -> void:
 
 	if already_spent:
 		status_lbl.text = "Adquirido"
-		status_lbl.add_theme_color_override("font_color", Color("#2E6D44"))
+		status_lbl.add_theme_color_override("font_color", Color("#8EE08A"))
 	elif not meets_level:
 		status_lbl.text = "Requer nível %d" % int(talent["level"])
 		status_lbl.add_theme_color_override("font_color", PixelUI.RED)
@@ -240,7 +240,7 @@ func _add_talent_card(talent: Dictionary, player_level: int) -> void:
 		status_lbl.add_theme_color_override("font_color", PixelUI.MUTED_TEXT)
 	else:
 		status_lbl.text = "Disponível"
-		status_lbl.add_theme_color_override("font_color", Color("#2E6D44"))
+		status_lbl.add_theme_color_override("font_color", Color("#8EE08A"))
 
 	var btn := PixelUI.make_button(
 		"Adquirido" if already_spent else "Adquirir",

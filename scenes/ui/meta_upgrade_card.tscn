@@ -214,6 +214,7 @@ mouse_filter = 2
 texture = ExtResource("13_58lkr")
 
 [node name="PurchaseButton" type="Button" parent="MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 36)
 unique_name_in_owner = true
 layout_mode = 2
-text = "Purchase"
+text = "Comprar"

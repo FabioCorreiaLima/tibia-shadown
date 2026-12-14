@@ -1,7 +1,6 @@
 extends Control
 
 const CHARACTER_SELECT_SCENE := "res://scenes/ui/CharacterSelectScreen.tscn"
-const DEFAULT_LOGIN_BACKGROUND: Texture2D = preload("res://assets/image/image_login.jpg")
 const DEFAULT_LOGIN_LOGO: Texture2D = preload("res://assets/image/logo_tibia.png")
 const FACEBOOK_LOGO: Texture2D = preload("res://assets/image/uı-fonts/uı-logos/uı-logos/u211.png")
 const PixelUI = preload("res://scripts/ui/pixel_ui.gd")
@@ -9,7 +8,7 @@ const PixelUI = preload("res://scripts/ui/pixel_ui.gd")
 const COLOR_PEACH := PixelUI.PEACH
 const COLOR_INK := PixelUI.INK
 const COLOR_TERRACOTTA := PixelUI.TERRACOTTA
-const COLOR_LINE := Color("#68414A")
+const COLOR_LINE := Color("#C48A2C")
 
 signal login_submitted(email: String, password: String)
 signal create_account_pressed
@@ -37,6 +36,7 @@ func _ready() -> void:
 	if pixel_font != null:
 		theme.default_font = pixel_font
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_build_background()
 	_build_ui()
 	resized.connect(_update_responsive_layout)
@@ -44,13 +44,12 @@ func _ready() -> void:
 
 
 func _build_background() -> void:
-	var bg_tex: Texture2D = background_art if background_art != null else DEFAULT_LOGIN_BACKGROUND
-	add_child(PixelUI.make_background(bg_tex))
+	add_child(PixelUI.make_background(background_art, "sky"))
 
 	# Escurecimento sutil para melhorar contraste do logo e do card em qualquer resolução
 	var scrim := ColorRect.new()
 	scrim.name = "BackgroundScrim"
-	scrim.color = Color(0.05, 0.06, 0.10, 0.42)
+	scrim.color = Color(0.05, 0.06, 0.10, 0.12)
 	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(scrim)
@@ -109,7 +108,7 @@ func _build_ui() -> void:
 	form.add_theme_constant_override("separation", 10)
 	_card.add_child(form)
 
-	var title := PixelUI.make_label("Início da jornada", 22, COLOR_INK, true)
+	var title := PixelUI.make_label("Início da jornada", 24, PixelUI.GOLD, true)
 	form.add_child(title)
 
 	var subtitle := PixelUI.make_label("Entre para continuar sua aventura", 13, PixelUI.MUTED_TEXT, true)
@@ -202,6 +201,7 @@ func _build_ui() -> void:
 	for provider in ["Google", "Facebook", "X"]:
 		var mark := "G" if provider == "Google" else ("f" if provider == "Facebook" else "X")
 		var social_btn := PixelUI.make_button(mark, Vector2(44, 40))
+		PixelUI.skin_button(social_btn, "navy")
 		social_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		social_btn.tooltip_text = "Entrar com %s" % provider
 		social_btn.pressed.connect(func() -> void:
@@ -237,7 +237,9 @@ func _make_link_button(text_value: String, align: HorizontalAlignment) -> Button
 	btn.alignment = align
 	btn.custom_minimum_size = Vector2(0, 32)
 	_apply_font(btn, 13)
-	btn.add_theme_color_override("font_color", COLOR_INK)
+	btn.add_theme_color_override("font_color", PixelUI.GOLD)
+	btn.add_theme_color_override("font_outline_color", Color("#140A10"))
+	btn.add_theme_constant_override("outline_size", 2)
 	btn.add_theme_color_override("font_hover_color", COLOR_TERRACOTTA)
 	btn.add_theme_color_override("font_pressed_color", PixelUI.SELECTED)
 	return btn

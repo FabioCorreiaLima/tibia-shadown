@@ -40,9 +40,9 @@ func _ready() -> void:
 func _make_mission_card(mission: Dictionary) -> Control:
 	var done: bool = int(mission["progress"]) >= int(mission["target"])
 	var card := PixelUI.make_panel(
-		Color("#E2F2D9") if done else PixelUI.PEACH_CARD,
+		Color("#16331F") if done else PixelUI.PEACH_CARD,
 		Vector2(0, 0),
-		Color("#3A6D44") if done else Color("#68414A")
+		Color("#8EE08A") if done else Color("#C48A2C")
 	)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -58,7 +58,7 @@ func _make_mission_card(mission: Dictionary) -> Control:
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(title_lbl)
 
-	var reward_lbl := PixelUI.make_label("+%d ouro" % int(mission["reward"]), 14, Color("#8B5A12"), false)
+	var reward_lbl := PixelUI.make_label("+%d ouro" % int(mission["reward"]), 14, Color("#FFD66B"), false)
 	reward_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	row.add_child(reward_lbl)
 
@@ -82,7 +82,7 @@ func _make_mission_card(mission: Dictionary) -> Control:
 	var prog_lbl := PixelUI.make_label(
 		"%d/%d" % [int(mission["progress"]), int(mission["target"])],
 		12,
-		Color("#2E6D44") if done else PixelUI.INK,
+		Color("#8EE08A") if done else PixelUI.INK,
 		false
 	)
 	prog_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF

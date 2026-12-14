@@ -142,11 +142,11 @@ func _build_hub(safe_area: MarginContainer) -> void:
 	main_column.add_child(mode_panel)
 	var mode_content := VBoxContainer.new()
 	mode_content.add_theme_constant_override("separation", 3)
-	mode_content.add_child(PixelUI.make_label("Modo selecionado", 16, PixelUI.PEACH, false))
+	mode_content.add_child(PixelUI.make_label("Modo selecionado", 16, PixelUI.GOLD, false))
 	_mode_label = PixelUI.make_label(
 		"Enfrente ondas de monstros e fortaleça seu personagem.",
 		13,
-		Color("#F5E9E0"),
+		Color("#E8E2F0"),
 		false
 	)
 	mode_content.add_child(_mode_label)
@@ -160,8 +160,8 @@ func _build_hub(safe_area: MarginContainer) -> void:
 	challenge.pressed.connect(func() -> void: shortcut_pressed.emit("Desafio"))
 	actions_row.add_child(challenge)
 
-	var hunt := PixelUI.make_button("Iniciar caça", Vector2(0, 48), true)
-	hunt.add_theme_font_size_override("font_size", 17)
+	var hunt := PixelUI.make_button("Iniciar caça", Vector2(0, 54), true)
+	hunt.add_theme_font_size_override("font_size", 19)
 	hunt.pressed.connect(_start_hunt)
 	actions_row.add_child(hunt)
 
@@ -196,7 +196,8 @@ func _update_responsive_layout() -> void:
 		btn.custom_minimum_size = Vector2(rail_w, rail_btn_h)
 
 	if _map_preview != null:
-		var preview_h := clampf(target_h * 0.22, 120.0, 210.0)
+		# taller map in portrait so the hub doesn't leave a gap above the tabs
+		var preview_h := clampf(target_h * (0.40 if target_h > target_w * 1.4 else 0.22), 120.0, 400.0)
 		_map_preview.custom_minimum_size.y = preview_h
 
 
@@ -216,8 +217,8 @@ func _build_header() -> Control:
 	avatar_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	avatar_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var frame_style := StyleBoxFlat.new()
-	frame_style.bg_color = Color("#583E45")
-	frame_style.border_color = PixelUI.INK
+	frame_style.bg_color = Color("#0A0E1C")
+	frame_style.border_color = PixelUI.GOLD_LINE
 	frame_style.set_border_width_all(2)
 	frame_style.set_corner_radius_all(6)
 	frame_style.content_margin_left = 3.0
@@ -254,7 +255,7 @@ func _build_header() -> Control:
 	var details := VBoxContainer.new()
 	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	details.add_theme_constant_override("separation", 2)
-	details.add_child(PixelUI.make_label("", 18, Color("#2E6D44")))
+	details.add_child(PixelUI.make_label("", 18, Color("#8EE08A")))
 	details.add_child(PixelUI.make_label("", 13, PixelUI.MUTED_TEXT))
 
 	var level_row := HBoxContainer.new()
@@ -327,10 +328,10 @@ func _resource_tile(icon_name: String, value: String, is_gold: bool = false) -> 
 	var tile := PanelContainer.new()
 	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var tile_style := StyleBoxFlat.new()
-	tile_style.bg_color = Color("#2A303D")
-	tile_style.border_color = PixelUI.INK
+	tile_style.bg_color = Color("#0A0E1C")
+	tile_style.border_color = PixelUI.GOLD_LINE
 	tile_style.set_border_width_all(2)
-	tile_style.set_corner_radius_all(6)
+	tile_style.set_corner_radius_all(10)
 	tile_style.content_margin_left = 8.0
 	tile_style.content_margin_top = 5.0
 	tile_style.content_margin_right = 8.0
@@ -361,9 +362,15 @@ func _build_area_section() -> Control:
 	header_row.add_theme_constant_override("separation", 6)
 	section.add_child(header_row)
 
-	_area_title = PixelUI.make_label("", 20, PixelUI.PEACH, false)
-	_area_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header_row.add_child(_area_title)
+	# area name on a red title plaque, like a banner over the map
+	var plaque := PanelContainer.new()
+	plaque.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	plaque.add_theme_stylebox_override("panel", FantasySkin.plaque_style())
+	header_row.add_child(plaque)
+	_area_title = PixelUI.make_label("", 19, PixelUI.LIGHT_TEXT, true)
+	_area_title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_area_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	plaque.add_child(_area_title)
 
 	var status_lbl := PixelUI.make_label("Pronto", 13, Color("#9FE0A7"), true)
 	status_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -395,6 +402,7 @@ func _build_shortcut_rail(names: Array[String], marks: Array[String]) -> VBoxCon
 		var shortcut_name := names[index]
 		var icon_name := marks[index]
 		var button := PixelUI.make_button("", Vector2(58, 52))
+		PixelUI.skin_button(button, "navy")
 		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		button.tooltip_text = shortcut_name
 
@@ -483,9 +491,7 @@ func _build_bottom_navigation() -> HBoxContainer:
 func _select_mode(mode: String) -> void:
 	for mode_name in _mode_buttons:
 		var button: Button = _mode_buttons[mode_name]
-		var fill := PixelUI.SELECTED if mode_name == mode else PixelUI.TERRACOTTA
-		var border := PixelUI.GOLD if mode_name == mode else PixelUI.INK
-		button.add_theme_stylebox_override("normal", PixelUI._button_style(fill, border))
+		PixelUI.skin_button(button, "gold" if mode_name == mode else "red")
 	_mode_label.text = (
 		"Enfrente ondas de monstros e fortaleça seu personagem."
 		if mode == "Caça"
@@ -496,12 +502,13 @@ func _select_mode(mode: String) -> void:
 func _highlight_navigation(tab_name: String) -> void:
 	for index in range(_nav_buttons.size()):
 		var is_selected: bool = NAV_TABS[index] == tab_name
-		var fill := Color("#F4C33D") if is_selected else PixelUI.TERRACOTTA
-		var outline := Color("#6F481C") if is_selected else PixelUI.INK
-		_nav_buttons[index].add_theme_stylebox_override(
-			"normal",
-			PixelUI._button_style(fill, outline)
-		)
+		PixelUI.skin_button(_nav_buttons[index], "gold" if is_selected else "red")
+		# tab labels sit on top of the button art; dark text on the gold tab
+		for label in _nav_buttons[index].find_children("*", "Label", true, false):
+			(label as Label).add_theme_color_override(
+				"font_color", Color("#3A1C06") if is_selected else PixelUI.LIGHT_TEXT
+			)
+			(label as Label).add_theme_constant_override("outline_size", 0 if is_selected else 3)
 
 
 func _select_navigation(tab_name: String) -> void:

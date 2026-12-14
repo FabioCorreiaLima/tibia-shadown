@@ -1,6 +1,6 @@
 extends PanelContainer
 
-const DragonHudButtons = preload("res://scripts/ui/dragon_hud_buttons.gd")
+
 
 @onready var name_label: Label = %NameLabel
 @onready var description_label: Label = %DescriptionLabel
@@ -31,10 +31,8 @@ func update_progress():
 	
 	progress_bar.value = percent
 	purchase_button.disabled = percent < 1 || is_maxed
-	DragonHudButtons.apply_if_available(
-		purchase_button,
-		"Complete" if is_maxed else "Buy"
-	)
+	purchase_button.text = "Máximo" if is_maxed else "Comprar"
+	FantasySkin.apply_button(purchase_button, "gold" if is_maxed else "green")
 	progress_label.text = str(currency) + '/' + str(upgrade.experience_cost)
 	count_label.text = "x%d" % current_quantity
 

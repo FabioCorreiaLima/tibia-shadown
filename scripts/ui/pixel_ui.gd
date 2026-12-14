@@ -4,34 +4,41 @@ const PIXEL_THEME: Theme = preload("res://resources/theme/mobile_pixel_theme.tre
 const SAFE_AREA_SCRIPT: Script = preload("res://scripts/ui/safe_area_container.gd")
 const PIXEL_ICON_SCRIPT: Script = preload("res://scripts/ui/pixel_icon.gd")
 
-const INK := Color("#402630")
-const DARK_PANEL := Color(0.08, 0.10, 0.16, 0.92)
-const DARK_BORDER := Color("#232B3A")
-const PEACH := Color("#F7C59F")
-const PEACH_CARD := Color("#FBE0C8")
-const PEACH_CARD_ALT := Color("#F2C4A0")
-const TERRACOTTA := Color("#B06161")
-const TERRACOTTA_HOVER := Color("#C9756E")
-const SELECTED := Color("#944D55")
+const SCENIC_BACKGROUND_SCRIPT: Script = preload("res://scripts/ui/scenic_background.gd")
+
+# Fantasy palette.  The old names are kept so every screen picks up the new
+# look: INK is now the light text colour, PEACH the navy panel fill.
+const INK := Color("#FFF4DC")
+const DARK_PANEL := Color(0.05, 0.07, 0.15, 0.94)
+const DARK_BORDER := Color("#C48A2C")
+const PEACH := Color("#141B35")
+const PEACH_CARD := Color("#1D2648")
+const PEACH_CARD_ALT := Color("#2A1F3A")
+const TERRACOTTA := Color("#C23A33")
+const TERRACOTTA_HOVER := Color("#D8473C")
+const SELECTED := Color("#F0A030")
 const GOLD := Color("#F5C64E")
-const GOLD_BORDER := Color("#7D551A")
-const GREEN := Color("#6FAE72")
-const BLUE := Color("#70B9D2")
-const RED := Color("#B85354")
-const MUTED_TEXT := Color("#6F5B5A")
-const LIGHT_TEXT := Color("#FFF0D7")
+const GOLD_BORDER := Color("#7E5216")
+const GOLD_LINE := Color("#C48A2C")
+const GREEN := Color("#5FCB4E")
+const BLUE := Color("#4FA8E8")
+const RED := Color("#E0473C")
+const MUTED_TEXT := Color("#B9B4D0")
+const LIGHT_TEXT := Color("#FFF4DC")
 
 
 static func prepare_screen(
 	root: Control,
 	background_art: Texture2D = null,
-	pixel_font: Font = null
+	pixel_font: Font = null,
+	scene: String = "forest"
 ) -> MarginContainer:
 	root.theme = PIXEL_THEME.duplicate()
 	if pixel_font != null:
 		root.theme.default_font = pixel_font
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_child(make_background(background_art))
+	root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	root.add_child(make_background(background_art, scene))
 
 	var safe_area := MarginContainer.new()
 	safe_area.name = "SafeArea"
@@ -41,7 +48,7 @@ static func prepare_screen(
 	return safe_area
 
 
-static func make_background(art: Texture2D = null) -> Control:
+static func make_background(art: Texture2D = null, scene: String = "forest") -> Control:
 	if art != null:
 		var background := TextureRect.new()
 		background.name = "BackgroundArt"
@@ -52,38 +59,10 @@ static func make_background(art: Texture2D = null) -> Control:
 		background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		return background
 
-	var root := Control.new()
-	root.name = "BackgroundFallback"
-	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	var base := ColorRect.new()
-	base.color = Color("#1B222E")
-	base.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	base.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_child(base)
-
-	# Soft vertical gradient instead of a hard colour band, so the background
-	# looks the same at any width/height.
-	var gradient := Gradient.new()
-	gradient.set_color(0, Color(0.24, 0.16, 0.20, 0.0))
-	gradient.set_color(1, Color(0.24, 0.16, 0.20, 0.55))
-	var gradient_texture := GradientTexture2D.new()
-	gradient_texture.gradient = gradient
-	gradient_texture.fill_from = Vector2(0.5, 0.0)
-	gradient_texture.fill_to = Vector2(0.5, 1.0)
-	gradient_texture.width = 8
-	gradient_texture.height = 256
-
-	var glow := TextureRect.new()
-	glow.name = "Glow"
-	glow.texture = gradient_texture
-	glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	glow.stretch_mode = TextureRect.STRETCH_SCALE
-	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_child(glow)
-	return root
+	var scenic := TextureRect.new()
+	scenic.set_script(SCENIC_BACKGROUND_SCRIPT)
+	scenic.set("scene", scene)
+	return scenic
 
 
 static func make_label(
@@ -99,9 +78,9 @@ static func make_label(
 	var is_dark_text := color.get_luminance() < 0.35
 	label.add_theme_color_override(
 		"font_outline_color",
-		Color(1.0, 0.95, 0.88, 0.35) if is_dark_text else Color(0.10, 0.06, 0.08, 0.85)
+		Color(1.0, 0.95, 0.88, 0.35) if is_dark_text else Color(0.06, 0.03, 0.05, 0.9)
 	)
-	label.add_theme_constant_override("outline_size", 1 if is_dark_text else 2)
+	label.add_theme_constant_override("outline_size", 1 if is_dark_text else 3)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if centered else HORIZONTAL_ALIGNMENT_LEFT
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -118,24 +97,13 @@ static func make_button(
 	button.custom_minimum_size = minimum_size
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.focus_mode = Control.FOCUS_ALL
-	button.add_theme_font_size_override("font_size", 18 if primary else 16)
-	button.add_theme_color_override("font_color", INK if primary else LIGHT_TEXT)
-	button.add_theme_color_override("font_hover_color", INK if primary else Color.WHITE)
-	button.add_theme_color_override("font_pressed_color", INK if primary else Color("#FFE29A"))
-	button.add_theme_color_override("font_focus_color", INK if primary else Color.WHITE)
-	button.add_theme_color_override("font_disabled_color", Color("#CFC3BE"))
-
-	var base_fill := GOLD if primary else TERRACOTTA
-	var hover_fill := Color("#FAD66B") if primary else TERRACOTTA_HOVER
-	var pressed_fill := Color("#D8A638") if primary else SELECTED
-	var border := GOLD_BORDER if primary else INK
-
-	button.add_theme_stylebox_override("normal", _button_style(base_fill, border))
-	button.add_theme_stylebox_override("hover", _button_style(hover_fill, border))
-	button.add_theme_stylebox_override("pressed", _button_style(pressed_fill, border))
-	button.add_theme_stylebox_override("focus", _button_style(hover_fill, GOLD))
-	button.add_theme_stylebox_override("disabled", _button_style(Color("#7C6D73"), Color("#4B3F44")))
+	FantasySkin.apply_button(button, "green" if primary else "red", 18 if primary else 16)
 	return button
+
+
+## Re-skins a button with one of the fantasy kinds: red, green, gold, navy.
+static func skin_button(button: Button, kind: String) -> void:
+	FantasySkin.apply_button(button, kind)
 
 
 static func make_panel(
@@ -146,6 +114,7 @@ static func make_panel(
 ) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = minimum_size
+	panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if frame_texture != null:
 		var transparent_style := StyleBoxEmpty.new()
 		transparent_style.content_margin_left = 18.0
@@ -163,17 +132,47 @@ static func make_panel(
 		panel.add_child(frame)
 		return panel
 
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.border_color = border_color
-	style.set_border_width_all(3)
-	style.set_corner_radius_all(8)
-	style.content_margin_left = 14.0
-	style.content_margin_top = 12.0
-	style.content_margin_right = 14.0
-	style.content_margin_bottom = 12.0
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", panel_style(color, border_color))
 	return panel
+
+
+## Style for a panel fill.  The main panel colour gets the ornate gold frame,
+## card colours get the thin gold card frame, anything else a flat navy box
+## with a gold edge (light legacy fills are mapped to navy).
+static func panel_style(color: Color = PEACH, border_color: Color = INK) -> StyleBox:
+	if color.is_equal_approx(PEACH):
+		return FantasySkin.ornate_panel_style()
+	if color.is_equal_approx(PEACH_CARD) or color.is_equal_approx(DARK_PANEL):
+		return FantasySkin.card_style()
+	if color.is_equal_approx(PEACH_CARD_ALT):
+		return FantasySkin.card_style(true)
+
+	var style := StyleBoxFlat.new()
+	style.bg_color = fantasy_fill(color)
+	style.border_color = fantasy_border(border_color)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(4)
+	style.content_margin_left = 12.0
+	style.content_margin_top = 10.0
+	style.content_margin_right = 12.0
+	style.content_margin_bottom = 10.0
+	return style
+
+
+## Maps a fill colour from the old light palette onto the dark fantasy one.
+static func fantasy_fill(color: Color) -> Color:
+	if color.get_luminance() > 0.55:
+		# light cards become navy, keeping a hint of their hue
+		var tinted := PEACH_CARD.lerp(Color.from_hsv(color.h, 0.55, 0.45), 0.18 if color.s > 0.12 else 0.0)
+		tinted.a = color.a
+		return tinted
+	return color
+
+
+static func fantasy_border(color: Color) -> Color:
+	if color.is_equal_approx(INK) or color.get_luminance() < 0.3:
+		return GOLD_LINE
+	return color
 
 
 static func make_dark_panel(minimum_size: Vector2 = Vector2.ZERO) -> PanelContainer:
@@ -183,20 +182,12 @@ static func make_dark_panel(minimum_size: Vector2 = Vector2.ZERO) -> PanelContai
 static func style_progress_bar(
 	bar: ProgressBar,
 	fill_color: Color = GREEN,
-	bg_color: Color = Color("#2C2127")
+	_bg_color: Color = Color("#0A0E1C")
 ) -> void:
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = bg_color
-	bg.border_color = INK
-	bg.set_border_width_all(2)
-	bg.set_corner_radius_all(4)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = fill_color
-	fill.border_color = Color(1, 1, 1, 0.25)
-	fill.border_width_top = 1
-	fill.set_corner_radius_all(3)
-	bar.add_theme_stylebox_override("background", bg)
-	bar.add_theme_stylebox_override("fill", fill)
+	bar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	bar.custom_minimum_size.y = maxf(bar.custom_minimum_size.y, 14.0)
+	bar.add_theme_stylebox_override("background", FantasySkin.bar_background_style())
+	bar.add_theme_stylebox_override("fill", FantasySkin.bar_fill_style(fill_color))
 
 
 static func make_pixel_icon(icon_name: String, icon_size: Vector2) -> Control:
@@ -276,15 +267,22 @@ static func create_modal_shell(
 
 	var title_box := VBoxContainer.new()
 	title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_box.add_theme_constant_override("separation", 2)
+	title_box.add_theme_constant_override("separation", 4)
 	header_row.add_child(title_box)
 
-	var title_lbl := make_label(title_text, 22, INK, false)
-	title_box.add_child(title_lbl)
+	var plaque := PanelContainer.new()
+	plaque.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	plaque.add_theme_stylebox_override("panel", FantasySkin.plaque_style())
+	title_box.add_child(plaque)
+
+	var title_lbl := make_label(title_text, 22, LIGHT_TEXT, true)
+	title_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	title_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	plaque.add_child(title_lbl)
 
 	var subtitle_lbl: Label = null
 	if not subtitle_text.is_empty():
-		subtitle_lbl = make_label(subtitle_text, 14, MUTED_TEXT, false)
+		subtitle_lbl = make_label(subtitle_text, 14, MUTED_TEXT, true)
 		title_box.add_child(subtitle_lbl)
 
 	var close_btn := make_button("X", Vector2(40, 40))
@@ -295,7 +293,7 @@ static func create_modal_shell(
 
 	var divider := ColorRect.new()
 	divider.custom_minimum_size = Vector2(0, 2)
-	divider.color = Color(0.25, 0.15, 0.19, 0.25)
+	divider.color = Color(GOLD_LINE, 0.55)
 	content.add_child(divider)
 
 	var body := VBoxContainer.new()
@@ -322,8 +320,8 @@ static func show_toast(parent: Node, message: String, color: Color = LIGHT_TEXT)
 	var holder := PanelContainer.new()
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.10, 0.16, 0.94)
-	style.border_color = color
+	style.bg_color = Color(0.05, 0.07, 0.15, 0.96)
+	style.border_color = GOLD_LINE
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(8)
 	style.content_margin_left = 14.0
@@ -357,39 +355,26 @@ static func show_toast(parent: Node, message: String, color: Color = LIGHT_TEXT)
 static func style_line_edit(field: LineEdit) -> void:
 	field.custom_minimum_size.y = 44
 	field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	field.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	field.add_theme_font_size_override("font_size", 16)
-
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color("#FCE6D2")
-	normal.border_color = Color("#68414A")
-	normal.set_border_width_all(2)
-	normal.set_corner_radius_all(6)
-	normal.content_margin_left = 12.0
-	normal.content_margin_right = 12.0
-	field.add_theme_stylebox_override("normal", normal)
-
-	var focused := normal.duplicate() as StyleBoxFlat
-	focused.border_color = TERRACOTTA
-	focused.set_border_width_all(3)
-	field.add_theme_stylebox_override("focus", focused)
+	field.add_theme_stylebox_override("normal", FantasySkin.field_style())
+	field.add_theme_stylebox_override("focus", FantasySkin.field_style(true))
+	field.add_theme_color_override("font_color", LIGHT_TEXT)
+	field.add_theme_color_override("font_placeholder_color", MUTED_TEXT)
+	field.add_theme_color_override("caret_color", GOLD)
 
 
 static func style_link(button: Button) -> void:
 	button.flat = true
 	button.custom_minimum_size = Vector2(0, 36)
-	button.add_theme_color_override("font_color", INK)
-	button.add_theme_color_override("font_hover_color", TERRACOTTA)
+	button.add_theme_color_override("font_color", GOLD)
+	button.add_theme_color_override("font_hover_color", Color("#FFE79A"))
+	button.add_theme_color_override("font_outline_color", Color("#140A10"))
+	button.add_theme_constant_override("outline_size", 2)
 	button.add_theme_font_size_override("font_size", 14)
 
 
-static func _button_style(fill: Color, outline: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = outline
-	style.set_border_width_all(3)
-	style.set_corner_radius_all(7)
-	style.content_margin_left = 10.0
-	style.content_margin_top = 6.0
-	style.content_margin_right = 10.0
-	style.content_margin_bottom = 6.0
-	return style
+## Kept for older call sites that pass a flat fill: returns the fantasy button
+## art closest to that colour.
+static func _button_style(fill: Color, _outline: Color = INK) -> StyleBox:
+	return FantasySkin.button_style(FantasySkin.kind_for_fill(fill))

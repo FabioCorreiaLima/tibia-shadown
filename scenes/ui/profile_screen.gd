@@ -33,7 +33,7 @@ func _ready() -> void:
 	if vocation_name.is_empty():
 		vocation_name = player_class.title if player_class != null else "Aventureiro"
 
-	var identity_card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#68414A"))
+	var identity_card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#C48A2C"))
 	content.add_child(identity_card)
 
 	var identity := HBoxContainer.new()
@@ -45,8 +45,8 @@ func _ready() -> void:
 	avatar_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	avatar_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var frame_style := StyleBoxFlat.new()
-	frame_style.bg_color = Color("#583E45")
-	frame_style.border_color = PixelUI.INK
+	frame_style.bg_color = Color("#0A0E1C")
+	frame_style.border_color = PixelUI.GOLD_LINE
 	frame_style.set_border_width_all(2)
 	frame_style.set_corner_radius_all(6)
 	avatar_frame.add_theme_stylebox_override("panel", frame_style)
@@ -77,7 +77,7 @@ func _ready() -> void:
 
 	content.add_child(PixelUI.make_label("Atributos", 18, PixelUI.INK, false))
 
-	var stats_card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#68414A"))
+	var stats_card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#C48A2C"))
 	content.add_child(stats_card)
 
 	var stats_grid := GridContainer.new()
@@ -92,10 +92,10 @@ func _ready() -> void:
 	var defense: float = float(SaveManager.get_player_stat("defense", vocation.defense if vocation != null else 0.0))
 	var speed: float = float(SaveManager.get_player_stat("movement_speed", vocation.movement_speed if vocation != null else (player_class.move_speed if player_class != null else 80)))
 
-	_stats_grid_add(stats_grid, "Vida máxima", "%d" % int(max_health), Color("#2E6D44"))
-	_stats_grid_add(stats_grid, "Mana máxima", "%d" % int(max_mana), Color("#23688A"))
-	_stats_grid_add(stats_grid, "Defesa", "%d" % int(defense), Color("#8B5A12"))
-	_stats_grid_add(stats_grid, "Velocidade", "%d" % int(speed), Color("#2E6D44"))
+	_stats_grid_add(stats_grid, "Vida máxima", "%d" % int(max_health), Color("#8EE08A"))
+	_stats_grid_add(stats_grid, "Mana máxima", "%d" % int(max_mana), Color("#8FD3F0"))
+	_stats_grid_add(stats_grid, "Defesa", "%d" % int(defense), Color("#FFD66B"))
+	_stats_grid_add(stats_grid, "Velocidade", "%d" % int(speed), Color("#8EE08A"))
 
 	content.add_child(PixelUI.make_label("Experiência", 18, PixelUI.INK, false))
 
@@ -109,7 +109,7 @@ func _ready() -> void:
 	content.add_child(xp_bar)
 
 	content.add_child(PixelUI.make_label("Classe equipada", 18, PixelUI.INK, false))
-	var equip_card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#68414A"))
+	var equip_card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#C48A2C"))
 	content.add_child(equip_card)
 	equip_card.add_child(PixelUI.make_label(
 		player_class.title if player_class != null else "Aventureiro",

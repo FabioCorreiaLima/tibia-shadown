@@ -6,10 +6,10 @@ signal back_pressed
 
 const PixelUI = preload("res://scripts/ui/pixel_ui.gd")
 
-const INK := Color("#402630")
-const PEACH := Color("#F7C59F")
-const GOLD := Color("#F5C64E")
-const BLUE := Color("#70B9D2")
+const INK := PixelUI.INK
+const PEACH := PixelUI.PEACH
+const GOLD := PixelUI.GOLD
+const BLUE := PixelUI.BLUE
 
 var _panel: PanelContainer
 
@@ -36,7 +36,7 @@ func _ready() -> void:
 	content.add_theme_constant_override("separation", 20)
 	panel.add_child(content)
 
-	var title := PixelUI.make_label("Modo de Jogo", 30, INK, true)
+	var title := PixelUI.make_label("Modo de Jogo", 30, GOLD, true)
 	content.add_child(title)
 
 	var vs_single := PixelUI.make_button("Jogar Sozinho", Vector2(0, 50))
@@ -47,7 +47,7 @@ func _ready() -> void:
 	vs_dual.pressed.connect(func() -> void: start_dualplayer.emit())
 	content.add_child(vs_dual)
 
-	var credits := PixelUI.make_label("Tibia Shadown - Modo Local\nDois jogadores no mesmo teclado", 14, Color("#6F5B5A"), true)
+	var credits := PixelUI.make_label("Tibia Shadown - Modo Local\nDois jogadores no mesmo teclado", 14, Color("#B9B4D0"), true)
 	content.add_child(credits)
 
 	var spacer := Control.new()

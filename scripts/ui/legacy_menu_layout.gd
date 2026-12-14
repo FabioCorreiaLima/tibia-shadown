@@ -36,6 +36,21 @@ static func install(
 		var background := PixelUI.make_background()
 		layer.add_child(background)
 		layer.move_child(background, 0)
+	# Crisp pixel art for the fantasy frames and buttons (inherited by the
+	# cards these menus add later).
+	for child in layer.get_children():
+		if child is CanvasItem:
+			(child as CanvasItem).texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# The old .tscn buttons were sized for the 640x360 art; give them a
+	# comfortable touch height with the new framed style.
+	for node in layer.find_children("*", "Button", true, false):
+		var button := node as Button
+		button.custom_minimum_size.y = maxf(button.custom_minimum_size.y, 42.0)
+		if button.get_parent() is VBoxContainer:
+			button.custom_minimum_size.x = maxf(button.custom_minimum_size.x, 200.0)
+	if target_panel is PanelContainer:
+		# the main panel of each menu gets the ornate gold frame
+		target_panel.add_theme_stylebox_override("panel", FantasySkin.ornate_panel_style())
 	layer.add_child(helper)
 	return helper
 
