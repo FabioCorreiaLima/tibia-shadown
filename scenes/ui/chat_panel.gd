@@ -51,7 +51,7 @@ func _build_ui() -> void:
 	_guild_btn.pressed.connect(func() -> void: _switch_channel("guild"))
 	channel_row.add_child(_guild_btn)
 
-	var list_panel := PixelUI.make_panel(Color("#10162E"), Vector2(0, 0), Color("#C48A2C"))
+	var list_panel := PixelUI.make_panel(Color("#1A1714"), Vector2(0, 0), Color("#A8843E"))
 	list_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(list_panel)

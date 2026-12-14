@@ -2,7 +2,7 @@ extends Control
 
 const INK := Color("#39252E")
 const PAPER := Color("#F7D8AA")
-const GOLD := Color("#F5C64E")
+const GOLD := Color("#E9C46A")
 const RED := Color("#B85354")
 const BLUE := Color("#70B9D2")
 const GREEN := Color("#6FAE72")

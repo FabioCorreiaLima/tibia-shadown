@@ -56,7 +56,7 @@ func _ready() -> void:
 
 
 func _build_player_card(player_num: int) -> Control:
-	var card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#C48A2C"))
+	var card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#A8843E"))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	card.add_child(v)

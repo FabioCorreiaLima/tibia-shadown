@@ -8,9 +8,6 @@ signal upgrade_selected(upgrade: AbilityUpgrade)
 
 func _ready() -> void:
 	get_tree().paused = true
-	for child in get_children():
-		if child is CanvasItem:
-			(child as CanvasItem).texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	
 func set_ability_upgrades(upgrades: Array[AbilityUpgrade]) -> void:
 	var delay = 0

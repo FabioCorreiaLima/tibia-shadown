@@ -47,7 +47,7 @@ func _ready() -> void:
 	vs_dual.pressed.connect(func() -> void: start_dualplayer.emit())
 	content.add_child(vs_dual)
 
-	var credits := PixelUI.make_label("Tibia Shadown - Modo Local\nDois jogadores no mesmo teclado", 14, Color("#B9B4D0"), true)
+	var credits := PixelUI.make_label("Tibia Shadown - Modo Local\nDois jogadores no mesmo teclado", 14, Color("#B3A68C"), true)
 	content.add_child(credits)
 
 	var spacer := Control.new()

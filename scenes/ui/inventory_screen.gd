@@ -50,7 +50,7 @@ func _make_item_card(item: Dictionary) -> Control:
 	var card := PixelUI.make_panel(
 		PixelUI.PEACH_CARD if qty > 0 else PixelUI.PEACH_CARD_ALT,
 		Vector2(0, 0),
-		Color("#C48A2C")
+		Color("#A8843E")
 	)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -71,7 +71,7 @@ func _make_item_card(item: Dictionary) -> Control:
 	var qty_lbl := PixelUI.make_label(
 		"x%d" % qty,
 		14,
-		Color("#FFD66B") if qty > 0 else PixelUI.MUTED_TEXT,
+		Color("#E9C46A") if qty > 0 else PixelUI.MUTED_TEXT,
 		false
 	)
 	qty_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF

@@ -49,7 +49,7 @@ func _refresh_currency() -> void:
 
 
 func _make_shop_card(item: Dictionary) -> Control:
-	var card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#C48A2C"))
+	var card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#A8843E"))
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	var v := VBoxContainer.new()
@@ -64,7 +64,7 @@ func _make_shop_card(item: Dictionary) -> Control:
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(title_lbl)
 
-	var price_lbl := PixelUI.make_label("%d ouro" % int(item["price"]), 14, Color("#FFD66B"), false)
+	var price_lbl := PixelUI.make_label("%d ouro" % int(item["price"]), 14, Color("#E9C46A"), false)
 	price_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	row.add_child(price_lbl)
 

@@ -36,11 +36,6 @@ static func install(
 		var background := PixelUI.make_background()
 		layer.add_child(background)
 		layer.move_child(background, 0)
-	# Crisp pixel art for the fantasy frames and buttons (inherited by the
-	# cards these menus add later).
-	for child in layer.get_children():
-		if child is CanvasItem:
-			(child as CanvasItem).texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	# The old .tscn buttons were sized for the 640x360 art; give them a
 	# comfortable touch height with the new framed style.
 	for node in layer.find_children("*", "Button", true, false):

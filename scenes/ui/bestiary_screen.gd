@@ -42,9 +42,9 @@ func _ready() -> void:
 func _make_enemy_card(enemy: Dictionary) -> Control:
 	var is_boss := str(enemy["family"]) == "Chefe"
 	var card := PixelUI.make_panel(
-		Color("#3A1A26") if is_boss else PixelUI.PEACH_CARD,
+		Color("#3E1C18") if is_boss else PixelUI.PEACH_CARD,
 		Vector2(0, 0),
-		PixelUI.RED if is_boss else Color("#C48A2C")
+		PixelUI.RED if is_boss else Color("#A8843E")
 	)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -73,7 +73,7 @@ func _make_enemy_card(enemy: Dictionary) -> Control:
 	stats.add_theme_constant_override("v_separation", 2)
 	for stat_text in [
 		["HP %d" % int(enemy["hp"]), Color("#FF8A7A")],
-		["DMG %d" % int(enemy["dmg"]), Color("#FFD66B")],
+		["DMG %d" % int(enemy["dmg"]), Color("#E9C46A")],
 		["Elem: %s" % str(enemy["element"]), PixelUI.INK],
 	]:
 		var stat_lbl := PixelUI.make_label(stat_text[0], 13, stat_text[1], false)

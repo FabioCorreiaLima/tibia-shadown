@@ -8,7 +8,7 @@ const PixelUI = preload("res://scripts/ui/pixel_ui.gd")
 const COLOR_PEACH := PixelUI.PEACH
 const COLOR_INK := PixelUI.INK
 const COLOR_TERRACOTTA := PixelUI.TERRACOTTA
-const COLOR_LINE := Color("#C48A2C")
+const COLOR_LINE := Color("#A8843E")
 
 signal login_submitted(email: String, password: String)
 signal create_account_pressed
@@ -36,7 +36,6 @@ func _ready() -> void:
 	if pixel_font != null:
 		theme.default_font = pixel_font
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_build_background()
 	_build_ui()
 	resized.connect(_update_responsive_layout)
@@ -44,12 +43,12 @@ func _ready() -> void:
 
 
 func _build_background() -> void:
-	add_child(PixelUI.make_background(background_art, "sky"))
+	add_child(PixelUI.make_background(background_art, "login"))
 
 	# Escurecimento sutil para melhorar contraste do logo e do card em qualquer resolução
 	var scrim := ColorRect.new()
 	scrim.name = "BackgroundScrim"
-	scrim.color = Color(0.05, 0.06, 0.10, 0.12)
+	scrim.color = Color(0.05, 0.06, 0.10, 0.0)
 	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(scrim)

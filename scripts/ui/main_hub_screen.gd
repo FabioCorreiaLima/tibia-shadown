@@ -217,7 +217,7 @@ func _build_header() -> Control:
 	avatar_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	avatar_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var frame_style := StyleBoxFlat.new()
-	frame_style.bg_color = Color("#0A0E1C")
+	frame_style.bg_color = Color("#0E0C0A")
 	frame_style.border_color = PixelUI.GOLD_LINE
 	frame_style.set_border_width_all(2)
 	frame_style.set_corner_radius_all(6)
@@ -328,7 +328,7 @@ func _resource_tile(icon_name: String, value: String, is_gold: bool = false) -> 
 	var tile := PanelContainer.new()
 	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var tile_style := StyleBoxFlat.new()
-	tile_style.bg_color = Color("#0A0E1C")
+	tile_style.bg_color = Color("#0E0C0A")
 	tile_style.border_color = PixelUI.GOLD_LINE
 	tile_style.set_border_width_all(2)
 	tile_style.set_corner_radius_all(10)

@@ -4,27 +4,27 @@ const PIXEL_THEME: Theme = preload("res://resources/theme/mobile_pixel_theme.tre
 const SAFE_AREA_SCRIPT: Script = preload("res://scripts/ui/safe_area_container.gd")
 const PIXEL_ICON_SCRIPT: Script = preload("res://scripts/ui/pixel_icon.gd")
 
-const SCENIC_BACKGROUND_SCRIPT: Script = preload("res://scripts/ui/scenic_background.gd")
+const ORIGINAL_BACKGROUND: Texture2D = preload("res://assets/image/image_login.jpg")
 
 # Fantasy palette.  The old names are kept so every screen picks up the new
 # look: INK is now the light text colour, PEACH the navy panel fill.
-const INK := Color("#FFF4DC")
-const DARK_PANEL := Color(0.05, 0.07, 0.15, 0.94)
-const DARK_BORDER := Color("#C48A2C")
-const PEACH := Color("#141B35")
-const PEACH_CARD := Color("#1D2648")
-const PEACH_CARD_ALT := Color("#2A1F3A")
-const TERRACOTTA := Color("#C23A33")
-const TERRACOTTA_HOVER := Color("#D8473C")
-const SELECTED := Color("#F0A030")
-const GOLD := Color("#F5C64E")
-const GOLD_BORDER := Color("#7E5216")
-const GOLD_LINE := Color("#C48A2C")
-const GREEN := Color("#5FCB4E")
-const BLUE := Color("#4FA8E8")
-const RED := Color("#E0473C")
-const MUTED_TEXT := Color("#B9B4D0")
-const LIGHT_TEXT := Color("#FFF4DC")
+const INK := Color("#F2E4C4")
+const DARK_PANEL := Color(0.07, 0.06, 0.05, 0.94)
+const DARK_BORDER := Color("#A8843E")
+const PEACH := Color("#2C2824")
+const PEACH_CARD := Color("#3A3530")
+const PEACH_CARD_ALT := Color("#3E302A")
+const TERRACOTTA := Color("#8E2E24")
+const TERRACOTTA_HOVER := Color("#A83A2E")
+const SELECTED := Color("#C8963E")
+const GOLD := Color("#E9C46A")
+const GOLD_BORDER := Color("#5A3E18")
+const GOLD_LINE := Color("#A8843E")
+const GREEN := Color("#6FAE44")
+const BLUE := Color("#4A86C8")
+const RED := Color("#C2362C")
+const MUTED_TEXT := Color("#B3A68C")
+const LIGHT_TEXT := Color("#F2E4C4")
 
 
 static func prepare_screen(
@@ -37,7 +37,6 @@ static func prepare_screen(
 	if pixel_font != null:
 		root.theme.default_font = pixel_font
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	root.add_child(make_background(background_art, scene))
 
 	var safe_area := MarginContainer.new()
@@ -59,10 +58,38 @@ static func make_background(art: Texture2D = null, scene: String = "forest") -> 
 		background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		return background
 
-	var scenic := TextureRect.new()
-	scenic.set_script(SCENIC_BACKGROUND_SCRIPT)
-	scenic.set("scene", scene)
-	return scenic
+	# The project's own ruins painting behind every menu, with a shade so the
+	# panels stay readable ("login" keeps it brighter).
+	var holder := Control.new()
+	holder.name = "BackgroundArt"
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var painting := TextureRect.new()
+	painting.texture = ORIGINAL_BACKGROUND
+	painting.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	painting.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	painting.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	painting.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.add_child(painting)
+	var shade := TextureRect.new()
+	var gradient := Gradient.new()
+	var top_alpha := 0.05 if scene == "login" else 0.35
+	var bottom_alpha := 0.35 if scene == "login" else 0.7
+	gradient.set_color(0, Color(0.03, 0.03, 0.08, top_alpha))
+	gradient.set_color(1, Color(0.03, 0.03, 0.08, bottom_alpha))
+	var gradient_texture := GradientTexture2D.new()
+	gradient_texture.gradient = gradient
+	gradient_texture.fill_from = Vector2(0.5, 0.0)
+	gradient_texture.fill_to = Vector2(0.5, 1.0)
+	gradient_texture.width = 4
+	gradient_texture.height = 128
+	shade.texture = gradient_texture
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.add_child(shade)
+	return holder
 
 
 static func make_label(
@@ -114,7 +141,6 @@ static func make_panel(
 ) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = minimum_size
-	panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if frame_texture != null:
 		var transparent_style := StyleBoxEmpty.new()
 		transparent_style.content_margin_left = 18.0
@@ -162,7 +188,7 @@ static func panel_style(color: Color = PEACH, border_color: Color = INK) -> Styl
 ## Maps a fill colour from the old light palette onto the dark fantasy one.
 static func fantasy_fill(color: Color) -> Color:
 	if color.get_luminance() > 0.55:
-		# light cards become navy, keeping a hint of their hue
+		# light cards become dark stone, keeping a hint of their hue
 		var tinted := PEACH_CARD.lerp(Color.from_hsv(color.h, 0.55, 0.45), 0.18 if color.s > 0.12 else 0.0)
 		tinted.a = color.a
 		return tinted
@@ -182,10 +208,9 @@ static func make_dark_panel(minimum_size: Vector2 = Vector2.ZERO) -> PanelContai
 static func style_progress_bar(
 	bar: ProgressBar,
 	fill_color: Color = GREEN,
-	_bg_color: Color = Color("#0A0E1C")
+	_bg_color: Color = Color("#0E0C0A")
 ) -> void:
-	bar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	bar.custom_minimum_size.y = maxf(bar.custom_minimum_size.y, 14.0)
+	bar.custom_minimum_size.y = maxf(bar.custom_minimum_size.y, 20.0)
 	bar.add_theme_stylebox_override("background", FantasySkin.bar_background_style())
 	bar.add_theme_stylebox_override("fill", FantasySkin.bar_fill_style(fill_color))
 
@@ -271,7 +296,6 @@ static func create_modal_shell(
 	header_row.add_child(title_box)
 
 	var plaque := PanelContainer.new()
-	plaque.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	plaque.add_theme_stylebox_override("panel", FantasySkin.plaque_style())
 	title_box.add_child(plaque)
 
@@ -285,7 +309,7 @@ static func create_modal_shell(
 		subtitle_lbl = make_label(subtitle_text, 14, MUTED_TEXT, true)
 		title_box.add_child(subtitle_lbl)
 
-	var close_btn := make_button("X", Vector2(40, 40))
+	var close_btn := make_button("X", Vector2(46, 44))
 	close_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
 	close_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	close_btn.pressed.connect(on_close)
@@ -355,7 +379,6 @@ static func show_toast(parent: Node, message: String, color: Color = LIGHT_TEXT)
 static func style_line_edit(field: LineEdit) -> void:
 	field.custom_minimum_size.y = 44
 	field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	field.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	field.add_theme_font_size_override("font_size", 16)
 	field.add_theme_stylebox_override("normal", FantasySkin.field_style())
 	field.add_theme_stylebox_override("focus", FantasySkin.field_style(true))

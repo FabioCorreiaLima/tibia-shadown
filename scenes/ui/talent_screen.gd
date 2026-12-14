@@ -120,7 +120,7 @@ func _populate_spells(grid: GridContainer) -> void:
 		var card := PixelUI.make_panel(
 			PixelUI.PEACH_CARD if unlocked else PixelUI.PEACH_CARD_ALT,
 			Vector2(0, 0),
-			Color("#C48A2C")
+			Color("#A8843E")
 		)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -189,9 +189,9 @@ func _add_talent_card(talent: Dictionary, player_level: int) -> void:
 	var can_afford: bool = _talent_points >= int(talent["cost"]) and not already_spent
 
 	var card := PixelUI.make_panel(
-		Color("#16331F") if already_spent else PixelUI.PEACH_CARD,
+		Color("#22301A") if already_spent else PixelUI.PEACH_CARD,
 		Vector2(0, 0),
-		Color("#8EE08A") if already_spent else Color("#C48A2C")
+		Color("#8EE08A") if already_spent else Color("#A8843E")
 	)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -221,7 +221,7 @@ func _add_talent_card(talent: Dictionary, player_level: int) -> void:
 	v.add_child(footer_row)
 
 	footer_row.add_child(PixelUI.make_pixel_icon("gem", Vector2(16, 16)))
-	var cost_lbl := PixelUI.make_label("%d pt" % int(talent["cost"]), 13, Color("#FFD66B"), false)
+	var cost_lbl := PixelUI.make_label("%d pt" % int(talent["cost"]), 13, Color("#E9C46A"), false)
 	cost_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	footer_row.add_child(cost_lbl)
 
