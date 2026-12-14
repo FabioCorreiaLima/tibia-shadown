@@ -66,11 +66,19 @@ func _make_enemy_card(enemy: Dictionary) -> Control:
 	family_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	row.add_child(family_lbl)
 
-	var stats := HBoxContainer.new()
-	stats.add_theme_constant_override("separation", 12)
-	stats.add_child(PixelUI.make_label("HP %d" % int(enemy["hp"]), 13, Color("#9B3336"), false))
-	stats.add_child(PixelUI.make_label("DMG %d" % int(enemy["dmg"]), 13, Color("#8B5A12"), false))
-	stats.add_child(PixelUI.make_label("Elem: %s" % str(enemy["element"]), 13, PixelUI.INK, false))
+	# HFlowContainer wraps the stats on narrow screens; labels keep their
+	# natural width (autowrap off) so they never collapse to one letter per line.
+	var stats := HFlowContainer.new()
+	stats.add_theme_constant_override("h_separation", 12)
+	stats.add_theme_constant_override("v_separation", 2)
+	for stat_text in [
+		["HP %d" % int(enemy["hp"]), Color("#9B3336")],
+		["DMG %d" % int(enemy["dmg"]), Color("#8B5A12")],
+		["Elem: %s" % str(enemy["element"]), PixelUI.INK],
+	]:
+		var stat_lbl := PixelUI.make_label(stat_text[0], 13, stat_text[1], false)
+		stat_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		stats.add_child(stat_lbl)
 	v.add_child(stats)
 	return card
 

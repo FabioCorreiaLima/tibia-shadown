@@ -12,7 +12,8 @@ const LIGHT := Color("#FFF0D7")
 	"stats", "missions", "market", "npc", "boss", "premium",
 	"mail", "rank", "clan", "friends", "event",
 	"energy", "gem", "gold", "person", "bag", "battle", "shield", "items",
-	"talent", "chat"
+	"talent", "chat", "skull", "events", "potion", "mana", "antidote",
+	"rope", "torch"
 ) var icon_name := "stats"
 
 func _ready() -> void:
@@ -40,7 +41,7 @@ func _draw() -> void:
 			_market()
 		"npc", "friends":
 			_people(icon_name == "friends")
-		"boss":
+		"boss", "skull":
 			_skull()
 		"premium":
 			_crown()
@@ -50,7 +51,7 @@ func _draw() -> void:
 			_trophy()
 		"clan":
 			_shield(true)
-		"event":
+		"event", "events":
 			_calendar()
 		"energy":
 			_lightning()
@@ -70,6 +71,16 @@ func _draw() -> void:
 			_talent()
 		"chat":
 			_chat()
+		"potion":
+			_flask(RED)
+		"mana":
+			_flask(BLUE)
+		"antidote":
+			_flask(GREEN)
+		"rope":
+			_rope()
+		"torch":
+			_torch()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _pixel(x: int, y: int, width: int, height: int, color: Color) -> void:
@@ -229,3 +240,31 @@ func _chat() -> void:
 	_pixel(8, 9, 4, 1, BLUE)
 	_pixel(3, 11, 2, 1, INK)
 	_pixel(11, 11, 2, 1, INK)
+
+
+func _flask(liquid: Color) -> void:
+	_pixel(6, 1, 4, 2, Color("#8B5A2B"))
+	_pixel(6, 3, 4, 3, INK)
+	_pixel(7, 3, 2, 3, LIGHT)
+	_pixel(3, 6, 10, 9, INK)
+	_pixel(4, 7, 8, 7, LIGHT)
+	_pixel(4, 9, 8, 5, liquid)
+	_pixel(5, 10, 2, 2, Color(1, 1, 1, 0.55))
+
+func _rope() -> void:
+	_pixel(3, 3, 10, 10, INK)
+	_pixel(4, 4, 8, 8, Color("#C9934F"))
+	_pixel(6, 6, 4, 4, INK)
+	_pixel(5, 5, 2, 1, Color("#E6BC83"))
+	_pixel(9, 10, 2, 1, Color("#8B5A2B"))
+	_pixel(11, 11, 3, 4, INK)
+	_pixel(12, 12, 1, 3, Color("#C9934F"))
+
+func _torch() -> void:
+	_pixel(6, 1, 4, 5, INK)
+	_pixel(7, 2, 2, 3, GOLD)
+	_pixel(7, 1, 2, 1, RED)
+	_pixel(6, 6, 4, 2, INK)
+	_pixel(7, 6, 2, 1, Color("#7D551A"))
+	_pixel(7, 8, 2, 7, INK)
+	_pixel(7, 8, 1, 6, Color("#8B5A2B"))

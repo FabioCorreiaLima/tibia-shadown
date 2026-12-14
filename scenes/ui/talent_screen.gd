@@ -100,7 +100,8 @@ func _ready() -> void:
 func _update_columns() -> void:
 	if get_viewport() == null:
 		return
-	var wide := get_viewport().get_visible_rect().size.x >= 560.0
+	# Two spell columns only when the modal has room for them (max width 580).
+	var wide := get_viewport().get_visible_rect().size.x >= 660.0
 	if _spell_grid != null:
 		_spell_grid.columns = 2 if wide else 1
 

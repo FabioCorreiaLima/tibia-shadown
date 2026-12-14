@@ -2,6 +2,10 @@ extends CanvasLayer
 
 const PixelUI = preload("res://scripts/ui/pixel_ui.gd")
 
+## Emitted by the pause button. The game scene listens and opens its own pause
+## menu so there is only one pause flow; when nobody listens the HUD opens it.
+signal pause_requested
+
 @export var health_bar: ProgressBar
 @export var mana_bar: ProgressBar
 @export var xp_bar: ProgressBar
@@ -117,6 +121,8 @@ func _build_responsive_hud_if_needed() -> void:
 
 
 func _process(_delta: float) -> void:
+	# Mana regenerates every frame and has no signal, so poll it.
+	_refresh_mana()
 	if _arena_time_manager != null and time_label != null:
 		var elapsed := _arena_time_manager.get_time_elapsed()
 		time_label.text = format_seconds_to_string(elapsed)
@@ -165,6 +171,11 @@ func _on_xp_updated(_current: float, _target: float) -> void:
 
 
 func _on_pause_pressed() -> void:
+	if not pause_requested.get_connections().is_empty():
+		pause_requested.emit()
+		return
+	if get_tree().paused:
+		return
 	var pause_scene := preload("res://scenes/ui/pause_menu.tscn")
 	add_child(pause_scene.instantiate())
 

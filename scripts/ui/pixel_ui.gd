@@ -63,13 +63,25 @@ static func make_background(art: Texture2D = null) -> Control:
 	base.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(base)
 
-	var glow := ColorRect.new()
-	glow.color = Color(0.24, 0.16, 0.20, 0.45)
+	# Soft vertical gradient instead of a hard colour band, so the background
+	# looks the same at any width/height.
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(0.24, 0.16, 0.20, 0.0))
+	gradient.set_color(1, Color(0.24, 0.16, 0.20, 0.55))
+	var gradient_texture := GradientTexture2D.new()
+	gradient_texture.gradient = gradient
+	gradient_texture.fill_from = Vector2(0.5, 0.0)
+	gradient_texture.fill_to = Vector2(0.5, 1.0)
+	gradient_texture.width = 8
+	gradient_texture.height = 256
+
+	var glow := TextureRect.new()
+	glow.name = "Glow"
+	glow.texture = gradient_texture
+	glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	glow.stretch_mode = TextureRect.STRETCH_SCALE
 	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	glow.anchor_left = 0.0
-	glow.anchor_top = 0.45
-	glow.anchor_right = 1.0
-	glow.anchor_bottom = 1.0
+	glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(glow)
 	return root
 
@@ -233,13 +245,24 @@ static func create_modal_shell(
 		if vp == null:
 			return
 		var vp_size := vp.get_visible_rect().size
-		var w := clampf(vp_size.x - 28.0, 260.0, max_size.x)
-		var h := clampf(vp_size.y - 36.0, 260.0, max_size.y)
+		# Leave room for the safe-area padding around the modal (same formula
+		# as safe_area_container.gd), otherwise the panel overflows the screen.
+		var pad_x := clampi(roundi(vp_size.x * 0.03), 10, 28)
+		var pad_y := clampi(roundi(vp_size.y * 0.02), 10, 24)
+		var w := clampf(vp_size.x - pad_x * 2.0 - 4.0, 260.0, max_size.x)
+		var h := clampf(vp_size.y - pad_y * 2.0 - 4.0, 260.0, max_size.y)
 		panel.custom_minimum_size = Vector2(w, h)
 
 	resize_modal.call()
-	if layer.get_viewport() != null:
-		layer.get_viewport().size_changed.connect(resize_modal)
+	var modal_viewport := layer.get_viewport()
+	if modal_viewport != null:
+		modal_viewport.size_changed.connect(resize_modal)
+		# Disconnect before the panel is freed, otherwise the viewport keeps
+		# calling a lambda whose captured nodes no longer exist.
+		panel.tree_exiting.connect(func() -> void:
+			if is_instance_valid(modal_viewport) and modal_viewport.size_changed.is_connected(resize_modal):
+				modal_viewport.size_changed.disconnect(resize_modal)
+		)
 
 	var content := VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const LegacyMenuLayout = preload("res://scripts/ui/legacy_menu_layout.gd")
+
 @onready var panel_container: PanelContainer = %PanelContainer
 @onready var title_label: Label = %TitleLabel
 @onready var description_label: Label = %DescriptionLabel
@@ -10,7 +12,9 @@ extends CanvasLayer
 
 
 func _ready() -> void:
-	panel_container.pivot_offset = panel_container.size / 2
+	LegacyMenuLayout.install(self, panel_container, false, 260.0, 360.0)
+	panel_container.resized.connect(_center_pivot)
+	_center_pivot()
 	var tween = create_tween()
 	tween.tween_property(
 		panel_container, 'scale', Vector2.ZERO, 0
@@ -40,4 +44,8 @@ func on_continue_button_pressed():
 	ScreenTransition.transition_to_scene('res://scenes/ui/meta_menu.tscn', true)
 
 func on_quit_button_pressed():
-	ScreenTransition.transition_to_scene('res://scenes/ui/main_menu.tscn', true)
+	ScreenTransition.transition_to_scene('res://scenes/ui/MainHubScreen.tscn', true)
+
+
+func _center_pivot() -> void:
+	panel_container.pivot_offset = panel_container.size / 2

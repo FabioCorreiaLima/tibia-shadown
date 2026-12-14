@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const LegacyMenuLayout = preload("res://scripts/ui/legacy_menu_layout.gd")
+
 signal back_pressed
 
 @onready var window_button: Button = %WindowButton
@@ -8,6 +10,7 @@ signal back_pressed
 @onready var back_button: Button = %BackButton
 
 func _ready() -> void:
+	LegacyMenuLayout.install(self, $MarginContainer/PanelContainer, true, 280.0, 400.0)
 	back_button.pressed.connect(on_back_pressed)
 	window_button.pressed.connect(on_window_button_pressed)
 	sfx_slider.value_changed.connect(on_audio_slider_changed.bind("SFX"))

@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://b77mhupv1haof"]
+[gd_scene load_steps=13 format=3 uid="uid://b77mhupv1haof"]
 
 [ext_resource type="PackedScene" uid="uid://b7q446vpryiir" path="res://scenes/manager/experience_manager.tscn" id="1_11hov"]
 [ext_resource type="PackedScene" uid="uid://dermboxi5ld4" path="res://scenes/game_object/player/player.tscn" id="1_gavi6"]
@@ -11,10 +11,12 @@
 [ext_resource type="PackedScene" uid="uid://brmpb23qmsgks" path="res://scenes/ui/experience_bar.tscn" id="3_2fgjv"]
 [ext_resource type="PackedScene" uid="uid://bwme5dww0vuv5" path="res://scenes/ui/arena_time_ui.tscn" id="5_ee817"]
 [ext_resource type="PackedScene" uid="uid://3at5o01vqjdb" path="res://scenes/manager/upgrade_manager.tscn" id="6_ia88c"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_hud.tscn" id="7_gamehud"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_rmc4a")
 end_screen_scene = ExtResource("2_2d85d")
+game_hud_scene = ExtResource("7_gamehud")
 
 [node name="ExperienceBar" parent="." node_paths=PackedStringArray("experience_manager") instance=ExtResource("3_2fgjv")]
 experience_manager = NodePath("../ExperienceManager")

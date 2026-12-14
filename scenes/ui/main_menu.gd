@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const LegacyMenuLayout = preload("res://scripts/ui/legacy_menu_layout.gd")
+
 var options_scene = preload('res://scenes/ui/options_menu.tscn')
 var class_menu_scene = preload('res://scenes/ui/class_menu.tscn')
 var meta_menu_scene = preload('res://scenes/ui/meta_menu.tscn')
@@ -11,6 +13,7 @@ var meta_menu_scene = preload('res://scenes/ui/meta_menu.tscn')
 @onready var quit_button: Button = %QuitButton
 
 func _ready() -> void:
+	LegacyMenuLayout.install(self, $MarginContainer/PanelContainer, true, 280.0, 380.0)
 	play_button.pressed.connect(on_play_pressed)
 	class_button.pressed.connect(on_class_pressed)
 	upgrades_button.pressed.connect(on_upgrade_pressed)
