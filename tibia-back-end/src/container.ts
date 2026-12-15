@@ -1,0 +1,67 @@
+import type { Db } from "./database/pool.js";
+import { PgUnitOfWork } from "./database/unit-of-work.js";
+import { DjangoPasswordHasher } from "./shared/security/django-password.js";
+import { AuthService } from "./modules/auth/auth.service.js";
+import { PgUserRepository } from "./modules/auth/user.pg-repository.js";
+import { PgPlayerRepository } from "./modules/players/player.pg-repository.js";
+import { PlayerService } from "./modules/players/player.service.js";
+import { PgGameStateRepository } from "./modules/game-state/game-state.pg-repository.js";
+import { GameStateService } from "./modules/game-state/game-state.service.js";
+import { PgInventoryRepository } from "./modules/inventory/inventory.pg-repository.js";
+import { InventoryService } from "./modules/inventory/inventory.service.js";
+import { PgItemRepository } from "./modules/items/item.pg-repository.js";
+import { ItemService } from "./modules/items/item.service.js";
+import { PgVocationRepository } from "./modules/vocations/vocation.repository.js";
+import type { VocationRepository } from "./modules/vocations/vocation.repository.js";
+import { PgWorldRepository } from "./modules/world/world.pg-repository.js";
+import { WorldService } from "./modules/world/world.service.js";
+import { PgNpcRepository } from "./modules/npcs/npc.pg-repository.js";
+import { NpcService } from "./modules/npcs/npc.service.js";
+import { PgMonsterRepository } from "./modules/monsters/monster.pg-repository.js";
+import { MonsterService } from "./modules/monsters/monster.service.js";
+import { PgSpellRepository } from "./modules/spells/spell.pg-repository.js";
+import type { SpellRepository } from "./modules/spells/spell.repository.js";
+import { PgMarketRepository } from "./modules/market/market.pg-repository.js";
+import type { MarketRepository } from "./modules/market/market.repository.js";
+import { PgStageRepository } from "./modules/stages/stage.pg-repository.js";
+import { StageService } from "./modules/stages/stage.service.js";
+
+/**
+ * Everything the routes need. Required parts carry the game's core flow;
+ * the catalog parts are optional so tests can build only what they check.
+ */
+export interface AppServices {
+  auth: AuthService;
+  players: PlayerService;
+  gameState: GameStateService;
+  stages: StageService;
+  inventory?: InventoryService;
+  items?: ItemService;
+  vocations?: VocationRepository;
+  world?: WorldService;
+  npcs?: NpcService;
+  monsters?: MonsterService;
+  spells?: SpellRepository;
+  market?: MarketRepository;
+}
+
+/** Wires the PostgreSQL repositories into the services. The only place that knows both. */
+export function createServices(db: Db): AppServices {
+  const uow = new PgUnitOfWork(db);
+  const players = new PlayerService(new PgPlayerRepository(db), uow);
+  const spells = new PgSpellRepository(db);
+  return {
+    auth: new AuthService(new PgUserRepository(db), new DjangoPasswordHasher(), uow),
+    players,
+    gameState: new GameStateService(new PgGameStateRepository(db), players),
+    stages: new StageService(new PgStageRepository(db), players),
+    inventory: new InventoryService(new PgInventoryRepository(db), spells, players),
+    items: new ItemService(new PgItemRepository(db)),
+    vocations: new PgVocationRepository(db),
+    world: new WorldService(new PgWorldRepository(db)),
+    npcs: new NpcService(new PgNpcRepository(db)),
+    monsters: new MonsterService(new PgMonsterRepository(db)),
+    spells,
+    market: new PgMarketRepository(db),
+  };
+}

@@ -281,7 +281,26 @@ func _confirm_selection() -> void:
 		ClassManager.set_class(class_id)
 	character_selected.emit(selected)
 	get_tree().root.set_meta("selected_character", selected)
+	if ApiClient.is_logged_in() and selected.has("class_id"):
+		await _connect_character(str(selected["class_id"]))
 	get_tree().change_scene_to_file(HUB_SCENE)
+
+
+## Links the chosen class to a character on the server and loads its save.
+func _connect_character(class_id: String) -> void:
+	_confirm_button.disabled = true
+	PixelUI.show_toast(self, "Carregando personagem do servidor...", PixelUI.PEACH)
+	var preferred := SaveManager.get_player_name()
+	if preferred.strip_edges().is_empty():
+		preferred = str(ApiClient.user.get("name", "Aventureiro"))
+	var linked: Dictionary = await ApiClient.ensure_player_for_class(class_id, preferred)
+	if linked.get("ok", false):
+		var synced: Dictionary = await ApiClient.sync_active_player()
+		if not synced.get("ok", false):
+			PixelUI.show_toast(self, "Save do servidor indisponível, usando o local.", PixelUI.GOLD)
+	else:
+		PixelUI.show_toast(self, "Sem personagem no servidor: %s" % str(linked.get("error", "")), PixelUI.GOLD)
+	_confirm_button.disabled = false
 
 
 func _close() -> void:

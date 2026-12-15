@@ -39,6 +39,7 @@ DatabaseManager="*res://scenes/auto_load/database_manager.tscn"
 DataPersistenceManager="*res://scenes/auto_load/data_persistence_manager.tscn"
 PlayerInventory="*res://scenes/auto_load/player_inventory.tscn"
 NetworkManager="*res://scenes/auto_load/network_manager.tscn"
+ApiClient="*res://scenes/auto_load/api_client.tscn"
 
 [debug]
 
@@ -121,3 +122,7 @@ dash={
 [rendering]
 
 textures/vram_compression/import_etc2_astc=true
+
+[tibia]
+
+api/base_url="http://localhost:3333"

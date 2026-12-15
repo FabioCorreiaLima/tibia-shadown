@@ -26,6 +26,7 @@ var _password_field: LineEdit
 var _card: PanelContainer
 var _logo: TextureRect
 var _remember_me: bool = false
+var _busy := false
 var _scroll: ScrollContainer
 var _center_holder: CenterContainer
 var _content_box: VBoxContainer
@@ -183,7 +184,7 @@ func _build_ui() -> void:
 	var create_button := PixelUI.make_button("Criar conta", Vector2(0, 42))
 	create_button.pressed.connect(func() -> void:
 		create_account_pressed.emit()
-		PixelUI.show_toast(self, "Cadastro rápido: entre diretamente com seu e-mail.", PixelUI.PEACH)
+		_submit_register()
 	)
 	form.add_child(create_button)
 
@@ -278,11 +279,57 @@ func _toggle_password_visibility(button: Button) -> void:
 
 
 func _submit_login() -> void:
+	if _busy:
+		return
 	var email := _email_field.text.strip_edges()
-	login_submitted.emit(email, _password_field.text)
+	var password := _password_field.text
+	login_submitted.emit(email, password)
+	_remember_login(email)
+	if email.is_empty() or password.is_empty():
+		PixelUI.show_toast(self, "Preencha e-mail e senha.", PixelUI.TERRACOTTA)
+		return
+	_busy = true
+	PixelUI.show_toast(self, "Conectando ao servidor...", PixelUI.PEACH)
+	var result: Dictionary = await ApiClient.login(email, password)
+	_busy = false
+	_after_auth(result)
+
+
+## Creates the account on the server with the e-mail and password typed in.
+func _submit_register() -> void:
+	if _busy:
+		return
+	var email := _email_field.text.strip_edges()
+	var password := _password_field.text
+	if not email.contains("@") or password.length() < 6:
+		PixelUI.show_toast(self, "Para criar a conta, digite um e-mail e uma senha com 6 letras ou mais.", PixelUI.TERRACOTTA)
+		return
+	var display_name := SaveManager.get_player_name()
+	if display_name.strip_edges().length() < 2:
+		display_name = email.get_slice("@", 0)
+	_remember_login(email)
+	_busy = true
+	PixelUI.show_toast(self, "Criando sua conta...", PixelUI.PEACH)
+	var result: Dictionary = await ApiClient.register(email, password, display_name)
+	_busy = false
+	_after_auth(result)
+
+
+func _after_auth(result: Dictionary) -> void:
+	if result.get("ok", false):
+		_password_field.text = ""
+		get_tree().change_scene_to_file(CHARACTER_SELECT_SCENE)
+	elif int(result.get("status", 0)) == 0:
+		# No server: keep the old offline flow with the local save.
+		PixelUI.show_toast(self, "Servidor fora do ar. Jogando offline.", PixelUI.GOLD)
+		get_tree().change_scene_to_file(CHARACTER_SELECT_SCENE)
+	else:
+		PixelUI.show_toast(self, str(result.get("error", "Não foi possível entrar.")), PixelUI.TERRACOTTA)
+
+
+func _remember_login(email: String) -> void:
 	if _remember_me:
 		SaveManager.set_last_email(email)
 		SaveManager.set_remember_me(true)
 	else:
 		SaveManager.set_remember_me(false)
-	get_tree().change_scene_to_file(CHARACTER_SELECT_SCENE)

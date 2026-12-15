@@ -1,0 +1,63 @@
+import Fastify, { type FastifyInstance } from "fastify";
+import cors from "@fastify/cors";
+import jwt from "@fastify/jwt";
+import helmet from "@fastify/helmet";
+import rateLimit from "@fastify/rate-limit";
+import type { Env } from "./config/env.js";
+import type { Db } from "./database/pool.js";
+import type { AppServices } from "./container.js";
+import { errorHandler } from "./shared/http/error-handler.js";
+import { healthRoutes } from "./modules/health/health.routes.js";
+import { authRoutes } from "./modules/auth/auth.routes.js";
+import { playerRoutes } from "./modules/players/player.routes.js";
+import { gameStateRoutes } from "./modules/game-state/game-state.routes.js";
+import { stageRoutes } from "./modules/stages/stage.routes.js";
+import { inventoryRoutes } from "./modules/inventory/inventory.routes.js";
+import { itemRoutes } from "./modules/items/item.routes.js";
+import { vocationRoutes } from "./modules/vocations/vocation.routes.js";
+import { worldRoutes } from "./modules/world/world.routes.js";
+import { npcRoutes } from "./modules/npcs/npc.routes.js";
+import { monsterRoutes } from "./modules/monsters/monster.routes.js";
+import { spellRoutes } from "./modules/spells/spell.routes.js";
+import { marketRoutes } from "./modules/market/market.routes.js";
+
+export interface AppDeps {
+  env: Pick<Env, "CORS_ORIGIN" | "JWT_SECRET" | "NODE_ENV" | "TRUST_PROXY" | "AUTH_RATE_LIMIT">;
+  services: AppServices;
+  db?: Db;
+}
+
+/** Builds the HTTP app. Services come in from outside so tests can swap them. */
+export async function buildApp({ env, services: s, db }: AppDeps): Promise<FastifyInstance> {
+  const app = Fastify({
+    logger: env.NODE_ENV === "test" ? false : {
+      // Never write passwords or tokens to the logs.
+      redact: ["req.headers.authorization", "req.body.password"],
+    },
+    bodyLimit: 512 * 1024,
+    trustProxy: env.TRUST_PROXY,
+  });
+  const origins = env.CORS_ORIGIN.split(",").map((o) => o.trim());
+  await app.register(helmet, { global: true });
+  await app.register(cors, { origin: origins.includes("*") ? true : origins });
+  // Every route: at most 300 requests a minute per address. Login and sign-up
+  // set a much lower limit of their own to slow down password guessing.
+  await app.register(rateLimit, { global: true, max: env.NODE_ENV === "test" ? 10_000 : 300, timeWindow: "1 minute" });
+  await app.register(jwt, { secret: env.JWT_SECRET, sign: { expiresIn: "24h", algorithm: "HS256" }, verify: { algorithms: ["HS256"] } });
+  app.setErrorHandler(errorHandler);
+
+  await app.register(healthRoutes, { db });
+  await app.register(authRoutes, { auth: s.auth, attemptsPer15Min: env.AUTH_RATE_LIMIT });
+  await app.register(playerRoutes, { players: s.players });
+  await app.register(gameStateRoutes, { gameState: s.gameState });
+  await app.register(stageRoutes, { stages: s.stages });
+  if (s.inventory) await app.register(inventoryRoutes, { inventory: s.inventory });
+  if (s.items) await app.register(itemRoutes, { items: s.items });
+  if (s.vocations) await app.register(vocationRoutes, { vocations: s.vocations });
+  if (s.world) await app.register(worldRoutes, { world: s.world });
+  if (s.npcs) await app.register(npcRoutes, { npcs: s.npcs });
+  if (s.monsters) await app.register(monsterRoutes, { monsters: s.monsters });
+  if (s.spells) await app.register(spellRoutes, { spells: s.spells });
+  if (s.market) await app.register(marketRoutes, { market: s.market });
+  return app;
+}

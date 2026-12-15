@@ -432,3 +432,22 @@ O `DatabaseManager` emite sinais `database_loaded`, `vocation_data_loaded` e `sp
   (`assets/tilemap/Tilemap/tilemap_packed.png`), salvo em 2x (tile de 32px).
 - O jogador toca `hitflash` ao levar dano, ajusta a velocidade da caminhada ao
   movimento e envia a animação atual para os outros jogadores online.
+
+## Back-end e banco de dados (tibia-back-end)
+
+A pasta `tibia-back-end/` tem a API em Node.js + TypeScript que liga o jogo ao
+banco PostgreSQL do site. Ela segue o padrão de repositório: rotas chamam
+serviços, serviços chamam interfaces de repositório, e só os repositórios
+falam SQL. Detalhes, rotas e proteção dos dados estão em `tibia-back-end/README.md`.
+
+No Godot, o autoload `ApiClient` (`scenes/auto_load/api_client.gd`) faz as chamadas:
+
+- a tela de login usa `/auth/login` e o botão "Criar conta" usa `/auth/register`;
+- ao escolher a vocação, o jogo busca ou cria o personagem da conta e carrega o
+  save do servidor (`game_player_state`); se o servidor não tem save, envia o local;
+- cada `SaveManager.save()` também envia o save ao servidor, alguns segundos depois;
+- a tela de fim de caçada registra a partida em `/players/:id/stages/:stageId/runs`.
+
+Se a API não responder, o jogo segue offline com o save local. O endereço fica em
+`project.godot` (`tibia/api/base_url`) ou em `user://api.cfg`.
+Teste: `tests/api_client_test.gd` roda contra `tibia-back-end/tests/e2e/memory-server.ts`.

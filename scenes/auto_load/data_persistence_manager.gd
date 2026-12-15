@@ -78,6 +78,23 @@ func get_player_data() -> Dictionary:
 	return player_data.duplicate(true)
 
 
+## Replaces the whole save with one that came from the server.  The local
+## login preferences (remember me, last e-mail) stay as they are on this
+## device.  emit_saved=false avoids sending the same data straight back.
+func replace_player_data(data: Dictionary, emit_saved: bool = true) -> void:
+	var incoming := data.duplicate(true)
+	_merge_defaults(incoming, _default_player_data())
+	if player_data.has("player") and player_data["player"].has("login"):
+		incoming["player"]["login"] = player_data["player"]["login"].duplicate(true)
+	player_data = incoming
+	var file := FileAccess.open(SAVE_FILE_PATH, FileAccess.WRITE)
+	if file != null:
+		file.store_var(player_data)
+	player_data_loaded.emit(get_player_data())
+	if emit_saved:
+		player_data_saved.emit()
+
+
 func ensure_class(class_id: String) -> void:
 	var classes: Dictionary = player_data["player"]["classes"]
 	if not classes.has(class_id):
