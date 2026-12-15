@@ -8,6 +8,8 @@ export interface RegisterInput {
   email: string;
   password: string;
   name: string;
+  class_id?: string;
+  vocation?: string;
 }
 
 /** Login and sign-up rules. Knows nothing about HTTP or SQL. */
@@ -25,7 +27,13 @@ export class AuthService {
     }
     const passwordHash = await this.hasher.hash(input.password);
     const { userId, accountId } = await this.uow.run(async (tx) => {
-      const userId = await this.users.createUser({ email: input.email, passwordHash, firstName: input.name }, tx);
+      const userId = await this.users.createUser({
+        email: input.email,
+        passwordHash,
+        firstName: input.name,
+        classId: input.class_id,
+        vocation: input.vocation,
+      }, tx);
       const accountId = await this.users.createAccount(userId, tx);
       return { userId, accountId };
     });

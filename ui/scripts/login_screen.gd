@@ -11,9 +11,12 @@ const COLOR_TERRACOTTA := PixelUI.TERRACOTTA
 const COLOR_LINE := Color("#A8843E")
 
 signal login_submitted(email: String, password: String)
-signal create_account_pressed
+signal create_account_pressed(email: String, password: String, class_id: String)
 signal forgot_password_pressed
 signal social_login_pressed(provider: String)
+
+@onready var class_manager: Node = get_node_or_null("/root/ClassManager")
+var _selected_class_id: String = "knight"
 
 @export var background_art: Texture2D
 @export var logo_art: Texture2D
@@ -176,6 +179,35 @@ func _build_ui() -> void:
 	)
 	options_row.add_child(forgot_link)
 
+	# Seleção de vocação para cadastro
+	var vocation_container := VBoxContainer.new()
+	vocation_container.add_theme_constant_override("separation", 6)
+	vocation_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	form.add_child(vocation_container)
+
+	var vocation_label := PixelUI.make_label("Escolha sua classe inicial", 15, COLOR_INK, false)
+	vocation_container.add_child(vocation_label)
+
+	var vocation_hbox := HBoxContainer.new()
+	vocation_hbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vocation_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vocation_hbox.add_theme_constant_override("separation", 8)
+	vocation_container.add_child(vocation_hbox)
+
+	var class_ids := ["knight", "paladin", "sorcerer", "druid"]
+	var vocation_titles := ["Knight", "Paladin", "Sorcerer", "Druid"]
+	var vocation_buttons: Array[Button] = []
+
+	for i in range(class_ids.size()):
+		var btn := PixelUI.make_button(vocation_titles[i], Vector2(80, 34))
+		btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		btn.pressed.connect(func(): _select_vocation(class_ids[i]))
+		vocation_buttons.append(btn)
+		vocation_hbox.add_child(btn)
+
+	# Destacar a classe selecionada por padrão
+	_select_vocation(_selected_class_id)
+
 	# Ações principais
 	var enter_button := PixelUI.make_button("Entrar", Vector2(0, 48), true)
 	enter_button.pressed.connect(_submit_login)
@@ -183,8 +215,8 @@ func _build_ui() -> void:
 
 	var create_button := PixelUI.make_button("Criar conta", Vector2(0, 42))
 	create_button.pressed.connect(func() -> void:
-		create_account_pressed.emit()
-		_submit_register()
+		create_account_pressed.emit(_email_field.text.strip_edges(), _password_field.text, _selected_class_id)
+		_submit_register(_selected_class_id)
 	)
 	form.add_child(create_button)
 
@@ -273,6 +305,19 @@ func _update_responsive_layout() -> void:
 		_logo.custom_minimum_size = Vector2(logo_side * 1.15, logo_side * 0.85)
 
 
+func _select_vocation(class_id: String) -> void:
+	_selected_class_id = class_id
+	# Atualizar visual dos botões de vocação
+	for child in get_node("SafeArea/ScrollContainer/CenterContainer/ContentBox/Card/Form/VocationContainer/VocationHBox").get_children():
+		if child is Button:
+			var is_selected := child.text == _get_vocation_title(class_id)
+			child.add_theme_color_override("font_color", PixelUI.GOLD if is_selected else COLOR_INK)
+			child.add_theme_font_size_override("font_size", 16 if is_selected else 14)
+
+func _get_vocation_title(class_id: String) -> String:
+	var titles := {"knight": "Knight", "paladin": "Paladin", "sorcerer": "Sorcerer", "druid": "Druid"}
+	return titles.get(class_id, class_id.capitalize())
+
 func _toggle_password_visibility(button: Button) -> void:
 	_password_field.secret = not _password_field.secret
 	button.text = "Ver" if _password_field.secret else "Ocult."
@@ -296,7 +341,7 @@ func _submit_login() -> void:
 
 
 ## Creates the account on the server with the e-mail and password typed in.
-func _submit_register() -> void:
+func _submit_register(class_id: String = "knight") -> void:
 	if _busy:
 		return
 	var email := _email_field.text.strip_edges()
@@ -310,7 +355,7 @@ func _submit_register() -> void:
 	_remember_login(email)
 	_busy = true
 	PixelUI.show_toast(self, "Criando sua conta...", PixelUI.PEACH)
-	var result: Dictionary = await ApiClient.register(email, password, display_name)
+	var result: Dictionary = await ApiClient.register(email, password, display_name, class_id)
 	_busy = false
 	_after_auth(result)
 

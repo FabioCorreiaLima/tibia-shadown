@@ -11,6 +11,8 @@ const credentials = z.object({
 
 const registerBody = credentials.extend({
   name: z.string().trim().min(2).max(150),
+  class_id: z.string().trim().min(1).max(50).optional(),
+  vocation: z.string().trim().min(1).max(50).optional(),
 });
 
 export async function authRoutes(app: FastifyInstance, opts: { auth: AuthService; attemptsPer15Min: number }) {
@@ -24,7 +26,13 @@ export async function authRoutes(app: FastifyInstance, opts: { auth: AuthService
 
   app.post("/auth/register", limited, async (request, reply) => {
     const body = registerBody.parse(request.body);
-    const session = await opts.auth.register(body);
+    const session = await opts.auth.register({
+      email: body.email,
+      password: body.password,
+      name: body.name,
+      class_id: body.class_id,
+      vocation: body.vocation,
+    });
     return reply.status(201).send(issue(session));
   });
 

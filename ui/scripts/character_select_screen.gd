@@ -17,6 +17,7 @@ var _modal: PanelContainer
 var _character_grid: GridContainer
 var _confirm_button: Button
 var _back_button: Button
+var _create_button: Button
 var _card_panels: Array[PanelContainer] = []
 var _last_clicked_index := -1
 var _last_click_time_msec := 0
@@ -104,6 +105,10 @@ func _build_modal(safe_area: MarginContainer) -> void:
 	_back_button = PixelUI.make_button("Voltar", Vector2(100, 48))
 	_back_button.pressed.connect(_close)
 	footer.add_child(_back_button)
+
+	_create_button = PixelUI.make_button("+ Criar", Vector2(100, 48), true)
+	_create_button.pressed.connect(_create_character)
+	footer.add_child(_create_button)
 
 	_confirm_button = PixelUI.make_button("Jogar", Vector2(120, 48), true)
 	_confirm_button.disabled = true
@@ -302,6 +307,105 @@ func _connect_character(class_id: String) -> void:
 		PixelUI.show_toast(self, "Sem personagem no servidor: %s" % str(linked.get("error", "")), PixelUI.GOLD)
 	_confirm_button.disabled = false
 
+
+## Abre seleção de vocação para criar um novo personagem
+func _create_character() -> void:
+	var vocations := _get_available_vocations()
+	if vocations.is_empty():
+		PixelUI.show_toast(self, "Nenhuma vocação disponível.", PixelUI.TERRACOTTA)
+		return
+
+	# Criar modal de seleção de vocação
+	var dialog := ConfirmationDialog.new()
+	dialog.title = "Criar Novo Personagem"
+	dialog.ok_button_text = "Criar"
+	dialog.cancel_button_text = "Cancelar"
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	vbox.custom_minimum_size = Vector2(320, 220)
+
+	var label := PixelUI.make_label("Escolha a vocação:", 16, PixelUI.INK, false)
+	vbox.add_child(label)
+
+	var hbox := HBoxContainer.new()
+	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	hbox.add_theme_constant_override("separation", 10)
+	vbox.add_child(hbox)
+
+	var selected_id := vocations[0]["id"]
+
+	for v in vocations:
+		var btn := PixelUI.make_button(v["title"], Vector2(85, 34))
+		btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		var is_first := v["id"] == selected_id
+		if is_first:
+			btn.add_theme_color_override("font_color", PixelUI.GOLD)
+			btn.add_theme_font_size_override("font_size", 16)
+		btn.pressed.connect(func(cid: String): selected_id = cid; _update_vocation_buttons(hbox, cid, vocations))
+		hbox.add_child(btn)
+
+	dialog.add_child(vbox)
+
+	var confirmed := await dialog.popup_centered().await_confirmed()
+	if not confirmed:
+		return
+
+	var chosen_id := selected_id
+
+	var preferred := SaveManager.get_player_name()
+	if preferred.strip_edges().is_empty():
+		preferred = str(ApiClient.user.get("name", "Aventureiro"))
+
+	_confirm_button.disabled = true
+	_create_button.disabled = true
+	PixelUI.show_toast(self, "Criando personagem %s..." % chosen_id.capitalize(), PixelUI.PEACH)
+
+	var linked: Dictionary = await ApiClient.ensure_player_for_class(chosen_id, preferred)
+	if linked.get("ok", false):
+		var synced: Dictionary = await ApiClient.sync_active_player()
+		# Recarregar lista de personagens
+		var listed := await ApiClient.list_players()
+		if listed.ok:
+			var new_chars: Array[Dictionary] = []
+			for p in listed.data.get("items", []):
+				new_chars.append({
+					"name": p.get("name", "Personagem"),
+					"vocation": p.get("vocation", "Aventureiro"),
+					"class_id": p.get("vocationId", 0),
+					"level": p.get("level", 1),
+					"world": "Tenebra",
+				})
+			set_characters(new_chars)
+			PixelUI.show_toast(self, "Personagem criado com sucesso!", PixelUI.GREEN)
+		else:
+			PixelUI.show_toast(self, "Personagem criado, mas não foi possível listar.", PixelUI.GOLD)
+	else:
+		PixelUI.show_toast(self, "Erro: %s" % str(linked.get("error", "")), PixelUI.TERRACOTTA)
+
+	_confirm_button.disabled = false
+	_create_button.disabled = false
+
+func _update_vocation_buttons(container: Node, selected_id: String, vocations: Array[Dictionary]) -> void:
+	for child in container.get_children():
+		if child is Button:
+			var is_selected := child.text == _vocation_title_for_id(selected_id, vocations)
+			child.add_theme_color_override("font_color", PixelUI.GOLD if is_selected else PixelUI.INK)
+			child.add_theme_font_size_override("font_size", 16 if is_selected else 14)
+
+func _vocation_title_for_id(class_id: String, vocations: Array[Dictionary]) -> String:
+	for v in vocations:
+		if v["id"] == class_id:
+			return v["title"]
+	return class_id.capitalize()
+
+func _get_available_vocations() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var class_ids := ["knight", "paladin", "sorcerer", "druid"]
+	var titles := ["Knight", "Paladin", "Sorcerer", "Druid"]
+	for i in range(class_ids.size()):
+		result.append({"id": class_ids[i], "title": titles[i]})
+	return result
 
 func _close() -> void:
 	close_pressed.emit()

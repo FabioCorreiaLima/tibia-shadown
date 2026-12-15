@@ -60,8 +60,8 @@ func login(email: String, password: String) -> Dictionary:
 	return result
 
 
-func register(email: String, password: String, display_name: String) -> Dictionary:
-	var body := {"email": email, "password": password, "name": display_name}
+func register(email: String, password: String, display_name: String, class_id: String = "knight") -> Dictionary:
+	var body := {"email": email, "password": password, "name": display_name, "class_id": class_id, "vocation": class_id.capitalize()}
 	var result := await request("POST", "/auth/register", body, false)
 	_apply_session(result)
 	return result
