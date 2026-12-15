@@ -1,0 +1,170 @@
+# tibia-back-end
+
+API em Node.js + TypeScript que liga o Tibia Shadown ao banco PostgreSQL (Neon)
+que o site já usa, e servidor do mundo online, no mesmo processo. Ela lê as tabelas do site (`home_*`) sem alterá-las e cria
+só as tabelas novas de que o jogo precisa (fases e partidas).
+
+## Como rodar
+
+```bash
+cd tibia-back-end
+npm install
+cp .env.example .env      # coloque aqui a sua DATABASE_URL e um JWT_SECRET
+npm run migrate           # cria as tabelas novas (game_stage, game_stage_progress, game_stage_run)
+npm run dev               # API em http://localhost:3333
+npm test                  # testes, sem precisar de banco
+```
+
+O `.env` fica fora do Git (veja `.gitignore`). Nunca coloque a senha do banco
+no código, em commits ou em mensagens.
+
+No jogo, o endereço da API fica em `project.godot` (`tibia/api/base_url`) ou em
+`user://api.cfg`:
+
+```ini
+[api]
+base_url="https://sua-api.exemplo.com"
+```
+
+Sem servidor, o jogo continua funcionando offline com o save local.
+
+## Arquitetura
+
+```
+src/
+  config/env.ts            variáveis de ambiente validadas com zod
+  database/                pool do pg, transações (UnitOfWork) e migrações
+  shared/                  erros, autenticação, paginação, hash de senha do Django
+  modules/<módulo>/
+    *.repository.ts        contrato (interface) e tipos do módulo
+    *.pg-repository.ts     implementação com SQL parametrizado
+    *.memory-repository.ts implementação em memória para os testes
+    *.service.ts           regras do jogo, sem HTTP e sem SQL
+    *.routes.ts            rotas Fastify e validação da entrada
+  container.ts             único lugar que liga repositórios e serviços
+  app.ts                   monta o app (plugins, segurança, rotas)
+  server.ts                sobe o servidor
+  realtime/                mundo online: protocolo, regras, GameWorld e a rota /ws
+migrations/                SQL das tabelas novas, aplicado por `npm run migrate`
+tests/                     testes com vitest e um servidor em memória para o Godot
+```
+
+As camadas só conversam para baixo: rota → serviço → repositório. Os serviços
+recebem os repositórios pelo construtor, então os testes trocam o banco por
+memória sem mudar nenhuma regra.
+
+## Rotas
+
+| Método | Rota | Login | O que faz |
+|---|---|---|---|
+| GET | /health | não | estado da API e do banco |
+| POST | /auth/register | não | cria login (`home_customuser`) e conta (`home_account`) |
+| POST | /auth/login | não | entra e devolve o token |
+| GET | /auth/me | sim | dados da sessão |
+| GET | /players | sim | personagens da conta |
+| POST | /players | sim | cria personagem com bolsa e equipamento vazios |
+| GET | /players/:id | sim | um personagem |
+| PATCH | /players/:id/progress | sim | salva nível, experiência, vida, mana, ouro |
+| GET/PUT | /players/:id/state | sim | save completo do jogo (`game_player_state`) |
+| GET | /players/:id/inventory | sim | bolsa |
+| GET | /players/:id/equipment | sim | equipamento |
+| GET | /players/:id/spells | sim | magias aprendidas |
+| GET | /players/:id/stages | sim | progresso nas fases |
+| POST | /players/:id/stages/:stageId/runs | sim | registra uma partida |
+| GET | /stages, /stages/:id/leaderboard | não | fases e ranking |
+| GET | /vocations | não | vocações |
+| GET | /items, /items/types, /items/:id | não | catálogo de itens |
+| GET | /monsters, /monsters/:id | não | monstros e loot |
+| GET | /npcs, /npcs/:id | não | NPCs e o que compram e vendem |
+| GET | /servers, /cities, /locations, /locations/:id | não | mundo |
+| GET | /spells | não | magias |
+| GET | /market | não | ofertas do mercado |
+| GET | /online | não | quantos jogadores estão no mundo agora |
+| WebSocket | /ws | sim, na 1ª mensagem | mundo online em tempo real |
+
+Rotas com login esperam o cabeçalho `Authorization: Bearer <token>`.
+
+## Mundo online (/ws)
+
+Todos os jogadores se conectam ao mesmo servidor pela internet. A conexão é um
+WebSocket, porque o servidor precisa mandar a posição dos outros jogadores
+várias vezes por segundo, e o jogo fica ouvindo o tempo todo.
+
+1. O jogo abre `wss://<servidor>/ws` e manda
+   `{"t":"hello","token":"<token do login>","playerId":12}`.
+2. O servidor confere o token e se o personagem é da conta, e responde
+   `welcome` com a posição inicial e quem já está na cidade.
+3. O jogo manda `move` (x, y, direção, andando ou parado) até 10 vezes por
+   segundo; o servidor manda `state` com todos da cidade 10 vezes por segundo,
+   além de `joined`, `left` e `chat`.
+4. No portal, `enter_stage` pede para entrar numa fase. O servidor confere o
+   nível e começa a contar o tempo. No fim, `stage_result` diz se venceu e
+   quantos monstros matou, e o servidor grava a partida com o tempo que ele
+   mesmo mediu (`stage_recorded`) e devolve o jogador à cidade.
+
+O que o servidor confere contra trapaça (números em `src/realtime/world-rules.ts`):
+
+- Cada passo precisa caber na velocidade máxima (corrida com dash e uma folga
+  para a rede) e dentro do mapa. Teleporte ou posição fora do mapa: o
+  servidor manda `correction` e o jogador volta para onde estava.
+- O tempo da fase é medido pelo servidor. Vitória antes de 290 segundos não
+  conta, e o número de abates é limitado a 6 por segundo de jogo.
+- Chat: até 120 caracteres, sem caracteres de controle, no máximo 5 mensagens
+  a cada 5 segundos.
+- Mensagens só em texto JSON, até 4 KB, no máximo 60 por segundo; quem passa
+  disso é desconectado. Sem `hello` em 5 segundos, a conexão cai.
+- Um personagem só fica conectado num lugar: entrar de novo derruba a conexão antiga.
+- Até 500 conexões ao mesmo tempo.
+
+Ainda não conferido pelo servidor: as paredes de dentro da cidade (só os
+limites do mapa) e o combate dentro das fases, que continua rodando no aparelho.
+
+## Hospedagem (Render, Railway ou Fly.io)
+
+O `Dockerfile` monta a API e o mundo online numa imagem só. Ao iniciar, ela
+aplica as migrações (só cria tabelas novas) e sobe o servidor.
+
+1. Crie a conta no serviço e um novo serviço web a partir deste repositório,
+   com a pasta `tibia-back-end` como raiz e o `Dockerfile` dela.
+2. Nas variáveis de ambiente do serviço (nunca no código):
+   - `DATABASE_URL`: a conexão do Neon, com `?sslmode=require`
+   - `JWT_SECRET`: um texto aleatório com pelo menos 32 caracteres
+   - `CORS_ORIGIN`: `*` ou o endereço do site
+   - o serviço já define `PORT`; `NODE_ENV=production` e `TRUST_PROXY=true`
+     vêm prontos na imagem.
+3. Confira `https://<seu-servidor>/health` e `https://<seu-servidor>/online`.
+4. No jogo, troque `tibia/api/base_url` em `project.godot` (ou `user://api.cfg`)
+   pelo endereço `https://<seu-servidor>`. O jogo troca sozinho para `wss://` no online.
+
+Os três serviços aceitam WebSocket. O servidor manda um ping a cada 25
+segundos para a conexão não cair por inatividade.
+
+Para testar a imagem no seu computador:
+
+```bash
+docker build -t tibia-back-end .
+docker run --env-file .env -p 3333:3333 tibia-back-end
+```
+
+## Proteção dos dados
+
+- Senhas no mesmo formato do site (`pbkdf2_sha256` do Django), comparadas em
+  tempo constante. As contas do site entram no jogo com a mesma senha.
+- Token JWT assinado com `JWT_SECRET`, válido por 24 horas, só HS256.
+- Cada personagem, save, bolsa e partida só pode ser lido ou alterado pela
+  conta dona dele (403 para os outros).
+- Login e cadastro: no máximo 10 tentativas a cada 15 minutos por endereço
+  (`AUTH_RATE_LIMIT`). Demais rotas: 300 por minuto.
+- Toda entrada é validada com zod; campos desconhecidos no progresso são recusados.
+- Todo SQL usa parâmetros (`$1`, `$2`), nunca texto colado, contra SQL injection.
+- Cabeçalhos de segurança (helmet), CORS configurável, limite de 512 KB por
+  requisição e de 256 KB por save.
+- Os logs escondem senhas e tokens; erros internos não mostram detalhes ao cliente.
+- Em produção a API recusa subir com `JWT_SECRET` curto ou banco sem `sslmode=require`.
+- Contas desativadas ou banidas (`is_active`, `ban_until`) não entram.
+
+Ponto em aberto: online, o tempo e a pontuação das fases já são do servidor,
+mas nível, ouro e o save completo ainda são calculados no aparelho e enviados
+pela rota HTTP, que também aceita partidas de quem joga sem o online. A API limita valores absurdos, mas um jogador
+que altere o cliente ainda pode mandar números falsos. Para um modo
+competitivo, o servidor precisa calcular esses ganhos.

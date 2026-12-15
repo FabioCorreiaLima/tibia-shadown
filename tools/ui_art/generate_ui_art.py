@@ -17,7 +17,7 @@ import os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "ui", "fantasy")
+OUT = os.path.join(os.path.dirname(__file__), "..", "..", "ui", "art", "fantasy")
 RNG = np.random.default_rng(42)
 
 

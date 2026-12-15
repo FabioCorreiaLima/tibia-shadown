@@ -4,20 +4,20 @@
 
 Antes desta refatoração, o jogador era uma `CharacterBody2D` com movimento,
 animações, seleção de classe e dano ligados diretamente a
-`scenes/game_object/player/player.gd` e a componentes de cena (`HealthComponent`,
+`entities/player/scenes/player.gd` e a componentes de cena (`HealthComponent`,
 `VelocityComponent` e `DashComponent`). Os atributos vinham de `PlayerClass`,
 mas ataques e efeitos ficavam nos controladores de habilidade e nas cenas de
 efeito.
 
 Os inimigos também tinham dois caminhos distintos: cenas próprias para mobs
 antigos e `AnimatedEnemy`, que monta as animações e escolhe ataques por família.
-`EnemyManager` lia variantes de `resources/elusion/enemy_roster.json`; os
+`EnemyManager` lia variantes de `entities/enemies/data/enemy_roster.json`; os
 registros marcados como boss ainda eram tratados por esse mesmo script, sem uma
 classe ou dados específicos de boss. Os mapas já usavam `EnemyStageProfile`
 para selecionar IDs desse roster.
 
-A nova arquitetura foi adicionada em `src/` e `data/`, sem mover os caminhos
-legados usados por cenas, autoloads, UI e recursos. `Player` agora deriva de
+A nova arquitetura foi adicionada primeiro em `src/` e `data/`; em 15/12/2026
+tudo foi reorganizado por tipo (veja o mapa de pastas abaixo). `Player` agora deriva de
 `PlayerBase`, e `AnimatedEnemy` de `EnemyBase`; a lógica antiga e seus
 componentes continuam ativos para preservar o jogo. O seletor disponibiliza
 Knight, Paladin, Sorcerer e Druid com recursos `VocationData`. O `EnemyManager`
@@ -32,40 +32,38 @@ as animações direcionais do Mage. Não foram criados sprites novos nesta etapa
 
 ## 2. Mapa de pastas
 
-### Nova arquitetura
+Desde 15/12/2026 o projeto é organizado por tipo de coisa. Cada pasta junta
+as cenas, scripts, dados, sprites e animações do mesmo assunto.
 
-| Caminho | Conteúdo |
+| Pasta | O que tem |
 |---|---|
-| `src/core/entity_base.gd` | Atributos, estado, dano, cura, mana, imunidades e feedback comum. |
-| `src/abilities/spell_data.gd` | Resource editável com dados de magia. |
-| `src/abilities/spell_caster_component.gd` | Cooldowns, custo de mana, seleção de alvo e instanciação de efeitos. |
-| `src/abilities/spell_effect.gd` / `.tscn` | Efeito genérico para alvo, área, onda, projétil, cura e buffs. |
-| `src/entities/player/player_base.gd` / `.tscn` | Jogador orientado por `VocationData`. |
-| `src/entities/player/vocation_data.gd` | Tipo de Resource para vocações. |
-| `src/entities/enemies/enemy_base.gd` / `.tscn` | IA genérica de perseguir/atacar, dados, dano e loot. |
-| `src/entities/enemies/enemy_data.gd` | Tipo de Resource para mobs. |
-| `src/entities/bosses/boss_base.gd` / `.tscn` | Boss com fases genéricas e sinais próprios. |
-| `src/entities/bosses/boss_data.gd` | Dados de boss, derivados de `EnemyData`. |
-| `src/entities/bosses/boss_phase_data.gd` | Limite de vida, atributos e magias de uma fase. |
-| `data/vocations/` | Um `.tres` por vocação. |
-| `data/spells/{knight,paladin,sorcerer,druid}/` | Recursos `.tres` de cada magia de vocação. |
-| `data/spells/enemies/` | Exemplos de ataques reutilizáveis de inimigos e bosses. |
-| `data/enemies/` | Exemplos de `EnemyData` prontos para o `EnemyBase`. |
-| `data/bosses/` | `BossData` de exemplo e recursos de fases. |
-| `tests/architecture_smoke_test.gd` | Verificação automatizada de dados, conjuração e fases. |
+| `entities/player/` | Tudo do jogador: `base/` (PlayerBase, VocationData), `scenes/` (cena do jogo e controles), `stats/`, `vocations/` (um `.tres` por vocação), `classes/` (tela de seleção), `animations/` (SpriteFrames por vocação) e `sprites/`. |
+| `entities/enemies/` | Monstros comuns: `base/` (EnemyBase, EnemyData), `scenes/` (inimigos antigos e projéteis), `data/` (EnemyData e `enemy_roster.json`), `animations/` e `sprites/`. |
+| `entities/bosses/` | Chefões: `base/` (BossBase, BossData, BossPhaseData), `data/` (um `BossData` por chefão), `data/phases/` (fases), `animations/`, `sprites/`, `portraits/` e `boss_registry.gd`. |
+| `entities/npcs/` | Moradores da cidade: `animations/` (SpriteFrames e folhas) e `portraits/` (rosto do diálogo). Quem são e onde ficam está em `world/town/data/hub_layout.json`. |
+| `items/` | `item_database.gd`, `data/items.json` e as figuras separadas em `weapons/`, `equipment/` e `consumables/`; `pickups/` tem o frasco de experiência. |
+| `abilities/` | `base/` (SpellData, SpellCasterComponent, SpellEffect), `spells/` (magias das vocações, `enemies/` e `bosses/`), `scenes/` (habilidades antigas), `upgrades/`, `meta_upgrades/` e `projectiles/`. |
+| `world/` | `town/` (cidade online, mapa e dados), `arena/` (cena principal de caçada), `stages/` (uma cena por fase, `stage_registry.gd` e `profiles/`), `objects/` (lojas, portas, baú) e `tiles/`. |
+| `ui/` | `scenes/` e `scripts/` das telas, `art/` (molduras, botões, fontes e imagens) e `theme/`. |
+| `effects/` | `sprites/`, `scenes/` e `shaders/` de efeitos visuais. |
+| `audio/` | Músicas e sons. |
+| `core/` | `entity_base.gd`, `components/` (vida, dano, hit flash), `camera/` e utilidades. |
+| `managers/` | Gerentes da partida: inimigos, tempo, experiência e upgrades. |
+| `autoload/` | Autoloads registrados em `project.godot` (rede, save, inventário, classes, chat). |
+| `data/` | Só o `database.json` provisório. |
+| `tools/` | Scripts Python que geram arte e dados (itens, mapa da cidade, personagens, chefões). |
+| `tests/` | Testes automáticos do jogo. |
+| `third_party/` | Pacotes de arte baixados, guardados como vieram. |
+| `tibia-back-end/` | API e servidor online (Node). |
+| `tibia_idle_ui/` | Protótipo de interface idle, separado do jogo. |
 
-### Conteúdo legado mantido
+Para gerar a arte de novo, rode na raiz do projeto:
 
-| Caminho | Responsabilidade atual |
-|---|---|
-| `scenes/game_object/player/` | Cena de jogo do jogador, controles mobile, animações e integração com componentes antigos. |
-| `scenes/game_object/enemies/` | `AnimatedEnemy`, projéteis e ataques importados. |
-| `scenes/manager/enemy_manager.gd` | Spawn legado por `WeightedTable`, roster JSON e perfis de fase; também aceita os novos Resources. |
-| `resources/player_classes/` | Configuração visual usada pela tela de seleção, agora ligada a `VocationData`. |
-| `resources/elusion/frames/` | Animações reutilizadas pelos recursos e entidades. |
-| `resources/stages/` | Perfis de mapas que continuam usando IDs do roster legado. |
-| `scenes/auto_load/` | Autoloads registrados em `project.godot`, incluindo `ClassManager`. |
-| `scenes/ui/` e `scripts/ui/` | UI e telas existentes, mantidas nos caminhos originais. |
+- `python3 tools/sprites/build_character_frames.py` (vocações e moradores)
+- `python3 tools/sprites/build_bosses.py` (desenho e animações dos chefões)
+- `python3 tools/sprites/build_boss_data.py` (magias, fases e dados dos chefões)
+- `python3 tools/items/build_items.py` (itens e lojas)
+- `python3 tools/world/build_hub_map.py` (mapa da cidade e moradores)
 
 ## 3. Classes e fluxo de execução
 
@@ -82,8 +80,8 @@ vida, feedback visual, `take_damage()`, `heal()`, `spend_mana()` e sinal
 `PlayerBase` aplica atributos, animações e lista de magias de `VocationData`.
 O `Player` existente herda dessa classe, preservando seus controles, dash,
 componentes de vida e ataques já presentes. O `ClassManager` disponibiliza as
-quatro vocações; suas entradas em `resources/player_classes/` apontam para os
-Resources em `data/vocations/`.
+quatro vocações; suas entradas em `entities/player/classes/` apontam para os
+Resources em `entities/player/vocations/`.
 
 O jogador legado continua usando seus controladores de ataque já existentes.
 Para executar uma magia do novo sistema, `SpellCasterComponent` oferece
@@ -125,51 +123,51 @@ de morte de `EnemyBase`. Ordene as fases do maior para o menor
 Os valores de dano/mana/cooldown podem ser alterados em cada Resource no
 Inspector. Os caminhos abaixo são relativos a `res://`.
 
-### Knight — `data/vocations/knight.tres`
+### Knight — `entities/player/vocations/knight.tres`
 
-- `exori` — `data/spells/knight/exori.tres`
-- `exori gran` — `data/spells/knight/exori_gran.tres`
-- `exori mas` — `data/spells/knight/exori_mas.tres`
-- `exori ico` — `data/spells/knight/exori_ico.tres`
-- `exura ico` — `data/spells/knight/exura_ico.tres`
-- `exura med ico` — `data/spells/knight/exura_med_ico.tres`
-- `exeta res` — `data/spells/knight/exeta_res.tres`
-- `utito tempo` — `data/spells/knight/utito_tempo.tres`
-- `utamo tempo` — `data/spells/knight/utamo_tempo.tres`
+- `exori` — `abilities/spells/knight/exori.tres`
+- `exori gran` — `abilities/spells/knight/exori_gran.tres`
+- `exori mas` — `abilities/spells/knight/exori_mas.tres`
+- `exori ico` — `abilities/spells/knight/exori_ico.tres`
+- `exura ico` — `abilities/spells/knight/exura_ico.tres`
+- `exura med ico` — `abilities/spells/knight/exura_med_ico.tres`
+- `exeta res` — `abilities/spells/knight/exeta_res.tres`
+- `utito tempo` — `abilities/spells/knight/utito_tempo.tres`
+- `utamo tempo` — `abilities/spells/knight/utamo_tempo.tres`
 
-### Paladin — `data/vocations/paladin.tres`
+### Paladin — `entities/player/vocations/paladin.tres`
 
-- `exevo mas san` — `data/spells/paladin/exevo_mas_san.tres`
-- `exori san` — `data/spells/paladin/exori_san.tres`
-- `exori con` — `data/spells/paladin/exori_con.tres`
-- `exura san` — `data/spells/paladin/exura_san.tres`
-- `exura gran san` — `data/spells/paladin/exura_gran_san.tres`
-- `utori con` — `data/spells/paladin/utori_con.tres`
-- `utori hur` — `data/spells/paladin/utori_hur.tres`
+- `exevo mas san` — `abilities/spells/paladin/exevo_mas_san.tres`
+- `exori san` — `abilities/spells/paladin/exori_san.tres`
+- `exori con` — `abilities/spells/paladin/exori_con.tres`
+- `exura san` — `abilities/spells/paladin/exura_san.tres`
+- `exura gran san` — `abilities/spells/paladin/exura_gran_san.tres`
+- `utori con` — `abilities/spells/paladin/utori_con.tres`
+- `utori hur` — `abilities/spells/paladin/utori_hur.tres`
 
-### Sorcerer — `data/vocations/sorcerer.tres`
+### Sorcerer — `entities/player/vocations/sorcerer.tres`
 
-- `exevo vis hur` — `data/spells/sorcerer/exevo_vis_hur.tres`
-- `exevo flam hur` — `data/spells/sorcerer/exevo_flam_hur.tres`
-- `exevo max mort` — `data/spells/sorcerer/exevo_max_mort.tres`
-- `exevo mort ora` — `data/spells/sorcerer/exevo_mort_ora.tres`
-- `exevo gran mas vis` — `data/spells/sorcerer/exevo_gran_mas_vis.tres`
-- `exevo gran mas flam` — `data/spells/sorcerer/exevo_gran_mas_flam.tres`
-- `utamo vita` — `data/spells/sorcerer/utamo_vita.tres`
-- `exori moe tempo` — `data/spells/sorcerer/exori_moe_tempo.tres`
-- `exori kor tempo` — `data/spells/sorcerer/exori_kor_tempo.tres`
+- `exevo vis hur` — `abilities/spells/sorcerer/exevo_vis_hur.tres`
+- `exevo flam hur` — `abilities/spells/sorcerer/exevo_flam_hur.tres`
+- `exevo max mort` — `abilities/spells/sorcerer/exevo_max_mort.tres`
+- `exevo mort ora` — `abilities/spells/sorcerer/exevo_mort_ora.tres`
+- `exevo gran mas vis` — `abilities/spells/sorcerer/exevo_gran_mas_vis.tres`
+- `exevo gran mas flam` — `abilities/spells/sorcerer/exevo_gran_mas_flam.tres`
+- `utamo vita` — `abilities/spells/sorcerer/utamo_vita.tres`
+- `exori moe tempo` — `abilities/spells/sorcerer/exori_moe_tempo.tres`
+- `exori kor tempo` — `abilities/spells/sorcerer/exori_kor_tempo.tres`
 
-### Druid — `data/vocations/druid.tres`
+### Druid — `entities/player/vocations/druid.tres`
 
-- `exura sio` — `data/spells/druid/exura_sio.tres`
-- `exura gran mas res` — `data/spells/druid/exura_gran_mas_res.tres`
-- `exevo frigo hur` — `data/spells/druid/exevo_frigo_hur.tres`
-- `exevo gran frigo hur` — `data/spells/druid/exevo_gran_frigo_hur.tres`
-- `exevo tera hur` — `data/spells/druid/exevo_tera_hur.tres`
-- `exevo gran mas frigo` — `data/spells/druid/exevo_gran_mas_frigo.tres`
-- `exevo gran mas tera` — `data/spells/druid/exevo_gran_mas_tera.tres`
-- `utito dru` — `data/spells/druid/utito_dru.tres`
-- `utura sio` — `data/spells/druid/utura_sio.tres`
+- `exura sio` — `abilities/spells/druid/exura_sio.tres`
+- `exura gran mas res` — `abilities/spells/druid/exura_gran_mas_res.tres`
+- `exevo frigo hur` — `abilities/spells/druid/exevo_frigo_hur.tres`
+- `exevo gran frigo hur` — `abilities/spells/druid/exevo_gran_frigo_hur.tres`
+- `exevo tera hur` — `abilities/spells/druid/exevo_tera_hur.tres`
+- `exevo gran mas frigo` — `abilities/spells/druid/exevo_gran_mas_frigo.tres`
+- `exevo gran mas tera` — `abilities/spells/druid/exevo_gran_mas_tera.tres`
+- `utito dru` — `abilities/spells/druid/utito_dru.tres`
+- `utura sio` — `abilities/spells/druid/utura_sio.tres`
 
 ## 5. Criar conteúdo pelo Inspector
 
@@ -181,27 +179,29 @@ Inspector. Os caminhos abaixo são relativos a `res://`.
    velocidade, alcance, defesa, recompensa e lista `spells`.
 3. Na cena principal, selecione `EnemyManager` e adicione o novo Resource a
    `data_enemy_roster`. `data_enemy_scene` já aponta para
-   `src/entities/enemies/enemy_base.tscn`.
+   `entities/enemies/base/enemy_base.tscn`.
 4. Execute o jogo. Se `data_enemy_roster` estiver vazio, o spawn legado
    continua sendo usado.
 
 ### Novo boss
 
-1. Duplique `data/bosses/crowned_beholder.tres` e configure o nome, animação,
+1. Duplique `entities/bosses/data/crowned_beholder.tres` e configure o nome, animação,
    atributos, imunidades, ataques e loot.
-2. Duplique/edite os Resources em `data/bosses/` para criar fases; ajuste o
+2. Duplique/edite os Resources em `entities/bosses/data/phases/` para criar fases; ajuste o
    limite de vida e selecione as magias de cada fase.
-3. Na cena principal, atribua o novo Resource à propriedade `data_boss` do
+3. Na cena da fase (`world/stages/`), atribua o novo Resource à propriedade `data_boss` do
    `EnemyManager` e ajuste `data_boss_spawn_difficulty`. A cena padrão é
-   `src/entities/bosses/boss_base.tscn`; o boss aparece uma vez ao atingir o
+   `entities/bosses/base/boss_base.tscn`; o boss aparece uma vez ao atingir o
    nível de dificuldade configurado.
+4. Acrescente o caminho do novo `BossData` em `entities/bosses/boss_registry.gd`
+   para ele aparecer no livro do Caçador Davi.
 
 ### Nova magia ou ajuste de uma magia
 
-1. Duplique um `.tres` de `data/spells/` e atualize `spell_name`,
+1. Duplique um `.tres` de `abilities/spells/` e atualize `spell_name`,
    `display_name`, custo, cooldown, dano/cura, tipo, elemento e área.
 2. Mantenha `effect_scene` apontando para
-   `src/abilities/spell_effect.tscn` para usar o efeito genérico, ou atribua uma
+   `abilities/base/spell_effect.tscn` para usar o efeito genérico, ou atribua uma
    cena própria com raiz `SpellEffect`.
 3. Abra o `.tres` da vocação e adicione a nova magia à lista `spells`.
    `SpellCasterComponent` usa o Resource para validar e executar a conjuração.
@@ -223,20 +223,20 @@ aplicação de `EnemyData` e transição de fase do boss.
 
 | Cena | Caminho | Responsabilidade |
 |------|---------|------------------|
-| Login | `scenes/ui/LoginScreen.tscn` | Autenticação, login social, "Lembrar-me" (persistido em `SaveManager`). |
-| Seleção de personagem | `scenes/ui/CharacterSelectScreen.tscn` | Escolhe classe/vocação e salva em `selected_character` na raiz da árvore. |
-| Hub principal | `scenes/ui/MainHubScreen.tscn` | Área central com atalhos, navegação inferior, preview de mapas e início de caça. |
-| Menu principal | `scenes/ui/main_menu.tscn` | Play, Classes, Melhorias, Opções, Sair. |
-| Classes | `scenes/ui/class_menu.tscn` | Grid de classes jogáveis (`PlayerClass`). |
-| Melhorias (Meta) | `scenes/ui/meta_menu.tscn` | Upgrades meta-progressão compráveis com moeda. |
-| Opções | `scenes/ui/options_menu.tscn` | Janela/cheia, volume SFX/Música. |
-| Pausa | `scenes/ui/pause_menu.gd` | Retomar, Opções, Sair para o menu (jogo pausado). |
-| Fim de jogo | `scenes/ui/end_screen.tscn` | Vitória/derrota com jingle e botões Continuar/Sair. |
-| **Perfil** | `scenes/ui/profile_screen.tscn` | Atributos do personagem (vida, mana, defesa, velocidade, nível, XP, classe equipada). |
-| **Missões** | `scenes/ui/missions_screen.tscn` | Lista de missões com progresso e recompensa em moeda. |
-| **Mercado** | `scenes/ui/shop_screen.tscn` | Itens compráveis (poções, impulso de XP) com débito da moeda do save. |
-| **Mochila** | `scenes/ui/inventory_screen.tscn` | Inventário de itens com quantidade e descrição. |
-| **Bestiário** | `scenes/ui/bestiary_screen.tscn` | Catálogo de inimigos/chefes com HP, dano, elemento e família. |
+| Login | `ui/scenes/LoginScreen.tscn` | Autenticação, login social, "Lembrar-me" (persistido em `SaveManager`). |
+| Seleção de personagem | `ui/scenes/CharacterSelectScreen.tscn` | Escolhe classe/vocação e salva em `selected_character` na raiz da árvore. |
+| Hub principal | `ui/scenes/MainHubScreen.tscn` | Área central com atalhos, navegação inferior, preview de mapas e início de caça. |
+| Menu principal | `ui/scenes/main_menu.tscn` | Play, Classes, Melhorias, Opções, Sair. |
+| Classes | `ui/scenes/class_menu.tscn` | Grid de classes jogáveis (`PlayerClass`). |
+| Melhorias (Meta) | `ui/scenes/meta_menu.tscn` | Upgrades meta-progressão compráveis com moeda. |
+| Opções | `ui/scenes/options_menu.tscn` | Janela/cheia, volume SFX/Música. |
+| Pausa | `ui/scenes/pause_menu.gd` | Retomar, Opções, Sair para o menu (jogo pausado). |
+| Fim de jogo | `ui/scenes/end_screen.tscn` | Vitória/derrota com jingle e botões Continuar/Sair. |
+| **Perfil** | `ui/scenes/profile_screen.tscn` | Atributos do personagem (vida, mana, defesa, velocidade, nível, XP, classe equipada). |
+| **Missões** | `ui/scenes/missions_screen.tscn` | Lista de missões com progresso e recompensa em moeda. |
+| **Mercado** | `ui/scenes/shop_screen.tscn` | Itens compráveis (poções, impulso de XP) com débito da moeda do save. |
+| **Mochila** | `ui/scenes/inventory_screen.tscn` | Inventário de itens com quantidade e descrição. |
+| **Bestiário** | `ui/scenes/bestiary_screen.tscn` | Catálogo de inimigos/chefes com HP, dano, elemento e família. |
 
 ### Fluxo de navegação
 
@@ -260,11 +260,11 @@ MainHubScreen (atalhos/navegação inferior)
 
 | Autoload | Caminho | Uso na UI |
 |----------|---------|-----------|
-| `SaveManager` | `scenes/auto_load/save_manager.gd` | Moeda, upgrades, classes (nível/XP), stats do jogador, login ("Lembrar-me"). |
-| `ClassManager` | `scenes/auto_load/class_manager.gd` | Classe/vocação equipada atualmente. |
-| `MetaProgression` | `scenes/auto_load/meta_progression.gd` | Aplica upgrades e acumula moeda de experiência. |
-| `GameEvents` | `scenes/auto_load/game_events.gd` | Sinais de experiência coletada, dano do jogador e upgrade de habilidade. |
-| `ScreenTransition` | `scenes/auto_load/screen_transition.tscn` | Transições entre cenas/modais. |
+| `SaveManager` | `autoload/save_manager.gd` | Moeda, upgrades, classes (nível/XP), stats do jogador, login ("Lembrar-me"). |
+| `ClassManager` | `autoload/class_manager.gd` | Classe/vocação equipada atualmente. |
+| `MetaProgression` | `autoload/meta_progression.gd` | Aplica upgrades e acumula moeda de experiência. |
+| `GameEvents` | `autoload/game_events.gd` | Sinais de experiência coletada, dano do jogador e upgrade de habilidade. |
+| `ScreenTransition` | `autoload/screen_transition.tscn` | Transições entre cenas/modais. |
 
 ### Paleta de cores (tema pixel)
 
@@ -276,11 +276,11 @@ MainHubScreen (atalhos/navegação inferior)
 - `BLUE` `#70B9D2` — mana.
 - `RED` `#B85354` — dano/derrota.
 
-Todos os helpers de UI estão em `scripts/ui/pixel_ui.gd` (`prepare_screen`, `make_panel`, `make_button`, `make_label`, `make_dark_panel`, `style_line_edit`) e os ícones pixel em `scripts/ui/pixel_icon.gd`.
+Todos os helpers de UI estão em `ui/scripts/pixel_ui.gd` (`prepare_screen`, `make_panel`, `make_button`, `make_label`, `make_dark_panel`, `style_line_edit`) e os ícones pixel em `ui/scripts/pixel_icon.gd`.
 
 ### Balanceamento de magias
 
-O `SpellData` (`src/abilities/spell_data.gd`) recebeu dois novos campos:
+O `SpellData` (`abilities/base/spell_data.gd`) recebeu dois novos campos:
 
 - `level_required` (int, padrão 1): nível mínimo da classe para desbloquear a magia.
 - `unlocked_by_default` (bool, padrão true): se a magia está disponível desde o início.
@@ -311,7 +311,7 @@ Outras magias mantêm `level_required = 1` e `unlocked_by_default = true`.
 
 ### Persistência de progressão
 
-O `ExperienceManager` (`scenes/manager/experience_manager.gd`) agora carrega e salva o nível/XP por classe no `SaveManager`:
+O `ExperienceManager` (`managers/experience_manager.gd`) agora carrega e salva o nível/XP por classe no `SaveManager`:
 
 - Ao iniciar (`_ready` → `_load_progress`), restaura nível e XP da classe equipada (`ClassManager.current_class.id`).
 - Ao ganhar XP (`increment_experience`) e ao subir de nível (`level_up`), persiste imediatamente via `SaveManager.set_class_stat` e `SaveManager.set_player_stat`.
@@ -320,7 +320,7 @@ Isso evita que o jogador perca a evolução ao reiniciar o jogo.
 
 ### Tela de Talentos / Habilidades
 
-Nova cena `scenes/ui/talent_screen.tscn` (CanvasLayer, camada 2):
+Nova cena `ui/scenes/talent_screen.tscn` (CanvasLayer, camada 2):
 
 - **Árvore de talentos** dividida em 4 categorias: Combate, Magia, Sobrevivência, Utilidade.
 - **Pontos de talento**: 1 ponto a cada 2 níveis (a partir do nível 3).
@@ -332,14 +332,14 @@ Acessado pelo atalho **"Talentos"** no hub principal.
 
 ### Chat Global e de Guilda
 
-Novo autoload `ChatManager` (`scenes/auto_load/chat_manager.gd`, registrado em `project.godot`):
+Novo autoload `ChatManager` (`autoload/chat_manager.gd`, registrado em `project.godot`):
 
 - Dois canais: **global** e **guild**.
 - Sinais `message_received(channel, message)` e `channel_switched(channel)`.
 - Persiste até 100 mensagens por canal na memória.
 - Mensagens de sistema (boas-vindas, sem guilda, etc.).
 
-Nova cena `scenes/ui/chat_panel.tscn` (CanvasLayer, camada 3):
+Nova cena `ui/scenes/chat_panel.tscn` (CanvasLayer, camada 3):
 
 - Seletor de canal (Global / Guilda).
 - Lista de mensagens com autor, horário e texto.
@@ -348,7 +348,7 @@ Nova cena `scenes/ui/chat_panel.tscn` (CanvasLayer, camada 3):
 
 ### HUD unificado do jogo
 
-Nova cena `scenes/ui/game_hud.tscn` (CanvasLayer) que reúne em uma única interface o jogo em tempo real:
+Nova cena `ui/scenes/game_hud.tscn` (CanvasLayer) que reúne em uma única interface o jogo em tempo real:
 
 - Barra de vida (conectada ao `HealthComponent` do player).
 - Barra de mana (do `EntityBase` do player).
@@ -362,10 +362,10 @@ O `main.gd` instancia o HUD automaticamente ao carregar a cena principal (`_setu
 
 Nova funcionalidade que permite dois jogadores jogarem no mesmo teclado/computador:
 
-- **Tela de seleção**: `scenes/ui/select_mode.tscn` - Escolha entre "Jogar Sozinho" ou "Jogar em Dupla"
-- **Interface do modo dupla**: `scenes/ui/dual_screen.tscn` - Exibe vida e mana de ambos os jogadores
-- **Integração no Hub**: Atalho "Dupla" no hub principal (`scripts/ui/main_hub_screen.gd`) abre a tela dupla
-- **HUD compartilhado**: O `scenes/ui/game_hud.tscn` exibe as barras de ambos os jogadores (Player 1 e Player 2)
+- **Tela de seleção**: `ui/scenes/select_mode.tscn` - Escolha entre "Jogar Sozinho" ou "Jogar em Dupla"
+- **Interface do modo dupla**: `ui/scenes/dual_screen.tscn` - Exibe vida e mana de ambos os jogadores
+- **Integração no Hub**: Atalho "Dupla" no hub principal (`ui/scripts/main_hub_screen.gd`) abre a tela dupla
+- **HUD compartilhado**: O `ui/scenes/game_hud.tscn` exibe as barras de ambos os jogadores (Player 1 e Player 2)
 - **Controles**: O Jogador 1 usa as ações padrão de movimento/ataque, o Jogador 2 usa o segundo conjunto de ações do teclado (configuráveis via `Input` do Godot)
 
 **Fluxo:**
@@ -390,7 +390,7 @@ O modo dupla é uma funcionalidade **opcional** que pode ser ativada a partir do
 Como todos os dados de magias, vocações, talentos e progressão futura irão para um banco de dados real, foi criado um banco provisório em JSON:
 
 - **Caminho:** `data/database.json` (390 linhas)
-- **Autoload:** `DatabaseManager` (`scenes/auto_load/database_manager.gd`, registrado em `project.godot`)
+- **Autoload:** `DatabaseManager` (`autoload/database_manager.gd`, registrado em `project.godot`)
 
 **Conteúdo do banco:**
 
@@ -415,20 +415,63 @@ O `DatabaseManager` emite sinais `database_loaded`, `vocation_data_loaded` e `sp
 
 ## Equipamentos, cidade e modo online
 
-- **Itens:** `data/items/items.json` traz 107 itens (espadas, machados, clavas, arcos, bestas, lanças, munição, varinhas, bastões, escudos, grimórios, capacetes, armaduras, calças, botas, amuletos, anéis e consumíveis), com nível, vocação, raridade e atributos. A lista e os ícones são gerados por `python3 tools/items/build_items.py`; para criar um item, acrescente uma linha lá. `ItemDatabase` lê o JSON.
+- **Itens:** `items/data/items.json` traz 107 itens (espadas, machados, clavas, arcos, bestas, lanças, munição, varinhas, bastões, escudos, grimórios, capacetes, armaduras, calças, botas, amuletos, anéis e consumíveis), com nível, vocação, raridade e atributos. A lista e os ícones são gerados por `python3 tools/items/build_items.py`; para criar um item, acrescente uma linha lá. `ItemDatabase` lê o JSON.
 - **Mochila e equipamento:** `PlayerInventory` (autoload) guarda bolsa, equipamento, munição, banco e recompensa diária. Itens de outra vocação ou de nível acima não podem ser equipados. Os atributos equipados entram na caçada (`player.gd` e as habilidades de espada e machado), e a vitória dá espólio.
-- **Cidade:** `scenes/world/hub_world.tscn` abre depois da escolha do personagem. Tem Mercador, Ferreira, Maga (lojas com estoques diferentes), Banqueira, Mestra de missões (recompensa diária) e um portal. O mapa e os NPCs são gerados por `python3 tools/world/build_hub_map.py` (`data/world/hub_layout.json`).
-- **Fases do portal:** `scripts/world/stage_registry.gd`. Uma fase com `scene` vazio aparece como "Em breve"; basta preencher o caminho da cena quando ela existir.
-- **Online:** `NetworkManager` (autoload, ENet do Godot) cria ou entra numa sala por IP e porta e sincroniza posição, nome e vocação dos jogadores na cidade. Não há servidor dedicado: quem cria a sala é o servidor. Teste: `tests/network_test.gd` (rodar um com `-- host` e outro com `-- join`).
+- **Cidade:** `world/town/hub_world.tscn` abre depois da escolha do personagem. Tem Mercador, Ferreira, Maga (lojas com estoques diferentes), Banqueira, Mestra de missões (recompensa diária) e um portal. O mapa e os NPCs são gerados por `python3 tools/world/build_hub_map.py` (`world/town/data/hub_layout.json`).
+- **Fases do portal:** `world/stages/stage_registry.gd`. Uma fase com `scene` vazio aparece como "Em breve"; basta preencher o caminho da cena quando ela existir.
+- **Online:** `NetworkManager` (autoload) conecta por WebSocket ao servidor do jogo (`tibia-back-end`, rota `/ws`) com o token do login. Todos jogam no mesmo mundo pela internet: o servidor guarda as posições, confere cada passo contra a velocidade, repassa o chat e mede o tempo das fases. Com conta e personagem, a cidade conecta sozinha; sem conta ou sem internet, o jogo segue no modo solo. Teste: `tests/network_test.gd` (dois jogos ao mesmo tempo, `-- a` e `-- b`, com o servidor de teste rodando).
 
 ## Animações e cidade com tiles do projeto
 
 - `tools/sprites/build_character_frames.py` gera os SpriteFrames de 4 direções
-  (idle, walk, attack, hitflash, death) em `resources/characters/` a partir das
-  folhas 64x64 de `art/maincharacter/`. Knight usa `warrior.png` + `warrior3.png`;
+  (idle, walk, attack, hitflash, death) em `entities/player/animations/` a partir das
+  folhas 64x64 de `entities/player/sprites/`. Knight usa `warrior.png` + `warrior3.png`;
   Paladin e Druid são trocas de paleta de `warrior` e `mage`; os NPCs da cidade
-  ficam em `assets/world/npcs/`.
+  ficam em `entities/npcs/animations/`.
 - `tools/world/build_hub_map.py` monta a cidade com o tileset do projeto
-  (`assets/tilemap/Tilemap/tilemap_packed.png`), salvo em 2x (tile de 32px).
+  (`world/tiles/tilemap/Tilemap/tilemap_packed.png`), salvo em 2x (tile de 32px).
 - O jogador toca `hitflash` ao levar dano, ajusta a velocidade da caminhada ao
   movimento e envia a animação atual para os outros jogadores online.
+
+## Back-end e banco de dados (tibia-back-end)
+
+A pasta `tibia-back-end/` tem a API em Node.js + TypeScript que liga o jogo ao
+banco PostgreSQL do site. Ela segue o padrão de repositório: rotas chamam
+serviços, serviços chamam interfaces de repositório, e só os repositórios
+falam SQL. Detalhes, rotas e proteção dos dados estão em `tibia-back-end/README.md`.
+
+No Godot, o autoload `ApiClient` (`autoload/api_client.gd`) faz as chamadas:
+
+- a tela de login usa `/auth/login` e o botão "Criar conta" usa `/auth/register`;
+- ao escolher a vocação, o jogo busca ou cria o personagem da conta e carrega o
+  save do servidor (`game_player_state`); se o servidor não tem save, envia o local;
+- cada `SaveManager.save()` também envia o save ao servidor, alguns segundos depois;
+- a tela de fim de caçada registra a partida em `/players/:id/stages/:stageId/runs`.
+
+Se a API não responder, o jogo segue offline com o save local. O endereço fica em
+`project.godot` (`tibia/api/base_url`) ou em `user://api.cfg`.
+Teste: `tests/api_client_test.gd` roda contra `tibia-back-end/tests/e2e/memory-server.ts`.
+
+## Chefões e moradores novos
+
+Cada fase tem um chefão, que aparece uma vez quando a dificuldade da partida
+chega ao valor de `data_boss_spawn_difficulty` (a dificuldade sobe a cada 5 s).
+
+| Fase | Chefão | Vida | Fases do chefão |
+|---|---|---|---|
+| Floresta Sombria | Matriarca dos Espinhos | 2600 | espinhos, raízes, onda de espinheiros |
+| Ruínas Antigas | Olho Coroado | 1800 | garra, pulso |
+| Cavernas Geladas | Colosso Glacial (imune a gelo) | 3600 | punho, queda da geleira, armadura de gelo, nevasca |
+| Cripta Esquecida (nível 20) | Rei Ossário (imune a morte) | 4800 | raio de alma, tempestade de ossos, proteção real, onda da sepultura |
+| Pântano Venenoso (nível 35) | Hidra do Lodo (imune a terra) | 6200 | cuspe, mordida tripla, poça tóxica, cabeças renascem, miasma |
+
+`BossBase` desenha o chefão maior (`sprite_scale`), vira para o jogador, usa a
+animação de ataque, mostra uma barra com nome e fase no alto da tela e deixa o
+corpo tocando a animação de morte. A migração `002_open_crypt_and_swamp.sql`
+abre a Cripta e o Pântano no servidor.
+
+Moradores novos na cidade: Caçador Davi (mostra o livro dos chefões),
+Alquimista Nádia (vende poções, antídotos e pergaminhos), Viajante Caio e
+Sacerdotisa Lúcia (contam histórias e dicas, uma por vez em "Contar mais").
+
+Teste: `godot --headless --path . --script res://tests/boss_npc_test.gd`.

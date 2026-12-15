@@ -15,9 +15,9 @@
       "experience_cost": 10,
       "max_level": 10,
       "move_speed": 75,
-      "texture_path": "res://assets/player/skins/soldier_idle.png",
-      "walk_texture_path": "res://assets/player/skins/soldier_walk.png",
-      "attack_texture_path": "res://assets/enimies/Tiny RPG Character Asset Pack 01 v2.0 -Free Soldier&Orc/Characters(100x100 split)/Soldier/Soldier with shadows/Soldier_Attack03.png",
+      "texture_path": "res://entities/player/sprites/skins/soldier_idle.png",
+      "walk_texture_path": "res://entities/player/sprites/skins/soldier_walk.png",
+      "attack_texture_path": "res://entities/enemies/sprites/packs/Tiny RPG Character Asset Pack 01 v2.0 -Free Soldier&Orc/Characters(100x100 split)/Soldier/Soldier with shadows/Soldier_Attack03.png",
       "sprite_frames_path": "",
       "texture_region": [0, 0, 100, 100],
       "spells": [
@@ -37,9 +37,9 @@
       "experience_cost": 12,
       "max_level": 10,
       "move_speed": 85,
-      "texture_path": "res://assets/player/skins/soldier_idle.png",
-      "walk_texture_path": "res://assets/player/skins/soldier_walk.png",
-      "attack_texture_path": "res://assets/enimies/Tiny RPG Character Asset Pack 01 v2.0 -Free Soldier&Orc/Characters(100x100 split)/Soldier/Soldier with shadows/Soldier_Attack03.png",
+      "texture_path": "res://entities/player/sprites/skins/soldier_idle.png",
+      "walk_texture_path": "res://entities/player/sprites/skins/soldier_walk.png",
+      "attack_texture_path": "res://entities/enemies/sprites/packs/Tiny RPG Character Asset Pack 01 v2.0 -Free Soldier&Orc/Characters(100x100 split)/Soldier/Soldier with shadows/Soldier_Attack03.png",
       "sprite_frames_path": "",
       "texture_region": [0, 0, 100, 100],
       "spells": [
@@ -59,10 +59,10 @@
       "experience_cost": 15,
       "max_level": 10,
       "move_speed": 80,
-      "texture_path": "res://art/maincharacter/mage.png",
+      "texture_path": "res://entities/player/sprites/mage.png",
       "walk_texture_path": "",
       "attack_texture_path": "",
-      "sprite_frames_path": "res://resources/elusion/frames/mage.tres",
+      "sprite_frames_path": "res://entities/enemies/animations/mage.tres",
       "texture_region": [0, 0, 100, 100],
       "spells": [
         "exevo_vis_hur", "exevo_flam_hur", "exevo_max_mort", "exevo_mort_ora", "exevo_gran_mas_vis", "exevo_gran_mas_flam", "exura_vita", "utamo_vita", "exori_moe_tempo", "exori_kor_tempo"
@@ -81,10 +81,10 @@
       "experience_cost": 14,
       "max_level": 10,
       "move_speed": 82,
-      "texture_path": "res://assets/player/skins/mage_idle.png",
+      "texture_path": "res://entities/player/sprites/skins/mage_idle.png",
       "walk_texture_path": "",
       "attack_texture_path": "",
-      "sprite_frames_path": "res://resources/elusion/frames/mage.tres",
+      "sprite_frames_path": "res://entities/enemies/animations/mage.tres",
       "texture_region": [0, 0, 100, 100],
       "spells": [
         "exura_sio", "exura_gran_mas_res", "exevo_frigo_hur", "exevo_gran_frigo_hur", "exevo_tera_hur", "exevo_gran_mas_frigo", "exevo_gran_mas_tera", "utito_dru", "utura_sio"

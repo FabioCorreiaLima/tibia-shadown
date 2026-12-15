@@ -52,6 +52,6 @@ func _on_register() -> void:
 
 
 func _on_return_to_current() -> void:
-	var error := get_tree().change_scene_to_file("res://scenes/ui/LoginScreen.tscn")
+	var error := get_tree().change_scene_to_file("res://ui/scenes/LoginScreen.tscn")
 	if error != OK:
 		push_error("Não foi possível voltar à interface atual: %s" % error_string(error))

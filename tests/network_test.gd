@@ -1,42 +1,94 @@
 extends SceneTree
-## Two copies of the game share the town: one hosts, one joins, and each must
-## receive the other's position.
-##   godot --headless --path . --script res://tests/network_test.gd -- host
-##   godot --headless --path . --script res://tests/network_test.gd -- join
+## Two copies of the game meet in the online town through the game server.
+## Start the test server first (cd tibia-back-end; npx tsx tests/e2e/memory-server.ts 3456),
+## then run both at the same time:
+##   godot --headless --path . --script res://tests/network_test.gd -- a http://127.0.0.1:3456
+##   godot --headless --path . --script res://tests/network_test.gd -- b http://127.0.0.1:3456
 ## Prints NETWORK_TEST_PASSED <role> on success.
 
-var _role := "host"
+var _role := "a"
+var _heard := ""
+var _corrected := Vector2.INF
+var _recorded := {}
 
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
-	if not args.is_empty():
+	if args.size() > 0:
 		_role = args[0]
-	_run.call_deferred()
+	_run.call_deferred(args[1] if args.size() > 1 else "http://127.0.0.1:3456")
 
 
-func _run() -> void:
-	var net := root.get_node("NetworkManager")
-	net.local_name = "Teste_" + _role
-	var err: String = net.host(7791) if _role == "host" else net.join("127.0.0.1", 7791)
-	if not err.is_empty():
-		printerr("NETWORK_TEST_FAILED: ", err)
+func _run(base_url: String) -> void:
+	var api: Node = root.get_node("ApiClient")
+	api.base_url = base_url
+	var net: Node = root.get_node("NetworkManager")
+	var other := "b" if _role == "a" else "a"
+	var stamp := Time.get_unix_time_from_system()
+	var reg: Dictionary = await api.register("rede_%s_%d_%d@example.com" % [_role, stamp, randi() % 100000], "senha123", "Rede")
+	_check(reg.ok, "register: %s" % reg.get("error", ""))
+	var made: Dictionary = await api.ensure_player_for_class("knight", "Teste %s %d" % [_role.to_upper(), randi() % 9000 + 1000])
+	_check(made.ok, "character: %s" % made.get("error", ""))
+
+	net.chat_received.connect(func(n: String, t: String) -> void: _heard = "%s|%s" % [n, t])
+	net.position_corrected.connect(func(p: Vector2) -> void: _corrected = p)
+	var err: String = net.connect_online()
+	_check(err.is_empty(), err)
+	await _until(func() -> bool: return net.is_online(), 5.0, "never got into the world")
+	_check(_corrected == Vector2(784, 896), "welcome should place us at the town spawn, got %s" % _corrected)
+
+	# Walk a few steps so the other game sees us move.
+	var mine := Vector2(784, 896)
+	var target := Vector2(840, 896) if _role == "a" else Vector2(730, 900)
+	for i in 30:
+		mine = mine.move_toward(target, 9.0)
+		net.send_state(mine, "walkright" if _role == "a" else "walkleft")
+		await create_timer(0.1).timeout
+	net.send_state(mine, "idleright" if _role == "a" else "idleleft")
+
+	var expected := Vector2(730, 900) if _role == "a" else Vector2(840, 896)
+	await _until(func() -> bool:
+		for p in net.remote_players.values():
+			if str(p["name"]).begins_with("Teste %s" % other.to_upper()) and (p["pos"] as Vector2).distance_to(expected) < 2.0:
+				return true
+		return false, 12.0, "never saw the other player arrive")
+
+	net.send_chat("oi do jogador %s" % _role)
+	await _until(func() -> bool: return _heard.ends_with("oi do jogador %s" % other), 8.0, "never heard the other player's chat")
+
+	# A teleport across the map is refused and we are put back.
+	_corrected = Vector2.INF
+	net.send_state(Vector2(100, 100), "idledown")
+	await _until(func() -> bool: return _corrected == mine, 4.0, "teleport was not corrected")
+
+	# The portal: the server lets us in and starts the clock, then back to town.
+	var locked: Dictionary = await net.enter_stage("poison_swamp")
+	_check(not locked.ok, "a level 35 stage should be refused")
+	var entered: Dictionary = await net.enter_stage("dark_forest")
+	_check(entered.ok and net.in_stage == "dark_forest", "enter stage: %s" % str(entered))
+	net.stage_recorded.connect(func(r: Dictionary) -> void: _recorded = r)
+	_check(net.report_stage_result(true, 9999), "result should go to the server")
+	await _until(func() -> bool: return not _recorded.is_empty(), 5.0, "stage result was not recorded")
+	_check(not bool(_recorded.get("cleared", true)) and int(_recorded.get("kills", 9999)) < 9999, "the server should refuse an instant clear: %s" % str(_recorded))
+	await _until(func() -> bool: return net.in_stage.is_empty(), 3.0, "server did not send us back to town")
+
+	await create_timer(2.0).timeout
+	net.leave()
+	print("NETWORK_TEST_PASSED ", _role)
+	quit(0)
+
+
+func _until(condition: Callable, seconds: float, failure: String) -> void:
+	var waited := 0.0
+	while not condition.call():
+		if waited > seconds:
+			_check(false, failure)
+			return
+		await create_timer(0.1).timeout
+		waited += 0.1
+
+
+func _check(ok: bool, message: String) -> void:
+	if not ok:
+		print("NETWORK_TEST_FAILED %s: %s" % [_role, message])
 		quit(1)
-		return
-	var mine := Vector2(100, 200) if _role == "host" else Vector2(300, 400)
-	var expected := Vector2(300, 400) if _role == "host" else Vector2(100, 200)
-	for i in 300:
-		net.send_state(mine)
-		await create_timer(0.05).timeout
-		for state in net.remote_players.values():
-			if state["pos"] == expected:
-				print("NETWORK_TEST_PASSED ", _role, " saw ", state["name"])
-				# keep talking for a moment so the other side hears us too
-				for k in 40:
-					net.send_state(mine)
-					await create_timer(0.05).timeout
-				net.leave()
-				quit(0)
-				return
-	printerr("NETWORK_TEST_FAILED: ", _role, " saw nobody")
-	quit(1)

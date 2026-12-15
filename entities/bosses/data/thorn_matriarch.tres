@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/base/boss_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://entities/bosses/base/boss_phase_data.gd" id="2_phase_script"]
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="3_spell_script"]
+[ext_resource type="SpriteFrames" path="res://entities/bosses/animations/thorn_matriarch.tres" id="4_frames"]
+[ext_resource type="Texture2D" path="res://entities/bosses/portraits/thorn_matriarch.png" id="5_portrait"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/thorn_matriarch_1.tres" id="p0"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/thorn_matriarch_2.tres" id="p1"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/thorn_matriarch_3.tres" id="p2"]
+
+[resource]
+script = ExtResource("1_script")
+title = "Guardiã da Floresta Sombria"
+lore = "A árvore mais velha da floresta acordou com raiva. Seus espinhos voam longe e suas raízes rachando o chão avisam o golpe."
+stage_id = "dark_forest"
+sprite_scale = 1.25
+portrait = ExtResource("5_portrait")
+phases = Array[ExtResource("2_phase_script")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2")])
+enemy_id = "thorn_matriarch"
+display_name = "Matriarca dos Espinhos"
+sprite_frames = ExtResource("4_frames")
+max_health = 2600.0
+max_mana = 100.0
+mana_regeneration = 1.0
+movement_speed = 30.0
+defense = 4.0
+aggro_range = 900.0
+attack_range = 220.0
+attack_interval = 1.2
+experience_reward = 1600.0
+target_group = &"player"

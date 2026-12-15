@@ -1,0 +1,136 @@
+import type { Queryable } from "../../database/pool.js";
+import type { Transaction } from "../../database/unit-of-work.js";
+import { NEW_PLAYER_DEFAULTS, STARTER_BAG_SLOTS } from "./player.defaults.js";
+import type { PlayerRepository } from "./player.repository.js";
+import type { NewPlayer, Player, PlayerProgress } from "./player.types.js";
+
+const SELECT_PLAYER = `
+  select p.id, p.account_id, p.name, p.level, p.experience, p.vocation_id, v.name as vocation_name,
+         p.health, p.healthmax, p.mana, p.manamax, p.maglevel, p.skill_attack, p.skill_defense,
+         p.balance, p.sex, p.town_id, p.server_id, p.current_location_id, p.is_online, p.outfit_name
+    from home_player p
+    left join home_vocation v on v.id = p.vocation_id`;
+
+interface PlayerRow {
+  id: number;
+  account_id: number;
+  name: string;
+  level: number;
+  experience: number;
+  vocation_id: number | null;
+  vocation_name: string | null;
+  health: number;
+  healthmax: number;
+  mana: number;
+  manamax: number;
+  maglevel: number;
+  skill_attack: number;
+  skill_defense: number;
+  balance: number;
+  sex: number;
+  town_id: number | null;
+  server_id: number | null;
+  current_location_id: number | null;
+  is_online: boolean;
+  outfit_name: string;
+}
+
+function toPlayer(r: PlayerRow): Player {
+  return {
+    id: r.id,
+    accountId: r.account_id,
+    name: r.name,
+    level: r.level,
+    experience: r.experience,
+    vocationId: r.vocation_id,
+    vocationName: r.vocation_name,
+    health: r.health,
+    healthMax: r.healthmax,
+    mana: r.mana,
+    manaMax: r.manamax,
+    magicLevel: r.maglevel,
+    skillAttack: r.skill_attack,
+    skillDefense: r.skill_defense,
+    balance: r.balance,
+    sex: r.sex,
+    townId: r.town_id,
+    serverId: r.server_id,
+    currentLocationId: r.current_location_id,
+    isOnline: r.is_online,
+    outfitName: r.outfit_name,
+  };
+}
+
+/** Maps the API's field names to the table's column names. */
+const PROGRESS_COLUMNS: Record<keyof PlayerProgress, string> = {
+  level: "level",
+  experience: "experience",
+  health: "health",
+  healthMax: "healthmax",
+  mana: "mana",
+  manaMax: "manamax",
+  magicLevel: "maglevel",
+  skillAttack: "skill_attack",
+  skillDefense: "skill_defense",
+  balance: "balance",
+  currentLocationId: "current_location_id",
+};
+
+export class PgPlayerRepository implements PlayerRepository {
+  constructor(private readonly db: Queryable) {}
+
+  async listByAccount(accountId: number): Promise<Player[]> {
+    const { rows } = await this.db.query<PlayerRow>(`${SELECT_PLAYER} where p.account_id = $1 order by p.id`, [accountId]);
+    return rows.map(toPlayer);
+  }
+
+  async findById(id: number): Promise<Player | null> {
+    const { rows } = await this.db.query<PlayerRow>(`${SELECT_PLAYER} where p.id = $1`, [id]);
+    return rows[0] ? toPlayer(rows[0]) : null;
+  }
+
+  async nameExists(name: string): Promise<boolean> {
+    const { rowCount } = await this.db.query(`select 1 from home_player where lower(name) = lower($1) limit 1`, [name]);
+    return (rowCount ?? 0) > 0;
+  }
+
+  async vocationExists(vocationId: number): Promise<boolean> {
+    const { rowCount } = await this.db.query(`select 1 from home_vocation where id = $1`, [vocationId]);
+    return (rowCount ?? 0) > 0;
+  }
+
+  async create(player: NewPlayer, tx: Transaction): Promise<number> {
+    const values: Record<string, unknown> = {
+      ...NEW_PLAYER_DEFAULTS,
+      name: player.name,
+      sex: player.sex,
+      account_id: player.accountId,
+      vocation_id: player.vocationId,
+      town_id: player.townId,
+      server_id: player.serverId,
+      stamina_updated_at: new Date(),
+    };
+    const columns = Object.keys(values);
+    const placeholders = columns.map((_, i) => `$${i + 1}`).join(", ");
+    const { rows } = await (tx ?? this.db).query<{ id: number }>(
+      `insert into home_player (${columns.join(", ")}) values (${placeholders}) returning id`,
+      Object.values(values),
+    );
+    return rows[0]!.id;
+  }
+
+  async createStarterRows(playerId: number, tx: Transaction): Promise<void> {
+    const q = tx ?? this.db;
+    await q.query(`insert into home_inventory (slots, player_id) values ($1, $2)`, [STARTER_BAG_SLOTS, playerId]);
+    await q.query(`insert into home_equipment (player_id) values ($1)`, [playerId]);
+  }
+
+  async updateProgress(id: number, progress: PlayerProgress): Promise<void> {
+    const entries = (Object.keys(PROGRESS_COLUMNS) as (keyof PlayerProgress)[])
+      .filter((key) => progress[key] !== undefined)
+      .map((key) => [PROGRESS_COLUMNS[key], progress[key]] as const);
+    if (entries.length === 0) return;
+    const sets = entries.map(([column], i) => `${column} = $${i + 2}`).join(", ");
+    await this.db.query(`update home_player set ${sets} where id = $1`, [id, ...entries.map(([, v]) => v)]);
+  }
+}

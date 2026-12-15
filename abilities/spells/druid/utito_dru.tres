@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://abilities/base/spell_effect.tscn" id="2_effect"]
+
+[resource]
+script = ExtResource("1_script")
+spell_name = "utito dru"
+display_name = "Utito Dru"
+mana_cost = 45.0
+cooldown = 18.0
+cast_type = 5
+element = 4
+effect_scene = ExtResource("2_effect")
+duration = 8.0
+damage_buff_multiplier = 1.2
+speed_buff_multiplier = 1.1

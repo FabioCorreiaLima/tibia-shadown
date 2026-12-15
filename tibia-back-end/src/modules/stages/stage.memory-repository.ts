@@ -1,0 +1,41 @@
+import type { LeaderboardEntry, Stage, StageProgress, StageRepository, StageRunResult } from "./stage.repository.js";
+
+/** In-memory version for tests. */
+export class InMemoryStageRepository implements StageRepository {
+  readonly progress = new Map<string, StageProgress>();
+
+  constructor(readonly stages: Stage[] = []) {}
+
+  async list(): Promise<Stage[]> {
+    return [...this.stages].sort((a, b) => a.sortOrder - b.sortOrder);
+  }
+
+  async findById(id: string): Promise<Stage | null> {
+    return this.stages.find((s) => s.id === id) ?? null;
+  }
+
+  async listProgress(playerId: number): Promise<StageProgress[]> {
+    return [...this.progress.entries()].filter(([k]) => k.startsWith(`${playerId}:`)).map(([, v]) => v);
+  }
+
+  async recordRun(playerId: number, stageId: string, r: StageRunResult): Promise<StageProgress> {
+    const key = `${playerId}:${stageId}`;
+    const old = this.progress.get(key);
+    const time = r.cleared ? r.timeSeconds : null;
+    const next: StageProgress = {
+      stageId,
+      runs: (old?.runs ?? 0) + 1,
+      clears: (old?.clears ?? 0) + (r.cleared ? 1 : 0),
+      bestTimeSeconds: old?.bestTimeSeconds == null ? time : time == null ? old.bestTimeSeconds : Math.min(old.bestTimeSeconds, time),
+      bestScore: Math.max(old?.bestScore ?? 0, r.score),
+      totalKills: (old?.totalKills ?? 0) + r.kills,
+      lastPlayedAt: new Date(),
+    };
+    this.progress.set(key, next);
+    return next;
+  }
+
+  async leaderboard(): Promise<LeaderboardEntry[]> {
+    return [];
+  }
+}

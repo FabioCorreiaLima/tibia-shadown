@@ -1,0 +1,358 @@
+{
+ "tile": 32,
+ "size": [
+  1536,
+  1280
+ ],
+ "spawn": [
+  784,
+  896
+ ],
+ "walls": [
+  [
+   736,
+   640,
+   96,
+   64
+  ],
+  [
+   256,
+   256,
+   288,
+   224
+  ],
+  [
+   992,
+   256,
+   288,
+   224
+  ],
+  [
+   256,
+   896,
+   288,
+   224
+  ],
+  [
+   992,
+   896,
+   288,
+   224
+  ],
+  [
+   548,
+   396,
+   24,
+   20
+  ],
+  [
+   548,
+   428,
+   24,
+   20
+  ],
+  [
+   580,
+   428,
+   24,
+   20
+  ],
+  [
+   228,
+   428,
+   24,
+   20
+  ],
+  [
+   1316,
+   428,
+   24,
+   20
+  ],
+  [
+   1348,
+   428,
+   24,
+   20
+  ],
+  [
+   548,
+   1068,
+   24,
+   20
+  ],
+  [
+   228,
+   1068,
+   24,
+   20
+  ],
+  [
+   1316,
+   1068,
+   24,
+   20
+  ],
+  [
+   1348,
+   1068,
+   24,
+   20
+  ],
+  [
+   964,
+   1068,
+   24,
+   20
+  ],
+  [
+   516,
+   652,
+   24,
+   20
+  ],
+  [
+   484,
+   620,
+   24,
+   20
+  ],
+  [
+   484,
+   748,
+   24,
+   20
+  ],
+  [
+   676,
+   972,
+   24,
+   20
+  ],
+  [
+   868,
+   396,
+   24,
+   20
+  ],
+  [
+   644,
+   396,
+   24,
+   20
+  ],
+  [
+   900,
+   972,
+   24,
+   20
+  ],
+  [
+   0,
+   0,
+   1536,
+   64
+  ],
+  [
+   0,
+   1216,
+   1536,
+   64
+  ],
+  [
+   0,
+   0,
+   64,
+   1280
+  ],
+  [
+   1472,
+   0,
+   64,
+   1280
+  ],
+  [
+   148,
+   628,
+   24,
+   16
+  ],
+  [
+   180,
+   756,
+   24,
+   16
+  ],
+  [
+   1332,
+   596,
+   24,
+   16
+  ],
+  [
+   1364,
+   756,
+   24,
+   16
+  ],
+  [
+   628,
+   1108,
+   24,
+   16
+  ],
+  [
+   884,
+   1108,
+   24,
+   16
+  ],
+  [
+   96,
+   160,
+   576,
+   32
+  ],
+  [
+   896,
+   160,
+   544,
+   32
+  ],
+  [
+   704,
+   64,
+   32,
+   64
+  ],
+  [
+   832,
+   64,
+   32,
+   64
+  ]
+ ],
+ "portal": [
+  784,
+  112
+ ],
+ "npcs": [
+  {
+   "id": "merchant",
+   "name": "Mercador Bruno",
+   "pos": [
+    400,
+    528
+   ],
+   "role": "shop",
+   "merchant": "general",
+   "greeting": "Bem-vindo! Poções, cordas, anéis e amuletos. Quer dar uma olhada?"
+  },
+  {
+   "id": "smith",
+   "name": "Ferreira Tália",
+   "pos": [
+    1168,
+    528
+   ],
+   "role": "shop",
+   "merchant": "smith",
+   "greeting": "Armas e armaduras feitas aqui mesmo, na forja. Escolha com calma."
+  },
+  {
+   "id": "banker",
+   "name": "Banqueira Odete",
+   "pos": [
+    400,
+    856
+   ],
+   "role": "bank",
+   "greeting": "Ouro guardado no banco não se perde nas caçadas. Quer depositar ou sacar?"
+  },
+  {
+   "id": "mage",
+   "name": "Maga Selene",
+   "pos": [
+    1168,
+    856
+   ],
+   "role": "shop",
+   "merchant": "magic",
+   "greeting": "Varinhas, bastões e grimórios para quem usa magia."
+  },
+  {
+   "id": "quest",
+   "name": "Mestra Iara",
+   "pos": [
+    568,
+    688
+   ],
+   "role": "quests",
+   "greeting": "Tenho missões para quem tem coragem. E uma recompensa por dia para quem aparece."
+  },
+  {
+   "id": "guard",
+   "name": "Guarda Rui",
+   "pos": [
+    700,
+    224
+   ],
+   "role": "talk",
+   "greeting": "O portal leva às terras de caça. Novas regiões abrem conforme você fica mais forte."
+  },
+  {
+   "id": "hunter",
+   "name": "Caçador Davi",
+   "pos": [
+    1000,
+    690
+   ],
+   "role": "bestiary",
+   "greeting": "Já enfrentei cada um desses chefões e voltei para contar. Quer saber com o que está lidando?"
+  },
+  {
+   "id": "alchemist",
+   "name": "Alquimista Nádia",
+   "pos": [
+    1400,
+    690
+   ],
+   "role": "shop",
+   "merchant": "alchemy",
+   "greeting": "Poções fortes, antídotos e pergaminhos. Não saia para o pântano sem antídoto."
+  },
+  {
+   "id": "traveler",
+   "name": "Viajante Caio",
+   "pos": [
+    160,
+    690
+   ],
+   "role": "lore",
+   "greeting": "Andei por todas as terras que o portal alcança. Sente aqui que eu conto.",
+   "lines": [
+    "Na Floresta Sombria, a árvore mais velha acordou. Chamam de Matriarca dos Espinhos. Fique longe quando as raízes racharem o chão.",
+    "Nas Ruínas Antigas flutua o Olho Coroado. Ele pulsa magia em volta de si; ataque e se afaste.",
+    "O Colosso Glacial não sente frio. Use fogo, energia ou aço contra ele.",
+    "Na Cripta Esquecida, o Rei Ossário ignora magia da morte. Só vá depois do nível 20.",
+    "No Pântano Venenoso vive a Hidra do Lodo. Ela cura as próprias cabeças, então não pare de bater. Nível 35, no mínimo."
+   ]
+  },
+  {
+   "id": "priest",
+   "name": "Sacerdotisa Lúcia",
+   "pos": [
+    720,
+    1090
+   ],
+   "role": "lore",
+   "greeting": "A luz acompanha quem volta para casa. Que conselho você quer ouvir?",
+   "lines": [
+    "Guarde ouro no banco antes de caçar. O que fica na bolsa pode se perder.",
+    "Cada chefão muda de comportamento quando perde vida. Na última fase ele bate bem mais forte.",
+    "Leve poções da Alquimista Nádia. Uma poção na hora certa vale mais que uma espada nova.",
+    "Caçar junto de outros jogadores é mais seguro. Converse com eles pelo chat da cidade."
+   ]
+  }
+ ]
+}

@@ -6,9 +6,9 @@ extends SceneTree
 ##   godot --path . --resolution 432x960 --script res://tests/ui_navigation_test.gd
 ## Prints "UI_NAVIGATION_PASSED" and exits 0 on success, exits 1 on failure.
 
-const HUB := "res://scenes/ui/MainHubScreen.tscn"
-const GAME := "res://scenes/main/main.tscn"
-const TOWN := "res://scenes/world/hub_world.tscn"
+const HUB := "res://ui/scenes/MainHubScreen.tscn"
+const GAME := "res://world/arena/main.tscn"
+const TOWN := "res://world/town/hub_world.tscn"
 const RAIL_SHORTCUTS: Array[String] = [
 	"Stats", "Missões", "Mercado", "NPCs", "Chefes", "Premium",
 	"Correio", "Classif.", "Talentos", "Chat", "Dupla", "Evento",
@@ -27,8 +27,8 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await _check_hub_modals()
-	await _check_legacy_back("res://scenes/ui/class_menu.tscn")
-	await _check_legacy_back("res://scenes/ui/meta_menu.tscn")
+	await _check_legacy_back("res://ui/scenes/class_menu.tscn")
+	await _check_legacy_back("res://ui/scenes/meta_menu.tscn")
 	await _check_game_hud_and_pause()
 	await _check_town()
 
@@ -188,7 +188,7 @@ func _check_town() -> void:
 	town.find_child("OnlineButton", true, false).pressed.emit()
 	await _frames(2)
 	var online := _last_modal(town)
-	if online == null or online.find_child("HostButton", true, false) == null:
+	if online == null or online.find_child("ConnectButton", true, false) == null or online.find_child("ChatInput", true, false) == null:
 		_failures.append("Painel Online não abriu")
 	elif online != null:
 		online.queue_free()

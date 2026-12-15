@@ -1,0 +1,171 @@
+import { afterEach, describe, expect, it } from "vitest";
+import type { FastifyInstance } from "fastify";
+import WebSocket from "ws";
+import { buildTestApp } from "./helpers.js";
+
+let app: FastifyInstance;
+let base = "";
+let now = 1_000_000;
+const clock = () => now;
+const sockets: WebSocket[] = [];
+
+afterEach(async () => {
+  for (const s of sockets.splice(0)) s.terminate();
+  await app?.close();
+});
+
+async function start() {
+  now = 1_000_000;
+  ({ app } = await buildTestApp({ clock }));
+  const address = await app.listen({ port: 0, host: "127.0.0.1" });
+  base = address.replace("http", "ws");
+}
+
+async function character(email: string, name: string) {
+  const reg = await app.inject({ method: "POST", url: "/auth/register", payload: { email, password: "senha123", name } });
+  const token = reg.json().token as string;
+  const created = await app.inject({
+    method: "POST", url: "/players", headers: { authorization: `Bearer ${token}` }, payload: { name, vocationId: 1 },
+  });
+  return { token, playerId: created.json().id as number };
+}
+
+/** A socket that keeps every message so a test can wait for the one it needs. */
+function client() {
+  const ws = new WebSocket(`${base}/ws`);
+  sockets.push(ws);
+  const inbox: any[] = [];
+  const waiters: { match: (m: any) => boolean; resolve: (m: any) => void }[] = [];
+  let closed: { code: number } | null = null;
+  ws.on("message", (raw) => {
+    const m = JSON.parse(raw.toString());
+    const i = waiters.findIndex((w) => w.match(m));
+    if (i >= 0) waiters.splice(i, 1)[0]!.resolve(m);
+    else inbox.push(m);
+  });
+  const closedP = new Promise<{ code: number }>((r) => ws.on("close", (code) => r((closed = { code }))));
+  const opened = new Promise<void>((r) => ws.on("open", () => r()));
+  return {
+    ws,
+    opened,
+    send: async (m: unknown) => {
+      await opened;
+      ws.send(JSON.stringify(m));
+    },
+    next: (t: string, extra: (m: any) => boolean = () => true) =>
+      new Promise<any>((resolve, reject) => {
+        const match = (m: any) => m.t === t && extra(m);
+        const i = inbox.findIndex(match);
+        if (i >= 0) return resolve(inbox.splice(i, 1)[0]);
+        waiters.push({ match, resolve });
+        setTimeout(() => reject(new Error(`no ${t} message`)), 2000);
+      }),
+    closed: () => closedP,
+    get closedNow() { return closed; },
+  };
+}
+
+async function online(email: string, name: string) {
+  const c = await character(email, name);
+  const sock = client();
+  await sock.send({ t: "hello", token: c.token, playerId: c.playerId });
+  const welcome = await sock.next("welcome");
+  return { ...c, sock, welcome };
+}
+
+describe("online world", () => {
+  it("lets two players see each other move and chat in town", async () => {
+    await start();
+    const a = await online("a@example.com", "Aldo");
+    expect(a.welcome.room).toBe("town");
+    expect(a.welcome.you).toMatchObject({ name: "Aldo", x: 784, y: 896 });
+
+    const b = await online("b@example.com", "Bia");
+    expect(b.welcome.players.map((p: any) => p.name)).toEqual(["Aldo"]);
+    expect((await a.sock.next("joined")).player.name).toBe("Bia");
+
+    now += 500;
+    await a.sock.send({ t: "move", x: 800, y: 900, dir: "right", anim: "walk" });
+    await new Promise((r) => setTimeout(r, 50));
+    app.gameWorld.tick();
+    const state = await b.sock.next("state", (m) => m.players.some((p: any) => p.x === 800));
+    expect(state.players[0]).toMatchObject({ name: "Aldo", x: 800, y: 900, dir: "right", anim: "walk" });
+
+    await b.sock.send({ t: "chat", text: "  Olá\u0007 pessoal!  " });
+    const heard = await a.sock.next("chat");
+    expect(heard).toMatchObject({ name: "Bia", text: "Olá pessoal!" });
+
+    b.sock.ws.close();
+    expect((await a.sock.next("left")).id).toBe(b.playerId);
+    expect(await (await app.inject({ method: "GET", url: "/online" })).json()).toMatchObject({ online: 1 });
+  });
+
+  it("refuses a socket without a valid token or with someone else's character", async () => {
+    await start();
+    const a = await character("a@example.com", "Aldo");
+    const b = await character("b@example.com", "Bia");
+
+    const noHello = client();
+    await noHello.send({ t: "move", x: 1, y: 1 });
+    expect((await noHello.closed()).code).toBe(4001);
+
+    const forged = client();
+    await forged.send({ t: "hello", token: "eyJhbGciOiJIUzI1NiJ9.e30.forgedforgedforged", playerId: a.playerId });
+    expect((await forged.closed()).code).toBe(4001);
+
+    const stolen = client();
+    await stolen.send({ t: "hello", token: a.token, playerId: b.playerId });
+    expect((await stolen.next("error")).code).toBe("FORBIDDEN");
+    expect((await stolen.closed()).code).toBe(4003);
+  });
+
+  it("sends a teleport back where it came from and keeps players inside the map", async () => {
+    await start();
+    const a = await online("a@example.com", "Aldo");
+    now += 100;
+    await a.sock.send({ t: "move", x: 1400, y: 200 });
+    expect(await a.sock.next("correction")).toMatchObject({ x: 784, y: 896 });
+    now += 100;
+    await a.sock.send({ t: "move", x: -50, y: 896 });
+    expect(await a.sock.next("correction")).toMatchObject({ x: 784, y: 896 });
+  });
+
+  it("measures stage time on the server and caps impossible results", async () => {
+    await start();
+    const a = await online("a@example.com", "Aldo");
+    await a.sock.send({ t: "enter_stage", stageId: "poison_swamp" });
+    expect((await a.sock.next("error")).code).toBe("LEVEL_TOO_LOW");
+
+    await a.sock.send({ t: "enter_stage", stageId: "dark_forest" });
+    await a.sock.next("stage_entered");
+    now += 30_000;
+    await a.sock.send({ t: "stage_result", cleared: true, kills: 99_999 });
+    const quick = await a.sock.next("stage_recorded");
+    expect(quick).toMatchObject({ cleared: false, timeSeconds: 30, kills: 180, score: 300 });
+    expect(await a.sock.next("stage_left")).toMatchObject({ room: "town" });
+
+    await a.sock.send({ t: "enter_stage", stageId: "dark_forest" });
+    await a.sock.next("stage_entered");
+    now += 300_000;
+    await a.sock.send({ t: "stage_result", cleared: true, kills: 400 });
+    expect(await a.sock.next("stage_recorded")).toMatchObject({ cleared: true, timeSeconds: 300, kills: 400, score: 4000 });
+
+    const progress = await app.inject({
+      method: "GET", url: `/players/${a.playerId}/stages`, headers: { authorization: `Bearer ${a.token}` },
+    });
+    expect(progress.json().items[0]).toMatchObject({ stageId: "dark_forest", runs: 2, clears: 1 });
+  });
+
+  it("slows down chat spam and replaces an older connection of the same character", async () => {
+    await start();
+    const a = await online("a@example.com", "Aldo");
+    for (let i = 0; i < 6; i++) await a.sock.send({ t: "chat", text: `oi ${i}` });
+    expect((await a.sock.next("error")).code).toBe("CHAT_TOO_FAST");
+
+    const second = client();
+    await second.send({ t: "hello", token: a.token, playerId: a.playerId });
+    await second.next("welcome");
+    expect((await a.sock.next("error")).code).toBe("REPLACED");
+    expect((await a.sock.closed()).code).toBe(4009);
+  });
+});

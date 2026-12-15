@@ -1,0 +1,799 @@
+extends Node2D
+## The town everyone meets in after picking a character: NPCs for the market,
+## the smith, the bank and missions, and a portal to every hunting ground.
+## When NetworkManager is in a room, other players walk around here too.
+
+const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
+const LAYOUT_PATH := "res://world/town/data/hub_layout.json"
+const MAP_TEXTURE := preload("res://world/town/art/hub_map.png")
+const PORTAL_TEXTURE := preload("res://world/town/art/portal.png")
+const PLAYER_SCENE := preload("res://entities/player/scenes/player.tscn")
+const SHOP_SCREEN := preload("res://ui/scenes/shop_screen.tscn")
+const INVENTORY_SCREEN := preload("res://ui/scenes/inventory_screen.tscn")
+const MISSIONS_SCREEN := preload("res://ui/scenes/missions_screen.tscn")
+const MAIN_MENU := "res://ui/scenes/MainHubScreen.tscn"
+const TALK_DISTANCE := 62.0
+const VOCATION_FRAMES := "res://entities/player/animations/%s.tres"
+const NPC_FRAMES := "res://entities/npcs/animations/%s.tres"
+const VOCATION_COLORS := {
+	"knight": Color("#E9C46A"), "paladin": Color("#8EE08A"),
+	"sorcerer": Color("#F07A6A"), "druid": Color("#8FD3F0"),
+}
+
+var player: Node2D
+var _layout: Dictionary = {}
+var _npcs: Array = []           # {data, node}
+var _portal: Node2D
+var _hud_chat: Label
+var _nearby: Dictionary = {}    # what the player can talk to now
+var _talk_button: Button
+var _hud_status: Label
+var _hud_gold: Label
+var _remote_nodes: Dictionary = {}
+var _send_timer := 0.0
+var _modal_open := false
+
+
+func _ready() -> void:
+	_layout = _load_layout()
+	_build_map()
+	_build_npcs()
+	_build_portal()
+	_spawn_player()
+	_build_hud()
+	NetworkManager.local_name = _player_name()
+	NetworkManager.local_vocation = PlayerInventory.vocation_id()
+	NetworkManager.status_changed.connect(_on_net_status)
+	NetworkManager.players_changed.connect(_sync_remote_nodes)
+	NetworkManager.position_corrected.connect(_on_server_position)
+	NetworkManager.server_error.connect(_on_server_error)
+	NetworkManager.chat_received.connect(_on_chat)
+	# Back from a stage: tell the server we are in town again.
+	if not NetworkManager.in_stage.is_empty():
+		NetworkManager.leave_stage()
+	# With an account the town is online by default; without one it stays solo.
+	if ApiClient.has_active_player() and not NetworkManager.is_online() and not NetworkManager.is_connecting():
+		NetworkManager.connect_online()
+	PlayerInventory.changed.connect(_refresh_hud)
+	tree_exiting.connect(func() -> void:
+		if PlayerInventory.changed.is_connected(_refresh_hud):
+			PlayerInventory.changed.disconnect(_refresh_hud)
+	)
+	_refresh_hud()
+	_refresh_chat()
+	_sync_remote_nodes()
+
+
+func _load_layout() -> Dictionary:
+	var file := FileAccess.open(LAYOUT_PATH, FileAccess.READ)
+	if file == null:
+		push_error("hub_world: missing %s" % LAYOUT_PATH)
+		return {}
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	return parsed if parsed is Dictionary else {}
+
+
+func _player_name() -> String:
+	var name_text := str(SaveManager.get_player_name()).strip_edges()
+	return name_text if not name_text.is_empty() else "Aventureiro"
+
+
+# ---------------------------------------------------------------- building
+func _build_map() -> void:
+	var backdrop := ColorRect.new()
+	backdrop.color = Color("#2E5A22")
+	backdrop.position = Vector2(-400, -400)
+	backdrop.size = Vector2(2400, 2200)
+	backdrop.z_index = -20
+	add_child(backdrop)
+	var ground := Sprite2D.new()
+	ground.name = "Ground"
+	ground.texture = MAP_TEXTURE
+	ground.centered = false
+	ground.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	ground.z_index = -10
+	add_child(ground)
+	var walls := StaticBody2D.new()
+	walls.name = "Walls"
+	add_child(walls)
+	for rect in _layout.get("walls", []):
+		var shape := RectangleShape2D.new()
+		shape.size = Vector2(float(rect[2]), float(rect[3]))
+		var col := CollisionShape2D.new()
+		col.shape = shape
+		col.position = Vector2(float(rect[0]), float(rect[1])) + shape.size * 0.5
+		walls.add_child(col)
+	# layers the player's abilities and effects look for
+	for group_name in ["entities_layer", "foreground_layer"]:
+		var layer := Node2D.new()
+		layer.name = group_name.to_pascal_case()
+		layer.add_to_group(group_name)
+		add_child(layer)
+
+
+func _build_npcs() -> void:
+	var holder := Node2D.new()
+	holder.name = "NPCs"
+	holder.y_sort_enabled = true
+	add_child(holder)
+	for data in _layout.get("npcs", []):
+		var npc := Node2D.new()
+		npc.name = "NPC_%s" % str(data["id"])
+		npc.position = Vector2(float(data["pos"][0]), float(data["pos"][1]))
+		var sprite := AnimatedSprite2D.new()
+		sprite.name = "Sprite"
+		sprite.sprite_frames = load(NPC_FRAMES % str(data["id"]))
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.offset = Vector2(0, -20)
+		sprite.play("idledown")
+		sprite.frame = randi() % maxi(sprite.sprite_frames.get_frame_count("idledown"), 1)
+		npc.add_child(sprite)
+		var shadow := _shadow(11.0)
+		npc.add_child(shadow)
+		npc.move_child(shadow, 0)
+		var body := StaticBody2D.new()
+		var shape := CircleShape2D.new()
+		shape.radius = 9.0
+		var col := CollisionShape2D.new()
+		col.shape = shape
+		body.add_child(col)
+		npc.add_child(body)
+		npc.add_child(_name_tag(str(data["name"]), Color("#F2E4C4"), -50))
+		holder.add_child(npc)
+		_npcs.append({"data": data, "node": npc, "sprite": sprite, "look": "down", "look_timer": randf_range(2.0, 5.0)})
+
+
+func _shadow(radius: float) -> Polygon2D:
+	var shadow := Polygon2D.new()
+	var points := PackedVector2Array()
+	for i in 16:
+		var angle := TAU * float(i) / 16.0
+		points.append(Vector2(cos(angle) * radius, sin(angle) * radius * 0.4))
+	shadow.polygon = points
+	shadow.color = Color(0.08, 0.09, 0.16, 0.35)
+	shadow.z_index = -1
+	return shadow
+
+
+## NPCs look around now and then, and turn to face the player who comes close.
+func _animate_npcs(delta: float) -> void:
+	for entry in _npcs:
+		var sprite: AnimatedSprite2D = entry["sprite"]
+		var node: Node2D = entry["node"]
+		var to_player := player.global_position - node.global_position
+		var look: String = entry["look"]
+		if to_player.length() < TALK_DISTANCE * 1.6:
+			look = _direction_name(to_player)
+		else:
+			entry["look_timer"] = float(entry["look_timer"]) - delta
+			if float(entry["look_timer"]) <= 0.0:
+				entry["look_timer"] = randf_range(2.5, 6.0)
+				look = ["down", "down", "left", "right"].pick_random()
+		if look != entry["look"] or not sprite.animation.begins_with("idle"):
+			entry["look"] = look
+			sprite.play("idle" + look)
+
+
+func _direction_name(vector: Vector2) -> String:
+	if absf(vector.x) > absf(vector.y):
+		return "right" if vector.x >= 0.0 else "left"
+	return "down" if vector.y >= 0.0 else "up"
+
+
+func _build_portal() -> void:
+	var pos: Array = _layout.get("portal", [384, 64])
+	_portal = Node2D.new()
+	_portal.name = "Portal"
+	_portal.position = Vector2(float(pos[0]), float(pos[1]))
+	add_child(_portal)
+	var swirl := Sprite2D.new()
+	swirl.texture = PORTAL_TEXTURE
+	swirl.scale = Vector2(1.5, 0.84)
+	swirl.position = Vector2(0, -4)
+	_portal.add_child(swirl)
+	var glow := PointLight2D.new()
+	glow.texture = PORTAL_TEXTURE
+	glow.color = Color("#B48CF0")
+	glow.energy = 0.6
+	_portal.add_child(glow)
+	var spin := create_tween().set_loops()
+	spin.tween_property(swirl, "rotation", TAU, 4.0).from(0.0)
+	var pulse := create_tween().set_loops()
+	pulse.tween_property(swirl, "modulate:a", 0.7, 0.9)
+	pulse.tween_property(swirl, "modulate:a", 1.0, 0.9)
+	glow.texture_scale = 2.0
+	_portal.add_child(_name_tag("Portal", Color("#C8A0F0"), -58))
+
+
+func _name_tag(text: String, color: Color, y: float) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", 16)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", Color("#0C0806"))
+	label.add_theme_constant_override("outline_size", 5)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.scale = Vector2(0.5, 0.5)
+	label.size = Vector2(240, 24)
+	label.position = Vector2(-60, y)
+	label.z_index = 20
+	return label
+
+
+func _spawn_player() -> void:
+	player = PLAYER_SCENE.instantiate()
+	player.set("town_mode", true)
+	var spawn: Array = _layout.get("spawn", [384, 448])
+	player.position = Vector2(float(spawn[0]), float(spawn[1]))
+	var abilities := player.get_node_or_null("Abilities")
+	if abilities != null:
+		abilities.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(player)
+	player.add_child(_name_tag(_player_name(), VOCATION_COLORS.get(PlayerInventory.vocation_id(), Color.WHITE), -50))
+	var camera := Camera2D.new()
+	camera.name = "TownCamera"
+	camera.zoom = Vector2(1.7, 1.7)
+	var size: Array = _layout.get("size", [768, 640])
+	camera.limit_left = 0
+	camera.limit_top = -90
+	camera.limit_right = int(size[0])
+	camera.limit_bottom = int(size[1])
+	camera.position_smoothing_enabled = true
+	player.add_child(camera)
+	camera.make_current()
+
+
+func _build_hud() -> void:
+	var hud := CanvasLayer.new()
+	hud.name = "TownHud"
+	hud.layer = 3
+	add_child(hud)
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 10)
+	hud.add_child(margin)
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(column)
+
+	var top := PanelContainer.new()
+	top.add_theme_stylebox_override("panel", FantasySkin.card_style(false))
+	top.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	top.custom_minimum_size = Vector2(300, 0)
+	column.add_child(top)
+	var top_row := HBoxContainer.new()
+	top_row.add_theme_constant_override("separation", 8)
+	top.add_child(top_row)
+	var who := VBoxContainer.new()
+	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	who.add_theme_constant_override("separation", 0)
+	top_row.add_child(who)
+	var voc := PlayerInventory.vocation_id()
+	var who_label := PixelUI.make_label("%s  ·  %s nv %d" % [_player_name(), ItemDatabase.VOCATION_NAMES.get(voc, voc), PlayerInventory.player_level()], 15, PixelUI.LIGHT_TEXT, false)
+	who_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	who.add_child(who_label)
+	_hud_status = PixelUI.make_label("", 13, PixelUI.MUTED_TEXT, false)
+	_hud_status.autowrap_mode = TextServer.AUTOWRAP_OFF
+	who.add_child(_hud_status)
+	_hud_gold = PixelUI.make_label("", 16, PixelUI.GOLD, false)
+	_hud_gold.autowrap_mode = TextServer.AUTOWRAP_OFF
+	top_row.add_child(_hud_gold)
+
+	var buttons := HFlowContainer.new()
+	buttons.add_theme_constant_override("h_separation", 6)
+	buttons.add_theme_constant_override("v_separation", 6)
+	column.add_child(buttons)
+	for entry in [["Mochila", "BagButton", _open_inventory, "gold"], ["Online", "OnlineButton", _open_online, "navy"], ["Menu", "MenuButton", _go_menu, "red"]]:
+		var btn := Button.new()
+		btn.text = entry[0]
+		btn.name = entry[1]
+		btn.custom_minimum_size = Vector2(96, 40)
+		FantasySkin.apply_button(btn, entry[3], 15)
+		btn.pressed.connect(entry[2])
+		buttons.add_child(btn)
+
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(spacer)
+
+	_hud_chat = PixelUI.make_label("", 13, PixelUI.LIGHT_TEXT, false)
+	_hud_chat.name = "ChatLog"
+	_hud_chat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_chat.custom_minimum_size = Vector2(0, 0)
+	_hud_chat.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_hud_chat.add_theme_constant_override("outline_size", 4)
+	column.add_child(_hud_chat)
+
+	_talk_button = Button.new()
+	_talk_button.name = "TalkButton"
+	_talk_button.custom_minimum_size = Vector2(0, 52)
+	_talk_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	FantasySkin.apply_button(_talk_button, "green", 18)
+	_talk_button.pressed.connect(_interact)
+	_talk_button.visible = false
+	column.add_child(_talk_button)
+	var bottom_pad := Control.new()
+	bottom_pad.custom_minimum_size = Vector2(0, 150)
+	bottom_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(bottom_pad)
+
+
+func _refresh_hud() -> void:
+	if _hud_gold != null:
+		_hud_gold.text = "%d ouro" % PlayerInventory.gold()
+	_on_net_status(NetworkManager.status_text())
+
+
+func _on_net_status(text: String) -> void:
+	if _hud_status == null:
+		return
+	if NetworkManager.is_online():
+		_hud_status.text = "Online  ·  %d na cidade" % NetworkManager.player_count()
+	elif NetworkManager.is_connecting() or text.begins_with("Reconectando"):
+		_hud_status.text = text
+	else:
+		_hud_status.text = "Modo solo  ·  Online para jogar junto"
+
+
+# ---------------------------------------------------------------- per frame
+func _process(delta: float) -> void:
+	if player == null:
+		return
+	_update_nearby()
+	_animate_npcs(delta)
+	_send_timer -= delta
+	if _send_timer <= 0.0:
+		_send_timer = 1.0 / NetworkManager.SEND_RATE
+		var texture := player.get_node_or_null("%PlayerTexture") as AnimatedSprite2D
+		NetworkManager.send_state(player.global_position, str(texture.animation) if texture != null else "")
+	_update_remote_nodes(delta)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_E, KEY_ENTER, KEY_SPACE]:
+		if not _nearby.is_empty() and not _modal_open:
+			_interact()
+			get_viewport().set_input_as_handled()
+
+
+func _update_nearby() -> void:
+	var best: Dictionary = {}
+	var best_dist := TALK_DISTANCE
+	for entry in _npcs:
+		var dist := player.global_position.distance_to(entry["node"].global_position)
+		if dist < best_dist:
+			best_dist = dist
+			best = {"kind": "npc", "data": entry["data"]}
+	if _portal != null and player.global_position.distance_to(_portal.global_position) < TALK_DISTANCE + 10.0:
+		best = {"kind": "portal"}
+	if best.hash() == _nearby.hash():
+		return
+	_nearby = best
+	if _nearby.is_empty():
+		_talk_button.visible = false
+	elif _nearby["kind"] == "portal":
+		_talk_button.text = "  Entrar no portal  "
+		_talk_button.visible = true
+	else:
+		_talk_button.text = "  Falar com %s  " % str(_nearby["data"]["name"])
+		_talk_button.visible = true
+
+
+# ---------------------------------------------------------------- talking
+func _interact() -> void:
+	if _nearby.is_empty():
+		return
+	if _nearby["kind"] == "portal":
+		open_portal()
+	else:
+		open_npc(str(_nearby["data"]["id"]))
+
+
+func _npc_data(npc_id: String) -> Dictionary:
+	for entry in _npcs:
+		if str(entry["data"]["id"]) == npc_id:
+			return entry["data"]
+	return {}
+
+
+func open_npc(npc_id: String) -> void:
+	var data := _npc_data(npc_id)
+	if data.is_empty():
+		return
+	var shell := _modal(str(data["name"]), "", Vector2(520, 420))
+	var body: VBoxContainer = shell["body"]
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	body.add_child(row)
+	var face := TextureRect.new()
+	face.texture = load("res://entities/npcs/portraits/npc_%s.png" % npc_id)
+	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	face.custom_minimum_size = Vector2(64, 96)
+	row.add_child(face)
+	var speech := WorldUI.card(str(data["greeting"]), PixelUI.LIGHT_TEXT, 16)
+	speech.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(speech)
+
+	var options := []
+	match str(data.get("role", "")):
+		"shop":
+			options.append(["Ver mercadorias", "TradeButton", _open_shop.bind(str(data.get("merchant", "general")), shell)])
+		"bank":
+			options.append(["Abrir o banco", "BankButton", _open_bank.bind(shell)])
+		"quests":
+			var daily_text := "Pegar recompensa do dia (%d ouro)" % PlayerInventory.DAILY_REWARD
+			options.append([daily_text, "DailyButton", _claim_daily.bind(shell)])
+			options.append(["Ver missões", "MissionsButton", _open_missions.bind(shell)])
+		"bestiary":
+			options.append(["Ver os chefões", "BestiaryButton", _open_bestiary.bind(shell)])
+		"lore":
+			options.append(["Contar mais", "LoreButton", _next_lore_line.bind(data, speech)])
+		"talk":
+			options.append(["Abrir o portal", "PortalButton", func() -> void:
+				shell["close"].call()
+				open_portal()
+			])
+	for option in options:
+		var btn := PixelUI.make_button(option[0], Vector2(0, 46), true)
+		btn.name = option[1]
+		btn.pressed.connect(option[2])
+		body.add_child(btn)
+
+
+func _modal(title: String, subtitle: String, max_size: Vector2) -> Dictionary:
+	var shell := WorldUI.open_modal(self, title, subtitle, max_size)
+	_modal_open = true
+	shell["layer"].tree_exited.connect(func() -> void: _modal_open = false)
+	return shell
+
+
+func _open_screen(scene: PackedScene, setup: Callable = Callable()) -> Node:
+	var screen := scene.instantiate()
+	if setup.is_valid():
+		setup.call(screen)
+	if screen is CanvasLayer:
+		screen.layer = 6
+	if screen.has_signal("back_pressed"):
+		screen.back_pressed.connect(func() -> void: screen.queue_free())
+	_modal_open = true
+	screen.tree_exited.connect(func() -> void: _modal_open = false)
+	add_child(screen)
+	return screen
+
+
+func _open_shop(merchant: String, shell: Dictionary) -> void:
+	shell["close"].call()
+	_open_screen(SHOP_SCREEN, func(screen: Node) -> void: screen.set("merchant", merchant))
+
+
+func _open_inventory() -> void:
+	_open_screen(INVENTORY_SCREEN)
+
+
+func _open_missions(shell: Dictionary) -> void:
+	shell["close"].call()
+	_open_screen(MISSIONS_SCREEN)
+
+
+## Townspeople with stories say one line at a time, in order, then start over.
+func _next_lore_line(data: Dictionary, speech: Control) -> void:
+	var lines: Array = data.get("lines", [])
+	if lines.is_empty():
+		return
+	var index := int(data.get("_line", -1)) + 1
+	if index >= lines.size():
+		index = 0
+	data["_line"] = index
+	var label := _first_label(speech)
+	if label != null:
+		label.text = str(lines[index])
+
+
+func _first_label(node: Node) -> Label:
+	if node is Label:
+		return node
+	for child in node.get_children():
+		var found := _first_label(child)
+		if found != null:
+			return found
+	return null
+
+
+# ---------------------------------------------------------------- bestiary
+func _open_bestiary(shell: Dictionary) -> void:
+	shell["close"].call()
+	var book := _modal("Chefões", "O que o Caçador Davi já enfrentou", Vector2(620, 820))
+	var body: VBoxContainer = book["body"]
+	var scroll := ScrollContainer.new()
+	scroll.name = "BestiaryList"
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 10)
+	scroll.add_child(list)
+	for boss in BossRegistry.all():
+		list.add_child(_boss_card(boss))
+
+
+func _boss_card(boss: BossData) -> Control:
+	var panel := PanelContainer.new()
+	panel.name = "Boss_%s" % boss.enemy_id
+	panel.add_theme_stylebox_override("panel", FantasySkin.card_style(false))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	panel.add_child(row)
+	var face := TextureRect.new()
+	face.texture = boss.portrait
+	if face.texture == null and boss.sprite_frames != null:
+		for anim in ["idle", "idledown"]:
+			if boss.sprite_frames.has_animation(anim):
+				face.texture = boss.sprite_frames.get_frame_texture(anim, 0)
+				break
+	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	face.custom_minimum_size = Vector2(96, 96)
+	row.add_child(face)
+	var text := VBoxContainer.new()
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.add_theme_constant_override("separation", 2)
+	row.add_child(text)
+	text.add_child(PixelUI.make_label(boss.display_name, 18, PixelUI.GOLD, true))
+	text.add_child(PixelUI.make_label(boss.title, 13, PixelUI.MUTED_TEXT, true))
+	var facts := "Onde: %s\nVida: %d   Fases: %d" % [BossRegistry.stage_title(boss.stage_id), int(boss.max_health), boss.phases.size()]
+	text.add_child(PixelUI.make_label(facts, 14, PixelUI.LIGHT_TEXT, true))
+	if not boss.lore.is_empty():
+		text.add_child(PixelUI.make_label(boss.lore, 13, PixelUI.MUTED_TEXT, true))
+	return panel
+
+
+func _claim_daily(shell: Dictionary) -> void:
+	var gained := PlayerInventory.claim_daily()
+	if gained > 0:
+		PixelUI.show_toast(shell["layer"], "Você recebeu %d de ouro. Volte amanhã!" % gained, PixelUI.GREEN)
+	else:
+		PixelUI.show_toast(shell["layer"], "Você já pegou a recompensa de hoje.", PixelUI.MUTED_TEXT)
+
+
+# ---------------------------------------------------------------- bank
+func _open_bank(shell: Dictionary) -> void:
+	shell["close"].call()
+	var bank := _modal("Banco", "", Vector2(480, 560))
+	var body: VBoxContainer = bank["body"]
+	var info := PixelUI.make_label("", 17, PixelUI.LIGHT_TEXT, true)
+	info.name = "BankInfo"
+	body.add_child(info)
+	var refresh := func() -> void:
+		info.text = "Com você: %d ouro\nNo banco: %d ouro" % [PlayerInventory.gold(), PlayerInventory.bank_gold]
+	refresh.call()
+	body.add_child(PixelUI.make_label("O ouro do banco fica guardado e pode ser sacado a qualquer hora.", 13, PixelUI.MUTED_TEXT, true))
+	for entry in [["Depositar 100", "Deposit100", func() -> void: PlayerInventory.deposit(100)],
+			["Depositar tudo", "DepositAll", func() -> void: PlayerInventory.deposit(PlayerInventory.gold())],
+			["Sacar 100", "Withdraw100", func() -> void: PlayerInventory.withdraw(100)],
+			["Sacar tudo", "WithdrawAll", func() -> void: PlayerInventory.withdraw(PlayerInventory.bank_gold)]]:
+		var btn := PixelUI.make_button(entry[0], Vector2(0, 44), str(entry[1]).begins_with("Deposit"))
+		btn.name = entry[1]
+		var action: Callable = entry[2]
+		btn.pressed.connect(func() -> void:
+			action.call()
+			refresh.call()
+		)
+		body.add_child(btn)
+
+
+# ---------------------------------------------------------------- portal
+func open_portal() -> void:
+	var shell := _modal("Portal", "Escolha para onde ir", Vector2(560, 760))
+	var body: VBoxContainer = shell["body"]
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 8)
+	scroll.add_child(list)
+	var level := PlayerInventory.player_level()
+	for stage in StageRegistry.all():
+		var available := StageRegistry.is_available(stage)
+		var card := PanelContainer.new()
+		card.name = "Stage_%s" % str(stage["id"])
+		card.add_theme_stylebox_override("panel", FantasySkin.card_style(available))
+		list.add_child(card)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		card.add_child(row)
+		var text := VBoxContainer.new()
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text.add_theme_constant_override("separation", 2)
+		row.add_child(text)
+		text.add_child(PixelUI.make_label(str(stage["title"]), 18, PixelUI.GOLD if available else PixelUI.MUTED_TEXT, false))
+		text.add_child(PixelUI.make_label(str(stage["description"]), 13, PixelUI.LIGHT_TEXT if available else PixelUI.MUTED_TEXT, false))
+		var btn := Button.new()
+		btn.name = "Go"
+		btn.custom_minimum_size = Vector2(96, 44)
+		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		if not available:
+			btn.text = "Em breve"
+			btn.disabled = true
+			FantasySkin.apply_button(btn, "navy", 14)
+		elif level < int(stage.get("level", 1)):
+			btn.text = "Nível %d" % int(stage["level"])
+			btn.disabled = true
+			FantasySkin.apply_button(btn, "navy", 14)
+		else:
+			btn.text = "Entrar"
+			FantasySkin.apply_button(btn, "green", 16)
+			btn.pressed.connect(_enter_stage.bind(str(stage["scene"]), str(stage["id"])))
+		row.add_child(btn)
+
+
+func _enter_stage(scene_path: String, stage_id: String = "") -> void:
+	# Online, the server checks the level and starts the clock for this run.
+	if NetworkManager.is_online() and not stage_id.is_empty():
+		var reply: Dictionary = await NetworkManager.enter_stage(stage_id)
+		if not bool(reply.get("ok", false)):
+			_toast(str(reply.get("message", "Não foi possível entrar na fase.")))
+			return
+	ScreenTransition.transition_to_scene(scene_path)
+
+
+func _on_server_position(pos: Vector2) -> void:
+	if player != null and is_instance_valid(player):
+		player.global_position = pos
+
+
+func _on_server_error(message: String) -> void:
+	_toast(message)
+
+
+func _on_chat(_player_name: String, _text: String) -> void:
+	_refresh_chat()
+
+
+func _refresh_chat() -> void:
+	if _hud_chat == null:
+		return
+	var lines: Array = []
+	for entry in NetworkManager.chat_log.slice(-4):
+		lines.append("%s: %s" % [entry["name"], entry["text"]])
+	_hud_chat.text = "\n".join(lines)
+	_hud_chat.visible = not lines.is_empty()
+
+
+func _toast(message: String) -> void:
+	var layer := get_node_or_null("TownHud")
+	PixelUI.show_toast(layer if layer != null else self, message, PixelUI.RED)
+
+
+# ---------------------------------------------------------------- online
+func _open_online() -> void:
+	var shell := _modal("Jogar online", "", Vector2(520, 720))
+	var body: VBoxContainer = shell["body"]
+	var status := PixelUI.make_label(NetworkManager.status_text(), 16, PixelUI.GOLD, true)
+	status.name = "NetStatus"
+	body.add_child(status)
+	var on_status := func(text: String) -> void:
+		if is_instance_valid(status):
+			status.text = "%s  ·  %d na cidade" % [text, NetworkManager.player_count()] if NetworkManager.is_online() else text
+	on_status.call(NetworkManager.status_text())
+	NetworkManager.status_changed.connect(on_status)
+	shell["layer"].tree_exiting.connect(func() -> void:
+		if NetworkManager.status_changed.is_connected(on_status):
+			NetworkManager.status_changed.disconnect(on_status)
+	)
+	var explain := "Todos jogam no mesmo mundo, pelo servidor do jogo na internet. Você vê os outros andando na cidade, conversa e entra nas fases."
+	if not ApiClient.has_active_player():
+		explain = "Para jogar online, entre com sua conta na tela de login e escolha um personagem."
+	body.add_child(WorldUI.card(explain, PixelUI.MUTED_TEXT, 13))
+
+	var connect_btn := PixelUI.make_button("Conectar", Vector2(0, 46), true)
+	connect_btn.name = "ConnectButton"
+	connect_btn.disabled = not ApiClient.has_active_player()
+	connect_btn.pressed.connect(func() -> void:
+		var err := NetworkManager.connect_online()
+		if not err.is_empty():
+			PixelUI.show_toast(shell["layer"], err, PixelUI.RED)
+		_refresh_hud()
+	)
+	body.add_child(connect_btn)
+	var leave_btn := PixelUI.make_button("Jogar sozinho", Vector2(0, 44))
+	leave_btn.name = "LeaveButton"
+	leave_btn.pressed.connect(func() -> void:
+		NetworkManager.leave()
+		_refresh_hud()
+	)
+	body.add_child(leave_btn)
+
+	body.add_child(PixelUI.make_label("Conversa", 16, PixelUI.GOLD, false))
+	var chat_history := PixelUI.make_label("", 13, PixelUI.LIGHT_TEXT, false)
+	chat_history.name = "ChatHistory"
+	body.add_child(chat_history)
+	var fill_log := func(_n: String = "", _t: String = "") -> void:
+		if not is_instance_valid(chat_history):
+			return
+		var lines: Array = []
+		for entry in NetworkManager.chat_log.slice(-8):
+			lines.append("%s: %s" % [entry["name"], entry["text"]])
+		chat_history.text = "\n".join(lines) if not lines.is_empty() else "Ninguém falou ainda."
+	fill_log.call()
+	NetworkManager.chat_received.connect(fill_log)
+	shell["layer"].tree_exiting.connect(func() -> void:
+		if NetworkManager.chat_received.is_connected(fill_log):
+			NetworkManager.chat_received.disconnect(fill_log)
+	)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	body.add_child(row)
+	var input := LineEdit.new()
+	input.name = "ChatInput"
+	input.placeholder_text = "Escreva uma mensagem"
+	input.max_length = 120
+	input.custom_minimum_size = Vector2(0, 44)
+	input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(input)
+	var send := func(_text: String = "") -> void:
+		if not NetworkManager.is_online():
+			PixelUI.show_toast(shell["layer"], "Conecte ao mundo para conversar.", PixelUI.RED)
+			return
+		NetworkManager.send_chat(input.text)
+		input.text = ""
+	input.text_submitted.connect(send)
+	var send_btn := PixelUI.make_button("Enviar", Vector2(96, 44), true)
+	send_btn.name = "SendButton"
+	send_btn.pressed.connect(send)
+	row.add_child(send_btn)
+
+
+func _go_menu() -> void:
+	ScreenTransition.transition_to_scene(MAIN_MENU)
+
+
+# ---------------------------------------------------------------- other players
+func _sync_remote_nodes() -> void:
+	for id in _remote_nodes.keys():
+		if not NetworkManager.remote_players.has(id):
+			_remote_nodes[id].queue_free()
+			_remote_nodes.erase(id)
+	for id in NetworkManager.remote_players.keys():
+		if _remote_nodes.has(id):
+			continue
+		var state: Dictionary = NetworkManager.remote_players[id]
+		var avatar := Node2D.new()
+		avatar.name = "Remote_%d" % int(id)
+		avatar.position = state["pos"]
+		avatar.add_child(_shadow(10.0))
+		var sprite := AnimatedSprite2D.new()
+		sprite.name = "Sprite"
+		var frames_path := VOCATION_FRAMES % str(state["vocation"])
+		if not ResourceLoader.exists(frames_path):
+			frames_path = VOCATION_FRAMES % "knight"
+		sprite.sprite_frames = load(frames_path)
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.offset = Vector2(0, -14)
+		sprite.play("idledown")
+		avatar.add_child(sprite)
+		avatar.add_child(_name_tag(str(state["name"]), VOCATION_COLORS.get(str(state["vocation"]), Color.WHITE), -50))
+		add_child(avatar)
+		_remote_nodes[id] = avatar
+	_refresh_hud()
+
+
+func _update_remote_nodes(delta: float) -> void:
+	for id in _remote_nodes.keys():
+		if not NetworkManager.remote_players.has(id):
+			continue
+		var target: Vector2 = NetworkManager.remote_players[id]["pos"]
+		var node: Node2D = _remote_nodes[id]
+		node.position = node.position.lerp(target, clampf(delta * 10.0, 0.0, 1.0))
+		var anim := str(NetworkManager.remote_players[id].get("anim", ""))
+		var sprite := node.get_node_or_null("Sprite") as AnimatedSprite2D
+		if sprite != null and not anim.is_empty() and sprite.sprite_frames.has_animation(anim) and sprite.animation != anim:
+			sprite.play(anim)

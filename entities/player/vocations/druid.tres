@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="VocationData" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://entities/player/base/vocation_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="2_spell_script"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/exura_sio.tres" id="3_exura_sio"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/exura_gran_mas_res.tres" id="4_exura_gran_mas_res"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/exevo_frigo_hur.tres" id="5_exevo_frigo_hur"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/exevo_gran_frigo_hur.tres" id="6_exevo_gran_frigo_hur"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/exevo_tera_hur.tres" id="7_exevo_tera_hur"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/exevo_gran_mas_frigo.tres" id="8_exevo_gran_mas_frigo"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/exevo_gran_mas_tera.tres" id="9_exevo_gran_mas_tera"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/utito_dru.tres" id="10_utito_dru"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/utura_sio.tres" id="11_utura_sio"]
+[ext_resource type="SpriteFrames" path="res://entities/player/animations/druid.tres" id="91_frames"]
+[ext_resource type="Texture2D" path="res://entities/player/sprites/druid.png" id="90_texture"]
+
+[resource]
+script = ExtResource("1_script")
+vocation_id = "druid"
+display_name = "Druid"
+sprite_frames = ExtResource("91_frames")
+texture = ExtResource("90_texture")
+texture_region = Rect2(0, 0, 64, 64)
+max_health = 90.0
+max_mana = 140.0
+mana_regeneration = 1.8
+movement_speed = 78.0
+defense = 1.0
+spells = Array[ExtResource("2_spell_script")]([ExtResource("3_exura_sio"), ExtResource("4_exura_gran_mas_res"), ExtResource("5_exevo_frigo_hur"), ExtResource("6_exevo_gran_frigo_hur"), ExtResource("7_exevo_tera_hur"), ExtResource("8_exevo_gran_mas_frigo"), ExtResource("9_exevo_gran_mas_tera"), ExtResource("10_utito_dru"), ExtResource("11_utura_sio")])

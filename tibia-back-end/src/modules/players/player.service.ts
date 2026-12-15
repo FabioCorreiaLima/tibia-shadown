@@ -1,0 +1,76 @@
+import type { UnitOfWork } from "../../database/unit-of-work.js";
+import { AppError, ConflictError, ForbiddenError, NotFoundError } from "../../shared/errors.js";
+import type { PlayerRepository } from "./player.repository.js";
+import type { Player, PlayerProgress } from "./player.types.js";
+
+export interface CreatePlayerInput {
+  name: string;
+  vocationId: number;
+  sex?: number;
+  townId?: number | null;
+  serverId?: number | null;
+}
+
+/** Character rules: who owns what, valid names, what a new one gets. */
+export class PlayerService {
+  static readonly MAX_PLAYERS_PER_ACCOUNT = 10;
+
+  constructor(
+    private readonly players: PlayerRepository,
+    private readonly uow: UnitOfWork,
+  ) {}
+
+  list(accountId: number): Promise<Player[]> {
+    return this.players.listByAccount(accountId);
+  }
+
+  /** Loads a character and checks that it belongs to the signed-in account. */
+  async getOwned(accountId: number, playerId: number): Promise<Player> {
+    const player = await this.players.findById(playerId);
+    if (!player) throw new NotFoundError("Player");
+    if (player.accountId !== accountId) throw new ForbiddenError("This character belongs to another account");
+    return player;
+  }
+
+  async create(accountId: number, input: CreatePlayerInput): Promise<Player> {
+    const existing = await this.players.listByAccount(accountId);
+    if (existing.length >= PlayerService.MAX_PLAYERS_PER_ACCOUNT) {
+      throw new AppError(`An account can have at most ${PlayerService.MAX_PLAYERS_PER_ACCOUNT} characters`, 422, "LIMIT_REACHED");
+    }
+    if (await this.players.nameExists(input.name)) throw new ConflictError("This name is already taken");
+    if (!(await this.players.vocationExists(input.vocationId))) throw new NotFoundError("Vocation");
+
+    const id = await this.uow.run(async (tx) => {
+      const id = await this.players.create(
+        {
+          accountId,
+          name: input.name,
+          vocationId: input.vocationId,
+          sex: input.sex ?? 1,
+          townId: input.townId ?? null,
+          serverId: input.serverId ?? null,
+        },
+        tx,
+      );
+      await this.players.createStarterRows(id, tx);
+      return id;
+    });
+    return (await this.players.findById(id))!;
+  }
+
+  async saveProgress(accountId: number, playerId: number, progress: PlayerProgress): Promise<Player> {
+    const player = await this.getOwned(accountId, playerId);
+    const health = progress.health ?? player.health;
+    const healthMax = progress.healthMax ?? player.healthMax;
+    const mana = progress.mana ?? player.mana;
+    const manaMax = progress.manaMax ?? player.manaMax;
+    if (health > healthMax || mana > manaMax) {
+      throw new AppError("Health and mana can't be above their maximum", 422, "INVALID_PROGRESS");
+    }
+    if (progress.level !== undefined && progress.level < player.level - 1) {
+      throw new AppError("Level can drop by at most one per save", 422, "INVALID_PROGRESS");
+    }
+    await this.players.updateProgress(playerId, progress);
+    return (await this.players.findById(playerId))!;
+  }
+}

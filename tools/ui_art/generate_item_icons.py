@@ -12,8 +12,8 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
-ITEMS = os.path.join(ROOT, "assets", "items")
-UI = os.path.join(ROOT, "assets", "ui", "fantasy")
+ITEMS = os.path.join(ROOT, "items", "consumables")  # base icons; build_items.py sorts the rest
+UI = os.path.join(ROOT, "ui", "art", "fantasy")
 OUTLINE = (18, 14, 10, 255)
 
 

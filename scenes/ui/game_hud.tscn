@@ -1,6 +1,0 @@
-[gd_scene load_steps=2 format=3 uid="uid://game_hud_root_01"]
-
-[ext_resource type="Script" path="res://scenes/ui/game_hud.gd" id="1_script"]
-
-[node name="GameHUD" type="CanvasLayer"]
-script = ExtResource("1_script")

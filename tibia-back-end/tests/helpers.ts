@@ -1,0 +1,50 @@
+import { buildApp } from "../src/app.js";
+import type { AppServices } from "../src/container.js";
+import { NoopUnitOfWork } from "../src/database/unit-of-work.js";
+import { AuthService } from "../src/modules/auth/auth.service.js";
+import { InMemoryUserRepository } from "../src/modules/auth/user.memory-repository.js";
+import { InMemoryGameStateRepository } from "../src/modules/game-state/game-state.memory-repository.js";
+import { GameStateService } from "../src/modules/game-state/game-state.service.js";
+import { InMemoryPlayerRepository } from "../src/modules/players/player.memory-repository.js";
+import { PlayerService } from "../src/modules/players/player.service.js";
+import { InMemoryStageRepository } from "../src/modules/stages/stage.memory-repository.js";
+import { StageService } from "../src/modules/stages/stage.service.js";
+import { DjangoPasswordHasher } from "../src/shared/security/django-password.js";
+import type { VocationRepository } from "../src/modules/vocations/vocation.repository.js";
+
+/** Builds the real app on top of in-memory repositories. */
+export async function buildTestApp(options: { authRateLimit?: number; clock?: () => number } = {}) {
+  const uow = new NoopUnitOfWork();
+  const users = new InMemoryUserRepository();
+  const playerRepo = new InMemoryPlayerRepository(new Map([[1, "Knight"], [2, "Sorcerer"], [3, "Paladin"], [4, "Druid"]]));
+  const players = new PlayerService(playerRepo, uow);
+  const stageRepo = new InMemoryStageRepository([
+    { id: "dark_forest", title: "Floresta Sombria", description: "", levelRequired: 1, sortOrder: 1, available: true },
+    { id: "poison_swamp", title: "Pântano Venenoso", description: "", levelRequired: 35, sortOrder: 2, available: true },
+  ]);
+  const vocations: VocationRepository = {
+    list: async () => [
+      { id: 1, name: "Knight", description: "" },
+      { id: 2, name: "Sorcerer", description: "" },
+      { id: 3, name: "Paladin", description: "" },
+      { id: 4, name: "Druid", description: "" },
+    ],
+  };
+  const services: AppServices = {
+    // Few iterations so tests stay fast; the format is the same.
+    auth: new AuthService(users, new DjangoPasswordHasher(1_000), uow),
+    players,
+    gameState: new GameStateService(new InMemoryGameStateRepository(), players),
+    stages: new StageService(stageRepo, players),
+    vocations,
+  };
+  const app = await buildApp({
+    env: {
+      CORS_ORIGIN: "*", JWT_SECRET: "test-secret-with-enough-length", NODE_ENV: "test",
+      TRUST_PROXY: false, AUTH_RATE_LIMIT: options.authRateLimit ?? 1_000,
+    },
+    services,
+    clock: options.clock,
+  });
+  return { app, users, playerRepo, stageRepo };
+}

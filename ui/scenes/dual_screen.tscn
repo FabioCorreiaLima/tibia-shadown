@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://dual_screen_root_01"]
+
+[ext_resource type="Script" path="res://ui/scenes/dual_screen.gd" id="1_script"]
+
+[node name="DualScreen" type="CanvasLayer"]
+script = ExtResource("1_script")

@@ -1,2 +1,5 @@
 # Godot 4+ specific ignores
 .godot/
+
+# Python caches from the art tools
+__pycache__/

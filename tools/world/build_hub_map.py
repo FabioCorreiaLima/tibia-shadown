@@ -19,7 +19,7 @@ import random
 from PIL import Image, ImageDraw
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
-TILESET = os.path.join(ROOT, "assets", "tilemap", "Tilemap", "tilemap_packed.png")
+TILESET = os.path.join(ROOT, "world", "tiles", "tilemap", "Tilemap", "tilemap_packed.png")
 T = 16                      # tile size on the source grid
 S = 2                       # saved scale
 W, H = 48, 40               # map size in tiles
@@ -220,7 +220,7 @@ wall(cx - 2, 2, 1, 2); wall(cx + 2, 2, 1, 2)
 px, py = cx * T + T // 2, 3 * T + T // 2
 
 big = img.resize((W * T * S, H * T * S), Image.NEAREST)
-big.save(os.path.join(ROOT, "assets", "world", "hub_map.png"))
+big.save(os.path.join(ROOT, "world", "town", "art", "hub_map.png"))
 
 # ---------------------------------------------------------------- portal swirl
 p = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
@@ -233,7 +233,7 @@ for a in range(0, 360, 20):
         rr = 6 + k * 4
         ang = math.radians(a + k * 18)
         g.point((int(32 + math.cos(ang) * rr), int(32 + math.sin(ang) * rr)), fill=c("#F2E8FF"))
-p.save(os.path.join(ROOT, "assets", "world", "portal.png"))
+p.save(os.path.join(ROOT, "world", "town", "art", "portal.png"))
 
 
 # ---------------------------------------------------------------- layout (in saved pixels)
@@ -260,8 +260,29 @@ layout = {
          "greeting": "Tenho missões para quem tem coragem. E uma recompensa por dia para quem aparece."},
         {"id": "guard", "name": "Guarda Rui", "pos": at(cx * T - 34, 7 * T), "role": "talk",
          "greeting": "O portal leva às terras de caça. Novas regiões abrem conforme você fica mais forte."},
+        {"id": "hunter", "name": "Caçador Davi", "pos": at(500, 345), "role": "bestiary",
+         "greeting": "Já enfrentei cada um desses chefões e voltei para contar. Quer saber com o que está lidando?"},
+        {"id": "alchemist", "name": "Alquimista Nádia", "pos": at(700, 345), "role": "shop", "merchant": "alchemy",
+         "greeting": "Poções fortes, antídotos e pergaminhos. Não saia para o pântano sem antídoto."},
+        {"id": "traveler", "name": "Viajante Caio", "pos": at(80, 345), "role": "lore",
+         "greeting": "Andei por todas as terras que o portal alcança. Sente aqui que eu conto.",
+         "lines": [
+             "Na Floresta Sombria, a árvore mais velha acordou. Chamam de Matriarca dos Espinhos. Fique longe quando as raízes racharem o chão.",
+             "Nas Ruínas Antigas flutua o Olho Coroado. Ele pulsa magia em volta de si; ataque e se afaste.",
+             "O Colosso Glacial não sente frio. Use fogo, energia ou aço contra ele.",
+             "Na Cripta Esquecida, o Rei Ossário ignora magia da morte. Só vá depois do nível 20.",
+             "No Pântano Venenoso vive a Hidra do Lodo. Ela cura as próprias cabeças, então não pare de bater. Nível 35, no mínimo.",
+         ]},
+        {"id": "priest", "name": "Sacerdotisa Lúcia", "pos": at(360, 545), "role": "lore",
+         "greeting": "A luz acompanha quem volta para casa. Que conselho você quer ouvir?",
+         "lines": [
+             "Guarde ouro no banco antes de caçar. O que fica na bolsa pode se perder.",
+             "Cada chefão muda de comportamento quando perde vida. Na última fase ele bate bem mais forte.",
+             "Leve poções da Alquimista Nádia. Uma poção na hora certa vale mais que uma espada nova.",
+             "Caçar junto de outros jogadores é mais seguro. Converse com eles pelo chat da cidade.",
+         ]},
     ],
 }
-with open(os.path.join(ROOT, "data", "world", "hub_layout.json"), "w", encoding="utf-8") as fh:
+with open(os.path.join(ROOT, "world", "town", "data", "hub_layout.json"), "w", encoding="utf-8") as fh:
     json.dump(layout, fh, ensure_ascii=False, indent=1)
 print("map", big.size, "walls", len(walls))
