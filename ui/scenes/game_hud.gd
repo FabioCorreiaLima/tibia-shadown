@@ -16,6 +16,8 @@ var _player: Node2D
 var _health_component: HealthComponent
 var _entity_base: EntityBase
 var _experience_manager: ExperienceManager
+var _stage_charge: Node
+var _charge_label: Label
 var _arena_time_manager: ArenaTimeManager
 
 
@@ -33,13 +35,22 @@ func _ready() -> void:
 		if _entity_base != null:
 			_refresh_mana()
 
+	# In a stage the gold bar is the spell charge: it fills from the
+	# experience monsters drop and opens the spell choice when full.
+	_stage_charge = get_tree().get_first_node_in_group("stage_charge")
+	if _stage_charge != null and xp_bar != null:
+		_stage_charge.charge_updated.connect(_on_charge_updated)
+		_add_charge_label()
+		_on_charge_updated(_stage_charge.charge, _stage_charge.charge_target(), _stage_charge.charges_used, _stage_charge.MAX_CHARGES)
 	_experience_manager = get_tree().get_first_node_in_group("experience_manager") as ExperienceManager
-	if _experience_manager == null:
+	if _stage_charge != null:
+		_experience_manager = null
+	elif _experience_manager == null:
 		_experience_manager = get_node_or_null("/root/ExperienceManager") as ExperienceManager
 	if _experience_manager != null:
 		_experience_manager.experience_updated.connect(_on_xp_updated)
 		_refresh_xp()
-	elif xp_bar != null:
+	elif xp_bar != null and _stage_charge == null:
 		xp_bar.visible = false
 
 	_arena_time_manager = get_tree().get_first_node_in_group("arena_time_manager") as ArenaTimeManager
@@ -147,6 +158,29 @@ func _refresh_mana() -> void:
 	if mana_bar != null:
 		mana_bar.max_value = _entity_base.base_max_mana
 		mana_bar.value = _entity_base.current_mana
+
+
+func _add_charge_label() -> void:
+	_charge_label = Label.new()
+	_charge_label.name = "ChargeLabel"
+	_charge_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_charge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_charge_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_charge_label.add_theme_font_size_override("font_size", 11)
+	_charge_label.add_theme_color_override("font_color", Color("#FFF4D0"))
+	_charge_label.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	_charge_label.add_theme_constant_override("outline_size", 4)
+	_charge_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	xp_bar.add_child(_charge_label)
+
+
+func _on_charge_updated(current: float, target: float, charges: int, max_charges: int) -> void:
+	if xp_bar == null:
+		return
+	xp_bar.max_value = target
+	xp_bar.value = target if charges >= max_charges else current
+	if _charge_label != null:
+		_charge_label.text = "Magias %d/%d" % [charges, max_charges]
 
 
 func _refresh_xp() -> void:

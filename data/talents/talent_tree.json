@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "columns": 5,
+  "rows": 5,
+  "points_per_levels": 2,
+  "nodes": [
+    {"id": "vigor", "title": "Vigor", "desc": "+20 de vida máxima.", "col": 2, "row": 0, "parent": "", "level": 1, "cost": 1, "branch": "root", "bonus": {"max_health": 20}},
+
+    {"id": "weapon_mastery", "title": "Maestria em Armas", "desc": "+10% de dano.", "col": 0, "row": 1, "parent": "vigor", "level": 3, "cost": 1, "branch": "combat", "bonus": {"damage": 0.10}},
+    {"id": "critical_strike", "title": "Golpe Crítico", "desc": "+15% de dano.", "col": 0, "row": 2, "parent": "weapon_mastery", "level": 5, "cost": 2, "branch": "combat", "bonus": {"damage": 0.15}},
+    {"id": "movement_training", "title": "Passo Ligeiro", "desc": "+15% de velocidade de movimento.", "col": 1, "row": 2, "parent": "weapon_mastery", "level": 5, "cost": 2, "branch": "combat", "bonus": {"move_speed": 0.15}},
+    {"id": "berserker", "title": "Fúria do Guerreiro", "desc": "+20% de dano.", "col": 0, "row": 3, "parent": "critical_strike", "level": 7, "cost": 2, "branch": "combat", "bonus": {"damage": 0.20}},
+    {"id": "battle_rhythm", "title": "Ritmo de Batalha", "desc": "Magias recarregam 10% mais rápido.", "col": 1, "row": 3, "parent": "movement_training", "level": 7, "cost": 2, "branch": "combat", "bonus": {"cooldown": 0.10}},
+
+    {"id": "mana_affinity", "title": "Afinidade Arcana", "desc": "Magias causam +10% de dano.", "col": 2, "row": 1, "parent": "vigor", "level": 3, "cost": 1, "branch": "magic", "bonus": {"spell_damage": 0.10}},
+    {"id": "spell_reach", "title": "Alcance Arcano", "desc": "Magias com área 20% maior.", "col": 2, "row": 2, "parent": "mana_affinity", "level": 5, "cost": 2, "branch": "magic", "bonus": {"spell_area": 0.20}},
+    {"id": "quick_cast", "title": "Conjuração Rápida", "desc": "Magias recarregam 20% mais rápido.", "col": 2, "row": 3, "parent": "spell_reach", "level": 7, "cost": 2, "branch": "magic", "bonus": {"cooldown": 0.20}},
+    {"id": "spell_slot", "title": "Grimório Ampliado", "desc": "+1 espaço de magia nas fases.", "col": 3, "row": 3, "parent": "spell_reach", "level": 9, "cost": 3, "branch": "magic", "bonus": {"spell_slots": 1}},
+
+    {"id": "tough_skin", "title": "Pele Endurecida", "desc": "+3 de defesa.", "col": 4, "row": 1, "parent": "vigor", "level": 3, "cost": 1, "branch": "survival", "bonus": {"defense": 3}},
+    {"id": "second_wind", "title": "Segundo Fôlego", "desc": "Magias de cura curam 25% mais.", "col": 3, "row": 2, "parent": "tough_skin", "level": 5, "cost": 2, "branch": "survival", "bonus": {"heal": 0.25}},
+    {"id": "hardy", "title": "Resiliente", "desc": "+40 de vida máxima.", "col": 4, "row": 2, "parent": "tough_skin", "level": 5, "cost": 2, "branch": "survival", "bonus": {"max_health": 40}},
+    {"id": "bulwark", "title": "Baluarte", "desc": "+5 de defesa.", "col": 4, "row": 3, "parent": "hardy", "level": 7, "cost": 2, "branch": "survival", "bonus": {"defense": 5}},
+
+    {"id": "vocation_master", "title": "Mestre da Vocação", "desc": "+15% de dano e +40 de vida máxima.", "col": 2, "row": 4, "parent": "quick_cast", "level": 10, "cost": 3, "branch": "root", "bonus": {"damage": 0.15, "max_health": 40}}
+  ]
+}
