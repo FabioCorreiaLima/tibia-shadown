@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="Ability" load_steps=3 format=3 uid="uid://bd6hdi1ahsbmj"]
+[gd_resource type="Resource" script_class="Ability" load_steps=4 format=3 uid="uid://bd6hdi1ahsbmj"]
 
 [ext_resource type="PackedScene" uid="uid://cgyjkwsg2fxo6" path="res://abilities/scenes/axe_ability_controller/axe_ability_controller.tscn" id="1_hb50n"]
 [ext_resource type="Script" path="res://abilities/upgrades/ability.gd" id="1_jxxsm"]
+[ext_resource type="Texture2D" path="res://abilities/icons/upgrades/axe.png" id="icon_tex"]
 
 [resource]
 script = ExtResource("1_jxxsm")
@@ -10,3 +11,4 @@ id = "axe"
 max_quantity = 1
 name = "Axe"
 description = "Periodically sends out a spinning axe"
+icon = ExtResource("icon_tex")

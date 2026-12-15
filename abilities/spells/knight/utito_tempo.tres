@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="SpellData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="SpellData" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://abilities/base/spell_effect.tscn" id="2_effect"]
+[ext_resource type="Texture2D" path="res://abilities/icons/spells/utito_tempo.png" id="icon_tex"]
 
 [resource]
 script = ExtResource("1_script")
@@ -17,3 +18,4 @@ duration = 8.0
 area_radius = 24.0
 damage_buff_multiplier = 1.35
 speed_buff_multiplier = 1.15
+icon = ExtResource("icon_tex")

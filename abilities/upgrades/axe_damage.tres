@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="AbilityUpgrade" load_steps=2 format=3 uid="uid://c6nb55fabbe3e"]
+[gd_resource type="Resource" script_class="AbilityUpgrade" load_steps=3 format=3 uid="uid://c6nb55fabbe3e"]
 
 [ext_resource type="Script" path="res://abilities/upgrades/ability_upgrade.gd" id="1_5rt5s"]
+[ext_resource type="Texture2D" path="res://abilities/icons/upgrades/axe_damage.png" id="icon_tex"]
 
 [resource]
 script = ExtResource("1_5rt5s")
@@ -8,3 +9,4 @@ id = "axe_damage"
 max_quantity = 0
 name = "Axe Damage"
 description = "Increases axe damage by 10%"
+icon = ExtResource("icon_tex")
