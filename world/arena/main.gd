@@ -12,6 +12,9 @@ func _ready():
 	player.health_component.died.connect(on_player_died)
 	$ArenaTimeUI.connect("pause_requested", _open_pause_menu)
 	_setup_game_hud()
+	# Solo, the server starts the clock now. Online, it already did at the portal.
+	if NetworkManager.in_stage.is_empty():
+		ApiClient.start_stage_run_for_scene(scene_file_path)
 
 func _setup_game_hud() -> void:
 	if game_hud_scene == null:

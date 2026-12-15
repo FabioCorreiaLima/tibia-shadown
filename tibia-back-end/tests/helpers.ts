@@ -35,7 +35,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     auth: new AuthService(users, new DjangoPasswordHasher(1_000), uow),
     players,
     gameState: new GameStateService(new InMemoryGameStateRepository(), players),
-    stages: new StageService(stageRepo, players),
+    stages: new StageService(stageRepo, players, options.clock),
     vocations,
   };
   const app = await buildApp({

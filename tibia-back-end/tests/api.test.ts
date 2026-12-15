@@ -75,10 +75,17 @@ describe("players, saves and stages", () => {
 
     const progress = await app.inject({
       method: "PATCH", url: `/players/${player.id}/progress`, headers: auth(token),
-      payload: { level: 8, experience: 4200, healthMax: 230, health: 200, balance: 950 },
+      payload: { health: 90, mana: 0 },
     });
     expect(progress.statusCode).toBe(200);
-    expect(progress.json()).toMatchObject({ level: 8, experience: 4200, balance: 950 });
+    expect(progress.json()).toMatchObject({ level: 1, health: 90, mana: 0 });
+
+    // Level, experience, gold, skills and maximums only grow on the server.
+    for (const payload of [{ level: 8 }, { experience: 4200 }, { balance: 950 }, { healthMax: 999 }, { skillAttack: 50 }]) {
+      const raised = await app.inject({ method: "PATCH", url: `/players/${player.id}/progress`, headers: auth(token), payload });
+      expect(raised.statusCode).toBe(422);
+      expect(raised.json().error).toBe("GRANTED_BY_SERVER");
+    }
 
     const overMax = await app.inject({ method: "PATCH", url: `/players/${player.id}/progress`, headers: auth(token), payload: { health: 999 } });
     expect(overMax.statusCode).toBe(422);
@@ -93,18 +100,43 @@ describe("players, saves and stages", () => {
     expect(got.json().state).toEqual(state);
   });
 
-  it("records stage runs and respects level gates", async () => {
-    ({ app } = await buildTestApp());
+  it("times stage runs on the server and respects level gates", async () => {
+    let now = 5_000_000;
+    ({ app } = await buildTestApp({ clock: () => now }));
     const { token } = await register();
     const player = (await app.inject({ method: "POST", url: "/players", headers: auth(token), payload: { name: "Cacador", vocationId: 1 } })).json();
-    const url = `/players/${player.id}/stages/dark_forest/runs`;
+    const base = `/players/${player.id}/stages/dark_forest`;
+    const start = async () => (await app.inject({ method: "POST", url: `${base}/start`, headers: auth(token) })).json().runId as string;
 
-    await app.inject({ method: "POST", url, headers: auth(token), payload: { cleared: true, timeSeconds: 300, score: 1000, kills: 40 } });
-    const second = await app.inject({ method: "POST", url, headers: auth(token), payload: { cleared: true, timeSeconds: 250, score: 800, kills: 35 } });
-    expect(second.statusCode).toBe(201);
-    expect(second.json()).toMatchObject({ runs: 2, clears: 2, bestTimeSeconds: 250, bestScore: 1000, totalKills: 75 });
+    // A finished run without a started one is refused.
+    const noTicket = await app.inject({ method: "POST", url: `${base}/runs`, headers: auth(token),
+      payload: { runId: "00000000-0000-4000-8000-000000000000", cleared: true, kills: 5 } });
+    expect(noTicket.statusCode).toBe(409);
 
-    const locked = await app.inject({ method: "POST", url: `/players/${player.id}/stages/poison_swamp/runs`, headers: auth(token), payload: { cleared: false, timeSeconds: 10 } });
+    // The game's own numbers for time, score, experience and gold are ignored.
+    let runId = await start();
+    now += 20_000;
+    const quick = await app.inject({ method: "POST", url: `${base}/runs`, headers: auth(token),
+      payload: { runId, cleared: true, kills: 9999, timeSeconds: 300, score: 99999, goldGained: 5000 } });
+    expect(quick.statusCode).toBe(201);
+    expect(quick.json().run).toMatchObject({ cleared: false, timeSeconds: 20, kills: 120, score: 200, goldGained: 0 });
+
+    // The same run can't be sent twice.
+    const again = await app.inject({ method: "POST", url: `${base}/runs`, headers: auth(token), payload: { runId, cleared: true } });
+    expect(again.statusCode).toBe(409);
+
+    runId = await start();
+    now += 300_000;
+    const full = await app.inject({ method: "POST", url: `${base}/runs`, headers: auth(token), payload: { runId, cleared: true, kills: 40 } });
+    expect(full.json()).toMatchObject({ runs: 2, clears: 1, bestTimeSeconds: 300, bestScore: 4000, totalKills: 160 });
+
+    // Someone else's account can't finish this character's run.
+    runId = await start();
+    const other = await register("outro@example.com");
+    const stolen = await app.inject({ method: "POST", url: `${base}/runs`, headers: auth(other.token), payload: { runId, cleared: true } });
+    expect([403, 404, 409]).toContain(stolen.statusCode);
+
+    const locked = await app.inject({ method: "POST", url: `/players/${player.id}/stages/poison_swamp/start`, headers: auth(token) });
     expect(locked.statusCode).toBe(422);
     const list = await app.inject({ method: "GET", url: "/stages" });
     expect(list.json().items.map((s: { id: string }) => s.id)).toEqual(["dark_forest", "poison_swamp"]);

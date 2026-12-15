@@ -1,6 +1,8 @@
 import { AppError } from "../shared/errors.js";
 import type { Player } from "../modules/players/player.types.js";
 import type { StageService } from "../modules/stages/stage.service.js";
+import { settleRun } from "../modules/stages/stage-run.js";
+import { insideWall, pathBlocked } from "./town-map.js";
 import type { Anim, ClientMessage, Direction, PublicPlayer, ServerMessage } from "./protocol.js";
 import { RateWindow, cleanChatText } from "./rate-window.js";
 import { WORLD_RULES, type WorldRules } from "./world-rules.js";
@@ -157,7 +159,8 @@ export class GameWorld {
     const seconds = Math.min(Math.max((now - s.lastMoveAt) / 1000, 0), 1);
     const reach = maxSpeed * seconds + moveSlack;
     const inside = x >= 0 && y >= 0 && x <= town.width && y <= town.height;
-    if (!inside || Math.hypot(x - s.x, y - s.y) > reach) {
+    // Walls are checked on the server too, so a changed client can't walk through them.
+    if (!inside || Math.hypot(x - s.x, y - s.y) > reach || insideWall(x, y) || pathBlocked(s.x, s.y, x, y)) {
       s.conn.send({ t: "correction", x: s.x, y: s.y });
       s.lastMoveAt = now;
       return;
@@ -204,16 +207,12 @@ export class GameWorld {
     const stage = s.stage;
     if (!stage) throw new AppError("Not in a stage", 409, "NOT_IN_STAGE");
     if (s.busy) return;
-    const timeSeconds = Math.floor((this.now() - stage.enteredAt) / 1000);
     // The clock and the kill count are checked here, never taken on the game's word.
-    const cleared = claimedCleared && timeSeconds >= this.rules.minClearSeconds;
-    const kills = Math.min(claimedKills, Math.floor(timeSeconds * this.rules.maxKillsPerSecond));
-    const score = timeSeconds * 10 + (cleared ? 1000 : 0);
+    const result = settleRun(this.now() - stage.enteredAt, claimedCleared, claimedKills, this.rules);
+    const { cleared, timeSeconds, score, kills } = result;
     s.busy = true;
     try {
-      await this.stages.recordRun(s.accountId, s.id, stage.id, {
-        cleared, timeSeconds, score, kills, experienceGained: 0, goldGained: 0,
-      });
+      await this.stages.recordRun(s.accountId, s.id, stage.id, result);
     } finally {
       s.busy = false;
     }

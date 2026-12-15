@@ -89,16 +89,12 @@ func _report_run() -> void:
 	var stage_id := _current_stage_id()
 	if stage_id.is_empty():
 		return
-	var seconds := 0
-	var time_manager := get_tree().get_first_node_in_group("arena_time_manager")
-	if time_manager != null and time_manager.has_method("get_time_elapsed"):
-		seconds = int(time_manager.get_time_elapsed())
 	var cleared := not _defeated
 	# Online, the server measures the run itself; this only says how it ended.
 	if NetworkManager.report_stage_result(cleared, 0):
 		return
-	var score := seconds * 10 + (1000 if cleared else 0)
-	ApiClient.report_stage_run(stage_id, cleared, seconds, score, 0)
+	# Solo, the server timed the run from when the stage opened.
+	ApiClient.report_stage_run(stage_id, cleared, 0)
 
 
 func _current_stage_id() -> String:

@@ -15,7 +15,8 @@
     "test": "vitest run",
     "migrate": "tsx --env-file=.env src/database/migrate.ts",
     "migrate:prod": "node --env-file=.env dist/database/migrate.js",
-    "start:host": "node dist/database/migrate.js && node dist/server.js"
+    "start:host": "node dist/database/migrate.js && node dist/server.js",
+    "sync:town": "node scripts/sync-town.mjs"
   },
   "dependencies": {
     "@fastify/cors": "^11.4.3",

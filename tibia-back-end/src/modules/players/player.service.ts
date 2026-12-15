@@ -70,6 +70,19 @@ export class PlayerService {
     if (progress.level !== undefined && progress.level < player.level - 1) {
       throw new AppError("Level can drop by at most one per save", 422, "INVALID_PROGRESS");
     }
+    // Growth (level, experience, gold, skills, maximum health and mana) only
+    // comes from the server, so the game may keep or lower these, never raise them.
+    const granted = [
+      ["level", player.level], ["experience", player.experience], ["balance", player.balance],
+      ["magicLevel", player.magicLevel], ["skillAttack", player.skillAttack],
+      ["skillDefense", player.skillDefense], ["healthMax", player.healthMax], ["manaMax", player.manaMax],
+    ] as const;
+    for (const [field, current] of granted) {
+      const next = progress[field];
+      if (next !== undefined && next > current) {
+        throw new AppError(`${field} can only be raised by the server`, 422, "GRANTED_BY_SERVER");
+      }
+    }
     await this.players.updateProgress(playerId, progress);
     return (await this.players.findById(playerId))!;
   }
