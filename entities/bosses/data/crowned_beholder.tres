@@ -6,14 +6,18 @@
 [ext_resource type="Resource" path="res://entities/bosses/animations/bossenemy.tres" id="4_frames"]
 [ext_resource type="Resource" path="res://abilities/spells/enemies/enemy_claw.tres" id="5_claw"]
 [ext_resource type="Resource" path="res://abilities/spells/enemies/boss_pulse.tres" id="6_pulse"]
-[ext_resource type="Resource" path="res://entities/bosses/data/phase_opening.tres" id="7_opening"]
-[ext_resource type="Resource" path="res://entities/bosses/data/phase_enraged.tres" id="8_enraged"]
-[ext_resource type="Resource" path="res://entities/bosses/data/phase_final.tres" id="9_final"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/crowned_beholder_1.tres" id="7_opening"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/crowned_beholder_2.tres" id="8_enraged"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/crowned_beholder_3.tres" id="9_final"]
 
 [resource]
 script = ExtResource("1_script")
 enemy_id = "crowned_beholder"
-display_name = "The Crowned Beholder"
+display_name = "Olho Coroado"
+title = "Vigia das Ruínas Antigas"
+lore = "Um olho enorme que flutua sobre as ruínas com uma coroa de ferro. Quando perde a paciência, pulsa magia em volta de si."
+stage_id = "ancient_ruins"
+sprite_scale = 1.4
 sprite_frames = ExtResource("4_frames")
 max_health = 1800.0
 max_mana = 100.0

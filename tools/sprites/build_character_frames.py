@@ -115,6 +115,26 @@ BANKER = [
     (28, 58, 0.02, to(46, 1.0, 1.0, 0.25)),
     (165, 205, 0.2, to(48, 1.0, 1.0)),
 ]
+HUNTER = [  # dark pine leather, wine-red cloth, dark hair
+    (*WARRIOR_ARMOUR, to(150, 1.2, 0.8, 0.1)),
+    (*WARRIOR_RED, to(345, 0.9, 0.75)),
+    (*WARRIOR_HAIR, to(26, 0.6, 0.5)),
+]
+TRAVELER = [  # dusty brown cloak, teal scarf, grey hair
+    (*WARRIOR_ARMOUR, to(32, 1.1, 1.25, 0.1)),
+    (*WARRIOR_RED, to(178, 0.8, 0.95)),
+    (*WARRIOR_HAIR, to(30, 0.1, 1.4)),
+]
+PRIEST = [  # white robe with gold trim
+    (255, 295, 0.2, to(46, 0.9, 1.5)),
+    (28, 58, 0.02, to(40, 0.25, 1.35, 0.0, 0.1)),
+    (165, 205, 0.2, to(52, 1.0, 1.2)),
+]
+ALCHEMIST = [  # teal robe, green flasks
+    (255, 295, 0.2, to(168, 0.9, 1.3)),
+    (28, 58, 0.02, to(170, 0.6, 0.75, 0.1)),
+    (165, 205, 0.2, to(115, 1.0, 1.1)),
+]
 
 
 def recoloured(src, name, rules, folder="entities/player/sprites"):
@@ -193,6 +213,12 @@ def main():
     guard_fx = recoloured("warrior3.png", "guard_fx.png", GUARD, "entities/npcs/animations")
     merchant = recoloured("mage.png", "merchant.png", MERCHANT, "entities/npcs/animations")
     banker = recoloured("mage.png", "banker.png", BANKER, "entities/npcs/animations")
+    hunter = recoloured("warrior.png", "hunter.png", HUNTER, "entities/npcs/animations")
+    hunter_fx = recoloured("warrior3.png", "hunter_fx.png", HUNTER, "entities/npcs/animations")
+    traveler = recoloured("warrior.png", "traveler.png", TRAVELER, "entities/npcs/animations")
+    traveler_fx = recoloured("warrior3.png", "traveler_fx.png", TRAVELER, "entities/npcs/animations")
+    priest = recoloured("mage.png", "priest.png", PRIEST, "entities/npcs/animations")
+    alchemist = recoloured("mage.png", "alchemist.png", ALCHEMIST, "entities/npcs/animations")
     npcs = {
         "merchant": ({"main": merchant}, MAGE, 0),
         "smith": ({"main": smith, "fx": smith_fx}, WARRIOR, 10),
@@ -200,6 +226,10 @@ def main():
         "mage": ({"main": mage}, MAGE, 0),
         "quest": ({"main": healer}, HEALER, 0),
         "guard": ({"main": guard, "fx": guard_fx}, WARRIOR, 0),
+        "hunter": ({"main": hunter, "fx": hunter_fx}, WARRIOR, 0),
+        "traveler": ({"main": traveler, "fx": traveler_fx}, WARRIOR, 0),
+        "priest": ({"main": priest}, MAGE, 0),
+        "alchemist": ({"main": alchemist}, MAGE, 0),
     }
     for name, (tex, layout, face_row) in npcs.items():
         write_frames(os.path.join(OUT_NPC, f"{name}.tres"), tex, layout)

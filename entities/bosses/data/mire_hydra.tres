@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/base/boss_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://entities/bosses/base/boss_phase_data.gd" id="2_phase_script"]
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="3_spell_script"]
+[ext_resource type="SpriteFrames" path="res://entities/bosses/animations/mire_hydra.tres" id="4_frames"]
+[ext_resource type="Texture2D" path="res://entities/bosses/portraits/mire_hydra.png" id="5_portrait"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/mire_hydra_1.tres" id="p0"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/mire_hydra_2.tres" id="p1"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/mire_hydra_3.tres" id="p2"]
+
+[resource]
+script = ExtResource("1_script")
+title = "Rainha do Pântano Venenoso"
+lore = "Três cabeças, um só corpo afundado no lodo. Cospe veneno de longe, morde de perto e faz crescer de novo o que você cortou."
+stage_id = "poison_swamp"
+sprite_scale = 1.35
+portrait = ExtResource("5_portrait")
+phases = Array[ExtResource("2_phase_script")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2")])
+enemy_id = "mire_hydra"
+display_name = "Hidra do Lodo"
+sprite_frames = ExtResource("4_frames")
+max_health = 6200.0
+max_mana = 100.0
+mana_regeneration = 1.0
+movement_speed = 26.0
+defense = 7.0
+aggro_range = 900.0
+attack_range = 240.0
+attack_interval = 1.0
+experience_reward = 4200.0
+target_group = &"player"
+immune_elements = PackedInt32Array(4)

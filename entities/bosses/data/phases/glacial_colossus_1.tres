@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BossPhaseData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/base/boss_phase_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="2_spell_script"]
+[ext_resource type="Resource" path="res://abilities/spells/bosses/frost_fist.tres" id="s0"]
+
+[resource]
+script = ExtResource("1_script")
+phase_name = "Senhor das Cavernas Geladas"
+minimum_health_fraction = 1.0
+damage_multiplier = 1.0
+movement_multiplier = 1.0
+spells = Array[ExtResource("2_spell_script")]([ExtResource("s0")])

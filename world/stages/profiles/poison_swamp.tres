@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyStageProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/stages/profiles/enemy_stage_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "poison_swamp"
+title = "Pântano Venenoso"
+description = "Slimes venenosos, slimes da água, arqueiros e espíritos do pântano; a Hidra do Lodo surge depois."
+enemy_profile_ids = PackedStringArray("poisonslime", "waterslime", "waterslimelarge", "waterbushsniper", "waterbushmage", "earthslimelarge")

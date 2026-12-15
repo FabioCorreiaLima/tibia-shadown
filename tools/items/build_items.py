@@ -178,6 +178,11 @@ MERCHANTS = {
         "max_level": 40,
         "vocations": ["sorcerer", "druid", ""],
     },
+    "alchemy": {
+        "name": "Laboratório da Alquimista",
+        "types": ["consumable", "tool"],
+        "max_level": 60,
+    },
 }
 
 

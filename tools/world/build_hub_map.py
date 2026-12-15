@@ -260,6 +260,27 @@ layout = {
          "greeting": "Tenho missões para quem tem coragem. E uma recompensa por dia para quem aparece."},
         {"id": "guard", "name": "Guarda Rui", "pos": at(cx * T - 34, 7 * T), "role": "talk",
          "greeting": "O portal leva às terras de caça. Novas regiões abrem conforme você fica mais forte."},
+        {"id": "hunter", "name": "Caçador Davi", "pos": at(500, 345), "role": "bestiary",
+         "greeting": "Já enfrentei cada um desses chefões e voltei para contar. Quer saber com o que está lidando?"},
+        {"id": "alchemist", "name": "Alquimista Nádia", "pos": at(700, 345), "role": "shop", "merchant": "alchemy",
+         "greeting": "Poções fortes, antídotos e pergaminhos. Não saia para o pântano sem antídoto."},
+        {"id": "traveler", "name": "Viajante Caio", "pos": at(80, 345), "role": "lore",
+         "greeting": "Andei por todas as terras que o portal alcança. Sente aqui que eu conto.",
+         "lines": [
+             "Na Floresta Sombria, a árvore mais velha acordou. Chamam de Matriarca dos Espinhos. Fique longe quando as raízes racharem o chão.",
+             "Nas Ruínas Antigas flutua o Olho Coroado. Ele pulsa magia em volta de si; ataque e se afaste.",
+             "O Colosso Glacial não sente frio. Use fogo, energia ou aço contra ele.",
+             "Na Cripta Esquecida, o Rei Ossário ignora magia da morte. Só vá depois do nível 20.",
+             "No Pântano Venenoso vive a Hidra do Lodo. Ela cura as próprias cabeças, então não pare de bater. Nível 35, no mínimo.",
+         ]},
+        {"id": "priest", "name": "Sacerdotisa Lúcia", "pos": at(360, 545), "role": "lore",
+         "greeting": "A luz acompanha quem volta para casa. Que conselho você quer ouvir?",
+         "lines": [
+             "Guarde ouro no banco antes de caçar. O que fica na bolsa pode se perder.",
+             "Cada chefão muda de comportamento quando perde vida. Na última fase ele bate bem mais forte.",
+             "Leve poções da Alquimista Nádia. Uma poção na hora certa vale mais que uma espada nova.",
+             "Caçar junto de outros jogadores é mais seguro. Converse com eles pelo chat da cidade.",
+         ]},
     ],
 }
 with open(os.path.join(ROOT, "world", "town", "data", "hub_layout.json"), "w", encoding="utf-8") as fh:
