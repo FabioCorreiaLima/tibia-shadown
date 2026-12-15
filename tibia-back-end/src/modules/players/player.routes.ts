@@ -4,9 +4,12 @@ import { currentUser, requireAuth } from "../../shared/http/auth.js";
 import { idParam } from "../../shared/http/pagination.js";
 import type { PlayerService } from "./player.service.js";
 
+// Letters, spaces, apostrophes and hyphens, like the names on the site.
+export const CHARACTER_NAME = z.string().trim().min(3).max(29)
+  .regex(/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' -]*$/, "Use only letters, spaces, ' and -");
+
 const createBody = z.object({
-  // Letters, spaces, apostrophes and hyphens, like the names on the site.
-  name: z.string().trim().min(3).max(29).regex(/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' -]*$/, "Use only letters, spaces, ' and -"),
+  name: CHARACTER_NAME,
   vocationId: z.number().int().positive(),
   sex: z.number().int().min(0).max(1).optional(),
   townId: z.number().int().positive().nullable().optional(),

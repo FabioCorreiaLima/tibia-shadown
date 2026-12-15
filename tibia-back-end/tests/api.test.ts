@@ -37,6 +37,34 @@ describe("auth", () => {
     expect((await app.inject({ method: "GET", url: "/players" })).statusCode).toBe(401);
   });
 
+  it("creates the account and the first character together", async () => {
+    ({ app } = await buildTestApp());
+    const signUp = (payload: object) => app.inject({ method: "POST", url: "/auth/register", payload });
+    const res = await signUp({
+      email: "nova@example.com", password: "senha123",
+      character: { name: "Sir Fabio", vocation: "paladin" },
+    });
+    expect(res.statusCode).toBe(201);
+    const body = res.json();
+    expect(body.token).toBeTruthy();
+    expect(body.player).toMatchObject({ name: "Sir Fabio", vocationId: 3, level: 1 });
+    expect(body.user.name).toBe("Sir Fabio");
+
+    const mine = await app.inject({ method: "GET", url: "/players", headers: { authorization: `Bearer ${body.token}` } });
+    expect(mine.json().items).toHaveLength(1);
+
+    // A taken name is refused before the account is made, so the e-mail stays free.
+    const taken = await signUp({ email: "outra@example.com", password: "senha123", character: { name: "sir fabio", vocationId: 1 } });
+    expect(taken.statusCode).toBe(409);
+    const login = await app.inject({ method: "POST", url: "/auth/login", payload: { email: "outra@example.com", password: "senha123" } });
+    expect(login.statusCode).toBe(401);
+
+    expect((await signUp({ email: "x@example.com", password: "senha123", character: { name: "Xis Teste", vocation: "Bardo" } })).statusCode).toBe(404);
+    expect((await signUp({ email: "y@example.com", password: "senha123", character: { name: "Y" , vocation: "Knight" } })).statusCode).toBe(400);
+    expect((await signUp({ email: "z@example.com", password: "senha123", character: { name: "Zeta Teste" } })).statusCode).toBe(400);
+    expect((await signUp({ email: "w@example.com", password: "senha123", admin: true })).statusCode).toBe(400);
+  });
+
   it("blocks a banned account", async () => {
     const built = await buildTestApp();
     app = built.app;

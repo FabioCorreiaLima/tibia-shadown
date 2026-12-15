@@ -25,7 +25,11 @@ func _run(base_url: String) -> void:
 	var net: Node = root.get_node("NetworkManager")
 	var other := "b" if _role == "a" else "a"
 	var stamp := Time.get_unix_time_from_system()
-	var reg: Dictionary = await api.register("rede_%s_%d_%d@example.com" % [_role, stamp, randi() % 100000], "senha123", "Rede")
+	var tag := ""
+	for i in 6:
+		tag += char(97 + randi() % 26)
+	var hero := "Teste %s %s" % [_role.to_upper(), tag]
+	var reg: Dictionary = await api.register("rede_%s_%d_%d@example.com" % [_role, stamp, randi() % 100000], "senha123", hero, "knight")
 	_check(reg.ok, "register: %s" % reg.get("error", ""))
 	var made: Dictionary = await api.ensure_player_for_class("knight", "Teste %s %d" % [_role.to_upper(), randi() % 9000 + 1000])
 	_check(made.ok, "character: %s" % made.get("error", ""))

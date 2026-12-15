@@ -1,4 +1,4 @@
-import type { UnitOfWork } from "../../database/unit-of-work.js";
+import type { Transaction, UnitOfWork } from "../../database/unit-of-work.js";
 import { ConflictError, ForbiddenError, UnauthorizedError } from "../../shared/errors.js";
 import type { PasswordHasher } from "../../shared/security/django-password.js";
 import type { Session, UserRecord } from "./auth.types.js";
@@ -8,9 +8,10 @@ export interface RegisterInput {
   email: string;
   password: string;
   name: string;
-  class_id?: string;
-  vocation?: string;
 }
+
+/** Extra work that must happen in the same transaction as the new account. */
+export type WithNewAccount<T> = (accountId: number, tx: Transaction) => Promise<T>;
 
 /** Login and sign-up rules. Knows nothing about HTTP or SQL. */
 export class AuthService {
@@ -22,22 +23,26 @@ export class AuthService {
   ) {}
 
   async register(input: RegisterInput): Promise<Session> {
+    return (await this.registerWith(input)).session;
+  }
+
+  /**
+   * Creates the login and the game account, and runs `withAccount` (for
+   * example the first character) in the same transaction, so a failure
+   * leaves nothing half made.
+   */
+  async registerWith<T>(input: RegisterInput, withAccount?: WithNewAccount<T>): Promise<{ session: Session; extra?: T }> {
     if (await this.users.findByEmail(input.email)) {
       throw new ConflictError("This email already has an account");
     }
     const passwordHash = await this.hasher.hash(input.password);
-    const { userId, accountId } = await this.uow.run(async (tx) => {
-      const userId = await this.users.createUser({
-        email: input.email,
-        passwordHash,
-        firstName: input.name,
-        classId: input.class_id,
-        vocation: input.vocation,
-      }, tx);
+    const { userId, accountId, extra } = await this.uow.run(async (tx) => {
+      const userId = await this.users.createUser({ email: input.email, passwordHash, firstName: input.name }, tx);
       const accountId = await this.users.createAccount(userId, tx);
-      return { userId, accountId };
+      const extra = withAccount ? await withAccount(accountId, tx) : undefined;
+      return { userId, accountId, extra };
     });
-    return { userId, accountId, email: input.email, name: input.name };
+    return { session: { userId, accountId, email: input.email, name: input.name }, extra };
   }
 
   async login(email: string, password: string): Promise<Session> {

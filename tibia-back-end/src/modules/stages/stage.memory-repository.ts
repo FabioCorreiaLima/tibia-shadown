@@ -1,10 +1,24 @@
-import type { LeaderboardEntry, Stage, StageProgress, StageRepository, StageRunResult } from "./stage.repository.js";
+import type { LeaderboardEntry, OpenStageRun, Stage, StageProgress, StageRepository, StageRunResult } from "./stage.repository.js";
 
 /** In-memory version for tests. */
 export class InMemoryStageRepository implements StageRepository {
   readonly progress = new Map<string, StageProgress>();
+  readonly runs = new Map<string, OpenStageRun>();
 
   constructor(readonly stages: Stage[] = []) {}
+
+  async openRun(run: OpenStageRun, staleBefore: Date): Promise<void> {
+    for (const [id, r] of this.runs) {
+      if (r.playerId === run.playerId || r.startedAt < staleBefore) this.runs.delete(id);
+    }
+    this.runs.set(run.id, run);
+  }
+
+  async takeRun(id: string): Promise<OpenStageRun | null> {
+    const run = this.runs.get(id) ?? null;
+    this.runs.delete(id);
+    return run;
+  }
 
   async list(): Promise<Stage[]> {
     return [...this.stages].sort((a, b) => a.sortOrder - b.sortOrder);

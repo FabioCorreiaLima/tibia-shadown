@@ -1,6 +1,8 @@
 extends Control
 
 const CHARACTER_SELECT_SCENE := "res://ui/scenes/CharacterSelectScreen.tscn"
+const HUB_SCENE := "res://world/town/hub_world.tscn"
+const CharacterForm = preload("res://ui/scripts/character_form.gd")
 const DEFAULT_LOGIN_LOGO: Texture2D = preload("res://ui/art/images/logo_tibia.png")
 const FACEBOOK_LOGO: Texture2D = preload("res://ui/art/fonts_pack/uı-logos/uı-logos/u211.png")
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
@@ -15,8 +17,6 @@ signal create_account_pressed(email: String, password: String, class_id: String)
 signal forgot_password_pressed
 signal social_login_pressed(provider: String)
 
-@onready var class_manager: Node = get_node_or_null("/root/ClassManager")
-var _selected_class_id: String = "knight"
 
 @export var background_art: Texture2D
 @export var logo_art: Texture2D
@@ -33,6 +33,16 @@ var _busy := false
 var _scroll: ScrollContainer
 var _center_holder: CenterContainer
 var _content_box: VBoxContainer
+var _login_form: VBoxContainer
+var _signup_form: VBoxContainer
+var _signup_mode := false
+var _laying_out := false
+var _signup_email: LineEdit
+var _signup_password: LineEdit
+var _signup_repeat: LineEdit
+var _character_form
+var _start_button: Button
+var _enter_button: Button
 
 
 func _ready() -> void:
@@ -100,61 +110,44 @@ func _build_ui() -> void:
 	_logo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_content_box.add_child(_logo)
 
-	# Card principal de login
+	# Card principal: entrar ou criar conta
 	_card = PixelUI.make_panel(COLOR_PEACH, Vector2(300, 0), COLOR_INK, panel_frame_art)
 	_card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_content_box.add_child(_card)
 
+	var stack := VBoxContainer.new()
+	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_card.add_child(stack)
+	_login_form = _build_login_form()
+	stack.add_child(_login_form)
+	_signup_form = _build_signup_form()
+	stack.add_child(_signup_form)
+	_show_mode(false)
+
+	# Rodapé de versão
+	var version := PixelUI.make_label("v1.7.1", 12, PixelUI.LIGHT_TEXT, false)
+	version.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	root_vbox.add_child(version)
+
+
+func _build_login_form() -> VBoxContainer:
 	var form := VBoxContainer.new()
 	form.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	form.add_theme_constant_override("separation", 10)
-	_card.add_child(form)
 
-	var title := PixelUI.make_label("Início da jornada", 24, PixelUI.GOLD, true)
-	form.add_child(title)
+	form.add_child(PixelUI.make_label("Início da jornada", 24, PixelUI.GOLD, true))
+	form.add_child(PixelUI.make_label("Entre para continuar sua aventura", 13, PixelUI.MUTED_TEXT, true))
 
-	var subtitle := PixelUI.make_label("Entre para continuar sua aventura", 13, PixelUI.MUTED_TEXT, true)
-	form.add_child(subtitle)
-
-	# E-mail
-	var email_box := VBoxContainer.new()
-	email_box.add_theme_constant_override("separation", 4)
-	form.add_child(email_box)
-	email_box.add_child(PixelUI.make_label("E-mail", 15, COLOR_INK, false))
-	_email_field = LineEdit.new()
-	_email_field.placeholder_text = "seu@email.com"
+	_email_field = _add_field(form, "E-mail", "seu@email.com")
 	_email_field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
-	PixelUI.style_line_edit(_email_field)
-	_email_field.text_submitted.connect(func(_txt: String) -> void: _password_field.grab_focus())
 	_remember_me = SaveManager.get_remember_me()
 	if _remember_me and not SaveManager.get_last_email().is_empty():
 		_email_field.text = SaveManager.get_last_email()
-	email_box.add_child(_email_field)
-
-	# Senha
-	var password_box := VBoxContainer.new()
-	password_box.add_theme_constant_override("separation", 4)
-	form.add_child(password_box)
-	password_box.add_child(PixelUI.make_label("Senha", 15, COLOR_INK, false))
-
-	var password_row := HBoxContainer.new()
-	password_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	password_row.add_theme_constant_override("separation", 6)
-	password_box.add_child(password_row)
-
-	_password_field = LineEdit.new()
-	_password_field.placeholder_text = "Sua senha"
-	_password_field.secret = true
-	PixelUI.style_line_edit(_password_field)
+	_password_field = _add_password(form, "Senha", "Sua senha")
+	_email_field.text_submitted.connect(func(_txt: String) -> void: _password_field.grab_focus())
 	_password_field.text_submitted.connect(func(_txt: String) -> void: _submit_login())
-	password_row.add_child(_password_field)
-
-	var visibility_button := PixelUI.make_button("Ver", Vector2(56, 44))
-	visibility_button.size_flags_horizontal = Control.SIZE_SHRINK_END
-	visibility_button.add_theme_font_size_override("font_size", 13)
-	visibility_button.pressed.connect(_toggle_password_visibility.bind(visibility_button))
-	password_row.add_child(visibility_button)
 
 	# Lembrar-me + Esqueceu a senha
 	var options_row := HBoxContainer.new()
@@ -179,51 +172,16 @@ func _build_ui() -> void:
 	)
 	options_row.add_child(forgot_link)
 
-	# Seleção de vocação para cadastro
-	var vocation_container := VBoxContainer.new()
-	vocation_container.add_theme_constant_override("separation", 6)
-	vocation_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	form.add_child(vocation_container)
-
-	var vocation_label := PixelUI.make_label("Escolha sua classe inicial", 15, COLOR_INK, false)
-	vocation_container.add_child(vocation_label)
-
-	var vocation_hbox := HBoxContainer.new()
-	vocation_hbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vocation_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vocation_hbox.add_theme_constant_override("separation", 8)
-	vocation_container.add_child(vocation_hbox)
-
-	var class_ids := ["knight", "paladin", "sorcerer", "druid"]
-	var vocation_titles := ["Knight", "Paladin", "Sorcerer", "Druid"]
-	var vocation_buttons: Array[Button] = []
-
-	for i in range(class_ids.size()):
-		var btn := PixelUI.make_button(vocation_titles[i], Vector2(80, 34))
-		btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		btn.pressed.connect(func(): _select_vocation(class_ids[i]))
-		vocation_buttons.append(btn)
-		vocation_hbox.add_child(btn)
-
-	# Destacar a classe selecionada por padrão
-	_select_vocation(_selected_class_id)
-
-	# Ações principais
-	var enter_button := PixelUI.make_button("Entrar", Vector2(0, 48), true)
-	enter_button.pressed.connect(_submit_login)
-	form.add_child(enter_button)
+	_enter_button = PixelUI.make_button("Entrar", Vector2(0, 48), true)
+	_enter_button.pressed.connect(_submit_login)
+	form.add_child(_enter_button)
 
 	var create_button := PixelUI.make_button("Criar conta", Vector2(0, 42))
-	create_button.pressed.connect(func() -> void:
-		create_account_pressed.emit(_email_field.text.strip_edges(), _password_field.text, _selected_class_id)
-		_submit_register(_selected_class_id)
-	)
+	create_button.pressed.connect(func() -> void: _show_mode(true))
 	form.add_child(create_button)
 
 	# Social login
-	var social_title := PixelUI.make_label("Ou entrar com", 13, PixelUI.MUTED_TEXT, true)
-	form.add_child(social_title)
-
+	form.add_child(PixelUI.make_label("Ou entrar com", 13, PixelUI.MUTED_TEXT, true))
 	var social_row := HBoxContainer.new()
 	social_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	social_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -254,12 +212,103 @@ func _build_ui() -> void:
 			icon_center.add_child(facebook_icon)
 			social_btn.add_child(icon_center)
 		social_row.add_child(social_btn)
+	return form
 
-	# Rodapé de versão
-	var version := PixelUI.make_label("v1.7.1", 12, PixelUI.LIGHT_TEXT, false)
-	version.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	root_vbox.add_child(version)
+
+func _build_signup_form() -> VBoxContainer:
+	var form := VBoxContainer.new()
+	form.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	form.add_theme_constant_override("separation", 10)
+
+	form.add_child(PixelUI.make_label("Comece sua jornada", 24, PixelUI.GOLD, true))
+	form.add_child(PixelUI.make_label("Crie sua conta e seu primeiro personagem", 13, PixelUI.MUTED_TEXT, true))
+
+	_signup_email = _add_field(form, "E-mail", "seu@email.com")
+	_signup_email.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
+	_signup_password = _add_password(form, "Senha", "6 letras ou mais")
+	_signup_repeat = _add_password(form, "Repita a senha", "Digite a senha de novo")
+	_signup_email.text_submitted.connect(func(_txt: String) -> void: _signup_password.grab_focus())
+	_signup_password.text_submitted.connect(func(_txt: String) -> void: _signup_repeat.grab_focus())
+	_signup_repeat.text_submitted.connect(func(_txt: String) -> void: _character_form.name_field.grab_focus())
+
+	# Divisor "Crie seu personagem"
+	var divider := HBoxContainer.new()
+	divider.add_theme_constant_override("separation", 8)
+	form.add_child(divider)
+	for i in 2:
+		var line := ColorRect.new()
+		line.color = COLOR_LINE
+		line.custom_minimum_size = Vector2(0, 2)
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		divider.add_child(line)
+		if i == 0:
+			var divider_label := PixelUI.make_label("Crie seu personagem", 15, PixelUI.GOLD, true)
+			divider_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+			divider_label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			divider.add_child(divider_label)
+
+	_character_form = CharacterForm.new()
+	form.add_child(_character_form)
+
+	_start_button = PixelUI.make_button("Iniciar jogo", Vector2(0, 48), true)
+	_start_button.pressed.connect(_submit_register)
+	form.add_child(_start_button)
+
+	var back_link := _make_link_button("Já tenho conta? Entrar", HORIZONTAL_ALIGNMENT_CENTER)
+	back_link.pressed.connect(func() -> void: _show_mode(false))
+	form.add_child(back_link)
+	return form
+
+
+func _add_field(form: VBoxContainer, label_text: String, placeholder: String) -> LineEdit:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	form.add_child(box)
+	box.add_child(PixelUI.make_label(label_text, 15, COLOR_INK, false))
+	var field := LineEdit.new()
+	field.placeholder_text = placeholder
+	PixelUI.style_line_edit(field)
+	box.add_child(field)
+	return field
+
+
+func _add_password(form: VBoxContainer, label_text: String, placeholder: String) -> LineEdit:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	form.add_child(box)
+	box.add_child(PixelUI.make_label(label_text, 15, COLOR_INK, false))
+	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override("separation", 6)
+	box.add_child(row)
+	var field := LineEdit.new()
+	field.placeholder_text = placeholder
+	field.secret = true
+	PixelUI.style_line_edit(field)
+	row.add_child(field)
+	var eye := PixelUI.make_button("Ver", Vector2(56, 44))
+	eye.size_flags_horizontal = Control.SIZE_SHRINK_END
+	eye.add_theme_font_size_override("font_size", 13)
+	eye.pressed.connect(func() -> void:
+		field.secret = not field.secret
+		eye.text = "Ver" if field.secret else "Ocult."
+	)
+	row.add_child(eye)
+	return field
+
+
+func _show_mode(signup: bool) -> void:
+	_signup_mode = signup
+	_login_form.visible = not signup
+	_signup_form.visible = signup
+	if signup:
+		if _signup_email.text.is_empty():
+			_signup_email.text = _email_field.text.strip_edges()
+		_character_form.load_worlds()
+	if _scroll != null:
+		_scroll.scroll_vertical = 0
+	call_deferred("_update_responsive_layout")
 
 
 func _make_link_button(text_value: String, align: HorizontalAlignment) -> Button:
@@ -288,11 +337,17 @@ func _update_responsive_layout() -> void:
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
 		return
 
+	if _laying_out:
+		return
+	_laying_out = true
 	if _scroll != null and _center_holder != null:
-		_center_holder.custom_minimum_size = Vector2(_scroll.size.x, _scroll.size.y)
+		# Only the height: the scroll bar showing up changes the width, and
+		# following it here would resize the scroll again without end.
+		_center_holder.custom_minimum_size = Vector2(0.0, _scroll.size.y)
 
 	if _card != null:
-		var target_w := clampf(viewport_size.x - 36.0, 260.0, max_card_width)
+		var widest := max_card_width + (40.0 if _signup_mode else 0.0)
+		var target_w := clampf(viewport_size.x - 44.0, 260.0, widest)
 		_card.custom_minimum_size.x = target_w
 
 	if _logo != null:
@@ -302,25 +357,12 @@ func _update_responsive_layout() -> void:
 			88.0,
 			200.0
 		)
+		if _signup_mode:
+			# The sign-up card is tall, so the logo gets smaller to keep it
+			# clear of the title.
+			logo_side *= 0.6
 		_logo.custom_minimum_size = Vector2(logo_side * 1.15, logo_side * 0.85)
-
-
-func _select_vocation(class_id: String) -> void:
-	_selected_class_id = class_id
-	# Atualizar visual dos botões de vocação
-	for child in get_node("SafeArea/ScrollContainer/CenterContainer/ContentBox/Card/Form/VocationContainer/VocationHBox").get_children():
-		if child is Button:
-			var is_selected := child.text == _get_vocation_title(class_id)
-			child.add_theme_color_override("font_color", PixelUI.GOLD if is_selected else COLOR_INK)
-			child.add_theme_font_size_override("font_size", 16 if is_selected else 14)
-
-func _get_vocation_title(class_id: String) -> String:
-	var titles := {"knight": "Knight", "paladin": "Paladin", "sorcerer": "Sorcerer", "druid": "Druid"}
-	return titles.get(class_id, class_id.capitalize())
-
-func _toggle_password_visibility(button: Button) -> void:
-	_password_field.secret = not _password_field.secret
-	button.text = "Ver" if _password_field.secret else "Ocult."
+	_laying_out = false
 
 
 func _submit_login() -> void:
@@ -333,43 +375,87 @@ func _submit_login() -> void:
 	if email.is_empty() or password.is_empty():
 		PixelUI.show_toast(self, "Preencha e-mail e senha.", PixelUI.TERRACOTTA)
 		return
-	_busy = true
+	_set_busy(true)
 	PixelUI.show_toast(self, "Conectando ao servidor...", PixelUI.PEACH)
 	var result: Dictionary = await ApiClient.login(email, password)
-	_busy = false
+	_set_busy(false)
 	_after_auth(result)
 
 
-## Creates the account on the server with the e-mail and password typed in.
-func _submit_register(class_id: String = "knight") -> void:
+## Creates the account and the first character on the server, then goes
+## straight into the town with that character.
+func _submit_register() -> void:
 	if _busy:
 		return
-	var email := _email_field.text.strip_edges()
-	var password := _password_field.text
-	if not email.contains("@") or password.length() < 6:
-		PixelUI.show_toast(self, "Para criar a conta, digite um e-mail e uma senha com 6 letras ou mais.", PixelUI.TERRACOTTA)
+	var email := _signup_email.text.strip_edges()
+	var password := _signup_password.text
+	if not email.contains("@") or not email.contains("."):
+		PixelUI.show_toast(self, "Digite um e-mail válido.", PixelUI.TERRACOTTA)
 		return
-	var display_name := SaveManager.get_player_name()
-	if display_name.strip_edges().length() < 2:
-		display_name = email.get_slice("@", 0)
+	if password.length() < 6:
+		PixelUI.show_toast(self, "A senha precisa ter 6 letras ou mais.", PixelUI.TERRACOTTA)
+		return
+	if password != _signup_repeat.text:
+		PixelUI.show_toast(self, "As duas senhas não são iguais.", PixelUI.TERRACOTTA)
+		return
+	var problem: String = _character_form.problem()
+	if not problem.is_empty():
+		PixelUI.show_toast(self, problem, PixelUI.TERRACOTTA)
+		return
+	var class_id: String = _character_form.selected_class
+	create_account_pressed.emit(email, password, class_id)
 	_remember_login(email)
-	_busy = true
+	_set_busy(true)
 	PixelUI.show_toast(self, "Criando sua conta...", PixelUI.PEACH)
-	var result: Dictionary = await ApiClient.register(email, password, display_name, class_id)
-	_busy = false
-	_after_auth(result)
+	var result: Dictionary = await ApiClient.register(
+		email, password, _character_form.character_name(), class_id, _character_form.server_id())
+	if not result.get("ok", false):
+		_set_busy(false)
+		_show_error(result)
+		return
+	ClassManager.set_class(class_id)
+	SaveManager.set_player_name(_character_form.character_name())
+	var synced: Dictionary = await ApiClient.sync_active_player(class_id)
+	_set_busy(false)
+	if not synced.get("ok", false):
+		_show_error(synced)
+		return
+	_signup_password.text = ""
+	_signup_repeat.text = ""
+	get_tree().root.set_meta("selected_character", {
+		"name": _character_form.character_name(), "class_id": class_id, "level": 1,
+	})
+	get_tree().change_scene_to_file(HUB_SCENE)
 
 
 func _after_auth(result: Dictionary) -> void:
 	if result.get("ok", false):
 		_password_field.text = ""
 		get_tree().change_scene_to_file(CHARACTER_SELECT_SCENE)
-	elif int(result.get("status", 0)) == 0:
-		# No server: keep the old offline flow with the local save.
-		PixelUI.show_toast(self, "Servidor fora do ar. Jogando offline.", PixelUI.GOLD)
-		get_tree().change_scene_to_file(CHARACTER_SELECT_SCENE)
 	else:
-		PixelUI.show_toast(self, str(result.get("error", "Não foi possível entrar.")), PixelUI.TERRACOTTA)
+		_show_error(result)
+
+
+func _show_error(result: Dictionary) -> void:
+	var status := int(result.get("status", 0))
+	var message := str(result.get("error", "Não foi possível entrar."))
+	if status == 0:
+		message = "Não foi possível falar com o servidor. Confira sua internet e tente de novo."
+	elif status == 409:
+		message = "Esse e-mail ou nome de personagem já está em uso."
+	elif status == 401:
+		message = "E-mail ou senha incorretos."
+	elif status == 429:
+		message = "Muitas tentativas. Espere alguns minutos e tente de novo."
+	PixelUI.show_toast(self, message, PixelUI.TERRACOTTA)
+
+
+func _set_busy(on: bool) -> void:
+	_busy = on
+	if _start_button != null:
+		_start_button.disabled = on
+	if _enter_button != null:
+		_enter_button.disabled = on
 
 
 func _remember_login(email: String) -> void:

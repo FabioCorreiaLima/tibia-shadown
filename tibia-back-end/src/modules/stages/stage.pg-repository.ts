@@ -1,6 +1,6 @@
 import type { Db } from "../../database/pool.js";
 import { withTransaction } from "../../database/pool.js";
-import type { LeaderboardEntry, Stage, StageProgress, StageRepository, StageRunResult } from "./stage.repository.js";
+import type { LeaderboardEntry, OpenStageRun, Stage, StageProgress, StageRepository, StageRunResult } from "./stage.repository.js";
 
 interface StageRow {
   id: string; title: string; description: string; level_required: number; sort_order: number; available: boolean;
@@ -22,6 +22,24 @@ const PROGRESS_COLUMNS = "stage_id, runs, clears, best_time_seconds, best_score,
 
 export class PgStageRepository implements StageRepository {
   constructor(private readonly db: Db) {}
+
+  async openRun(run: OpenStageRun, staleBefore: Date): Promise<void> {
+    await withTransaction(this.db, async (client) => {
+      await client.query(`delete from game_stage_open_run where player_id = $1 or started_at < $2`, [run.playerId, staleBefore]);
+      await client.query(
+        `insert into game_stage_open_run (id, player_id, stage_id, started_at) values ($1, $2, $3, $4)`,
+        [run.id, run.playerId, run.stageId, run.startedAt],
+      );
+    });
+  }
+
+  async takeRun(id: string): Promise<OpenStageRun | null> {
+    const { rows } = await this.db.query<{ id: string; player_id: string | number; stage_id: string; started_at: Date }>(
+      `delete from game_stage_open_run where id = $1 returning id, player_id, stage_id, started_at`, [id],
+    );
+    const r = rows[0];
+    return r ? { id: r.id, playerId: Number(r.player_id), stageId: r.stage_id, startedAt: r.started_at } : null;
+  }
 
   async list(): Promise<Stage[]> {
     const { rows } = await this.db.query<StageRow>(

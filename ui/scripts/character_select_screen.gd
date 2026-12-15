@@ -2,6 +2,8 @@ extends Control
 
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const HUB_SCENE := "res://world/town/hub_world.tscn"
+const LOGIN_SCENE := "res://ui/scenes/LoginScreen.tscn"
+const CharacterForm = preload("res://ui/scripts/character_form.gd")
 
 signal character_selected(character_data: Dictionary)
 signal close_pressed
@@ -21,6 +23,10 @@ var _create_button: Button
 var _card_panels: Array[PanelContainer] = []
 var _last_clicked_index := -1
 var _last_click_time_msec := 0
+var _create_overlay: Control
+var _create_form
+var _create_confirm: Button
+var _empty_label: Label
 
 
 func _ready() -> void:
@@ -28,8 +34,12 @@ func _ready() -> void:
 	_build_modal(safe_area)
 	resized.connect(_update_responsive_layout)
 	call_deferred("_update_responsive_layout")
-	if characters.is_empty():
-		set_characters(_available_player_classes())
+	if not ApiClient.is_logged_in():
+		# The game only plays through the server, so without a session the
+		# player goes back to sign in.
+		get_tree().change_scene_to_file.call_deferred(LOGIN_SCENE)
+		return
+	_load_server_characters()
 
 
 func set_characters(new_characters: Array[Dictionary]) -> void:
@@ -73,6 +83,9 @@ func _build_modal(safe_area: MarginContainer) -> void:
 	var title := PixelUI.make_label("Selecione o personagem", 22, PixelUI.INK, false)
 	title_box.add_child(title)
 	title_box.add_child(PixelUI.make_label("Toque para escolher e clique em Jogar", 13, PixelUI.MUTED_TEXT, false))
+	_empty_label = PixelUI.make_label("", 14, PixelUI.GOLD, false)
+	_empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_empty_label.visible = false
 
 	var close_button := PixelUI.make_button("X", Vector2(40, 40))
 	close_button.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -90,6 +103,9 @@ func _build_modal(safe_area: MarginContainer) -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	content.add_child(scroll)
+
+	content.add_child(_empty_label)
+	content.move_child(_empty_label, scroll.get_index())
 
 	_character_grid = GridContainer.new()
 	_character_grid.columns = 1
@@ -274,140 +290,154 @@ func _update_footer() -> void:
 	_confirm_button.disabled = not has_selection
 
 
+## Reads this account's characters from the server.
+func _load_server_characters() -> void:
+	_empty_label.visible = true
+	_empty_label.text = "Carregando seus personagens..."
+	var listed: Dictionary = await ApiClient.list_players()
+	if not listed.get("ok", false):
+		_empty_label.text = "Não foi possível falar com o servidor. Volte e tente de novo."
+		set_characters([])
+		return
+	var servers := {}
+	var worlds: Dictionary = await ApiClient.list_servers()
+	if worlds.get("ok", false):
+		for w in worlds.data.get("items", []):
+			servers[_num(w.get("id"))] = str(w.get("name", ""))
+	var portraits := {}
+	for entry in _available_player_classes():
+		portraits[entry["class_id"]] = entry
+	var found: Array[Dictionary] = []
+	for p in listed.data.get("items", []):
+		var class_id: String = await ApiClient.class_for_player(p)
+		var look: Dictionary = portraits.get(class_id, {})
+		found.append({
+			"player": p,
+			"class_id": class_id,
+			"name": str(p.get("name", "Personagem")),
+			"vocation": str(look.get("vocation", class_id.capitalize())),
+			"description": str(look.get("description", "")),
+			"icon": look.get("icon"),
+			"portrait_region": look.get("portrait_region", Rect2()),
+			"level": maxi(1, _num(p.get("level"))),
+			"world": servers.get(_num(p.get("serverId")), "Tenebra"),
+		})
+	_empty_label.visible = found.is_empty()
+	_empty_label.text = "Você ainda não tem personagens. Toque em + Criar."
+	set_characters(found)
+
+
+## Loads the chosen character's save from the server and enters the town.
 func _confirm_selection() -> void:
 	if _selected_index < 0 or _selected_index >= characters.size():
 		return
 	var selected := characters[_selected_index]
-	if selected.has("class_id"):
-		var class_id := str(selected["class_id"])
-		if not ClassManager.PLAYER_CLASSES.has(class_id):
-			push_error("Unknown player class selected: %s" % class_id)
-			return
-		ClassManager.set_class(class_id)
-	character_selected.emit(selected)
-	get_tree().root.set_meta("selected_character", selected)
-	if ApiClient.is_logged_in() and selected.has("class_id"):
-		await _connect_character(str(selected["class_id"]))
+	var class_id := str(selected.get("class_id", "knight"))
+	if not ClassManager.PLAYER_CLASSES.has(class_id):
+		push_error("Unknown player class selected: %s" % class_id)
+		return
+	_confirm_button.disabled = true
+	PixelUI.show_toast(self, "Carregando personagem do servidor...", PixelUI.PEACH)
+	ApiClient.select_player(selected.get("player", {}))
+	ClassManager.set_class(class_id)
+	var synced: Dictionary = await ApiClient.sync_active_player(class_id)
+	if not synced.get("ok", false):
+		_confirm_button.disabled = false
+		PixelUI.show_toast(self, "Não foi possível carregar o personagem: %s" % str(synced.get("error", "")), PixelUI.TERRACOTTA)
+		return
+	SaveManager.set_player_name(str(selected.get("name", "")))
+	var summary := selected.duplicate()
+	summary.erase("icon")
+	character_selected.emit(summary)
+	get_tree().root.set_meta("selected_character", summary)
 	get_tree().change_scene_to_file(HUB_SCENE)
 
 
-## Links the chosen class to a character on the server and loads its save.
-func _connect_character(class_id: String) -> void:
-	_confirm_button.disabled = true
-	PixelUI.show_toast(self, "Carregando personagem do servidor...", PixelUI.PEACH)
-	var preferred := SaveManager.get_player_name()
-	if preferred.strip_edges().is_empty():
-		preferred = str(ApiClient.user.get("name", "Aventureiro"))
-	var linked: Dictionary = await ApiClient.ensure_player_for_class(class_id, preferred)
-	if linked.get("ok", false):
-		var synced: Dictionary = await ApiClient.sync_active_player()
-		if not synced.get("ok", false):
-			PixelUI.show_toast(self, "Save do servidor indisponível, usando o local.", PixelUI.GOLD)
-	else:
-		PixelUI.show_toast(self, "Sem personagem no servidor: %s" % str(linked.get("error", "")), PixelUI.GOLD)
-	_confirm_button.disabled = false
-
-
-## Abre seleção de vocação para criar um novo personagem
+## Opens a panel, in the game's style, to create another character.
 func _create_character() -> void:
-	var vocations := _get_available_vocations()
-	if vocations.is_empty():
-		PixelUI.show_toast(self, "Nenhuma vocação disponível.", PixelUI.TERRACOTTA)
+	if _create_overlay != null:
 		return
+	_create_overlay = Control.new()
+	_create_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_create_overlay)
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.6)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_create_overlay.add_child(shade)
 
-	# Criar modal de seleção de vocação
-	var dialog := ConfirmationDialog.new()
-	dialog.title = "Criar Novo Personagem"
-	dialog.ok_button_text = "Criar"
-	dialog.cancel_button_text = "Cancelar"
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_create_overlay.add_child(scroll)
+	var center := CenterContainer.new()
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(center)
 
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 12)
-	vbox.custom_minimum_size = Vector2(320, 220)
+	var vp := get_viewport_rect().size
+	var panel := PixelUI.make_panel(PixelUI.PEACH, Vector2(clampf(vp.x - 28.0, 260.0, 440.0), 0), PixelUI.INK, panel_frame_art)
+	center.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	panel.add_child(box)
+	box.add_child(PixelUI.make_label("Novo personagem", 22, PixelUI.GOLD, true))
+	_create_form = CharacterForm.new()
+	box.add_child(_create_form)
+	_create_form.load_worlds()
 
-	var label := PixelUI.make_label("Escolha a vocação:", 16, PixelUI.INK, false)
-	vbox.add_child(label)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	box.add_child(row)
+	var cancel := PixelUI.make_button("Cancelar", Vector2(0, 46))
+	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cancel.pressed.connect(_close_create)
+	row.add_child(cancel)
+	_create_confirm = PixelUI.make_button("Criar", Vector2(0, 46), true)
+	_create_confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_create_confirm.pressed.connect(_submit_create)
+	row.add_child(_create_confirm)
+	center.custom_minimum_size = vp
 
-	var hbox := HBoxContainer.new()
-	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	hbox.add_theme_constant_override("separation", 10)
-	vbox.add_child(hbox)
 
-	var selected_id := vocations[0]["id"]
-
-	for v in vocations:
-		var btn := PixelUI.make_button(v["title"], Vector2(85, 34))
-		btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		var is_first := v["id"] == selected_id
-		if is_first:
-			btn.add_theme_color_override("font_color", PixelUI.GOLD)
-			btn.add_theme_font_size_override("font_size", 16)
-		btn.pressed.connect(func(cid: String): selected_id = cid; _update_vocation_buttons(hbox, cid, vocations))
-		hbox.add_child(btn)
-
-	dialog.add_child(vbox)
-
-	var confirmed := await dialog.popup_centered().await_confirmed()
-	if not confirmed:
+func _submit_create() -> void:
+	var problem: String = _create_form.problem()
+	if not problem.is_empty():
+		PixelUI.show_toast(self, problem, PixelUI.TERRACOTTA)
 		return
+	_create_confirm.disabled = true
+	var created: Dictionary = await ApiClient.create_player(
+		_create_form.character_name(), _create_form.selected_class, _create_form.server_id())
+	_create_confirm.disabled = false
+	if not created.get("ok", false):
+		var message := str(created.get("error", ""))
+		if int(created.get("status", 0)) == 409:
+			message = "Esse nome de personagem já está em uso."
+		elif int(created.get("status", 0)) == 0:
+			message = "Não foi possível falar com o servidor."
+		PixelUI.show_toast(self, message, PixelUI.TERRACOTTA)
+		return
+	_close_create()
+	PixelUI.show_toast(self, "Personagem criado!", PixelUI.GREEN)
+	await _load_server_characters()
+	for i in characters.size():
+		if _num(characters[i].get("player", {}).get("id")) == _num(created.data.get("id")):
+			_select_character(i)
 
-	var chosen_id := selected_id
 
-	var preferred := SaveManager.get_player_name()
-	if preferred.strip_edges().is_empty():
-		preferred = str(ApiClient.user.get("name", "Aventureiro"))
+## A number from the server, or 0 when it sent none.
+func _num(value: Variant) -> int:
+	return int(value) if value is int or value is float else 0
 
-	_confirm_button.disabled = true
-	_create_button.disabled = true
-	PixelUI.show_toast(self, "Criando personagem %s..." % chosen_id.capitalize(), PixelUI.PEACH)
 
-	var linked: Dictionary = await ApiClient.ensure_player_for_class(chosen_id, preferred)
-	if linked.get("ok", false):
-		var synced: Dictionary = await ApiClient.sync_active_player()
-		# Recarregar lista de personagens
-		var listed := await ApiClient.list_players()
-		if listed.ok:
-			var new_chars: Array[Dictionary] = []
-			for p in listed.data.get("items", []):
-				new_chars.append({
-					"name": p.get("name", "Personagem"),
-					"vocation": p.get("vocation", "Aventureiro"),
-					"class_id": p.get("vocationId", 0),
-					"level": p.get("level", 1),
-					"world": "Tenebra",
-				})
-			set_characters(new_chars)
-			PixelUI.show_toast(self, "Personagem criado com sucesso!", PixelUI.GREEN)
-		else:
-			PixelUI.show_toast(self, "Personagem criado, mas não foi possível listar.", PixelUI.GOLD)
-	else:
-		PixelUI.show_toast(self, "Erro: %s" % str(linked.get("error", "")), PixelUI.TERRACOTTA)
+func _close_create() -> void:
+	if _create_overlay != null:
+		_create_overlay.queue_free()
+	_create_overlay = null
+	_create_form = null
 
-	_confirm_button.disabled = false
-	_create_button.disabled = false
-
-func _update_vocation_buttons(container: Node, selected_id: String, vocations: Array[Dictionary]) -> void:
-	for child in container.get_children():
-		if child is Button:
-			var is_selected := child.text == _vocation_title_for_id(selected_id, vocations)
-			child.add_theme_color_override("font_color", PixelUI.GOLD if is_selected else PixelUI.INK)
-			child.add_theme_font_size_override("font_size", 16 if is_selected else 14)
-
-func _vocation_title_for_id(class_id: String, vocations: Array[Dictionary]) -> String:
-	for v in vocations:
-		if v["id"] == class_id:
-			return v["title"]
-	return class_id.capitalize()
-
-func _get_available_vocations() -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	var class_ids := ["knight", "paladin", "sorcerer", "druid"]
-	var titles := ["Knight", "Paladin", "Sorcerer", "Druid"]
-	for i in range(class_ids.size()):
-		result.append({"id": class_ids[i], "title": titles[i]})
-	return result
 
 func _close() -> void:
+	ApiClient.logout()
 	close_pressed.emit()
 	get_tree().change_scene_to_file("res://ui/scenes/LoginScreen.tscn")
 

@@ -1,4 +1,4 @@
-import type { UnitOfWork } from "../../database/unit-of-work.js";
+import type { Transaction, UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError, ConflictError, ForbiddenError, NotFoundError } from "../../shared/errors.js";
 import type { PlayerRepository } from "./player.repository.js";
 import type { Player, PlayerProgress } from "./player.types.js";
@@ -37,25 +37,39 @@ export class PlayerService {
     if (existing.length >= PlayerService.MAX_PLAYERS_PER_ACCOUNT) {
       throw new AppError(`An account can have at most ${PlayerService.MAX_PLAYERS_PER_ACCOUNT} characters`, 422, "LIMIT_REACHED");
     }
+    await this.checkNew(input);
+    const id = await this.uow.run((tx) => this.insert(accountId, input, tx));
+    return (await this.players.findById(id))!;
+  }
+
+  /** Checks a new character's name and vocation before anything is written. */
+  async checkNew(input: CreatePlayerInput): Promise<void> {
     if (await this.players.nameExists(input.name)) throw new ConflictError("This name is already taken");
     if (!(await this.players.vocationExists(input.vocationId))) throw new NotFoundError("Vocation");
+  }
 
-    const id = await this.uow.run(async (tx) => {
-      const id = await this.players.create(
-        {
-          accountId,
-          name: input.name,
-          vocationId: input.vocationId,
-          sex: input.sex ?? 1,
-          townId: input.townId ?? null,
-          serverId: input.serverId ?? null,
-        },
-        tx,
-      );
-      await this.players.createStarterRows(id, tx);
-      return id;
-    });
-    return (await this.players.findById(id))!;
+  /** Writes a checked character inside a transaction the caller already opened. */
+  async insert(accountId: number, input: CreatePlayerInput, tx: Transaction): Promise<number> {
+    const id = await this.players.create(
+      {
+        accountId,
+        name: input.name,
+        vocationId: input.vocationId,
+        sex: input.sex ?? 1,
+        townId: input.townId ?? null,
+        serverId: input.serverId ?? null,
+      },
+      tx,
+    );
+    await this.players.createStarterRows(id, tx);
+    return id;
+  }
+
+  /** Loads a character right after it was created. */
+  async loadCreated(id: number): Promise<Player> {
+    const player = await this.players.findById(id);
+    if (!player) throw new NotFoundError("Player");
+    return player;
   }
 
   async saveProgress(accountId: number, playerId: number, progress: PlayerProgress): Promise<Player> {

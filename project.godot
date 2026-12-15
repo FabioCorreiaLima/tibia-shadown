@@ -125,4 +125,4 @@ textures/vram_compression/import_etc2_astc=true
 
 [tibia]
 
-api/base_url="http://localhost:3333"
+api/base_url="https://tibia-back-end.onrender.com"

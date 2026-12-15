@@ -51,7 +51,9 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   app.setErrorHandler(errorHandler);
 
   await app.register(healthRoutes, { db });
-  await app.register(authRoutes, { auth: s.auth, attemptsPer15Min: env.AUTH_RATE_LIMIT });
+  await app.register(authRoutes, {
+    auth: s.auth, attemptsPer15Min: env.AUTH_RATE_LIMIT, players: s.players, vocations: s.vocations, world: s.world,
+  });
   await app.register(playerRoutes, { players: s.players });
   await app.register(gameStateRoutes, { gameState: s.gameState });
   await app.register(stageRoutes, { stages: s.stages });

@@ -12,20 +12,33 @@ func _run() -> void:
 	api.base_url = args[0] if args.size() > 0 else "http://127.0.0.1:3456"
 	var email := "teste%d@example.com" % Time.get_ticks_usec()
 
-	var reg: Dictionary = await api.register(email, "senha123", "Fabio")
+	var hero := "Heroi %s" % _letters(Time.get_ticks_usec())
+	var reg: Dictionary = await api.register(email, "senha123", hero, "paladin")
 	_check(reg.ok and api.is_logged_in(), "register: %s" % reg.error)
+	_check(int(api.active_player.get("id", 0)) > 0, "register should return the first character")
+	var cls: String = await api.class_for_player(api.active_player)
+	_check(cls == "paladin", "first character should be a paladin, got %s" % cls)
+	var taken: Dictionary = await api.register("outro%s" % email, "senha123", hero, "knight")
+	_check(not taken.ok and taken.status == 409, "a taken name should be 409, got %d" % taken.status)
+	var worlds: Dictionary = await api.list_servers()
+	_check(worlds.ok, "list worlds: %s" % worlds.error)
 	var bad: Dictionary = await api.login(email, "errada1")
 	_check(not bad.ok and bad.status == 401, "wrong password should be 401, got %d" % bad.status)
 	var good: Dictionary = await api.login(email, "senha123")
 	_check(good.ok, "login: %s" % good.error)
 
-	var linked: Dictionary = await api.ensure_player_for_class("knight", "Fabio")
-	_check(linked.ok and int(api.active_player.get("id", 0)) > 0, "ensure player: %s" % linked.error)
-	var again: Dictionary = await api.ensure_player_for_class("knight", "Fabio")
-	_check(again.ok and again.data.id == linked.data.id, "second ensure should reuse the character")
+	var players: Dictionary = await api.list_players()
+	_check(players.ok and players.data.items.size() == 1, "login should see the one character")
+	var second: Dictionary = await api.create_player("Segundo %s" % _letters(Time.get_ticks_usec() + 7), "druid")
+	_check(second.ok and second.status == 201, "create second character: %s" % second.error)
+	api.select_player(players.data.items[0])
 
-	var synced: Dictionary = await api.sync_active_player()
-	_check(synced.ok, "first sync uploads the local save: %s" % synced.error)
+	var saves: Node = root.get_node("DataPersistenceManager")
+	saves.set_meta_upgrade_currency(999)
+	var synced: Dictionary = await api.sync_active_player("paladin")
+	_check(synced.ok, "first sync saves a fresh game: %s" % synced.error)
+	_check(saves.get_meta_upgrade_currency() != 999, "a new character must not inherit another save")
+	_check(saves.get_current_class() == "paladin", "current class should follow the character")
 	var state: Dictionary = await api.request("GET", "/players/%d/state" % int(api.active_player.id))
 	_check(state.ok and state.data.state.has("player"), "server should hold the save")
 
@@ -43,6 +56,14 @@ func _run() -> void:
 
 	print("API_CLIENT_TEST_PASSED")
 	quit(0)
+
+
+func _letters(n: int) -> String:
+	var out := ""
+	while n > 0:
+		out += char(97 + n % 26)
+		n /= 26
+	return out.substr(0, 8)
 
 
 func _check(condition: bool, message: String) -> void:

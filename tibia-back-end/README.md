@@ -10,7 +10,7 @@ só as tabelas novas de que o jogo precisa (fases e partidas).
 cd tibia-back-end
 npm install
 cp .env.example .env      # coloque aqui a sua DATABASE_URL e um JWT_SECRET
-npm run migrate           # cria as tabelas novas (game_stage, game_stage_progress, game_stage_run)
+npm run migrate           # aplica as migrações no banco do .env (só tabelas novas)
 npm run dev               # API em http://localhost:3333
 npm test                  # testes, sem precisar de banco
 ```
@@ -26,7 +26,11 @@ No jogo, o endereço da API fica em `project.godot` (`tibia/api/base_url`) ou em
 base_url="https://sua-api.exemplo.com"
 ```
 
-Sem servidor, o jogo continua funcionando offline com o save local.
+O jogo vem apontando para `https://tibia-back-end.onrender.com`. Se o Render
+der outro endereço, troque essa linha.
+
+O jogo só funciona pelo servidor: a conta, os personagens e o save ficam no
+banco remoto. Sem conexão, a tela de entrada avisa e não deixa jogar.
 
 ## Arquitetura
 
@@ -58,7 +62,7 @@ memória sem mudar nenhuma regra.
 | Método | Rota | Login | O que faz |
 |---|---|---|---|
 | GET | /health | não | estado da API e do banco |
-| POST | /auth/register | não | cria login (`home_customuser`) e conta (`home_account`) |
+| POST | /auth/register | não | cria login (`home_customuser`), conta (`home_account`) e, com `character`, o primeiro personagem, tudo de uma vez |
 | POST | /auth/login | não | entra e devolve o token |
 | GET | /auth/me | sim | dados da sessão |
 | GET | /players | sim | personagens da conta |
@@ -84,6 +88,23 @@ memória sem mudar nenhuma regra.
 | WebSocket | /ws | sim, na 1ª mensagem | mundo online em tempo real |
 
 Rotas com login esperam o cabeçalho `Authorization: Bearer <token>`.
+
+## Cadastro
+
+A tela "Comece sua jornada" do jogo manda tudo num pedido só:
+
+```json
+POST /auth/register
+{
+  "email": "jogador@exemplo.com",
+  "password": "senha123",
+  "character": { "name": "Sir Fabio", "vocation": "Paladin", "serverId": 1 }
+}
+```
+
+`vocation` pode ser o nome ou `vocationId`; `serverId` é opcional e vem de
+`GET /servers`. Se o nome do personagem já existir (409) ou a vocação não
+existir (404), nada é gravado: nem a conta nem o personagem.
 
 ## Mundo online (/ws)
 
@@ -138,6 +159,24 @@ pelo servidor.
 
 O `Dockerfile` monta a API e o mundo online numa imagem só. Ao iniciar, ela
 aplica as migrações (só cria tabelas novas) e sobe o servidor.
+
+### Migrações no banco remoto
+
+As migrações ficam em `migrations/` e são aplicadas em ordem, uma vez só cada
+(a tabela `api_schema_migrations` guarda quais já rodaram). Rodar de novo não
+muda nada. Elas só criam tabelas `game_*` novas e acrescentam vocações que
+faltarem em `home_vocation`; nunca alteram ou apagam tabelas do site.
+
+- No Render (ou qualquer serviço com o `Dockerfile`), elas rodam sozinhas toda
+  vez que o servidor inicia.
+- Para rodar à mão no Neon: coloque a `DATABASE_URL` no seu `.env` e rode
+  `npm run migrate`.
+
+| Migração | O que faz |
+|---|---|
+| 001 | fases (`game_stage`), progresso e histórico de partidas |
+| 002 | abre a Cripta e o Pântano |
+| 003 | acrescenta Knight, Paladin, Sorcerer e Druid em `home_vocation` se faltarem, e cria `game_stage_open_run` para guardar as partidas em andamento |
 
 ### Jeito mais rápido: Render
 
