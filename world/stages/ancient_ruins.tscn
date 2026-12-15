@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://world/arena/main.tscn" id="1_main"]
+[ext_resource type="Resource" path="res://world/stages/profiles/ancient_ruins.tres" id="2_profile"]
+
+[node name="AncientRuins" instance=ExtResource("1_main")]
+
+[node name="EnemyManager" parent="." index="4"]
+stage_profile = ExtResource("2_profile")

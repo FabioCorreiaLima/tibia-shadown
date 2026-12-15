@@ -1,0 +1,57 @@
+[gd_scene load_steps=5 format=3 uid="uid://tcw61u4fqbjr"]
+
+[ext_resource type="Script" path="res://ui/scenes/meta_menu.gd" id="1_c0kma"]
+[ext_resource type="Resource" uid="uid://guv3yqj5p71l" path="res://abilities/meta_upgrades/experience_gain.tres" id="2_goko3"]
+[ext_resource type="Resource" uid="uid://cjvhocw2prv3x" path="res://abilities/meta_upgrades/health_regeneration.tres" id="3_1u7xu"]
+[ext_resource type="PackedScene" uid="uid://dvam7746e8bhi" path="res://ui/scenes/sound_button.tscn" id="3_vcb5r"]
+
+[node name="MetaMenu" type="CanvasLayer"]
+layer = 2
+script = ExtResource("1_c0kma")
+upgrades = Array[Resource("res://abilities/meta_upgrades/meta_upgrade.gd")]([ExtResource("2_goko3"), ExtResource("3_1u7xu")])
+
+[node name="ScrollContainer" type="ScrollContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 88.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="MarginContainer" type="MarginContainer" parent="ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 16
+
+[node name="GridContainer" type="GridContainer" parent="ScrollContainer/MarginContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 6
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+columns = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 88.0
+grow_horizontal = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 16
+
+[node name="BackButton" parent="MarginContainer" instance=ExtResource("3_vcb5r")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(50, 25)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+auto_translate = false
+text = "Voltar"

@@ -1,7 +1,0 @@
-[gd_scene load_steps=2 format=3 uid="uid://talent_screen_root_01"]
-
-[ext_resource type="Script" path="res://scenes/ui/talent_screen.gd" id="1_script"]
-
-[node name="TalentScreen" type="CanvasLayer"]
-layer = 2
-script = ExtResource("1_script")

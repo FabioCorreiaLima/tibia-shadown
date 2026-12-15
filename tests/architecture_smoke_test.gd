@@ -1,17 +1,17 @@
 extends Node
 
 const VOCATION_PATHS: Dictionary = {
-	"knight": "res://data/vocations/knight.tres",
-	"paladin": "res://data/vocations/paladin.tres",
-	"sorcerer": "res://data/vocations/sorcerer.tres",
-	"druid": "res://data/vocations/druid.tres"
+	"knight": "res://entities/player/vocations/knight.tres",
+	"paladin": "res://entities/player/vocations/paladin.tres",
+	"sorcerer": "res://entities/player/vocations/sorcerer.tres",
+	"druid": "res://entities/player/vocations/druid.tres"
 }
 
 const PLAYER_CLASS_PATHS: Dictionary = {
-	"knight": "res://resources/player_classes/knight.tres",
-	"paladin": "res://resources/player_classes/paladin.tres",
-	"sorcerer": "res://resources/player_classes/sorcerer.tres",
-	"druid": "res://resources/player_classes/druid.tres"
+	"knight": "res://entities/player/classes/knight.tres",
+	"paladin": "res://entities/player/classes/paladin.tres",
+	"sorcerer": "res://entities/player/classes/sorcerer.tres",
+	"druid": "res://entities/player/classes/druid.tres"
 }
 
 const EXPECTED_SPELLS: Dictionary = {
@@ -82,15 +82,15 @@ func _run() -> void:
 			"%s has an incomplete or misordered spell list." % vocation_id
 		)
 
-	var player := load("res://src/entities/player/player_base.tscn").instantiate() as PlayerBase
-	var enemy := load("res://src/entities/enemies/enemy_base.tscn").instantiate() as EnemyBase
+	var player := load("res://entities/player/base/player_base.tscn").instantiate() as PlayerBase
+	var enemy := load("res://entities/enemies/base/enemy_base.tscn").instantiate() as EnemyBase
 	_check(player != null, "Could not instantiate PlayerBase.")
 	_check(enemy != null, "Could not instantiate EnemyBase.")
 	if player == null or enemy == null:
 		_finish()
 		return
 	player.vocation_data = loaded_vocations.get("knight") as VocationData
-	enemy.enemy_data = load("res://data/enemies/skeleton.tres") as EnemyData
+	enemy.enemy_data = load("res://entities/enemies/data/skeleton.tres") as EnemyData
 	add_child(player)
 	add_child(enemy)
 	enemy.global_position = Vector2(16.0, 0.0)
@@ -103,10 +103,10 @@ func _run() -> void:
 	await get_tree().process_frame
 	_check(enemy.current_health < health_before_cast, "Exori did not damage the nearby enemy.")
 
-	var boss := load("res://src/entities/bosses/boss_base.tscn").instantiate() as BossBase
+	var boss := load("res://entities/bosses/base/boss_base.tscn").instantiate() as BossBase
 	_check(boss != null, "Could not instantiate BossBase.")
 	if boss != null:
-		boss.boss_data = load("res://data/bosses/crowned_beholder.tres") as BossData
+		boss.boss_data = load("res://entities/bosses/data/crowned_beholder.tres") as BossData
 		add_child(boss)
 		await get_tree().process_frame
 		_check(boss.current_health == 1800.0, "BossData health was not applied.")

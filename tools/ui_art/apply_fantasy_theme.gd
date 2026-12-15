@@ -3,13 +3,13 @@ extends SceneTree
 ## godot --headless --path . --script res://tools/ui_art/apply_fantasy_theme.gd
 
 const THEMES := [
-	"res://resources/theme/theme.tres",
-	"res://resources/theme/mobile_pixel_theme.tres",
+	"res://ui/theme/theme.tres",
+	"res://ui/theme/mobile_pixel_theme.tres",
 ]
 
 
 func _init() -> void:
-	var skin: Script = load("res://scripts/ui/fantasy_skin.gd")
+	var skin: Script = load("res://ui/scripts/fantasy_skin.gd")
 	for path in THEMES:
 		var theme := load(path) as Theme
 		skin.apply_to_theme(theme)

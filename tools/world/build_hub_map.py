@@ -19,7 +19,7 @@ import random
 from PIL import Image, ImageDraw
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
-TILESET = os.path.join(ROOT, "assets", "tilemap", "Tilemap", "tilemap_packed.png")
+TILESET = os.path.join(ROOT, "world", "tiles", "tilemap", "Tilemap", "tilemap_packed.png")
 T = 16                      # tile size on the source grid
 S = 2                       # saved scale
 W, H = 48, 40               # map size in tiles
@@ -220,7 +220,7 @@ wall(cx - 2, 2, 1, 2); wall(cx + 2, 2, 1, 2)
 px, py = cx * T + T // 2, 3 * T + T // 2
 
 big = img.resize((W * T * S, H * T * S), Image.NEAREST)
-big.save(os.path.join(ROOT, "assets", "world", "hub_map.png"))
+big.save(os.path.join(ROOT, "world", "town", "art", "hub_map.png"))
 
 # ---------------------------------------------------------------- portal swirl
 p = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
@@ -233,7 +233,7 @@ for a in range(0, 360, 20):
         rr = 6 + k * 4
         ang = math.radians(a + k * 18)
         g.point((int(32 + math.cos(ang) * rr), int(32 + math.sin(ang) * rr)), fill=c("#F2E8FF"))
-p.save(os.path.join(ROOT, "assets", "world", "portal.png"))
+p.save(os.path.join(ROOT, "world", "town", "art", "portal.png"))
 
 
 # ---------------------------------------------------------------- layout (in saved pixels)
@@ -262,6 +262,6 @@ layout = {
          "greeting": "O portal leva às terras de caça. Novas regiões abrem conforme você fica mais forte."},
     ],
 }
-with open(os.path.join(ROOT, "data", "world", "hub_layout.json"), "w", encoding="utf-8") as fh:
+with open(os.path.join(ROOT, "world", "town", "data", "hub_layout.json"), "w", encoding="utf-8") as fh:
     json.dump(layout, fh, ensure_ascii=False, indent=1)
 print("map", big.size, "walls", len(walls))

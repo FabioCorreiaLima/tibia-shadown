@@ -1,19 +1,19 @@
 extends Node
 
 const SCENES := [
-	"res://scenes/ui/LoginScreen.tscn",
-	"res://scenes/ui/CharacterSelectScreen.tscn",
-	"res://scenes/ui/MainHubScreen.tscn",
-	"res://scenes/ui/profile_screen.tscn",
-	"res://scenes/ui/missions_screen.tscn",
-	"res://scenes/ui/shop_screen.tscn",
-	"res://scenes/world/hub_world.tscn",
-	"res://scenes/ui/inventory_screen.tscn",
-	"res://scenes/ui/bestiary_screen.tscn",
-	"res://scenes/ui/talent_screen.tscn",
-	"res://scenes/ui/chat_panel.tscn",
-	"res://scenes/ui/dual_screen.tscn",
-	"res://scenes/ui/game_hud.tscn",
+	"res://ui/scenes/LoginScreen.tscn",
+	"res://ui/scenes/CharacterSelectScreen.tscn",
+	"res://ui/scenes/MainHubScreen.tscn",
+	"res://ui/scenes/profile_screen.tscn",
+	"res://ui/scenes/missions_screen.tscn",
+	"res://ui/scenes/shop_screen.tscn",
+	"res://world/town/hub_world.tscn",
+	"res://ui/scenes/inventory_screen.tscn",
+	"res://ui/scenes/bestiary_screen.tscn",
+	"res://ui/scenes/talent_screen.tscn",
+	"res://ui/scenes/chat_panel.tscn",
+	"res://ui/scenes/dual_screen.tscn",
+	"res://ui/scenes/game_hud.tscn",
 ]
 
 

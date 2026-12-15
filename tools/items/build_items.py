@@ -185,9 +185,17 @@ def sell_price(price):
     return max(1, round(price * 0.25))
 
 
+def icon_folder(slot):
+    """Weapons and ammo go to items/weapons, other worn things to items/equipment."""
+    if slot in ("weapon", "ammo"):
+        return "weapons"
+    return "equipment" if slot else "consumables"
+
+
 def main():
     items = {}
-    os.makedirs(os.path.join(ROOT, "assets", "items"), exist_ok=True)
+    for folder in ("weapons", "equipment", "consumables"):
+        os.makedirs(os.path.join(ROOT, "items", folder), exist_ok=True)
     for row in ITEMS:
         item_id, name, kind, rarity, level, vocs, stats, price, recipe, desc = row
         entry = {
@@ -203,7 +211,7 @@ def main():
         }
         entry.update(stats)
         items[item_id] = entry
-        recipe().save(os.path.join(ROOT, "assets", "items", f"{item_id}.png"))
+        recipe().save(os.path.join(ROOT, "items", icon_folder(entry["slot"]), f"{item_id}.png"))
 
     stock = {}
     for key, rule in MERCHANTS.items():
@@ -219,9 +227,9 @@ def main():
             ids.append(item_id)
         stock[key] = {"name": rule["name"], "items": ids}
 
-    with open(os.path.join(ROOT, "data", "items", "items.json"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(ROOT, "items", "data", "items.json"), "w", encoding="utf-8") as fh:
         json.dump({"items": items, "merchants": stock}, fh, ensure_ascii=False, indent=1)
-    art.slot().save(os.path.join(ROOT, "assets", "ui", "fantasy", "item_slot.png"))
+    art.slot().save(os.path.join(ROOT, "ui", "art", "fantasy", "item_slot.png"))
     print(len(items), "items,", {k: len(v["items"]) for k, v in stock.items()})
 
 

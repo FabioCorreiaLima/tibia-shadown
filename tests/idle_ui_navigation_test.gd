@@ -1,6 +1,6 @@
 extends Node
 
-const ORIGINAL_LOGIN := "res://scenes/ui/LoginScreen.tscn"
+const ORIGINAL_LOGIN := "res://ui/scenes/LoginScreen.tscn"
 const IDLE_MAIN := "res://tibia_idle_ui/main.tscn"
 
 

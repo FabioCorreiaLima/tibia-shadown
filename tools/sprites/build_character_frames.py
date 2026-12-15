@@ -14,9 +14,9 @@ import os
 from PIL import Image
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
-ART = os.path.join(ROOT, "art", "maincharacter")
-OUT_FRAMES = os.path.join(ROOT, "resources", "characters")
-OUT_NPC = os.path.join(ROOT, "assets", "world", "npcs")
+ART = os.path.join(ROOT, "entities", "player", "sprites")
+OUT_FRAMES = os.path.join(ROOT, "entities", "player", "animations")
+OUT_NPC = os.path.join(ROOT, "entities", "npcs", "animations")
 F = 64
 DIRS = ("down", "left", "right", "up")
 
@@ -117,7 +117,7 @@ BANKER = [
 ]
 
 
-def recoloured(src, name, rules, folder="art/maincharacter"):
+def recoloured(src, name, rules, folder="entities/player/sprites"):
     out = hsv_recolour(Image.open(os.path.join(ART, src)), rules)
     os.makedirs(os.path.join(ROOT, folder), exist_ok=True)
     out.save(os.path.join(ROOT, folder, name))
@@ -163,16 +163,16 @@ def portrait(res_path, row, name):
     sheet = Image.open(os.path.join(ROOT, res_path.replace("res://", ""))).convert("RGBA")
     frame = sheet.crop((0, row * F, F, row * F + F))
     frame = frame.crop(frame.getbbox())
-    frame.save(os.path.join(ROOT, "assets", "world", f"npc_{name}.png"))
+    frame.save(os.path.join(ROOT, "entities", "npcs", "portraits", f"npc_{name}.png"))
 
 
 def main():
     os.makedirs(OUT_FRAMES, exist_ok=True)
     os.makedirs(OUT_NPC, exist_ok=True)
-    warrior = "res://art/maincharacter/warrior.png"
-    warrior_fx = "res://art/maincharacter/warrior3.png"
-    mage = "res://art/maincharacter/mage.png"
-    healer = "res://art/maincharacter/2.png"
+    warrior = "res://entities/player/sprites/warrior.png"
+    warrior_fx = "res://entities/player/sprites/warrior3.png"
+    mage = "res://entities/player/sprites/mage.png"
+    healer = "res://entities/player/sprites/2.png"
 
     paladin = recoloured("warrior.png", "paladin.png", PALADIN)
     paladin_fx = recoloured("warrior3.png", "paladin_fx.png", PALADIN)
@@ -187,12 +187,12 @@ def main():
     for name, (tex, layout) in vocations.items():
         write_frames(os.path.join(OUT_FRAMES, f"{name}.tres"), tex, layout)
 
-    smith = recoloured("warrior.png", "smith.png", SMITH, "assets/world/npcs")
-    smith_fx = recoloured("warrior3.png", "smith_fx.png", SMITH, "assets/world/npcs")
-    guard = recoloured("warrior.png", "guard.png", GUARD, "assets/world/npcs")
-    guard_fx = recoloured("warrior3.png", "guard_fx.png", GUARD, "assets/world/npcs")
-    merchant = recoloured("mage.png", "merchant.png", MERCHANT, "assets/world/npcs")
-    banker = recoloured("mage.png", "banker.png", BANKER, "assets/world/npcs")
+    smith = recoloured("warrior.png", "smith.png", SMITH, "entities/npcs/animations")
+    smith_fx = recoloured("warrior3.png", "smith_fx.png", SMITH, "entities/npcs/animations")
+    guard = recoloured("warrior.png", "guard.png", GUARD, "entities/npcs/animations")
+    guard_fx = recoloured("warrior3.png", "guard_fx.png", GUARD, "entities/npcs/animations")
+    merchant = recoloured("mage.png", "merchant.png", MERCHANT, "entities/npcs/animations")
+    banker = recoloured("mage.png", "banker.png", BANKER, "entities/npcs/animations")
     npcs = {
         "merchant": ({"main": merchant}, MAGE, 0),
         "smith": ({"main": smith, "fx": smith_fx}, WARRIOR, 10),

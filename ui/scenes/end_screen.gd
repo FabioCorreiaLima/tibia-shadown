@@ -1,0 +1,111 @@
+extends CanvasLayer
+
+const LegacyMenuLayout = preload("res://ui/scripts/legacy_menu_layout.gd")
+const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
+
+var _loot_shown := false
+var _defeated := false
+
+@onready var panel_container: PanelContainer = %PanelContainer
+@onready var title_label: Label = %TitleLabel
+@onready var description_label: Label = %DescriptionLabel
+@onready var victory_stream_player: AudioStreamPlayer = $VictoryStreamPlayer
+@onready var defeat_stream_player: AudioStreamPlayer = $DefeatStreamPlayer
+@onready var continue_button: Button = %ContinueButton
+@onready var quit_button: Button = %QuitButton
+
+
+func _ready() -> void:
+	LegacyMenuLayout.install(self, panel_container, false, 260.0, 470.0)
+	panel_container.resized.connect(_center_pivot)
+	_center_pivot()
+	var tween = create_tween()
+	tween.tween_property(
+		panel_container, 'scale', Vector2.ZERO, 0
+	)
+	tween.tween_property(
+		panel_container, 'scale', Vector2.ONE, .3
+	).set_ease(
+		Tween.EASE_OUT
+	).set_trans(
+		Tween.TRANS_BACK
+	)
+	
+	get_tree().paused = true
+	continue_button.pressed.connect(on_continue_button_pressed)
+	quit_button.pressed.connect(on_quit_button_pressed)
+	# set_defeat() runs right after this node enters the tree, so report on the next frame.
+	call_deferred("_report_run")
+
+func set_defeat() -> void:
+	_defeated = true
+	title_label.text = "Derrota"
+	description_label.text = "Você perdeu!"
+	play_jingle(true)
+
+func play_jingle(defeat: bool = false):
+	if defeat: defeat_stream_player.play()
+	else:
+		victory_stream_player.play()
+		_show_loot()
+
+
+## Victory loot: a couple of random items go to the bag and show as item cards.
+func _show_loot() -> void:
+	if _loot_shown:
+		return
+	_loot_shown = true
+	var inventory := get_node_or_null("/root/PlayerInventory")
+	if inventory == null:
+		return
+	var loot: Array = inventory.grant_hunt_loot(2)
+	var box := VBoxContainer.new()
+	box.name = "LootBox"
+	box.add_theme_constant_override("separation", 4)
+	description_label.get_parent().add_child(box)
+	description_label.get_parent().move_child(box, description_label.get_index() + 1)
+	if loot.is_empty():
+		box.add_child(PixelUI.make_label("Sem espólio: a mochila está cheia.", 14, PixelUI.MUTED_TEXT, true))
+		return
+	box.add_child(PixelUI.make_label("Espólio guardado na mochila", 15, PixelUI.GOLD, true))
+	for item_id in loot:
+		box.add_child(ItemCard.listing(str(item_id), 1, "", false, Callable()))
+
+func on_continue_button_pressed():
+	ScreenTransition.transition_to_scene('res://ui/scenes/meta_menu.tscn', true)
+
+func on_quit_button_pressed():
+	ScreenTransition.transition_to_scene('res://world/town/hub_world.tscn', true)
+
+
+func _center_pivot() -> void:
+	panel_container.pivot_offset = panel_container.size / 2
+
+
+## Sends the result of this hunt to the server when the player is online.
+func _report_run() -> void:
+	if not ApiClient.has_active_player():
+		return
+	var stage_id := _current_stage_id()
+	if stage_id.is_empty():
+		return
+	var seconds := 0
+	var time_manager := get_tree().get_first_node_in_group("arena_time_manager")
+	if time_manager != null and time_manager.has_method("get_time_elapsed"):
+		seconds = int(time_manager.get_time_elapsed())
+	var cleared := not _defeated
+	# Online, the server measures the run itself; this only says how it ended.
+	if NetworkManager.report_stage_result(cleared, 0):
+		return
+	var score := seconds * 10 + (1000 if cleared else 0)
+	ApiClient.report_stage_run(stage_id, cleared, seconds, score, 0)
+
+
+func _current_stage_id() -> String:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return ""
+	for stage in StageRegistry.all():
+		if str(stage.get("scene", "")) == scene.scene_file_path:
+			return str(stage.get("id", ""))
+	return ""

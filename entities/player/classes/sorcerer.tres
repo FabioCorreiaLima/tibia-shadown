@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PlayerClass" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://entities/player/classes/player_class.gd" id="1_script"]
+[ext_resource type="Resource" path="res://entities/player/vocations/sorcerer.tres" id="2_vocation"]
+
+[resource]
+script = ExtResource("1_script")
+id = "sorcerer"
+texture_path = "res://entities/player/sprites/mage.png"
+texture_region = Rect2(4, 8, 48, 46)
+sprite_frames_path = "res://entities/player/animations/sorcerer.tres"
+max_level = 10
+experience_cost = 10
+vocation_data = ExtResource("2_vocation")
+max_health = 80.0
+move_speed = 80
+title = "Sorcerer"
+description = "Conjurador de fogo, energia e morte."
