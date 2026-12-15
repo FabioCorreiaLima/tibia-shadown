@@ -24,6 +24,7 @@ var player: Node2D
 var _layout: Dictionary = {}
 var _npcs: Array = []           # {data, node}
 var _portal: Node2D
+var _hud_chat: Label
 var _nearby: Dictionary = {}    # what the player can talk to now
 var _talk_button: Button
 var _hud_status: Label
@@ -44,12 +45,22 @@ func _ready() -> void:
 	NetworkManager.local_vocation = PlayerInventory.vocation_id()
 	NetworkManager.status_changed.connect(_on_net_status)
 	NetworkManager.players_changed.connect(_sync_remote_nodes)
+	NetworkManager.position_corrected.connect(_on_server_position)
+	NetworkManager.server_error.connect(_on_server_error)
+	NetworkManager.chat_received.connect(_on_chat)
+	# Back from a stage: tell the server we are in town again.
+	if not NetworkManager.in_stage.is_empty():
+		NetworkManager.leave_stage()
+	# With an account the town is online by default; without one it stays solo.
+	if ApiClient.has_active_player() and not NetworkManager.is_online() and not NetworkManager.is_connecting():
+		NetworkManager.connect_online()
 	PlayerInventory.changed.connect(_refresh_hud)
 	tree_exiting.connect(func() -> void:
 		if PlayerInventory.changed.is_connected(_refresh_hud):
 			PlayerInventory.changed.disconnect(_refresh_hud)
 	)
 	_refresh_hud()
+	_refresh_chat()
 	_sync_remote_nodes()
 
 
@@ -288,6 +299,14 @@ func _build_hud() -> void:
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(spacer)
 
+	_hud_chat = PixelUI.make_label("", 13, PixelUI.LIGHT_TEXT, false)
+	_hud_chat.name = "ChatLog"
+	_hud_chat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_chat.custom_minimum_size = Vector2(0, 0)
+	_hud_chat.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_hud_chat.add_theme_constant_override("outline_size", 4)
+	column.add_child(_hud_chat)
+
 	_talk_button = Button.new()
 	_talk_button.name = "TalkButton"
 	_talk_button.custom_minimum_size = Vector2(0, 52)
@@ -312,7 +331,9 @@ func _on_net_status(text: String) -> void:
 	if _hud_status == null:
 		return
 	if NetworkManager.is_online():
-		_hud_status.text = "Online: %s  ·  %d na cidade" % [text, NetworkManager.player_count()]
+		_hud_status.text = "Online  ·  %d na cidade" % NetworkManager.player_count()
+	elif NetworkManager.is_connecting() or text.begins_with("Reconectando"):
+		_hud_status.text = text
 	else:
 		_hud_status.text = "Modo solo  ·  Online para jogar junto"
 
@@ -532,68 +553,125 @@ func open_portal() -> void:
 		else:
 			btn.text = "Entrar"
 			FantasySkin.apply_button(btn, "green", 16)
-			btn.pressed.connect(_enter_stage.bind(str(stage["scene"])))
+			btn.pressed.connect(_enter_stage.bind(str(stage["scene"]), str(stage["id"])))
 		row.add_child(btn)
 
 
-func _enter_stage(scene_path: String) -> void:
+func _enter_stage(scene_path: String, stage_id: String = "") -> void:
+	# Online, the server checks the level and starts the clock for this run.
+	if NetworkManager.is_online() and not stage_id.is_empty():
+		var reply: Dictionary = await NetworkManager.enter_stage(stage_id)
+		if not bool(reply.get("ok", false)):
+			_toast(str(reply.get("message", "Não foi possível entrar na fase.")))
+			return
 	ScreenTransition.transition_to_scene(scene_path)
+
+
+func _on_server_position(pos: Vector2) -> void:
+	if player != null and is_instance_valid(player):
+		player.global_position = pos
+
+
+func _on_server_error(message: String) -> void:
+	_toast(message)
+
+
+func _on_chat(_player_name: String, _text: String) -> void:
+	_refresh_chat()
+
+
+func _refresh_chat() -> void:
+	if _hud_chat == null:
+		return
+	var lines: Array = []
+	for entry in NetworkManager.chat_log.slice(-4):
+		lines.append("%s: %s" % [entry["name"], entry["text"]])
+	_hud_chat.text = "\n".join(lines)
+	_hud_chat.visible = not lines.is_empty()
+
+
+func _toast(message: String) -> void:
+	var layer := get_node_or_null("TownHud")
+	PixelUI.show_toast(layer if layer != null else self, message, PixelUI.RED)
 
 
 # ---------------------------------------------------------------- online
 func _open_online() -> void:
-	var shell := _modal("Jogar online", "", Vector2(520, 700))
+	var shell := _modal("Jogar online", "", Vector2(520, 720))
 	var body: VBoxContainer = shell["body"]
 	var status := PixelUI.make_label(NetworkManager.status_text(), 16, PixelUI.GOLD, true)
 	status.name = "NetStatus"
 	body.add_child(status)
 	var on_status := func(text: String) -> void:
 		if is_instance_valid(status):
-			status.text = text
+			status.text = "%s  ·  %d na cidade" % [text, NetworkManager.player_count()] if NetworkManager.is_online() else text
+	on_status.call(NetworkManager.status_text())
 	NetworkManager.status_changed.connect(on_status)
 	shell["layer"].tree_exiting.connect(func() -> void:
 		if NetworkManager.status_changed.is_connected(on_status):
 			NetworkManager.status_changed.disconnect(on_status)
 	)
-	body.add_child(WorldUI.card("Uma pessoa cria a sala e as outras entram pelo endereço dela. Funciona na mesma rede Wi-Fi ou com um IP aberto na internet. Ainda não existe um servidor central.", PixelUI.MUTED_TEXT, 13))
+	var explain := "Todos jogam no mesmo mundo, pelo servidor do jogo na internet. Você vê os outros andando na cidade, conversa e entra nas fases."
+	if not ApiClient.has_active_player():
+		explain = "Para jogar online, entre com sua conta na tela de login e escolha um personagem."
+	body.add_child(WorldUI.card(explain, PixelUI.MUTED_TEXT, 13))
 
-	var address := LineEdit.new()
-	address.name = "Address"
-	address.placeholder_text = "Endereço da sala, ex.: 192.168.0.10"
-	address.text = "127.0.0.1"
-	address.custom_minimum_size = Vector2(0, 44)
-	body.add_child(address)
-	var port := LineEdit.new()
-	port.name = "Port"
-	port.text = str(NetworkManager.DEFAULT_PORT)
-	port.custom_minimum_size = Vector2(0, 44)
-	body.add_child(port)
-
-	var host_btn := PixelUI.make_button("Criar sala", Vector2(0, 46), true)
-	host_btn.name = "HostButton"
-	host_btn.pressed.connect(func() -> void:
-		var err := NetworkManager.host(port.text.to_int() if port.text.is_valid_int() else NetworkManager.DEFAULT_PORT)
+	var connect_btn := PixelUI.make_button("Conectar", Vector2(0, 46), true)
+	connect_btn.name = "ConnectButton"
+	connect_btn.disabled = not ApiClient.has_active_player()
+	connect_btn.pressed.connect(func() -> void:
+		var err := NetworkManager.connect_online()
 		if not err.is_empty():
 			PixelUI.show_toast(shell["layer"], err, PixelUI.RED)
 		_refresh_hud()
 	)
-	body.add_child(host_btn)
-	var join_btn := PixelUI.make_button("Entrar na sala", Vector2(0, 46), true)
-	join_btn.name = "JoinButton"
-	join_btn.pressed.connect(func() -> void:
-		var err := NetworkManager.join(address.text, port.text.to_int() if port.text.is_valid_int() else NetworkManager.DEFAULT_PORT)
-		if not err.is_empty():
-			PixelUI.show_toast(shell["layer"], err, PixelUI.RED)
-		_refresh_hud()
-	)
-	body.add_child(join_btn)
-	var leave_btn := PixelUI.make_button("Sair da sala", Vector2(0, 44))
+	body.add_child(connect_btn)
+	var leave_btn := PixelUI.make_button("Jogar sozinho", Vector2(0, 44))
 	leave_btn.name = "LeaveButton"
 	leave_btn.pressed.connect(func() -> void:
 		NetworkManager.leave()
 		_refresh_hud()
 	)
 	body.add_child(leave_btn)
+
+	body.add_child(PixelUI.make_label("Conversa", 16, PixelUI.GOLD, false))
+	var chat_history := PixelUI.make_label("", 13, PixelUI.LIGHT_TEXT, false)
+	chat_history.name = "ChatHistory"
+	body.add_child(chat_history)
+	var fill_log := func(_n: String = "", _t: String = "") -> void:
+		if not is_instance_valid(chat_history):
+			return
+		var lines: Array = []
+		for entry in NetworkManager.chat_log.slice(-8):
+			lines.append("%s: %s" % [entry["name"], entry["text"]])
+		chat_history.text = "\n".join(lines) if not lines.is_empty() else "Ninguém falou ainda."
+	fill_log.call()
+	NetworkManager.chat_received.connect(fill_log)
+	shell["layer"].tree_exiting.connect(func() -> void:
+		if NetworkManager.chat_received.is_connected(fill_log):
+			NetworkManager.chat_received.disconnect(fill_log)
+	)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	body.add_child(row)
+	var input := LineEdit.new()
+	input.name = "ChatInput"
+	input.placeholder_text = "Escreva uma mensagem"
+	input.max_length = 120
+	input.custom_minimum_size = Vector2(0, 44)
+	input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(input)
+	var send := func(_text: String = "") -> void:
+		if not NetworkManager.is_online():
+			PixelUI.show_toast(shell["layer"], "Conecte ao mundo para conversar.", PixelUI.RED)
+			return
+		NetworkManager.send_chat(input.text)
+		input.text = ""
+	input.text_submitted.connect(send)
+	var send_btn := PixelUI.make_button("Enviar", Vector2(96, 44), true)
+	send_btn.name = "SendButton"
+	send_btn.pressed.connect(send)
+	row.add_child(send_btn)
 
 
 func _go_menu() -> void:

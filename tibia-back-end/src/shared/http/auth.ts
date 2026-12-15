@@ -15,6 +15,9 @@ declare module "@fastify/jwt" {
 }
 
 /** preHandler for routes that need a signed-in user. */
+/** What the login token carries. */
+export type AccessTokenPayload = { sub: string; accountId: number };
+
 export async function requireAuth(request: FastifyRequest, _reply: FastifyReply): Promise<void> {
   try {
     await request.jwtVerify();

@@ -419,7 +419,7 @@ O `DatabaseManager` emite sinais `database_loaded`, `vocation_data_loaded` e `sp
 - **Mochila e equipamento:** `PlayerInventory` (autoload) guarda bolsa, equipamento, munição, banco e recompensa diária. Itens de outra vocação ou de nível acima não podem ser equipados. Os atributos equipados entram na caçada (`player.gd` e as habilidades de espada e machado), e a vitória dá espólio.
 - **Cidade:** `scenes/world/hub_world.tscn` abre depois da escolha do personagem. Tem Mercador, Ferreira, Maga (lojas com estoques diferentes), Banqueira, Mestra de missões (recompensa diária) e um portal. O mapa e os NPCs são gerados por `python3 tools/world/build_hub_map.py` (`data/world/hub_layout.json`).
 - **Fases do portal:** `scripts/world/stage_registry.gd`. Uma fase com `scene` vazio aparece como "Em breve"; basta preencher o caminho da cena quando ela existir.
-- **Online:** `NetworkManager` (autoload, ENet do Godot) cria ou entra numa sala por IP e porta e sincroniza posição, nome e vocação dos jogadores na cidade. Não há servidor dedicado: quem cria a sala é o servidor. Teste: `tests/network_test.gd` (rodar um com `-- host` e outro com `-- join`).
+- **Online:** `NetworkManager` (autoload) conecta por WebSocket ao servidor do jogo (`tibia-back-end`, rota `/ws`) com o token do login. Todos jogam no mesmo mundo pela internet: o servidor guarda as posições, confere cada passo contra a velocidade, repassa o chat e mede o tempo das fases. Com conta e personagem, a cidade conecta sozinha; sem conta ou sem internet, o jogo segue no modo solo. Teste: `tests/network_test.gd` (dois jogos ao mesmo tempo, `-- a` e `-- b`, com o servidor de teste rodando).
 
 ## Animações e cidade com tiles do projeto
 

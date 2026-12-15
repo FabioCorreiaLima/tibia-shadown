@@ -188,7 +188,7 @@ func _check_town() -> void:
 	town.find_child("OnlineButton", true, false).pressed.emit()
 	await _frames(2)
 	var online := _last_modal(town)
-	if online == null or online.find_child("HostButton", true, false) == null:
+	if online == null or online.find_child("ConnectButton", true, false) == null or online.find_child("ChatInput", true, false) == null:
 		_failures.append("Painel Online não abriu")
 	elif online != null:
 		online.queue_free()

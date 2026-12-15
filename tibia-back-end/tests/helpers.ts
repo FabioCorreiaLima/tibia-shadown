@@ -13,7 +13,7 @@ import { DjangoPasswordHasher } from "../src/shared/security/django-password.js"
 import type { VocationRepository } from "../src/modules/vocations/vocation.repository.js";
 
 /** Builds the real app on top of in-memory repositories. */
-export async function buildTestApp(options: { authRateLimit?: number } = {}) {
+export async function buildTestApp(options: { authRateLimit?: number; clock?: () => number } = {}) {
   const uow = new NoopUnitOfWork();
   const users = new InMemoryUserRepository();
   const playerRepo = new InMemoryPlayerRepository(new Map([[1, "Knight"], [2, "Sorcerer"], [3, "Paladin"], [4, "Druid"]]));
@@ -44,6 +44,7 @@ export async function buildTestApp(options: { authRateLimit?: number } = {}) {
       TRUST_PROXY: false, AUTH_RATE_LIMIT: options.authRateLimit ?? 1_000,
     },
     services,
+    clock: options.clock,
   });
   return { app, users, playerRepo, stageRepo };
 }

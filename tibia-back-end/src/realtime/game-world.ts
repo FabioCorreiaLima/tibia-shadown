@@ -1,0 +1,264 @@
+import { AppError } from "../shared/errors.js";
+import type { Player } from "../modules/players/player.types.js";
+import type { StageService } from "../modules/stages/stage.service.js";
+import type { Anim, ClientMessage, Direction, PublicPlayer, ServerMessage } from "./protocol.js";
+import { RateWindow, cleanChatText } from "./rate-window.js";
+import { WORLD_RULES, type WorldRules } from "./world-rules.js";
+
+/** The socket as the world sees it: something to send to and to close. */
+export interface Connection {
+  send(message: ServerMessage): void;
+  close(code: number, reason: string): void;
+}
+
+export const TOWN = "town";
+const stageRoom = (stageId: string) => `stage:${stageId}`;
+
+interface Session {
+  id: number;
+  accountId: number;
+  name: string;
+  vocation: string;
+  level: number;
+  conn: Connection;
+  room: string;
+  x: number;
+  y: number;
+  dir: Direction;
+  anim: Anim;
+  lastMoveAt: number;
+  moves: RateWindow;
+  chat: RateWindow;
+  stage: { id: string; enteredAt: number } | null;
+  busy: boolean;
+}
+
+/**
+ * The shared online world. The server owns every position: the game says
+ * where it wants to go, and the world accepts it only when it is reachable
+ * at walking or dashing speed inside the map. Stage times are measured here,
+ * not by the game. Knows nothing about sockets, so it can be tested alone.
+ */
+export class GameWorld {
+  private readonly sessions = new Map<number, Session>();
+  private timer: NodeJS.Timeout | null = null;
+
+  constructor(
+    private readonly stages: StageService,
+    private readonly now: () => number = Date.now,
+    readonly rules: WorldRules = WORLD_RULES,
+  ) {}
+
+  start() {
+    if (this.timer) return;
+    this.timer = setInterval(() => this.tick(), 1000 / this.rules.tickRate);
+    this.timer.unref();
+  }
+
+  stop() {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+    for (const s of this.sessions.values()) s.conn.close(1001, "server stopping");
+    this.sessions.clear();
+  }
+
+  get connectionCount() {
+    return this.sessions.size;
+  }
+
+  stats() {
+    const rooms: Record<string, number> = {};
+    for (const s of this.sessions.values()) rooms[s.room] = (rooms[s.room] ?? 0) + 1;
+    return { online: this.sessions.size, rooms };
+  }
+
+  isConnected(playerId: number, conn: Connection) {
+    return this.sessions.get(playerId)?.conn === conn;
+  }
+
+  /** Puts a character in town. A second login of the same character replaces the first. */
+  join(player: Player, conn: Connection) {
+    const old = this.sessions.get(player.id);
+    if (old) {
+      this.remove(old);
+      old.conn.send({ t: "error", code: "REPLACED", message: "This character connected somewhere else" });
+      old.conn.close(4009, "replaced");
+    }
+    const { town } = this.rules;
+    const s: Session = {
+      id: player.id,
+      accountId: player.accountId,
+      name: player.name,
+      vocation: player.vocationName ?? "Knight",
+      level: player.level,
+      conn,
+      room: TOWN,
+      x: town.spawnX,
+      y: town.spawnY,
+      dir: "down",
+      anim: "idle",
+      lastMoveAt: this.now(),
+      moves: new RateWindow(this.rules.maxMovesPerSecond, 1000),
+      chat: new RateWindow(this.rules.chat.burst, this.rules.chat.windowMs),
+      stage: null,
+      busy: false,
+    };
+    this.sessions.set(s.id, s);
+    conn.send({ t: "welcome", you: view(s), room: s.room, players: this.others(s), tickRate: this.rules.tickRate });
+    this.broadcast(s.room, { t: "joined", player: view(s) }, s.id);
+  }
+
+  /** Called when the socket closes. Ignores a socket that was already replaced. */
+  leave(playerId: number, conn: Connection) {
+    const s = this.sessions.get(playerId);
+    if (s && s.conn === conn) this.remove(s);
+  }
+
+  async handle(playerId: number, message: ClientMessage): Promise<void> {
+    const s = this.sessions.get(playerId);
+    if (!s) return;
+    try {
+      switch (message.t) {
+        case "move": return this.move(s, message.x, message.y, message.dir, message.anim);
+        case "chat": return this.chat(s, message.text);
+        case "enter_stage": return await this.enterStage(s, message.stageId);
+        case "leave_stage": return this.leaveStage(s);
+        case "stage_result": return await this.stageResult(s, message.cleared, message.kills);
+        case "ping": return s.conn.send({ t: "pong", at: message.at, serverTime: this.now() });
+        case "hello": return s.conn.send({ t: "error", code: "ALREADY_IN", message: "Already connected" });
+      }
+    } catch (err) {
+      const e = err instanceof AppError ? err : null;
+      s.conn.send({ t: "error", code: e?.code ?? "SERVER_ERROR", message: e?.message ?? "Something went wrong" });
+    }
+  }
+
+  /** Sends each room the latest positions of everyone in it. */
+  tick() {
+    const byRoom = new Map<string, Session[]>();
+    for (const s of this.sessions.values()) {
+      if (s.room !== TOWN) continue;
+      const list = byRoom.get(s.room) ?? [];
+      list.push(s);
+      byRoom.set(s.room, list);
+    }
+    for (const list of byRoom.values()) {
+      if (list.length < 2) continue;
+      const players = list.map(view);
+      for (const s of list) s.conn.send({ t: "state", players: players.filter((p) => p.id !== s.id) });
+    }
+  }
+
+  private move(s: Session, x: number, y: number, dir: Direction, anim: Anim) {
+    if (s.room !== TOWN) return;
+    const now = this.now();
+    if (!s.moves.hit(now)) return;
+    const { town, maxSpeed, moveSlack } = this.rules;
+    const seconds = Math.min(Math.max((now - s.lastMoveAt) / 1000, 0), 1);
+    const reach = maxSpeed * seconds + moveSlack;
+    const inside = x >= 0 && y >= 0 && x <= town.width && y <= town.height;
+    if (!inside || Math.hypot(x - s.x, y - s.y) > reach) {
+      s.conn.send({ t: "correction", x: s.x, y: s.y });
+      s.lastMoveAt = now;
+      return;
+    }
+    s.x = Math.round(x * 10) / 10;
+    s.y = Math.round(y * 10) / 10;
+    s.dir = dir;
+    s.anim = anim;
+    s.lastMoveAt = now;
+  }
+
+  private chat(s: Session, raw: string) {
+    const text = cleanChatText(raw, this.rules.chat.maxLength);
+    if (!text) return;
+    if (!s.chat.hit(this.now())) {
+      s.conn.send({ t: "error", code: "CHAT_TOO_FAST", message: "Wait a moment before sending more messages" });
+      return;
+    }
+    this.broadcast(s.room, { t: "chat", from: s.id, name: s.name, text, at: this.now() });
+  }
+
+  private async enterStage(s: Session, stageId: string) {
+    if (s.stage) throw new AppError("Already in a stage", 409, "IN_STAGE");
+    if (s.busy) return;
+    s.busy = true;
+    try {
+      await this.stages.assertCanEnter(s.accountId, s.id, stageId);
+    } finally {
+      s.busy = false;
+    }
+    if (!this.sessions.has(s.id) || s.stage) return;
+    this.broadcast(s.room, { t: "left", id: s.id }, s.id);
+    s.room = stageRoom(stageId);
+    s.stage = { id: stageId, enteredAt: this.now() };
+    s.conn.send({ t: "stage_entered", stageId });
+  }
+
+  private leaveStage(s: Session) {
+    if (!s.stage) return;
+    this.backToTown(s);
+  }
+
+  private async stageResult(s: Session, claimedCleared: boolean, claimedKills: number) {
+    const stage = s.stage;
+    if (!stage) throw new AppError("Not in a stage", 409, "NOT_IN_STAGE");
+    if (s.busy) return;
+    const timeSeconds = Math.floor((this.now() - stage.enteredAt) / 1000);
+    // The clock and the kill count are checked here, never taken on the game's word.
+    const cleared = claimedCleared && timeSeconds >= this.rules.minClearSeconds;
+    const kills = Math.min(claimedKills, Math.floor(timeSeconds * this.rules.maxKillsPerSecond));
+    const score = timeSeconds * 10 + (cleared ? 1000 : 0);
+    s.busy = true;
+    try {
+      await this.stages.recordRun(s.accountId, s.id, stage.id, {
+        cleared, timeSeconds, score, kills, experienceGained: 0, goldGained: 0,
+      });
+    } finally {
+      s.busy = false;
+    }
+    if (!this.sessions.has(s.id)) return;
+    s.conn.send({ t: "stage_recorded", stageId: stage.id, cleared, timeSeconds, score, kills });
+    this.backToTown(s);
+  }
+
+  private backToTown(s: Session) {
+    const { town } = this.rules;
+    s.stage = null;
+    s.room = TOWN;
+    s.x = town.spawnX;
+    s.y = town.spawnY;
+    s.anim = "idle";
+    s.lastMoveAt = this.now();
+    s.conn.send({ t: "stage_left", room: TOWN, x: s.x, y: s.y });
+    s.conn.send({ t: "state", players: this.others(s) });
+    this.broadcast(TOWN, { t: "joined", player: view(s) }, s.id);
+  }
+
+  private remove(s: Session) {
+    this.sessions.delete(s.id);
+    this.broadcast(s.room, { t: "left", id: s.id }, s.id);
+  }
+
+  private others(s: Session): PublicPlayer[] {
+    const out: PublicPlayer[] = [];
+    for (const o of this.sessions.values()) if (o.id !== s.id && o.room === s.room) out.push(view(o));
+    return out;
+  }
+
+  private broadcast(room: string, message: ServerMessage, exceptId?: number) {
+    for (const o of this.sessions.values()) {
+      if (o.room === room && o.id !== exceptId) o.conn.send(message);
+    }
+  }
+}
+
+function view(s: Session): PublicPlayer {
+  return { id: s.id, name: s.name, vocation: s.vocation, level: s.level, x: s.x, y: s.y, dir: s.dir, anim: s.anim };
+}
+
+declare module "fastify" {
+  interface FastifyInstance {
+    gameWorld: GameWorld;
+  }
+}

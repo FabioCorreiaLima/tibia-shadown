@@ -94,6 +94,9 @@ func _report_run() -> void:
 	if time_manager != null and time_manager.has_method("get_time_elapsed"):
 		seconds = int(time_manager.get_time_elapsed())
 	var cleared := not _defeated
+	# Online, the server measures the run itself; this only says how it ended.
+	if NetworkManager.report_stage_result(cleared, 0):
+		return
 	var score := seconds * 10 + (1000 if cleared else 0)
 	ApiClient.report_stage_run(stage_id, cleared, seconds, score, 0)
 

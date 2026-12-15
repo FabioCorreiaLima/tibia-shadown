@@ -20,15 +20,19 @@ import { npcRoutes } from "./modules/npcs/npc.routes.js";
 import { monsterRoutes } from "./modules/monsters/monster.routes.js";
 import { spellRoutes } from "./modules/spells/spell.routes.js";
 import { marketRoutes } from "./modules/market/market.routes.js";
+import { GameWorld } from "./realtime/game-world.js";
+import { realtimeRoutes } from "./realtime/realtime.routes.js";
 
 export interface AppDeps {
   env: Pick<Env, "CORS_ORIGIN" | "JWT_SECRET" | "NODE_ENV" | "TRUST_PROXY" | "AUTH_RATE_LIMIT">;
   services: AppServices;
   db?: Db;
+  /** Clock for the online world; tests pass a fake one. */
+  clock?: () => number;
 }
 
 /** Builds the HTTP app. Services come in from outside so tests can swap them. */
-export async function buildApp({ env, services: s, db }: AppDeps): Promise<FastifyInstance> {
+export async function buildApp({ env, services: s, db, clock }: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({
     logger: env.NODE_ENV === "test" ? false : {
       // Never write passwords or tokens to the logs.
@@ -59,5 +63,12 @@ export async function buildApp({ env, services: s, db }: AppDeps): Promise<Fasti
   if (s.monsters) await app.register(monsterRoutes, { monsters: s.monsters });
   if (s.spells) await app.register(spellRoutes, { spells: s.spells });
   if (s.market) await app.register(marketRoutes, { market: s.market });
+
+  // The online world lives in the same process, behind the same login.
+  const world = new GameWorld(s.stages, clock);
+  app.decorate("gameWorld", world);
+  await app.register(realtimeRoutes, { world, players: s.players });
+  app.addHook("onReady", async () => world.start());
+  app.addHook("preClose", async () => world.stop());
   return app;
 }

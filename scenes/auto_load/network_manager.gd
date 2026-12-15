@@ -1,48 +1,67 @@
 extends Node
-## Shared town over the network, using Godot's high-level multiplayer (ENet).
+## The online world, through the game server (tibia-back-end, path /ws).
 ##
-## Today one player hosts a room (host) and others join by IP address (join).
-## Each player sends their position, name and vocation a few times a second,
-## and every game shows the others walking around the town.  There is no
-## dedicated server yet: the host's game is the server, so it works on a local
-## network or with a direct IP/port that the host opened.
+## Every player connects to the same server on the internet with the token
+## from the login screen. The server owns the town: it says where everyone is,
+## checks each step against the walking speed, relays chat and measures how
+## long a stage run took. Without an account or without internet the game
+## stays in solo mode, and nothing here gets in the way.
 
 signal status_changed(text: String)
 signal players_changed
+signal chat_received(player_name: String, text: String)
+## The server moved the local player (welcome, a step it refused, leaving a stage).
+signal position_corrected(pos: Vector2)
+signal server_error(message: String)
+signal stage_recorded(result: Dictionary)
 
-const DEFAULT_PORT := 7777
-const MAX_PLAYERS := 16
 const SEND_RATE := 10.0
+const RECONNECT_SECONDS := 3.0
+const STAGE_REPLY_SECONDS := 6.0
+## Closing codes after which reconnecting would not help.
+const FINAL_CLOSE_CODES := [4001, 4003, 4009]
+const ERROR_TEXT := {
+	"LEVEL_TOO_LOW": "Seu nível ainda não basta para essa fase.",
+	"STAGE_LOCKED": "Essa fase ainda não abriu.",
+	"CHAT_TOO_FAST": "Calma, espere um pouco para mandar mais mensagens.",
+	"REPLACED": "Seu personagem entrou no jogo em outro aparelho.",
+	"UNAUTHORIZED": "Entre de novo com sua conta para jogar online.",
+	"FORBIDDEN": "Esse personagem não é da sua conta.",
+	"SERVER_FULL": "O mundo está cheio agora. Tente de novo daqui a pouco.",
+	"IN_STAGE": "Você já está numa fase.",
+	"NOT_IN_STAGE": "Você não está numa fase.",
+}
 
-## peer id -> {name, vocation, pos (Vector2), anim, time}
+## server player id -> {name, vocation, level, pos (Vector2), anim, time}
 var remote_players: Dictionary = {}
 var local_name := "Aventureiro"
 var local_vocation := "knight"
+## Stage the server has us in, or empty while in town.
+var in_stage := ""
+## Messages heard in this session, oldest first: {name, text}.
+var chat_log: Array = []
 
-var _peer: ENetMultiplayerPeer = null
+var _ws: WebSocketPeer = null
+var _welcomed := false
+var _hello_sent := false
+var _want_online := false
+var _reconnect_in := -1.0
 var _status := "Sozinho"
+var _last_sent := {}
+var _stage_reply: Dictionary = {}
 
 
 func _ready() -> void:
-	multiplayer.peer_connected.connect(_on_peer_connected)
-	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
-	multiplayer.connected_to_server.connect(func() -> void: _set_status("Conectado à sala"))
-	multiplayer.connection_failed.connect(func() -> void:
-		_close()
-		_set_status("Não foi possível conectar")
-	)
-	multiplayer.server_disconnected.connect(func() -> void:
-		_close()
-		_set_status("A sala foi fechada")
-	)
+	# Keep talking to the server while a menu pauses the game.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 func is_online() -> bool:
-	return _peer != null and _peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED
+	return _ws != null and _welcomed
 
 
-func is_host() -> bool:
-	return is_online() and multiplayer.is_server()
+func is_connecting() -> bool:
+	return _ws != null and not _welcomed
 
 
 func status_text() -> String:
@@ -53,44 +72,53 @@ func player_count() -> int:
 	return remote_players.size() + 1
 
 
-## Opens a room on this device. Returns an empty string or the error.
-func host(port: int = DEFAULT_PORT) -> String:
-	_close()
-	var peer := ENetMultiplayerPeer.new()
-	var err := peer.create_server(port, MAX_PLAYERS)
-	if err != OK:
-		_set_status("Não foi possível abrir a sala")
-		return "Não foi possível abrir a sala na porta %d (erro %d)." % [port, err]
-	_peer = peer
-	multiplayer.multiplayer_peer = peer
-	_set_status("Sala aberta na porta %d" % port)
-	return ""
+## Address of the game server, taken from the API address.
+func server_url() -> String:
+	var base: String = str(ApiClient.base_url).strip_edges().trim_suffix("/")
+	if base.begins_with("https://"):
+		base = "wss://" + base.substr(8)
+	elif base.begins_with("http://"):
+		base = "ws://" + base.substr(7)
+	return base + "/ws"
 
 
-## Joins a room by address. The result comes later through status_changed.
-func join(address: String, port: int = DEFAULT_PORT) -> String:
-	_close()
-	var peer := ENetMultiplayerPeer.new()
-	var err := peer.create_client(address.strip_edges(), port)
-	if err != OK:
-		_set_status("Endereço inválido")
-		return "Não foi possível conectar em %s:%d (erro %d)." % [address, port, err]
-	_peer = peer
-	multiplayer.multiplayer_peer = peer
-	_set_status("Conectando em %s:%d" % [address, port])
-	return ""
+## Connects to the online world. Returns an empty string or why it can't.
+func connect_online() -> String:
+	if not ApiClient.is_logged_in() or not ApiClient.has_active_player():
+		return "Entre com sua conta e escolha um personagem para jogar online."
+	_want_online = true
+	_reconnect_in = -1.0
+	return _open()
 
 
 func leave() -> void:
+	_want_online = false
+	_reconnect_in = -1.0
 	_close()
 	_set_status("Sozinho")
 
 
+func _open() -> String:
+	_close()
+	_ws = WebSocketPeer.new()
+	_ws.inbound_buffer_size = 256 * 1024
+	var err := _ws.connect_to_url(server_url())
+	if err != OK:
+		_ws = null
+		_set_status("Sem conexão")
+		return "Não foi possível falar com o servidor (erro %d)." % err
+	_set_status("Conectando ao mundo")
+	return ""
+
+
 func _close() -> void:
-	if _peer != null:
-		_peer.close()
-	_peer = null
-	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	if _ws != null and _ws.get_ready_state() != WebSocketPeer.STATE_CLOSED:
+		_ws.close(1000, "bye")
+	_ws = null
+	_welcomed = false
+	_hello_sent = false
+	_last_sent = {}
+	in_stage = ""
 	if not remote_players.is_empty():
 		remote_players.clear()
 		players_changed.emit()
@@ -101,35 +129,171 @@ func _set_status(text: String) -> void:
 	status_changed.emit(text)
 
 
-## Called by the town a few times a second with the local player's state.
-func send_state(pos: Vector2, anim: String = "") -> void:
-	if not is_online() or _peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+func _process(delta: float) -> void:
+	if _ws == null:
+		if _want_online and _reconnect_in >= 0.0:
+			_reconnect_in -= delta
+			if _reconnect_in < 0.0:
+				_open()
 		return
-	_receive_state.rpc(pos, local_name, local_vocation, anim)
+	_ws.poll()
+	match _ws.get_ready_state():
+		WebSocketPeer.STATE_OPEN:
+			if not _hello_sent:
+				_hello_sent = true
+				_send({"t": "hello", "token": ApiClient.token, "playerId": int(ApiClient.active_player.get("id", 0))})
+			while _ws != null and _ws.get_available_packet_count() > 0:
+				var parsed: Variant = JSON.parse_string(_ws.get_packet().get_string_from_utf8())
+				if parsed is Dictionary:
+					_handle(parsed)
+		WebSocketPeer.STATE_CLOSED:
+			var code := _ws.get_close_code()
+			_ws = null
+			_close()
+			if code in FINAL_CLOSE_CODES:
+				_want_online = false
+				_set_status("Desconectado")
+			elif _want_online:
+				_reconnect_in = RECONNECT_SECONDS
+				_set_status("Reconectando...")
+			else:
+				_set_status("Sozinho")
 
 
-@rpc("any_peer", "unreliable_ordered", "call_remote")
-func _receive_state(pos: Vector2, player_name: String, vocation: String, anim: String) -> void:
-	var sender := multiplayer.get_remote_sender_id()
-	var is_new := not remote_players.has(sender)
-	remote_players[sender] = {
-		"name": player_name.substr(0, 24),
-		"vocation": vocation.substr(0, 16),
-		"pos": pos,
-		"anim": anim.substr(0, 24),
+func _handle(m: Dictionary) -> void:
+	match str(m.get("t", "")):
+		"welcome":
+			_welcomed = true
+			remote_players.clear()
+			for p in m.get("players", []):
+				_put(p)
+			players_changed.emit()
+			var you: Dictionary = m.get("you", {})
+			position_corrected.emit(Vector2(float(you.get("x", 0)), float(you.get("y", 0))))
+			_set_status("Conectado ao mundo")
+		"joined":
+			_put(m.get("player", {}))
+			players_changed.emit()
+			_set_status("Conectado ao mundo")
+		"left":
+			if remote_players.erase(int(m.get("id", 0))):
+				players_changed.emit()
+				_set_status("Conectado ao mundo")
+		"state":
+			# The server always sends the whole room, so this list replaces ours.
+			var seen := {}
+			var changed := false
+			for p in m.get("players", []):
+				var id := int(p.get("id", 0))
+				seen[id] = true
+				changed = _put(p) or changed
+			for id in remote_players.keys():
+				if not seen.has(id):
+					remote_players.erase(id)
+					changed = true
+			if changed:
+				players_changed.emit()
+		"chat":
+			var entry := {"name": str(m.get("name", "")).substr(0, 24), "text": str(m.get("text", "")).substr(0, 120)}
+			chat_log.append(entry)
+			if chat_log.size() > 50:
+				chat_log.pop_front()
+			var chat := get_node_or_null("/root/ChatManager")
+			if chat != null and chat.has_method("add_message"):
+				chat.add_message("global", entry["name"], entry["text"])
+			chat_received.emit(entry["name"], entry["text"])
+		"correction":
+			position_corrected.emit(Vector2(float(m.get("x", 0)), float(m.get("y", 0))))
+		"stage_entered":
+			in_stage = str(m.get("stageId", ""))
+			remote_players.clear()
+			players_changed.emit()
+			_stage_reply = {"ok": true}
+		"stage_left":
+			in_stage = ""
+			_last_sent = {}
+			position_corrected.emit(Vector2(float(m.get("x", 0)), float(m.get("y", 0))))
+		"stage_recorded":
+			stage_recorded.emit(m)
+		"error":
+			var code := str(m.get("code", ""))
+			var text := str(ERROR_TEXT.get(code, "O servidor recusou: %s" % str(m.get("message", code))))
+			if code in ["LEVEL_TOO_LOW", "STAGE_LOCKED", "IN_STAGE", "NOT_IN_STAGE"] and _stage_reply.is_empty():
+				_stage_reply = {"ok": false, "message": text}
+			server_error.emit(text)
+
+
+func _put(p: Dictionary) -> bool:
+	var id := int(p.get("id", 0))
+	if id <= 0:
+		return false
+	var is_new := not remote_players.has(id)
+	remote_players[id] = {
+		"name": str(p.get("name", "")).substr(0, 24),
+		"vocation": str(p.get("vocation", "knight")).to_lower().substr(0, 16),
+		"level": int(p.get("level", 1)),
+		"pos": Vector2(float(p.get("x", 0)), float(p.get("y", 0))),
+		"anim": str(p.get("anim", "idle")) + str(p.get("dir", "down")),
 		"time": Time.get_ticks_msec(),
 	}
-	if is_new:
-		players_changed.emit()
+	return is_new
 
 
-func _on_peer_connected(_id: int) -> void:
-	if is_host():
-		_set_status("Sala aberta: %d jogadores" % (multiplayer.get_peers().size() + 1))
+func _send(m: Dictionary) -> void:
+	if _ws != null and _ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		_ws.send_text(JSON.stringify(m))
 
 
-func _on_peer_disconnected(id: int) -> void:
-	if remote_players.erase(id):
-		players_changed.emit()
-	if is_host():
-		_set_status("Sala aberta: %d jogadores" % (multiplayer.get_peers().size() + 1))
+## Called by the town a few times a second with the local player's state.
+## `anim` is the sprite's animation name, such as "walkright".
+func send_state(pos: Vector2, anim: String = "") -> void:
+	if not is_online() or not in_stage.is_empty():
+		return
+	var kind := "walk" if anim.begins_with("walk") else "idle"
+	var dir := "down"
+	for d in ["down", "up", "left", "right"]:
+		if anim.ends_with(d):
+			dir = d
+	var msg := {"t": "move", "x": snappedf(pos.x, 0.1), "y": snappedf(pos.y, 0.1), "dir": dir, "anim": kind}
+	if msg == _last_sent:
+		return
+	_last_sent = msg
+	_send(msg)
+
+
+func send_chat(text: String) -> void:
+	var clean := text.strip_edges().substr(0, 120)
+	if clean.is_empty() or not is_online():
+		return
+	_send({"t": "chat", "text": clean})
+
+
+## Asks the server to enter a stage. Returns {ok} or {ok: false, message}.
+## In solo mode there is nothing to ask, so it always says yes.
+func enter_stage(stage_id: String) -> Dictionary:
+	if not is_online():
+		return {"ok": true}
+	_stage_reply = {}
+	_send({"t": "enter_stage", "stageId": stage_id})
+	var waited := 0.0
+	while _stage_reply.is_empty() and waited < STAGE_REPLY_SECONDS and is_online():
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+	if _stage_reply.is_empty():
+		return {"ok": false, "message": "O servidor não respondeu. Tente de novo."}
+	return _stage_reply
+
+
+func leave_stage() -> void:
+	if is_online() and not in_stage.is_empty():
+		_send({"t": "leave_stage"})
+	in_stage = ""
+
+
+## Sends the end of a stage run; the server measures the time itself.
+## Returns false when there is no online run to report.
+func report_stage_result(cleared: bool, kills: int = 0) -> bool:
+	if not is_online() or in_stage.is_empty():
+		return false
+	_send({"t": "stage_result", "cleared": cleared, "kills": maxi(kills, 0)})
+	return true

@@ -23,13 +23,19 @@ export class StageService {
     return this.stages.listProgress(playerId);
   }
 
-  async recordRun(accountId: number, playerId: number, stageId: string, result: StageRunResult) {
+  /** Throws unless this character may enter the stage now. */
+  async assertCanEnter(accountId: number, playerId: number, stageId: string) {
     const player = await this.players.getOwned(accountId, playerId);
     const stage = await this.requireStage(stageId);
     if (!stage.available) throw new AppError("This stage is not open yet", 422, "STAGE_LOCKED");
     if (player.level < stage.levelRequired) {
       throw new AppError(`This stage needs level ${stage.levelRequired}`, 422, "LEVEL_TOO_LOW");
     }
+    return stage;
+  }
+
+  async recordRun(accountId: number, playerId: number, stageId: string, result: StageRunResult) {
+    await this.assertCanEnter(accountId, playerId, stageId);
     return this.stages.recordRun(playerId, stageId, result);
   }
 
