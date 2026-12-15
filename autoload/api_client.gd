@@ -30,6 +30,7 @@ var offline := false
 
 var _save_timer: Timer
 var _vocations_by_name: Dictionary = {}
+var _run: Dictionary = {}
 
 
 func _ready() -> void:
@@ -120,18 +121,36 @@ func sync_active_player() -> Dictionary:
 	return remote
 
 
-func report_stage_run(stage_id: String, cleared: bool, time_seconds: int, score: int, kills: int,
-		experience_gained: int = 0, gold_gained: int = 0) -> Dictionary:
+## Asks the server to start timing a stage run. The server keeps the clock,
+## so a run only counts if it was started here first.
+func start_stage_run(stage_id: String) -> Dictionary:
+	_run = {}
+	if not has_active_player() or stage_id.is_empty():
+		return _fail(0, "Offline")
+	var path := "/players/%d/stages/%s/start" % [int(active_player.id), stage_id]
+	var result := await request("POST", path)
+	if result.ok:
+		_run = {"stage_id": stage_id, "run_id": str(result.data.runId)}
+	return result
+
+
+## Starts a run for the stage whose scene is open, if it is one.
+func start_stage_run_for_scene(scene_path: String) -> void:
+	for stage in StageRegistry.all():
+		if str(stage.get("scene", "")) == scene_path:
+			await start_stage_run(str(stage.get("id", "")))
+			return
+
+
+## Says how the run ended. Time, score, experience and gold are worked out by
+## the server, so the game only sends whether the stage was cleared and the kills.
+func report_stage_run(stage_id: String, cleared: bool, kills: int = 0) -> Dictionary:
 	if not has_active_player():
 		return _fail(0, "Offline")
-	var body := {
-		"cleared": cleared,
-		"timeSeconds": max(time_seconds, 0),
-		"score": max(score, 0),
-		"kills": max(kills, 0),
-		"experienceGained": max(experience_gained, 0),
-		"goldGained": max(gold_gained, 0),
-	}
+	if _run.is_empty() or str(_run.get("stage_id", "")) != stage_id:
+		return _fail(0, "Esta partida não foi iniciada no servidor")
+	var body := {"runId": _run.run_id, "cleared": cleared, "kills": max(kills, 0)}
+	_run = {}
 	return await request("POST", "/players/%d/stages/%s/runs" % [int(active_player.id), stage_id], body)
 
 

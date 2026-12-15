@@ -64,13 +64,14 @@ memória sem mudar nenhuma regra.
 | GET | /players | sim | personagens da conta |
 | POST | /players | sim | cria personagem com bolsa e equipamento vazios |
 | GET | /players/:id | sim | um personagem |
-| PATCH | /players/:id/progress | sim | salva nível, experiência, vida, mana, ouro |
+| PATCH | /players/:id/progress | sim | salva vida e mana; nível, experiência, ouro e habilidades só baixam aqui (quem sobe é o servidor) |
 | GET/PUT | /players/:id/state | sim | save completo do jogo (`game_player_state`) |
 | GET | /players/:id/inventory | sim | bolsa |
 | GET | /players/:id/equipment | sim | equipamento |
 | GET | /players/:id/spells | sim | magias aprendidas |
 | GET | /players/:id/stages | sim | progresso nas fases |
-| POST | /players/:id/stages/:stageId/runs | sim | registra uma partida |
+| POST | /players/:id/stages/:stageId/start | sim | começa uma partida e devolve o `runId`; o servidor marca a hora |
+| POST | /players/:id/stages/:stageId/runs | sim | encerra a partida com `{runId, cleared, kills}`; tempo e pontos vêm do servidor |
 | GET | /stages, /stages/:id/leaderboard | não | fases e ranking |
 | GET | /vocations | não | vocações |
 | GET | /items, /items/types, /items/:id | não | catálogo de itens |
@@ -105,8 +106,9 @@ várias vezes por segundo, e o jogo fica ouvindo o tempo todo.
 O que o servidor confere contra trapaça (números em `src/realtime/world-rules.ts`):
 
 - Cada passo precisa caber na velocidade máxima (corrida com dash e uma folga
-  para a rede) e dentro do mapa. Teleporte ou posição fora do mapa: o
-  servidor manda `correction` e o jogador volta para onde estava.
+  para a rede), dentro do mapa e fora das paredes da cidade, sem atravessar
+  nenhuma no caminho. Teleporte, parede ou posição fora do mapa: o servidor
+  manda `correction` e o jogador volta para onde estava.
 - O tempo da fase é medido pelo servidor. Vitória antes de 290 segundos não
   conta, e o número de abates é limitado a 6 por segundo de jogo.
 - Chat: até 120 caracteres, sem caracteres de controle, no máximo 5 mensagens
@@ -116,13 +118,41 @@ O que o servidor confere contra trapaça (números em `src/realtime/world-rules.
 - Um personagem só fica conectado num lugar: entrar de novo derruba a conexão antiga.
 - Até 500 conexões ao mesmo tempo.
 
-Ainda não conferido pelo servidor: as paredes de dentro da cidade (só os
-limites do mapa) e o combate dentro das fases, que continua rodando no aparelho.
+As paredes vêm de `world/town/data/hub_layout.json`, o mesmo arquivo que o
+Godot usa para desenhar a cidade, copiadas para `src/realtime/town-map.ts`.
+Depois de mudar a cidade, rode `npm run sync:town`; um teste avisa se as duas
+cópias ficarem diferentes.
+
+Jogando sozinho (sem o mundo online), a regra é a mesma pelas rotas HTTP: a
+fase chama `/start` ao abrir, e no fim o jogo só diz se venceu e quantos
+monstros matou. O servidor mede o tempo, calcula os pontos e aceita cada
+`runId` uma vez só, por até 2 horas. Esses `runId` ficam na memória do
+servidor, então uma partida aberta se perde se ele reiniciar, e com mais de
+uma cópia do servidor rodando seria preciso guardá-los no banco.
+
+Ainda não conferido pelo servidor: o combate dentro das fases, que continua
+rodando no aparelho. Por isso as partidas ainda não dão experiência nem ouro
+pelo servidor.
 
 ## Hospedagem (Render, Railway ou Fly.io)
 
 O `Dockerfile` monta a API e o mundo online numa imagem só. Ao iniciar, ela
 aplica as migrações (só cria tabelas novas) e sobe o servidor.
+
+### Jeito mais rápido: Render
+
+O arquivo `render.yaml` na raiz do repositório já descreve o serviço.
+
+1. No Render, escolha **New > Blueprint** e selecione este repositório.
+2. O Render pede o `DATABASE_URL`: cole ali a conexão do Neon (com
+   `?sslmode=require`). O `JWT_SECRET` é gerado sozinho.
+3. Quando terminar, abra `https://<seu-servidor>/health`.
+4. No jogo, aponte para `https://<seu-servidor>` (passo 4 abaixo).
+
+No plano grátis o Render desliga o serviço depois de um tempo parado, e a
+primeira conexão seguinte demora alguns segundos.
+
+### Qualquer serviço
 
 1. Crie a conta no serviço e um novo serviço web a partir deste repositório,
    com a pasta `tibia-back-end` como raiz e o `Dockerfile` dela.

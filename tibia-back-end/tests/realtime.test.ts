@@ -156,6 +156,29 @@ describe("online world", () => {
     expect(progress.json().items[0]).toMatchObject({ stageId: "dark_forest", runs: 2, clears: 1 });
   });
 
+  it("does not let a player walk through the town's walls", async () => {
+    await start();
+    const a = await online("a@example.com", "Aldo");
+    // The fountain block sits at 736..832 x 640..704, right above the spawn point.
+    now += 1_000;
+    await a.sock.send({ t: "move", x: 784, y: 760 });
+    now += 1_000;
+    await a.sock.send({ t: "move", x: 784, y: 680 });
+    expect(await a.sock.next("correction")).toMatchObject({ x: 784, y: 760 });
+    // Stepping right through it in one move is refused too.
+    now += 1_000;
+    await a.sock.send({ t: "move", x: 784, y: 600 });
+    expect(await a.sock.next("correction")).toMatchObject({ x: 784, y: 760 });
+    // Going round it works.
+    now += 1_000;
+    await a.sock.send({ t: "move", x: 860, y: 760 });
+    now += 1_000;
+    await a.sock.send({ t: "move", x: 860, y: 600 });
+    now += 1_000;
+    await a.sock.send({ t: "move", x: 860, y: 590 });
+    expect(a.sock.closedNow).toBeNull();
+  });
+
   it("slows down chat spam and replaces an older connection of the same character", async () => {
     await start();
     const a = await online("a@example.com", "Aldo");

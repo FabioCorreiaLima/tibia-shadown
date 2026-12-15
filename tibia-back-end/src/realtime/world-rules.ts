@@ -4,8 +4,13 @@
  * fastest walker moves 90 px/s, a dash reaches 250 px/s, and an arena run
  * lasts 300 seconds before the stage counts as cleared.
  */
+import { TOWN_LAYOUT } from "./town-map.js";
+
 export const WORLD_RULES = {
-  town: { width: 1536, height: 1280, spawnX: 784, spawnY: 896 },
+  town: {
+    width: TOWN_LAYOUT.size[0], height: TOWN_LAYOUT.size[1],
+    spawnX: TOWN_LAYOUT.spawn[0], spawnY: TOWN_LAYOUT.spawn[1],
+  },
   /** Highest speed accepted, in pixels per second (dash plus some slack). */
   maxSpeed: 320,
   /** Extra distance forgiven on each move, for network jitter. */

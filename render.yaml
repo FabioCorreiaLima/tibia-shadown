@@ -1,0 +1,24 @@
+# Render blueprint for the game server (API + online world in one service).
+# In Render: New > Blueprint, pick this repository. Render asks for DATABASE_URL
+# when it creates the service; paste the Neon address there, never in this file.
+services:
+  - type: web
+    name: tibia-back-end
+    runtime: docker
+    dockerfilePath: ./tibia-back-end/Dockerfile
+    dockerContext: ./tibia-back-end
+    buildFilter:
+      paths:
+        - tibia-back-end/**
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        value: "*"
+      - key: TRUST_PROXY
+        value: "true"
