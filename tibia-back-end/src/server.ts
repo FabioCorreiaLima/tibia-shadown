@@ -2,10 +2,11 @@ import { loadEnv } from "./config/env.js";
 import { createPool } from "./database/pool.js";
 import { createServices } from "./container.js";
 import { buildApp } from "./app.js";
+import { mailerFromEnv } from "./shared/mail/mailer.js";
 
 const env = loadEnv();
 const db = createPool(env.DATABASE_URL);
-const app = await buildApp({ env, db, services: createServices(db) });
+const app = await buildApp({ env, db, services: createServices(db, mailerFromEnv(env)) });
 
 const shutdown = async () => {
   await app.close();

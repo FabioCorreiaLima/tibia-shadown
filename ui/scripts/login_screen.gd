@@ -4,19 +4,18 @@ const CHARACTER_SELECT_SCENE := "res://ui/scenes/CharacterSelectScreen.tscn"
 const HUB_SCENE := "res://world/town/hub_world.tscn"
 const CharacterForm = preload("res://ui/scripts/character_form.gd")
 const DEFAULT_LOGIN_LOGO: Texture2D = preload("res://ui/art/images/logo_tibia.png")
-const FACEBOOK_LOGO: Texture2D = preload("res://ui/art/fonts_pack/uı-logos/uı-logos/u211.png")
+const ICON_GOOGLE: Texture2D = preload("res://ui/art/icons/google.png")
+const ICON_FACEBOOK: Texture2D = preload("res://ui/art/icons/facebook.png")
+const ICON_X: Texture2D = preload("res://ui/art/icons/x.png")
+const ICON_EYE_OPEN: Texture2D = preload("res://ui/art/icons/eye_open.png")
+const ICON_EYE_CLOSED: Texture2D = preload("res://ui/art/icons/eye_closed.png")
+const ICON_BACK: Texture2D = preload("res://ui/art/icons/back.png")
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 
 const COLOR_PEACH := PixelUI.PEACH
 const COLOR_INK := PixelUI.INK
 const COLOR_TERRACOTTA := PixelUI.TERRACOTTA
 const COLOR_LINE := Color("#A8843E")
-
-signal login_submitted(email: String, password: String)
-signal create_account_pressed(email: String, password: String, class_id: String)
-signal forgot_password_pressed
-signal social_login_pressed(provider: String)
-
 
 @export var background_art: Texture2D
 @export var logo_art: Texture2D
@@ -36,6 +35,16 @@ var _content_box: VBoxContainer
 var _login_form: VBoxContainer
 var _signup_form: VBoxContainer
 var _signup_mode := false
+var _forgot_form: VBoxContainer
+var _forgot_email: LineEdit
+var _forgot_code: LineEdit
+var _forgot_password: LineEdit
+var _forgot_repeat: LineEdit
+var _forgot_ask_box: VBoxContainer
+var _forgot_code_box: VBoxContainer
+var _forgot_info: Label
+var _send_code_button: Button
+var _reset_button: Button
 var _laying_out := false
 var _signup_email: LineEdit
 var _signup_password: LineEdit
@@ -123,7 +132,9 @@ func _build_ui() -> void:
 	stack.add_child(_login_form)
 	_signup_form = _build_signup_form()
 	stack.add_child(_signup_form)
-	_show_mode(false)
+	_forgot_form = _build_forgot_form()
+	stack.add_child(_forgot_form)
+	_show_mode("login")
 
 	# Rodapé de versão
 	var version := PixelUI.make_label("v1.7.1", 12, PixelUI.LIGHT_TEXT, false)
@@ -166,10 +177,7 @@ func _build_login_form() -> VBoxContainer:
 
 	var forgot_link := _make_link_button("Esqueceu a senha?", HORIZONTAL_ALIGNMENT_RIGHT)
 	forgot_link.size_flags_horizontal = Control.SIZE_SHRINK_END
-	forgot_link.pressed.connect(func() -> void:
-		forgot_password_pressed.emit()
-		PixelUI.show_toast(self, "Recuperação de senha em breve.", PixelUI.GOLD)
-	)
+	forgot_link.pressed.connect(func() -> void: _show_mode("forgot"))
 	options_row.add_child(forgot_link)
 
 	_enter_button = PixelUI.make_button("Entrar", Vector2(0, 48), true)
@@ -177,7 +185,7 @@ func _build_login_form() -> VBoxContainer:
 	form.add_child(_enter_button)
 
 	var create_button := PixelUI.make_button("Criar conta", Vector2(0, 42))
-	create_button.pressed.connect(func() -> void: _show_mode(true))
+	create_button.pressed.connect(func() -> void: _show_mode("signup"))
 	form.add_child(create_button)
 
 	# Social login
@@ -188,29 +196,16 @@ func _build_login_form() -> VBoxContainer:
 	social_row.add_theme_constant_override("separation", 10)
 	form.add_child(social_row)
 
-	for provider in ["Google", "Facebook", "X"]:
-		var mark := "G" if provider == "Google" else ("f" if provider == "Facebook" else "X")
-		var social_btn := PixelUI.make_button(mark, Vector2(44, 40))
+	var marks := {"Google": ICON_GOOGLE, "Facebook": ICON_FACEBOOK, "X": ICON_X}
+	for provider in marks:
+		var social_btn := PixelUI.make_button("", Vector2(48, 42))
 		PixelUI.skin_button(social_btn, "navy")
 		social_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		social_btn.tooltip_text = "Entrar com %s" % provider
 		social_btn.pressed.connect(func() -> void:
-			social_login_pressed.emit(provider)
 			PixelUI.show_toast(self, "Login com %s em desenvolvimento." % provider, PixelUI.BLUE)
 		)
-		if provider == "Facebook":
-			social_btn.text = ""
-			var icon_center := CenterContainer.new()
-			icon_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			icon_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var facebook_icon := TextureRect.new()
-			facebook_icon.texture = FACEBOOK_LOGO
-			facebook_icon.custom_minimum_size = Vector2(20, 20)
-			facebook_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			facebook_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			facebook_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			icon_center.add_child(facebook_icon)
-			social_btn.add_child(icon_center)
+		_put_icon(social_btn, marks[provider], 24)
 		social_row.add_child(social_btn)
 	return form
 
@@ -256,9 +251,123 @@ func _build_signup_form() -> VBoxContainer:
 	form.add_child(_start_button)
 
 	var back_link := _make_link_button("Já tenho conta? Entrar", HORIZONTAL_ALIGNMENT_CENTER)
-	back_link.pressed.connect(func() -> void: _show_mode(false))
+	back_link.pressed.connect(func() -> void: _show_mode("login"))
 	form.add_child(back_link)
 	return form
+
+
+## "Esqueci a senha": first the e-mail, then the code that arrives
+## there and the new password.
+func _build_forgot_form() -> VBoxContainer:
+	var form := VBoxContainer.new()
+	form.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	form.add_theme_constant_override("separation", 10)
+
+	form.add_child(PixelUI.make_label("Recuperar senha", 24, PixelUI.GOLD, true))
+	_forgot_info = PixelUI.make_label("", 13, PixelUI.MUTED_TEXT, true)
+	_forgot_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	form.add_child(_forgot_info)
+
+	_forgot_ask_box = VBoxContainer.new()
+	_forgot_ask_box.add_theme_constant_override("separation", 10)
+	form.add_child(_forgot_ask_box)
+	_forgot_email = _add_field(_forgot_ask_box, "E-mail da conta", "seu@email.com")
+	_forgot_email.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
+	_forgot_email.text_submitted.connect(func(_txt: String) -> void: _submit_forgot())
+	_send_code_button = PixelUI.make_button("Enviar código", Vector2(0, 48), true)
+	_send_code_button.pressed.connect(_submit_forgot)
+	_forgot_ask_box.add_child(_send_code_button)
+
+	_forgot_code_box = VBoxContainer.new()
+	_forgot_code_box.add_theme_constant_override("separation", 10)
+	form.add_child(_forgot_code_box)
+	_forgot_code = _add_field(_forgot_code_box, "Código", "6 números")
+	_forgot_code.max_length = 6
+	_forgot_code.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+	_forgot_password = _add_password(_forgot_code_box, "Nova senha", "6 letras ou mais")
+	_forgot_repeat = _add_password(_forgot_code_box, "Repita a nova senha", "Digite a senha de novo")
+	_forgot_code.text_submitted.connect(func(_txt: String) -> void: _forgot_password.grab_focus())
+	_forgot_password.text_submitted.connect(func(_txt: String) -> void: _forgot_repeat.grab_focus())
+	_forgot_repeat.text_submitted.connect(func(_txt: String) -> void: _submit_reset())
+	_reset_button = PixelUI.make_button("Trocar senha", Vector2(0, 48), true)
+	_reset_button.pressed.connect(_submit_reset)
+	_forgot_code_box.add_child(_reset_button)
+	var again_link := _make_link_button("Não chegou? Enviar outro código", HORIZONTAL_ALIGNMENT_CENTER)
+	again_link.pressed.connect(func() -> void: _show_forgot_step(false))
+	_forgot_code_box.add_child(again_link)
+
+	var back_link := _make_link_button("Voltar para Entrar", HORIZONTAL_ALIGNMENT_CENTER)
+	back_link.icon = ICON_BACK
+	back_link.expand_icon = false
+	back_link.add_theme_constant_override("icon_max_width", 18)
+	# Shrunk to its text so the arrow sits right next to the words.
+	back_link.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	back_link.pressed.connect(func() -> void: _show_mode("login"))
+	form.add_child(back_link)
+	return form
+
+
+func _show_forgot_step(code_step: bool) -> void:
+	_forgot_ask_box.visible = not code_step
+	_forgot_code_box.visible = code_step
+	if code_step:
+		_forgot_info.text = "Se %s tiver uma conta, o código chega em alguns minutos. Ele vale por 30 minutos. Confira também a caixa de spam." % _forgot_email.text.strip_edges()
+	else:
+		_forgot_info.text = "Digite o e-mail da sua conta e enviaremos um código de 6 números para criar uma senha nova."
+	call_deferred("_update_responsive_layout")
+
+
+func _submit_forgot() -> void:
+	if _busy:
+		return
+	var email := _forgot_email.text.strip_edges()
+	if not email.contains("@") or not email.contains("."):
+		PixelUI.show_toast(self, "Digite um e-mail válido.", PixelUI.TERRACOTTA)
+		return
+	_set_busy(true)
+	PixelUI.show_toast(self, "Enviando o código...", PixelUI.PEACH)
+	var result: Dictionary = await ApiClient.forgot_password(email)
+	_set_busy(false)
+	if result.get("ok", false):
+		_forgot_code.text = ""
+		_show_forgot_step(true)
+		_forgot_code.grab_focus()
+		return
+	if int(result.get("status", 0)) == 503:
+		PixelUI.show_toast(self, "A recuperação de senha ainda não está ligada no servidor.", PixelUI.TERRACOTTA)
+		return
+	_show_error(result)
+
+
+func _submit_reset() -> void:
+	if _busy:
+		return
+	var code := _forgot_code.text.strip_edges()
+	var password := _forgot_password.text
+	if code.length() != 6 or not code.is_valid_int():
+		PixelUI.show_toast(self, "O código tem 6 números.", PixelUI.TERRACOTTA)
+		return
+	if password.length() < 6:
+		PixelUI.show_toast(self, "A senha precisa ter 6 letras ou mais.", PixelUI.TERRACOTTA)
+		return
+	if password != _forgot_repeat.text:
+		PixelUI.show_toast(self, "As duas senhas não são iguais.", PixelUI.TERRACOTTA)
+		return
+	_set_busy(true)
+	var result: Dictionary = await ApiClient.reset_password(_forgot_email.text, code, password)
+	_set_busy(false)
+	if result.get("ok", false):
+		_forgot_password.text = ""
+		_forgot_repeat.text = ""
+		_email_field.text = _forgot_email.text.strip_edges()
+		_password_field.text = ""
+		_show_mode("login")
+		PixelUI.show_toast(self, "Senha trocada. Entre com a senha nova.", PixelUI.GREEN)
+		return
+	if int(result.get("status", 0)) == 400:
+		PixelUI.show_toast(self, "Código errado ou vencido. Confira o e-mail ou peça outro código.", PixelUI.TERRACOTTA)
+		return
+	_show_error(result)
 
 
 func _add_field(form: VBoxContainer, label_text: String, placeholder: String) -> LineEdit:
@@ -287,28 +396,53 @@ func _add_password(form: VBoxContainer, label_text: String, placeholder: String)
 	field.secret = true
 	PixelUI.style_line_edit(field)
 	row.add_child(field)
-	var eye := PixelUI.make_button("Ver", Vector2(56, 44))
+	var eye := PixelUI.make_button("", Vector2(52, 44))
 	eye.size_flags_horizontal = Control.SIZE_SHRINK_END
-	eye.add_theme_font_size_override("font_size", 13)
+	eye.tooltip_text = "Mostrar senha"
+	var eye_icon := _put_icon(eye, ICON_EYE_OPEN, 26)
 	eye.pressed.connect(func() -> void:
 		field.secret = not field.secret
-		eye.text = "Ver" if field.secret else "Ocult."
+		eye_icon.texture = ICON_EYE_OPEN if field.secret else ICON_EYE_CLOSED
+		eye.tooltip_text = "Mostrar senha" if field.secret else "Esconder senha"
 	)
 	row.add_child(eye)
 	return field
 
 
-func _show_mode(signup: bool) -> void:
-	_signup_mode = signup
-	_login_form.visible = not signup
-	_signup_form.visible = signup
-	if signup:
+## "login", "signup" or "forgot".
+func _show_mode(mode: String) -> void:
+	_signup_mode = mode == "signup"
+	_login_form.visible = mode == "login"
+	_signup_form.visible = mode == "signup"
+	_forgot_form.visible = mode == "forgot"
+	if mode == "signup":
 		if _signup_email.text.is_empty():
 			_signup_email.text = _email_field.text.strip_edges()
 		_character_form.load_worlds()
+	elif mode == "forgot":
+		if _forgot_email.text.is_empty():
+			_forgot_email.text = _email_field.text.strip_edges()
+		_show_forgot_step(false)
 	if _scroll != null:
 		_scroll.scroll_vertical = 0
 	call_deferred("_update_responsive_layout")
+
+
+## Puts an icon in the middle of a button that has no text.
+func _put_icon(btn: Button, texture: Texture2D, side: float) -> TextureRect:
+	btn.text = ""
+	var holder := CenterContainer.new()
+	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var icon := TextureRect.new()
+	icon.texture = texture
+	icon.custom_minimum_size = Vector2(side, side)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(icon)
+	btn.add_child(holder)
+	return icon
 
 
 func _make_link_button(text_value: String, align: HorizontalAlignment) -> Button:
@@ -370,7 +504,6 @@ func _submit_login() -> void:
 		return
 	var email := _email_field.text.strip_edges()
 	var password := _password_field.text
-	login_submitted.emit(email, password)
 	_remember_login(email)
 	if email.is_empty() or password.is_empty():
 		PixelUI.show_toast(self, "Preencha e-mail e senha.", PixelUI.TERRACOTTA)
@@ -403,7 +536,6 @@ func _submit_register() -> void:
 		PixelUI.show_toast(self, problem, PixelUI.TERRACOTTA)
 		return
 	var class_id: String = _character_form.selected_class
-	create_account_pressed.emit(email, password, class_id)
 	_remember_login(email)
 	_set_busy(true)
 	PixelUI.show_toast(self, "Criando sua conta...", PixelUI.PEACH)
@@ -456,6 +588,10 @@ func _set_busy(on: bool) -> void:
 		_start_button.disabled = on
 	if _enter_button != null:
 		_enter_button.disabled = on
+	if _send_code_button != null:
+		_send_code_button.disabled = on
+	if _reset_button != null:
+		_reset_button.disabled = on
 
 
 func _remember_login(email: String) -> void:

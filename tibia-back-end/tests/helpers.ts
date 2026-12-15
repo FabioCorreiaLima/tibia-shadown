@@ -10,10 +10,14 @@ import { PlayerService } from "../src/modules/players/player.service.js";
 import { InMemoryStageRepository } from "../src/modules/stages/stage.memory-repository.js";
 import { StageService } from "../src/modules/stages/stage.service.js";
 import { DjangoPasswordHasher } from "../src/shared/security/django-password.js";
+import { InMemoryPasswordResetRepository } from "../src/modules/auth/password-reset.repository.js";
+import { PasswordResetService } from "../src/modules/auth/password-reset.service.js";
+import { MemoryMailer } from "../src/shared/mail/mailer.js";
+import type { Mailer } from "../src/shared/mail/mailer.js";
 import type { VocationRepository } from "../src/modules/vocations/vocation.repository.js";
 
 /** Builds the real app on top of in-memory repositories. */
-export async function buildTestApp(options: { authRateLimit?: number; clock?: () => number } = {}) {
+export async function buildTestApp(options: { authRateLimit?: number; clock?: () => number; mailer?: Mailer } = {}) {
   const uow = new NoopUnitOfWork();
   const users = new InMemoryUserRepository();
   const playerRepo = new InMemoryPlayerRepository(new Map([[1, "Knight"], [2, "Sorcerer"], [3, "Paladin"], [4, "Druid"]]));
@@ -30,9 +34,13 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
       { id: 4, name: "Druid", description: "" },
     ],
   };
+  // Few iterations so tests stay fast; the format is the same.
+  const hasher = new DjangoPasswordHasher(1_000);
+  const mailer = options.mailer ?? new MemoryMailer();
+  const resetCodes = new InMemoryPasswordResetRepository();
   const services: AppServices = {
-    // Few iterations so tests stay fast; the format is the same.
-    auth: new AuthService(users, new DjangoPasswordHasher(1_000), uow),
+    auth: new AuthService(users, hasher, uow),
+    resets: new PasswordResetService(users, resetCodes, hasher, mailer, uow, options.clock),
     players,
     gameState: new GameStateService(new InMemoryGameStateRepository(), players),
     stages: new StageService(stageRepo, players, options.clock),
@@ -46,5 +54,5 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     services,
     clock: options.clock,
   });
-  return { app, users, playerRepo, stageRepo };
+  return { app, users, playerRepo, stageRepo, mailer, resetCodes };
 }

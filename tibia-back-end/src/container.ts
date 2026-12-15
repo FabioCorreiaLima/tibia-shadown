@@ -3,6 +3,9 @@ import { PgUnitOfWork } from "./database/unit-of-work.js";
 import { DjangoPasswordHasher } from "./shared/security/django-password.js";
 import { AuthService } from "./modules/auth/auth.service.js";
 import { PgUserRepository } from "./modules/auth/user.pg-repository.js";
+import { PgPasswordResetRepository } from "./modules/auth/password-reset.pg-repository.js";
+import { PasswordResetService } from "./modules/auth/password-reset.service.js";
+import type { Mailer } from "./shared/mail/mailer.js";
 import { PgPlayerRepository } from "./modules/players/player.pg-repository.js";
 import { PlayerService } from "./modules/players/player.service.js";
 import { PgGameStateRepository } from "./modules/game-state/game-state.pg-repository.js";
@@ -32,6 +35,7 @@ import { StageService } from "./modules/stages/stage.service.js";
  */
 export interface AppServices {
   auth: AuthService;
+  resets?: PasswordResetService;
   players: PlayerService;
   gameState: GameStateService;
   stages: StageService;
@@ -46,12 +50,15 @@ export interface AppServices {
 }
 
 /** Wires the PostgreSQL repositories into the services. The only place that knows both. */
-export function createServices(db: Db): AppServices {
+export function createServices(db: Db, mailer: Mailer): AppServices {
   const uow = new PgUnitOfWork(db);
+  const users = new PgUserRepository(db);
+  const hasher = new DjangoPasswordHasher();
   const players = new PlayerService(new PgPlayerRepository(db), uow);
   const spells = new PgSpellRepository(db);
   return {
-    auth: new AuthService(new PgUserRepository(db), new DjangoPasswordHasher(), uow),
+    auth: new AuthService(users, hasher, uow),
+    resets: new PasswordResetService(users, new PgPasswordResetRepository(db), hasher, mailer, uow),
     players,
     gameState: new GameStateService(new PgGameStateRepository(db), players),
     stages: new StageService(new PgStageRepository(db), players),

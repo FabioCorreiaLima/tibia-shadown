@@ -79,6 +79,18 @@ func register(email: String, password: String, character_name: String, class_id:
 	return result
 
 
+## Asks the server to e-mail a 6-digit code.  The answer is the same
+## whether or not the address has an account.
+func forgot_password(email: String) -> Dictionary:
+	return await request("POST", "/auth/forgot-password", {"email": email.strip_edges()}, false)
+
+
+## Sets a new password with the code from the e-mail.
+func reset_password(email: String, code: String, new_password: String) -> Dictionary:
+	var body := {"email": email.strip_edges(), "code": code.strip_edges(), "password": new_password}
+	return await request("POST", "/auth/reset-password", body, false)
+
+
 ## Worlds the player can pick when creating a character.
 func list_servers() -> Dictionary:
 	return await request("GET", "/servers", null, false)
@@ -121,30 +133,6 @@ func logout() -> void:
 
 func list_players() -> Dictionary:
 	return await request("GET", "/players")
-
-
-## Finds this account's character for the chosen class, or creates one.
-func ensure_player_for_class(class_id: String, preferred_name: String) -> Dictionary:
-	var vocation_id := await _vocation_id_for(class_id)
-	if vocation_id <= 0:
-		return _fail(422, "Vocação não encontrada no servidor.")
-	var listed := await list_players()
-	if not listed.ok:
-		return listed
-	for p in listed.data.get("items", []):
-		if int(p.get("vocationId", -1)) == vocation_id:
-			active_player = p
-			return {"ok": true, "status": 200, "data": p, "error": ""}
-	var vocation_title := str(CLASS_TO_VOCATION.get(class_id, class_id.capitalize()))
-	var names := [_clean_name(preferred_name), "%s %s" % [_clean_name(preferred_name), vocation_title]]
-	var created := {}
-	for candidate in names:
-		created = await request("POST", "/players", {"name": candidate, "vocationId": vocation_id})
-		if created.ok or created.status != 409:
-			break
-	if created.ok:
-		active_player = created.data
-	return created
 
 
 ## Loads the server save into the game, or uploads the local one if the
@@ -287,15 +275,6 @@ func _vocation_id_for(class_id: String) -> int:
 				_vocations_by_name[str(v.get("name", "")).to_lower()] = int(v.get("id", 0))
 	var wanted := str(CLASS_TO_VOCATION.get(class_id, class_id)).to_lower()
 	return int(_vocations_by_name.get(wanted, 0))
-
-
-func _clean_name(raw: String) -> String:
-	var regex := RegEx.new()
-	regex.compile("[^A-Za-zÀ-ÿ' -]")
-	var cleaned := regex.sub(raw, "", true).strip_edges()
-	if cleaned.length() < 3:
-		cleaned = "Aventureiro"
-	return cleaned.substr(0, 20)
 
 
 func _fail(status: int, message: String) -> Dictionary:

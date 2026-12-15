@@ -52,7 +52,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
 
   await app.register(healthRoutes, { db });
   await app.register(authRoutes, {
-    auth: s.auth, attemptsPer15Min: env.AUTH_RATE_LIMIT, players: s.players, vocations: s.vocations, world: s.world,
+    auth: s.auth, attemptsPer15Min: env.AUTH_RATE_LIMIT, players: s.players, vocations: s.vocations, world: s.world, resets: s.resets,
   });
   await app.register(playerRoutes, { players: s.players });
   await app.register(gameStateRoutes, { gameState: s.gameState });

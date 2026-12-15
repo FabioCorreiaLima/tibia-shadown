@@ -64,6 +64,8 @@ memória sem mudar nenhuma regra.
 | GET | /health | não | estado da API e do banco |
 | POST | /auth/register | não | cria login (`home_customuser`), conta (`home_account`) e, com `character`, o primeiro personagem, tudo de uma vez |
 | POST | /auth/login | não | entra e devolve o token |
+| POST | /auth/forgot-password | não | manda por e-mail um código de 6 números (responde 202 sempre, exista a conta ou não) |
+| POST | /auth/reset-password | não | troca a senha com o código (`email`, `code`, `password`) |
 | GET | /auth/me | sim | dados da sessão |
 | GET | /players | sim | personagens da conta |
 | POST | /players | sim | cria personagem com bolsa e equipamento vazios |
@@ -105,6 +107,23 @@ POST /auth/register
 `vocation` pode ser o nome ou `vocationId`; `serverId` é opcional e vem de
 `GET /servers`. Se o nome do personagem já existir (409) ou a vocação não
 existir (404), nada é gravado: nem a conta nem o personagem.
+
+## Esqueci a senha
+
+1. O jogo manda `POST /auth/forgot-password` com o e-mail.
+2. Se o e-mail tiver conta, o servidor grava um código de 6 números em
+   `game_password_reset` (só o hash, nunca o código) e manda o código por e-mail.
+   O código vale 30 minutos, aceita 5 tentativas erradas e um código novo
+   cancela o anterior.
+3. O jogo manda `POST /auth/reset-password` com e-mail, código e senha nova.
+   A senha nova vai para `home_customuser` no mesmo formato do site (Django).
+
+O envio usa o [Resend](https://resend.com). No servidor, defina
+`RESEND_API_KEY` e `MAIL_FROM` (um remetente de um domínio verificado no
+Resend, por exemplo `Tibia Shadown <nao-responda@seudominio.com>`). Sem essas
+duas variáveis, em produção a rota responde 503 e o jogo avisa que a
+recuperação ainda não está ligada; em desenvolvimento o código aparece no
+console do servidor.
 
 ## Mundo online (/ws)
 
@@ -177,6 +196,7 @@ faltarem em `home_vocation`; nunca alteram ou apagam tabelas do site.
 | 001 | fases (`game_stage`), progresso e histórico de partidas |
 | 002 | abre a Cripta e o Pântano |
 | 003 | acrescenta Knight, Paladin, Sorcerer e Druid em `home_vocation` se faltarem, e cria `game_stage_open_run` para guardar as partidas em andamento |
+| 004 | cria `game_password_reset` para os códigos de "Esqueci a senha" |
 
 ### Jeito mais rápido: Render
 
