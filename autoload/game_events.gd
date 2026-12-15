@@ -3,6 +3,10 @@ extends Node
 signal experience_vial_collected(number)
 signal ability_upgrade_added(upgrade: AbilityUpgrade, current_upgrades: Dictionary)
 signal player_damaged
+signal enemy_killed
+
+## Monsters killed in the current stage; the stage resets it when it starts.
+var stage_kills := 0
 
 func emit_experience_vial_collected(number: float) -> void:
 	experience_vial_collected.emit(number)
@@ -12,3 +16,7 @@ func emit_ability_upgrade_added(upgrade: AbilityUpgrade, current_upgrades: Dicti
 
 func emit_player_damaged():
 	player_damaged.emit()
+
+func emit_enemy_killed() -> void:
+	stage_kills += 1
+	enemy_killed.emit()

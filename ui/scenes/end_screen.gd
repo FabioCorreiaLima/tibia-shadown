@@ -91,10 +91,10 @@ func _report_run() -> void:
 		return
 	var cleared := not _defeated
 	# Online, the server measures the run itself; this only says how it ended.
-	if NetworkManager.report_stage_result(cleared, 0):
+	if NetworkManager.report_stage_result(cleared, GameEvents.stage_kills):
 		return
 	# Solo, the server timed the run from when the stage opened.
-	ApiClient.report_stage_run(stage_id, cleared, 0)
+	ApiClient.report_stage_run(stage_id, cleared, GameEvents.stage_kills)
 
 
 func _current_stage_id() -> String:

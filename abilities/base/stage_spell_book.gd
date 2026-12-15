@@ -216,6 +216,12 @@ func cooldown_fraction(spell_name: String) -> float:
 	return clampf(left / maxf(copy.cooldown, 0.01), 0.0, 1.0)
 
 
+func cooldown_seconds(spell_name: String) -> float:
+	if not _copies.has(spell_name) or caster == null:
+		return 0.0
+	return maxf(float(caster._cooldown_remaining.get(_copies[spell_name], 0.0)), 0.0)
+
+
 func _process(delta: float) -> void:
 	if player == null or caster == null or not is_instance_valid(player):
 		return

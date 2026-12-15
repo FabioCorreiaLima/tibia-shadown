@@ -54,6 +54,35 @@ func _run() -> void:
 	book.apply_upgrade(learn[0])
 	_check(book.order.size() == 2, "learned a second spell")
 	print("spells: ", book.order, " ranks ", book.order.map(func(k): return book.rank(k)))
+	# close the choice and check the top bar and the revive flow
+	for c in um.get_children():
+		if c.has_signal("upgrade_selected"):
+			c.queue_free()
+	paused = false
+	await process_frame
+	await process_frame
+	var hud: Node = null
+	for c in current_scene.get_children():
+		if c is CanvasLayer and c.get("health_bar") != null:
+			hud = c
+	_check(hud != null, "stage has the HUD")
+	var bar: Node = hud.find_child("SpellBar", true, false) if hud != null else null
+	_check(bar != null and bar.get_child_count() == 2, "spell icons sit in the top panel")
+	var player = current_scene.get_node("%Player")
+	var health = player.health_component
+	health.damage(health.current_health + 10.0)
+	await process_frame
+	var popup: Node = null
+	for c in current_scene.get_children():
+		if c.has_signal("revived"):
+			popup = c
+	_check(popup != null, "death shows the revive window")
+	_check(paused, "revive window pauses the stage")
+	if popup != null:
+		popup.revived.emit()
+	await process_frame
+	_check(not paused, "revive resumes the stage")
+	_check(is_instance_valid(player) and health.current_health == health.max_health, "revive restores full life")
 	if failures == 0:
 		print("STAGE_SPELLS_TEST_PASSED")
 	else:

@@ -19,10 +19,11 @@ const FIRST_CHARGE := 2
 const CHARGE_GROWTH_EVERY := 5
 
 signal charge_updated(current: float, target: float, charges: int, max_charges: int)
+## The stage HUD listens for this to show the spells at the top.
+signal spell_book_ready(book: StageSpellBook)
 
 var charge := 0.0
 var charges_used := 0
-const SpellBarScript = preload("res://ui/scenes/stage_spell_bar.gd")
 
 var spell_book: StageSpellBook
 
@@ -62,10 +63,7 @@ func _setup_spell_book() -> void:
 	spell_book.name = "StageSpellBook"
 	add_child(spell_book)
 	spell_book.setup(player)
-	var bar := SpellBarScript.new()
-	bar.name = "StageSpellBar"
-	add_child(bar)
-	bar.setup(spell_book)
+	spell_book_ready.emit(spell_book)
 
 
 func apply_upgrade(upgrade: AbilityUpgrade) -> void:
