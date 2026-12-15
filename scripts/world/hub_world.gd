@@ -12,7 +12,9 @@ const SHOP_SCREEN := preload("res://scenes/ui/shop_screen.tscn")
 const INVENTORY_SCREEN := preload("res://scenes/ui/inventory_screen.tscn")
 const MISSIONS_SCREEN := preload("res://scenes/ui/missions_screen.tscn")
 const MAIN_MENU := "res://scenes/ui/MainHubScreen.tscn"
-const TALK_DISTANCE := 34.0
+const TALK_DISTANCE := 62.0
+const VOCATION_FRAMES := "res://resources/characters/%s.tres"
+const NPC_FRAMES := "res://assets/world/npcs/%s.tres"
 const VOCATION_COLORS := {
 	"knight": Color("#E9C46A"), "paladin": Color("#8EE08A"),
 	"sorcerer": Color("#F07A6A"), "druid": Color("#8FD3F0"),
@@ -69,8 +71,8 @@ func _player_name() -> String:
 func _build_map() -> void:
 	var backdrop := ColorRect.new()
 	backdrop.color = Color("#2E5A22")
-	backdrop.position = Vector2(-200, -200)
-	backdrop.size = Vector2(1200, 1100)
+	backdrop.position = Vector2(-400, -400)
+	backdrop.size = Vector2(2400, 2200)
 	backdrop.z_index = -20
 	add_child(backdrop)
 	var ground := Sprite2D.new()
@@ -107,25 +109,64 @@ func _build_npcs() -> void:
 		var npc := Node2D.new()
 		npc.name = "NPC_%s" % str(data["id"])
 		npc.position = Vector2(float(data["pos"][0]), float(data["pos"][1]))
-		var sprite := Sprite2D.new()
-		sprite.texture = load("res://assets/world/npc_%s.png" % str(data["id"]))
+		var sprite := AnimatedSprite2D.new()
+		sprite.name = "Sprite"
+		sprite.sprite_frames = load(NPC_FRAMES % str(data["id"]))
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		sprite.offset = Vector2(0, -12)
-		sprite.scale = Vector2(1.6, 1.6)
+		sprite.offset = Vector2(0, -20)
+		sprite.play("idledown")
+		sprite.frame = randi() % maxi(sprite.sprite_frames.get_frame_count("idledown"), 1)
 		npc.add_child(sprite)
+		var shadow := _shadow(11.0)
+		npc.add_child(shadow)
+		npc.move_child(shadow, 0)
 		var body := StaticBody2D.new()
 		var shape := CircleShape2D.new()
-		shape.radius = 6.0
+		shape.radius = 9.0
 		var col := CollisionShape2D.new()
 		col.shape = shape
 		body.add_child(col)
 		npc.add_child(body)
-		npc.add_child(_name_tag(str(data["name"]), Color("#F2E4C4"), -44))
-		var tween := create_tween().set_loops()
-		tween.tween_property(sprite, "position:y", -1.5, 0.8).set_trans(Tween.TRANS_SINE)
-		tween.tween_property(sprite, "position:y", 0.0, 0.8).set_trans(Tween.TRANS_SINE)
+		npc.add_child(_name_tag(str(data["name"]), Color("#F2E4C4"), -50))
 		holder.add_child(npc)
-		_npcs.append({"data": data, "node": npc})
+		_npcs.append({"data": data, "node": npc, "sprite": sprite, "look": "down", "look_timer": randf_range(2.0, 5.0)})
+
+
+func _shadow(radius: float) -> Polygon2D:
+	var shadow := Polygon2D.new()
+	var points := PackedVector2Array()
+	for i in 16:
+		var angle := TAU * float(i) / 16.0
+		points.append(Vector2(cos(angle) * radius, sin(angle) * radius * 0.4))
+	shadow.polygon = points
+	shadow.color = Color(0.08, 0.09, 0.16, 0.35)
+	shadow.z_index = -1
+	return shadow
+
+
+## NPCs look around now and then, and turn to face the player who comes close.
+func _animate_npcs(delta: float) -> void:
+	for entry in _npcs:
+		var sprite: AnimatedSprite2D = entry["sprite"]
+		var node: Node2D = entry["node"]
+		var to_player := player.global_position - node.global_position
+		var look: String = entry["look"]
+		if to_player.length() < TALK_DISTANCE * 1.6:
+			look = _direction_name(to_player)
+		else:
+			entry["look_timer"] = float(entry["look_timer"]) - delta
+			if float(entry["look_timer"]) <= 0.0:
+				entry["look_timer"] = randf_range(2.5, 6.0)
+				look = ["down", "down", "left", "right"].pick_random()
+		if look != entry["look"] or not sprite.animation.begins_with("idle"):
+			entry["look"] = look
+			sprite.play("idle" + look)
+
+
+func _direction_name(vector: Vector2) -> String:
+	if absf(vector.x) > absf(vector.y):
+		return "right" if vector.x >= 0.0 else "left"
+	return "down" if vector.y >= 0.0 else "up"
 
 
 func _build_portal() -> void:
@@ -136,8 +177,8 @@ func _build_portal() -> void:
 	add_child(_portal)
 	var swirl := Sprite2D.new()
 	swirl.texture = PORTAL_TEXTURE
-	swirl.scale = Vector2(0.75, 0.42)
-	swirl.position = Vector2(0, -2)
+	swirl.scale = Vector2(1.5, 0.84)
+	swirl.position = Vector2(0, -4)
 	_portal.add_child(swirl)
 	var glow := PointLight2D.new()
 	glow.texture = PORTAL_TEXTURE
@@ -149,7 +190,8 @@ func _build_portal() -> void:
 	var pulse := create_tween().set_loops()
 	pulse.tween_property(swirl, "modulate:a", 0.7, 0.9)
 	pulse.tween_property(swirl, "modulate:a", 1.0, 0.9)
-	_portal.add_child(_name_tag("Portal", Color("#C8A0F0"), -34))
+	glow.texture_scale = 2.0
+	_portal.add_child(_name_tag("Portal", Color("#C8A0F0"), -58))
 
 
 func _name_tag(text: String, color: Color, y: float) -> Label:
@@ -176,10 +218,10 @@ func _spawn_player() -> void:
 	if abilities != null:
 		abilities.process_mode = Node.PROCESS_MODE_DISABLED
 	add_child(player)
-	player.add_child(_name_tag(_player_name(), VOCATION_COLORS.get(PlayerInventory.vocation_id(), Color.WHITE), -46))
+	player.add_child(_name_tag(_player_name(), VOCATION_COLORS.get(PlayerInventory.vocation_id(), Color.WHITE), -50))
 	var camera := Camera2D.new()
 	camera.name = "TownCamera"
-	camera.zoom = Vector2(2.4, 2.4)
+	camera.zoom = Vector2(1.7, 1.7)
 	var size: Array = _layout.get("size", [768, 640])
 	camera.limit_left = 0
 	camera.limit_top = -90
@@ -280,10 +322,12 @@ func _process(delta: float) -> void:
 	if player == null:
 		return
 	_update_nearby()
+	_animate_npcs(delta)
 	_send_timer -= delta
 	if _send_timer <= 0.0:
 		_send_timer = 1.0 / NetworkManager.SEND_RATE
-		NetworkManager.send_state(player.global_position)
+		var texture := player.get_node_or_null("%PlayerTexture") as AnimatedSprite2D
+		NetworkManager.send_state(player.global_position, str(texture.animation) if texture != null else "")
 	_update_remote_nodes(delta)
 
 
@@ -569,12 +613,18 @@ func _sync_remote_nodes() -> void:
 		var avatar := Node2D.new()
 		avatar.name = "Remote_%d" % int(id)
 		avatar.position = state["pos"]
-		var look := player.get_node_or_null("Visuals")
-		if look != null:
-			var copy := look.duplicate()
-			copy.modulate = VOCATION_COLORS.get(str(state["vocation"]), Color.WHITE).lerp(Color.WHITE, 0.6)
-			avatar.add_child(copy)
-		avatar.add_child(_name_tag(str(state["name"]), VOCATION_COLORS.get(str(state["vocation"]), Color.WHITE), -46))
+		avatar.add_child(_shadow(10.0))
+		var sprite := AnimatedSprite2D.new()
+		sprite.name = "Sprite"
+		var frames_path := VOCATION_FRAMES % str(state["vocation"])
+		if not ResourceLoader.exists(frames_path):
+			frames_path = VOCATION_FRAMES % "knight"
+		sprite.sprite_frames = load(frames_path)
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.offset = Vector2(0, -14)
+		sprite.play("idledown")
+		avatar.add_child(sprite)
+		avatar.add_child(_name_tag(str(state["name"]), VOCATION_COLORS.get(str(state["vocation"]), Color.WHITE), -50))
 		add_child(avatar)
 		_remote_nodes[id] = avatar
 	_refresh_hud()
@@ -587,3 +637,7 @@ func _update_remote_nodes(delta: float) -> void:
 		var target: Vector2 = NetworkManager.remote_players[id]["pos"]
 		var node: Node2D = _remote_nodes[id]
 		node.position = node.position.lerp(target, clampf(delta * 10.0, 0.0, 1.0))
+		var anim := str(NetworkManager.remote_players[id].get("anim", ""))
+		var sprite := node.get_node_or_null("Sprite") as AnimatedSprite2D
+		if sprite != null and not anim.is_empty() and sprite.sprite_frames.has_animation(anim) and sprite.animation != anim:
+			sprite.play(anim)

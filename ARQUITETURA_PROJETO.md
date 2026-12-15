@@ -420,3 +420,15 @@ O `DatabaseManager` emite sinais `database_loaded`, `vocation_data_loaded` e `sp
 - **Cidade:** `scenes/world/hub_world.tscn` abre depois da escolha do personagem. Tem Mercador, Ferreira, Maga (lojas com estoques diferentes), Banqueira, Mestra de missões (recompensa diária) e um portal. O mapa e os NPCs são gerados por `python3 tools/world/build_hub_map.py` (`data/world/hub_layout.json`).
 - **Fases do portal:** `scripts/world/stage_registry.gd`. Uma fase com `scene` vazio aparece como "Em breve"; basta preencher o caminho da cena quando ela existir.
 - **Online:** `NetworkManager` (autoload, ENet do Godot) cria ou entra numa sala por IP e porta e sincroniza posição, nome e vocação dos jogadores na cidade. Não há servidor dedicado: quem cria a sala é o servidor. Teste: `tests/network_test.gd` (rodar um com `-- host` e outro com `-- join`).
+
+## Animações e cidade com tiles do projeto
+
+- `tools/sprites/build_character_frames.py` gera os SpriteFrames de 4 direções
+  (idle, walk, attack, hitflash, death) em `resources/characters/` a partir das
+  folhas 64x64 de `art/maincharacter/`. Knight usa `warrior.png` + `warrior3.png`;
+  Paladin e Druid são trocas de paleta de `warrior` e `mage`; os NPCs da cidade
+  ficam em `assets/world/npcs/`.
+- `tools/world/build_hub_map.py` monta a cidade com o tileset do projeto
+  (`assets/tilemap/Tilemap/tilemap_packed.png`), salvo em 2x (tile de 32px).
+- O jogador toca `hitflash` ao levar dano, ajusta a velocidade da caminhada ao
+  movimento e envia a animação atual para os outros jogadores online.

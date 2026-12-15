@@ -18,6 +18,7 @@ class_name Player
 var number_colliding_bodies: int = 0
 var base_speed = 0
 var _is_attacking := false
+var _is_hurt := false
 var _facing_direction := "down"
 
 func _ready() -> void:
@@ -78,7 +79,7 @@ func _process(delta: float) -> void:
 
 func play_animation(direction: Vector2) -> void:
 	if not dash_component.dashing:
-		if not _is_attacking:
+		if not _is_attacking and not _is_hurt:
 			var is_moving := direction.length_squared() > 4.0
 			var animation_name: String
 			if player_texture.has_directional_animations():
@@ -88,6 +89,9 @@ func play_animation(direction: Vector2) -> void:
 				animation_player.stop()
 			else:
 				animation_name = "walk" if is_moving else "idle"
+			player_texture.speed_scale = clampf(
+				direction.length() / maxf(float(velocity_component.max_speed), 1.0), 0.7, 1.35
+			) if is_moving else 1.0
 			if player_texture.animation != animation_name or not player_texture.is_playing():
 				if player_texture.sprite_frames.has_animation(animation_name):
 					player_texture.play(animation_name)
@@ -120,11 +124,26 @@ func play_attack(target_position: Vector2) -> void:
 	player_texture.position = Vector2.ZERO
 	player_texture.rotation = 0.0
 	player_texture.scale = Vector2.ONE
+	player_texture.speed_scale = 1.0
 	player_texture.play(attack_animation)
 
 func _on_player_animation_finished() -> void:
 	if player_texture.animation.begins_with("attack"):
 		_is_attacking = false
+	elif player_texture.animation.begins_with("hitflash"):
+		_is_hurt = false
+
+func _play_hurt() -> void:
+	var flash := create_tween()
+	visuals.modulate = Color(1.0, 0.45, 0.45)
+	flash.tween_property(visuals, "modulate", Color.WHITE, 0.25)
+	if _is_attacking or not player_texture.has_directional_animations():
+		return
+	var hurt_animation := "hitflash" + _facing_direction
+	if player_texture.sprite_frames.has_animation(hurt_animation):
+		_is_hurt = true
+		player_texture.speed_scale = 1.0
+		player_texture.play(hurt_animation)
 
 func _get_direction_suffix(direction: Vector2) -> String:
 	if absf(direction.x) > absf(direction.y):
@@ -163,6 +182,7 @@ func on_damage_interval_timer_timeout() -> void:
 func on_health_decreased() -> void:
 	GameEvents.emit_player_damaged()
 	update_health_display()
+	_play_hurt()
 	$HitRandomStreamPlayer.play_random()
 
 func on_health_changed() -> void:

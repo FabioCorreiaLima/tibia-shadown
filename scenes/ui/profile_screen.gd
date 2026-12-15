@@ -61,7 +61,13 @@ func _ready() -> void:
 	avatar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if player_class != null and not player_class.texture_path.is_empty():
 		var tex := load(player_class.texture_path) as Texture2D
-		if tex != null:
+		if tex != null and player_class.texture_region.size != Vector2.ZERO:
+			var atlas := AtlasTexture.new()
+			atlas.atlas = tex
+			atlas.region = player_class.texture_region
+			avatar.texture = atlas
+			avatar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		elif tex != null:
 			avatar.texture = tex
 	if avatar.texture == null:
 		var fallback := load("res://assets/player/skins/soldier_idle.png") as Texture2D

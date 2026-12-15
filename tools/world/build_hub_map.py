@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
-"""Draws the hub town (assets/world/hub_map.png), its NPC and portal sprites,
-and writes data/world/hub_layout.json with walls, NPC spots and the portal.
+"""Builds the hub town (assets/world/hub_map.png) from the project's own
+dungeon tileset (assets/tilemap/Tilemap/tilemap_packed.png), plus the portal
+sprite and data/world/hub_layout.json (walls, NPC spots, portal, spawn).
 
-All art is original and drawn here.  Run:  python3 tools/world/build_hub_map.py
+The tileset has no grass or trees, so those are drawn here in the same
+palette and outline.  The map is laid out on a 16px grid and saved at 2x,
+so one tile is 32px in game and matches the 64px character frames.
+
+Run:  python3 tools/world/build_hub_map.py
+NPC and character sprites come from tools/sprites/build_character_frames.py.
 """
+import colorsys
 import json
 import math
 import os
@@ -12,9 +19,19 @@ import random
 from PIL import Image, ImageDraw
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
-T = 16                      # tile size in pixels
+TILESET = os.path.join(ROOT, "assets", "tilemap", "Tilemap", "tilemap_packed.png")
+T = 16                      # tile size on the source grid
+S = 2                       # saved scale
 W, H = 48, 40               # map size in tiles
 rng = random.Random(7)
+
+sheet = Image.open(TILESET).convert("RGBA")
+COLS = sheet.width // T
+
+
+def tile(index):
+    x, y = (index % COLS) * T, (index // COLS) * T
+    return sheet.crop((x, y, x + T, y + T))
 
 
 def c(h, a=255):
@@ -22,281 +39,229 @@ def c(h, a=255):
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
 
 
-GRASS = [c("#527C36"), c("#557F38"), c("#58823A"), c("#507A34")]
-STONE = [c("#8C857A"), c("#99928A"), c("#7E776E"), c("#A39C92")]
-PATH = [c("#9C7E56"), c("#A88A60"), c("#8E714C")]
-WATER = c("#3E7FB0")
-OUT = c("#1A140E")
+def tinted(index, hue, sat=0.55):
+    """Recolour the light stone of a tile to a roof colour, keep outlines."""
+    im = tile(index)
+    px = im.load()
+    for y in range(T):
+        for x in range(T):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                continue
+            h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+            if 0.18 < v and (200 / 360 < h < 240 / 360) and s < 0.5:
+                rr, gg, bb = colorsys.hsv_to_rgb(hue / 360, sat, min(1.0, v * 0.95))
+                px[x, y] = (round(rr * 255), round(gg * 255), round(bb * 255), a)
+    return im
+
+
+OUT = c("#262B44")
+DARK = c("#3F2631")
+GRASS = [c("#5A8C3C"), c("#5E903E"), c("#57893A"), c("#5C8E3D")]
+GRASS_HI = c("#76A84A")
+GRASS_LO = c("#467030")
 
 img = Image.new("RGBA", (W * T, H * T), GRASS[0])
 d = ImageDraw.Draw(img)
+walls = []          # rects in source pixels [x, y, w, h]
 
-walls = []      # rects in pixels [x, y, w, h]
+
+def put(index, tx, ty, im=None):
+    t = im if im is not None else tile(index)
+    img.alpha_composite(t, (tx * T, ty * T))
 
 
 def wall(tx, ty, tw, th):
     walls.append([tx * T, ty * T, tw * T, th * T])
 
 
-# ---------------------------------------------------------------- ground
+# ---------------------------------------------------------------- grass
 for ty in range(H):
     for tx in range(W):
         x, y = tx * T, ty * T
         d.rectangle([x, y, x + T - 1, y + T - 1], fill=rng.choice(GRASS))
-        for _ in range(3):
-            px, py = x + rng.randrange(T), y + rng.randrange(T)
-            d.line([(px, py), (px, py - 2)], fill=c("#6E9A48"))
+        for _ in range(2):
+            px, py = x + rng.randrange(1, T - 2), y + rng.randrange(3, T)
+            d.point((px, py), fill=GRASS_HI)
+            d.point((px + 1, py - 1), fill=GRASS_HI)
+            d.point((px, py + 1), fill=GRASS_LO)
 
 cx, cy = 24, 21     # plaza centre in tiles
+SAND = [48, 48, 48, 49, 50, 51]
 
 
-def stone_tile(tx, ty):
-    x, y = tx * T, ty * T
-    d.rectangle([x, y, x + T - 1, y + T - 1], fill=rng.choice(STONE))
-    d.line([(x, y + T - 1), (x + T - 1, y + T - 1)], fill=c("#6C665E"))
-    d.line([(x + T - 1, y), (x + T - 1, y + T - 1)], fill=c("#6C665E"))
-    d.point((x + 2, y + 2), fill=c("#B8B0A6"))
+def sand(tx, ty):
+    put(rng.choice(SAND), tx, ty)
 
 
-def path_tile(tx, ty):
-    x, y = tx * T, ty * T
-    d.rectangle([x, y, x + T - 1, y + T - 1], fill=rng.choice(PATH))
-    for _ in range(4):
-        d.point((x + rng.randrange(T), y + rng.randrange(T)), fill=c("#7A6240"))
-
-
-# paths first, plaza over them
+# roads, then the paved plaza over them
 for ty in range(3, H - 2):
     for tx in range(cx - 1, cx + 2):
-        path_tile(tx, ty)
+        sand(tx, ty)
 for tx in range(2, W - 2):
     for ty in range(cy - 1, cy + 2):
-        path_tile(tx, ty)
-for tx, ty in [(12, 15), (12, 16), (12, 17), (36, 15), (36, 16), (36, 17), (12, 25), (12, 26), (12, 27), (36, 25), (36, 26), (36, 27)]:
+        sand(tx, ty)
+for tx, ty in [(12, 15), (12, 16), (12, 17), (36, 15), (36, 16), (36, 17),
+               (12, 25), (12, 26), (12, 27), (36, 25), (36, 26), (36, 27)]:
     for k in (-1, 0, 1):
-        path_tile(tx + k, ty)
+        sand(tx + k, ty)
 for ty in range(H):
     for tx in range(W):
-        if (tx - cx) ** 2 + (ty - cy) ** 2 <= 7.5 ** 2:
-            stone_tile(tx, ty)
+        dist = (tx - cx) ** 2 + (ty - cy) ** 2
+        if dist <= 6.5 ** 2:
+            put(42 if rng.random() < 0.7 else 48, tx, ty)
 
-# fountain
-fx, fy = cx * T + T // 2, cy * T + T // 2
-d.ellipse([fx - 34, fy - 30, fx + 34, fy + 30], fill=c("#6C665E"), outline=OUT)
-d.ellipse([fx - 28, fy - 24, fx + 28, fy + 24], fill=WATER)
-d.ellipse([fx - 22, fy - 18, fx + 10, fy + 6], fill=c("#5A9CCB"))
-d.ellipse([fx - 8, fy - 14, fx + 8, fy + 2], fill=c("#B3ACA2"), outline=OUT)
-d.rectangle([fx - 3, fy - 26, fx + 3, fy - 6], fill=c("#CFC8BE"), outline=OUT)
-for a in range(0, 360, 45):
-    px = fx + int(math.cos(math.radians(a)) * 14)
-    py = fy - 22 + int(math.sin(math.radians(a)) * 6)
-    d.point((px, py), fill=c("#DDF2FF"))
-walls.append([fx - 30, fy - 24, 60, 46])
+# fountain in the middle of the plaza: spout over a basin of water
+put(20, cx, cy - 1)
+put(32, cx, cy)
+put(31, cx - 1, cy)
+put(31, cx + 1, cy)
+wall(cx - 1, cy - 1, 3, 2)
 
 
 # ---------------------------------------------------------------- buildings
-def house(tx, ty, tw, th, roof, sign, door_bottom=True):
-    x0, y0 = tx * T, ty * T
-    x1, y1 = (tx + tw) * T - 1, (ty + th) * T - 1
-    roof_h = th * T // 2
-    # walls
-    d.rectangle([x0, y0 + roof_h - 6, x1, y1], fill=c("#C9B48E"), outline=OUT)
-    for yy in range(y0 + roof_h, y1, 6):
-        d.line([(x0 + 1, yy), (x1 - 1, yy)], fill=c("#B39C76"))
-    for xx in range(x0, x1, 16):
-        d.line([(xx, y0 + roof_h - 5), (xx, y1 - 1)], fill=c("#8E6A44"))
-    # roof
-    d.polygon([(x0 - 6, y0 + roof_h), (x0 + 10, y0), (x1 - 10, y0), (x1 + 6, y0 + roof_h)], fill=roof[1], outline=OUT)
-    for i, yy in enumerate(range(y0 + 4, y0 + roof_h, 5)):
-        t = (yy - y0) / roof_h
-        lx = x0 + 10 - int(16 * t)
-        rx = x1 - 10 + int(16 * t)
-        d.line([(lx, yy), (rx, yy)], fill=roof[2 if i % 2 else 0])
-    d.line([(x0 + 10, y0 + 1), (x1 - 10, y0 + 1)], fill=roof[0])
-    # chimney
-    d.rectangle([x1 - 28, y0 - 8, x1 - 20, y0 + 6], fill=c("#7E776E"), outline=OUT)
-    # door and windows
-    door_x = (x0 + x1) // 2
-    if door_bottom:
-        d.rectangle([door_x - 8, y1 - 22, door_x + 8, y1], fill=c("#5E3A1E"), outline=OUT)
-        d.point((door_x + 4, y1 - 11), fill=c("#E9C46A"))
-    for wx in (x0 + 18, x1 - 30):
-        wy = y0 + roof_h + 8
-        d.rectangle([wx, wy, wx + 12, wy + 12], fill=c("#F2D58A"), outline=OUT)
-        d.line([(wx + 6, wy), (wx + 6, wy + 12)], fill=OUT)
-        d.line([(wx, wy + 6), (wx + 12, wy + 6)], fill=OUT)
-    # hanging sign
-    sx, sy = door_x + 14, y1 - 30
-    d.line([(sx, sy - 4), (sx + 14, sy - 4)], fill=OUT)
-    d.rectangle([sx + 2, sy, sx + 14, sy + 10], fill=c("#8E6A44"), outline=OUT)
-    sign(sx + 8, sy + 5)
+ROOF_HUES = {"red": 4, "green": 110, "blue": 215, "purple": 275}
+
+
+def house(tx, ty, tw, th, roof, sign):
+    hue = ROOF_HUES[roof]
+    # roof: two rows of the stone ledge, tinted
+    for row in range(2):
+        for k in range(tw):
+            idx = 36 if k == 0 else 39 if k == tw - 1 else (37 if k % 2 else 38)
+            put(idx, tx + k, ty + row, tinted(idx, hue, 0.5 if row == 0 else 0.42))
+    # walls with windows
+    for row in range(2, th):
+        for k in range(tw):
+            idx = 40
+            if row == 3 and k in (1, tw - 2):
+                idx = 28
+            put(idx, tx + k, ty + row)
+    door_x = tx + tw // 2
+    put(45, door_x, ty + th - 1)
+    put(29, door_x - 2, ty + th - 2)
+    put(29, door_x + 2, ty + th - 2)
+    put(sign, door_x, ty + th - 2)
     wall(tx, ty, tw, th)
 
 
-def sign_bag(x, y):
-    d.ellipse([x - 3, y - 2, x + 3, y + 4], fill=c("#E9C46A"))
+house(8, 8, 9, 7, "red", 115)      # Mercado: red potion sign
+house(31, 8, 9, 7, "green", 104)   # Ferreiro: sword sign
+house(8, 28, 9, 7, "blue", 89)     # Banco: chest sign
+house(31, 28, 9, 7, "purple", 126) # Loja de magia: blue potion sign
 
 
-def sign_anvil(x, y):
-    d.rectangle([x - 4, y - 1, x + 4, y + 1], fill=c("#B8BEC6")); d.rectangle([x - 1, y + 1, x + 1, y + 4], fill=c("#B8BEC6"))
+def prop(index, tx, ty, solid=True):
+    put(index, tx, ty)
+    if solid:
+        walls.append([tx * T + 2, ty * T + 6, T - 4, T - 6])
 
 
-def sign_coin(x, y):
-    d.ellipse([x - 3, y - 3, x + 3, y + 3], fill=c("#F0C24C"), outline=c("#8E6A2E"))
+# market stalls and storage
+prop(63, 17, 12); prop(75, 17, 13); prop(66, 18, 13); prop(66, 7, 13)
+# smithy: anvil, weapon rack and a crate of ore
+prop(74, 41, 13); prop(103, 42, 12, False); prop(105, 43, 12, False); prop(75, 42, 13)
+prop(117, 30, 13, False)
+# bank: chests by the door
+prop(90, 17, 33); prop(91, 7, 33)
+# magic shop: table with potions
+prop(72, 41, 33); put(113, 41, 33); prop(72, 42, 33); put(116, 42, 33)
+prop(63, 30, 33)
+# mission corner west of the plaza: a table, a stool and barrels
+prop(72, 16, 20); prop(73, 16, 22, False); prop(66, 15, 19); prop(66, 15, 23)
+# barrels and crates along the roads
+for tx, ty in [(21, 30), (27, 12), (20, 12), (28, 30)]:
+    prop(rng.choice([66, 63, 75]), tx, ty)
 
 
-def sign_star(x, y):
-    d.polygon([(x, y - 4), (x + 1, y - 1), (x + 4, y), (x + 1, y + 1), (x, y + 4), (x - 1, y + 1), (x - 4, y), (x - 1, y - 1)], fill=c("#C8A0F0"))
-
-
-RED_ROOF = [c("#D06050"), c("#A8402F"), c("#7A2A1E")]
-BLUE_ROOF = [c("#6A8EC0"), c("#3E5E8E"), c("#2A4066")]
-GREEN_ROOF = [c("#7AAE5A"), c("#4E7E36"), c("#345A24")]
-PURPLE_ROOF = [c("#9A7AC0"), c("#6A4E8E"), c("#4A3466")]
-
-house(8, 8, 9, 7, RED_ROOF, sign_bag)        # Mercado
-house(31, 8, 9, 7, GREEN_ROOF, sign_anvil)   # Ferreiro
-house(8, 28, 9, 7, BLUE_ROOF, sign_coin)     # Banco
-house(31, 28, 9, 7, PURPLE_ROOF, sign_star)  # Loja de magia
-
-# anvil next to the smithy
-ax, ay = 41 * T + 4, 13 * T + 4
-d.rectangle([ax, ay + 4, ax + 18, ay + 9], fill=c("#5A5F66"), outline=OUT)
-d.rectangle([ax + 5, ay + 9, ax + 13, ay + 16], fill=c("#4A4E54"), outline=OUT)
-walls.append([ax, ay + 4, 18, 12])
-
-# mission board left of the plaza
-bx, by = 15 * T, 18 * T
-d.rectangle([bx + 2, by + 10, bx + 4, by + 30], fill=c("#5E3A1E"))
-d.rectangle([bx + 24, by + 10, bx + 26, by + 30], fill=c("#5E3A1E"))
-d.rectangle([bx, by, bx + 28, by + 20], fill=c("#8E6A44"), outline=OUT)
-for px, py in [(bx + 4, by + 3), (bx + 15, by + 4), (bx + 6, by + 11)]:
-    d.rectangle([px, py, px + 8, py + 6], fill=c("#EDE4D0"), outline=c("#5E3A1E"))
-walls.append([bx, by + 14, 28, 16])
-
-
-# ---------------------------------------------------------------- trees and fence
+# ---------------------------------------------------------------- trees (no trees in the tileset)
 def tree(px, py, big=False):
-    r = 13 if big else 10
-    d.rectangle([px - 2, py, px + 2, py + 10], fill=c("#5E3A1E"), outline=OUT)
-    d.ellipse([px - r, py - r * 2 + 4, px + r, py + 4], fill=c("#2E5A22"), outline=OUT)
-    d.ellipse([px - r + 3, py - r * 2 + 6, px + r - 5, py - 2], fill=c("#3E7A2C"))
-    d.point((px - 3, py - r), fill=c("#6EA84E"))
+    r = 9 if big else 7
+    d.ellipse([px - r + 1, py - 1, px + r - 1, py + 3], fill=(38, 43, 68, 90))
+    d.rectangle([px - 2, py - 6, px + 1, py + 1], fill=c("#763B36"), outline=DARK)
+    d.ellipse([px - r, py - r * 2 - 2, px + r, py - 3], fill=c("#2E5E2A"), outline=OUT)
+    d.ellipse([px - r + 2, py - r * 2, px + r - 3, py - 6], fill=c("#3E7A34"))
+    d.ellipse([px - r + 3, py - r * 2 + 1, px - 1, py - r - 1], fill=c("#5AA048"))
 
 
 for tx in range(0, W):
     for ty in (0, 1, H - 2, H - 1):
-        tree(tx * T + 8 + rng.randint(-2, 2), ty * T + 10, rng.random() < .3)
+        tree(tx * T + 8 + rng.randint(-2, 2), ty * T + 14, rng.random() < .3)
 for ty in range(2, H - 2):
     for tx in (0, 1, W - 2, W - 1):
-        tree(tx * T + 8 + rng.randint(-2, 2), ty * T + 10, rng.random() < .3)
+        tree(tx * T + 8 + rng.randint(-2, 2), ty * T + 14, rng.random() < .3)
 wall(0, 0, W, 2); wall(0, H - 2, W, 2); wall(0, 0, 2, H); wall(W - 2, 0, 2, H)
-
-# a few trees and flowers around
-for px, py in [(5 * T, 20 * T), (6 * T, 24 * T), (42 * T, 19 * T), (43 * T, 24 * T), (20 * T, 32 * T), (28 * T, 33 * T)]:
+for px, py in [(5 * T, 20 * T), (6 * T, 24 * T), (42 * T, 19 * T), (43 * T, 24 * T), (20 * T, 35 * T), (28 * T, 35 * T)]:
     tree(px, py, True)
-    walls.append([px - 6, py - 4, 12, 12])
-for _ in range(90):
+    walls.append([px - 6, py - 6, 12, 8])
+for _ in range(80):
     tx, ty = rng.randrange(3, W - 3), rng.randrange(3, H - 3)
-    px, py = tx * T + rng.randrange(T), ty * T + rng.randrange(T)
+    px, py = tx * T + rng.randrange(2, T - 2), ty * T + rng.randrange(2, T - 2)
     if img.getpixel((px, py))[:3] in [g[:3] for g in GRASS]:
-        d.point((px, py), fill=rng.choice([c("#F0D060"), c("#E07A8A"), c("#F2F2F2")]))
+        col = rng.choice([c("#F7C282"), c("#FF706D"), c("#FFFFFF"), c("#C0CBDC")])
+        d.point((px, py), fill=col); d.point((px + 1, py), fill=col)
+        d.point((px, py + 1), fill=GRASS_LO)
 
-# fence along the north road with a gap for the portal path
+# iron fence along the north road with a gap for the portal path
 for tx in range(3, W - 3):
     if cx - 3 <= tx <= cx + 3:
         continue
-    x, y = tx * T, 5 * T + 6
-    d.rectangle([x, y, x + T - 1, y + 2], fill=c("#8E6A44"), outline=OUT)
-    d.rectangle([x + 6, y - 6, x + 9, y + 8], fill=c("#7A5636"), outline=OUT)
+    put(77, tx, 5)
 wall(3, 5, cx - 3 - 3, 1); wall(cx + 4, 5, W - 3 - (cx + 4), 1)
 
-# ---------------------------------------------------------------- portal plinth
-px, py = cx * T + T // 2, 4 * T
-d.ellipse([px - 30, py - 14, px + 30, py + 14], fill=c("#5A5560"), outline=OUT)
-d.ellipse([px - 24, py - 10, px + 24, py + 10], fill=c("#6E6876"))
-for a in range(0, 360, 30):
-    rx = px + int(math.cos(math.radians(a)) * 27)
-    ry = py + int(math.sin(math.radians(a)) * 12)
-    d.rectangle([rx - 1, ry - 1, rx + 1, ry + 1], fill=c("#B57CF0"))
+# ---------------------------------------------------------------- portal dais (stone frame from the tileset)
+for row, (left, right) in enumerate([(2, 3), (14, 15), (26, 27)]):
+    put(left, cx - 1, 2 + row)
+    put(right, cx, 2 + row)
+    put(0, cx + 1, 2 + row, tile(left).transpose(Image.FLIP_LEFT_RIGHT))
+put(7, cx - 2, 2); put(7, cx + 2, 2)
+put(19, cx - 2, 3); put(19, cx + 2, 3)
+wall(cx - 2, 2, 1, 2); wall(cx + 2, 2, 1, 2)
+px, py = cx * T + T // 2, 3 * T + T // 2
 
-img.save(os.path.join(ROOT, "assets", "world", "hub_map.png"))
+big = img.resize((W * T * S, H * T * S), Image.NEAREST)
+big.save(os.path.join(ROOT, "assets", "world", "hub_map.png"))
 
-
-# ---------------------------------------------------------------- sprites
-def person(name, skin, hair, shirt, pants, extra=None):
-    im = Image.new("RGBA", (16, 24), (0, 0, 0, 0))
-    g = ImageDraw.Draw(im)
-    g.ellipse([3, 21, 13, 24], fill=(0, 0, 0, 90))
-    g.rectangle([5, 16, 7, 22], fill=pants); g.rectangle([8, 16, 10, 22], fill=pants)
-    g.rectangle([4, 9, 11, 16], fill=shirt)
-    g.rectangle([3, 10, 4, 15], fill=shirt); g.rectangle([11, 10, 12, 15], fill=shirt)
-    g.rectangle([5, 3, 10, 9], fill=skin)
-    g.rectangle([5, 2, 10, 4], fill=hair); g.point((5, 5), fill=hair); g.point((10, 5), fill=hair)
-    g.point((6, 6), fill=OUT); g.point((9, 6), fill=OUT)
-    if extra:
-        extra(g)
-    # outline
-    src = im.copy()
-    for y in range(24):
-        for x in range(16):
-            if src.getpixel((x, y))[3] == 0:
-                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                    nx, ny = x + dx, y + dy
-                    if 0 <= nx < 16 and 0 <= ny < 24 and src.getpixel((nx, ny))[3] > 120:
-                        im.putpixel((x, y), OUT)
-                        break
-    im.save(os.path.join(ROOT, "assets", "world", f"npc_{name}.png"))
-
-
-person("merchant", c("#E8B88A"), c("#6E4426"), c("#C0503C"), c("#5E3A1E"),
-       lambda g: g.rectangle([4, 13, 11, 16], fill=c("#EDE4D0")))
-person("smith", c("#D8A070"), c("#2E2418"), c("#5A5F66"), c("#3A2A1A"),
-       lambda g: (g.rectangle([5, 10, 10, 16], fill=c("#7A5636")), g.line([(12, 9), (14, 5)], fill=c("#B8BEC6"))))
-person("banker", c("#F0C8A0"), c("#C8A040"), c("#3E5E8E"), c("#2A2A3A"),
-       lambda g: g.point((7, 11), fill=c("#F0C24C")))
-person("mage", c("#E8C8A8"), c("#EDE4D0"), c("#6A4E8E"), c("#4A3466"),
-       lambda g: g.polygon([(4, 3), (7, -1), (11, 3)], fill=c("#6A4E8E")))
-person("quest", c("#C89068"), c("#8E2A1E"), c("#4E7E36"), c("#5E3A1E"),
-       lambda g: g.line([(13, 4), (13, 22)], fill=c("#8E6A44")))
-person("guard", c("#E0B090"), c("#4A3020"), c("#9CA4AE"), c("#5A5F66"),
-       lambda g: (g.rectangle([5, 1, 10, 4], fill=c("#9CA4AE")), g.line([(13, 0), (13, 20)], fill=c("#8E6A44"))))
-
-# portal swirl, drawn in rings so it can be rotated in game
+# ---------------------------------------------------------------- portal swirl
 p = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
 g = ImageDraw.Draw(p)
-for r, col in [(30, c("#4A2A7A", 120)), (25, c("#6A3EB0", 170)), (19, c("#8E5ED8", 210)), (13, c("#B48CF0", 230)), (7, c("#E8D8FF", 255))]:
+for r, col in [(30, c("#4A2A7A", 120)), (25, c("#6A3EB0", 170)), (19, c("#8E5ED8", 210)),
+               (13, c("#B48CF0", 230)), (7, c("#E8D8FF", 255))]:
     g.ellipse([32 - r, 32 - r, 32 + r, 32 + r], fill=col)
 for a in range(0, 360, 20):
     for k in range(6):
         rr = 6 + k * 4
         ang = math.radians(a + k * 18)
-        x, y = 32 + math.cos(ang) * rr, 32 + math.sin(ang) * rr
-        g.point((int(x), int(y)), fill=c("#F2E8FF"))
+        g.point((int(32 + math.cos(ang) * rr), int(32 + math.sin(ang) * rr)), fill=c("#F2E8FF"))
 p.save(os.path.join(ROOT, "assets", "world", "portal.png"))
 
-# ---------------------------------------------------------------- layout
+
+# ---------------------------------------------------------------- layout (in saved pixels)
+def at(x, y):
+    return [x * S, y * S]
+
+
 layout = {
-    "tile": T,
-    "size": [W * T, H * T],
-    "spawn": [cx * T + 8, 28 * T],
-    "walls": walls,
-    "portal": [px, py],
+    "tile": T * S,
+    "size": [W * T * S, H * T * S],
+    "spawn": at(cx * T + 8, 28 * T),
+    "walls": [[v * S for v in r] for r in walls],
+    "portal": at(px, py),
     "npcs": [
-        {"id": "merchant", "name": "Mercador Bruno", "pos": [12 * T + 8, 16 * T + 4], "role": "shop", "merchant": "general",
+        {"id": "merchant", "name": "Mercador Bruno", "pos": at(12 * T + 8, 16 * T + 8), "role": "shop", "merchant": "general",
          "greeting": "Bem-vindo! Poções, cordas, anéis e amuletos. Quer dar uma olhada?"},
-        {"id": "smith", "name": "Ferreira Tália", "pos": [36 * T + 8, 16 * T + 4], "role": "shop", "merchant": "smith",
+        {"id": "smith", "name": "Ferreira Tália", "pos": at(36 * T + 8, 16 * T + 8), "role": "shop", "merchant": "smith",
          "greeting": "Armas e armaduras feitas aqui mesmo, na forja. Escolha com calma."},
-        {"id": "banker", "name": "Banqueira Odete", "pos": [12 * T + 8, 26 * T + 12], "role": "bank",
+        {"id": "banker", "name": "Banqueira Odete", "pos": at(12 * T + 8, 26 * T + 12), "role": "bank",
          "greeting": "Ouro guardado no banco não se perde nas caçadas. Quer depositar ou sacar?"},
-        {"id": "mage", "name": "Maga Selene", "pos": [36 * T + 8, 26 * T + 12], "role": "shop", "merchant": "magic",
+        {"id": "mage", "name": "Maga Selene", "pos": at(36 * T + 8, 26 * T + 12), "role": "shop", "merchant": "magic",
          "greeting": "Varinhas, bastões e grimórios para quem usa magia."},
-        {"id": "quest", "name": "Mestra Iara", "pos": [17 * T + 8, 21 * T + 4], "role": "quests",
+        {"id": "quest", "name": "Mestra Iara", "pos": at(17 * T + 12, 21 * T + 8), "role": "quests",
          "greeting": "Tenho missões para quem tem coragem. E uma recompensa por dia para quem aparece."},
-        {"id": "guard", "name": "Guarda Rui", "pos": [cx * T - 30, 7 * T], "role": "talk",
+        {"id": "guard", "name": "Guarda Rui", "pos": at(cx * T - 34, 7 * T), "role": "talk",
          "greeting": "O portal leva às terras de caça. Novas regiões abrem conforme você fica mais forte."},
     ],
 }
 with open(os.path.join(ROOT, "data", "world", "hub_layout.json"), "w", encoding="utf-8") as fh:
     json.dump(layout, fh, ensure_ascii=False, indent=1)
-print("map", img.size, "walls", len(walls))
+print("map", big.size, "walls", len(walls))

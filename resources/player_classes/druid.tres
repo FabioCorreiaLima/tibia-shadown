@@ -6,11 +6,11 @@
 [resource]
 script = ExtResource("1_script")
 id = "druid"
+texture_path = "res://art/maincharacter/druid.png"
+texture_region = Rect2(4, 8, 48, 46)
+sprite_frames_path = "res://resources/characters/druid.tres"
 max_level = 10
 experience_cost = 10
-texture_path = "res://art/maincharacter/mage.png"
-texture_region = Rect2(0, 0, 64, 64)
-sprite_frames_path = "res://resources/elusion/frames/mage.tres"
 vocation_data = ExtResource("2_vocation")
 max_health = 90.0
 move_speed = 78
