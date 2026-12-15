@@ -36,7 +36,19 @@ export interface LeaderboardEntry {
   bestTimeSeconds: number | null;
 }
 
+/** A run the server is timing (game_stage_open_run). */
+export interface OpenStageRun {
+  id: string;
+  playerId: number;
+  stageId: string;
+  startedAt: Date;
+}
+
 export interface StageRepository {
+  /** Saves a new open run and drops the character's older ones and any older than `staleBefore`. */
+  openRun(run: OpenStageRun, staleBefore: Date): Promise<void>;
+  /** Removes an open run and returns it, so each run can be finished only once. */
+  takeRun(id: string): Promise<OpenStageRun | null>;
   list(): Promise<Stage[]>;
   findById(id: string): Promise<Stage | null>;
   listProgress(playerId: number): Promise<StageProgress[]>;
