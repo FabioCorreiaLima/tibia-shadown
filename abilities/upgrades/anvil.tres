@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="Ability" load_steps=3 format=3 uid="uid://upeux8ck05ef"]
+[gd_resource type="Resource" script_class="Ability" load_steps=4 format=3 uid="uid://upeux8ck05ef"]
 
 [ext_resource type="PackedScene" uid="uid://bp2rdogkgw34v" path="res://abilities/scenes/anvil_ability_controller/anvil_ability_controller.tscn" id="1_nhwlj"]
 [ext_resource type="Script" path="res://abilities/upgrades/ability.gd" id="2_l3x56"]
+[ext_resource type="Texture2D" path="res://abilities/icons/upgrades/anvil.png" id="icon_tex"]
 
 [resource]
 script = ExtResource("2_l3x56")
@@ -10,3 +11,4 @@ id = "anvil"
 max_quantity = 1
 name = "Anvil"
 description = "Periodically drops anvils on enemies."
+icon = ExtResource("icon_tex")

@@ -128,6 +128,12 @@ func _populate_spells(grid: GridContainer) -> void:
 		row.add_theme_constant_override("separation", 6)
 		card.add_child(row)
 
+		if spell.icon != null:
+			var icon: TextureRect = PixelUI.make_icon(spell.icon, 32)
+			if not unlocked:
+				icon.modulate = Color(0.55, 0.55, 0.55, 0.85)
+			row.add_child(icon)
+
 		var name_lbl := PixelUI.make_label(spell.display_name, 14, PixelUI.INK, false)
 		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(name_lbl)

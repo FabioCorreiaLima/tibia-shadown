@@ -1,5 +1,7 @@
 extends PanelContainer
 
+const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
+
 
 
 @onready var name_label: Label = %NameLabel
@@ -40,7 +42,20 @@ func set_meta_upgrade(current_upgrade: MetaUpgrade):
 	self.upgrade = current_upgrade
 	name_label.text = upgrade.title
 	description_label.text = upgrade.description
+	_show_icon(upgrade.icon)
 	update_progress()
+
+
+func _show_icon(texture: Texture2D) -> void:
+	var box: VBoxContainer = $MarginContainer/VBoxContainer
+	var old := box.get_node_or_null("Icon")
+	if old != null:
+		old.queue_free()
+	if texture == null:
+		return
+	var icon: TextureRect = PixelUI.make_icon(texture, 48)
+	box.add_child(icon)
+	box.move_child(icon, 0)
 
 func on_purchase_pressed():
 	if upgrade == null: return

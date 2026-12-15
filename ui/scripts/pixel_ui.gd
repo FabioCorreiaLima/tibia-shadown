@@ -401,3 +401,17 @@ static func style_link(button: Button) -> void:
 ## art closest to that colour.
 static func _button_style(fill: Color, _outline: Color = INK) -> StyleBox:
 	return FantasySkin.button_style(FantasySkin.kind_for_fill(fill))
+
+
+static func make_icon(texture: Texture2D, size: float) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.name = "Icon"
+	rect.texture = texture
+	rect.custom_minimum_size = Vector2(size, size)
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect

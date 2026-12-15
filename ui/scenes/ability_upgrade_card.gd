@@ -1,5 +1,7 @@
 extends PanelContainer
 
+const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
+
 signal selected
 
 @onready var name_label: Label = $%NameLabel
@@ -36,6 +38,19 @@ func select_card() -> void:
 func set_ability_upgrade(upgrade: AbilityUpgrade):
 	name_label.text = upgrade.name
 	description_label.text = upgrade.description
+	_show_icon(upgrade.icon)
+
+
+func _show_icon(texture: Texture2D) -> void:
+	var box: VBoxContainer = $MarginContainer/VBoxContainer
+	var old := box.get_node_or_null("Icon")
+	if old != null:
+		old.queue_free()
+	if texture == null:
+		return
+	var icon: TextureRect = PixelUI.make_icon(texture, 56)
+	box.add_child(icon)
+	box.move_child(icon, 0)
 
 func on_gui_input(event: InputEvent):
 	if disabled: return

@@ -22,6 +22,7 @@ enum Element {
 
 @export var spell_name: String = ""
 @export var display_name: String = ""
+@export var icon: Texture2D
 @export_range(0.0, 10000.0, 0.1) var mana_cost: float = 0.0
 @export_range(0.0, 3600.0, 0.05) var cooldown: float = 1.0
 @export_range(0.0, 10000.0, 0.1) var damage: float = 0.0

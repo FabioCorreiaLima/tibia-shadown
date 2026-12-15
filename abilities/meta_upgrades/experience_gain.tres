@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="MetaUpgrade" load_steps=2 format=3 uid="uid://guv3yqj5p71l"]
+[gd_resource type="Resource" script_class="MetaUpgrade" load_steps=3 format=3 uid="uid://guv3yqj5p71l"]
 
 [ext_resource type="Script" path="res://abilities/meta_upgrades/meta_upgrade.gd" id="1_msap8"]
+[ext_resource type="Texture2D" path="res://abilities/icons/meta/experience_gain.png" id="icon_tex"]
 
 [resource]
 script = ExtResource("1_msap8")
@@ -9,3 +10,4 @@ max_quantity = 10
 experience_cost = 50
 title = "Increase Experience"
 description = "Increases experience drop chance by 10%"
+icon = ExtResource("icon_tex")
