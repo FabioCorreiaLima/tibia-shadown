@@ -8,4 +8,5 @@ export interface UserRepository {
   createUser(user: NewUser, tx: Transaction): Promise<number>;
   createAccount(userId: number, tx: Transaction): Promise<number>;
   touchLastLogin(userId: number): Promise<void>;
+  updatePassword(userId: number, passwordHash: string, tx: Transaction): Promise<void>;
 }

@@ -75,4 +75,8 @@ export class PgUserRepository implements UserRepository {
   async touchLastLogin(userId: number): Promise<void> {
     await this.db.query(`update home_customuser set last_login = now() where id = $1`, [userId]);
   }
+
+  async updatePassword(userId: number, passwordHash: string, tx: Transaction): Promise<void> {
+    await (tx ?? this.db).query(`update home_customuser set password = $2 where id = $1`, [userId, passwordHash]);
+  }
 }

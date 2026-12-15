@@ -50,6 +50,15 @@ func _run() -> void:
 	# The server timed it at a few seconds, so it can't count as cleared.
 	_check(run.ok and int(run.data.runs) == 1 and int(run.data.clears) == 0, "stage run: %s" % run.error)
 
+	# Forgot password: the server answers the same for any address, and a
+	# wrong code is refused.  The full reset is covered by the API tests.
+	var asked: Dictionary = await api.forgot_password(email)
+	_check(asked.ok and asked.status == 202, "forgot password: %d %s" % [asked.status, asked.error])
+	var nobody: Dictionary = await api.forgot_password("ninguem_%s" % email)
+	_check(nobody.ok and nobody.status == 202, "unknown address should also get 202, got %d" % nobody.status)
+	var wrong: Dictionary = await api.reset_password(email, "000000", "outrasenha")
+	_check(not wrong.ok and wrong.status == 400, "a wrong code should be 400, got %d" % wrong.status)
+
 	api.base_url = "http://127.0.0.1:9"
 	var down: Dictionary = await api.request("GET", "/stages", null, false)
 	_check(not down.ok and down.status == 0 and api.offline, "unreachable server should report status 0")

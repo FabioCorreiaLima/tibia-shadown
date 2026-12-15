@@ -29,4 +29,9 @@ export class InMemoryUserRepository implements UserRepository {
   }
 
   async touchLastLogin(): Promise<void> {}
+
+  async updatePassword(userId: number, passwordHash: string): Promise<void> {
+    const user = this.users.find((u) => u.id === userId);
+    if (user) user.passwordHash = passwordHash;
+  }
 }

@@ -223,10 +223,9 @@ aplicação de `EnemyData` e transição de fase do boss.
 
 | Cena | Caminho | Responsabilidade |
 |------|---------|------------------|
-| Login | `ui/scenes/LoginScreen.tscn` | Autenticação, login social, "Lembrar-me" (persistido em `SaveManager`). |
+| Login | `ui/scenes/LoginScreen.tscn` | Entrar, criar conta com o primeiro personagem, "Esqueci a senha" e "Lembrar-me" (persistido em `SaveManager`). Ícones em `ui/art/icons/`. |
 | Seleção de personagem | `ui/scenes/CharacterSelectScreen.tscn` | Escolhe classe/vocação e salva em `selected_character` na raiz da árvore. |
 | Hub principal | `ui/scenes/MainHubScreen.tscn` | Área central com atalhos, navegação inferior, preview de mapas e início de caça. |
-| Menu principal | `ui/scenes/main_menu.tscn` | Play, Classes, Melhorias, Opções, Sair. |
 | Classes | `ui/scenes/class_menu.tscn` | Grid de classes jogáveis (`PlayerClass`). |
 | Melhorias (Meta) | `ui/scenes/meta_menu.tscn` | Upgrades meta-progressão compráveis com moeda. |
 | Opções | `ui/scenes/options_menu.tscn` | Janela/cheia, volume SFX/Música. |
@@ -242,10 +241,6 @@ aplicação de `EnemyData` e transição de fase do boss.
 
 ```
 LoginScreen → CharacterSelectScreen → MainHubScreen
-                                    ↳ main_menu.tscn
-                                          ↳ class_menu.tscn
-                                          ↳ meta_menu.tscn
-                                          ↳ options_menu.tscn
 MainHubScreen (atalhos/navegação inferior)
   ↳ "Stats" / "Personagem" → profile_screen.tscn
   ↳ "Missões"              → missions_screen.tscn
@@ -362,7 +357,6 @@ O `main.gd` instancia o HUD automaticamente ao carregar a cena principal (`_setu
 
 Nova funcionalidade que permite dois jogadores jogarem no mesmo teclado/computador:
 
-- **Tela de seleção**: `ui/scenes/select_mode.tscn` - Escolha entre "Jogar Sozinho" ou "Jogar em Dupla"
 - **Interface do modo dupla**: `ui/scenes/dual_screen.tscn` - Exibe vida e mana de ambos os jogadores
 - **Integração no Hub**: Atalho "Dupla" no hub principal (`ui/scripts/main_hub_screen.gd`) abre a tela dupla
 - **HUD compartilhado**: O `ui/scenes/game_hud.tscn` exibe as barras de ambos os jogadores (Player 1 e Player 2)

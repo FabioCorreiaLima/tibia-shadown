@@ -3,6 +3,7 @@ import { z } from "zod";
 import { currentUser, requireAuth } from "../../shared/http/auth.js";
 import type { Session } from "./auth.types.js";
 import type { AuthService } from "./auth.service.js";
+import type { PasswordResetService } from "./password-reset.service.js";
 import { CHARACTER_NAME } from "../players/player.routes.js";
 import type { PlayerService } from "../players/player.service.js";
 import type { Player } from "../players/player.types.js";
@@ -26,6 +27,13 @@ const newCharacter = z.object({
   message: "Choose a vocation", path: ["vocation"],
 });
 
+const forgotBody = z.object({ email: credentials.shape.email }).strict();
+const resetBody = z.object({
+  email: credentials.shape.email,
+  code: z.string().trim().regex(/^\d{6}$/, "The code has 6 digits"),
+  password: credentials.shape.password,
+}).strict();
+
 const registerBody = credentials.extend({
   name: z.string().trim().min(2).max(150).optional(),
   character: newCharacter.optional(),
@@ -37,6 +45,7 @@ interface AuthRouteOptions {
   players?: PlayerService;
   vocations?: VocationRepository;
   world?: WorldService;
+  resets?: PasswordResetService;
 }
 
 export async function authRoutes(app: FastifyInstance, opts: AuthRouteOptions) {
@@ -90,6 +99,21 @@ export async function authRoutes(app: FastifyInstance, opts: AuthRouteOptions) {
   app.post("/auth/login", limited, async (request) => {
     const body = credentials.parse(request.body);
     return issue(await opts.auth.login(body.email, body.password));
+  });
+
+  // Always 202 for a valid address, whether or not it has an account.
+  app.post("/auth/forgot-password", limited, async (request, reply) => {
+    if (!opts.resets) throw new AppError("Password reset is not available here", 501, "NOT_AVAILABLE");
+    const body = forgotBody.parse(request.body);
+    await opts.resets.request(body.email);
+    return reply.status(202).send({ ok: true });
+  });
+
+  app.post("/auth/reset-password", limited, async (request) => {
+    if (!opts.resets) throw new AppError("Password reset is not available here", 501, "NOT_AVAILABLE");
+    const body = resetBody.parse(request.body);
+    await opts.resets.reset(body.email, body.code, body.password);
+    return { ok: true };
   });
 
   app.get("/auth/me", { preHandler: requireAuth }, async (request) => {

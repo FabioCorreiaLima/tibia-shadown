@@ -31,8 +31,8 @@ func _run(base_url: String) -> void:
 	var hero := "Teste %s %s" % [_role.to_upper(), tag]
 	var reg: Dictionary = await api.register("rede_%s_%d_%d@example.com" % [_role, stamp, randi() % 100000], "senha123", hero, "knight")
 	_check(reg.ok, "register: %s" % reg.get("error", ""))
-	var made: Dictionary = await api.ensure_player_for_class("knight", "Teste %s %d" % [_role.to_upper(), randi() % 9000 + 1000])
-	_check(made.ok, "character: %s" % made.get("error", ""))
+	# The sign-up already made the character and picked it.
+	_check(api.has_active_player(), "sign-up should leave the new character selected")
 
 	net.chat_received.connect(func(n: String, t: String) -> void: _heard = "%s|%s" % [n, t])
 	net.position_corrected.connect(func(p: Vector2) -> void: _corrected = p)
