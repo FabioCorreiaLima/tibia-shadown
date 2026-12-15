@@ -78,7 +78,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.607843, 0.298039, 0.639216, 0.388235)
+color = Color(0.04, 0.03, 0.02, 0.62)
 
 [node name="MarginContainer" type="MarginContainer" parent="."]
 anchors_preset = 15
@@ -110,7 +110,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"BlueOutlineLabel"
 theme_override_font_sizes/font_size = 32
-text = "Victory
+text = "Vitória
 "
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -120,7 +120,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"BlueOutlineLabel"
 theme_override_font_sizes/font_size = 24
-text = "You Won!
+text = "Você venceu!
 "
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -131,12 +131,12 @@ layout_mode = 2
 [node name="ContinueButton" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer/VBoxContainer" instance=ExtResource("2_0g1dd")]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Continue"
+text = "Continuar"
 
 [node name="QuitButton" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer/VBoxContainer" instance=ExtResource("2_0g1dd")]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Quit to Menu
+text = "Menu principal
 "
 
 [node name="DefeatStreamPlayer" type="AudioStreamPlayer" parent="."]

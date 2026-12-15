@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const LegacyMenuLayout = preload("res://scripts/ui/legacy_menu_layout.gd")
+
 @onready var panel_container: PanelContainer = %PanelContainer
 @onready var resume_button: Button = %ResumeButton
 @onready var options_button: Button = %OptionsButton
@@ -10,7 +12,9 @@ var is_closing: bool
 
 func _ready() -> void:
 	get_tree().paused = true
-	panel_container.pivot_offset = panel_container.size / 2
+	LegacyMenuLayout.install(self, panel_container, false, 260.0, 360.0)
+	panel_container.resized.connect(_center_pivot)
+	_center_pivot()
 	
 	resume_button.pressed.connect(on_resume_pressed)
 	options_button.pressed.connect(on_options_pressed)
@@ -74,9 +78,13 @@ func on_options_pressed() -> void:
 	options_menu_instance.back_pressed.connect(on_options_back_pressed.bind(options_menu_instance))
 
 func on_quit_pressed() -> void:
-	ScreenTransition.transition_to_scene('res://scenes/ui/main_menu.tscn', true)
+	ScreenTransition.transition_to_scene('res://scenes/world/hub_world.tscn', true)
 
 func on_options_back_pressed(options_menu: Node):
 	ScreenTransition.transition()
 	await ScreenTransition.transitioned_halfway
 	options_menu.queue_free()
+
+
+func _center_pivot() -> void:
+	panel_container.pivot_offset = panel_container.size / 2

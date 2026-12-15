@@ -218,3 +218,13 @@ func set_current_class(class_id: String) -> void:
 
 func get_current_class() -> String:
 	return str(player_data["player"].get("current_class", "knight"))
+
+
+func get_inventory() -> Dictionary:
+	var inventory: Variant = player_data["player"].get("inventory", {})
+	return inventory.duplicate(true) if inventory is Dictionary else {}
+
+
+func set_inventory(data: Dictionary) -> void:
+	player_data["player"]["inventory"] = data.duplicate(true)
+	save_player_data()

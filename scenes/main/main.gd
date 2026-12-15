@@ -16,8 +16,17 @@ func _ready():
 func _setup_game_hud() -> void:
 	if game_hud_scene == null:
 		return
+	# The HUD looks the managers up by group.
+	$ExperienceManager.add_to_group("experience_manager")
+	$ArenaTimeManager.add_to_group("arena_time_manager")
 	var hud = game_hud_scene.instantiate()
 	add_child(hud)
+	if hud.has_signal("pause_requested"):
+		hud.pause_requested.connect(_open_pause_menu)
+	# The HUD already shows the timer, the pause button and the XP bar,
+	# so hide the older widgets instead of drawing them twice.
+	$ArenaTimeUI.visible = false
+	$ExperienceBar.visible = false
 
 	if dual_screen_scene != null:
 		var dual = dual_screen_scene.instantiate()

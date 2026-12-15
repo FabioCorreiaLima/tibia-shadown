@@ -22,10 +22,17 @@ func on_timer_timeout() -> void:
 	foreground.add_child(axe_instance)
 	
 	axe_instance.global_position = player.global_position
-	axe_instance.hitbox_component.damage = base_damage * additional_damage_percent
+	axe_instance.hitbox_component.damage = base_damage * additional_damage_percent * _equipment_multiplier(player)
 
 func on_ability_upgrade_added(upgrade: AbilityUpgrade, current_upgrades: Dictionary) -> void:
 	match upgrade.id:
 		'axe_damage':
 			additional_damage_percent = 1 + (current_upgrades['axe_damage']['quantity'] * .1)
 	
+
+
+
+## Damage bonus from the equipment the player wears.
+func _equipment_multiplier(player: Node) -> float:
+	var value: Variant = player.get("damage_multiplier") if player != null else null
+	return float(value) if value != null else 1.0

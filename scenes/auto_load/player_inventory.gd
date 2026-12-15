@@ -1,0 +1,336 @@
+extends Node
+## The player's bag and worn equipment.  Saved through SaveManager with the rest
+## of the player, and announced through `changed`.
+
+signal changed
+
+const BAG_SIZE := 20
+const STARTER_GOLD := 300
+const STARTER_BAG := [
+	["potion_health", 5], ["potion_mana", 3], ["potion_antidote", 1],
+	["rope", 1], ["torch", 6], ["shield_wood", 1], ["helmet_leather", 1],
+	["wand_spark", 1], ["bow", 1], ["arrow", 50], ["ring_life", 1], ["scroll_xp", 1],
+]
+const STARTER_EQUIPMENT := {
+	"weapon": "sword_short",
+	"body": "armor_leather",
+	"legs": "legs_leather",
+	"boots": "boots_leather",
+	"backpack": "backpack",
+}
+
+var bag: Array = []
+var equipment: Dictionary = {}
+## How many arrows or bolts are in the ammo slot.
+var ammo_count := 0
+## Gold kept at the bank in town, and the last day the daily reward was taken.
+var bank_gold := 0
+var last_daily := ""
+
+
+func _ready() -> void:
+	_load()
+	var persistence := get_node_or_null("/root/DataPersistenceManager")
+	if persistence != null and persistence.has_signal("player_data_loaded"):
+		persistence.player_data_loaded.connect(func(_data: Dictionary) -> void:
+			call_deferred("_load")
+		)
+
+
+# ---------------------------------------------------------------- storage
+func _load() -> void:
+	var data: Dictionary = SaveManager.get_inventory()
+	if not data.has("bag"):
+		bag = []
+		for entry in STARTER_BAG:
+			bag.append({"id": entry[0], "qty": entry[1]})
+		equipment = STARTER_EQUIPMENT.duplicate()
+		# a little starting gold so the market can be tried right away
+		if SaveManager.get_meta_upgrade_currency() <= 0:
+			SaveManager.set_meta_upgrade_currency(STARTER_GOLD)
+		_save(false)
+		return
+	bag = []
+	for entry in data["bag"]:
+		if entry is Dictionary and ItemDatabase.has(str(entry.get("id", ""))):
+			bag.append({"id": str(entry["id"]), "qty": int(entry.get("qty", 1))})
+	equipment = {}
+	var stored: Dictionary = data.get("equipment", {})
+	for slot in stored:
+		if ItemDatabase.has(str(stored[slot])):
+			equipment[str(slot)] = str(stored[slot])
+	ammo_count = int(data.get("ammo_count", 0)) if equipment.has("ammo") else 0
+	bank_gold = int(data.get("bank_gold", 0))
+	last_daily = str(data.get("last_daily", ""))
+	changed.emit()
+
+
+## persist=false keeps the starter kit in memory only, so merely opening a
+## screen never writes a save file.
+func _save(persist: bool = true) -> void:
+	if persist:
+		SaveManager.set_inventory({"bag": bag.duplicate(true), "equipment": equipment.duplicate(), "ammo_count": ammo_count, "bank_gold": bank_gold, "last_daily": last_daily})
+	changed.emit()
+
+
+# ---------------------------------------------------------------- queries
+func used_slots() -> int:
+	return bag.size()
+
+
+func is_full() -> bool:
+	return bag.size() >= BAG_SIZE
+
+
+func equipped(slot: String) -> String:
+	return str(equipment.get(slot, ""))
+
+
+func count_of(item_id: String) -> int:
+	var total := 0
+	for entry in bag:
+		if entry["id"] == item_id:
+			total += int(entry["qty"])
+	return total
+
+
+## Sum of attack, defense and armor of everything worn that the current
+## character can use.
+func totals() -> Dictionary:
+	var result := {"attack": 0, "defense": 0, "armor": 0}
+	for slot in equipment:
+		var item_id := str(equipment[slot])
+		if slot == "ammo" or not equip_problem(item_id).is_empty():
+			continue
+		var item := ItemDatabase.get_item(item_id)
+		for key in result:
+			result[key] += int(item.get(key, 0))
+	var weapon := ItemDatabase.get_item(equipped("weapon"))
+	if weapon.has("damage") and equip_problem(equipped("weapon")).is_empty():
+		result["attack"] += int(ItemDatabase.attributes(equipped("weapon")).get("damage", 0.0))
+	if str(weapon.get("type", "")) == "distance" and not equipped("ammo").is_empty():
+		result["attack"] += int(ItemDatabase.get_item(equipped("ammo")).get("attack", 0)) / 5
+	return result
+
+
+## What the equipment adds to a character in a hunt or battle.
+func combat_bonuses() -> Dictionary:
+	var t := totals()
+	var bonus := {
+		"damage_multiplier": 1.0 + float(t["attack"]) * 0.02,
+		"defense": float(t["defense"]) * 0.25 + float(t["armor"]) * 0.5,
+		"max_health": 0.0,
+		"speed": 0.0,
+	}
+	for slot in equipment:
+		var item_id := str(equipment[slot])
+		if not equip_problem(item_id).is_empty():
+			continue
+		var text := str(ItemDatabase.get_item(item_id).get("bonus", ""))
+		var number := text.to_int()
+		if text.contains("velocidade"):
+			bonus["speed"] += float(number)
+		elif text.contains("vida") and not text.contains("/s"):
+			bonus["max_health"] += float(number) if not text.contains("%") else 0.0
+		elif text.contains("dano") and text.contains("%"):
+			bonus["damage_multiplier"] += float(number) / 100.0
+	return bonus
+
+
+# ---------------------------------------------------------------- who wears it
+func vocation_id() -> String:
+	var manager := get_node_or_null("/root/ClassManager")
+	if manager != null and manager.get("current_class") != null:
+		var current: Variant = manager.current_class
+		if current != null and current.get("id") != null and not str(current.id).is_empty():
+			return str(current.id)
+	return "knight"
+
+
+func player_level() -> int:
+	return maxi(int(SaveManager.get_class_stat(vocation_id(), "level", 1)), 1)
+
+
+## Empty when the current character can wear the item; otherwise the reason.
+func equip_problem(item_id: String) -> String:
+	var item := ItemDatabase.get_item(item_id)
+	if item.is_empty():
+		return "Item desconhecido."
+	var vocations: Array = item.get("vocations", [])
+	if not vocations.is_empty() and not vocations.has(vocation_id()):
+		return "Só para %s." % ItemDatabase.vocation_text(item_id)
+	var level := int(item.get("level", 1))
+	if player_level() < level:
+		return "Requer nível %d." % level
+	return ""
+
+
+func can_fit(item_id: String, qty: int = 1) -> bool:
+	var stack := ItemDatabase.max_stack(item_id)
+	if stack > 1:
+		for entry in bag:
+			if entry["id"] == item_id and int(entry["qty"]) + qty <= stack:
+				return true
+	return not is_full()
+
+
+# ---------------------------------------------------------------- changes
+func add_item(item_id: String, qty: int = 1) -> bool:
+	if not ItemDatabase.has(item_id) or not can_fit(item_id, qty):
+		return false
+	var stack := ItemDatabase.max_stack(item_id)
+	if stack > 1:
+		for entry in bag:
+			if entry["id"] == item_id and int(entry["qty"]) + qty <= stack:
+				entry["qty"] = int(entry["qty"]) + qty
+				_save()
+				return true
+	bag.append({"id": item_id, "qty": qty})
+	_save()
+	return true
+
+
+func remove_at(index: int, qty: int = 1) -> void:
+	if index < 0 or index >= bag.size():
+		return
+	var entry: Dictionary = bag[index]
+	entry["qty"] = int(entry["qty"]) - qty
+	if int(entry["qty"]) <= 0:
+		bag.remove_at(index)
+	_save()
+
+
+## Moves the bag item at `index` into its slot, swapping out whatever was worn.
+func equip_from_bag(index: int) -> String:
+	if index < 0 or index >= bag.size():
+		return "Item não encontrado."
+	var item_id: String = bag[index]["id"]
+	var slot := str(ItemDatabase.get_item(item_id).get("slot", ""))
+	if slot.is_empty():
+		return "Esse item não pode ser equipado."
+	var problem := equip_problem(item_id)
+	if not problem.is_empty():
+		return problem
+	var previous := equipped(slot)
+	var qty := int(bag[index]["qty"])
+	bag.remove_at(index)
+	if not previous.is_empty():
+		bag.insert(index, {"id": previous, "qty": ammo_count if slot == "ammo" else 1})
+	equipment[slot] = item_id
+	if slot == "ammo":
+		ammo_count = qty
+	_save()
+	return ""
+
+
+## Drag and drop: puts the bag item at `from_index` in front of `to_index`.
+func move_in_bag(from_index: int, to_index: int) -> void:
+	if from_index < 0 or from_index >= bag.size() or from_index == to_index:
+		return
+	var entry: Dictionary = bag[from_index]
+	bag.remove_at(from_index)
+	bag.insert(clampi(to_index, 0, bag.size()), entry)
+	_save()
+
+
+func unequip(slot: String) -> String:
+	var item_id := equipped(slot)
+	if item_id.is_empty():
+		return "Nada equipado aqui."
+	if is_full():
+		return "A mochila está cheia."
+	equipment.erase(slot)
+	bag.append({"id": item_id, "qty": ammo_count if slot == "ammo" else 1})
+	if slot == "ammo":
+		ammo_count = 0
+	_save()
+	return ""
+
+
+## Consumables: spends one and reports the effect.
+func use_at(index: int) -> String:
+	if index < 0 or index >= bag.size():
+		return ""
+	var item_id: String = bag[index]["id"]
+	if not ItemDatabase.is_usable(item_id):
+		return ""
+	remove_at(index, 1)
+	return str(ItemDatabase.get_item(item_id).get("effect", "Usado"))
+
+
+func gold() -> int:
+	return SaveManager.get_meta_upgrade_currency()
+
+
+func buy(item_id: String) -> String:
+	var price := int(ItemDatabase.get_item(item_id).get("price", 0))
+	if gold() < price:
+		return "Ouro insuficiente."
+	if not can_fit(item_id):
+		return "A mochila está cheia."
+	SaveManager.set_meta_upgrade_currency(gold() - price)
+	add_item(item_id)
+	return ""
+
+
+func sell_at(index: int) -> int:
+	if index < 0 or index >= bag.size():
+		return 0
+	var item_id: String = bag[index]["id"]
+	var value := int(ItemDatabase.get_item(item_id).get("sell", 0))
+	SaveManager.set_meta_upgrade_currency(gold() + value)
+	remove_at(index, 1)
+	return value
+
+
+
+## Rolls loot for a won hunt and puts it in the bag. Returns the ids added;
+## anything that does not fit is left out.
+func grant_hunt_loot(count: int) -> Array[String]:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var added: Array[String] = []
+	for i in count:
+		var item_id := ItemDatabase.random_loot(player_level() + 5, rng)
+		if not item_id.is_empty() and add_item(item_id):
+			added.append(item_id)
+	return added
+
+
+
+# ---------------------------------------------------------------- bank
+func deposit(amount: int) -> int:
+	amount = clampi(amount, 0, gold())
+	if amount <= 0:
+		return 0
+	SaveManager.set_meta_upgrade_currency(gold() - amount)
+	bank_gold += amount
+	_save()
+	return amount
+
+
+func withdraw(amount: int) -> int:
+	amount = clampi(amount, 0, bank_gold)
+	if amount <= 0:
+		return 0
+	bank_gold -= amount
+	SaveManager.set_meta_upgrade_currency(gold() + amount)
+	_save()
+	return amount
+
+
+## Daily reward from the mission giver in town: once per calendar day.
+const DAILY_REWARD := 100
+
+
+func daily_available() -> bool:
+	return last_daily != Time.get_date_string_from_system()
+
+
+func claim_daily() -> int:
+	if not daily_available():
+		return 0
+	last_daily = Time.get_date_string_from_system()
+	SaveManager.set_meta_upgrade_currency(gold() + DAILY_REWARD)
+	_save()
+	return DAILY_REWARD

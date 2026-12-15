@@ -51,7 +51,7 @@ func _build_ui() -> void:
 	_guild_btn.pressed.connect(func() -> void: _switch_channel("guild"))
 	channel_row.add_child(_guild_btn)
 
-	var list_panel := PixelUI.make_panel(Color("#FCE8D5"), Vector2(0, 0), Color("#68414A"))
+	var list_panel := PixelUI.make_panel(Color("#1A1714"), Vector2(0, 0), Color("#A8843E"))
 	list_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(list_panel)
@@ -159,7 +159,7 @@ func _add_message_bubble(message: Dictionary) -> void:
 	var author_lbl := PixelUI.make_label(
 		str(message.get("author", "")) + ":",
 		12,
-		PixelUI.MUTED_TEXT if is_sys else Color("#23688A"),
+		PixelUI.MUTED_TEXT if is_sys else Color("#8FD3F0"),
 		false
 	)
 	author_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF

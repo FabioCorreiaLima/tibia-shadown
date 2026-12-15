@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+"""Builds 4-direction SpriteFrames for every vocation and town NPC.
+
+Source sheets are the 64x64 character sheets already in art/maincharacter/
+(see licenses/elusion/assetlicense.md).  New looks (paladin, druid and the
+town NPCs) are palette swaps of those sheets, so they keep the same frames
+and the same art style.
+
+Run:  python3 tools/sprites/build_character_frames.py
+"""
+import colorsys
+import os
+
+from PIL import Image
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
+ART = os.path.join(ROOT, "art", "maincharacter")
+OUT_FRAMES = os.path.join(ROOT, "resources", "characters")
+OUT_NPC = os.path.join(ROOT, "assets", "world", "npcs")
+F = 64
+DIRS = ("down", "left", "right", "up")
+
+# ------------------------------------------------------------------ layouts
+# (row per direction, frame count) for each animation, per sheet family.
+WARRIOR = {  # warrior.png (+ warrior3.png as "fx" for death and hit)
+    "idle": ("main", {"down": 0, "left": 1, "right": 2, "up": 3}, 6),
+    "attack": ("main", {"down": 5, "left": 6, "right": 7, "up": 8}, 7),
+    "walk": ("main", {"down": 10, "left": 11, "right": 12, "up": 13}, 6),
+    "death": ("fx", {"down": 0, "left": 1, "right": 2, "up": 3}, 9),
+    "hitflash": ("fx", {"down": 5, "left": 6, "right": 7, "up": 8}, 3),
+}
+MAGE = {
+    "idle": ("main", {"down": 0, "right": 4, "left": 8, "up": 12}, 6),
+    "walk": ("main", {"down": 1, "right": 5, "left": 9, "up": 13}, 6),
+    "death": ("main", {"down": 2, "right": 6, "left": 10, "up": 14}, 9),
+    "hitflash": ("main", {"down": 16, "right": 17, "left": 18, "up": 19}, 3),
+    "attack": ("main", {"down": 21, "right": 22, "left": 23, "up": 24}, 6),
+}
+HEALER = {
+    "idle": ("main", {"down": 0, "right": 5, "left": 10, "up": 15}, 8),
+    "walk": ("main", {"down": 1, "right": 6, "left": 11, "up": 16}, 6),
+    "hitflash": ("main", {"down": 2, "right": 7, "left": 12, "up": 17}, 3),
+    "death": ("main", {"down": 3, "right": 8, "left": 13, "up": 18}, 7),
+}
+SPEED = {"idle": 6.0, "walk": 10.0, "attack": 14.0, "hitflash": 14.0, "death": 10.0}
+LOOP = {"idle": True, "walk": True, "attack": False, "hitflash": False, "death": False}
+
+
+# ------------------------------------------------------------------ recolour
+def hsv_recolour(img, rules):
+    """rules: list of (hue_lo, hue_hi, sat_min, fn(h,s,v)->(h,s,v)).
+    The first rule that matches a pixel wins; others stay as they are."""
+    img = img.convert("RGBA")
+    px = img.load()
+    cache = {}
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                continue
+            key = (r, g, b)
+            if key not in cache:
+                h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+                hd = h * 360
+                out = key
+                for lo, hi, smin, fn in rules:
+                    inside = lo <= hd <= hi if lo <= hi else (hd >= lo or hd <= hi)
+                    if inside and s >= smin and v > 0.04:
+                        nh, ns, nv = fn(hd, s, v)
+                        rr, gg, bb = colorsys.hsv_to_rgb((nh % 360) / 360, min(max(ns, 0), 1), min(max(nv, 0), 1))
+                        out = (round(rr * 255), round(gg * 255), round(bb * 255))
+                        break
+                cache[key] = out
+            px[x, y] = cache[key] + (a,)
+    return img
+
+
+def to(h_new, s_mul=1.0, v_mul=1.0, s_add=0.0, v_add=0.0):
+    return lambda h, s, v: (h_new, s * s_mul + s_add, v * v_mul + v_add)
+
+
+# warrior.png: dark plum armour (h 280-345, low sat), red cloth (h 350-8),
+# copper hair (h 12-20) and skin (h 22-32).
+WARRIOR_ARMOUR = (270, 350, 0.05)
+WARRIOR_RED = (350, 8, 0.45)
+WARRIOR_HAIR = (10, 20, 0.5)
+
+PALADIN = [  # silver armour, royal blue cloth, blond hair
+    (*WARRIOR_ARMOUR, to(215, 0.6, 1.45, 0.02, 0.08)),
+    (*WARRIOR_RED, to(222, 1.0, 1.05)),
+    (*WARRIOR_HAIR, to(44, 0.9, 1.18)),
+]
+SMITH = [  # leather apron, dark hair, green cloth
+    (*WARRIOR_ARMOUR, to(28, 1.6, 1.15, 0.12)),
+    (*WARRIOR_RED, to(120, 0.6, 0.85)),
+    (*WARRIOR_HAIR, to(24, 0.7, 0.45)),
+]
+GUARD = [  # steel armour, crimson tabard kept, black hair
+    (*WARRIOR_ARMOUR, to(205, 0.5, 1.3, 0.0, 0.05)),
+    (*WARRIOR_HAIR, to(30, 0.4, 0.35)),
+]
+# mage.png: beige robe (h 30-55), purple cloth (h 255-290), cyan orb (h 170-200)
+DRUID = [
+    (255, 295, 0.2, to(105, 0.9, 1.15)),
+    (28, 58, 0.02, to(88, 1.0, 0.88, 0.16)),
+    (165, 205, 0.2, to(95, 1.0, 1.0)),
+]
+MERCHANT = [
+    (255, 295, 0.2, to(8, 0.85, 1.6)),
+    (28, 58, 0.02, to(32, 1.0, 0.95, 0.12)),
+    (165, 205, 0.2, to(45, 1.0, 1.0)),
+]
+BANKER = [
+    (255, 295, 0.2, to(222, 0.9, 1.5)),
+    (28, 58, 0.02, to(46, 1.0, 1.0, 0.25)),
+    (165, 205, 0.2, to(48, 1.0, 1.0)),
+]
+
+
+def recoloured(src, name, rules, folder="art/maincharacter"):
+    out = hsv_recolour(Image.open(os.path.join(ART, src)), rules)
+    os.makedirs(os.path.join(ROOT, folder), exist_ok=True)
+    out.save(os.path.join(ROOT, folder, name))
+    return f"res://{folder}/{name}"
+
+
+# ------------------------------------------------------------------ .tres
+def write_frames(path, textures, layout):
+    """textures: {"main": res_path, "fx": res_path}"""
+    ext_ids = {k: f"{i + 1}_tex" for i, k in enumerate(textures)}
+    subs, anims = [], []
+    n = 0
+    for anim in ("idle", "walk", "attack", "hitflash", "death"):
+        if anim not in layout:
+            continue
+        tex_key, rows, count = layout[anim]
+        for direction in DIRS:
+            ids = []
+            for col in range(count):
+                n += 1
+                sid = f"Atlas_{n}"
+                subs.append(
+                    f'[sub_resource type="AtlasTexture" id="{sid}"]\n'
+                    f'atlas = ExtResource("{ext_ids[tex_key]}")\n'
+                    f"region = Rect2({col * F}, {rows[direction] * F}, {F}, {F})\n"
+                )
+                ids.append(sid)
+            frames = ", ".join('{\n"duration": 1.0,\n"texture": SubResource("%s")\n}' % i for i in ids)
+            anims.append(
+                '{\n"frames": [%s],\n"loop": %s,\n"name": &"%s%s",\n"speed": %.1f\n}'
+                % (frames, "true" if LOOP[anim] else "false", anim, direction, SPEED[anim])
+            )
+    head = f'[gd_resource type="SpriteFrames" load_steps={len(textures) + n + 1} format=3]\n\n'
+    ext = "".join(f'[ext_resource type="Texture2D" path="{p}" id="{ext_ids[k]}"]\n' for k, p in textures.items())
+    body = "\n".join(subs)
+    res = "[resource]\nanimations = [" + ", ".join(anims) + "]\n"
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(head + ext + "\n" + body + "\n" + res)
+
+
+def portrait(res_path, row, name):
+    """First idle-down frame, trimmed, for dialog boxes."""
+    sheet = Image.open(os.path.join(ROOT, res_path.replace("res://", ""))).convert("RGBA")
+    frame = sheet.crop((0, row * F, F, row * F + F))
+    frame = frame.crop(frame.getbbox())
+    frame.save(os.path.join(ROOT, "assets", "world", f"npc_{name}.png"))
+
+
+def main():
+    os.makedirs(OUT_FRAMES, exist_ok=True)
+    os.makedirs(OUT_NPC, exist_ok=True)
+    warrior = "res://art/maincharacter/warrior.png"
+    warrior_fx = "res://art/maincharacter/warrior3.png"
+    mage = "res://art/maincharacter/mage.png"
+    healer = "res://art/maincharacter/2.png"
+
+    paladin = recoloured("warrior.png", "paladin.png", PALADIN)
+    paladin_fx = recoloured("warrior3.png", "paladin_fx.png", PALADIN)
+    druid = recoloured("mage.png", "druid.png", DRUID)
+
+    vocations = {
+        "knight": ({"main": warrior, "fx": warrior_fx}, WARRIOR),
+        "paladin": ({"main": paladin, "fx": paladin_fx}, WARRIOR),
+        "sorcerer": ({"main": mage}, MAGE),
+        "druid": ({"main": druid}, MAGE),
+    }
+    for name, (tex, layout) in vocations.items():
+        write_frames(os.path.join(OUT_FRAMES, f"{name}.tres"), tex, layout)
+
+    smith = recoloured("warrior.png", "smith.png", SMITH, "assets/world/npcs")
+    smith_fx = recoloured("warrior3.png", "smith_fx.png", SMITH, "assets/world/npcs")
+    guard = recoloured("warrior.png", "guard.png", GUARD, "assets/world/npcs")
+    guard_fx = recoloured("warrior3.png", "guard_fx.png", GUARD, "assets/world/npcs")
+    merchant = recoloured("mage.png", "merchant.png", MERCHANT, "assets/world/npcs")
+    banker = recoloured("mage.png", "banker.png", BANKER, "assets/world/npcs")
+    npcs = {
+        "merchant": ({"main": merchant}, MAGE, 0),
+        "smith": ({"main": smith, "fx": smith_fx}, WARRIOR, 10),
+        "banker": ({"main": banker}, MAGE, 0),
+        "mage": ({"main": mage}, MAGE, 0),
+        "quest": ({"main": healer}, HEALER, 0),
+        "guard": ({"main": guard, "fx": guard_fx}, WARRIOR, 0),
+    }
+    for name, (tex, layout, face_row) in npcs.items():
+        write_frames(os.path.join(OUT_NPC, f"{name}.tres"), tex, layout)
+        portrait(tex["main"], face_row, name)
+    print("frames written:", sorted(vocations), sorted(npcs))
+
+
+if __name__ == "__main__":
+    main()

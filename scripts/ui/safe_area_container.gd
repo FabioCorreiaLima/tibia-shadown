@@ -28,9 +28,11 @@ func _update_safe_margins() -> void:
 	var safe_right := 0
 	var safe_bottom := 0
 
+	# The display safe area (notches, rounded corners) only matters on phones.
+	# On desktop it can report the taskbar/menu bar and shrink the UI for nothing.
 	var screen_index := DisplayServer.window_get_current_screen()
 	var screen_size := DisplayServer.screen_get_size(screen_index)
-	if screen_size.x > 0 and screen_size.y > 0:
+	if OS.has_feature("mobile") and screen_size.x > 0 and screen_size.y > 0:
 		var safe_rect := DisplayServer.get_display_safe_area()
 		if safe_rect.size.x > 0 and safe_rect.size.y > 0:
 			var scale_x := viewport_size.x / float(screen_size.x)

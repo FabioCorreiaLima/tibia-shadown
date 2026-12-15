@@ -4,6 +4,8 @@ signal back_pressed
 
 const PixelUI = preload("res://scripts/ui/pixel_ui.gd")
 
+var _detail_holder: VBoxContainer
+
 
 func _ready() -> void:
 	var shell := PixelUI.create_modal_shell(
@@ -33,7 +35,7 @@ func _ready() -> void:
 	if vocation_name.is_empty():
 		vocation_name = player_class.title if player_class != null else "Aventureiro"
 
-	var identity_card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#68414A"))
+	var identity_card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#A8843E"))
 	content.add_child(identity_card)
 
 	var identity := HBoxContainer.new()
@@ -45,8 +47,8 @@ func _ready() -> void:
 	avatar_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	avatar_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var frame_style := StyleBoxFlat.new()
-	frame_style.bg_color = Color("#583E45")
-	frame_style.border_color = PixelUI.INK
+	frame_style.bg_color = Color("#0E0C0A")
+	frame_style.border_color = PixelUI.GOLD_LINE
 	frame_style.set_border_width_all(2)
 	frame_style.set_corner_radius_all(6)
 	avatar_frame.add_theme_stylebox_override("panel", frame_style)
@@ -59,7 +61,13 @@ func _ready() -> void:
 	avatar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if player_class != null and not player_class.texture_path.is_empty():
 		var tex := load(player_class.texture_path) as Texture2D
-		if tex != null:
+		if tex != null and player_class.texture_region.size != Vector2.ZERO:
+			var atlas := AtlasTexture.new()
+			atlas.atlas = tex
+			atlas.region = player_class.texture_region
+			avatar.texture = atlas
+			avatar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		elif tex != null:
 			avatar.texture = tex
 	if avatar.texture == null:
 		var fallback := load("res://assets/player/skins/soldier_idle.png") as Texture2D
@@ -77,7 +85,7 @@ func _ready() -> void:
 
 	content.add_child(PixelUI.make_label("Atributos", 18, PixelUI.INK, false))
 
-	var stats_card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#68414A"))
+	var stats_card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#A8843E"))
 	content.add_child(stats_card)
 
 	var stats_grid := GridContainer.new()
@@ -92,10 +100,10 @@ func _ready() -> void:
 	var defense: float = float(SaveManager.get_player_stat("defense", vocation.defense if vocation != null else 0.0))
 	var speed: float = float(SaveManager.get_player_stat("movement_speed", vocation.movement_speed if vocation != null else (player_class.move_speed if player_class != null else 80)))
 
-	_stats_grid_add(stats_grid, "Vida máxima", "%d" % int(max_health), Color("#2E6D44"))
-	_stats_grid_add(stats_grid, "Mana máxima", "%d" % int(max_mana), Color("#23688A"))
-	_stats_grid_add(stats_grid, "Defesa", "%d" % int(defense), Color("#8B5A12"))
-	_stats_grid_add(stats_grid, "Velocidade", "%d" % int(speed), Color("#2E6D44"))
+	_stats_grid_add(stats_grid, "Vida máxima", "%d" % int(max_health), Color("#8EE08A"))
+	_stats_grid_add(stats_grid, "Mana máxima", "%d" % int(max_mana), Color("#8FD3F0"))
+	_stats_grid_add(stats_grid, "Defesa", "%d" % int(defense), Color("#E9C46A"))
+	_stats_grid_add(stats_grid, "Velocidade", "%d" % int(speed), Color("#8EE08A"))
 
 	content.add_child(PixelUI.make_label("Experiência", 18, PixelUI.INK, false))
 
@@ -108,15 +116,40 @@ func _ready() -> void:
 	PixelUI.style_progress_bar(xp_bar, PixelUI.GREEN)
 	content.add_child(xp_bar)
 
-	content.add_child(PixelUI.make_label("Classe equipada", 18, PixelUI.INK, false))
-	var equip_card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#68414A"))
+	content.add_child(PixelUI.make_label("Equipamento", 18, PixelUI.GOLD, false))
+	var equip_card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#A8843E"))
 	content.add_child(equip_card)
-	equip_card.add_child(PixelUI.make_label(
-		player_class.title if player_class != null else "Aventureiro",
-		16,
-		PixelUI.INK,
-		false
+	var equip_box := VBoxContainer.new()
+	equip_box.add_theme_constant_override("separation", 8)
+	equip_card.add_child(equip_box)
+
+	var slots := HFlowContainer.new()
+	slots.add_theme_constant_override("h_separation", 6)
+	slots.add_theme_constant_override("v_separation", 6)
+	equip_box.add_child(slots)
+	for slot_name in ItemDatabase.SLOTS:
+		var slot := ItemSlot.new(48.0)
+		slot.set_item(PlayerInventory.equipped(slot_name), 1, slot_name)
+		slot.pressed.connect(_show_item.bind(PlayerInventory.equipped(slot_name), slot_name))
+		slots.add_child(slot)
+
+	var totals := PlayerInventory.totals()
+	equip_box.add_child(PixelUI.make_label(
+		"Ataque %d   •   Defesa %d   •   Armadura %d" % [totals["attack"], totals["defense"], totals["armor"]],
+		14, PixelUI.LIGHT_TEXT, false
 	))
+
+	_detail_holder = VBoxContainer.new()
+	content.add_child(_detail_holder)
+
+
+func _show_item(item_id: String, slot_name: String) -> void:
+	for child in _detail_holder.get_children():
+		child.queue_free()
+	if item_id.is_empty():
+		PixelUI.show_toast(self, "Nada equipado em %s." % ItemDatabase.SLOT_NAMES.get(slot_name, ""), PixelUI.MUTED_TEXT)
+		return
+	_detail_holder.add_child(ItemCard.detail(item_id, 1, [], "Equipado em: %s" % ItemDatabase.SLOT_NAMES.get(slot_name, "")))
 
 
 func _stats_grid_add(grid: GridContainer, label_text: String, value_text: String, color: Color) -> void:

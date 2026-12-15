@@ -1,7 +1,7 @@
 extends Control
 
 const PixelUI = preload("res://scripts/ui/pixel_ui.gd")
-const HUB_SCENE := "res://scenes/ui/MainHubScreen.tscn"
+const HUB_SCENE := "res://scenes/world/hub_world.tscn"
 
 signal character_selected(character_data: Dictionary)
 signal close_pressed
@@ -159,8 +159,8 @@ func _rebuild_character_list() -> void:
 		portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		portrait_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var frame_style := StyleBoxFlat.new()
-		frame_style.bg_color = Color("#583E45")
-		frame_style.border_color = PixelUI.INK
+		frame_style.bg_color = Color("#0E0C0A")
+		frame_style.border_color = PixelUI.GOLD_LINE
 		frame_style.set_border_width_all(3)
 		frame_style.set_corner_radius_all(6)
 		frame_style.content_margin_left = 4.0
@@ -259,8 +259,8 @@ func _select_character(index: int) -> void:
 func _refresh_card_styles() -> void:
 	for index in range(_card_panels.size()):
 		var is_selected := index == _selected_index
-		var fill := Color("#FFE7C4") if is_selected else PixelUI.PEACH_CARD
-		var border := PixelUI.GOLD if is_selected else Color("#68414A")
+		var fill := Color("#4A3618") if is_selected else PixelUI.PEACH_CARD
+		var border := PixelUI.GOLD if is_selected else Color("#A8843E")
 		_card_panels[index].add_theme_stylebox_override("panel", _card_style(fill, border, 4 if is_selected else 2))
 
 

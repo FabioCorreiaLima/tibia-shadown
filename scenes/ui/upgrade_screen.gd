@@ -3,7 +3,7 @@ extends CanvasLayer
 signal upgrade_selected(upgrade: AbilityUpgrade)
 
 @export var upgrade_card_scene: PackedScene
-@onready var card_container: HBoxContainer = $%CardContainer
+@onready var card_container: Container = %CardContainer
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 
 func _ready() -> void:

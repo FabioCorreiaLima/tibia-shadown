@@ -257,9 +257,9 @@ unique_name_in_owner = true
 [node name="HealthBar" type="ProgressBar" parent="."]
 custom_minimum_size = Vector2(32, 6)
 offset_left = -16.0
-offset_top = -23.0
+offset_top = -38.0
 offset_right = 16.0
-offset_bottom = -17.0
+offset_bottom = -32.0
 pivot_offset = Vector2(16, 3)
 theme_override_styles/fill = SubResource("StyleBoxFlat_5crne")
 max_value = 1.0
