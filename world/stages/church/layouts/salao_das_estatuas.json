@@ -1,0 +1,320 @@
+{
+ "id": "salao_das_estatuas",
+ "size": [
+  1536,
+  768
+ ],
+ "origin": [
+  -320,
+  -176
+ ],
+ "ground": "res://world/stages/church/art/salao_das_estatuas_ground.png",
+ "props": [
+  {
+   "name": "statue_sword",
+   "x": 120,
+   "y": 230
+  },
+  {
+   "name": "candelabra",
+   "x": 164,
+   "y": 230
+  },
+  {
+   "name": "statue_axe",
+   "x": 270,
+   "y": 230
+  },
+  {
+   "name": "candelabra",
+   "x": 314,
+   "y": 230
+  },
+  {
+   "name": "statue_bow",
+   "x": 420,
+   "y": 230
+  },
+  {
+   "name": "candelabra",
+   "x": 464,
+   "y": 230
+  },
+  {
+   "name": "statue_staff",
+   "x": 570,
+   "y": 230
+  },
+  {
+   "name": "candelabra",
+   "x": 614,
+   "y": 230
+  },
+  {
+   "name": "statue_shield",
+   "x": 870,
+   "y": 230
+  },
+  {
+   "name": "candelabra",
+   "x": 914,
+   "y": 230
+  },
+  {
+   "name": "statue_book",
+   "x": 1020,
+   "y": 230
+  },
+  {
+   "name": "candelabra",
+   "x": 1064,
+   "y": 230
+  },
+  {
+   "name": "statue_sword",
+   "x": 1170,
+   "y": 230
+  },
+  {
+   "name": "candelabra",
+   "x": 1214,
+   "y": 230
+  },
+  {
+   "name": "statue_axe",
+   "x": 1320,
+   "y": 230
+  },
+  {
+   "name": "candelabra",
+   "x": 1364,
+   "y": 230
+  },
+  {
+   "name": "statue_bow",
+   "x": 120,
+   "y": 330
+  },
+  {
+   "name": "statue_staff",
+   "x": 270,
+   "y": 330
+  },
+  {
+   "name": "statue_shield",
+   "x": 420,
+   "y": 330
+  },
+  {
+   "name": "statue_book",
+   "x": 570,
+   "y": 330
+  },
+  {
+   "name": "statue_sword",
+   "x": 870,
+   "y": 330
+  },
+  {
+   "name": "statue_axe",
+   "x": 1020,
+   "y": 330
+  },
+  {
+   "name": "statue_bow",
+   "x": 1170,
+   "y": 330
+  },
+  {
+   "name": "statue_staff",
+   "x": 1320,
+   "y": 330
+  },
+  {
+   "name": "statue_shield",
+   "x": 120,
+   "y": 540
+  },
+  {
+   "name": "statue_book",
+   "x": 270,
+   "y": 540
+  },
+  {
+   "name": "statue_sword",
+   "x": 420,
+   "y": 540
+  },
+  {
+   "name": "statue_axe",
+   "x": 570,
+   "y": 540
+  },
+  {
+   "name": "statue_bow",
+   "x": 870,
+   "y": 540
+  },
+  {
+   "name": "statue_staff",
+   "x": 1020,
+   "y": 540
+  },
+  {
+   "name": "statue_shield",
+   "x": 1170,
+   "y": 540
+  },
+  {
+   "name": "statue_book",
+   "x": 1320,
+   "y": 540
+  },
+  {
+   "name": "statue_sword",
+   "x": 120,
+   "y": 650
+  },
+  {
+   "name": "candelabra",
+   "x": 164,
+   "y": 650
+  },
+  {
+   "name": "statue_axe",
+   "x": 270,
+   "y": 650
+  },
+  {
+   "name": "candelabra",
+   "x": 314,
+   "y": 650
+  },
+  {
+   "name": "statue_bow",
+   "x": 420,
+   "y": 650
+  },
+  {
+   "name": "candelabra",
+   "x": 464,
+   "y": 650
+  },
+  {
+   "name": "statue_staff",
+   "x": 570,
+   "y": 650
+  },
+  {
+   "name": "candelabra",
+   "x": 614,
+   "y": 650
+  },
+  {
+   "name": "statue_shield",
+   "x": 870,
+   "y": 650
+  },
+  {
+   "name": "candelabra",
+   "x": 914,
+   "y": 650
+  },
+  {
+   "name": "statue_book",
+   "x": 1020,
+   "y": 650
+  },
+  {
+   "name": "candelabra",
+   "x": 1064,
+   "y": 650
+  },
+  {
+   "name": "statue_sword",
+   "x": 1170,
+   "y": 650
+  },
+  {
+   "name": "candelabra",
+   "x": 1214,
+   "y": 650
+  },
+  {
+   "name": "statue_axe",
+   "x": 1320,
+   "y": 650
+  },
+  {
+   "name": "candelabra",
+   "x": 1364,
+   "y": 650
+  },
+  {
+   "name": "column",
+   "x": 128,
+   "y": 112
+  },
+  {
+   "name": "column",
+   "x": 384,
+   "y": 112
+  },
+  {
+   "name": "column",
+   "x": 640,
+   "y": 112
+  },
+  {
+   "name": "column",
+   "x": 896,
+   "y": 112
+  },
+  {
+   "name": "column",
+   "x": 1152,
+   "y": 112
+  },
+  {
+   "name": "column",
+   "x": 1408,
+   "y": 112
+  },
+  {
+   "name": "altar",
+   "x": 678,
+   "y": 150
+  },
+  {
+   "name": "altar",
+   "x": 858,
+   "y": 150
+  }
+ ],
+ "walls": [
+  [
+   0,
+   0,
+   1536,
+   74
+  ],
+  [
+   0,
+   752,
+   1536,
+   16
+  ],
+  [
+   0,
+   0,
+   16,
+   768
+  ],
+  [
+   1520,
+   0,
+   16,
+   768
+  ]
+ ]
+}

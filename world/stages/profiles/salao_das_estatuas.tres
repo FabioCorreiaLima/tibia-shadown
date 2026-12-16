@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyStageProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/stages/profiles/enemy_stage_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "salao_das_estatuas"
+title = "Salão das Estátuas"
+description = "Soldados esqueleto e criaturas da terra entre as estátuas."
+enemy_profile_ids = PackedStringArray("skeletonsoldier", "earthsprite", "earthslimelarge", "earthbushsniper", "windfiresprite")

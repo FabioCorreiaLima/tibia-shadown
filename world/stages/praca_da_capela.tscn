@@ -1,0 +1,17 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://world/arena/main.tscn" id="1_main"]
+[ext_resource type="Resource" path="res://world/stages/profiles/praca_da_capela.tres" id="2_profile"]
+[ext_resource type="Resource" path="res://entities/bosses/data/bell_gargoyle.tres" id="3_boss"]
+[ext_resource type="Script" path="res://world/stages/church/church_stage.gd" id="4_church"]
+
+[node name="PracaDaCapela" instance=ExtResource("1_main")]
+
+[node name="EnemyManager" parent="." index="4"]
+stage_profile = ExtResource("2_profile")
+data_boss = ExtResource("3_boss")
+data_boss_spawn_difficulty = 24
+
+[node name="ChurchStage" type="Node2D" parent="."]
+script = ExtResource("4_church")
+layout_path = "res://world/stages/church/layouts/praca_da_capela.json"

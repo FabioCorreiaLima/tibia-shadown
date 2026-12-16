@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/base/boss_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://entities/bosses/base/boss_phase_data.gd" id="2_phase_script"]
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="3_spell_script"]
+[ext_resource type="SpriteFrames" path="res://entities/bosses/animations/awakened_statue.tres" id="4_frames"]
+[ext_resource type="Texture2D" path="res://entities/bosses/portraits/awakened_statue.png" id="5_portrait"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/awakened_statue_1.tres" id="p0"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/awakened_statue_2.tres" id="p1"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/awakened_statue_3.tres" id="p2"]
+
+[resource]
+script = ExtResource("1_script")
+title = "Guardião do Salão das Estátuas"
+lore = "A maior estátua do salão acordou e desceu do pedestal. É lenta, mas cada golpe racha o chão, e só a magia corta a pedra com facilidade."
+stage_id = "salao_das_estatuas"
+sprite_scale = 1.35
+portrait = ExtResource("5_portrait")
+phases = Array[ExtResource("2_phase_script")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2")])
+enemy_id = "awakened_statue"
+display_name = "Estátua Desperta"
+sprite_frames = ExtResource("4_frames")
+max_health = 7600.0
+max_mana = 100.0
+mana_regeneration = 1.0
+movement_speed = 24.0
+defense = 14.0
+aggro_range = 900.0
+attack_range = 170.0
+attack_interval = 1.4
+experience_reward = 4800.0
+target_group = &"player"
+immune_elements = PackedInt32Array(4)

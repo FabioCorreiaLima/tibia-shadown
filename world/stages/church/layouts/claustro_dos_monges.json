@@ -1,0 +1,355 @@
+{
+ "id": "claustro_dos_monges",
+ "size": [
+  1536,
+  768
+ ],
+ "origin": [
+  -320,
+  -176
+ ],
+ "ground": "res://world/stages/church/art/claustro_dos_monges_ground.png",
+ "props": [
+  {
+   "name": "column",
+   "x": 216,
+   "y": 192
+  },
+  {
+   "name": "column",
+   "x": 216,
+   "y": 648
+  },
+  {
+   "name": "column",
+   "x": 312,
+   "y": 192
+  },
+  {
+   "name": "column",
+   "x": 312,
+   "y": 648
+  },
+  {
+   "name": "column",
+   "x": 408,
+   "y": 192
+  },
+  {
+   "name": "column",
+   "x": 408,
+   "y": 648
+  },
+  {
+   "name": "column",
+   "x": 504,
+   "y": 192
+  },
+  {
+   "name": "column",
+   "x": 504,
+   "y": 648
+  },
+  {
+   "name": "column",
+   "x": 600,
+   "y": 192
+  },
+  {
+   "name": "column",
+   "x": 600,
+   "y": 648
+  },
+  {
+   "name": "column",
+   "x": 696,
+   "y": 192
+  },
+  {
+   "name": "column",
+   "x": 696,
+   "y": 648
+  },
+  {
+   "name": "column",
+   "x": 888,
+   "y": 192
+  },
+  {
+   "name": "column",
+   "x": 888,
+   "y": 648
+  },
+  {
+   "name": "column",
+   "x": 984,
+   "y": 192
+  },
+  {
+   "name": "column",
+   "x": 984,
+   "y": 648
+  },
+  {
+   "name": "column",
+   "x": 1080,
+   "y": 192
+  },
+  {
+   "name": "column",
+   "x": 1080,
+   "y": 648
+  },
+  {
+   "name": "column",
+   "x": 1176,
+   "y": 192
+  },
+  {
+   "name": "column",
+   "x": 1176,
+   "y": 648
+  },
+  {
+   "name": "column",
+   "x": 1272,
+   "y": 192
+  },
+  {
+   "name": "column",
+   "x": 1272,
+   "y": 648
+  },
+  {
+   "name": "column",
+   "x": 216,
+   "y": 260
+  },
+  {
+   "name": "column",
+   "x": 1320,
+   "y": 260
+  },
+  {
+   "name": "column",
+   "x": 216,
+   "y": 480
+  },
+  {
+   "name": "column",
+   "x": 1320,
+   "y": 480
+  },
+  {
+   "name": "column",
+   "x": 216,
+   "y": 590
+  },
+  {
+   "name": "column",
+   "x": 1320,
+   "y": 590
+  },
+  {
+   "name": "fountain",
+   "x": 768,
+   "y": 433
+  },
+  {
+   "name": "tree",
+   "x": 310,
+   "y": 260
+  },
+  {
+   "name": "tree",
+   "x": 310,
+   "y": 598
+  },
+  {
+   "name": "tree",
+   "x": 1226,
+   "y": 260
+  },
+  {
+   "name": "tree",
+   "x": 1226,
+   "y": 598
+  },
+  {
+   "name": "hedge_long",
+   "x": 548,
+   "y": 270
+  },
+  {
+   "name": "hedge_long",
+   "x": 548,
+   "y": 578
+  },
+  {
+   "name": "hedge_long",
+   "x": 988,
+   "y": 270
+  },
+  {
+   "name": "hedge_long",
+   "x": 988,
+   "y": 578
+  },
+  {
+   "name": "flowers",
+   "x": 648,
+   "y": 349
+  },
+  {
+   "name": "flowers",
+   "x": 648,
+   "y": 519
+  },
+  {
+   "name": "flowers",
+   "x": 888,
+   "y": 349
+  },
+  {
+   "name": "flowers",
+   "x": 888,
+   "y": 519
+  },
+  {
+   "name": "plant",
+   "x": 120,
+   "y": 100
+  },
+  {
+   "name": "plant",
+   "x": 180,
+   "y": 734
+  },
+  {
+   "name": "plant",
+   "x": 340,
+   "y": 100
+  },
+  {
+   "name": "plant",
+   "x": 400,
+   "y": 734
+  },
+  {
+   "name": "plant",
+   "x": 560,
+   "y": 100
+  },
+  {
+   "name": "plant",
+   "x": 620,
+   "y": 734
+  },
+  {
+   "name": "plant",
+   "x": 780,
+   "y": 100
+  },
+  {
+   "name": "plant",
+   "x": 840,
+   "y": 734
+  },
+  {
+   "name": "plant",
+   "x": 1000,
+   "y": 100
+  },
+  {
+   "name": "plant",
+   "x": 1060,
+   "y": 734
+  },
+  {
+   "name": "plant",
+   "x": 1220,
+   "y": 100
+  },
+  {
+   "name": "plant",
+   "x": 1280,
+   "y": 734
+  },
+  {
+   "name": "plant",
+   "x": 1440,
+   "y": 100
+  },
+  {
+   "name": "plant",
+   "x": 1500,
+   "y": 734
+  },
+  {
+   "name": "statue_book",
+   "x": 48,
+   "y": 160
+  },
+  {
+   "name": "statue_staff",
+   "x": 1488,
+   "y": 160
+  },
+  {
+   "name": "statue_book",
+   "x": 48,
+   "y": 320
+  },
+  {
+   "name": "statue_staff",
+   "x": 1488,
+   "y": 320
+  },
+  {
+   "name": "statue_book",
+   "x": 48,
+   "y": 480
+  },
+  {
+   "name": "statue_staff",
+   "x": 1488,
+   "y": 480
+  },
+  {
+   "name": "statue_book",
+   "x": 48,
+   "y": 640
+  },
+  {
+   "name": "statue_staff",
+   "x": 1488,
+   "y": 640
+  }
+ ],
+ "walls": [
+  [
+   0,
+   0,
+   1536,
+   58
+  ],
+  [
+   0,
+   752,
+   1536,
+   16
+  ],
+  [
+   0,
+   0,
+   16,
+   768
+  ],
+  [
+   1520,
+   0,
+   16,
+   768
+  ]
+ ]
+}
