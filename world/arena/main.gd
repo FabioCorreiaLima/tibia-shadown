@@ -7,9 +7,17 @@ extends Node
 @onready var player: Player = %Player
 
 var pause_menu_scene = preload('res://ui/scenes/pause_menu.tscn')
+const RevivePopup = preload("res://ui/scenes/revive_popup.gd")
+## Monsters this close are knocked out when the player gets back up.
+const REVIVE_CLEAR_RADIUS := 220.0
+
+var _revive_used := false
 
 func _ready():
 	player.health_component.died.connect(on_player_died)
+	player.health_component.hold_death = true
+	player.health_component.downed.connect(_on_player_downed)
+	GameEvents.stage_kills = 0
 	$ArenaTimeUI.connect("pause_requested", _open_pause_menu)
 	_setup_game_hud()
 	# Solo, the server starts the clock now. Online, it already did at the portal.
@@ -44,6 +52,41 @@ func _open_pause_menu() -> void:
 	if get_tree().paused:
 		return
 	add_child(pause_menu_scene.instantiate())
+
+func _on_player_downed() -> void:
+	if _revive_used:
+		player.health_component.finish_death()
+		return
+	var popup := RevivePopup.new()
+	popup.cost = ApiClient.revive_cost
+	popup.gems = ApiClient.gems
+	popup.pay_revive = ApiClient.revive_in_stage
+	ApiClient.gems_changed.connect(popup.set_gems)
+	popup.revived.connect(_revive_player)
+	popup.gave_up.connect(_give_up)
+	add_child(popup)
+	get_tree().paused = true
+
+
+func _revive_player() -> void:
+	_revive_used = true
+	get_tree().paused = false
+	var health: HealthComponent = player.health_component
+	health.revive(health.max_health)
+	for enemy in get_tree().get_nodes_in_group("enemy"):
+		var body := enemy as Node2D
+		if body == null or body.is_in_group("boss"):
+			continue
+		if body.global_position.distance_to(player.global_position) <= REVIVE_CLEAR_RADIUS:
+			var enemy_health := body.get_node_or_null("HealthComponent") as HealthComponent
+			if enemy_health != null:
+				enemy_health.damage(enemy_health.max_health)
+
+
+func _give_up() -> void:
+	get_tree().paused = false
+	player.health_component.finish_death()
+
 
 func on_player_died():
 	var end_screen_instance = end_screen_scene.instantiate()

@@ -7,6 +7,6 @@
 script = ExtResource("1_5rt5s")
 id = "axe_damage"
 max_quantity = 0
-name = "Axe Damage"
-description = "Increases axe damage by 10%"
+name = "Dano do Machado"
+description = "Aumenta o dano do machado em 10%."
 icon = ExtResource("icon_tex")

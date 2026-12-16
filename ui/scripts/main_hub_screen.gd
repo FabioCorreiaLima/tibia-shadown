@@ -65,6 +65,7 @@ var _nav_buttons: Array[Button] = []
 var _rail_boxes: Array[VBoxContainer] = []
 var _rail_buttons: Array[Button] = []
 var _currency_value_label: Label
+var _gems_value_label: Label
 var _active_modal: Node = null
 
 
@@ -291,11 +292,22 @@ func _build_header() -> Control:
 	var resources := HBoxContainer.new()
 	resources.add_theme_constant_override("separation", 6)
 	var currency := SaveManager.get_meta_upgrade_currency()
-	for resource in [["energy", "25/25"], ["gem", "0"], ["gold", str(currency)]]:
+	var gems_text := str(ApiClient.gems) if ApiClient.gems >= 0 else "-"
+	for resource in [["energy", "25/25"], ["gem", gems_text], ["gold", str(currency)]]:
 		var tile := _resource_tile(resource[0], resource[1], resource[0] == "gold")
 		resources.add_child(tile)
+	# Gems live on the server; ask for the latest count and show it when it comes.
+	if not ApiClient.gems_changed.is_connected(_on_gems_changed):
+		ApiClient.gems_changed.connect(_on_gems_changed)
+	if ApiClient.has_active_player():
+		ApiClient.refresh_gems()
 	header.add_child(resources)
 	return header
+
+
+func _on_gems_changed(gems: int) -> void:
+	if _gems_value_label != null and is_instance_valid(_gems_value_label):
+		_gems_value_label.text = str(gems) if gems >= 0 else "-"
 
 
 func _refresh_header() -> void:
@@ -347,6 +359,8 @@ func _resource_tile(icon_name: String, value: String, is_gold: bool = false) -> 
 	value_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if is_gold:
 		_currency_value_label = value_label
+	if icon_name == "gem":
+		_gems_value_label = value_label
 	row.add_child(value_label)
 	tile.add_child(row)
 	return tile

@@ -1,0 +1,65 @@
+import { AppError } from "../../shared/errors.js";
+import type { PlayerService } from "../players/player.service.js";
+import type { GemRepository } from "./gem.repository.js";
+
+/** How gems are earned and spent. The game only shows them; these numbers live here. */
+export const GEM_RULES = {
+  /** Given once to every character, the first time its gems are read. */
+  welcome: 30,
+  /** For each cleared stage run. */
+  stageClear: 5,
+  /** Extra, the first time a character clears a stage. */
+  firstClear: 20,
+  /** Cost of getting back up after falling in a stage; once per run. */
+  revive: 15,
+} as const;
+
+export interface GemReward {
+  gained: number;
+  balance: number;
+}
+
+export class GemService {
+  constructor(
+    private readonly gems: GemRepository,
+    private readonly players: PlayerService,
+  ) {}
+
+  /** The character's gems and what a revive costs. */
+  async wallet(accountId: number, playerId: number) {
+    await this.players.getOwned(accountId, playerId);
+    const balance = await this.balanceWithWelcome(playerId);
+    return { gems: balance, reviveCost: GEM_RULES.revive };
+  }
+
+  /** Gems for a finished run; `firstClear` is true when this run was the character's first clear of the stage. */
+  async rewardRun(playerId: number, stageId: string, cleared: boolean, firstClear: boolean): Promise<GemReward> {
+    let balance = await this.balanceWithWelcome(playerId);
+    let gained = 0;
+    if (cleared) {
+      const clear = await this.gems.grant(playerId, GEM_RULES.stageClear, "stage_clear", null);
+      if (clear.done) gained += GEM_RULES.stageClear;
+      balance = clear.balance;
+      if (firstClear) {
+        const first = await this.gems.grant(playerId, GEM_RULES.firstClear, "first_clear", stageId);
+        if (first.done) gained += GEM_RULES.firstClear;
+        balance = first.balance;
+      }
+    }
+    return { gained, balance };
+  }
+
+  /** Takes the revive cost; `runRef` names the run so it can be used only once there. */
+  async spendRevive(playerId: number, runRef: string) {
+    await this.balanceWithWelcome(playerId);
+    const change = await this.gems.spend(playerId, GEM_RULES.revive, "revive", runRef);
+    if (change.repeated) throw new AppError("Already revived in this run", 409, "REVIVE_USED");
+    if (!change.done) throw new AppError(`A revive costs ${GEM_RULES.revive} gems`, 422, "NOT_ENOUGH_GEMS");
+    return { gems: change.balance, spent: GEM_RULES.revive };
+  }
+
+  private async balanceWithWelcome(playerId: number) {
+    const welcome = await this.gems.grant(playerId, GEM_RULES.welcome, "welcome", "welcome");
+    return welcome.balance;
+  }
+}

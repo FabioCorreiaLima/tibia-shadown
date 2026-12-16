@@ -41,6 +41,14 @@ export class PgStageRepository implements StageRepository {
     return r ? { id: r.id, playerId: Number(r.player_id), stageId: r.stage_id, startedAt: r.started_at } : null;
   }
 
+  async findRun(id: string): Promise<OpenStageRun | null> {
+    const { rows } = await this.db.query<{ id: string; player_id: string | number; stage_id: string; started_at: Date }>(
+      `select id, player_id, stage_id, started_at from game_stage_open_run where id = $1`, [id],
+    );
+    const r = rows[0];
+    return r ? { id: r.id, playerId: Number(r.player_id), stageId: r.stage_id, startedAt: r.started_at } : null;
+  }
+
   async list(): Promise<Stage[]> {
     const { rows } = await this.db.query<StageRow>(
       "select id, title, description, level_required, sort_order, available from game_stage order by sort_order, id",

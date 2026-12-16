@@ -801,9 +801,99 @@ def hourglass(d):
     d.line([(x0 + 2.1, y0 + 3), (x0 + 3.3, y0 + 5.2)], fill=WHITE, width=0.4)
 
 
+# ---------- talent tree nodes ----------
+T = "Árvore de talentos"
+
+@icon("talent_vigor", "Vigor", T, "heal")
+def _(d):
+    heart(d, 16, 15, 9, RED)
+    sparkle(d, 24, 8)
+
+@icon("talent_weapon_mastery", "Maestria em Armas", T, "physical")
+def _(d):
+    sword(d, 8, 25, 23, 8)
+    arrow_up(d, 24, 18, GREEN)
+
+@icon("talent_critical_strike", "Golpe Crítico", T, "physical")
+def _(d):
+    sword(d, 8, 25, 23, 8)
+    star(d, 22, 21, 6, RED)
+    sparkle(d, 7, 8)
+
+@icon("talent_movement_training", "Passo Ligeiro", T, "buff")
+def _(d):
+    boot(d, 17, 15)
+    for y in (12, 16, 20):
+        d.line([(3, y), (8, y)], fill=WHITE, width=1)
+
+@icon("talent_berserker", "Fúria do Guerreiro", T, "fire")
+def _(d):
+    flame(d, 16, 27, 14, 7)
+    sword(d, 7, 24, 22, 9); sword(d, 25, 24, 10, 9)
+
+@icon("talent_battle_rhythm", "Ritmo de Batalha", T, "buff")
+def _(d):
+    rings(d, 16, 16, (11,), GOLD[1], 1)
+    sword(d, 16, 24, 16, 6)
+    d.line([(16, 16), (22, 12)], fill=GOLD[0] + (255,), width=1)
+
+@icon("talent_mana_affinity", "Afinidade Arcana", T, "energy")
+def _(d):
+    rings(d, 16, 16, (11, 7), VIOLET[1], 1)
+    star(d, 16, 16, 6, VIOLET)
+
+@icon("talent_spell_reach", "Alcance Arcano", T, "energy")
+def _(d):
+    rings(d, 16, 16, (4,), VIOLET[0], 2); rings(d, 16, 16, (8,), VIOLET[1], 1); rings(d, 16, 16, (12,), VIOLET[2], 1)
+    for a in (0, 90, 180, 270):
+        r = math.radians(a)
+        px(d, [(16 + math.cos(r) * 13, 16 + math.sin(r) * 13)], WHITE[:3])
+
+@icon("talent_quick_cast", "Conjuração Rápida", T, "energy")
+def _(d):
+    bolt(d, [(18, 3), (9, 17), (15, 17), (11, 29), (23, 13), (17, 13), (21, 3)])
+
+@icon("talent_spell_slot", "Grimório Ampliado", T, "holy")
+def _(d):
+    d.rectangle([7, 9, 25, 25], fill=WOOD[1] + (255,)); d.rectangle([8, 10, 15, 24], fill=BONE[0] + (255,))
+    d.rectangle([17, 10, 24, 24], fill=BONE[1] + (255,)); d.line([(16, 9), (16, 25)], fill=WOOD[2] + (255,), width=1)
+    for y in (13, 16, 19): d.line([(10, y), (14, y)], fill=BONE[2] + (255,), width=1)
+    cross(d, 21, 17, 3, GOLD[1], GOLD[0])
+
+@icon("talent_tough_skin", "Pele Endurecida", T, "guard")
+def _(d):
+    shield(d, 16, 15, 9, 11, ROCK[1], ROCK[2])
+    px(d, [(13, 12), (18, 15), (14, 18), (19, 11)], ROCK[0])
+
+@icon("talent_second_wind", "Segundo Fôlego", T, "heal")
+def _(d):
+    cross(d, 16, 17, 7, GREEN[1], GREEN[0])
+    arrow_up(d, 25, 8, GREEN)
+    sparkle(d, 7, 8)
+
+@icon("talent_hardy", "Resiliente", T, "heal")
+def _(d):
+    shield(d, 16, 15, 10, 12, STEEL[1], GOLD[2])
+    heart(d, 16, 14, 5, RED)
+
+@icon("talent_bulwark", "Baluarte", T, "guard")
+def _(d):
+    shield(d, 16, 15, 11, 13, STEEL[0], GOLD[1])
+    shield(d, 16, 15, 7, 9, STEEL[2], GOLD[2])
+    cross(d, 16, 14, 3, GOLD[1], GOLD[0])
+
+@icon("talent_vocation_master", "Mestre da Vocação", T, "buff")
+def _(d):
+    sword(d, 7, 25, 22, 10); sword(d, 25, 25, 10, 10)
+    star(d, 16, 10, 7)
+    sparkle(d, 6, 6); sparkle(d, 26, 6)
+
+
 def icon_path(key):
     if key.startswith("upgrade_"):
         return f"{ICON_ROOT}/upgrades/{key[len('upgrade_'):]}.png"
+    if key.startswith("talent_"):
+        return f"{ICON_ROOT}/talents/{key[len('talent_'):]}.png"
     if key.startswith("meta_"):
         return f"{ICON_ROOT}/meta/{key[len('meta_'):]}.png"
     return f"{ICON_ROOT}/spells/{key}.png"

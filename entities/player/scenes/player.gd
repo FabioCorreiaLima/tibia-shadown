@@ -47,6 +47,7 @@ func _ready() -> void:
 	else:
 		velocity_component.max_speed = player_class.move_speed
 	_apply_equipment_bonuses()
+	_apply_talent_bonuses()
 	health_component.current_health = health_component.max_health
 	player_texture.animation_finished.connect(_on_player_animation_finished)
 	mobile_controls.set_pause_button_visible(!town_mode)
@@ -205,6 +206,19 @@ func on_arena_difficulty_increased(difficulty: int):
 
 
 ## Adds what the worn equipment gives (bag screen) to this character.
+func _apply_talent_bonuses() -> void:
+	var bonus := TalentTree.current_bonuses()
+	if bonus.is_empty():
+		return
+	health_component.max_health += float(bonus.get("max_health", 0.0))
+	base_defense += float(bonus.get("defense", 0.0))
+	base_damage_multiplier *= 1.0 + float(bonus.get("damage", 0.0))
+	damage_multiplier = base_damage_multiplier
+	var speed := 1.0 + float(bonus.get("move_speed", 0.0))
+	velocity_component.max_speed = int(round(velocity_component.max_speed * speed))
+	base_movement_speed *= speed
+
+
 func _apply_equipment_bonuses() -> void:
 	var inventory := get_node_or_null("/root/PlayerInventory")
 	if inventory == null:

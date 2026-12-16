@@ -49,6 +49,8 @@ export interface StageRepository {
   openRun(run: OpenStageRun, staleBefore: Date): Promise<void>;
   /** Removes an open run and returns it, so each run can be finished only once. */
   takeRun(id: string): Promise<OpenStageRun | null>;
+  /** Reads an open run without ending it. */
+  findRun(id: string): Promise<OpenStageRun | null>;
   list(): Promise<Stage[]>;
   findById(id: string): Promise<Stage | null>;
   listProgress(playerId: number): Promise<StageProgress[]>;

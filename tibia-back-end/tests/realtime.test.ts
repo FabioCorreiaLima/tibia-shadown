@@ -148,12 +148,26 @@ describe("online world", () => {
     await a.sock.next("stage_entered");
     now += 300_000;
     await a.sock.send({ t: "stage_result", cleared: true, kills: 400 });
-    expect(await a.sock.next("stage_recorded")).toMatchObject({ cleared: true, timeSeconds: 300, kills: 400, score: 4000 });
+    expect(await a.sock.next("stage_recorded")).toMatchObject({ cleared: true, timeSeconds: 300, kills: 400, score: 4000,
+      gemsGained: 25, gems: 55 });
 
     const progress = await app.inject({
       method: "GET", url: `/players/${a.playerId}/stages`, headers: { authorization: `Bearer ${a.token}` },
     });
     expect(progress.json().items[0]).toMatchObject({ stageId: "dark_forest", runs: 2, clears: 1 });
+  });
+
+  it("charges gems for a revive once per stage entry", async () => {
+    await start();
+    const a = await online("r@example.com", "Rui");
+    await a.sock.send({ t: "revive" });
+    expect((await a.sock.next("error")).code).toBe("NOT_IN_STAGE");
+    await a.sock.send({ t: "enter_stage", stageId: "dark_forest" });
+    await a.sock.next("stage_entered");
+    await a.sock.send({ t: "revive" });
+    expect(await a.sock.next("revived")).toEqual({ t: "revived", gems: 15, spent: 15 });
+    await a.sock.send({ t: "revive" });
+    expect((await a.sock.next("error")).code).toBe("REVIVE_USED");
   });
 
   it("does not let a player walk through the town's walls", async () => {

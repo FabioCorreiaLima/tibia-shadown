@@ -1,5 +1,6 @@
 import { AppError, NotFoundError } from "../../shared/errors.js";
 import type { PlayerService } from "../players/player.service.js";
+import type { GemService } from "../gems/gem.service.js";
 import { randomUUID } from "node:crypto";
 import type { StageRepository, StageRunResult } from "./stage.repository.js";
 import { RUN_LIMITS, settleRun } from "./stage-run.js";
@@ -12,6 +13,7 @@ export class StageService {
   constructor(
     private readonly stages: StageRepository,
     private readonly players: PlayerService,
+    private readonly gems: GemService,
     private readonly now: () => number = Date.now,
   ) {}
 
@@ -36,8 +38,8 @@ export class StageService {
       throw new AppError("This run was not started or has already ended", 409, "RUN_NOT_OPEN");
     }
     const result = settleRun(this.now() - startedAt, claimedCleared, claimedKills, RUN_LIMITS);
-    const progress = await this.recordRun(accountId, playerId, stageId, result);
-    return { result, progress };
+    const { progress, gems } = await this.recordRun(accountId, playerId, stageId, result);
+    return { result, progress, gems };
   }
 
   list() {
@@ -67,7 +69,26 @@ export class StageService {
 
   async recordRun(accountId: number, playerId: number, stageId: string, result: StageRunResult) {
     await this.assertCanEnter(accountId, playerId, stageId);
-    return this.stages.recordRun(playerId, stageId, result);
+    const progress = await this.stages.recordRun(playerId, stageId, result);
+    const firstClear = result.cleared && progress.clears === 1;
+    const gems = await this.gems.rewardRun(playerId, stageId, result.cleared, firstClear);
+    return { progress, gems };
+  }
+
+  /** Pays for a revive in a run started with startRun; once per run. */
+  async reviveRun(accountId: number, playerId: number, stageId: string, runId: string) {
+    await this.players.getOwned(accountId, playerId);
+    const run = await this.stages.findRun(runId);
+    if (!run || run.playerId !== playerId || run.stageId !== stageId || this.now() - run.startedAt.getTime() > RUN_TTL_MS) {
+      throw new AppError("This run was not started or has already ended", 409, "RUN_NOT_OPEN");
+    }
+    return this.gems.spendRevive(playerId, `run:${runId}`);
+  }
+
+  /** Pays for a revive in a stage entered from the online town; once per entry. */
+  async reviveOnline(accountId: number, playerId: number, stageId: string, enteredAt: number) {
+    await this.players.getOwned(accountId, playerId);
+    return this.gems.spendRevive(playerId, `online:${stageId}:${enteredAt}`);
   }
 
   private async requireStage(stageId: string) {

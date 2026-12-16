@@ -20,6 +20,10 @@ export class InMemoryStageRepository implements StageRepository {
     return run;
   }
 
+  async findRun(id: string): Promise<OpenStageRun | null> {
+    return this.runs.get(id) ?? null;
+  }
+
   async list(): Promise<Stage[]> {
     return [...this.stages].sort((a, b) => a.sortOrder - b.sortOrder);
   }

@@ -12,6 +12,7 @@ import { authRoutes } from "./modules/auth/auth.routes.js";
 import { playerRoutes } from "./modules/players/player.routes.js";
 import { gameStateRoutes } from "./modules/game-state/game-state.routes.js";
 import { stageRoutes } from "./modules/stages/stage.routes.js";
+import { gemRoutes } from "./modules/gems/gem.routes.js";
 import { inventoryRoutes } from "./modules/inventory/inventory.routes.js";
 import { itemRoutes } from "./modules/items/item.routes.js";
 import { vocationRoutes } from "./modules/vocations/vocation.routes.js";
@@ -57,6 +58,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   await app.register(playerRoutes, { players: s.players });
   await app.register(gameStateRoutes, { gameState: s.gameState });
   await app.register(stageRoutes, { stages: s.stages });
+  await app.register(gemRoutes, { gems: s.gems });
   if (s.inventory) await app.register(inventoryRoutes, { inventory: s.inventory });
   if (s.items) await app.register(itemRoutes, { items: s.items });
   if (s.vocations) await app.register(vocationRoutes, { vocations: s.vocations });
