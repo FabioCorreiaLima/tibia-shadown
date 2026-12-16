@@ -46,6 +46,7 @@ func _run() -> void:
 		_check(church.get_node_or_null("Ground") is Sprite2D, "%s has a floor" % stage_id)
 		_check(church.props_built >= 20, "%s has props, got %d" % [stage_id, church.props_built])
 		_check(church.solids_built >= 10, "%s has walls, got %d" % [stage_id, church.solids_built])
+		_check(church.props_animated >= 4, "%s has moving props, got %d" % [stage_id, church.props_animated])
 		var entities := arena.get_node("Entities")
 		var props_in_entities := 0
 		for child in entities.get_children():
