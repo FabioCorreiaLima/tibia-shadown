@@ -162,6 +162,7 @@ func _build_login_form() -> VBoxContainer:
 
 	_email_field = _add_field(form, "E-mail", "seu@email.com")
 	_email_field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
+	_email_field.input_filter = LineEdit.INPUT_FILTER_EMAIL
 	_remember_me = SaveManager.get_remember_me()
 	if _remember_me and not SaveManager.get_last_email().is_empty():
 		_email_field.text = SaveManager.get_last_email()
@@ -229,6 +230,7 @@ func _build_signup_form() -> VBoxContainer:
 
 	_signup_email = _add_field(form, "E-mail", "seu@email.com")
 	_signup_email.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
+	_signup_email.input_filter = LineEdit.INPUT_FILTER_EMAIL
 	_signup_password = _add_password(form, "Senha", "6 letras ou mais")
 	_signup_repeat = _add_password(form, "Repita a senha", "Digite a senha de novo")
 	_signup_email.text_submitted.connect(func(_txt: String) -> void: _signup_password.grab_focus())
@@ -282,6 +284,7 @@ func _build_forgot_form() -> VBoxContainer:
 	form.add_child(_forgot_ask_box)
 	_forgot_email = _add_field(_forgot_ask_box, "E-mail da conta", "seu@email.com")
 	_forgot_email.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
+	_forgot_email.input_filter = LineEdit.INPUT_FILTER_EMAIL
 	_forgot_email.text_submitted.connect(func(_txt: String) -> void: _submit_forgot())
 	_send_code_button = PixelUI.make_button("Enviar código", Vector2(0, 48), true)
 	_send_code_button.pressed.connect(_submit_forgot)
@@ -403,6 +406,7 @@ func _add_password(form: VBoxContainer, label_text: String, placeholder: String)
 	var field := LineEdit.new()
 	field.placeholder_text = placeholder
 	field.secret = true
+	field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_PASSWORD
 	PixelUI.style_line_edit(field)
 	row.add_child(field)
 	var eye := PixelUI.make_button("", Vector2(52, 44))
