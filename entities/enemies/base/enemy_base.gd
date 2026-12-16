@@ -6,6 +6,8 @@ signal enemy_defeated(enemy: EnemyBase, experience_reward: float)
 @export var enemy_data: EnemyData
 @export var spell_caster: SpellCasterComponent
 @export var character_sprite: AnimatedSprite2D
+@onready var combat_handler: EnemyCombatHandler = get_node_or_null("EnemyCombatHandler") as EnemyCombatHandler
+@onready var animation_controller: EnemyAnimationController = get_node_or_null("EnemyAnimationController") as EnemyAnimationController
 
 var _generic_attack_cooldown_remaining: float = 0.0
 var _target_group: StringName = &"player"
