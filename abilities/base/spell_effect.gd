@@ -13,6 +13,9 @@ var _visual_color: Color = Color.WHITE
 var _support_applied: bool = false
 var _buff_applied: bool = false
 var _healed_targets: Dictionary = {}
+var _look: Dictionary = {}            # pixel-art effect, see SpellVisuals
+var _projectile_sprite: AnimatedSprite2D
+var _wave_rings_shown := 0
 
 
 func configure(
@@ -29,6 +32,7 @@ func configure(
 	_visual_color = _color_for_element(spell_data.element)
 	if target != null:
 		_projectile_direction = (target.global_position - global_position).normalized()
+	_look = SpellVisuals.look_for(spell_data)
 	queue_redraw()
 
 
@@ -36,6 +40,9 @@ func _ready() -> void:
 	if spell_data == null or caster == null:
 		push_error("SpellEffect must be configured before it enters the scene tree.")
 		queue_free()
+		return
+	if not _look.is_empty():
+		_start_visuals()
 
 
 func _process(delta: float) -> void:
@@ -52,6 +59,7 @@ func _process(delta: float) -> void:
 		SpellData.CastType.WAVE:
 			var progress := clampf(_elapsed / spell_data.duration, 0.0, 1.0)
 			_apply_in_radius(spell_data.area_radius * progress)
+			_show_wave_rings(progress)
 			queue_redraw()
 		SpellData.CastType.PROJECTILE:
 			_process_projectile(delta)
@@ -65,7 +73,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if spell_data == null:
+	if spell_data == null or not _look.is_empty():
 		return
 	var radius := spell_data.area_radius
 	if spell_data.cast_type == SpellData.CastType.WAVE:
@@ -83,8 +91,12 @@ func _process_projectile(delta: float) -> void:
 			return
 		_projectile_direction = (target.global_position - global_position).normalized()
 	global_position += _projectile_direction * spell_data.projectile_speed * delta
+	if _projectile_sprite != null:
+		_projectile_sprite.rotation = _projectile_direction.angle()
 	if global_position.distance_to(target.global_position) <= 16.0:
 		_apply_to_target(target)
+		if _look.has("hit"):
+			SpellVisuals.play(get_parent(), _look, _look["hit"], target.global_position)
 		queue_free()
 
 
@@ -103,6 +115,10 @@ func _apply_to_target(entity: Node2D) -> void:
 	if not is_instance_valid(entity) or entity == caster or _applied_targets.has(entity):
 		return
 	_applied_targets[entity] = true
+	if spell_data.cast_type == SpellData.CastType.TARGET and _look.has("strike"):
+		SpellVisuals.play(get_parent(), _look, _look["strike"], entity.global_position)
+		if _look.has("hit"):
+			SpellVisuals.play(get_parent(), _look, _look["hit"], entity.global_position + Vector2(0, -12), 0.0, 0.12)
 	if spell_data.damage > 0.0 and entity.has_method("take_damage"):
 		entity.call("take_damage", spell_data.damage * caster.damage_multiplier, spell_data.element)
 	if spell_data.taunt_targets and entity.has_method("set_forced_target"):
@@ -172,3 +188,36 @@ func _color_for_element(element: SpellData.Element) -> Color:
 		SpellData.Element.DEATH:
 			return Color("#bc77e8")
 	return Color("#e8d2b0")
+
+
+## The pixel-art look of a vocation spell (see SpellVisuals). The pieces
+## live in the scene on their own, so they finish even after this node
+## has done its work and gone.
+func _start_visuals() -> void:
+	var parent := get_parent()
+	if spell_data.cast_type == SpellData.CastType.PROJECTILE and _look.has("projectile"):
+		_projectile_sprite = SpellVisuals.play(self, _look, _look["projectile"], Vector2.ZERO, _projectile_direction.angle(), 0.0, true)
+		if _projectile_sprite != null:
+			_projectile_sprite.position = Vector2(0, -12)
+	if _look.has("center"):
+		SpellVisuals.play(parent, _look, _look["center"], global_position + Vector2(0, -10))
+	if spell_data.cast_type == SpellData.CastType.AREA:
+		SpellVisuals.ring(parent, _look, global_position, spell_data.area_radius * 0.55)
+		SpellVisuals.ring(parent, _look, global_position, spell_data.area_radius * 0.95, 0.03)
+	if _look.has("aura") or _look.has("plus"):
+		var who := caster
+		if spell_data.heal_amount > 0.0 and target is Node2D and target != caster \
+		and spell_data.cast_type == SpellData.CastType.TARGET:
+			who = target as EntityBase if target is EntityBase else caster
+		SpellVisuals.on_caster(who, _look)
+
+
+func _show_wave_rings(progress: float) -> void:
+	if _look.is_empty() or not _look.has("ring"):
+		return
+	# Three rings of pieces as the wave grows outward.
+	var steps := [0.3, 0.65, 1.0]
+	while _wave_rings_shown < steps.size() and progress >= steps[_wave_rings_shown]:
+		var r: float = spell_data.area_radius * steps[_wave_rings_shown]
+		SpellVisuals.ring(get_parent(), _look, global_position, r, 0.01)
+		_wave_rings_shown += 1

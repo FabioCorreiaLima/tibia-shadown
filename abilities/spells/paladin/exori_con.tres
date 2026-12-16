@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://abilities/base/spell_effect.tscn" id="2_effect"]
-[ext_resource type="Texture2D" path="res://abilities/icons/spells/exori_con.png" id="icon_tex"]
+[ext_resource type="Texture2D" path="res://abilities/spells/paladin/icons/exori_con.png" id="icon_tex"]
 
 [resource]
 script = ExtResource("1_script")

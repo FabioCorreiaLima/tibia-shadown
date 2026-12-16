@@ -1,7 +1,8 @@
 """Draws the spell, level-up and permanent upgrade icons (64x64 pixel art).
 
 Run from the project root:  python3 tools/ui_art/generate_spell_icons.py [--sheet out.png]
-Writes abilities/icons/spells/<spell>.png, abilities/icons/upgrades/<id>.png and
+Writes abilities/spells/<class>/icons/<spell>.png (next to the spell's data),
+abilities/icons/upgrades/<id>.png and
 abilities/icons/meta/<id>.png. Everything is drawn here with shapes, so the art is
 the project's own. Spells that last a while get an hourglass in the corner (TIMED).
 """
@@ -896,6 +897,11 @@ def icon_path(key):
         return f"{ICON_ROOT}/talents/{key[len('talent_'):]}.png"
     if key.startswith("meta_"):
         return f"{ICON_ROOT}/meta/{key[len('meta_'):]}.png"
+    # Spell icons live with the spell's data, in the folder of its class.
+    import glob
+    found = glob.glob(f"abilities/spells/*/{key}.tres")
+    if found:
+        return os.path.join(os.path.dirname(found[0]), "icons", f"{key}.png")
     return f"{ICON_ROOT}/spells/{key}.png"
 
 
