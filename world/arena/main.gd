@@ -58,6 +58,10 @@ func _on_player_downed() -> void:
 		player.health_component.finish_death()
 		return
 	var popup := RevivePopup.new()
+	popup.cost = ApiClient.revive_cost
+	popup.gems = ApiClient.gems
+	popup.pay_revive = ApiClient.revive_in_stage
+	ApiClient.gems_changed.connect(popup.set_gems)
 	popup.revived.connect(_revive_player)
 	popup.gave_up.connect(_give_up)
 	add_child(popup)

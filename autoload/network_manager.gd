@@ -14,6 +14,8 @@ signal chat_received(player_name: String, text: String)
 signal position_corrected(pos: Vector2)
 signal server_error(message: String)
 signal stage_recorded(result: Dictionary)
+## The server's gem count for this character changed.
+signal gems_updated(gems: int)
 
 const SEND_RATE := 10.0
 const RECONNECT_SECONDS := 3.0
@@ -30,6 +32,8 @@ const ERROR_TEXT := {
 	"SERVER_FULL": "O mundo está cheio agora. Tente de novo daqui a pouco.",
 	"IN_STAGE": "Você já está numa fase.",
 	"NOT_IN_STAGE": "Você não está numa fase.",
+	"NOT_ENOUGH_GEMS": "Você não tem gemas suficientes para reviver.",
+	"REVIVE_USED": "Você já reviveu nesta fase.",
 }
 
 ## server player id -> {name, vocation, level, pos (Vector2), anim, time}
@@ -49,6 +53,7 @@ var _reconnect_in := -1.0
 var _status := "Sozinho"
 var _last_sent := {}
 var _stage_reply: Dictionary = {}
+var _revive_reply: Dictionary = {}
 
 
 func _ready() -> void:
@@ -214,12 +219,19 @@ func _handle(m: Dictionary) -> void:
 			_last_sent = {}
 			position_corrected.emit(Vector2(float(m.get("x", 0)), float(m.get("y", 0))))
 		"stage_recorded":
+			if m.has("gems"):
+				gems_updated.emit(int(m.get("gems", 0)))
 			stage_recorded.emit(m)
+		"revived":
+			gems_updated.emit(int(m.get("gems", 0)))
+			_revive_reply = {"ok": true, "gems": int(m.get("gems", 0))}
 		"error":
 			var code := str(m.get("code", ""))
 			var text := str(ERROR_TEXT.get(code, "O servidor recusou: %s" % str(m.get("message", code))))
 			if code in ["LEVEL_TOO_LOW", "STAGE_LOCKED", "IN_STAGE", "NOT_IN_STAGE"] and _stage_reply.is_empty():
 				_stage_reply = {"ok": false, "message": text}
+			if code in ["NOT_ENOUGH_GEMS", "REVIVE_USED", "NOT_IN_STAGE"] and _revive_reply.is_empty():
+				_revive_reply = {"ok": false, "message": text, "code": code}
 			server_error.emit(text)
 
 
@@ -288,6 +300,22 @@ func leave_stage() -> void:
 	if is_online() and not in_stage.is_empty():
 		_send({"t": "leave_stage"})
 	in_stage = ""
+
+
+## Pays the revive cost in gems for the stage this session is in.
+## The server checks the balance and allows one revive per entry.
+func revive() -> Dictionary:
+	if not is_online() or in_stage.is_empty():
+		return {"ok": false, "message": "Você não está numa fase online."}
+	_revive_reply = {}
+	_send({"t": "revive"})
+	var waited := 0.0
+	while _revive_reply.is_empty() and waited < STAGE_REPLY_SECONDS and is_online():
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+	if _revive_reply.is_empty():
+		return {"ok": false, "message": "O servidor não respondeu. Tente de novo."}
+	return _revive_reply
 
 
 ## Sends the end of a stage run; the server measures the time itself.

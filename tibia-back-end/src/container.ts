@@ -28,6 +28,8 @@ import { PgMarketRepository } from "./modules/market/market.pg-repository.js";
 import type { MarketRepository } from "./modules/market/market.repository.js";
 import { PgStageRepository } from "./modules/stages/stage.pg-repository.js";
 import { StageService } from "./modules/stages/stage.service.js";
+import { PgGemRepository } from "./modules/gems/gem.pg-repository.js";
+import { GemService } from "./modules/gems/gem.service.js";
 
 /**
  * Everything the routes need. Required parts carry the game's core flow;
@@ -39,6 +41,7 @@ export interface AppServices {
   players: PlayerService;
   gameState: GameStateService;
   stages: StageService;
+  gems: GemService;
   inventory?: InventoryService;
   items?: ItemService;
   vocations?: VocationRepository;
@@ -56,12 +59,14 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const hasher = new DjangoPasswordHasher();
   const players = new PlayerService(new PgPlayerRepository(db), uow);
   const spells = new PgSpellRepository(db);
+  const gems = new GemService(new PgGemRepository(db), players);
   return {
     auth: new AuthService(users, hasher, uow),
     resets: new PasswordResetService(users, new PgPasswordResetRepository(db), hasher, mailer, uow),
     players,
     gameState: new GameStateService(new PgGameStateRepository(db), players),
-    stages: new StageService(new PgStageRepository(db), players),
+    stages: new StageService(new PgStageRepository(db), players, gems),
+    gems,
     inventory: new InventoryService(new PgInventoryRepository(db), spells, players),
     items: new ItemService(new PgItemRepository(db)),
     vocations: new PgVocationRepository(db),

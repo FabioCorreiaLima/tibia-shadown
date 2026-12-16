@@ -8,6 +8,8 @@ extends Node
 signal logged_in(user: Dictionary)
 signal logged_out
 signal sync_failed(message: String)
+## The active character's gems, as the server counts them.
+signal gems_changed(gems: int)
 
 const CONFIG_PATH := "user://api.cfg"
 const DEFAULT_BASE_URL := "https://tibia-back-end.onrender.com"
@@ -33,6 +35,10 @@ var offline := false
 var _save_timer: Timer
 var _vocations_by_name: Dictionary = {}
 var _run: Dictionary = {}
+## Gems of the active character, read from the server; -1 until known.
+var gems := -1
+## What the server charges to get back up in a stage.
+var revive_cost := 15
 
 
 func _ready() -> void:
@@ -44,6 +50,9 @@ func _ready() -> void:
 	add_child(_save_timer)
 	if DataPersistenceManager != null:
 		DataPersistenceManager.player_data_saved.connect(_on_local_save)
+	var network := get_node_or_null("/root/NetworkManager")
+	if network != null and network.has_signal("gems_updated"):
+		network.gems_updated.connect(_set_gems)
 
 
 func is_logged_in() -> bool:
@@ -120,12 +129,15 @@ func class_for_player(player: Dictionary) -> String:
 
 func select_player(player: Dictionary) -> void:
 	active_player = player
+	_set_gems(-1)
+	refresh_gems()
 
 
 func logout() -> void:
 	token = ""
 	user = {}
 	active_player = {}
+	_set_gems(-1)
 	logged_out.emit()
 
 
@@ -188,6 +200,44 @@ func start_stage_run_for_scene(scene_path: String) -> void:
 			return
 
 
+# --- Gems -------------------------------------------------------------------
+# Only the server adds or takes gems; the game just shows the count.
+
+func refresh_gems() -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	var result := await request("GET", "/players/%d/gems" % int(active_player.id))
+	if result.ok and result.data is Dictionary:
+		revive_cost = int(result.data.get("reviveCost", revive_cost))
+		_set_gems(int(result.data.get("gems", 0)))
+	return result
+
+
+## Pays the revive in the stage being played: online through the world
+## server, solo through the run the server is timing.
+func revive_in_stage() -> Dictionary:
+	var network := get_node_or_null("/root/NetworkManager")
+	if network != null and not str(network.in_stage).is_empty():
+		var reply: Dictionary = await network.revive()
+		return {"ok": bool(reply.get("ok", false)), "error": str(reply.get("message", ""))}
+	if not has_active_player():
+		return _fail(0, "Entre com sua conta para usar gemas.")
+	if _run.is_empty():
+		return _fail(0, "Esta partida não foi iniciada no servidor.")
+	var path := "/players/%d/stages/%s/revive" % [int(active_player.id), str(_run.stage_id)]
+	var result := await request("POST", path, {"runId": _run.run_id})
+	if result.ok and result.data is Dictionary:
+		_set_gems(int(result.data.get("gems", 0)))
+	return result
+
+
+func _set_gems(value: int) -> void:
+	if value == gems:
+		return
+	gems = value
+	gems_changed.emit(gems)
+
+
 ## Says how the run ended. Time, score, experience and gold are worked out by
 ## the server, so the game only sends whether the stage was cleared and the kills.
 func report_stage_run(stage_id: String, cleared: bool, kills: int = 0) -> Dictionary:
@@ -197,7 +247,10 @@ func report_stage_run(stage_id: String, cleared: bool, kills: int = 0) -> Dictio
 		return _fail(0, "Esta partida não foi iniciada no servidor")
 	var body := {"runId": _run.run_id, "cleared": cleared, "kills": max(kills, 0)}
 	_run = {}
-	return await request("POST", "/players/%d/stages/%s/runs" % [int(active_player.id), stage_id], body)
+	var result := await request("POST", "/players/%d/stages/%s/runs" % [int(active_player.id), stage_id], body)
+	if result.ok and result.data is Dictionary and result.data.get("gems") is Dictionary:
+		_set_gems(int(result.data.gems.get("balance", gems)))
+	return result
 
 
 # --- Low level --------------------------------------------------------------
@@ -241,7 +294,10 @@ func request(method: String, path: String, body: Variant = null, with_auth: bool
 	var message := "Erro %d" % status
 	if data is Dictionary and data.has("message"):
 		message = str(data.message)
-	return _fail(status, message)
+	var failed := _fail(status, message)
+	if data is Dictionary and data.has("error"):
+		failed["code"] = str(data.error)
+	return failed
 
 
 func _apply_session(result: Dictionary) -> void:

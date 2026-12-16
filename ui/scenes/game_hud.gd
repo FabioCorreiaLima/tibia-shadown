@@ -26,6 +26,7 @@ var _defense_label: Label
 var _speed_label: Label
 var _gold_label: Label
 var _kills_label: Label
+var _gems_label: Label
 var _level_label: Label
 var _spell_row: HBoxContainer
 var _spell_bar: HBoxContainer
@@ -82,6 +83,9 @@ func _ready() -> void:
 	var events := get_node_or_null("/root/GameEvents")
 	if events != null and events.has_signal("enemy_killed"):
 		events.enemy_killed.connect(_refresh_counts)
+	var api := get_node_or_null("/root/ApiClient")
+	if api != null and api.has_signal("gems_changed"):
+		api.gems_changed.connect(func(_g: int) -> void: _refresh_counts())
 	_refresh_counts()
 	if _level_label != null:
 		_level_label.text = str(_character_level())
@@ -200,6 +204,11 @@ func _build_responsive_hud_if_needed() -> void:
 	right.add_child(counts)
 	_gold_label = _stat_chip(counts, "gold")
 	_kills_label = _stat_chip(counts, "skull")
+	var gem_row := HBoxContainer.new()
+	gem_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	right.add_child(gem_row)
+	_gems_label = _stat_chip(gem_row, "gem")
+	_gems_label.name = "GemsLabel"
 
 	# wide charge bar with the character level at its right end
 	xp_bar = ProgressBar.new()
@@ -325,6 +334,10 @@ func _refresh_counts() -> void:
 	if _kills_label != null:
 		var events := get_node_or_null("/root/GameEvents")
 		_kills_label.text = str(events.stage_kills) if events != null else "0"
+	if _gems_label != null:
+		var api := get_node_or_null("/root/ApiClient")
+		var count: int = int(api.gems) if api != null else -1
+		_gems_label.text = str(count) if count >= 0 else "-"
 
 
 func _character_level() -> int:

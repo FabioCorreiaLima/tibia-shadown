@@ -126,6 +126,7 @@ export class GameWorld {
         case "enter_stage": return await this.enterStage(s, message.stageId);
         case "leave_stage": return this.leaveStage(s);
         case "stage_result": return await this.stageResult(s, message.cleared, message.kills);
+        case "revive": return await this.revive(s);
         case "ping": return s.conn.send({ t: "pong", at: message.at, serverTime: this.now() });
         case "hello": return s.conn.send({ t: "error", code: "ALREADY_IN", message: "Already connected" });
       }
@@ -211,14 +212,30 @@ export class GameWorld {
     const result = settleRun(this.now() - stage.enteredAt, claimedCleared, claimedKills, this.rules);
     const { cleared, timeSeconds, score, kills } = result;
     s.busy = true;
+    let gems;
     try {
-      await this.stages.recordRun(s.accountId, s.id, stage.id, result);
+      ({ gems } = await this.stages.recordRun(s.accountId, s.id, stage.id, result));
     } finally {
       s.busy = false;
     }
     if (!this.sessions.has(s.id)) return;
-    s.conn.send({ t: "stage_recorded", stageId: stage.id, cleared, timeSeconds, score, kills });
+    s.conn.send({ t: "stage_recorded", stageId: stage.id, cleared, timeSeconds, score, kills,
+      gemsGained: gems.gained, gems: gems.balance });
     this.backToTown(s);
+  }
+
+  /** Pays for getting back up in the stage this session is in; the server checks the gems. */
+  private async revive(s: Session) {
+    const stage = s.stage;
+    if (!stage) throw new AppError("Not in a stage", 409, "NOT_IN_STAGE");
+    if (s.busy) return;
+    s.busy = true;
+    try {
+      const paid = await this.stages.reviveOnline(s.accountId, s.id, stage.id, stage.enteredAt);
+      if (this.sessions.has(s.id)) s.conn.send({ t: "revived", gems: paid.gems, spent: paid.spent });
+    } finally {
+      s.busy = false;
+    }
   }
 
   private backToTown(s: Session) {

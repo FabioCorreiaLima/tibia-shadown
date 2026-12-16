@@ -9,6 +9,8 @@ import { InMemoryPlayerRepository } from "../src/modules/players/player.memory-r
 import { PlayerService } from "../src/modules/players/player.service.js";
 import { InMemoryStageRepository } from "../src/modules/stages/stage.memory-repository.js";
 import { StageService } from "../src/modules/stages/stage.service.js";
+import { InMemoryGemRepository } from "../src/modules/gems/gem.memory-repository.js";
+import { GemService } from "../src/modules/gems/gem.service.js";
 import { DjangoPasswordHasher } from "../src/shared/security/django-password.js";
 import { InMemoryPasswordResetRepository } from "../src/modules/auth/password-reset.repository.js";
 import { PasswordResetService } from "../src/modules/auth/password-reset.service.js";
@@ -38,12 +40,15 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const hasher = new DjangoPasswordHasher(1_000);
   const mailer = options.mailer ?? new MemoryMailer();
   const resetCodes = new InMemoryPasswordResetRepository();
+  const gemRepo = new InMemoryGemRepository();
+  const gems = new GemService(gemRepo, players);
   const services: AppServices = {
     auth: new AuthService(users, hasher, uow),
     resets: new PasswordResetService(users, resetCodes, hasher, mailer, uow, options.clock),
     players,
     gameState: new GameStateService(new InMemoryGameStateRepository(), players),
-    stages: new StageService(stageRepo, players, options.clock),
+    stages: new StageService(stageRepo, players, gems, options.clock),
+    gems,
     vocations,
   };
   const app = await buildApp({
@@ -54,5 +59,5 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     services,
     clock: options.clock,
   });
-  return { app, users, playerRepo, stageRepo, mailer, resetCodes };
+  return { app, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo };
 }

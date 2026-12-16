@@ -7,6 +7,7 @@ const RED := Color("#B85354")
 const BLUE := Color("#70B9D2")
 const GREEN := Color("#6FAE72")
 const LIGHT := Color("#FFF0D7")
+const GEM_TEXTURE := preload("res://ui/art/gems/gem.png")
 
 @export_enum(
 	"stats", "missions", "market", "npc", "boss", "premium",
@@ -17,6 +18,7 @@ const LIGHT := Color("#FFF0D7")
 ) var icon_name := "stats"
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if custom_minimum_size == Vector2.ZERO:
 		custom_minimum_size = Vector2(30, 30)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -25,6 +27,11 @@ func _ready() -> void:
 func _draw() -> void:
 	var icon_size := minf(size.x, size.y)
 	if icon_size <= 0.0:
+		return
+	if icon_name == "gem":
+		# The gem currency has its own drawn icon.
+		var offset := Vector2((size.x - icon_size) * 0.5, (size.y - icon_size) * 0.5)
+		draw_texture_rect(GEM_TEXTURE, Rect2(offset, Vector2(icon_size, icon_size)), false)
 		return
 	var scale_factor := icon_size / 16.0
 	draw_set_transform(
