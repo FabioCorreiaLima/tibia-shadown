@@ -287,8 +287,6 @@ func request(method: String, path: String, body: Variant = null, with_auth: bool
 	var data: Variant = null
 	if raw.size() > 0:
 		data = JSON.parse_string(raw.get_string_from_utf8())
-	if status == 401 and with_auth:
-		logout()
 	if status >= 200 and status < 300:
 		return {"ok": true, "status": status, "data": data, "error": ""}
 	var message := "Erro %d" % status
