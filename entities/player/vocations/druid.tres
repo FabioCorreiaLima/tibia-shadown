@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="VocationData" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="VocationData" load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://entities/player/base/vocation_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="2_spell_script"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/exori_frigo.tres" id="0_exori_frigo"]
 [ext_resource type="Resource" path="res://abilities/spells/druid/exura_sio.tres" id="3_exura_sio"]
 [ext_resource type="Resource" path="res://abilities/spells/druid/exura_gran_mas_res.tres" id="4_exura_gran_mas_res"]
 [ext_resource type="Resource" path="res://abilities/spells/druid/exevo_frigo_hur.tres" id="5_exevo_frigo_hur"]
@@ -26,4 +27,4 @@ max_mana = 140.0
 mana_regeneration = 1.8
 movement_speed = 78.0
 defense = 1.0
-spells = Array[ExtResource("2_spell_script")]([ExtResource("3_exura_sio"), ExtResource("4_exura_gran_mas_res"), ExtResource("5_exevo_frigo_hur"), ExtResource("6_exevo_gran_frigo_hur"), ExtResource("7_exevo_tera_hur"), ExtResource("8_exevo_gran_mas_frigo"), ExtResource("9_exevo_gran_mas_tera"), ExtResource("10_utito_dru"), ExtResource("11_utura_sio")])
+spells = Array[ExtResource("2_spell_script")]([ExtResource("0_exori_frigo"), ExtResource("3_exura_sio"), ExtResource("4_exura_gran_mas_res"), ExtResource("5_exevo_frigo_hur"), ExtResource("6_exevo_gran_frigo_hur"), ExtResource("7_exevo_tera_hur"), ExtResource("8_exevo_gran_mas_frigo"), ExtResource("9_exevo_gran_mas_tera"), ExtResource("10_utito_dru"), ExtResource("11_utura_sio")])

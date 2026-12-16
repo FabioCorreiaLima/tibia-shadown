@@ -13,6 +13,10 @@ const AREA_STEP := 0.20               # +20% area per pick
 const COOLDOWN_STEP := 1.0            # -1 s recharge per pick
 const MIN_COOLDOWN := 1.0
 const CAST_CHECK_INTERVAL := 0.15
+## The Exori ring (SpellData.orbit) grows by this share of the screen per
+## area pick, until it reaches the edge of the screen.
+const ORBIT_AREA_STEP := 0.10
+const ORBIT_FALLBACK_SCREEN_RADIUS := 480.0
 
 var player: Node2D
 var caster: SpellCasterComponent
@@ -22,6 +26,7 @@ var _source: Dictionary = {}          # spell_name -> original SpellData
 var _copies: Dictionary = {}          # spell_name -> improved SpellData in use
 var _talents: Dictionary = {}
 var _check_left := 0.0
+var _orbits: Dictionary = {}          # spell_name -> OrbitSpell spinning round the player
 
 
 func setup(player_node: Node2D) -> void:
@@ -101,9 +106,42 @@ func _refresh(spell_name: String) -> void:
 	_copies[spell_name] = improved_copy(_source[spell_name], learned[spell_name])
 	var list: Array[SpellData] = []
 	for k in order:
-		list.append(_copies[k])
+		var copy: SpellData = _copies[k]
+		if copy.orbit:
+			_update_orbit(k, copy)
+		else:
+			list.append(copy)
 	caster.configure(list, player as EntityBase, &"enemy", 420.0)
 	spells_changed.emit()
+
+
+func _update_orbit(spell_name: String, copy: SpellData) -> void:
+	var orbit: OrbitSpell = _orbits.get(spell_name)
+	if orbit == null or not is_instance_valid(orbit):
+		orbit = OrbitSpell.new()
+		orbit.name = "Orbit_" + spell_name.replace(" ", "_")
+		player.add_child(orbit)
+		_orbits[spell_name] = orbit
+	orbit.configure(copy, player as EntityBase, copy.area_radius, OrbitSpell.look_for(_source[spell_name]))
+
+
+## Half of the shorter side of what the camera shows, in world pixels: the
+## biggest the Exori ring can get, touching the edges of the screen.
+func screen_radius() -> float:
+	if player == null or not player.is_inside_tree():
+		return ORBIT_FALLBACK_SCREEN_RADIUS
+	var view := player.get_viewport()
+	var size := view.get_visible_rect().size
+	var camera := view.get_camera_2d()
+	if camera != null and camera.zoom.x > 0.0 and camera.zoom.y > 0.0:
+		size /= camera.zoom
+	return minf(size.x, size.y) * 0.5
+
+
+func orbit_at_max(spell_name: String) -> bool:
+	if not _copies.has(spell_name):
+		return false
+	return (_copies[spell_name] as SpellData).area_radius >= screen_radius() - 0.5
 
 
 func apply_upgrade(upgrade: SpellUpgrade) -> void:
@@ -126,8 +164,13 @@ func improved_copy(spell: SpellData, ups: Dictionary) -> SpellData:
 	s.mana_cost = 0.0
 	s.damage = spell.damage * dmg * (1.0 + float(_talents.get("spell_damage", 0.0)))
 	s.heal_amount = spell.heal_amount * dmg * (1.0 + float(_talents.get("heal", 0.0)))
-	s.area_radius = spell.area_radius * (1.0 + AREA_STEP * float(ups.get("area", 0))) \
-		* (1.0 + float(_talents.get("spell_area", 0.0)))
+	if spell.orbit:
+		var full := screen_radius()
+		s.area_radius = minf(full, (spell.area_radius + ORBIT_AREA_STEP * full * float(ups.get("area", 0))) \
+			* (1.0 + float(_talents.get("spell_area", 0.0))))
+	else:
+		s.area_radius = spell.area_radius * (1.0 + AREA_STEP * float(ups.get("area", 0))) \
+			* (1.0 + float(_talents.get("spell_area", 0.0)))
 	var cd := spell.cooldown - COOLDOWN_STEP * float(ups.get("cooldown", 0))
 	cd *= 1.0 - minf(0.5, float(_talents.get("cooldown", 0.0)))
 	s.cooldown = maxf(minf(MIN_COOLDOWN, spell.cooldown), cd)
@@ -143,13 +186,20 @@ static func spell_title(spell: SpellData) -> String:
 func spell_offers() -> Array[SpellUpgrade]:
 	var out: Array[SpellUpgrade] = []
 	for key in order:
-		if rank(key) - 1 >= MAX_IMPROVEMENTS:
-			continue
 		var spell: SpellData = _source[key]
 		var now: SpellData = _copies[key]
+		if spell.orbit:
+			# The ring grows until it fills the screen, whatever else was picked.
+			if not orbit_at_max(key):
+				out.append(_make_offer(spell, SpellUpgrade.Kind.AREA))
+			var ups: Dictionary = learned[key]
+			if int(ups["damage"]) + int(ups["cooldown"]) >= MAX_IMPROVEMENTS:
+				continue
+		elif rank(key) - 1 >= MAX_IMPROVEMENTS:
+			continue
 		if spell.damage > 0.0 or spell.heal_amount > 0.0:
 			out.append(_make_offer(spell, SpellUpgrade.Kind.DAMAGE))
-		if spell.cast_type in [SpellData.CastType.AREA, SpellData.CastType.WAVE]:
+		if spell.cast_type in [SpellData.CastType.AREA, SpellData.CastType.WAVE] and not spell.orbit:
 			out.append(_make_offer(spell, SpellUpgrade.Kind.AREA))
 		if now.cooldown - COOLDOWN_STEP >= MIN_COOLDOWN:
 			out.append(_make_offer(spell, SpellUpgrade.Kind.COOLDOWN))
@@ -176,6 +226,8 @@ func _describe(spell: SpellData, kind: SpellUpgrade.Kind) -> String:
 	if kind == SpellUpgrade.Kind.LEARN:
 		var s := improved_copy(spell, {})
 		var parts: Array[String] = []
+		if spell.orbit:
+			parts.append("Gira sem parar")
 		if s.damage > 0.0:
 			parts.append("Dano %d" % roundi(s.damage))
 		if s.heal_amount > 0.0:
@@ -197,6 +249,8 @@ func _describe(spell: SpellData, kind: SpellUpgrade.Kind) -> String:
 		SpellUpgrade.Kind.AREA:
 			next_ups["area"] = int(ups["area"]) + 1
 			var nxt := improved_copy(spell, next_ups)
+			if spell.orbit:
+				return "+10%% da tela\nÁrea %d para %d" % [roundi(now.area_radius), roundi(nxt.area_radius)]
 			return "+20%% de área\nÁrea %d para %d" % [roundi(now.area_radius), roundi(nxt.area_radius)]
 		_:
 			next_ups["cooldown"] = int(ups["cooldown"]) + 1
@@ -209,7 +263,7 @@ static func _secs(v: float) -> String:
 
 
 func cooldown_fraction(spell_name: String) -> float:
-	if not _copies.has(spell_name) or caster == null:
+	if not _copies.has(spell_name) or caster == null or (_copies[spell_name] as SpellData).orbit:
 		return 0.0
 	var copy: SpellData = _copies[spell_name]
 	var left := float(caster._cooldown_remaining.get(copy, 0.0))
@@ -217,7 +271,7 @@ func cooldown_fraction(spell_name: String) -> float:
 
 
 func cooldown_seconds(spell_name: String) -> float:
-	if not _copies.has(spell_name) or caster == null:
+	if not _copies.has(spell_name) or caster == null or (_copies[spell_name] as SpellData).orbit:
 		return 0.0
 	return maxf(float(caster._cooldown_remaining.get(_copies[spell_name], 0.0)), 0.0)
 
@@ -234,6 +288,8 @@ func _process(delta: float) -> void:
 	var nearest := _nearest_enemy_distance()
 	for key in order:
 		var s: SpellData = _copies[key]
+		if s.orbit:
+			continue
 		if not caster.can_cast(s):
 			continue
 		if _should_cast(s, nearest):

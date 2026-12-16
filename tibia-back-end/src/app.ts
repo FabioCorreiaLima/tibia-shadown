@@ -44,7 +44,12 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   });
   const origins = env.CORS_ORIGIN.split(",").map((o) => o.trim());
   await app.register(helmet, { global: true });
-  await app.register(cors, { origin: origins.includes("*") ? true : origins });
+  // The game saves with PUT and PATCH, so the browser has to be told those
+  // methods are allowed too (the plugin allows only GET, HEAD and POST by default).
+  await app.register(cors, {
+    origin: origins.includes("*") ? true : origins,
+    methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  });
   // Every route: at most 300 requests a minute per address. Login and sign-up
   // set a much lower limit of their own to slow down password guessing.
   await app.register(rateLimit, { global: true, max: env.NODE_ENV === "test" ? 10_000 : 300, timeWindow: "1 minute" });

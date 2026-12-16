@@ -28,6 +28,7 @@ const LOOKS := {
 	"utamo tempo": {"cls": "knight", "aura": "guard"},
 	"utito tempo": {"cls": "knight", "aura": "rage"},
 	# Paladin: the archer, holy light.
+	"exori arco": {"cls": "paladin", "ring": "orbit_arrow", "turn": true, "center": "spear_hit"},
 	"exori con": {"cls": "paladin", "projectile": "spear", "hit": "spear_hit"},
 	"exori san": {"cls": "paladin", "strike": "holy_beam", "hit": "holy_star"},
 	"exevo mas san": {"cls": "paladin", "ring": "holy_star", "center": "holy_burst"},
@@ -36,6 +37,7 @@ const LOOKS := {
 	"utori con": {"cls": "paladin", "aura": "holy_aura"},
 	"utori hur": {"cls": "paladin", "aura": "swift"},
 	# Sorcerer: fire, energy and death.
+	"exori flam": {"cls": "sorcerer", "ring": "fireball", "turn": true, "center": "fire_hit"},
 	"exevo flam hur": {"cls": "sorcerer", "projectile": "fireball", "hit": "fire_hit"},
 	"exevo vis hur": {"cls": "sorcerer", "projectile": "energy_bolt", "hit": "energy_hit"},
 	"exevo gran mas flam": {"cls": "sorcerer", "ring": "flame", "center": "fire_fall"},
@@ -47,6 +49,7 @@ const LOOKS := {
 	"exura vita": {"cls": "sorcerer", "aura": "heal", "plus": "heal_plus"},
 	"utamo vita": {"cls": "sorcerer", "aura": "mana_shield"},
 	# Druid: ice, earth and nature.
+	"exori frigo": {"cls": "druid", "ring": "ice_shard", "turn": true, "center": "ice_hit"},
 	"exevo frigo hur": {"cls": "druid", "projectile": "ice_shard", "hit": "ice_hit"},
 	"exevo gran frigo hur": {"cls": "druid", "projectile": "ice_shard", "hit": "ice_hit"},
 	"exevo tera hur": {"cls": "druid", "projectile": "earth_glob", "hit": "earth_hit"},

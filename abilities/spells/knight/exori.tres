@@ -17,3 +17,4 @@ effect_scene = ExtResource("2_effect")
 duration = 0.2
 area_radius = 48.0
 icon = ExtResource("icon_tex")
+orbit = true

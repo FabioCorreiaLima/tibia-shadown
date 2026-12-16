@@ -40,3 +40,7 @@ enum Element {
 @export var taunt_targets: bool = false
 @export var support_target_group: StringName = &"player"
 @export var unlocked_by_default: bool = true
+## A ring that spins around the caster for the whole stage once it is
+## chosen (the Exori ring of each vocation). cooldown is the time between
+## hits and area_radius the size of the ring.
+@export var orbit: bool = false

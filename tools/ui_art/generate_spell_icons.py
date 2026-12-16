@@ -803,6 +803,24 @@ def hourglass(d):
 
 
 # ---------- talent tree nodes ----------
+# The spinning Exori ring of the other three vocations.
+@icon("exori_arco", "Exori Arco", P, "holy")
+def _(d):
+    arc(d, [5, 5, 26, 26], 200, 340, GOLD[0], 2); arc(d, [5, 5, 26, 26], 20, 160, GOLD[1], 2)
+    d.line([(9, 23), (22, 10)], fill=WOOD[1] + (255,), width=2)
+    poly(d, [(24, 8), (18, 10), (22, 14)], STEEL[1])
+    px(d, [(8, 21), (10, 25), (7, 24)], RED[1])
+
+@icon("exori_flam", "Exori Flam", S, "fire")
+def _(d):
+    arc(d, [5, 5, 26, 26], 200, 340, FIRE[1], 2); arc(d, [5, 5, 26, 26], 20, 160, FIRE[2], 2)
+    flame(d, 16, 23, 13, 5)
+
+@icon("exori_frigo", "Exori Frigo", D, "ice")
+def _(d):
+    arc(d, [5, 5, 26, 26], 200, 340, CYAN[1], 2); arc(d, [5, 5, 26, 26], 20, 160, CYAN[2], 2)
+    shard(d, 16, 21, 13, 4)
+
 T = "Árvore de talentos"
 
 @icon("talent_vigor", "Vigor", T, "heal")

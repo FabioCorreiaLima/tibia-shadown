@@ -557,6 +557,51 @@ def swing(pal, size=48, n=4):
     return sh
 
 
+def blade(pal, size=24, n=4):
+    """Knight's spinning sword (the Exori ring), pointing right.
+    A light glint runs from the guard to the tip, then the cycle repeats."""
+    sh = Sheet(size, n)
+    cy = size // 2
+    gold = PAL["holy"]
+    for f in range(n):
+        for x in range(9, size - 2):                      # the blade
+            sh.px(f, x, cy - 1, pal[1]); sh.px(f, x, cy, pal[2])
+        sh.px(f, size - 2, cy - 1, pal[0]); sh.px(f, size - 1, cy - 1, pal[1])
+        for y in range(cy - 4, cy + 4):                   # the guard
+            sh.px(f, 7, y, gold[2]); sh.px(f, 8, y, gold[3])
+        for x in range(2, 7):                             # the grip
+            sh.px(f, x, cy - 1, PAL["wood"][2]); sh.px(f, x, cy, PAL["wood"][3])
+        sh.px(f, 1, cy - 1, gold[1]); sh.px(f, 1, cy, gold[2])
+        g = 10 + f * (size - 13) // max(1, n - 1)         # the glint
+        for k in range(3):
+            sh.px(f, g + k, cy - 1, pal[0])
+        sh.edge(f, pal[4])
+    return sh
+
+
+def orbit_arrow(pal, size=24, n=4):
+    """Paladin's spinning arrow (the Exori Arco ring), pointing right, with a
+    holy glow that pulses at the head."""
+    wood, steel = PAL["wood"], PAL["steel"]
+    feather = [(255, 255, 255), (230, 236, 246), (200, 70, 60)]
+    sh = Sheet(size, n)
+    cy = size // 2
+    for f in range(n):
+        glow = (1, 2, 3, 2)[f % 4]
+        sh.disc(f, size - 5, cy, glow + 1, pal[2], 150)
+        sh.disc(f, size - 5, cy, glow, pal[1], 220)
+        for x in range(4, size - 6):
+            sh.px(f, x, cy, wood[1]); sh.px(f, x, cy + 1, wood[2])
+        for k, w in enumerate((3, 2, 1, 0)):
+            for dy in range(-w, w + 2):
+                sh.px(f, size - 7 + k, cy + dy, steel[1] if dy <= 0 else steel[2])
+        for k in range(4):
+            sh.px(f, 2 + k, cy - 2 - (k % 2), feather[2 if k % 2 else 1])
+            sh.px(f, 2 + k, cy + 3 + (k % 2), feather[2 if k % 2 else 1])
+        sh.edge(f, pal[4])
+    return sh
+
+
 def tile(sheet_fn, *args, **kw):
     return sheet_fn(*args, **kw)
 
@@ -577,9 +622,11 @@ def sheets():
             "rage": aura(P["rage"], kind="rage"),
             "taunt": aura(P["rage"], kind="taunt"),
             "swing": swing(P["steel"]),
+            "orbit_blade": blade(P["steel"]),
         },
         "paladin": {
             "arrow": arrow(),
+            "orbit_arrow": orbit_arrow(P["holy"]),
             "spear": spear(P["holy"]),
             "spear_hit": burst(P["holy"], 24, 5, seed=6),
             "holy_beam": beam(P["holy"]),

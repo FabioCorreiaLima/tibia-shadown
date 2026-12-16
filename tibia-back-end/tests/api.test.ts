@@ -172,6 +172,23 @@ describe("players, saves and stages", () => {
 });
 
 describe("protection", () => {
+  it("lets the browser game save with PUT and PATCH (CORS preflight)", async () => {
+    ({ app } = await buildTestApp());
+    for (const method of ["PUT", "PATCH"]) {
+      const res = await app.inject({
+        method: "OPTIONS",
+        url: "/players/1/state",
+        headers: {
+          origin: "https://tibia-shadown-jogo.onrender.com",
+          "access-control-request-method": method,
+          "access-control-request-headers": "authorization,content-type",
+        },
+      });
+      expect(res.statusCode).toBeLessThan(300);
+      expect(String(res.headers["access-control-allow-methods"])).toContain(method);
+    }
+  });
+
   it("slows down repeated login attempts", async () => {
     ({ app } = await buildTestApp({ authRateLimit: 3 }));
     const attempt = () =>

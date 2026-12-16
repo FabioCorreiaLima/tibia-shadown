@@ -577,11 +577,13 @@ func _submit_register() -> void:
 	SaveManager.set_player_name(_character_form.character_name())
 	var synced: Dictionary = await ApiClient.sync_active_player(class_id)
 	_set_busy(false)
-	if not synced.get("ok", false):
-		_show_error(synced)
-		return
 	_signup_password.text = ""
 	_signup_repeat.text = ""
+	if not synced.get("ok", false):
+		# The account and the character exist now, so the player goes on to
+		# the character list (already signed in) instead of staying here.
+		get_tree().change_scene_to_file(CHARACTER_SELECT_SCENE)
+		return
 	get_tree().root.set_meta("selected_character", {
 		"name": _character_form.character_name(), "class_id": class_id, "level": 1,
 	})
