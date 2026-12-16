@@ -19,6 +19,7 @@ var _description: Label
 var _grid: GridContainer
 var _cards := {}
 var _servers: Array = []
+var _pressed_card := ""
 
 
 func _init() -> void:
@@ -74,10 +75,18 @@ func _make_card(class_id: String) -> PanelContainer:
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	card.gui_input.connect(func(event: InputEvent) -> void:
-		var tapped: bool = (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) \
+		# Picked when the finger or button is let go, so a drag that scrolls
+		# the screen over a card doesn't change the vocation.
+		var pressed: bool = (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed) \
 			or (event is InputEventScreenTouch and event.pressed)
-		if tapped:
-			select_vocation(class_id)
+		var released: bool = (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed) \
+			or (event is InputEventScreenTouch and not event.pressed)
+		if pressed:
+			_pressed_card = class_id
+		elif released:
+			if _pressed_card == class_id and Rect2(Vector2.ZERO, card.size).has_point(event.position):
+				select_vocation(class_id)
+			_pressed_card = ""
 	)
 	_cards[class_id] = card
 
@@ -109,6 +118,12 @@ func _make_card(class_id: String) -> PanelContainer:
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(label)
 	return card
+
+
+func _notification(what: int) -> void:
+	# A ScrollContainer above us started scrolling: the touch was a drag.
+	if what == NOTIFICATION_SCROLL_BEGIN:
+		_pressed_card = ""
 
 
 func select_vocation(class_id: String) -> void:

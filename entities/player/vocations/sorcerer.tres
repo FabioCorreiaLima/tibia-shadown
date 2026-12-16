@@ -13,7 +13,7 @@
 [ext_resource type="Resource" path="res://abilities/spells/sorcerer/exori_moe_tempo.tres" id="11_exori_moe_tempo"]
 [ext_resource type="Resource" path="res://abilities/spells/sorcerer/exori_kor_tempo.tres" id="12_exori_kor_tempo"]
 [ext_resource type="SpriteFrames" path="res://entities/player/animations/sorcerer.tres" id="91_frames"]
-[ext_resource type="Texture2D" path="res://entities/player/sprites/mage.png" id="90_texture"]
+[ext_resource type="Texture2D" path="res://entities/player/sprites/sorcerer.png" id="90_texture"]
 
 [resource]
 script = ExtResource("1_script")

@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = "druid"
 texture_path = "res://entities/player/sprites/druid.png"
-texture_region = Rect2(4, 8, 48, 46)
+texture_region = Rect2(10, 14, 36, 36)
 sprite_frames_path = "res://entities/player/animations/druid.tres"
 max_level = 10
 experience_cost = 10
