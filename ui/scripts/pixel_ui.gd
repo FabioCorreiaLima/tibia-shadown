@@ -394,7 +394,7 @@ static func style_link(button: Button) -> void:
 	button.add_theme_color_override("font_hover_color", Color("#FFE79A"))
 	button.add_theme_color_override("font_outline_color", Color("#140A10"))
 	button.add_theme_constant_override("outline_size", 2)
-	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_font_size_override("font_size", 18)
 
 
 ## Kept for older call sites that pass a flat fill: returns the fantasy button

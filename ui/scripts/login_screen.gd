@@ -157,8 +157,9 @@ func _build_login_form() -> VBoxContainer:
 	form.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	form.add_theme_constant_override("separation", 10)
 
-	form.add_child(PixelUI.make_label("Início da jornada", 24, PixelUI.GOLD, true))
-	form.add_child(PixelUI.make_label("Entre para continuar sua aventura", 13, PixelUI.MUTED_TEXT, true))
+# Increased font sizes for mobile readability (360px-430px phones)
+	form.add_child(PixelUI.make_label("Início da jornada", 32, PixelUI.GOLD, true))
+	form.add_child(PixelUI.make_label("Entre para continuar sua aventura", 18, PixelUI.MUTED_TEXT, true))
 
 	_email_field = _add_field(form, "E-mail", "seu@email.com")
 	_email_field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
@@ -180,7 +181,7 @@ func _build_login_form() -> VBoxContainer:
 	remember_check.text = "Lembrar-me"
 	remember_check.button_pressed = _remember_me
 	remember_check.toggled.connect(func(pressed: bool) -> void: _remember_me = pressed)
-	_apply_font(remember_check, 13)
+	_apply_font(remember_check, 18)
 	remember_check.add_theme_color_override("font_color", COLOR_INK)
 	remember_check.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	options_row.add_child(remember_check)
@@ -225,8 +226,8 @@ func _build_signup_form() -> VBoxContainer:
 	form.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	form.add_theme_constant_override("separation", 10)
 
-	form.add_child(PixelUI.make_label("Comece sua jornada", 24, PixelUI.GOLD, true))
-	form.add_child(PixelUI.make_label("Crie sua conta e seu primeiro personagem", 13, PixelUI.MUTED_TEXT, true))
+	form.add_child(PixelUI.make_label("Comece sua jornada", 32, PixelUI.GOLD, true))
+	form.add_child(PixelUI.make_label("Crie sua conta e seu primeiro personagem", 18, PixelUI.MUTED_TEXT, true))
 
 	_signup_email = _add_field(form, "E-mail", "seu@email.com")
 	_signup_email.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
@@ -249,7 +250,7 @@ func _build_signup_form() -> VBoxContainer:
 		line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		divider.add_child(line)
 		if i == 0:
-			var divider_label := PixelUI.make_label("Crie seu personagem", 15, PixelUI.GOLD, true)
+			var divider_label := PixelUI.make_label("Crie seu personagem", 20, PixelUI.GOLD, true)
 			divider_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 			divider_label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			divider.add_child(divider_label)
@@ -274,8 +275,8 @@ func _build_forgot_form() -> VBoxContainer:
 	form.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	form.add_theme_constant_override("separation", 10)
 
-	form.add_child(PixelUI.make_label("Recuperar senha", 24, PixelUI.GOLD, true))
-	_forgot_info = PixelUI.make_label("", 13, PixelUI.MUTED_TEXT, true)
+	form.add_child(PixelUI.make_label("Recuperar senha", 32, PixelUI.GOLD, true))
+	_forgot_info = PixelUI.make_label("", 18, PixelUI.MUTED_TEXT, true)
 	_forgot_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	form.add_child(_forgot_info)
 
@@ -386,7 +387,8 @@ func _add_field(form: VBoxContainer, label_text: String, placeholder: String) ->
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
 	form.add_child(box)
-	box.add_child(PixelUI.make_label(label_text, 15, COLOR_INK, false))
+# Larger labels for mobile
+	box.add_child(PixelUI.make_label(label_text, 20, COLOR_INK, false))
 	var field := LineEdit.new()
 	field.placeholder_text = placeholder
 	PixelUI.style_line_edit(field)
@@ -398,7 +400,8 @@ func _add_password(form: VBoxContainer, label_text: String, placeholder: String)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
 	form.add_child(box)
-	box.add_child(PixelUI.make_label(label_text, 15, COLOR_INK, false))
+# Larger labels for mobile
+	box.add_child(PixelUI.make_label(label_text, 20, COLOR_INK, false))
 	var row := HBoxContainer.new()
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_theme_constant_override("separation", 6)
@@ -482,8 +485,8 @@ func _make_link_button(text_value: String, align: HorizontalAlignment) -> Button
 	btn.text = text_value
 	btn.flat = true
 	btn.alignment = align
-	btn.custom_minimum_size = Vector2(0, 32)
-	_apply_font(btn, 13)
+	btn.custom_minimum_size = Vector2(0, 36)
+	_apply_font(btn, 16)
 	btn.add_theme_color_override("font_color", PixelUI.GOLD)
 	btn.add_theme_color_override("font_outline_color", Color("#140A10"))
 	btn.add_theme_constant_override("outline_size", 2)
