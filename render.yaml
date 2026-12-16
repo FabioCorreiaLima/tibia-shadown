@@ -1,19 +1,26 @@
 # Render blueprint for the game server (API + online world in one service).
+# Uses Render's own Node runtime, so no Docker is needed. The Dockerfile in
+# tibia-back-end stays as an option for hosts that want an image.
 # In Render: New > Blueprint, pick this repository. Render asks for DATABASE_URL
 # when it creates the service; paste the Neon address there, never in this file.
 services:
   - type: web
     name: tibia-back-end
-    runtime: docker
-    dockerfilePath: ./tibia-back-end/Dockerfile
-    dockerContext: ./tibia-back-end
-    buildFilter:
-      paths:
-        - tibia-back-end/**
+    runtime: node
+    # The API lives in this subfolder; changes outside it don't redeploy.
+    rootDir: tibia-back-end
+    # TypeScript is a dev dependency, so the build installs dev tools too.
+    buildCommand: npm ci --include=dev && npm run build
+    # Creates any new game tables first (never touches the site's tables), then starts.
+    startCommand: npm run start:host
     plan: free
     healthCheckPath: /health
     autoDeploy: true
     envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
       - key: DATABASE_URL
         sync: false
       - key: JWT_SECRET

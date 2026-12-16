@@ -176,8 +176,10 @@ pelo servidor.
 
 ## Hospedagem (Render, Railway ou Fly.io)
 
-O `Dockerfile` monta a API e o mundo online numa imagem só. Ao iniciar, ela
-aplica as migrações (só cria tabelas novas) e sobe o servidor.
+O servidor é um app Node comum: `npm run build` compila e `npm run start:host`
+aplica as migrações (só cria tabelas novas) e sobe a API e o mundo online.
+Não precisa de Docker. O `Dockerfile` continua aqui só para quem quiser
+hospedar como imagem.
 
 ### Migrações no banco remoto
 
@@ -186,8 +188,7 @@ As migrações ficam em `migrations/` e são aplicadas em ordem, uma vez só cad
 muda nada. Elas só criam tabelas `game_*` novas e acrescentam vocações que
 faltarem em `home_vocation`; nunca alteram ou apagam tabelas do site.
 
-- No Render (ou qualquer serviço com o `Dockerfile`), elas rodam sozinhas toda
-  vez que o servidor inicia.
+- No Render elas rodam sozinhas toda vez que o servidor inicia.
 - Para rodar à mão no Neon: coloque a `DATABASE_URL` no seu `.env` e rode
   `npm run migrate`.
 
@@ -197,38 +198,52 @@ faltarem em `home_vocation`; nunca alteram ou apagam tabelas do site.
 | 002 | abre a Cripta e o Pântano |
 | 003 | acrescenta Knight, Paladin, Sorcerer e Druid em `home_vocation` se faltarem, e cria `game_stage_open_run` para guardar as partidas em andamento |
 | 004 | cria `game_password_reset` para os códigos de "Esqueci a senha" |
+| 005 | cria `game_gem_wallet` e `game_gem_ledger` para as gemas |
 
-### Jeito mais rápido: Render
+### Render com o Blueprint (recomendado)
 
-O arquivo `render.yaml` na raiz do repositório já descreve o serviço.
+O arquivo `render.yaml` na raiz do repositório já descreve o serviço, com o
+Node do próprio Render e a pasta `tibia-back-end` como raiz.
 
 1. No Render, escolha **New > Blueprint** e selecione este repositório.
 2. O Render pede o `DATABASE_URL`: cole ali a conexão do Neon (com
-   `?sslmode=require`). O `JWT_SECRET` é gerado sozinho.
+   `?sslmode=require`). O `JWT_SECRET` é gerado sozinho. `RESEND_API_KEY` e
+   `MAIL_FROM` podem ficar vazios por enquanto (só o "Esqueci a senha" precisa).
 3. Quando terminar, abra `https://<seu-servidor>/health`.
 4. No jogo, aponte para `https://<seu-servidor>` (passo 4 abaixo).
+
+### Render com um Web Service feito à mão
+
+Se você já criou o serviço pela tela **New > Web Service**, ajuste em
+**Settings**:
+
+- **Language / Runtime:** Node (não Docker)
+- **Root Directory:** `tibia-back-end`
+- **Build Command:** `npm ci --include=dev && npm run build`
+- **Start Command:** `npm run start:host`
+- **Health Check Path:** `/health`
+- **Environment:** `DATABASE_URL` (Neon, com `?sslmode=require`),
+  `JWT_SECRET` (texto aleatório com 32 caracteres ou mais), `NODE_ENV=production`,
+  `TRUST_PROXY=true`, `NODE_VERSION=22`, `CORS_ORIGIN=*`. O Render já define `PORT`.
+
+Para trocar de Docker para Node o Render pode pedir um serviço novo; nesse caso
+apague o antigo e crie pelo Blueprint.
 
 No plano grátis o Render desliga o serviço depois de um tempo parado, e a
 primeira conexão seguinte demora alguns segundos.
 
-### Qualquer serviço
+### Outros serviços
 
-1. Crie a conta no serviço e um novo serviço web a partir deste repositório,
-   com a pasta `tibia-back-end` como raiz e o `Dockerfile` dela.
-2. Nas variáveis de ambiente do serviço (nunca no código):
-   - `DATABASE_URL`: a conexão do Neon, com `?sslmode=require`
-   - `JWT_SECRET`: um texto aleatório com pelo menos 32 caracteres
-   - `CORS_ORIGIN`: `*` ou o endereço do site
-   - o serviço já define `PORT`; `NODE_ENV=production` e `TRUST_PROXY=true`
-     vêm prontos na imagem.
-3. Confira `https://<seu-servidor>/health` e `https://<seu-servidor>/online`.
-4. No jogo, troque `tibia/api/base_url` em `project.godot` (ou `user://api.cfg`)
-   pelo endereço `https://<seu-servidor>`. O jogo troca sozinho para `wss://` no online.
+O mesmo vale para Railway ou Fly.io: pasta `tibia-back-end`, os comandos de
+build e início acima e as mesmas variáveis de ambiente (nunca no código).
+Confira `https://<seu-servidor>/health` e `https://<seu-servidor>/online`.
+No jogo, troque `tibia/api/base_url` em `project.godot` (ou `user://api.cfg`)
+pelo endereço `https://<seu-servidor>`. O jogo troca sozinho para `wss://` no online.
 
 Os três serviços aceitam WebSocket. O servidor manda um ping a cada 25
 segundos para a conexão não cair por inatividade.
 
-Para testar a imagem no seu computador:
+Se preferir Docker, para testar a imagem no seu computador:
 
 ```bash
 docker build -t tibia-back-end .
