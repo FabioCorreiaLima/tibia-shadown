@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BossPhaseData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/base/boss_phase_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="2_spell_script"]
+[ext_resource type="Resource" path="res://abilities/spells/bosses/stone_cleave.tres" id="s0"]
+[ext_resource type="Resource" path="res://abilities/spells/bosses/plinth_quake.tres" id="s1"]
+[ext_resource type="Resource" path="res://abilities/spells/bosses/statue_charge.tres" id="s2"]
+[ext_resource type="Resource" path="res://abilities/spells/bosses/marble_skin.tres" id="s3"]
+
+[resource]
+script = ExtResource("1_script")
+phase_name = "Coração de pedra exposto"
+minimum_health_fraction = 0.3
+damage_multiplier = 1.7
+movement_multiplier = 1.35
+spells = Array[ExtResource("2_spell_script")]([ExtResource("s0"), ExtResource("s1"), ExtResource("s2"), ExtResource("s3")])

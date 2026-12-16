@@ -9,6 +9,11 @@ const BOSSES := [
 	"res://entities/bosses/data/glacial_colossus.tres",
 	"res://entities/bosses/data/ossuary_king.tres",
 	"res://entities/bosses/data/mire_hydra.tres",
+	"res://entities/bosses/data/bell_gargoyle.tres",
+	"res://entities/bosses/data/stained_glass_knight.tres",
+	"res://entities/bosses/data/spectral_abbess.tres",
+	"res://entities/bosses/data/awakened_statue.tres",
+	"res://entities/bosses/data/profane_archbishop.tres",
 ]
 
 

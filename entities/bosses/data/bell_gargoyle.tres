@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/base/boss_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://entities/bosses/base/boss_phase_data.gd" id="2_phase_script"]
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="3_spell_script"]
+[ext_resource type="SpriteFrames" path="res://entities/bosses/animations/bell_gargoyle.tres" id="4_frames"]
+[ext_resource type="Texture2D" path="res://entities/bosses/portraits/bell_gargoyle.png" id="5_portrait"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/bell_gargoyle_1.tres" id="p0"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/bell_gargoyle_2.tres" id="p1"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/bell_gargoyle_3.tres" id="p2"]
+
+[resource]
+script = ExtResource("1_script")
+title = "Vigia da Praça da Capela"
+lore = "Passou séculos parada no alto da torre olhando a praça. Agora desce voando quando o sino toca, e cada badalada sacode o chão."
+stage_id = "praca_da_capela"
+sprite_scale = 1.25
+portrait = ExtResource("5_portrait")
+phases = Array[ExtResource("2_phase_script")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2")])
+enemy_id = "bell_gargoyle"
+display_name = "Gárgula do Campanário"
+sprite_frames = ExtResource("4_frames")
+max_health = 3000.0
+max_mana = 100.0
+mana_regeneration = 1.0
+movement_speed = 36.0
+defense = 6.0
+aggro_range = 900.0
+attack_range = 200.0
+attack_interval = 1.2
+experience_reward = 1900.0
+target_group = &"player"

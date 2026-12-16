@@ -45,6 +45,41 @@ const STAGES := [
 		"scene": "res://world/stages/poison_swamp.tscn",
 		"level": 35,
 	},
+	{
+		"id": "praca_da_capela",
+		"title": "Praça da Capela",
+		"description": "A praça calçada em frente à capela branca. Chefe: Gárgula do Campanário.",
+		"scene": "res://world/stages/praca_da_capela.tscn",
+		"level": 10,
+	},
+	{
+		"id": "nave_da_catedral",
+		"title": "Nave da Catedral",
+		"description": "Tapete azul, bancos de madeira e o altar das bacias. Chefe: Cavaleiro do Vitral.",
+		"scene": "res://world/stages/nave_da_catedral.tscn",
+		"level": 15,
+	},
+	{
+		"id": "claustro_dos_monges",
+		"title": "Claustro dos Monges",
+		"description": "O jardim cercado de colunas onde os monges rezavam. Chefe: Abadessa Espectral.",
+		"scene": "res://world/stages/claustro_dos_monges.tscn",
+		"level": 25,
+	},
+	{
+		"id": "salao_das_estatuas",
+		"title": "Salão das Estátuas",
+		"description": "Fileiras de estátuas de heróis com suas armas. Chefe: Estátua Desperta.",
+		"scene": "res://world/stages/salao_das_estatuas.tscn",
+		"level": 40,
+	},
+	{
+		"id": "catedral_profanada",
+		"title": "Catedral Profanada",
+		"description": "A catedral à noite, com bancos quebrados e runas verdes. Chefe: Arcebispo Profano.",
+		"scene": "res://world/stages/catedral_profanada.tscn",
+		"level": 50,
+	},
 ]
 
 

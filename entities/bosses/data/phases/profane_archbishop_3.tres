@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BossPhaseData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/base/boss_phase_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="2_spell_script"]
+[ext_resource type="Resource" path="res://abilities/spells/bosses/green_hellfire.tres" id="s0"]
+[ext_resource type="Resource" path="res://abilities/spells/bosses/cursed_sermon.tres" id="s1"]
+[ext_resource type="Resource" path="res://abilities/spells/bosses/black_mass_wave.tres" id="s2"]
+[ext_resource type="Resource" path="res://abilities/spells/bosses/crozier_strike.tres" id="s3"]
+[ext_resource type="Resource" path="res://abilities/spells/bosses/unholy_communion.tres" id="s4"]
+
+[resource]
+script = ExtResource("1_script")
+phase_name = "Missa negra"
+minimum_health_fraction = 0.3
+damage_multiplier = 1.8
+movement_multiplier = 1.4
+spells = Array[ExtResource("2_spell_script")]([ExtResource("s0"), ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4")])
