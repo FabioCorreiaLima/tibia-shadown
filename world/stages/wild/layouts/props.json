@@ -1,0 +1,148 @@
+{
+ "palm": [
+  10,
+  8,
+  0
+ ],
+ "palm_b": [
+  10,
+  8,
+  0
+ ],
+ "cactus": [
+  12,
+  8,
+  0
+ ],
+ "cactus_b": [
+  12,
+  8,
+  0
+ ],
+ "sandstone": [
+  30,
+  10,
+  0
+ ],
+ "bones": null,
+ "tent": [
+  60,
+  18,
+  0
+ ],
+ "tent_blue": [
+  60,
+  18,
+  0
+ ],
+ "crate": [
+  24,
+  12,
+  0
+ ],
+ "barrel": [
+  18,
+  10,
+  0
+ ],
+ "dock_post": [
+  8,
+  6,
+  0
+ ],
+ "dock_lamp": [
+  8,
+  6,
+  0
+ ],
+ "anchor": [
+  24,
+  8,
+  0
+ ],
+ "broken_mast": [
+  30,
+  12,
+  0
+ ],
+ "nets": null,
+ "anvil": [
+  28,
+  10,
+  0
+ ],
+ "brazier": [
+  12,
+  8,
+  0
+ ],
+ "obsidian": [
+  22,
+  10,
+  0
+ ],
+ "obsidian_b": [
+  22,
+  10,
+  0
+ ],
+ "basalt_rock": [
+  28,
+  10,
+  0
+ ],
+ "lava_vent": null,
+ "mushroom_red": [
+  14,
+  10,
+  0
+ ],
+ "mushroom_blue": [
+  14,
+  10,
+  0
+ ],
+ "mushroom_violet": [
+  14,
+  10,
+  0
+ ],
+ "glowcaps": null,
+ "glowcaps_pink": null,
+ "log": [
+  54,
+  10,
+  0
+ ],
+ "fern": null,
+ "mossy_rock": [
+  28,
+  10,
+  0
+ ],
+ "crystal": [
+  18,
+  8,
+  0
+ ],
+ "crystal_gold": [
+  18,
+  8,
+  0
+ ],
+ "obelisk": [
+  16,
+  8,
+  0
+ ],
+ "sky_banner": [
+  6,
+  6,
+  0
+ ],
+ "wind_shrine": [
+  32,
+  10,
+  0
+ ]
+}

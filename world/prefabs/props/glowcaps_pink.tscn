@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://world/prefabs/prefab_prop.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://world/prefabs/props/art/glowcaps_pink.png" id="2_art"]
+
+[node name="GlowcapsPink" type="Node2D"]
+script = ExtResource("1_script")
+light_color = Color(1.0, 0.55, 0.9, 1)
+light_height = 12.1
+light_size = 0.94
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2_art")
+centered = false
+offset = Vector2(-15, -22)

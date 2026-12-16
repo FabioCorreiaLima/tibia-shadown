@@ -1,0 +1,90 @@
+{
+ "tileset": "res://world/tiles/terrain_tileset.tres",
+ "variants": 4,
+ "terrains": {
+  "sand": {
+   "row": 0,
+   "solid": false
+  },
+  "wet_sand": {
+   "row": 1,
+   "solid": false
+  },
+  "oasis_water": {
+   "row": 2,
+   "solid": true
+  },
+  "sea_water": {
+   "row": 3,
+   "solid": true
+  },
+  "pond_water": {
+   "row": 4,
+   "solid": true
+  },
+  "planks_h": {
+   "row": 5,
+   "solid": false
+  },
+  "planks_v": {
+   "row": 6,
+   "solid": false
+  },
+  "basalt": {
+   "row": 7,
+   "solid": false
+  },
+  "lava": {
+   "row": 8,
+   "solid": true
+  },
+  "moss": {
+   "row": 9,
+   "solid": false
+  },
+  "dirt_path": {
+   "row": 10,
+   "solid": false
+  },
+  "mud_bank": {
+   "row": 11,
+   "solid": false
+  },
+  "clouds": {
+   "row": 12,
+   "solid": true
+  },
+  "cliff": {
+   "row": 13,
+   "solid": true
+  },
+  "sky_stone": {
+   "row": 14,
+   "solid": false
+  },
+  "grass": {
+   "row": 15,
+   "solid": false
+  },
+  "cobble": {
+   "row": 16,
+   "solid": false
+  },
+  "stone_floor": {
+   "row": 17,
+   "solid": false
+  },
+  "stone_wall": {
+   "row": 18,
+   "solid": true
+  },
+  "dark_floor": {
+   "row": 19,
+   "solid": false
+  },
+  "dark_wall": {
+   "row": 20,
+   "solid": true
+  }
+ }
+}

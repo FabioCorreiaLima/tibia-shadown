@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Writes the spells, phases and BossData resources for the five wild-stage bosses.
+
+Run from the repository root:  python3 tools/sprites/build_wild_boss_data.py
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+from build_boss_data import boss, phase, spell  # noqa: E402
+
+# Dune Scarab — dune oasis
+a = spell("horn_charge", "Chifrada", "TARGET", "PHYSICAL", 20, 1.6, 0.3, 44)
+b = spell("sand_spray", "Jato de Areia", "PROJECTILE", "EARTH", 14, 1.9, 1.2, 14, 340)
+c = spell("dune_quake", "Tremor das Dunas", "AREA", "EARTH", 26, 5.5, 0.5, 120)
+ph = [phase("dune_scarab", 1, "Senhor do Oásis", 1.0, 1.0, 1.0, [a]),
+      phase("dune_scarab", 2, "Casco aberto", 0.6, 1.2, 1.25, [a, b]),
+      phase("dune_scarab", 3, "Tempestade de areia", 0.3, 1.45, 1.35, [a, b, c])]
+boss("dune_scarab", "Escaravelho das Dunas", "Senhor do Oásis das Dunas",
+     "Um besouro do tamanho de uma carroça que dorme enterrado perto da água. Abre o casco para investir com o chifre e levanta areia quando se irrita.",
+     "oasis_das_dunas", 2400.0, 34.0, 8.0, 190.0, 1.3, 1500.0, [], 1.2, ph)
+
+# Armored Crab — sunken port
+a = spell("claw_crush", "Pinça Esmagadora", "TARGET", "PHYSICAL", 40, 1.5, 0.3, 48)
+b = spell("bubble_volley", "Rajada de Bolhas", "PROJECTILE", "ICE", 26, 1.6, 1.3, 14, 320)
+c = spell("tide_slam", "Golpe da Maré", "WAVE", "ICE", 42, 7.0, 1.0, 240)
+d = spell("barnacle_shell", "Casca de Cracas", "BUFF", "PHYSICAL", 0, 13.0, 4.0, 48, 300, 0, 16)
+ph = [phase("armored_crab", 1, "Terror do Cais", 1.0, 1.0, 1.0, [a]),
+      phase("armored_crab", 2, "Casca fechada", 0.6, 1.2, 1.1, [a, b, d]),
+      phase("armored_crab", 3, "Maré alta", 0.3, 1.6, 1.3, [a, b, c, d])]
+boss("armored_crab", "Caranguejo Couraçado", "Terror do Porto Naufragado",
+     "Cresceu comendo o que os navios afundados deixaram. A casca coberta de cracas aguenta quase tudo, e a pinça grande parte madeira ao meio.",
+     "porto_naufragado", 5600.0, 28.0, 14.0, 180.0, 1.3, 3700.0, ["ICE"], 1.3, ph)
+
+# Magma Smith — volcanic forge
+a = spell("forge_hammer", "Martelo da Forja", "TARGET", "FIRE", 56, 1.6, 0.3, 50)
+b = spell("ember_shower", "Chuva de Brasas", "PROJECTILE", "FIRE", 34, 1.3, 1.2, 14, 360)
+c = spell("molten_ring", "Anel de Magma", "AREA", "FIRE", 62, 5.0, 0.6, 160)
+d = spell("slag_wave", "Onda de Escória", "WAVE", "FIRE", 58, 7.5, 1.1, 270)
+e = spell("quench", "Têmpera", "BUFF", "FIRE", 0, 14.0, 4.0, 48, 300, 0, 14)
+ph = [phase("magma_smith", 1, "Mestre da Forja Vulcânica", 1.0, 1.0, 1.0, [a, b]),
+      phase("magma_smith", 2, "Fornalha acesa", 0.6, 1.3, 1.15, [a, b, c, e]),
+      phase("magma_smith", 3, "Metal derretido", 0.3, 1.75, 1.35, [a, b, c, d, e])]
+boss("magma_smith", "Ferreiro de Magma", "Mestre da Forja Vulcânica",
+     "Um ferreiro feito de pedra esfriada, com fogo correndo pelas rachaduras. O fogo não o machuca, e cada martelada solta brasas pela forja.",
+     "forja_vulcanica", 8600.0, 26.0, 12.0, 200.0, 1.2, 5600.0, ["FIRE"], 1.3, ph)
+
+# Spore Queen — mushroom grove
+a = spell("spore_bolt", "Esporo Venenoso", "PROJECTILE", "EARTH", 40, 1.1, 1.3, 14, 360)
+b = spell("spore_cloud", "Nuvem de Esporos", "AREA", "EARTH", 60, 4.5, 0.7, 170)
+c = spell("mycelium_wave", "Onda de Micélio", "WAVE", "EARTH", 64, 7.0, 1.1, 280)
+d = spell("regrow_cap", "Chapéu Renascido", "BUFF", "EARTH", 0, 15.0, 0.5, 48, 300, 480)
+ph = [phase("spore_queen", 1, "Rainha do Bosque", 1.0, 1.0, 1.0, [a]),
+      phase("spore_queen", 2, "Esporos no ar", 0.6, 1.3, 1.15, [a, b, d]),
+      phase("spore_queen", 3, "Floração", 0.3, 1.8, 1.4, [a, b, c, d])]
+boss("spore_queen", "Rainha dos Esporos", "Senhora do Bosque dos Cogumelos",
+     "Governa o bosque escuro onde os cogumelos brilham. Solta nuvens de esporos que envenenam e faz o próprio chapéu crescer de novo.",
+     "bosque_dos_cogumelos", 10500.0, 30.0, 10.0, 270.0, 1.0, 6900.0, ["EARTH"], 1.3, ph)
+
+# Storm Griffin — sky citadel
+a = spell("talon_dive", "Mergulho das Garras", "TARGET", "PHYSICAL", 66, 1.4, 0.3, 50)
+b = spell("lightning_feather", "Pena de Raio", "PROJECTILE", "ENERGY", 46, 1.0, 1.1, 14, 440)
+c = spell("thunder_clap", "Trovão", "AREA", "ENERGY", 70, 4.5, 0.6, 170)
+d = spell("gale_wave", "Rajada do Vendaval", "WAVE", "ENERGY", 72, 7.0, 1.0, 300)
+e = spell("storm_wings", "Asas da Tempestade", "BUFF", "ENERGY", 0, 14.0, 4.0, 48, 300, 0, 14)
+ph = [phase("storm_griffin", 1, "Guardião da Cidadela Celeste", 1.0, 1.0, 1.0, [a, b]),
+      phase("storm_griffin", 2, "Nuvens carregadas", 0.6, 1.3, 1.25, [a, b, c, e]),
+      phase("storm_griffin", 3, "Olho da tempestade", 0.3, 1.85, 1.45, [a, b, c, d, e])]
+boss("storm_griffin", "Grifo da Tempestade", "Guardião da Cidadela Celeste",
+     "Metade águia, metade leão, faz ninho no alto da cidadela entre as nuvens. Os raios não o ferem, e cada bater de asas traz uma rajada de vento.",
+     "cidadela_celeste", 12500.0, 44.0, 11.0, 280.0, 0.9, 8300.0, ["ENERGY"], 1.3, ph)
+
+print("wild boss data written")

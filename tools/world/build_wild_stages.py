@@ -1,0 +1,291 @@
+"""Builds five wild stages from the shared tiles and prefabs.
+
+  Oásis das Dunas, Porto Naufragado, Forja Vulcânica, Bosque dos Cogumelos
+  and Cidadela Celeste.
+
+Each stage is a grid of terrain tiles from world/tiles/terrain_tileset.tres
+(build_tileset.py) plus prefab props from world/prefabs/props/
+(build_prefabs.py, which draws the PROP_ART below).  This writes only
+  world/stages/wild/layouts/<id>.json   the tile grid and where each prop stands
+and ChurchStage (world/stages/church/church_stage.gd) builds a TileMapLayer
+and the props from it.  Water, lava and open sky are solid tiles, so they
+block movement without extra walls.
+
+Run from the repository root:  python3 tools/world/build_wild_stages.py
+"""
+import json
+import math
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+import wild_art as art  # noqa: E402
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+LAYOUTS = os.path.join(ROOT, "world", "stages", "wild", "layouts")
+TILES = os.path.join(ROOT, "world", "tiles", "terrains.json")
+
+T = 16
+COLS, ROWS = 96, 48
+W, H = COLS * T, ROWS * T
+ORIGIN = (-320, -176)
+SPAWN = (633 - ORIGIN[0], 351 - ORIGIN[1])  # the player's start, kept clear
+
+# name -> (drawing, solid footprint (width, height, lift above the base) or None)
+PROP_ART = {
+    "palm": (lambda: art.palm(1), (10, 8, 0)),
+    "palm_b": (lambda: art.palm(4), (10, 8, 0)),
+    "cactus": (lambda: art.cactus(2), (12, 8, 0)),
+    "cactus_b": (lambda: art.cactus(6), (12, 8, 0)),
+    "sandstone": (lambda: art.rock((206, 162, 110), 36, 26, 3), (30, 10, 0)),
+    "bones": (art.bones, None),
+    "tent": (lambda: art.tent((196, 82, 64)), (60, 18, 0)),
+    "tent_blue": (lambda: art.tent((64, 108, 186)), (60, 18, 0)),
+    "crate": (art.crate, (24, 12, 0)),
+    "barrel": (art.barrel, (18, 10, 0)),
+    "dock_post": (lambda: art.dock_post(False), (8, 6, 0)),
+    "dock_lamp": (lambda: art.dock_post(True), (8, 6, 0)),
+    "anchor": (art.anchor, (24, 8, 0)),
+    "broken_mast": (art.broken_mast, (30, 12, 0)),
+    "nets": (art.net_pile, None),
+    "anvil": (art.anvil, (28, 10, 0)),
+    "brazier": (lambda: art.brazier((255, 150, 50)), (12, 8, 0)),
+    "obsidian": (lambda: art.obsidian(5), (22, 10, 0)),
+    "obsidian_b": (lambda: art.obsidian(11), (22, 10, 0)),
+    "basalt_rock": (lambda: art.rock((84, 72, 76), 34, 24, 12), (28, 10, 0)),
+    "lava_vent": (art.lava_vent, None),
+    "mushroom_red": (lambda: art.mushroom_giant((200, 70, 90), (250, 236, 220), 7), (14, 10, 0)),
+    "mushroom_blue": (lambda: art.mushroom_giant((70, 110, 210), (170, 240, 255), 13), (14, 10, 0)),
+    "mushroom_violet": (lambda: art.mushroom_giant((140, 80, 190), (240, 200, 255), 17), (14, 10, 0)),
+    "glowcaps": (lambda: art.mushroom_cluster((110, 200, 255), 8), None),
+    "glowcaps_pink": (lambda: art.mushroom_cluster((255, 140, 220), 19), None),
+    "log": (art.log, (54, 10, 0)),
+    "fern": (lambda: art.fern(9), None),
+    "mossy_rock": (lambda: art.rock((96, 118, 96), 34, 24, 21), (28, 10, 0)),
+    "crystal": (lambda: art.crystal((120, 220, 255), 10), (18, 8, 0)),
+    "crystal_gold": (lambda: art.crystal((255, 214, 110), 23), (18, 8, 0)),
+    "obelisk": (art.obelisk, (16, 8, 0)),
+    "sky_banner": (lambda: art.sky_banner(), (6, 6, 0)),
+    "wind_shrine": (art.wind_shrine, (32, 10, 0)),
+}
+
+
+class Stage:
+    def __init__(self, sid, base, seed):
+        with open(TILES, encoding="utf-8") as fh:
+            self.terrains = json.load(fh)["terrains"]
+        self.id = sid
+        self.rng = random.Random(seed)
+        self.grid = [[base] * COLS for _ in range(ROWS)]
+        self.props = []
+        self.tint = None
+
+    def fill(self, terrain, x0, y0, x1, y1):
+        """Sets every tile whose centre is inside the rectangle (pixels)."""
+        assert terrain in self.terrains, terrain
+        for ty in range(ROWS):
+            for tx in range(COLS):
+                px, py = tx * T + 8, ty * T + 8
+                if x0 <= px < x1 and y0 <= py < y1:
+                    self.grid[ty][tx] = terrain
+
+    def fill_where(self, terrain, test):
+        for ty in range(ROWS):
+            for tx in range(COLS):
+                if test(tx * T + 8, ty * T + 8):
+                    self.grid[ty][tx] = terrain
+
+    def solid(self, tx, ty):
+        return self.terrains[self.grid[ty][tx]]["solid"]
+
+    def free(self, x, y):
+        tx, ty = int(x) // T, int(y) // T
+        if not (1 <= tx < COLS - 1 and 1 <= ty < ROWS - 1):
+            return False
+        return not self.solid(tx, ty)
+
+    def prop(self, name, x, y):
+        if abs(x - SPAWN[0]) < 48 and abs(y - SPAWN[1]) < 48:
+            return
+        if not self.free(x, y - 2):
+            return
+        self.props.append({"name": name, "x": int(x), "y": int(y)})
+
+    def scatter(self, names, count, area, spacing=40):
+        x0, y0, x1, y1 = area
+        placed = tries = 0
+        while placed < count and tries < count * 40:
+            tries += 1
+            x, y = self.rng.randint(x0, x1), self.rng.randint(y0, y1)
+            if not self.free(x, y - 2) or not self.free(x - 12, y - 2) or not self.free(x + 12, y - 2):
+                continue
+            if any(abs(p["x"] - x) < spacing and abs(p["y"] - y) < spacing for p in self.props):
+                continue
+            before = len(self.props)
+            self.prop(self.rng.choice(names), x, y)
+            placed += len(self.props) - before
+
+    def save(self):
+        assert self.free(*SPAWN), f"{self.id}: the player's start is blocked"
+        names = sorted({t for row in self.grid for t in row})
+        keys = {n: chr(ord("a") + i) for i, n in enumerate(names)}
+        layout = {
+            "id": self.id,
+            "size": [W, H],
+            "origin": list(ORIGIN),
+            "tiles": {
+                "terrains": names,
+                "rows": ["".join(keys[t] for t in row) for row in self.grid],
+            },
+            "props": self.props,
+            # the arena's edge; water, lava and sky tiles block by themselves
+            "walls": [[0, 0, W, T], [0, H - T, W, T], [0, 0, T, H], [W - T, 0, T, H]],
+        }
+        if self.tint:
+            layout["tint"] = self.tint
+        with open(os.path.join(LAYOUTS, f"{self.id}.json"), "w", encoding="utf-8") as fh:
+            json.dump(layout, fh, indent=1)
+
+
+def ring(stage, solid_terrain, rim_terrain):
+    """Puts a rim of rim_terrain on open tiles next to solid_terrain."""
+    g = stage.grid
+    marks = []
+    for ty in range(ROWS):
+        for tx in range(COLS):
+            if g[ty][tx] == solid_terrain:
+                continue
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = tx + dx, ty + dy
+                if 0 <= nx < COLS and 0 <= ny < ROWS and g[ny][nx] == solid_terrain:
+                    marks.append((tx, ty))
+                    break
+    for tx, ty in marks:
+        g[ty][tx] = rim_terrain
+
+
+# ------------------------------------------------------------------ stages
+def oasis_das_dunas():
+    s = Stage("oasis_das_dunas", "sand", 201)
+    cx, cy, rx, ry = 430, 300, 170, 100
+    s.fill_where("oasis_water", lambda x, y: ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1.0)
+    ring(s, "oasis_water", "wet_sand")
+    for a in range(0, 360, 30):
+        x = cx + rx * 1.22 * math.cos(math.radians(a))
+        y = cy + ry * 1.22 * math.sin(math.radians(a)) + 16
+        s.prop("palm" if a % 60 else "palm_b", x, y)
+    s.prop("tent", 1180, 230)
+    s.prop("tent_blue", 1290, 260)
+    s.prop("tent", 1220, 340)
+    for x, y in ((1120, 300), (1350, 330), (1260, 200)):
+        s.prop("crate" if x % 2 else "barrel", x, y)
+    s.scatter(["cactus", "cactus_b"], 16, (60, 420, W - 60, H - 40), 70)
+    s.scatter(["sandstone"], 10, (60, 60, W - 60, H - 40), 80)
+    s.scatter(["bones"], 9, (60, 60, W - 60, H - 40), 60)
+    s.scatter(["cactus", "cactus_b", "sandstone"], 8, (700, 60, 1100, 300), 70)
+    return s
+
+
+def porto_naufragado():
+    s = Stage("porto_naufragado", "sea_water", 202)
+    beach_top = 640
+    s.fill("sand", 0, beach_top, W, H)
+    s.fill("wet_sand", 0, beach_top, W, beach_top + 16)
+    s.fill("planks_h", 32, 432, W - 32, 624)
+    piers = [(176, 112), (688, 112), (1184, 112)]
+    for px, top in piers:
+        s.fill("planks_v", px, top, px + 144, 432)
+    s.fill("planks_v", 560, 624, 704, beach_top + 16)
+    s.fill("planks_v", 1040, 624, 1184, beach_top + 16)
+    for px, top in piers:
+        for y in range(top + 24, 432, 72):
+            s.prop("dock_lamp" if (y // 72) % 2 else "dock_post", px + 8, y)
+            s.prop("dock_post", px + 136, y + 30)
+        s.prop("crate", px + 60, top + 60)
+        s.prop("barrel", px + 92, top + 70)
+        s.prop("nets", px + 72, top + 170)
+    for x in range(64, W - 64, 96):
+        s.prop("dock_post" if (x // 96) % 3 else "dock_lamp", x, 446)
+    for x, y in ((300, 520), (360, 540), (330, 590), (1400, 520), (1440, 580), (520, 560)):
+        s.prop(s.rng.choice(["crate", "barrel", "crate"]), x, y)
+    s.prop("anchor", 1300, 600)
+    s.prop("broken_mast", 240, 730)
+    s.prop("broken_mast", 1380, 720)
+    s.scatter(["crate", "barrel", "nets"], 8, (60, beach_top + 30, W - 60, H - 30), 70)
+    return s
+
+
+def forja_vulcanica():
+    s = Stage("forja_vulcanica", "basalt", 203)
+    for r in ((352, 0, 416, 288), (352, 400, 416, H), (1008, 176, W, 224),
+              (1088, 224, 1136, 400), (1232, 560, 1472, 704), (96, 96, 240, 176)):
+        s.fill("lava", *r)
+    for x, y in ((700, 420), (1200, 470), (560, 640), (820, 690)):
+        s.prop("anvil", x, y)
+        s.prop("brazier", x - 34, y - 6)
+        s.prop("brazier", x + 34, y - 6)
+    for x in range(500, 1000, 120):
+        s.prop("brazier", x, 120)
+    s.scatter(["obsidian", "obsidian_b", "basalt_rock"], 22, (40, 40, W - 40, H - 40), 70)
+    s.scatter(["lava_vent"], 10, (40, 40, W - 40, H - 40), 80)
+    s.tint = [0.95, 0.86, 0.82]
+    return s
+
+
+def bosque_dos_cogumelos():
+    s = Stage("bosque_dos_cogumelos", "moss", 204)
+    s.fill_where("dirt_path", lambda x, y: abs(y - (520 + 60 * math.sin(x / 140.0))) < 22)
+    s.fill_where("dirt_path", lambda x, y: abs(x - (960 + 50 * math.sin(y / 90.0))) < 18)
+    s.fill("pond_water", 128, 96, 384, 240)
+    ring(s, "pond_water", "mud_bank")
+    big = ["mushroom_red", "mushroom_blue", "mushroom_violet"]
+    s.scatter(big, 26, (50, 60, W - 50, H - 40), 90)
+    s.scatter(["glowcaps", "glowcaps_pink", "fern"], 40, (40, 40, W - 40, H - 30), 44)
+    s.scatter(["log", "mossy_rock"], 12, (60, 60, W - 60, H - 40), 90)
+    s.tint = [0.78, 0.84, 0.92]
+    return s
+
+
+def cidadela_celeste():
+    s = Stage("cidadela_celeste", "clouds", 205)
+    platforms = [
+        (560, 352, 1376, 704),   # the great court, where the player starts
+        (80, 160, 432, 544),     # west terrace
+        (688, 48, 1216, 272),    # north sanctum
+        (1424, 288, 1520, 640),  # east lookout
+    ]
+    for x0, y0, x1, y1 in platforms:
+        s.fill("cliff", x0, y1, x1, y1 + 16)
+    for r in platforms:
+        s.fill("sky_stone", *r)
+    s.fill("planks_h", 432, 432, 560, 480)
+    s.fill("planks_v", 912, 272, 976, 352)
+    s.fill("planks_h", 1376, 448, 1424, 496)
+    for x0, y0, x1, y1 in platforms:
+        for x in range(x0 + 24, x1 - 16, 96):
+            s.prop("sky_banner", x, y0 + 30)
+    s.prop("wind_shrine", 952, 140)
+    s.prop("crystal_gold", 820, 150)
+    s.prop("crystal_gold", 1090, 150)
+    s.prop("obelisk", 250, 330)
+    s.prop("wind_shrine", 1472, 560)
+    for x, y in ((640, 440), (1300, 440), (640, 680), (1300, 680)):
+        s.prop("obelisk", x, y)
+    s.scatter(["crystal", "crystal_gold"], 10, (100, 200, W - 100, H - 80), 90)
+    return s
+
+
+STAGES = [oasis_das_dunas, porto_naufragado, forja_vulcanica, bosque_dos_cogumelos, cidadela_celeste]
+
+
+def main():
+    os.makedirs(LAYOUTS, exist_ok=True)
+    for build in STAGES:
+        stage = build()
+        stage.save()
+        print(build.__name__, "props", len(stage.props))
+
+
+if __name__ == "__main__":
+    main()
