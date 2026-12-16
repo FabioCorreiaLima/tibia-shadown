@@ -1,0 +1,44 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Teste da API</title>
+<body style="font-family:sans-serif">
+<h1>Teste de cadastro e login</h1>
+<button id="go">Rodar teste</button>
+<pre id="out"></pre>
+<script>
+const API = "https://tibia-back-end.onrender.com";
+const out = document.getElementById("out");
+const log = (t) => { out.textContent += t + "\n"; };
+const hide = (o) => JSON.stringify(o, (k, v) => k === "token" ? "(omitido)" : v);
+async function call(method, path, body, token) {
+  const r = await fetch(API + path, { method, headers: Object.assign({ "content-type": "application/json" }, token ? { authorization: "Bearer " + token } : {}), body: body ? JSON.stringify(body) : undefined });
+  let j = null; try { j = await r.json(); } catch (e) {}
+  return { status: r.status, body: j };
+}
+document.getElementById("go").onclick = async () => {
+  out.textContent = "";
+  const email = "teste.claude.20261216@example.com";
+  const bytes = crypto.getRandomValues(new Uint8Array(12));
+  const pw = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  try {
+    const reg = await call("POST", "/auth/register", { email, password: pw, character: { name: "Teste Claude", vocation: "Knight" } });
+    log("1. cadastro: HTTP " + reg.status + " " + hide(reg.body));
+    const login = await call("POST", "/auth/login", { email, password: pw });
+    log("2. login certo: HTTP " + login.status + " " + hide(login.body));
+    const me = await call("GET", "/auth/me", null, login.body && login.body.token);
+    log("3. /auth/me com o token: HTTP " + me.status + " " + hide(me.body));
+    const bad = await call("POST", "/auth/login", { email, password: pw + "x" });
+    log("4. login com senha errada: HTTP " + bad.status + " " + hide(bad.body));
+    const dup = await call("POST", "/auth/register", { email, password: pw, character: { name: "Teste Claude Dois", vocation: "Druid" } });
+    log("5. cadastro repetido: HTTP " + dup.status + " " + hide(dup.body));
+    const noauth = await call("GET", "/auth/me");
+    log("6. /auth/me sem token: HTTP " + noauth.status);
+    const pid = reg.body && reg.body.player && reg.body.player.id;
+    if (pid) {
+      const gems = await call("GET", "/players/" + pid + "/gems", null, login.body.token);
+      log("7. gemas do personagem: HTTP " + gems.status + " " + hide(gems.body));
+      const st = await call("GET", "/players/" + pid + "/stages", null, login.body.token);
+      log("8. fases do personagem: HTTP " + st.status + " " + JSON.stringify(st.body).slice(0, 300));
+    }
+    log("FIM");
+  } catch (e) { log("ERRO: " + e); }
+};
+</script></body></html>
