@@ -1,0 +1,401 @@
+{
+ "id": "oasis_das_dunas",
+ "size": [
+  1536,
+  768
+ ],
+ "origin": [
+  -320,
+  -176
+ ],
+ "tiles": {
+  "terrains": [
+   "oasis_water",
+   "sand",
+   "wet_sand"
+  ],
+  "rows": [
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbccaaaaaaaaaaaaccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbcaaaaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbcaaaaaaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbcaaaaaaaaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbcaaaaaaaaaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbcaaaaaaaaaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbcaaaaaaaaaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbcaaaaaaaaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbcaaaaaaaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbcaaaaaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbccaaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbcccaaaaaaaacccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  ]
+ },
+ "props": [
+  {
+   "name": "palm_b",
+   "x": 637,
+   "y": 316
+  },
+  {
+   "name": "palm",
+   "x": 609,
+   "y": 377
+  },
+  {
+   "name": "palm_b",
+   "x": 533,
+   "y": 421
+  },
+  {
+   "name": "palm",
+   "x": 430,
+   "y": 438
+  },
+  {
+   "name": "palm_b",
+   "x": 326,
+   "y": 421
+  },
+  {
+   "name": "palm",
+   "x": 250,
+   "y": 377
+  },
+  {
+   "name": "palm_b",
+   "x": 222,
+   "y": 316
+  },
+  {
+   "name": "palm",
+   "x": 250,
+   "y": 255
+  },
+  {
+   "name": "palm_b",
+   "x": 326,
+   "y": 210
+  },
+  {
+   "name": "palm",
+   "x": 429,
+   "y": 194
+  },
+  {
+   "name": "palm_b",
+   "x": 533,
+   "y": 210
+  },
+  {
+   "name": "palm",
+   "x": 609,
+   "y": 254
+  },
+  {
+   "name": "tent",
+   "x": 1180,
+   "y": 230
+  },
+  {
+   "name": "tent_blue",
+   "x": 1290,
+   "y": 260
+  },
+  {
+   "name": "tent",
+   "x": 1220,
+   "y": 340
+  },
+  {
+   "name": "barrel",
+   "x": 1120,
+   "y": 300
+  },
+  {
+   "name": "barrel",
+   "x": 1350,
+   "y": 330
+  },
+  {
+   "name": "barrel",
+   "x": 1260,
+   "y": 200
+  },
+  {
+   "name": "cactus_b",
+   "x": 197,
+   "y": 586
+  },
+  {
+   "name": "cactus_b",
+   "x": 67,
+   "y": 564
+  },
+  {
+   "name": "cactus_b",
+   "x": 1457,
+   "y": 660
+  },
+  {
+   "name": "cactus_b",
+   "x": 983,
+   "y": 666
+  },
+  {
+   "name": "cactus_b",
+   "x": 345,
+   "y": 710
+  },
+  {
+   "name": "cactus",
+   "x": 187,
+   "y": 694
+  },
+  {
+   "name": "cactus",
+   "x": 500,
+   "y": 516
+  },
+  {
+   "name": "cactus",
+   "x": 673,
+   "y": 475
+  },
+  {
+   "name": "cactus",
+   "x": 1203,
+   "y": 556
+  },
+  {
+   "name": "cactus",
+   "x": 1423,
+   "y": 435
+  },
+  {
+   "name": "cactus_b",
+   "x": 1377,
+   "y": 628
+  },
+  {
+   "name": "cactus_b",
+   "x": 1053,
+   "y": 468
+  },
+  {
+   "name": "cactus",
+   "x": 902,
+   "y": 645
+  },
+  {
+   "name": "cactus",
+   "x": 473,
+   "y": 631
+  },
+  {
+   "name": "cactus",
+   "x": 569,
+   "y": 678
+  },
+  {
+   "name": "cactus_b",
+   "x": 279,
+   "y": 557
+  },
+  {
+   "name": "sandstone",
+   "x": 1263,
+   "y": 95
+  },
+  {
+   "name": "sandstone",
+   "x": 72,
+   "y": 134
+  },
+  {
+   "name": "sandstone",
+   "x": 1102,
+   "y": 583
+  },
+  {
+   "name": "sandstone",
+   "x": 802,
+   "y": 560
+  },
+  {
+   "name": "sandstone",
+   "x": 391,
+   "y": 529
+  },
+  {
+   "name": "sandstone",
+   "x": 747,
+   "y": 62
+  },
+  {
+   "name": "sandstone",
+   "x": 948,
+   "y": 80
+  },
+  {
+   "name": "sandstone",
+   "x": 1098,
+   "y": 110
+  },
+  {
+   "name": "sandstone",
+   "x": 995,
+   "y": 303
+  },
+  {
+   "name": "sandstone",
+   "x": 1309,
+   "y": 457
+  },
+  {
+   "name": "bones",
+   "x": 697,
+   "y": 201
+  },
+  {
+   "name": "bones",
+   "x": 1185,
+   "y": 440
+  },
+  {
+   "name": "bones",
+   "x": 905,
+   "y": 445
+  },
+  {
+   "name": "bones",
+   "x": 612,
+   "y": 163
+  },
+  {
+   "name": "bones",
+   "x": 1055,
+   "y": 170
+  },
+  {
+   "name": "bones",
+   "x": 88,
+   "y": 705
+  },
+  {
+   "name": "bones",
+   "x": 739,
+   "y": 658
+  },
+  {
+   "name": "bones",
+   "x": 796,
+   "y": 373
+  },
+  {
+   "name": "bones",
+   "x": 1240,
+   "y": 678
+  },
+  {
+   "name": "cactus",
+   "x": 873,
+   "y": 61
+  },
+  {
+   "name": "cactus_b",
+   "x": 978,
+   "y": 200
+  },
+  {
+   "name": "cactus",
+   "x": 826,
+   "y": 292
+  },
+  {
+   "name": "cactus_b",
+   "x": 878,
+   "y": 184
+  },
+  {
+   "name": "cactus",
+   "x": 777,
+   "y": 216
+  },
+  {
+   "name": "sandstone",
+   "x": 1019,
+   "y": 90
+  },
+  {
+   "name": "sandstone",
+   "x": 777,
+   "y": 142
+  },
+  {
+   "name": "sandstone",
+   "x": 747,
+   "y": 287
+  }
+ ],
+ "walls": [
+  [
+   0,
+   0,
+   1536,
+   16
+  ],
+  [
+   0,
+   752,
+   1536,
+   16
+  ],
+  [
+   0,
+   0,
+   16,
+   768
+  ],
+  [
+   1520,
+   0,
+   16,
+   768
+  ]
+ ]
+}

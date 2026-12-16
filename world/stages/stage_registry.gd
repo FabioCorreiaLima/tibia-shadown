@@ -80,6 +80,41 @@ const STAGES := [
 		"scene": "res://world/stages/catedral_profanada.tscn",
 		"level": 50,
 	},
+	{
+		"id": "oasis_das_dunas",
+		"title": "Oásis das Dunas",
+		"description": "Areia quente, palmeiras em volta de um lago e tendas de viajantes. Chefe: Escaravelho das Dunas.",
+		"scene": "res://world/stages/oasis_das_dunas.tscn",
+		"level": 5,
+	},
+	{
+		"id": "porto_naufragado",
+		"title": "Porto Naufragado",
+		"description": "Píeres de madeira sobre o mar, caixotes e um mastro partido na praia. Chefe: Caranguejo Couraçado.",
+		"scene": "res://world/stages/porto_naufragado.tscn",
+		"level": 30,
+	},
+	{
+		"id": "forja_vulcanica",
+		"title": "Forja Vulcânica",
+		"description": "Rios de lava, bigornas e braseiros no chão de basalto. Chefe: Ferreiro de Magma.",
+		"scene": "res://world/stages/forja_vulcanica.tscn",
+		"level": 45,
+	},
+	{
+		"id": "bosque_dos_cogumelos",
+		"title": "Bosque dos Cogumelos",
+		"description": "Um bosque escuro de cogumelos gigantes que brilham. Chefe: Rainha dos Esporos.",
+		"scene": "res://world/stages/bosque_dos_cogumelos.tscn",
+		"level": 55,
+	},
+	{
+		"id": "cidadela_celeste",
+		"title": "Cidadela Celeste",
+		"description": "Plataformas de pedra sobre as nuvens, ligadas por pontes. Chefe: Grifo da Tempestade.",
+		"scene": "res://world/stages/cidadela_celeste.tscn",
+		"level": 65,
+	},
 ]
 
 

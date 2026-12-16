@@ -4,8 +4,9 @@
 For each stage this writes
   world/stages/church/art/<id>_ground.png   the floor, walls and painted details
   world/stages/church/layouts/<id>.json     where each prop stands and what blocks
-and the shared props go to world/stages/church/art/props/<name>.png.
-ChurchStage (world/stages/church/church_stage.gd) reads the layout at run time.
+The props are reusable prefabs (world/prefabs/props/, written by
+build_prefabs.py from PROP_ART below).  ChurchStage
+(world/stages/church/church_stage.gd) reads the layout at run time.
 
 The art is drawn from simple shapes in church_art.py, in the style of the
 town square and church Fabio showed: cobbles, a white church with a blue
@@ -26,13 +27,13 @@ import church_art as art  # noqa: E402
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "world", "stages", "church")
 ART = os.path.join(OUT, "art")
-PROPS = os.path.join(ART, "props")
 LAYOUTS = os.path.join(OUT, "layouts")
 
 W, H = 96 * art.T, 48 * art.T          # arena size in pixels
 ORIGIN = (-320, -176)                   # where the arena's top-left sits in the world
 SPAWN = (633 - ORIGIN[0], 351 - ORIGIN[1])  # the player's start, kept clear
 
+# Props used here, turned into prefabs by build_prefabs.py:
 # name -> (drawing, solid footprint (width, height, lift above the base) or None)
 PROP_ART = {
     "church": (lambda: art.church_facade(), (272, 128, 22)),
@@ -275,14 +276,8 @@ STAGES = [praca_da_capela, nave_da_catedral, claustro_dos_monges, salao_das_esta
 
 
 def main():
-    for folder in (ART, PROPS, LAYOUTS):
+    for folder in (ART, LAYOUTS):
         os.makedirs(folder, exist_ok=True)
-    footprints = {}
-    for name, (draw, solid) in PROP_ART.items():
-        draw().save(os.path.join(PROPS, f"{name}.png"))
-        footprints[name] = solid
-    with open(os.path.join(LAYOUTS, "props.json"), "w", encoding="utf-8") as fh:
-        json.dump(footprints, fh, indent=1)
     for build in STAGES:
         build().save()
     print("church stages written:", [b.__name__ for b in STAGES])

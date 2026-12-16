@@ -1,0 +1,467 @@
+{
+ "id": "bosque_dos_cogumelos",
+ "size": [
+  1536,
+  768
+ ],
+ "origin": [
+  -320,
+  -176
+ ],
+ "tiles": {
+  "terrains": [
+   "dirt_path",
+   "moss",
+   "mud_bank",
+   "pond_water"
+  ],
+  "rows": [
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbcddddddddddddddddcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbcddddddddddddddddcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbcddddddddddddddddcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbcddddddddddddddddcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbcddddddddddddddddcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbcddddddddddddddddcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbcddddddddddddddddcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbcddddddddddddddddcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbcddddddddddddddddcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaabbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaa",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaabbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaa",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaabbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaa",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaabbbbbbbbaaaaaaaaabbbaabbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaabbbb",
+   "abbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaabbbbbbbbbbbbbbbbaaaaaaabaabbbbbbbbbbbbbbbbbbbbbbbaaaaaabbbbbbbb",
+   "aaabbbbbbbbbbbbbbbbbbbbbaaaaaaabbbbbbbbbbbbbbbbbbbbbaaaaaaaabbbbbbbbbbbbbbbbbbbaaaaaaabbbbbbbbbb",
+   "aaaaaabbbbbbbbbbbbbbbaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaabbbbbbbbbbbbbbbaaaaaaabbbbbbbbbbbbb",
+   "baaaaaaaaabbbbbbbbaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaabbbbbbbbaaaaaaaabbbbbbbbbbbbbbb",
+   "bbbbaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbb",
+   "bbbbbbbaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbaaaaabbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  ]
+ },
+ "props": [
+  {
+   "name": "mushroom_violet",
+   "x": 862,
+   "y": 147
+  },
+  {
+   "name": "mushroom_blue",
+   "x": 478,
+   "y": 195
+  },
+  {
+   "name": "mushroom_red",
+   "x": 1037,
+   "y": 400
+  },
+  {
+   "name": "mushroom_red",
+   "x": 1476,
+   "y": 638
+  },
+  {
+   "name": "mushroom_red",
+   "x": 720,
+   "y": 482
+  },
+  {
+   "name": "mushroom_blue",
+   "x": 993,
+   "y": 597
+  },
+  {
+   "name": "mushroom_red",
+   "x": 359,
+   "y": 262
+  },
+  {
+   "name": "mushroom_red",
+   "x": 652,
+   "y": 302
+  },
+  {
+   "name": "mushroom_blue",
+   "x": 399,
+   "y": 371
+  },
+  {
+   "name": "mushroom_blue",
+   "x": 822,
+   "y": 270
+  },
+  {
+   "name": "mushroom_blue",
+   "x": 598,
+   "y": 197
+  },
+  {
+   "name": "mushroom_red",
+   "x": 1118,
+   "y": 678
+  },
+  {
+   "name": "mushroom_violet",
+   "x": 310,
+   "y": 640
+  },
+  {
+   "name": "mushroom_violet",
+   "x": 878,
+   "y": 440
+  },
+  {
+   "name": "mushroom_blue",
+   "x": 181,
+   "y": 509
+  },
+  {
+   "name": "mushroom_violet",
+   "x": 73,
+   "y": 523
+  },
+  {
+   "name": "mushroom_violet",
+   "x": 352,
+   "y": 517
+  },
+  {
+   "name": "mushroom_violet",
+   "x": 1436,
+   "y": 86
+  },
+  {
+   "name": "mushroom_red",
+   "x": 977,
+   "y": 691
+  },
+  {
+   "name": "mushroom_blue",
+   "x": 1190,
+   "y": 435
+  },
+  {
+   "name": "mushroom_blue",
+   "x": 766,
+   "y": 602
+  },
+  {
+   "name": "mushroom_blue",
+   "x": 416,
+   "y": 613
+  },
+  {
+   "name": "mushroom_blue",
+   "x": 1287,
+   "y": 230
+  },
+  {
+   "name": "mushroom_blue",
+   "x": 450,
+   "y": 710
+  },
+  {
+   "name": "mushroom_red",
+   "x": 1309,
+   "y": 462
+  },
+  {
+   "name": "mushroom_red",
+   "x": 553,
+   "y": 529
+  },
+  {
+   "name": "fern",
+   "x": 175,
+   "y": 553
+  },
+  {
+   "name": "glowcaps_pink",
+   "x": 68,
+   "y": 227
+  },
+  {
+   "name": "fern",
+   "x": 261,
+   "y": 351
+  },
+  {
+   "name": "fern",
+   "x": 766,
+   "y": 690
+  },
+  {
+   "name": "fern",
+   "x": 948,
+   "y": 226
+  },
+  {
+   "name": "glowcaps_pink",
+   "x": 1133,
+   "y": 407
+  },
+  {
+   "name": "glowcaps",
+   "x": 704,
+   "y": 588
+  },
+  {
+   "name": "glowcaps",
+   "x": 1409,
+   "y": 567
+  },
+  {
+   "name": "glowcaps",
+   "x": 1433,
+   "y": 409
+  },
+  {
+   "name": "glowcaps",
+   "x": 94,
+   "y": 375
+  },
+  {
+   "name": "fern",
+   "x": 771,
+   "y": 532
+  },
+  {
+   "name": "fern",
+   "x": 571,
+   "y": 428
+  },
+  {
+   "name": "glowcaps_pink",
+   "x": 374,
+   "y": 697
+  },
+  {
+   "name": "fern",
+   "x": 1118,
+   "y": 135
+  },
+  {
+   "name": "fern",
+   "x": 174,
+   "y": 399
+  },
+  {
+   "name": "glowcaps_pink",
+   "x": 1103,
+   "y": 558
+  },
+  {
+   "name": "fern",
+   "x": 65,
+   "y": 612
+  },
+  {
+   "name": "glowcaps",
+   "x": 491,
+   "y": 662
+  },
+  {
+   "name": "glowcaps",
+   "x": 878,
+   "y": 659
+  },
+  {
+   "name": "glowcaps_pink",
+   "x": 591,
+   "y": 52
+  },
+  {
+   "name": "glowcaps",
+   "x": 1470,
+   "y": 513
+  },
+  {
+   "name": "fern",
+   "x": 1087,
+   "y": 272
+  },
+  {
+   "name": "glowcaps",
+   "x": 528,
+   "y": 84
+  },
+  {
+   "name": "fern",
+   "x": 1211,
+   "y": 607
+  },
+  {
+   "name": "fern",
+   "x": 530,
+   "y": 282
+  },
+  {
+   "name": "glowcaps_pink",
+   "x": 621,
+   "y": 636
+  },
+  {
+   "name": "glowcaps",
+   "x": 831,
+   "y": 545
+  },
+  {
+   "name": "glowcaps",
+   "x": 943,
+   "y": 402
+  },
+  {
+   "name": "glowcaps_pink",
+   "x": 60,
+   "y": 147
+  },
+  {
+   "name": "fern",
+   "x": 1255,
+   "y": 174
+  },
+  {
+   "name": "glowcaps_pink",
+   "x": 1253,
+   "y": 685
+  },
+  {
+   "name": "glowcaps",
+   "x": 121,
+   "y": 272
+  },
+  {
+   "name": "fern",
+   "x": 1209,
+   "y": 81
+  },
+  {
+   "name": "fern",
+   "x": 219,
+   "y": 289
+  },
+  {
+   "name": "fern",
+   "x": 1466,
+   "y": 146
+  },
+  {
+   "name": "glowcaps_pink",
+   "x": 268,
+   "y": 536
+  },
+  {
+   "name": "fern",
+   "x": 936,
+   "y": 286
+  },
+  {
+   "name": "fern",
+   "x": 1121,
+   "y": 341
+  },
+  {
+   "name": "fern",
+   "x": 548,
+   "y": 484
+  },
+  {
+   "name": "glowcaps_pink",
+   "x": 882,
+   "y": 269
+  },
+  {
+   "name": "log",
+   "x": 1470,
+   "y": 256
+  },
+  {
+   "name": "log",
+   "x": 152,
+   "y": 724
+  },
+  {
+   "name": "log",
+   "x": 1310,
+   "y": 78
+  },
+  {
+   "name": "log",
+   "x": 1285,
+   "y": 350
+  },
+  {
+   "name": "log",
+   "x": 1024,
+   "y": 127
+  },
+  {
+   "name": "mossy_rock",
+   "x": 174,
+   "y": 97
+  },
+  {
+   "name": "log",
+   "x": 764,
+   "y": 120
+  }
+ ],
+ "walls": [
+  [
+   0,
+   0,
+   1536,
+   16
+  ],
+  [
+   0,
+   752,
+   1536,
+   16
+  ],
+  [
+   0,
+   0,
+   16,
+   768
+  ],
+  [
+   1520,
+   0,
+   16,
+   768
+  ]
+ ],
+ "tint": [
+  0.78,
+  0.84,
+  0.92
+ ]
+}

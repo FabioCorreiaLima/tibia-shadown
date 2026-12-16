@@ -1,0 +1,453 @@
+{
+ "id": "porto_naufragado",
+ "size": [
+  1536,
+  768
+ ],
+ "origin": [
+  -320,
+  -176
+ ],
+ "tiles": {
+  "terrains": [
+   "planks_h",
+   "planks_v",
+   "sand",
+   "sea_water",
+   "wet_sand"
+  ],
+  "rows": [
+   "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+   "dddddddddddbbbbbbbbbdddddddddddddddddddddddbbbbbbbbbddddddddddddddddddddddbbbbbbbbbddddddddddddd",
+   "dddddddddddbbbbbbbbbdddddddddddddddddddddddbbbbbbbbbddddddddddddddddddddddbbbbbbbbbddddddddddddd",
+   "dddddddddddbbbbbbbbbdddddddddddddddddddddddbbbbbbbbbddddddddddddddddddddddbbbbbbbbbddddddddddddd",
+   "dddddddddddbbbbbbbbbdddddddddddddddddddddddbbbbbbbbbddddddddddddddddddddddbbbbbbbbbddddddddddddd",
+   "dddddddddddbbbbbbbbbdddddddddddddddddddddddbbbbbbbbbddddddddddddddddddddddbbbbbbbbbddddddddddddd",
+   "dddddddddddbbbbbbbbbdddddddddddddddddddddddbbbbbbbbbddddddddddddddddddddddbbbbbbbbbddddddddddddd",
+   "dddddddddddbbbbbbbbbdddddddddddddddddddddddbbbbbbbbbddddddddddddddddddddddbbbbbbbbbddddddddddddd",
+   "dddddddddddbbbbbbbbbdddddddddddddddddddddddbbbbbbbbbddddddddddddddddddddddbbbbbbbbbddddddddddddd",
+   "dddddddddddbbbbbbbbbdddddddddddddddddddddddbbbbbbbbbddddddddddddddddddddddbbbbbbbbbddddddddddddd",
+   "dddddddddddbbbbbbbbbdddddddddddddddddddddddbbbbbbbbbddddddddddddddddddddddbbbbbbbbbddddddddddddd",
+   "dddddddddddbbbbbbbbbdddddddddddddddddddddddbbbbbbbbbddddddddddddddddddddddbbbbbbbbbddddddddddddd",
+   "dddddddddddbbbbbbbbbdddddddddddddddddddddddbbbbbbbbbddddddddddddddddddddddbbbbbbbbbddddddddddddd",
+   "dddddddddddbbbbbbbbbdddddddddddddddddddddddbbbbbbbbbddddddddddddddddddddddbbbbbbbbbddddddddddddd",
+   "dddddddddddbbbbbbbbbdddddddddddddddddddddddbbbbbbbbbddddddddddddddddddddddbbbbbbbbbddddddddddddd",
+   "dddddddddddbbbbbbbbbdddddddddddddddddddddddbbbbbbbbbddddddddddddddddddddddbbbbbbbbbddddddddddddd",
+   "dddddddddddbbbbbbbbbdddddddddddddddddddddddbbbbbbbbbddddddddddddddddddddddbbbbbbbbbddddddddddddd",
+   "dddddddddddbbbbbbbbbdddddddddddddddddddddddbbbbbbbbbddddddddddddddddddddddbbbbbbbbbddddddddddddd",
+   "dddddddddddbbbbbbbbbdddddddddddddddddddddddbbbbbbbbbddddddddddddddddddddddbbbbbbbbbddddddddddddd",
+   "dddddddddddbbbbbbbbbdddddddddddddddddddddddbbbbbbbbbddddddddddddddddddddddbbbbbbbbbddddddddddddd",
+   "dddddddddddbbbbbbbbbdddddddddddddddddddddddbbbbbbbbbddddddddddddddddddddddbbbbbbbbbddddddddddddd",
+   "ddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadd",
+   "ddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadd",
+   "ddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadd",
+   "ddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadd",
+   "ddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadd",
+   "ddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadd",
+   "ddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadd",
+   "ddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadd",
+   "ddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadd",
+   "ddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadd",
+   "ddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadd",
+   "ddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadd",
+   "dddddddddddddddddddddddddddddddddddbbbbbbbbbdddddddddddddddddddddbbbbbbbbbdddddddddddddddddddddd",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbeeeeeeeeeeeeeeeeeeeeebbbbbbbbbeeeeeeeeeeeeeeeeeeeeee",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  ]
+ },
+ "props": [
+  {
+   "name": "dock_lamp",
+   "x": 184,
+   "y": 136
+  },
+  {
+   "name": "dock_post",
+   "x": 312,
+   "y": 166
+  },
+  {
+   "name": "dock_post",
+   "x": 184,
+   "y": 208
+  },
+  {
+   "name": "dock_post",
+   "x": 312,
+   "y": 238
+  },
+  {
+   "name": "dock_lamp",
+   "x": 184,
+   "y": 280
+  },
+  {
+   "name": "dock_post",
+   "x": 312,
+   "y": 310
+  },
+  {
+   "name": "dock_post",
+   "x": 184,
+   "y": 352
+  },
+  {
+   "name": "dock_post",
+   "x": 312,
+   "y": 382
+  },
+  {
+   "name": "dock_lamp",
+   "x": 184,
+   "y": 424
+  },
+  {
+   "name": "dock_post",
+   "x": 312,
+   "y": 454
+  },
+  {
+   "name": "crate",
+   "x": 236,
+   "y": 172
+  },
+  {
+   "name": "barrel",
+   "x": 268,
+   "y": 182
+  },
+  {
+   "name": "nets",
+   "x": 248,
+   "y": 282
+  },
+  {
+   "name": "dock_lamp",
+   "x": 696,
+   "y": 136
+  },
+  {
+   "name": "dock_post",
+   "x": 824,
+   "y": 166
+  },
+  {
+   "name": "dock_post",
+   "x": 696,
+   "y": 208
+  },
+  {
+   "name": "dock_post",
+   "x": 824,
+   "y": 238
+  },
+  {
+   "name": "dock_lamp",
+   "x": 696,
+   "y": 280
+  },
+  {
+   "name": "dock_post",
+   "x": 824,
+   "y": 310
+  },
+  {
+   "name": "dock_post",
+   "x": 696,
+   "y": 352
+  },
+  {
+   "name": "dock_post",
+   "x": 824,
+   "y": 382
+  },
+  {
+   "name": "dock_lamp",
+   "x": 696,
+   "y": 424
+  },
+  {
+   "name": "dock_post",
+   "x": 824,
+   "y": 454
+  },
+  {
+   "name": "crate",
+   "x": 748,
+   "y": 172
+  },
+  {
+   "name": "barrel",
+   "x": 780,
+   "y": 182
+  },
+  {
+   "name": "nets",
+   "x": 760,
+   "y": 282
+  },
+  {
+   "name": "dock_lamp",
+   "x": 1192,
+   "y": 136
+  },
+  {
+   "name": "dock_post",
+   "x": 1320,
+   "y": 166
+  },
+  {
+   "name": "dock_post",
+   "x": 1192,
+   "y": 208
+  },
+  {
+   "name": "dock_post",
+   "x": 1320,
+   "y": 238
+  },
+  {
+   "name": "dock_lamp",
+   "x": 1192,
+   "y": 280
+  },
+  {
+   "name": "dock_post",
+   "x": 1320,
+   "y": 310
+  },
+  {
+   "name": "dock_post",
+   "x": 1192,
+   "y": 352
+  },
+  {
+   "name": "dock_post",
+   "x": 1320,
+   "y": 382
+  },
+  {
+   "name": "dock_lamp",
+   "x": 1192,
+   "y": 424
+  },
+  {
+   "name": "dock_post",
+   "x": 1320,
+   "y": 454
+  },
+  {
+   "name": "crate",
+   "x": 1244,
+   "y": 172
+  },
+  {
+   "name": "barrel",
+   "x": 1276,
+   "y": 182
+  },
+  {
+   "name": "nets",
+   "x": 1256,
+   "y": 282
+  },
+  {
+   "name": "dock_lamp",
+   "x": 64,
+   "y": 446
+  },
+  {
+   "name": "dock_post",
+   "x": 160,
+   "y": 446
+  },
+  {
+   "name": "dock_post",
+   "x": 256,
+   "y": 446
+  },
+  {
+   "name": "dock_lamp",
+   "x": 352,
+   "y": 446
+  },
+  {
+   "name": "dock_post",
+   "x": 448,
+   "y": 446
+  },
+  {
+   "name": "dock_post",
+   "x": 544,
+   "y": 446
+  },
+  {
+   "name": "dock_lamp",
+   "x": 640,
+   "y": 446
+  },
+  {
+   "name": "dock_post",
+   "x": 736,
+   "y": 446
+  },
+  {
+   "name": "dock_post",
+   "x": 832,
+   "y": 446
+  },
+  {
+   "name": "dock_lamp",
+   "x": 928,
+   "y": 446
+  },
+  {
+   "name": "dock_post",
+   "x": 1024,
+   "y": 446
+  },
+  {
+   "name": "dock_post",
+   "x": 1120,
+   "y": 446
+  },
+  {
+   "name": "dock_lamp",
+   "x": 1216,
+   "y": 446
+  },
+  {
+   "name": "dock_post",
+   "x": 1312,
+   "y": 446
+  },
+  {
+   "name": "dock_post",
+   "x": 1408,
+   "y": 446
+  },
+  {
+   "name": "barrel",
+   "x": 300,
+   "y": 520
+  },
+  {
+   "name": "crate",
+   "x": 360,
+   "y": 540
+  },
+  {
+   "name": "barrel",
+   "x": 330,
+   "y": 590
+  },
+  {
+   "name": "barrel",
+   "x": 1400,
+   "y": 520
+  },
+  {
+   "name": "crate",
+   "x": 1440,
+   "y": 580
+  },
+  {
+   "name": "crate",
+   "x": 520,
+   "y": 560
+  },
+  {
+   "name": "anchor",
+   "x": 1300,
+   "y": 600
+  },
+  {
+   "name": "broken_mast",
+   "x": 240,
+   "y": 730
+  },
+  {
+   "name": "broken_mast",
+   "x": 1380,
+   "y": 720
+  },
+  {
+   "name": "crate",
+   "x": 966,
+   "y": 727
+  },
+  {
+   "name": "crate",
+   "x": 1140,
+   "y": 711
+  },
+  {
+   "name": "nets",
+   "x": 546,
+   "y": 733
+  },
+  {
+   "name": "barrel",
+   "x": 453,
+   "y": 721
+  },
+  {
+   "name": "barrel",
+   "x": 139,
+   "y": 718
+  },
+  {
+   "name": "crate",
+   "x": 315,
+   "y": 715
+  },
+  {
+   "name": "crate",
+   "x": 691,
+   "y": 714
+  },
+  {
+   "name": "nets",
+   "x": 846,
+   "y": 720
+  }
+ ],
+ "walls": [
+  [
+   0,
+   0,
+   1536,
+   16
+  ],
+  [
+   0,
+   752,
+   1536,
+   16
+  ],
+  [
+   0,
+   0,
+   16,
+   768
+  ],
+  [
+   1520,
+   0,
+   16,
+   768
+  ]
+ ]
+}

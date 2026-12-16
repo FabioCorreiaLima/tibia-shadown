@@ -1,0 +1,293 @@
+{
+ "id": "cidadela_celeste",
+ "size": [
+  1536,
+  768
+ ],
+ "origin": [
+  -320,
+  -176
+ ],
+ "tiles": {
+  "terrains": [
+   "cliff",
+   "clouds",
+   "planks_h",
+   "planks_v",
+   "sky_stone"
+  ],
+  "rows": [
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbaaaaaaaaaaaaaaddddaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeebbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbeeeeeeb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeebbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbeeeeeeb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeebbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbeeeeeeb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeebbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbeeeeeeb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeebbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbeeeeeeb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeecccccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbeeeeeeb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeecccccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeccceeeeeeb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeecccccccceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeccceeeeeeb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeebbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeccceeeeeeb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeebbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbeeeeeeb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeebbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbeeeeeeb",
+   "bbbbbeeeeeeeeeeeeeeeeeeeeeebbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbeeeeeeb",
+   "bbbbbaaaaaaaaaaaaaaaaaaaaaabbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbeeeeeeb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbeeeeeeb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbeeeeeeb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbeeeeeeb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbeeeeeeb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbeeeeeeb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbaaaaaab",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  ]
+ },
+ "props": [
+  {
+   "name": "sky_banner",
+   "x": 584,
+   "y": 382
+  },
+  {
+   "name": "sky_banner",
+   "x": 680,
+   "y": 382
+  },
+  {
+   "name": "sky_banner",
+   "x": 776,
+   "y": 382
+  },
+  {
+   "name": "sky_banner",
+   "x": 872,
+   "y": 382
+  },
+  {
+   "name": "sky_banner",
+   "x": 968,
+   "y": 382
+  },
+  {
+   "name": "sky_banner",
+   "x": 1064,
+   "y": 382
+  },
+  {
+   "name": "sky_banner",
+   "x": 1160,
+   "y": 382
+  },
+  {
+   "name": "sky_banner",
+   "x": 1256,
+   "y": 382
+  },
+  {
+   "name": "sky_banner",
+   "x": 1352,
+   "y": 382
+  },
+  {
+   "name": "sky_banner",
+   "x": 104,
+   "y": 190
+  },
+  {
+   "name": "sky_banner",
+   "x": 200,
+   "y": 190
+  },
+  {
+   "name": "sky_banner",
+   "x": 296,
+   "y": 190
+  },
+  {
+   "name": "sky_banner",
+   "x": 392,
+   "y": 190
+  },
+  {
+   "name": "sky_banner",
+   "x": 712,
+   "y": 78
+  },
+  {
+   "name": "sky_banner",
+   "x": 808,
+   "y": 78
+  },
+  {
+   "name": "sky_banner",
+   "x": 904,
+   "y": 78
+  },
+  {
+   "name": "sky_banner",
+   "x": 1000,
+   "y": 78
+  },
+  {
+   "name": "sky_banner",
+   "x": 1096,
+   "y": 78
+  },
+  {
+   "name": "sky_banner",
+   "x": 1192,
+   "y": 78
+  },
+  {
+   "name": "sky_banner",
+   "x": 1448,
+   "y": 318
+  },
+  {
+   "name": "wind_shrine",
+   "x": 952,
+   "y": 140
+  },
+  {
+   "name": "crystal_gold",
+   "x": 820,
+   "y": 150
+  },
+  {
+   "name": "crystal_gold",
+   "x": 1090,
+   "y": 150
+  },
+  {
+   "name": "obelisk",
+   "x": 250,
+   "y": 330
+  },
+  {
+   "name": "wind_shrine",
+   "x": 1472,
+   "y": 560
+  },
+  {
+   "name": "obelisk",
+   "x": 640,
+   "y": 440
+  },
+  {
+   "name": "obelisk",
+   "x": 1300,
+   "y": 440
+  },
+  {
+   "name": "obelisk",
+   "x": 640,
+   "y": 680
+  },
+  {
+   "name": "obelisk",
+   "x": 1300,
+   "y": 680
+  },
+  {
+   "name": "crystal_gold",
+   "x": 301,
+   "y": 474
+  },
+  {
+   "name": "crystal",
+   "x": 1059,
+   "y": 624
+  },
+  {
+   "name": "crystal",
+   "x": 759,
+   "y": 572
+  },
+  {
+   "name": "crystal",
+   "x": 786,
+   "y": 244
+  },
+  {
+   "name": "crystal",
+   "x": 143,
+   "y": 544
+  },
+  {
+   "name": "crystal_gold",
+   "x": 846,
+   "y": 687
+  },
+  {
+   "name": "crystal_gold",
+   "x": 1160,
+   "y": 255
+  },
+  {
+   "name": "crystal",
+   "x": 1187,
+   "y": 498
+  },
+  {
+   "name": "crystal",
+   "x": 367,
+   "y": 366
+  },
+  {
+   "name": "crystal",
+   "x": 140,
+   "y": 287
+  }
+ ],
+ "walls": [
+  [
+   0,
+   0,
+   1536,
+   16
+  ],
+  [
+   0,
+   752,
+   1536,
+   16
+  ],
+  [
+   0,
+   0,
+   16,
+   768
+  ],
+  [
+   1520,
+   0,
+   16,
+   768
+  ]
+ ]
+}

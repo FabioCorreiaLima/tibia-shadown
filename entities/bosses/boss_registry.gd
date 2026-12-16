@@ -14,6 +14,11 @@ const BOSSES := [
 	"res://entities/bosses/data/spectral_abbess.tres",
 	"res://entities/bosses/data/awakened_statue.tres",
 	"res://entities/bosses/data/profane_archbishop.tres",
+	"res://entities/bosses/data/dune_scarab.tres",
+	"res://entities/bosses/data/armored_crab.tres",
+	"res://entities/bosses/data/magma_smith.tres",
+	"res://entities/bosses/data/spore_queen.tres",
+	"res://entities/bosses/data/storm_griffin.tres",
 ]
 
 

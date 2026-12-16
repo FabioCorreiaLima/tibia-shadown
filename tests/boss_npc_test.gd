@@ -13,6 +13,11 @@ const STAGE_BOSSES := {
 	"claustro_dos_monges": "spectral_abbess",
 	"salao_das_estatuas": "awakened_statue",
 	"catedral_profanada": "profane_archbishop",
+	"oasis_das_dunas": "dune_scarab",
+	"porto_naufragado": "armored_crab",
+	"forja_vulcanica": "magma_smith",
+	"bosque_dos_cogumelos": "spore_queen",
+	"cidadela_celeste": "storm_griffin",
 }
 const NEW_NPCS := ["hunter", "alchemist", "traveler", "priest"]
 
@@ -33,7 +38,7 @@ func _check(condition: bool, message: String) -> void:
 func _run() -> void:
 	await process_frame
 	var bosses := BossRegistry.all()
-	_check(bosses.size() == 10, "ten bosses in the registry, got %d" % bosses.size())
+	_check(bosses.size() == 15, "fifteen bosses in the registry, got %d" % bosses.size())
 	for boss in bosses:
 		_check(not boss.display_name.is_empty() and not boss.title.is_empty(), "%s has a name and title" % boss.enemy_id)
 		_check(boss.phases.size() >= 3, "%s has three phases" % boss.enemy_id)
@@ -43,7 +48,7 @@ func _run() -> void:
 			for spell in phase.spells:
 				_check(spell != null and spell.effect_scene != null, "%s spell has an effect" % boss.enemy_id)
 		_check(StageRegistry.is_available(_stage(boss.stage_id)), "%s stage %s is open" % [boss.enemy_id, boss.stage_id])
-	for boss_id in ["thorn_matriarch", "glacial_colossus", "ossuary_king", "mire_hydra", "bell_gargoyle", "stained_glass_knight", "spectral_abbess", "awakened_statue", "profane_archbishop"]:
+	for boss_id in ["thorn_matriarch", "glacial_colossus", "ossuary_king", "mire_hydra", "bell_gargoyle", "stained_glass_knight", "spectral_abbess", "awakened_statue", "profane_archbishop", "dune_scarab", "armored_crab", "magma_smith", "spore_queen", "storm_griffin"]:
 		var data := load("res://entities/bosses/data/%s.tres" % boss_id) as BossData
 		for anim in ["idle", "walk", "attack", "death"]:
 			_check(data.sprite_frames.has_animation(anim), "%s has %s" % [boss_id, anim])

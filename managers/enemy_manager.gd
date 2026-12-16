@@ -49,8 +49,11 @@ func get_spawn_position() -> Vector2:
 	
 	var spawn_position: Vector2 = Vector2.ZERO
 	var random_direction = Vector2.RIGHT.rotated(randf_range(0, TAU))
-	for i in 4:
-		spawn_position = player.global_position + (random_direction * SPAWN_RADIUS)
+	# Stages with water, lava or open sky block many directions, so try
+	# twelve directions, then closer in, before giving up.
+	for i in 24:
+		var radius: float = SPAWN_RADIUS if i < 12 else SPAWN_RADIUS * 0.6
+		spawn_position = player.global_position + (random_direction * radius)
 		var additional_check_offset = random_direction * 20
 		
 		var query_parameters = PhysicsRayQueryParameters2D.create(
@@ -62,7 +65,7 @@ func get_spawn_position() -> Vector2:
 		var result = get_tree().root.world_2d.direct_space_state.intersect_ray(query_parameters)
 	
 		if result.is_empty(): break
-		else: random_direction = random_direction.rotated(deg_to_rad(90))
+		else: random_direction = random_direction.rotated(deg_to_rad(90 if i < 3 else 30))
 		
 	return spawn_position
 
