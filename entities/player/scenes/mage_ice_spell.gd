@@ -1,16 +1,22 @@
 extends Node2D
 class_name MageIceSpell
 
-const MAGE_TEXTURE: Texture2D = preload("res://entities/player/sprites/mage.png")
-const FRAME_SIZE := Vector2(64.0, 64.0)
-const FRAME_COUNT := 8
-const IMPACT_FRAME := 4
+## The basic attack of the Sorcerer (fire) and the Druid (ice): bolts drop
+## on a pattern of cells and hurt what stands there. The sheets are drawn by
+## tools/sprites/spell_fx/build.py: 48 px frames, the drop lands on frame 3
+## and the ground is 8 px above the bottom of the frame.
+const ICE_SHEET := "res://abilities/spells/druid/effects/icicle.png"
+const FIRE_SHEET := "res://abilities/spells/sorcerer/effects/meteor.png"
+const IMPACT_FRAME := 3
+const GROUND_FROM_CENTER := 16.0
 const IMPACT_RADIUS := 16.0
 const ANIMATION_SPEED := 12.0
 const RING_DARK := Color(0.07, 0.1, 0.16, 0.96)
 const RING_ICE := Color(0.42, 0.85, 1.0, 0.9)
 
-static var _spell_frames_cache: SpriteFrames
+static var _spell_frames_cache: Dictionary = {}
+var _sheet := ICE_SHEET
+var _ring_color := RING_ICE
 
 var _impact_offsets: Array[Vector2] = []
 var _damage := 8
@@ -28,8 +34,12 @@ func configure(
 	struck: Dictionary,
 	visual_scale: float,
 	ring_radius: float = 0.0,
-	ring_width: float = 0.0
+	ring_width: float = 0.0,
+	sheet: String = ICE_SHEET,
+	ring_color: Color = RING_ICE
 ) -> void:
+	_sheet = sheet
+	_ring_color = ring_color
 	_impact_offsets = impact_offsets
 	_damage = damage
 	_struck = struck
@@ -51,7 +61,7 @@ func _ready() -> void:
 		visual.sprite_frames = frames
 		visual.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		visual.scale = Vector2.ONE * _visual_scale
-		visual.position = offset + Vector2(0.0, -26.0 * _visual_scale)
+		visual.position = offset + Vector2(0.0, -GROUND_FROM_CENTER * _visual_scale)
 		visual.frame_changed.connect(
 			_on_impact_frame_changed.bind(offset, visual)
 		)
@@ -129,23 +139,25 @@ func _draw() -> void:
 		0.0,
 		TAU,
 		128,
-		RING_ICE,
+		_ring_color,
 		maxf(2.0, _ring_width * 0.4),
 		true
 	)
 
 func _make_spell_frames() -> SpriteFrames:
-	if _spell_frames_cache != null:
-		return _spell_frames_cache
+	if _spell_frames_cache.has(_sheet):
+		return _spell_frames_cache[_sheet]
+	var texture := load(_sheet) as Texture2D
 	var frames := SpriteFrames.new()
 	frames.remove_animation("default")
 	frames.add_animation("fall")
 	frames.set_animation_speed("fall", ANIMATION_SPEED)
 	frames.set_animation_loop("fall", false)
-	for index in range(FRAME_COUNT):
+	var side := float(texture.get_height())
+	for index in range(int(texture.get_width() / side)):
 		var frame := AtlasTexture.new()
-		frame.atlas = MAGE_TEXTURE
-		frame.region = Rect2(Vector2(index * FRAME_SIZE.x, 1600.0), FRAME_SIZE)
+		frame.atlas = texture
+		frame.region = Rect2(Vector2(index * side, 0.0), Vector2(side, side))
 		frames.add_frame("fall", frame)
-	_spell_frames_cache = frames
-	return _spell_frames_cache
+	_spell_frames_cache[_sheet] = frames
+	return frames

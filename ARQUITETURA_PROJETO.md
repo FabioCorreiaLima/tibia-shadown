@@ -123,6 +123,19 @@ de morte de `EnemyBase`. Ordene as fases do maior para o menor
 Os valores de dano/mana/cooldown podem ser alterados em cada Resource no
 Inspector. Os caminhos abaixo são relativos a `res://`.
 
+Cada vocação tem a sua pasta em `abilities/spells/<classe>/` (`knight`,
+`paladin`, `sorcerer`, `druid`) com tudo da magia junto:
+
+- `*.tres` — os dados da magia (`SpellData`);
+- `icons/` — o ícone de 64 px de cada magia, mesmo nome do `.tres`;
+- `effects/` — as folhas de animação em pixel art (quadros quadrados, 12 fps),
+  geradas por `tools/sprites/spell_fx/build.py`.
+
+`abilities/base/spell_visuals.gd` diz qual efeito cada magia usa (projétil,
+impacto, anel, aura). O ataque básico também é por vocação: Knight golpeia com
+a espada, Paladin (o arqueiro) atira flechas, Sorcerer derruba meteoros e
+Druid derruba estacas de gelo.
+
 ### Knight — `entities/player/vocations/knight.tres`
 
 - `exori` — `abilities/spells/knight/exori.tres`

@@ -8,7 +8,7 @@ const DIRS := [
 	"res://abilities/spells/sorcerer/", "res://abilities/spells/druid/",
 	"res://abilities/upgrades/", "res://abilities/meta_upgrades/",
 ]
-const EXPECTED := 41
+const EXPECTED := 44  # 38 spells (3 Exori rings added), 4 level-up cards, 2 permanent upgrades
 
 func _init() -> void:
 	var checked := 0

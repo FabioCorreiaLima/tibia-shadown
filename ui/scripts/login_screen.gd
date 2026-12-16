@@ -32,6 +32,7 @@ var _busy := false
 var _scroll: ScrollContainer
 var _center_holder: CenterContainer
 var _content_box: VBoxContainer
+var _bottom_room: Control
 var _login_form: VBoxContainer
 var _signup_form: VBoxContainer
 var _signup_mode := false
@@ -125,6 +126,12 @@ func _build_ui() -> void:
 	_card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_content_box.add_child(_card)
 
+	# Extra room under the card on the sign-up form, so "Iniciar jogo" can be
+	# scrolled up clear of a phone browser's bottom bar.
+	_bottom_room = Control.new()
+	_bottom_room.mouse_filter = Control.MOUSE_FILTER_PASS
+	_content_box.add_child(_bottom_room)
+
 	var stack := VBoxContainer.new()
 	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_card.add_child(stack)
@@ -135,6 +142,8 @@ func _build_ui() -> void:
 	_forgot_form = _build_forgot_form()
 	stack.add_child(_forgot_form)
 	_show_mode("login")
+	_let_touch_drags_scroll(_content_box)
+	get_tree().node_added.connect(_on_node_added)
 
 	# Rodapé de versão
 	var version := PixelUI.make_label("v1.7.1", 12, PixelUI.LIGHT_TEXT, false)
@@ -423,9 +432,28 @@ func _show_mode(mode: String) -> void:
 		if _forgot_email.text.is_empty():
 			_forgot_email.text = _email_field.text.strip_edges()
 		_show_forgot_step(false)
+	if _bottom_room != null:
+		_bottom_room.custom_minimum_size = Vector2(0, 96 if _signup_mode else 0)
 	if _scroll != null:
 		_scroll.scroll_vertical = 0
 	call_deferred("_update_responsive_layout")
+
+
+## On a phone a finger drag that starts on the card, a field, a button or a
+## vocation card has to reach the ScrollContainer, or the sign-up form can't
+## be scrolled to "Iniciar jogo". Controls that stop pointer events are set to
+## pass them on; they still get the tap first, and the ScrollContainer
+## cancels a button's press once the drag turns into a scroll.
+func _let_touch_drags_scroll(node: Node) -> void:
+	if node is Control and (node as Control).mouse_filter == Control.MOUSE_FILTER_STOP:
+		(node as Control).mouse_filter = Control.MOUSE_FILTER_PASS
+	for child in node.get_children():
+		_let_touch_drags_scroll(child)
+
+
+func _on_node_added(node: Node) -> void:
+	if _content_box != null and node is Control and _content_box.is_ancestor_of(node):
+		_let_touch_drags_scroll(node)
 
 
 ## Puts an icon in the middle of a button that has no text.
@@ -549,11 +577,13 @@ func _submit_register() -> void:
 	SaveManager.set_player_name(_character_form.character_name())
 	var synced: Dictionary = await ApiClient.sync_active_player(class_id)
 	_set_busy(false)
-	if not synced.get("ok", false):
-		_show_error(synced)
-		return
 	_signup_password.text = ""
 	_signup_repeat.text = ""
+	if not synced.get("ok", false):
+		# The account and the character exist now, so the player goes on to
+		# the character list (already signed in) instead of staying here.
+		get_tree().change_scene_to_file(CHARACTER_SELECT_SCENE)
+		return
 	get_tree().root.set_meta("selected_character", {
 		"name": _character_form.character_name(), "class_id": class_id, "level": 1,
 	})

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Builds 4-direction SpriteFrames for every vocation and town NPC.
 
-Source sheets are the 64x64 character sheets already in art/maincharacter/
-(see licenses/elusion/assetlicense.md).  New looks (paladin, druid and the
-town NPCs) are palette swaps of those sheets, so they keep the same frames
-and the same art style.
+Source sheets are 64x64 character sheets in entities/player/sprites/.
+The knight and the town NPCs use warrior.png / mage.png (see
+licenses/elusion/assetlicense.md); the NPCs are palette swaps of them.
+Paladin, sorcerer and druid have their own original sheets, drawn by
+tools/sprites/vocations/build.py in the knight's frame layout (run that
+first when their art changes).
 
 Run:  python3 tools/sprites/build_character_frames.py
 """
@@ -85,11 +87,6 @@ WARRIOR_ARMOUR = (270, 350, 0.05)
 WARRIOR_RED = (350, 8, 0.45)
 WARRIOR_HAIR = (10, 20, 0.5)
 
-PALADIN = [  # silver armour, royal blue cloth, blond hair
-    (*WARRIOR_ARMOUR, to(215, 0.6, 1.45, 0.02, 0.08)),
-    (*WARRIOR_RED, to(222, 1.0, 1.05)),
-    (*WARRIOR_HAIR, to(44, 0.9, 1.18)),
-]
 SMITH = [  # leather apron, dark hair, green cloth
     (*WARRIOR_ARMOUR, to(28, 1.6, 1.15, 0.12)),
     (*WARRIOR_RED, to(120, 0.6, 0.85)),
@@ -100,11 +97,6 @@ GUARD = [  # steel armour, crimson tabard kept, black hair
     (*WARRIOR_HAIR, to(30, 0.4, 0.35)),
 ]
 # mage.png: beige robe (h 30-55), purple cloth (h 255-290), cyan orb (h 170-200)
-DRUID = [
-    (255, 295, 0.2, to(105, 0.9, 1.15)),
-    (28, 58, 0.02, to(88, 1.0, 0.88, 0.16)),
-    (165, 205, 0.2, to(95, 1.0, 1.0)),
-]
 MERCHANT = [
     (255, 295, 0.2, to(8, 0.85, 1.6)),
     (28, 58, 0.02, to(32, 1.0, 0.95, 0.12)),
@@ -194,16 +186,13 @@ def main():
     mage = "res://entities/player/sprites/mage.png"
     healer = "res://entities/player/sprites/2.png"
 
-    paladin = recoloured("warrior.png", "paladin.png", PALADIN)
-    paladin_fx = recoloured("warrior3.png", "paladin_fx.png", PALADIN)
-    druid = recoloured("mage.png", "druid.png", DRUID)
-
-    vocations = {
-        "knight": ({"main": warrior, "fx": warrior_fx}, WARRIOR),
-        "paladin": ({"main": paladin, "fx": paladin_fx}, WARRIOR),
-        "sorcerer": ({"main": mage}, MAGE),
-        "druid": ({"main": druid}, MAGE),
-    }
+    vocations = {"knight": ({"main": warrior, "fx": warrior_fx}, WARRIOR)}
+    for name in ("paladin", "sorcerer", "druid"):
+        vocations[name] = (
+            {"main": f"res://entities/player/sprites/{name}.png",
+             "fx": f"res://entities/player/sprites/{name}_fx.png"},
+            WARRIOR,
+        )
     for name, (tex, layout) in vocations.items():
         write_frames(os.path.join(OUT_FRAMES, f"{name}.tres"), tex, layout)
 

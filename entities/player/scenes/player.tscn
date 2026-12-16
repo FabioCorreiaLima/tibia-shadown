@@ -248,6 +248,7 @@ collision_mask = 0
 shape = SubResource("CircleShape2D_pnbmn")
 
 [node name="Visuals" type="Node2D" parent="."]
+texture_filter = 1
 
 [node name="ShadowComponent" parent="Visuals" instance=ExtResource("12_d7a52")]
 

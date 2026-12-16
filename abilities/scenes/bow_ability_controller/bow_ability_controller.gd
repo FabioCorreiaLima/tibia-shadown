@@ -2,6 +2,13 @@ extends Node
 
 const MAX_RANGE := 360.0
 const MAGE_DIAMOND_SPACING := 32.0
+## Knight: a sword swing at whatever is close, instead of arrows.
+const KNIGHT_REACH := 84.0
+const KNIGHT_DAMAGE := 6
+const KNIGHT_LOOK := {"cls": "knight"}
+## Paladin: the archer, with the arrow drawn for the new sprites.
+const PALADIN_ARROW: Texture2D = preload("res://abilities/spells/paladin/effects/arrow.png")
+const FIRE_RING := Color(1.0, 0.55, 0.2, 0.9)
 const ARROW_SCENE: PackedScene = preload("res://abilities/projectiles/bullet/bullet.tscn")
 const MAGE_ICE_SPELL_SCENE: PackedScene = preload(
 	"res://entities/player/scenes/mage_ice_spell.tscn"
@@ -13,8 +20,10 @@ var _mage_uses_diamond_attack := false
 
 func _ready() -> void:
 	match ClassManager.current_class.id:
-		"sorcerer":
+		"sorcerer", "druid":
 			timer.wait_time = 1.2
+		"knight":
+			timer.wait_time = 0.9
 		_:
 			timer.wait_time = 1.0
 	timer.timeout.connect(_on_timer_timeout)
@@ -35,22 +44,25 @@ func _on_timer_timeout() -> void:
 		return
 
 	var class_id := ClassManager.current_class.id
+	if class_id == "knight":
+		_knight_swing(player, target)
+		return
 	player.play_attack(target.global_position)
-	if class_id == "sorcerer":
+	if class_id == "sorcerer" or class_id == "druid":
 		var impact_positions: Array[Vector2]
 		var impact_scale: float
 		var ring_radius := 0.0
 		var ring_width := 0.0
 		if _mage_uses_diamond_attack:
 			impact_positions = _get_mage_diamond_pattern(MAGE_DIAMOND_SPACING)
-			impact_scale = 0.5
+			impact_scale = 1.0
 			ring_radius = MAGE_DIAMOND_SPACING * 5.5
 			ring_width = MAGE_DIAMOND_SPACING * 0.65
 		else:
 			var direction := target.global_position - player.global_position
 			var spacing := maxf(24.0, direction.length() / 4.0)
 			impact_positions = _get_mage_ice_pattern(direction, spacing)
-			impact_scale = clampf(spacing / 64.0, 0.45, 0.95)
+			impact_scale = 1.0
 		_mage_uses_diamond_attack = not _mage_uses_diamond_attack
 
 		var ice_spell := MAGE_ICE_SPELL_SCENE.instantiate() as MageIceSpell
@@ -63,7 +75,9 @@ func _on_timer_timeout() -> void:
 			{},
 			impact_scale,
 			ring_radius,
-			ring_width
+			ring_width,
+			MageIceSpell.FIRE_SHEET if class_id == "sorcerer" else MageIceSpell.ICE_SHEET,
+			FIRE_RING if class_id == "sorcerer" else MageIceSpell.RING_ICE
 		)
 		foreground.add_child(ice_spell)
 		ice_spell.global_position = player.global_position
@@ -71,11 +85,39 @@ func _on_timer_timeout() -> void:
 
 	var arrow := ARROW_SCENE.instantiate() as Bullet
 	foreground.add_child(arrow)
+	var arrow_texture := arrow.get_node_or_null("Visuals/Texture") as Sprite2D
+	if arrow_texture != null:
+		arrow_texture.texture = PALADIN_ARROW
+		arrow_texture.scale = Vector2.ONE
+		arrow_texture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	arrow.global_position = player.global_position + Vector2(0, -20)
 	var damage := 5
 	var projectile_speed := 350.0
 	arrow.speed = projectile_speed
 	arrow.launch(target.global_position - arrow.global_position, damage)
+
+## The Knight swings only when something is within reach, and hits
+## everything in front of him in that reach.
+func _knight_swing(player: Player, target: Node2D) -> void:
+	var to_target := target.global_position - player.global_position
+	if to_target.length() > KNIGHT_REACH:
+		return
+	player.play_attack(target.global_position)
+	var facing := to_target.normalized()
+	var foreground := get_tree().get_first_node_in_group("foreground_layer") as Node
+	SpellVisuals.play(foreground, KNIGHT_LOOK, "swing",
+		player.global_position + Vector2(0, -12) + facing * 18.0, facing.angle())
+	for node in get_tree().get_nodes_in_group("enemy"):
+		var enemy := node as Node2D
+		if enemy == null or not is_instance_valid(enemy):
+			continue
+		var offset := enemy.global_position - player.global_position
+		if offset.length() > KNIGHT_REACH or (offset.length() > 12.0 and offset.normalized().dot(facing) < 0.0):
+			continue
+		var health := enemy.get_node_or_null("HealthComponent") as HealthComponent
+		if health != null:
+			health.damage(KNIGHT_DAMAGE)
+
 
 func _get_mage_ice_pattern(
 	direction: Vector2,
