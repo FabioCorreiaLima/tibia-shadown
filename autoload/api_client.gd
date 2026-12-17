@@ -156,17 +156,16 @@ func sync_active_player(class_id: String = "") -> Dictionary:
 	var remote := await request("GET", path)
 	if not remote.ok:
 		return remote
-	if remote.status == 204 or not (remote.data is Dictionary) or not remote.data.has("state"):
+	var has_save: bool = remote.data is Dictionary \
+		and remote.data.get("state") is Dictionary \
+		and not (remote.data.get("state") as Dictionary).is_empty()
+	if not has_save:
 		# A new character starts from a fresh save, never from whatever
 		# another account or character left on this device.
 		DataPersistenceManager.replace_player_data({}, false)
 		_prepare_class(class_id)
 		return await _push_state_now()
-	var state: Variant = remote.data.state
-	if state is Dictionary and not state.is_empty():
-		DataPersistenceManager.replace_player_data(state, false)
-	else:
-		DataPersistenceManager.replace_player_data({}, false)
+	DataPersistenceManager.replace_player_data(remote.data.state, false)
 	_prepare_class(class_id)
 	return remote
 
