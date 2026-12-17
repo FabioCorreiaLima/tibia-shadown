@@ -83,18 +83,57 @@ const VOCATION_NAMES := {
 	"druid": "Druida",
 }
 
-## Items come from data/items/items.json, built by tools/items/build_items.py.
+## Items come from the server (home_item in the database) through the
+## ContentService autoload. Until the server answers, and when it can't, they
+## come from items/data/items.json, which ships with the game.
 ## Fields: name, type, slot (equipment slot or ""), rarity, level,
 ## vocations (empty = all), attack, defense, armor, damage, element, range,
-## hands, bonus (text), effect (consumables), price (buy), sell, stack, desc.
+## hands, bonus (text), effect (consumables), price (buy), sell, stack,
+## durability (missing = never wears), desc.
 static var _items: Dictionary = {}
 static var _order: Array[String] = []
 static var _merchants: Dictionary = {}
+## Version of the content in use; 0 means the file that ships with the game.
+static var _version := 0
+
+
+## Replaces every item and merchant with content from the server.
+## Keeps what is loaded and returns false when the data is not usable.
+static func apply_content(data: Dictionary) -> bool:
+	var items: Variant = data.get("items")
+	var merchants: Variant = data.get("merchants", {})
+	if not items is Dictionary or (items as Dictionary).is_empty() or not merchants is Dictionary:
+		return false
+	for key in items:
+		if not items[key] is Dictionary or not (items[key] as Dictionary).has("name"):
+			return false
+	_items = items
+	_merchants = merchants
+	_order.clear()
+	for key in _items.keys():
+		_order.append(str(key))
+	_version = int(data.get("version", 0))
+	return true
+
+
+## Goes back to the file that ships with the game (used by the tests).
+static func use_bundled_file() -> void:
+	_items = {}
+	_merchants = {}
+	_order.clear()
+	_version = 0
+	_ensure_loaded()
+
+
+static func content_version() -> int:
+	_ensure_loaded()
+	return _version
 
 
 static func _ensure_loaded() -> void:
 	if not _items.is_empty():
 		return
+	_version = 0
 	var file := FileAccess.open(DATA_PATH, FileAccess.READ)
 	if file == null:
 		push_error("ItemDatabase: cannot open %s" % DATA_PATH)
@@ -195,6 +234,11 @@ static func max_stack(item_id: String) -> int:
 	if is_equipment(item_id) and not get_item(item_id).has("stack"):
 		return 1
 	return int(get_item(item_id).get("stack", 1))
+
+
+## Durability of a new copy of the item; 0 when it never wears.
+static func max_durability(item_id: String) -> int:
+	return int(get_item(item_id).get("durability", 0))
 
 
 static func vocation_text(item_id: String) -> String:

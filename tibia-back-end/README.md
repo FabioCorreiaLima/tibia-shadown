@@ -80,6 +80,8 @@ memória sem mudar nenhuma regra.
 | POST | /players/:id/stages/:stageId/runs | sim | encerra a partida com `{runId, cleared, kills}`; tempo e pontos vêm do servidor |
 | GET | /stages, /stages/:id/leaderboard | não | fases e ranking |
 | GET | /vocations | não | vocações |
+| GET | /content/version | não | número da versão do conteúdo do jogo (`home_content_version`) |
+| GET | /content | não | itens e mercadores no formato que o jogo lê; o jogo baixa só quando a versão muda |
 | GET | /items, /items/types, /items/:id | não | catálogo de itens |
 | GET | /monsters, /monsters/:id | não | monstros e loot |
 | GET | /npcs, /npcs/:id | não | NPCs e o que compram e vendem |
