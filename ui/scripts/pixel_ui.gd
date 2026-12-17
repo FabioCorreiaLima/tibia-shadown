@@ -387,16 +387,6 @@ static func style_line_edit(field: LineEdit) -> void:
 	field.add_theme_color_override("caret_color", GOLD)
 
 
-static func style_link(button: Button) -> void:
-	button.flat = true
-	button.custom_minimum_size = Vector2(0, 36)
-	button.add_theme_color_override("font_color", GOLD)
-	button.add_theme_color_override("font_hover_color", Color("#FFE79A"))
-	button.add_theme_color_override("font_outline_color", Color("#140A10"))
-	button.add_theme_constant_override("outline_size", 2)
-	button.add_theme_font_size_override("font_size", 18)
-
-
 ## Kept for older call sites that pass a flat fill: returns the fantasy button
 ## art closest to that colour.
 static func _button_style(fill: Color, _outline: Color = INK) -> StyleBox:

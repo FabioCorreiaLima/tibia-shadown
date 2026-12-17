@@ -74,10 +74,6 @@ func _save(persist: bool = true) -> void:
 
 
 # ---------------------------------------------------------------- queries
-func used_slots() -> int:
-	return bag.size()
-
-
 func is_full() -> bool:
 	return bag.size() >= BAG_SIZE
 
@@ -283,7 +279,6 @@ func sell_at(index: int) -> int:
 	return value
 
 
-
 ## Rolls loot for a won hunt and puts it in the bag. Returns the ids added;
 ## anything that does not fit is left out.
 func grant_hunt_loot(count: int) -> Array[String]:
@@ -295,7 +290,6 @@ func grant_hunt_loot(count: int) -> Array[String]:
 		if not item_id.is_empty() and add_item(item_id):
 			added.append(item_id)
 	return added
-
 
 
 # ---------------------------------------------------------------- bank

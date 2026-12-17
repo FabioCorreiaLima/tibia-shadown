@@ -50,7 +50,7 @@ as cenas, scripts, dados, sprites e animações do mesmo assunto.
 | `core/` | `entity_base.gd`, `components/` (vida, dano, hit flash), `camera/` e utilidades. |
 | `managers/` | Gerentes da partida: inimigos, tempo, experiência e upgrades. |
 | `autoload/` | Autoloads registrados em `project.godot` (rede, save, inventário, classes, chat). |
-| `data/` | Só o `database.json` provisório. |
+| `data/` | `talents/talent_tree.json`, a árvore de talentos. |
 | `tools/` | Scripts Python que geram arte e dados (itens, mapa da cidade, personagens, chefões). |
 | `tests/` | Testes automáticos do jogo. |
 | `third_party/` | Pacotes de arte baixados, guardados como vieram. |
@@ -392,33 +392,18 @@ Nova funcionalidade que permite dois jogadores jogarem no mesmo teclado/computad
 
 O modo dupla é uma funcionalidade **opcional** que pode ser ativada a partir do hub. Os jogadores existentes que preferirem jogar sozinho podem continuar usando o modo solo sem alterações.
 
-### Banco de Dados Provisório (JSON)
+### Onde ficam os dados do jogo
 
-Como todos os dados de magias, vocações, talentos e progressão futura irão para um banco de dados real, foi criado um banco provisório em JSON:
+Cada dado tem uma fonte só, para não haver duas cópias que fiquem diferentes:
 
-- **Caminho:** `data/database.json` (390 linhas)
-- **Autoload:** `DatabaseManager` (`autoload/database_manager.gd`, registrado em `project.godot`)
+- **Vocações:** `entities/player/vocations/*.tres` (`VocationData`).
+- **Magias:** `abilities/spells/<vocação>/*.tres` (`SpellData`).
+- **Talentos:** `data/talents/talent_tree.json`, lido por `abilities/talents/talent_tree.gd` (o servidor usa a mesma árvore).
+- **Inimigos e chefes por dados:** `entities/enemies/data/*.tres` (`EnemyData`) e `entities/bosses/data/` (`BossData`).
+- **Itens:** `items/data/items.json`, lido por `ItemDatabase`.
+- **Progresso do jogador:** no servidor (`tibia-back-end`, tabelas `game_*`).
 
-**Conteúdo do banco:**
-
-| Tabela | Descrição |
-|--------|-----------|
-| `vocations` | 4 vocações com atributos (vida, mana, defesa, velocidade, etc.) e lista de magias |
-| `spells` | Magias organizadas por vocação, com dano, cura, mana, cooldown, nível requerido |
-| `talents` | Árvore de talentos com categoria, nível, custo, título, descrição e efeito |
-| `default_save` | Estrutura padrão do save do jogador |
-
-**Métodos do `DatabaseManager`:**
-
-- `get_vocations()` / `get_vocation(id)` — dados de vocações
-- `get_spells_for_vocation(id)` / `get_spell(vocation, name)` — dados de magias
-- `get_talents()` / `get_talent(id)` — dados de talentos
-- `get_default_save()` — estrutura padrão de save
-- `save_vocation_data()` / `save_spell_data()` — placeholders para futura migração para banco real
-
-O `DatabaseManager` emite sinais `database_loaded`, `vocation_data_loaded` e `spell_data_loaded` para notificar quando os dados estão prontos.
-
-**Migração futura:** Quando o banco de dados real estiver disponível, basta substituir a implementação de `load_database()` no `DatabaseManager` para consumir a API/DB real, mantendo a mesma interface para o resto do jogo.
+O antigo `data/database.json` com o autoload `DatabaseManager` foi removido em dezembro de 2026: nenhum script o lia e ele repetia, desatualizados, dados que já estão nos arquivos acima.
 
 ## Equipamentos, cidade e modo online
 

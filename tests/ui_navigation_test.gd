@@ -27,7 +27,6 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await _check_hub_modals()
-	await _check_legacy_back("res://ui/scenes/class_menu.tscn")
 	await _check_legacy_back("res://ui/scenes/meta_menu.tscn")
 	await _check_game_hud_and_pause()
 	await _check_town()

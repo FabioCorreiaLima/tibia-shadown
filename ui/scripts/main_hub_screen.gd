@@ -80,12 +80,6 @@ func _ready() -> void:
 	call_deferred("_update_responsive_layout")
 
 
-func set_character(data: Dictionary) -> void:
-	character_data = data.duplicate(true)
-	if is_inside_tree():
-		_refresh_header()
-
-
 func _build_hub(safe_area: MarginContainer) -> void:
 	var outer_center := CenterContainer.new()
 	outer_center.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -14,9 +14,6 @@ class_name Player
 @onready var velocity_component: VelocityComponent = $VelocityComponent
 @onready var dash_component: DashComponent = $DashComponent 
 @onready var mobile_controls: MobileControls = $MobileControls
-@onready var animation_controller: PlayerAnimationController = get_node_or_null("PlayerAnimationController") as PlayerAnimationController
-@onready var combat_handler: PlayerCombatHandler = get_node_or_null("PlayerCombatHandler") as PlayerCombatHandler
-@onready var input_handler: PlayerInputHandler = get_node_or_null("PlayerInputHandler") as PlayerInputHandler
 
 var number_colliding_bodies: int = 0
 var base_speed = 0
@@ -82,9 +79,6 @@ func _process(delta: float) -> void:
 	play_animation(velocity_component.velocity)
 
 func play_animation(direction: Vector2) -> void:
-	if animation_controller != null:
-		animation_controller.play_animation(direction, int(velocity_component.max_speed))
-		return
 	if not dash_component.dashing:
 		if not _is_attacking and not _is_hurt:
 			var is_moving := direction.length_squared() > 4.0
@@ -114,9 +108,6 @@ func play_animation(direction: Vector2) -> void:
 			visuals.scale = Vector2(move_sign, 1)
 
 func play_attack(target_position: Vector2) -> void:
-	if animation_controller != null:
-		animation_controller.play_attack(target_position)
-		return
 	var target_direction := target_position - global_position
 	var attack_animation := "attack"
 	if player_texture.has_directional_animations():
@@ -138,17 +129,12 @@ func play_attack(target_position: Vector2) -> void:
 	player_texture.play(attack_animation)
 
 func _on_player_animation_finished() -> void:
-	if animation_controller != null and animation_controller.is_inside_tree():
-		return
 	if player_texture.animation.begins_with("attack"):
 		_is_attacking = false
 	elif player_texture.animation.begins_with("hitflash"):
 		_is_hurt = false
 
 func _play_hurt() -> void:
-	if animation_controller != null:
-		animation_controller.play_hurt()
-		return
 	var flash := create_tween()
 	visuals.modulate = Color(1.0, 0.45, 0.45)
 	flash.tween_property(visuals, "modulate", Color.WHITE, 0.25)
@@ -166,17 +152,12 @@ func _get_direction_suffix(direction: Vector2) -> String:
 	return "down" if direction.y >= 0.0 else "up"
 
 func get_movement_vector() -> Vector2:
-	if input_handler != null:
-		return input_handler.get_movement_vector()
 	var x_movement = Input.get_action_strength('move_right') - Input.get_action_strength('move_left')
 	var y_movement = Input.get_action_strength('move_down') - Input.get_action_strength('move_up')
 	
 	return Vector2(x_movement, y_movement) + mobile_controls.get_movement_vector()
 
 func check_deal_damage() -> void:
-	if combat_handler != null:
-		combat_handler.check_deal_damage()
-		return
 	if number_colliding_bodies == 0 || !damage_interval_timer.is_stopped(): return
 	
 	health_component.damage(1)
@@ -186,9 +167,6 @@ func update_health_display():
 	health_bar.value = health_component.get_health_percent()
 	
 func on_body_entered(body: Node2D) -> void:
-	if combat_handler != null:
-		combat_handler._on_body_entered(body)
-		return
 	if dash_component.dashing:
 		return
 
@@ -196,9 +174,6 @@ func on_body_entered(body: Node2D) -> void:
 	check_deal_damage()
 
 func on_body_exited(body: Node2D) -> void:
-	if combat_handler != null:
-		combat_handler._on_body_exited(body)
-		return
 	if number_colliding_bodies == 0: return
 	number_colliding_bodies -= 1
 
