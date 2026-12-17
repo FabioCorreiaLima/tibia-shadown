@@ -20,7 +20,7 @@ func _ready() -> void:
 		portrait_sprite = get_node_or_null("Visuals/Portrait") as Sprite2D
 	if vocation_data != null:
 		apply_vocation(vocation_data)
-		add_to_group("player")
+		add_to_group(Groups.PLAYER)
 
 
 func _physics_process(_delta: float) -> void:
@@ -28,7 +28,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	velocity = direction * base_movement_speed * movement_multiplier
-	set_state(EntityState.MOVING if not direction.is_zero_approx() else EntityState.IDLE)
+	set_state(StateMachine.State.MOVING if not direction.is_zero_approx() else StateMachine.State.IDLE)
 	move_and_slide()
 	_play_movement_animation(direction)
 

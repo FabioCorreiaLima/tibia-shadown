@@ -43,3 +43,21 @@ func emit_enemy_killed(enemy: Node2D = null, enemy_data: Resource = null) -> voi
 	stage_kills += 1
 	enemy_killed.emit()
 	enemy_died.emit(enemy, enemy_data)
+
+
+func emit_player_spawned(player: Node2D) -> void:
+	player_spawned.emit(player)
+
+
+func emit_player_died(player: Node2D = null) -> void:
+	player_died.emit(player)
+
+
+## Zera as mortes da fase e avisa que ela começou.
+func emit_stage_started(stage_id: StringName) -> void:
+	stage_kills = 0
+	stage_started.emit(stage_id)
+
+
+func emit_stage_cleared(stage_id: StringName) -> void:
+	stage_cleared.emit(stage_id)

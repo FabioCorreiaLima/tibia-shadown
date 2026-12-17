@@ -66,7 +66,7 @@ func _run() -> void:
 		_check(props_in_entities == church.props_built, "%s props stand among the creatures" % stage_id)
 
 		# The player starts on open floor.
-		var player := arena.get_tree().get_first_node_in_group("player") as Node2D
+		var player := arena.get_tree().get_first_node_in_group(Groups.PLAYER) as Node2D
 		_check(player != null, "%s has a player" % stage_id)
 		var query := PhysicsPointQueryParameters2D.new()
 		query.position = player.global_position

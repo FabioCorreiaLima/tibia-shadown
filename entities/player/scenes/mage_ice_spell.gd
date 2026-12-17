@@ -85,7 +85,7 @@ func _on_impact_frame_changed(offset: Vector2, impact_visual: AnimatedSprite2D) 
 func _damage_cell(offset: Vector2) -> void:
 	var impact_radius_squared := IMPACT_RADIUS * IMPACT_RADIUS
 	var impact_position := global_position + offset
-	for node in get_tree().get_nodes_in_group("enemy"):
+	for node in get_tree().get_nodes_in_group(Groups.ENEMY):
 		var enemy := node as Node2D
 		if enemy == null or not is_instance_valid(enemy):
 			continue
@@ -95,7 +95,7 @@ func _damage_cell(offset: Vector2) -> void:
 
 func _damage_ring() -> void:
 	var half_width := _ring_width * 0.5
-	for node in get_tree().get_nodes_in_group("enemy"):
+	for node in get_tree().get_nodes_in_group(Groups.ENEMY):
 		var enemy := node as Node2D
 		if enemy == null or not is_instance_valid(enemy):
 			continue

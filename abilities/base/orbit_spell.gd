@@ -107,7 +107,7 @@ func _hit_inside() -> void:
 		return
 	var center := global_position
 	var reach := radius + 14.0
-	for node in get_tree().get_nodes_in_group("enemy"):
+	for node in get_tree().get_nodes_in_group(Groups.ENEMY):
 		var enemy := node as Node2D
 		if enemy == null or not is_instance_valid(enemy):
 			continue

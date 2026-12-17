@@ -32,7 +32,7 @@ func _ready():
 	upgrade_pool.add_item(upgrade_anvil, 10)
 	upgrade_pool.add_item(upgrade_player_speed, 5)
 	
-	add_to_group("stage_charge")
+	add_to_group(Groups.STAGE_CHARGE)
 	GameEvents.experience_vial_collected.connect(_on_experience_collected)
 	_setup_spell_book.call_deferred()
 

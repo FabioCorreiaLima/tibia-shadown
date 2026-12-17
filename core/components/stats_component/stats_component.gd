@@ -1,15 +1,32 @@
 class_name StatsComponent
 extends Node
 ## Ataque, defesa, velocidade, imunidades e bônus temporários num lugar só.
-## Fase 1: existe ao lado do EntityBase; a troca das entidades vem na Fase 3.
+## A EntityBase cria um e guarda nele todo número que muda o quanto ela bate,
+## o quanto aguenta e o quão rápido anda.
 
 signal stats_changed
 
-@export var base_damage_multiplier: float = 1.0
-@export var base_movement_speed: float = 80.0
-@export var base_defense: float = 0.0
+## Multiplicadores permanentes (talentos, equipamento, fase do chefão).
+## Os bônus de magia somam por cima deles.
+@export var base_damage_multiplier: float = 1.0:
+	set(value):
+		base_damage_multiplier = value
+		_recalculate()
+@export var base_movement_multiplier: float = 1.0:
+	set(value):
+		base_movement_multiplier = value
+		_recalculate()
+@export var base_movement_speed: float = 80.0:
+	set(value):
+		base_movement_speed = value
+		stats_changed.emit()
+@export var base_defense: float = 0.0:
+	set(value):
+		base_defense = value
+		stats_changed.emit()
 @export var immune_elements: PackedInt32Array = PackedInt32Array()
 
+## Resultados com os bônus. Leia estes; para mudar, mexa na base ou some um bônus.
 var damage_multiplier: float = 1.0
 var movement_multiplier: float = 1.0
 var bonus_defense: float = 0.0
@@ -54,11 +71,15 @@ func remove_modifier(modifier_id: int) -> void:
 		_recalculate()
 
 
+func modifier_count() -> int:
+	return _modifiers.size()
+
+
 func _recalculate() -> void:
 	damage_multiplier = base_damage_multiplier
-	movement_multiplier = 1.0
+	movement_multiplier = base_movement_multiplier
 	bonus_defense = 0.0
-	for modifier in _modifiers.values():
+	for modifier: Dictionary in _modifiers.values():
 		damage_multiplier *= float(modifier["damage"])
 		movement_multiplier *= float(modifier["speed"])
 		bonus_defense += float(modifier["defense"])

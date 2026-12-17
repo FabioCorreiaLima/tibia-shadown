@@ -14,10 +14,11 @@ func _run() -> void:
 	_check(machine.is_state(StateMachine.State.IDLE), "A máquina não começa parada.")
 	_check(machine.transition_to(StateMachine.State.MOVING), "Não andou saindo de IDLE.")
 	_check(not machine.transition_to(StateMachine.State.MOVING), "Aceitou repetir o mesmo estado.")
-	var reached_stunned := false
-	machine.state_changed.connect(func(_previous, current): reached_stunned = current == StateMachine.State.STUNNED)
+	# Lambdas copiam variáveis simples; um Array guarda o valor de volta.
+	var reached_stunned := [false]
+	machine.state_changed.connect(func(_previous, current): reached_stunned[0] = current == StateMachine.State.STUNNED)
 	_check(machine.transition_to(StateMachine.State.STUNNED), "Não foi de MOVING para STUNNED.")
-	_check(reached_stunned, "state_changed não avisou o novo estado.")
+	_check(reached_stunned[0], "state_changed não avisou o novo estado.")
 	machine.transition_to(StateMachine.State.DEAD)
 	_check(not machine.transition_to(StateMachine.State.IDLE), "Saiu de DEAD sem forçar.")
 	_check(machine.transition_to(StateMachine.State.IDLE, true), "Não saiu de DEAD nem forçando.")

@@ -69,11 +69,34 @@ Para gerar a arte de novo, rode na raiz do projeto:
 
 ### `EntityBase`
 
-Herda de `CharacterBody2D`. Fornece vida/mana máximas e atuais, velocidade,
-defesa, regeneração de mana, imunidades por elemento, estado básico, barra de
-vida, feedback visual, `take_damage()`, `heal()`, `spend_mana()` e sinal
-`entity_died`. Buffs temporários são aplicados por
-`apply_spell_buff(dano, defesa, velocidade, duração)`.
+Herda de `CharacterBody2D` e é a base de jogador, monstros e chefões. Não guarda
+números próprios; junta componentes e oferece atalhos para eles:
+
+| Peça | Onde | O que guarda |
+|---|---|---|
+| `HealthComponent` | filho da cena (`core/components/health_component.gd`) | Vida, cura e morte. Quando a cena tem um, `current_health` e `base_max_health` leem e escrevem nele. Sem ele, a vida fica na própria `EntityBase`. |
+| `StatsComponent` | criado pela `EntityBase` (`core/components/stats_component/`) | Defesa, velocidade, multiplicadores de dano e de movimento, imunidades e buffs de magia. |
+| `ManaComponent` | criado pela `EntityBase` (`core/components/mana_component/`) | Mana, gasto, recuperação e regeneração por segundo. |
+| `StateMachine` | criada pela `EntityBase` (`core/state/state_machine.gd`) | Parado, andando, atacando, atordoado, morto. Morto não muda mais. |
+| `DamageCalculator` | funções estáticas (`core/combat/damage_calculator.gd`) | A conta única de dano: defesa, imunidade, multiplicador e crítico. |
+
+`take_damage(dano, elemento)` passa pelo `DamageCalculator` e depois chama
+`apply_damage`, que tira da vida o que sobrou. `heal()`, `spend_mana()`,
+`restore_mana()` e `apply_spell_buff()` repassam para o componente certo. Os
+sinais `health_changed` e `entity_died` continuam na `EntityBase`.
+
+Os nomes de grupo ficam em `core/groups.gd` (`Groups.PLAYER`, `Groups.ENEMY`,
+`Groups.ENTITIES_LAYER`...). Use a constante em vez do texto.
+
+O autoload `GameEvents` é o barramento de eventos do jogo. Além dos sinais de
+experiência, melhoria, dano no jogador e monstro morto, ele avisa
+`player_spawned(jogador)`, `player_died`, `stage_started(cena)` e
+`stage_cleared(cena)`.
+
+Os recursos de dados (`VocationData`, `SpellData`, `EnemyData`, `BossData`,
+`BossPhaseData`) herdam de `GameData` (`core/data/game_data.gd`), que dá a todos
+`id`, `display_name`, `get_id()`, `to_dict()` e `from_dict()`. É assim que os
+dados vão poder vir da API nas próximas fases.
 
 ### `PlayerBase` e `VocationData`
 

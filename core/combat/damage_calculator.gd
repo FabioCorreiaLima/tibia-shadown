@@ -1,8 +1,19 @@
 class_name DamageCalculator
 extends RefCounted
 ## Conta única de dano: ataque contra defesa, elemento e crítico.
-## Fase 1: existe sozinho, sem ninguém usar ainda. A ligação vem na Fase 3.
-## As entidades guardam defense e damage_multiplier; aqui só entra número.
+## As entidades guardam defesa e multiplicador de dano no StatsComponent;
+## aqui só entra número. Quem ataca já manda o ataque multiplicado.
+
+## Elementos de dano. -1 quer dizer "sem elemento", que nunca é barrado.
+enum Element {
+	PHYSICAL = 0,
+	FIRE = 1,
+	ENERGY = 2,
+	ICE = 3,
+	EARTH = 4,
+	HOLY = 5,
+	DEATH = 6,
+}
 
 
 ## Resultado de um cálculo, para a entidade saber o que mostrar e o que aplicar.
@@ -32,13 +43,20 @@ static func calculate(
 	if element >= 0 and immune_elements.has(element):
 		result.is_immune = true
 		return result
-	var random := rng
-	if random == null:
-		random = RandomNumberGenerator.new()
-		random.randomize()
-	result.is_critical = critical_chance > 0.0 and random.randf() < critical_chance
+	# Só sorteia quando há chance de crítico, para não gastar o gerador à toa.
+	if critical_chance > 0.0:
+		var random := rng
+		if random == null:
+			random = RandomNumberGenerator.new()
+			random.randomize()
+		result.is_critical = random.randf() < critical_chance
 	var damage := result.raw_damage
 	if result.is_critical:
 		damage *= maxf(critical_multiplier, 1.0)
 	result.final_damage = maxf(damage - maxf(defense, 0.0), 0.0)
 	return result
+
+
+## Cura que de fato cabe na vida que falta.
+static func calculate_heal(amount: float, max_health: float, current_health: float) -> float:
+	return clampf(amount, 0.0, maxf(max_health - current_health, 0.0))
