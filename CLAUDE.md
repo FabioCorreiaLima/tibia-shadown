@@ -30,7 +30,7 @@ Regras que valem sempre:
 
 - Não mova nem renomeie arquivos existentes e não rode `scripts/audit_project.py` sem o Fabio pedir.
 - Dentro das pastas acima, use o padrão da skill: uma coisa nova = uma pasta com cena e script do mesmo nome; dados em `Resource` (`.tres`) separados da cena.
-- Novas tabelas do banco só com nome `game_*`; nunca altere as tabelas `home_*` do site.
+- Dados do jogo no banco ficam nas tabelas `home_*` do site: pode acrescentar colunas anuláveis e linhas novas (como as migrações 008 e 009), mas nunca mude nem apague colunas ou linhas que o site já tem. Tabela que o site não tem (talentos) nasce como `home_*` também. Toda migração de conteúdo traz o seu desfazer em `tibia-back-end/migrations/undo/`.
 - Nunca grave senha, endereço do banco ou chave de API em arquivos do repositório. O `.env` fica fora do git.
 
 ## Skills que não foram copiadas

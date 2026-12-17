@@ -1,5 +1,5 @@
 extends Node
-## Keeps the game content (items and merchants for now) in step with the
+## Keeps the game content (items, merchants, vocations, spells and talents) in step with the
 ## server. At start it uses the last copy saved on this device, or the
 ## items.json that ships with the game when there is none. Then it asks the
 ## server for the content version and downloads everything only when the
@@ -12,6 +12,12 @@ const DEFAULT_CACHE_PATH := "user://content.json"
 var cache_path := DEFAULT_CACHE_PATH
 ## Version in use; 0 means the file that ships with the game.
 var version := 0
+## Vocations, spells and talents of the last answer from the server, as the
+## server sends them. Empty until an answer with them is applied; the game
+## still reads its own files for these until phase 3 part 3 switches it over.
+var vocations: Dictionary = {}
+var spells: Dictionary = {}
+var talents: Dictionary = {}
 var _refreshing := false
 
 
@@ -61,6 +67,9 @@ func apply(data: Dictionary) -> bool:
 	if not ItemDatabase.apply_content(data):
 		return false
 	version = ItemDatabase.content_version()
+	vocations = data["vocations"] if data.get("vocations") is Dictionary else {}
+	spells = data["spells"] if data.get("spells") is Dictionary else {}
+	talents = data["talents"] if data.get("talents") is Dictionary else {}
 	var events := get_node_or_null("/root/GameEvents")
 	if events != null:
 		events.content_updated.emit(version)

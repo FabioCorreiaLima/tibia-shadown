@@ -1,8 +1,8 @@
 # tibia-back-end
 
 API em Node.js + TypeScript que liga o Tibia Shadown ao banco PostgreSQL (Neon)
-que o site já usa, e servidor do mundo online, no mesmo processo. Ela lê as tabelas do site (`home_*`) sem alterá-las e cria
-só as tabelas novas de que o jogo precisa (fases e partidas).
+que o site já usa, e servidor do mundo online, no mesmo processo. Ela lê as tabelas do site (`home_*`), acrescenta a elas só colunas
+anuláveis e linhas novas do jogo (itens, vocações, magias, talentos), e cria as tabelas de que o jogo precisa (fases e partidas).
 
 ## Como rodar
 
@@ -81,7 +81,7 @@ memória sem mudar nenhuma regra.
 | GET | /stages, /stages/:id/leaderboard | não | fases e ranking |
 | GET | /vocations | não | vocações |
 | GET | /content/version | não | número da versão do conteúdo do jogo (`home_content_version`) |
-| GET | /content | não | itens e mercadores no formato que o jogo lê; o jogo baixa só quando a versão muda |
+| GET | /content | não | itens, mercadores, vocações (com a lista de magias), magias e talentos no formato que o jogo lê; o jogo baixa só quando a versão muda |
 | GET | /items, /items/types, /items/:id | não | catálogo de itens |
 | GET | /monsters, /monsters/:id | não | monstros e loot |
 | GET | /npcs, /npcs/:id | não | NPCs e o que compram e vendem |
@@ -187,8 +187,10 @@ hospedar como imagem.
 
 As migrações ficam em `migrations/` e são aplicadas em ordem, uma vez só cada
 (a tabela `api_schema_migrations` guarda quais já rodaram). Rodar de novo não
-muda nada. Elas só criam tabelas `game_*` novas e acrescentam vocações que
-faltarem em `home_vocation`; nunca alteram ou apagam tabelas do site.
+muda nada. Elas criam tabelas novas e, nas tabelas do site (`home_*`), só
+acrescentam colunas anuláveis e linhas do jogo; nunca mudam nem apagam o que o
+site já tem. Cada migração de conteúdo tem um desfazer em `migrations/undo/`,
+que se roda à mão.
 
 - No Render elas rodam sozinhas toda vez que o servidor inicia.
 - Para rodar à mão no Neon: coloque a `DATABASE_URL` no seu `.env` e rode
@@ -201,6 +203,8 @@ faltarem em `home_vocation`; nunca alteram ou apagam tabelas do site.
 | 003 | acrescenta Knight, Paladin, Sorcerer e Druid em `home_vocation` se faltarem, e cria `game_stage_open_run` para guardar as partidas em andamento |
 | 004 | cria `game_password_reset` para os códigos de "Esqueci a senha" |
 | 005 | cria `game_gem_wallet` e `game_gem_ledger` para as gemas |
+| 008 | itens e mercadores em `home_item` e `home_npc` (fase 2 do plano) e a versão do conteúdo (`home_content_version`) |
+| 009 | vocações e magias do jogo em `home_vocation` e `home_spells` (colunas novas e 38 magias) e a árvore de talentos em `home_talent_node` (fase 3). Gerada por `tools/content/build_vocations_spells_migration.py` |
 
 ### Render com o Blueprint (recomendado)
 
