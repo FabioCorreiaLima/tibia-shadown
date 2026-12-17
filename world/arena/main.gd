@@ -17,7 +17,7 @@ func _ready():
 	player.health_component.died.connect(on_player_died)
 	player.health_component.hold_death = true
 	player.health_component.downed.connect(_on_player_downed)
-	GameEvents.stage_kills = 0
+	GameEvents.emit_stage_started(scene_file_path)
 	$ArenaTimeUI.connect("pause_requested", _open_pause_menu)
 	_setup_game_hud()
 	# Solo, the server starts the clock now. Online, it already did at the portal.
@@ -28,8 +28,8 @@ func _setup_game_hud() -> void:
 	if game_hud_scene == null:
 		return
 	# The HUD looks the managers up by group.
-	$ExperienceManager.add_to_group("experience_manager")
-	$ArenaTimeManager.add_to_group("arena_time_manager")
+	$ExperienceManager.add_to_group(Groups.EXPERIENCE_MANAGER)
+	$ArenaTimeManager.add_to_group(Groups.ARENA_TIME_MANAGER)
 	var hud = game_hud_scene.instantiate()
 	add_child(hud)
 	if hud.has_signal("pause_requested"):
@@ -73,9 +73,9 @@ func _revive_player() -> void:
 	get_tree().paused = false
 	var health: HealthComponent = player.health_component
 	health.revive(health.max_health)
-	for enemy in get_tree().get_nodes_in_group("enemy"):
+	for enemy in get_tree().get_nodes_in_group(Groups.ENEMY):
 		var body := enemy as Node2D
-		if body == null or body.is_in_group("boss"):
+		if body == null or body.is_in_group(Groups.BOSS):
 			continue
 		if body.global_position.distance_to(player.global_position) <= REVIVE_CLEAR_RADIUS:
 			var enemy_health := body.get_node_or_null("HealthComponent") as HealthComponent
@@ -89,6 +89,7 @@ func _give_up() -> void:
 
 
 func on_player_died():
+	GameEvents.emit_player_died()
 	var end_screen_instance = end_screen_scene.instantiate()
 	add_child(end_screen_instance)
 	end_screen_instance.set_defeat()

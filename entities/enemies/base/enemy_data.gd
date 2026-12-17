@@ -1,8 +1,7 @@
-extends Resource
+extends GameData
 class_name EnemyData
 
 @export var enemy_id: String = ""
-@export var display_name: String = ""
 @export var sprite_frames: SpriteFrames
 @export_range(1.0, 1000000.0, 1.0) var max_health: float = 30.0
 @export_range(0.0, 100000.0, 0.1) var max_mana: float = 0.0
@@ -13,7 +12,7 @@ class_name EnemyData
 @export_range(0.0, 2000.0, 1.0) var attack_range: float = 48.0
 @export_range(0.05, 120.0, 0.05) var attack_interval: float = 1.0
 @export_range(0.0, 100000.0, 0.1) var experience_reward: float = 1.0
-@export var target_group: StringName = &"player"
+@export var target_group: StringName = Groups.PLAYER
 @export var immune_elements: PackedInt32Array = PackedInt32Array()
 @export var spells: Array[SpellData] = []
 @export var loot_scene: PackedScene

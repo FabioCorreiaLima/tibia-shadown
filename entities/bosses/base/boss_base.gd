@@ -17,7 +17,7 @@ func _ready() -> void:
 	if boss_data != null:
 		enemy_data = boss_data
 	super._ready()
-	add_to_group("boss")
+	add_to_group(Groups.BOSS)
 	_apply_size()
 	_build_boss_bar()
 	_update_boss_phase()
@@ -62,7 +62,7 @@ func _play_animation(moving: bool) -> void:
 	if character_sprite == null or character_sprite.sprite_frames == null:
 		return
 	var base := "walk" if moving else "idle"
-	if state == EntityState.ATTACKING and _anim_name("attack") != "":
+	if state == EntityStateMachine.State.ATTACKING and _anim_name("attack") != "":
 		base = "attack"
 	var animation_name := _anim_name(base)
 	if animation_name != "" and character_sprite.animation != animation_name:
@@ -210,10 +210,8 @@ func _update_boss_phase() -> void:
 	var phase := boss_data.phases[current_phase_index]
 	base_damage_multiplier = maxf(phase.damage_multiplier, 0.0)
 	base_movement_multiplier = maxf(phase.movement_multiplier, 0.0)
-	damage_multiplier = base_damage_multiplier
-	movement_multiplier = base_movement_multiplier
 	if spell_caster != null and not phase.spells.is_empty():
-		spell_caster.configure(phase.spells, self, &"player", boss_data.aggro_range)
+		spell_caster.configure(phase.spells, self, Groups.PLAYER, boss_data.aggro_range)
 	if _phase_label != null:
 		_phase_label.text = phase.phase_name if current_phase_index > 0 else boss_data.title
 	phase_changed.emit(current_phase_index, phase)

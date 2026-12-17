@@ -39,7 +39,7 @@ const SpellBarScript = preload("res://ui/scenes/stage_spell_bar.gd")
 func _ready() -> void:
 	_build_responsive_hud_if_needed()
 
-	_player = get_tree().get_first_node_in_group("player") as Node2D
+	_player = get_tree().get_first_node_in_group(Groups.PLAYER) as Node2D
 	if _player != null:
 		_health_component = _player.get_node_or_null("HealthComponent") as HealthComponent
 		_entity_base = _player as EntityBase
@@ -54,7 +54,7 @@ func _ready() -> void:
 
 	# In a stage the wide bar is the spell charge: it fills from the
 	# experience monsters drop and opens the spell choice when full.
-	_stage_charge = get_tree().get_first_node_in_group("stage_charge")
+	_stage_charge = get_tree().get_first_node_in_group(Groups.STAGE_CHARGE)
 	if _stage_charge != null and xp_bar != null:
 		_stage_charge.charge_updated.connect(_on_charge_updated)
 		_add_charge_label()
@@ -63,7 +63,7 @@ func _ready() -> void:
 			_stage_charge.spell_book_ready.connect(_on_spell_book_ready)
 		if _stage_charge.get("spell_book") != null:
 			_on_spell_book_ready(_stage_charge.spell_book)
-	_experience_manager = get_tree().get_first_node_in_group("experience_manager") as ExperienceManager
+	_experience_manager = get_tree().get_first_node_in_group(Groups.EXPERIENCE_MANAGER) as ExperienceManager
 	if _stage_charge != null:
 		_experience_manager = null
 	elif _experience_manager == null:
@@ -74,7 +74,7 @@ func _ready() -> void:
 	elif xp_bar != null and _stage_charge == null:
 		xp_bar.visible = false
 
-	_arena_time_manager = get_tree().get_first_node_in_group("arena_time_manager") as ArenaTimeManager
+	_arena_time_manager = get_tree().get_first_node_in_group(Groups.ARENA_TIME_MANAGER) as ArenaTimeManager
 	if _arena_time_manager == null:
 		_arena_time_manager = get_node_or_null("/root/ArenaTimeManager") as ArenaTimeManager
 	if _arena_time_manager != null:

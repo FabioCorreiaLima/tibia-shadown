@@ -69,6 +69,7 @@ func _ready() -> void:
 	health_component.health_changed.connect(on_health_changed)
 	GameEvents.ability_upgrade_added.connect(on_ability_upgrade_added)
 	health_bar.set_value(health_component.get_health_percent())
+	GameEvents.emit_player_spawned(self)
 	
 func _process(delta: float) -> void:
 	var movement_vector = get_movement_vector()
@@ -238,7 +239,6 @@ func _apply_talent_bonuses() -> void:
 	health_component.max_health += float(bonus.get("max_health", 0.0))
 	base_defense += float(bonus.get("defense", 0.0))
 	base_damage_multiplier *= 1.0 + float(bonus.get("damage", 0.0))
-	damage_multiplier = base_damage_multiplier
 	var speed := 1.0 + float(bonus.get("move_speed", 0.0))
 	velocity_component.max_speed = int(round(velocity_component.max_speed * speed))
 	base_movement_speed *= speed
@@ -255,4 +255,3 @@ func _apply_equipment_bonuses() -> void:
 	base_movement_speed = maxf(base_movement_speed + speed, 10.0)
 	base_defense += float(bonus.get("defense", 0.0))
 	base_damage_multiplier = float(bonus.get("damage_multiplier", 1.0))
-	damage_multiplier = base_damage_multiplier

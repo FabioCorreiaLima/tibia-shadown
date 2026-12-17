@@ -179,7 +179,7 @@ func _play_combat_animation() -> bool:
 	if sprite.animation in ["attack_01", "attack_02"] and sprite.is_playing():
 		return true
 
-	var player := get_tree().get_first_node_in_group("player") as Node2D
+	var player := get_tree().get_first_node_in_group(Groups.PLAYER) as Node2D
 	if player == null or global_position.distance_to(player.global_position) > ATTACK_RANGE:
 		return false
 
@@ -217,7 +217,7 @@ func _process_imported_enemy(delta: float) -> void:
 
 	var prefix := "small" if _imported_small else ""
 
-	var player := get_tree().get_first_node_in_group("player") as Node2D
+	var player := get_tree().get_first_node_in_group(Groups.PLAYER) as Node2D
 	if player != null:
 		var distance := global_position.distance_to(player.global_position)
 		if distance <= _attack_range and _attack_cooldown_remaining <= 0.0:
@@ -275,7 +275,7 @@ func _get_attack_mode(distance: float) -> String:
 	return "projectile"
 
 func _apply_imported_attack() -> void:
-	var player := get_tree().get_first_node_in_group("player") as Node2D
+	var player := get_tree().get_first_node_in_group(Groups.PLAYER) as Node2D
 	if player == null:
 		return
 	var distance := global_position.distance_to(player.global_position)
@@ -295,7 +295,7 @@ func _apply_imported_attack() -> void:
 	_spawn_imported_projectile(direction)
 
 func _spawn_vine_attack(direction: Vector2) -> void:
-	var entities_layer := get_tree().get_first_node_in_group("entities_layer") as Node
+	var entities_layer := get_tree().get_first_node_in_group(Groups.ENTITIES_LAYER) as Node
 	if entities_layer == null:
 		push_error("Cannot spawn a vine attack: entities_layer group was not found.")
 		return
@@ -308,7 +308,7 @@ func _spawn_vine_attack(direction: Vector2) -> void:
 	vine.global_position = global_position
 
 func _spawn_imported_projectile(direction: Vector2) -> void:
-	var entities_layer := get_tree().get_first_node_in_group("entities_layer") as Node
+	var entities_layer := get_tree().get_first_node_in_group(Groups.ENTITIES_LAYER) as Node
 	if entities_layer == null:
 		push_error("Cannot fire an imported enemy attack: entities_layer group was not found.")
 		return

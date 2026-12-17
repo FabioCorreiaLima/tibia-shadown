@@ -1,4 +1,4 @@
-extends Resource
+extends GameData
 class_name SpellData
 
 enum CastType {
@@ -21,7 +21,6 @@ enum Element {
 }
 
 @export var spell_name: String = ""
-@export var display_name: String = ""
 @export var icon: Texture2D
 @export_range(0.0, 10000.0, 0.1) var mana_cost: float = 0.0
 @export_range(0.0, 3600.0, 0.05) var cooldown: float = 1.0
@@ -38,7 +37,7 @@ enum Element {
 @export_range(0.0, 1000.0, 0.1) var defense_buff: float = 0.0
 @export_range(0.0, 10.0, 0.05) var speed_buff_multiplier: float = 1.0
 @export var taunt_targets: bool = false
-@export var support_target_group: StringName = &"player"
+@export var support_target_group: StringName = Groups.PLAYER
 @export var unlocked_by_default: bool = true
 ## A ring that spins around the caster for the whole stage once it is
 ## chosen (the Exori ring of each vocation). cooldown is the time between

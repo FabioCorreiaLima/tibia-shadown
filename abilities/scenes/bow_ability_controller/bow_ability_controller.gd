@@ -30,7 +30,7 @@ func _ready() -> void:
 	timer.start()
 
 func _on_timer_timeout() -> void:
-	var player := get_tree().get_first_node_in_group("player") as Player
+	var player := get_tree().get_first_node_in_group(Groups.PLAYER) as Player
 	if player == null:
 		return
 
@@ -38,7 +38,7 @@ func _on_timer_timeout() -> void:
 	if target == null:
 		return
 
-	var foreground := get_tree().get_first_node_in_group("foreground_layer") as Node
+	var foreground := get_tree().get_first_node_in_group(Groups.FOREGROUND_LAYER) as Node
 	if foreground == null:
 		push_error("Cannot spawn a player attack: foreground_layer group was not found.")
 		return
@@ -104,10 +104,10 @@ func _knight_swing(player: Player, target: Node2D) -> void:
 		return
 	player.play_attack(target.global_position)
 	var facing := to_target.normalized()
-	var foreground := get_tree().get_first_node_in_group("foreground_layer") as Node
+	var foreground := get_tree().get_first_node_in_group(Groups.FOREGROUND_LAYER) as Node
 	SpellVisuals.play(foreground, KNIGHT_LOOK, "swing",
 		player.global_position + Vector2(0, -12) + facing * 18.0, facing.angle())
-	for node in get_tree().get_nodes_in_group("enemy"):
+	for node in get_tree().get_nodes_in_group(Groups.ENEMY):
 		var enemy := node as Node2D
 		if enemy == null or not is_instance_valid(enemy):
 			continue
@@ -151,7 +151,7 @@ func _get_mage_diamond_pattern(spacing: float) -> Array[Vector2]:
 func _get_nearest_enemy(player: Player) -> Node2D:
 	var nearest_enemy: Node2D
 	var nearest_distance_squared := MAX_RANGE * MAX_RANGE
-	for node in get_tree().get_nodes_in_group("enemy"):
+	for node in get_tree().get_nodes_in_group(Groups.ENEMY):
 		var enemy := node as Node2D
 		if enemy == null or not is_instance_valid(enemy):
 			continue

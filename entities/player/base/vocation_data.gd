@@ -1,8 +1,7 @@
-extends Resource
+extends GameData
 class_name VocationData
 
 @export var vocation_id: String = ""
-@export var display_name: String = ""
 @export var sprite_frames: SpriteFrames
 @export var texture: Texture2D
 @export var texture_region: Rect2 = Rect2()

@@ -39,7 +39,7 @@ func check_death():
 		downed.emit()
 		return
 	_down = true
-	if owner != null and owner.is_in_group("enemy"):
+	if owner != null and owner.is_in_group(Groups.ENEMY):
 		var events := get_node_or_null("/root/GameEvents")
 		if events != null:
 			events.emit_enemy_killed()

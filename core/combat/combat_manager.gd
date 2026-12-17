@@ -10,15 +10,13 @@ signal entity_died(entity: EntityBase)
 signal combat_started(attacker: EntityBase, defender: EntityBase)
 signal combat_ended(attacker: EntityBase, defender: EntityBase)
 
-var _calculator: DamageCalculator = DamageCalculator.new()
-
 ## Registra um ataque de source contra target, aplicando dano e emitindo sinais.
 ## Retorna o DamageCalculator.DamageResult com os valores finais.
 func deal_damage(
 	source: EntityBase,
 	target: EntityBase,
 	base_damage: float,
-	element: DamageCalculator.Element = DamageCalculator.Element.PHYSICAL,
+	element: int = DamageCalculator.Element.PHYSICAL,
 ) -> DamageCalculator.DamageResult:
 	if source == null or target == null:
 		push_error("CombatManager: source e target devem ser válidos.")
@@ -33,9 +31,9 @@ func deal_damage(
 		damage_dealt.emit(source, target, result)
 		return result
 
-	var result := _calculator.calculate(
+	var result := DamageCalculator.calculate(
 		base_damage,
-		target.base_defense + target.bonus_defense,
+		target.stats.total_defense(),
 		source.damage_multiplier,
 		element,
 		target.immune_elements,
@@ -43,12 +41,12 @@ func deal_damage(
 
 	## Aplica dano no alvo.
 	if result.damage_applied > 0.0:
-		var actual := target.take_damage(result.damage_applied, int(element))
+		var actual := target.apply_damage(result.damage_applied)
 		result.damage_applied = actual
 
 	damage_dealt.emit(source, target, result)
 
-	if target.current_health <= 0.0 and not target._is_dead:
+	if target.current_health <= 0.0 and not target.is_dead():
 		entity_died.emit(target)
 
 	return result

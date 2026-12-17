@@ -1,4 +1,4 @@
-extends Resource
+extends GameData
 class_name BossPhaseData
 
 @export var phase_name: String = ""

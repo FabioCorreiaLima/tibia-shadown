@@ -317,7 +317,7 @@ func _health_fraction() -> float:
 
 func _nearest_enemy_distance() -> float:
 	var best := INF
-	for e in get_tree().get_nodes_in_group("enemy"):
+	for e in get_tree().get_nodes_in_group(Groups.ENEMY):
 		if e is Node2D:
 			best = minf(best, player.global_position.distance_to((e as Node2D).global_position))
 	return best
