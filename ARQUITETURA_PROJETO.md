@@ -47,7 +47,7 @@ as cenas, scripts, dados, sprites e animações do mesmo assunto.
 | `ui/` | `scenes/` e `scripts/` das telas, `art/` (molduras, botões, fontes e imagens) e `theme/`. |
 | `effects/` | `sprites/`, `scenes/` e `shaders/` de efeitos visuais. |
 | `audio/` | Músicas e sons. |
-| `core/` | `entity_base.gd`, `components/` (vida, dano, hit flash), `camera/` e utilidades. |
+| `core/` | `entity_base.gd`, `components/` (vida, dano, hit flash e os componentes de uma pasta cada: stats, mana, barra de vida, entrada, movimento, animação e ataque), `camera/` e utilidades. |
 | `managers/` | Gerentes da partida: inimigos, tempo, experiência e upgrades. |
 | `autoload/` | Autoloads registrados em `project.godot` (rede, save, inventário, classes, chat). |
 | `data/` | Só o `database.json` provisório. |
@@ -102,13 +102,46 @@ dados vão poder vir da API nas próximas fases.
 
 ### `PlayerBase` e `VocationData`
 
-`PlayerBase` aplica atributos, animações e lista de magias de `VocationData`.
-O `Player` existente herda dessa classe, preservando seus controles, dash,
-componentes de vida e ataques já presentes. O `ClassManager` disponibiliza as
-quatro vocações; suas entradas em `entities/player/classes/` apontam para os
-Resources em `entities/player/vocations/`.
+`PlayerBase` aplica atributos, animações e lista de magias de `VocationData` e
+liga as peças que todo jogador tem (veja os componentes abaixo). O `Player` da
+cena herda dessa classe e guarda só o que é da cena: a classe escolhida, os
+bônus de talento e equipamento, o dano por contato e as melhorias da partida.
+O `ClassManager` disponibiliza as quatro vocações; suas entradas em
+`entities/player/classes/` apontam para os Resources em
+`entities/player/vocations/`.
 
-O jogador legado continua usando seus controladores de ataque já existentes.
+#### Componentes do jogador
+
+Cada componente fica na própria pasta de `core/components/`, só com script, e a
+`PlayerBase` cria os quatro por código, como a `EntityBase` faz com a vida e a
+mana. Eles não se conhecem: falam por sinais, e a `PlayerBase` liga um no outro
+em `_setup_components()`.
+
+| Componente | O que faz | Sinais |
+|---|---|---|
+| `InputComponent` (`core/components/input_component/`) | Lê teclado e joystick virtual; é a única peça do jogador que lê o `Input`. Com `control_movement` desligado a `PlayerBase` não o cria (`input` fica nulo). | `move_requested(direção)`, `dash_requested`, `attack_requested(posição)` |
+| `MovementComponent` (`core/components/movement_component/`) | Aceleração, velocidade máxima, dash (0,4 s, depois 0,2 s de recarga) e `move_and_slide`. A velocidade máxima vem do `StatsComponent`. | `moved(velocidade)`, `dashed(direção)`, `dash_finished` |
+| `AnimationComponent` (`core/components/animation_component/`) | Escolhe a animação (parado, andando, ataque, machucado, dash) pelo lado e pelo estado, e espelha os sprites sem direções. | `animation_finished(nome)` |
+| `AttackComponent` (`core/components/attack_component/`) | Guarda o ataque em andamento. Quem manda atacar (habilidade, entrada, IA) chama `request_attack(posição)`. | `attack_started(posição)`, `attack_finished` |
+
+O caminho dos sinais: `move_requested` → `MovementComponent.set_direction`;
+`dash_requested` → `MovementComponent.start_dash`; `moved` →
+`AnimationComponent.play_movement` e o estado `MOVING` ou `IDLE`;
+`attack_started` → `AnimationComponent.play_attack` e o estado `ATTACKING`; o
+fim da animação de ataque chama `AttackComponent.finish_attack()`. O jogador
+remoto (fase 7) e a IA dos monstros (fase 4) vão trocar o `InputComponent` por
+outro emissor dos mesmos sinais.
+
+Como a velocidade agora sai do `StatsComponent`, as magias de velocidade (por
+exemplo Utito Tempo, +15%) passam a valer no movimento do jogador; antes ele lia
+a velocidade de um `VelocityComponent` e ignorava esse bônus. Talentos,
+equipamento e a melhoria `player_speed` mexem só no `StatsComponent`. O
+`VelocityComponent` continua existindo, mas só para os monstros.
+
+O dano por contato dos monstros continua no `Player` (1 de dano a cada 0,5 s, e
+nenhum durante o dash) até a fase 4. As habilidades da partida continuam
+atacando sozinhas e avisam o jogador por `play_attack(posição)`.
+
 Para executar uma magia do novo sistema, `SpellCasterComponent` oferece
 `cast_by_name("palavra mágica", alvo)` e `cast_spell(resource, alvo)`; isso
 permite ligar depois a chamada a botão, input ou regra de IA, sem duplicar a
@@ -254,6 +287,14 @@ Execute o teste de arquitetura em modo headless:
 
 O teste verifica as quatro listas completas, cenas de efeito, dano de uma magia,
 aplicação de `EnemyData` e transição de fase do boss.
+
+Os componentes do jogador têm teste próprio: entrada, movimento e dash,
+animação, ataque e a ligação deles na `PlayerBase` e na cena do jogador. Ele
+termina com `PLAYER_COMPONENTS_TEST_PASSED`:
+
+```
+godot --headless --path . --audio-driver Dummy --script res://tests/player_components_test.gd
+```
 
 ## 7. UI, telas e fluxo de navegação
 

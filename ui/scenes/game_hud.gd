@@ -322,9 +322,9 @@ func _refresh_stats() -> void:
 		_attack_label.text = str(roundi(float(_player.get("damage_multiplier") if _player.get("damage_multiplier") != null else 1.0) * 100.0))
 	if _defense_label != null:
 		_defense_label.text = str(roundi(float(_player.get("base_defense") if _player.get("base_defense") != null else 0.0)))
-	var velocity = _player.get("velocity_component")
-	if _speed_label != null and velocity != null:
-		_speed_label.text = str(int(velocity.max_speed))
+	var movement = _player.get("movement")
+	if _speed_label != null and movement != null:
+		_speed_label.text = str(int(movement.max_speed))
 
 
 func _refresh_counts() -> void:

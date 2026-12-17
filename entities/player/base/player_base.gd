@@ -1,13 +1,38 @@
 extends EntityBase
 class_name PlayerBase
+## Base do jogador: aplica a vocação e liga as peças que todo jogador tem. Quem
+## decide o movimento é o InputComponent; o jogador remoto vai trocá-lo por outro
+## emissor dos mesmos sinais (fase 7). Cada peça fala por sinais, e é aqui que
+## elas se ligam umas às outras.
+##
+## Movimento (MovementComponent), animação (AnimationComponent) e ataque
+## (AttackComponent) são criados aqui, como a EntityBase faz com a vida e a mana.
 
 @export var vocation_data: VocationData
 @export var spell_caster: SpellCasterComponent
 @export var character_sprite: AnimatedSprite2D
 @export var portrait_sprite: Sprite2D
+## Desligado, o jogador não lê o teclado nem o toque (nenhum InputComponent).
 @export var control_movement: bool = true
+## Quanto mais alto, mais rápido o jogador pega velocidade.
+@export var movement_acceleration: float = 30.0
+## Efeito que nasce no dash: uma cena com um método play().
+@export var dash_effect_scene: PackedScene
 
-var _vocation_initialized: bool = false
+## Quem decide o movimento do jogador local. Fica nulo com control_movement desligado.
+var input: InputComponent = null
+var movement: MovementComponent = MovementComponent.new()
+var animation: AnimationComponent = AnimationComponent.new()
+var attack: AttackComponent = AttackComponent.new()
+
+
+func _init() -> void:
+	movement.name = "MovementComponent"
+	animation.name = "AnimationComponent"
+	attack.name = "AttackComponent"
+	add_child(movement)
+	add_child(animation)
+	add_child(attack)
 
 
 func _ready() -> void:
@@ -18,19 +43,10 @@ func _ready() -> void:
 		character_sprite = get_node_or_null("Visuals/Texture") as AnimatedSprite2D
 	if portrait_sprite == null:
 		portrait_sprite = get_node_or_null("Visuals/Portrait") as Sprite2D
+	_setup_components()
 	if vocation_data != null:
 		apply_vocation(vocation_data)
 		add_to_group(Groups.PLAYER)
-
-
-func _physics_process(_delta: float) -> void:
-	if not control_movement or not _vocation_initialized or _is_dead:
-		return
-	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	velocity = direction * base_movement_speed * movement_multiplier
-	set_state(StateMachine.State.MOVING if not direction.is_zero_approx() else StateMachine.State.IDLE)
-	move_and_slide()
-	_play_movement_animation(direction)
 
 
 func apply_vocation(data: VocationData) -> void:
@@ -68,24 +84,73 @@ func apply_vocation(data: VocationData) -> void:
 	if spell_caster != null:
 		spell_caster.configure(data.spells, self, Groups.ENEMY)
 	_update_health_bar()
-	_vocation_initialized = true
 
 
-func _play_movement_animation(direction: Vector2) -> void:
-	if character_sprite == null or character_sprite.sprite_frames == null:
+## As habilidades chamam isto quando atacam: o jogador olha para o alvo e toca o golpe.
+func play_attack(target_position: Vector2) -> void:
+	attack.request_attack(target_position)
+
+
+## Liga as peças umas nas outras. Nenhuma conhece a outra; só esta função.
+func _setup_components() -> void:
+	movement.body = self
+	movement.stats = stats
+	movement.acceleration = movement_acceleration
+	movement.moved.connect(_on_moved)
+	movement.dashed.connect(_on_dashed)
+	movement.dash_finished.connect(_on_dash_finished)
+
+	var sprite := character_sprite
+	if sprite == null:
+		sprite = get_node_or_null("%PlayerTexture") as AnimatedSprite2D
+	animation.sprite = sprite
+	animation.visuals = visual_root as Node2D
+	animation.animation_player = get_node_or_null("AnimationPlayer") as AnimationPlayer
+	animation.origin = self
+	animation.effect_parent = self
+	animation.dash_effect_scene = dash_effect_scene
+	animation.animation_finished.connect(_on_animation_finished)
+
+	attack.attack_started.connect(_on_attack_started)
+
+	if control_movement:
+		input = InputComponent.new()
+		input.name = "InputComponent"
+		input.mobile_controls = get_node_or_null("MobileControls")
+		# Lê a entrada antes do MovementComponent andar, no mesmo quadro (o
+		# InputComponent nasce depois dele na árvore e, sem isto, atrasaria 1 quadro).
+		input.process_priority = -1
+		add_child(input)
+		input.move_requested.connect(movement.set_direction)
+		input.dash_requested.connect(movement.start_dash)
+
+
+func _on_moved(current_velocity: Vector2) -> void:
+	animation.play_movement(current_velocity, movement.max_speed)
+	# Atacando ou atordoado, quem manda no estado é o ataque (ou o atordoamento).
+	if state == StateMachine.State.ATTACKING or state == StateMachine.State.STUNNED:
 		return
-	var animation_name := "walk" if direction.length_squared() > 0.0 else "idle"
-	if character_sprite.sprite_frames.has_animation("idledown"):
-		if direction.length_squared() > 0.0:
-			animation_name += _direction_suffix(direction)
-		else:
-			animation_name = "idledown"
-	if character_sprite.sprite_frames.has_animation(animation_name) \
-	and character_sprite.animation != animation_name:
-		character_sprite.play(animation_name)
+	set_state(StateMachine.State.MOVING if current_velocity.length_squared() > 4.0 else StateMachine.State.IDLE)
 
 
-func _direction_suffix(direction: Vector2) -> String:
-	if absf(direction.x) > absf(direction.y):
-		return "right" if direction.x >= 0.0 else "left"
-	return "down" if direction.y >= 0.0 else "up"
+func _on_dashed(direction: Vector2) -> void:
+	animation.locked = true
+	animation.play_dash(direction)
+
+
+func _on_dash_finished() -> void:
+	animation.locked = false
+
+
+func _on_attack_started(target_position: Vector2) -> void:
+	if animation.play_attack(target_position):
+		set_state(StateMachine.State.ATTACKING)
+	else:
+		attack.finish_attack()
+
+
+func _on_animation_finished(animation_name: StringName) -> void:
+	if animation_name.begins_with("attack"):
+		attack.finish_attack()
+		if state == StateMachine.State.ATTACKING:
+			set_state(StateMachine.State.IDLE)
