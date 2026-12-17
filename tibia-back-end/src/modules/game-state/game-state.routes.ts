@@ -9,11 +9,13 @@ const saveBody = z.object({ state: z.record(z.string(), z.unknown()) });
 export async function gameStateRoutes(app: FastifyInstance, opts: { gameState: GameStateService }) {
   app.addHook("preHandler", requireAuth);
 
-  app.get("/players/:id/state", async (request, reply) => {
+  // A character with no save yet answers 200 with { state: null }, never 204:
+  // the game's web build (Godot HTTPRequest in the browser) reads an empty
+  // body as a dropped connection and shows "server down".
+  app.get("/players/:id/state", async (request) => {
     const { id } = idParam.parse(request.params);
     const saved = await opts.gameState.load(currentUser(request).accountId, id);
-    if (!saved) return reply.status(204).send();
-    return saved;
+    return saved ?? { state: null };
   });
 
   app.put("/players/:id/state", async (request) => {
