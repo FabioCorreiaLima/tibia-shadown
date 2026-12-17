@@ -16,12 +16,12 @@ enum Element {
 }
 
 ## Resultado de um cálculo de dano.
-class_name DamageResult
-var damage_applied: float = 0.0
-var damage_mitigated: float = 0.0
-var is_critical: bool = false
-var is_blocked: bool = false
-var element: Element = Element.PHYSICAL
+class DamageResult:
+	var damage_applied: float = 0.0
+	var damage_mitigated: float = 0.0
+	var is_critical: bool = false
+	var is_blocked: bool = false
+	var element: Element = Element.PHYSICAL
 
 ## Calcula o dano final após defesa, bônus, multiplicadores e imunidades.
 ##

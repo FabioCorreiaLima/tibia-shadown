@@ -15,7 +15,7 @@ func get_movement_vector() -> Vector2:
 	_movement_vector = Vector2(x, y)
 
 	if mobile_controls != null and mobile_controls.has_method("get_movement_vector"):
-		var mobile := mobile_controls.get_movement_vector()
+		var mobile: Variant = mobile_controls.get_movement_vector()
 		if mobile is Vector2:
 			_movement_vector += mobile
 

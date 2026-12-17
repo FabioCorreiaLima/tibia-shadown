@@ -20,16 +20,16 @@ const EXPECTED_SPELLS: Dictionary = {
 		"exura med ico", "exeta res", "utito tempo", "utamo tempo"
 	],
 	"paladin": [
-		"exevo mas san", "exori san", "exori con", "exura san",
+		"exori arco", "exevo mas san", "exori san", "exori con", "exura san",
 		"exura gran san", "utori con", "utori hur"
 	],
 	"sorcerer": [
-		"exevo vis hur", "exevo flam hur", "exevo max mort", "exevo mort ora",
+		"exori flam", "exevo vis hur", "exevo flam hur", "exevo max mort", "exevo mort ora",
 		"exevo gran mas vis", "exevo gran mas flam", "exura vita", "utamo vita",
 		"exori moe tempo", "exori kor tempo"
 	],
 	"druid": [
-		"exura sio", "exura gran mas res", "exevo frigo hur",
+		"exori frigo", "exura sio", "exura gran mas res", "exevo frigo hur",
 		"exevo gran frigo hur", "exevo tera hur", "exevo gran mas frigo",
 		"exevo gran mas tera", "utito dru", "utura sio"
 	]
