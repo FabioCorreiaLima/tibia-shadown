@@ -5,6 +5,17 @@ Mapa das tabelas, colunas e ligações do banco do jogo, lido do banco real em
 precisar consultar o banco toda vez. Só estrutura: nenhum dado, senha ou
 endereço do banco aqui.
 
+**Migração 009 ainda não aplicada:** `009_vocations_spells_talents.sql` está na
+`main`, mas só chega ao banco quando a API for publicada. Ela acrescenta em
+`home_vocation` as colunas `game_key`, `max_health`, `max_mana`,
+`mana_regeneration`, `movement_speed` e `defense`; em `home_spells` 18 colunas
+(`game_key`, `game_order`, `cooldown`, `damage`, `heal_amount`, `cast_type`,
+`element`, `duration`, `area_radius`, `projectile_speed`,
+`damage_buff_multiplier`, `defense_buff`, `speed_buff_multiplier`,
+`taunt_targets`, `support_target_group`, `unlocked_by_default`, `orbit`,
+`icon_key`) e 38 magias; e cria a tabela `home_talent_node`. Quando ela rodar,
+atualize as seções abaixo.
+
 **Mantenha atualizado:** todo PR que muda o banco (arquivo novo em
 `tibia-back-end/migrations/`) atualiza este arquivo no mesmo PR.
 
