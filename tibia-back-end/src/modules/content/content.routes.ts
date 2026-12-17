@@ -2,7 +2,7 @@ import type { FastifyInstance } from "fastify";
 import type { ContentService } from "./content.service.js";
 
 /**
- * Game content (items and merchants for now). Public: it holds no player data.
+ * Game content (items, merchants, vocations, spells and talents). Public: it holds no player data.
  * The game asks for the version first and downloads everything only when the
  * version changed.
  */

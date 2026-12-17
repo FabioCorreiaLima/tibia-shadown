@@ -1,5 +1,12 @@
 import type { Queryable } from "../../database/pool.js";
-import type { ContentItem, ContentMerchant, ContentRepository } from "./content.repository.js";
+import type {
+  ContentItem,
+  ContentMerchant,
+  ContentRepository,
+  ContentSpell,
+  ContentTalentNode,
+  ContentVocation,
+} from "./content.repository.js";
 
 interface ItemRow {
   game_key: string;
@@ -52,6 +59,111 @@ export function toContentItem(r: ItemRow): ContentItem {
   return item;
 }
 
+interface VocationRow {
+  game_key: string;
+  name: string;
+  description: string | null;
+  max_health: number;
+  max_mana: number;
+  mana_regeneration: number;
+  movement_speed: number;
+  defense: number;
+}
+
+/** Turns a home_vocation row into the vocation the game reads (the spell list is added later). */
+export function toContentVocation(r: VocationRow): Omit<ContentVocation, "spells"> {
+  return {
+    name: r.name,
+    description: r.description ?? "",
+    max_health: Number(r.max_health),
+    max_mana: Number(r.max_mana),
+    mana_regeneration: Number(r.mana_regeneration),
+    movement_speed: Number(r.movement_speed),
+    defense: Number(r.defense),
+  };
+}
+
+interface SpellRow {
+  game_key: string;
+  name: string;
+  spell_words: string;
+  vocation_key: string;
+  mana: number;
+  level: number;
+  cooldown: number;
+  damage: number;
+  heal_amount: number;
+  cast_type: string;
+  element: string;
+  duration: number;
+  area_radius: number;
+  projectile_speed: number;
+  damage_buff_multiplier: number;
+  defense_buff: number;
+  speed_buff_multiplier: number;
+  taunt_targets: boolean;
+  support_target_group: string;
+  unlocked_by_default: boolean;
+  orbit: boolean;
+  icon_key: string;
+}
+
+/** Turns a home_spells row into the spell the game reads, with the names of SpellData. */
+export function toContentSpell(r: SpellRow): ContentSpell {
+  return {
+    spell_name: r.spell_words,
+    display_name: r.name,
+    vocation: r.vocation_key,
+    mana_cost: Number(r.mana),
+    cooldown: Number(r.cooldown),
+    damage: Number(r.damage),
+    heal_amount: Number(r.heal_amount),
+    level_required: Number(r.level),
+    cast_type: r.cast_type,
+    element: r.element,
+    duration: Number(r.duration),
+    area_radius: Number(r.area_radius),
+    projectile_speed: Number(r.projectile_speed),
+    damage_buff_multiplier: Number(r.damage_buff_multiplier),
+    defense_buff: Number(r.defense_buff),
+    speed_buff_multiplier: Number(r.speed_buff_multiplier),
+    taunt_targets: r.taunt_targets,
+    support_target_group: r.support_target_group,
+    unlocked_by_default: r.unlocked_by_default,
+    orbit: r.orbit,
+    icon: r.icon_key,
+  };
+}
+
+interface TalentRow {
+  game_key: string;
+  title: string;
+  description: string;
+  col: number;
+  row: number;
+  parent_key: string | null;
+  level: number;
+  cost: number;
+  branch: string;
+  bonus: Record<string, number>;
+}
+
+/** Turns a home_talent_node row into the node the game reads. */
+export function toContentTalent(r: TalentRow): ContentTalentNode {
+  return {
+    id: r.game_key,
+    title: r.title,
+    desc: r.description,
+    col: Number(r.col),
+    row: Number(r.row),
+    parent: r.parent_key ?? "",
+    level: Number(r.level),
+    cost: Number(r.cost),
+    branch: r.branch,
+    bonus: r.bonus,
+  };
+}
+
 export class PgContentRepository implements ContentRepository {
   constructor(private readonly db: Queryable) {}
 
@@ -87,5 +199,38 @@ export class PgContentRepository implements ContentRepository {
       r.game_key,
       { name: r.name, items: Array.isArray(r.itens) ? r.itens.map((key) => String(key)) : [] },
     ]);
+  }
+
+  async vocations(): Promise<Array<[string, Omit<ContentVocation, "spells">]>> {
+    const { rows } = await this.db.query<VocationRow>(
+      `select game_key, name, description, max_health, max_mana, mana_regeneration, movement_speed, defense
+         from home_vocation
+        where game_key is not null
+        order by id`,
+    );
+    return rows.map((r) => [r.game_key, toContentVocation(r)]);
+  }
+
+  async spells(): Promise<Array<[string, ContentSpell]>> {
+    const { rows } = await this.db.query<SpellRow>(
+      `select s.game_key, s.name, s.spell_words, v.game_key as vocation_key, s.mana, s.level,
+              s.cooldown, s.damage, s.heal_amount, s.cast_type, s.element, s.duration, s.area_radius,
+              s.projectile_speed, s.damage_buff_multiplier, s.defense_buff, s.speed_buff_multiplier,
+              s.taunt_targets, s.support_target_group, s.unlocked_by_default, s.orbit, s.icon_key
+         from home_spells s
+         join home_vocation v on lower(v.name) = lower(s.vocation) and v.game_key is not null
+        where s.game_key is not null and s.status = true
+        order by s.game_order, s.id`,
+    );
+    return rows.map((r) => [r.game_key, toContentSpell(r)]);
+  }
+
+  async talents(): Promise<ContentTalentNode[]> {
+    const { rows } = await this.db.query<TalentRow>(
+      `select game_key, title, description, col, row, parent_key, level, cost, branch, bonus
+         from home_talent_node
+        order by game_order`,
+    );
+    return rows.map(toContentTalent);
   }
 }

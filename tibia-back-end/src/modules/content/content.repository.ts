@@ -32,10 +32,76 @@ export interface ContentMerchant {
   items: string[];
 }
 
+/** A vocation of the game: its stats and the keys of its spells, in the order it lists them. */
+export interface ContentVocation {
+  name: string;
+  description: string;
+  max_health: number;
+  max_mana: number;
+  mana_regeneration: number;
+  movement_speed: number;
+  defense: number;
+  spells: string[];
+}
+
+/**
+ * A spell. The names are the ones of the game's SpellData, so the game can fill
+ * a SpellData straight from it. cast_type and element are the enum names in
+ * lower case ("target", "fire"...).
+ */
+export interface ContentSpell {
+  spell_name: string;
+  display_name: string;
+  /** Game key of the vocation that owns the spell. */
+  vocation: string;
+  mana_cost: number;
+  cooldown: number;
+  damage: number;
+  heal_amount: number;
+  level_required: number;
+  cast_type: string;
+  element: string;
+  duration: number;
+  area_radius: number;
+  projectile_speed: number;
+  damage_buff_multiplier: number;
+  defense_buff: number;
+  speed_buff_multiplier: number;
+  taunt_targets: boolean;
+  support_target_group: string;
+  unlocked_by_default: boolean;
+  orbit: boolean;
+  /** Name of the icon image; the picture itself stays in the game. */
+  icon: string;
+}
+
+/** A node of the talent tree, in the shape of data/talents/talent_tree.json. */
+export interface ContentTalentNode {
+  id: string;
+  title: string;
+  desc: string;
+  col: number;
+  row: number;
+  /** Id of the node needed first; empty for the first node. */
+  parent: string;
+  level: number;
+  cost: number;
+  branch: string;
+  bonus: Record<string, number>;
+}
+
+export interface ContentTalents {
+  points_per_levels: number;
+  nodes: ContentTalentNode[];
+}
+
 export interface GameContent {
   version: number;
   items: Record<string, ContentItem>;
   merchants: Record<string, ContentMerchant>;
+  vocations: Record<string, ContentVocation>;
+  spells: Record<string, ContentSpell>;
+  talents: ContentTalents;
 }
 
 export interface ContentRepository {
@@ -44,4 +110,10 @@ export interface ContentRepository {
   /** Items in the game's order, keyed by the game's item key. */
   items(): Promise<Array<[string, ContentItem]>>;
   merchants(): Promise<Array<[string, ContentMerchant]>>;
+  /** The game's vocations, without their spell lists (the service adds them). */
+  vocations(): Promise<Array<[string, Omit<ContentVocation, "spells">]>>;
+  /** The spells of all vocations, in the order each vocation lists them. */
+  spells(): Promise<Array<[string, ContentSpell]>>;
+  /** The talent nodes, in the order of the tree. */
+  talents(): Promise<ContentTalentNode[]>;
 }
