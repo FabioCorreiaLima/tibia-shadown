@@ -35,22 +35,20 @@ func check_deal_damage() -> void:
 
 ## Aplica dano através do HealthComponent do jogador (se existir).
 func _apply_damage() -> void:
-	var owner := get_owner()
-	if owner == null:
+	var owner_node := get_owner()
+	if owner_node == null:
 		return
-	var health_component := owner.get_node_or_null("HealthComponent")
+	var health_component := owner_node.get_node_or_null("HealthComponent")
 	if health_component != null and health_component.has_method("damage"):
 		health_component.damage(damage_amount)
 		damage_dealt.emit()
 
 func _on_body_entered(body: Node2D) -> void:
-	if get_owner() == null:
+	var owner_node := get_owner() as Node2D
+	if owner_node == null:
 		return
-	var owner := get_owner() as Node2D
-	if owner == null:
-		return
-	var dash_component := owner.get_node_or_null("DashComponent")
-	if dash_component != null and dash_component.get("dashing", false):
+	var dash_component := owner_node.get_node_or_null("DashComponent")
+	if dash_component != null and dash_component.get("dashing") == true:
 		return
 
 	number_colliding_bodies += 1

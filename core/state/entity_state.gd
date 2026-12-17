@@ -1,5 +1,5 @@
 extends RefCounted
-class_name EntityState
+class_name EntityStateMachine
 
 ## Máquina de estado base para entidades (jogador, inimigos, bosses).
 ## Fornece transições controladas e sinais de mudança de estado.

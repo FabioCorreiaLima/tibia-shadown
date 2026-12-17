@@ -13,7 +13,7 @@ var _is_attacking: bool = false
 var _is_hurt: bool = false
 var _facing_direction: String = "down"
 
-signal animation_finished
+signal animation_finished(anim_name: StringName)
 signal attack_started
 signal attack_ended
 signal hurt_started
@@ -65,7 +65,11 @@ func play_animation(direction: Vector2, max_speed: float = 40.0) -> void:
 func play_attack(target_position: Vector2) -> void:
 	if player_texture == null:
 		return
-	var target_direction := target_position - global_position
+	var origin := Vector2.ZERO
+	var body := get_parent() as Node2D
+	if body != null:
+		origin = body.global_position
+	var target_direction := target_position - origin
 	var attack_animation := "attack"
 	if player_texture.has_directional_animations():
 		_facing_direction = _get_direction_suffix(target_direction)
@@ -125,7 +129,7 @@ func _get_direction_suffix(direction: Vector2) -> String:
 	return "down" if direction.y >= 0.0 else "up"
 
 ## Callback interno quando uma animação do AnimationPlayer termina.
-func _on_animation_finished(anim_name: String) -> void:
+func _on_animation_finished(anim_name: StringName) -> void:
 	if anim_name.begins_with("attack"):
 		finish_attack()
 	elif anim_name.begins_with("hitflash"):
