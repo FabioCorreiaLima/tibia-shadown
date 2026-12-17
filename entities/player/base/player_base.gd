@@ -66,7 +66,7 @@ func apply_vocation(data: VocationData) -> void:
 		if character_sprite != null:
 			character_sprite.visible = false
 	if spell_caster != null:
-		spell_caster.configure(data.spells, self, &"enemy")
+		spell_caster.configure(data.spells, self, Groups.ENEMY)
 	_update_health_bar()
 	_vocation_initialized = true
 

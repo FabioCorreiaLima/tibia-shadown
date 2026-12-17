@@ -42,7 +42,8 @@ func check_death():
 	if owner != null and owner.is_in_group(Groups.ENEMY):
 		var events := get_node_or_null("/root/GameEvents")
 		if events != null:
-			events.emit_enemy_killed()
+			var data: Resource = owner.get_game_data() if owner.has_method("get_game_data") else null
+			events.emit_enemy_killed(owner as Node2D, data)
 	died.emit()
 	owner.queue_free()
 

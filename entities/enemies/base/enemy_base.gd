@@ -85,6 +85,11 @@ func apply_enemy_data(data: EnemyData) -> void:
 	_update_health_bar()
 
 
+## Os dados do monstro (o chefão devolve o BossData), para o aviso de morte.
+func get_game_data() -> GameData:
+	return enemy_data
+
+
 func _die() -> void:
 	if _is_dead:
 		return

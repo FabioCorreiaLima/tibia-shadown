@@ -43,11 +43,14 @@ signal entity_died(entity: EntityBase)
 		return stats.immune_elements
 	set(value):
 		stats.immune_elements = value
+## A barra da cena. Quem desenha é o HealthBarComponent, criado no _ready.
 @export var health_bar: ProgressBar
 @export var visual_root: CanvasItem
 
 ## Components every entity has. Created here, so no scene needs to add them.
 var stats: StatsComponent = StatsComponent.new()
+## Desenha a barra de vida. Fica null quando a entidade não tem barra.
+var health_bar_component: HealthBarComponent = null
 var mana: ManaComponent = ManaComponent.new()
 var state_machine: StateMachine = StateMachine.new()
 
@@ -114,6 +117,7 @@ func _ready() -> void:
 		current_health = base_max_health
 	if health_bar == null:
 		health_bar = get_node_or_null("HealthBar") as ProgressBar
+	_setup_health_bar_component()
 	if visual_root == null:
 		visual_root = get_node_or_null("Visuals") as CanvasItem
 	_update_health_bar()
@@ -217,11 +221,25 @@ func _on_health_node_died() -> void:
 	_mark_dead()
 
 
+## Dados de jogo desta entidade (EnemyData, BossData...). A base não tem.
+func get_game_data() -> GameData:
+	return null
+
+
+func _setup_health_bar_component() -> void:
+	health_bar_component = get_node_or_null("HealthBarComponent") as HealthBarComponent
+	if health_bar_component == null and health_bar != null:
+		health_bar_component = HealthBarComponent.new()
+		health_bar_component.name = "HealthBarComponent"
+		# A barra das entidades fica sempre à mostra, como antes.
+		health_bar_component.show_only_when_damaged = false
+		health_bar_component.bar = health_bar
+		add_child(health_bar_component)
+
+
 func _update_health_bar() -> void:
-	if health_bar == null:
-		return
-	health_bar.max_value = 1.0
-	health_bar.value = current_health / maxf(base_max_health, 1.0)
+	if health_bar_component != null:
+		health_bar_component.set_health(current_health, base_max_health)
 
 
 func _play_hit_feedback() -> void:

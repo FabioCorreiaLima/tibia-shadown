@@ -66,9 +66,8 @@ func _ready() -> void:
 	hurtbox_area.body_exited.connect(on_body_exited)
 	damage_interval_timer.timeout.connect(on_damage_interval_timer_timeout)
 	health_component.health_decreased.connect(on_health_decreased)
-	health_component.health_changed.connect(on_health_changed)
 	GameEvents.ability_upgrade_added.connect(on_ability_upgrade_added)
-	health_bar.set_value(health_component.get_health_percent())
+	_update_health_bar()
 	GameEvents.emit_player_spawned(self)
 	
 func _process(delta: float) -> void:
@@ -183,9 +182,6 @@ func check_deal_damage() -> void:
 	health_component.damage(1)
 	damage_interval_timer.start()
 
-func update_health_display():
-	health_bar.value = health_component.get_health_percent()
-	
 func on_body_entered(body: Node2D) -> void:
 	if combat_handler != null:
 		combat_handler._on_body_entered(body)
@@ -208,12 +204,8 @@ func on_damage_interval_timer_timeout() -> void:
 
 func on_health_decreased() -> void:
 	GameEvents.emit_player_damaged()
-	update_health_display()
 	_play_hurt()
 	$HitRandomStreamPlayer.play_random()
-
-func on_health_changed() -> void:
-	update_health_display()
 
 func on_ability_upgrade_added(ability_upgrade: AbilityUpgrade, current_upgrades: Dictionary) -> void:
 	if ability_upgrade is Ability:

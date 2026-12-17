@@ -78,6 +78,7 @@ números próprios; junta componentes e oferece atalhos para eles:
 | `StatsComponent` | criado pela `EntityBase` (`core/components/stats_component/`) | Defesa, velocidade, multiplicadores de dano e de movimento, imunidades e buffs de magia. |
 | `ManaComponent` | criado pela `EntityBase` (`core/components/mana_component/`) | Mana, gasto, recuperação e regeneração por segundo. |
 | `StateMachine` | criada pela `EntityBase` (`core/state/state_machine.gd`) | Parado, andando, atacando, atordoado, morto. Morto não muda mais. |
+| `HealthBarComponent` | criado pela `EntityBase` quando a cena tem um nó `HealthBar` (`core/components/health_bar_component/`) | Desenha a barra de vida acima da entidade. |
 | `DamageCalculator` | funções estáticas (`core/combat/damage_calculator.gd`) | A conta única de dano: defesa, imunidade, multiplicador e crítico. |
 
 `take_damage(dano, elemento)` passa pelo `DamageCalculator` e depois chama
@@ -90,8 +91,9 @@ Os nomes de grupo ficam em `core/groups.gd` (`Groups.PLAYER`, `Groups.ENEMY`,
 
 O autoload `GameEvents` é o barramento de eventos do jogo. Além dos sinais de
 experiência, melhoria, dano no jogador e monstro morto, ele avisa
-`player_spawned(jogador)`, `player_died`, `stage_started(cena)` e
-`stage_cleared(cena)`.
+`player_spawned(jogador)`, `player_died`, `stage_started(cena)`,
+`stage_cleared(cena)` e `enemy_died(monstro, dados)`, que diz qual monstro morreu
+e leva o `EnemyData` (ou `BossData`) dele.
 
 Os recursos de dados (`VocationData`, `SpellData`, `EnemyData`, `BossData`,
 `BossPhaseData`) herdam de `GameData` (`core/data/game_data.gd`), que dá a todos

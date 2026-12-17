@@ -21,6 +21,8 @@ func _run() -> void:
 	_groups()
 	_game_data()
 	_game_events()
+	_health_bar()
+	await _enemy_death_event()
 	if problems == 0:
 		print("BASE_ARCHITECTURE_TEST_PASSED")
 		quit(0)
@@ -135,3 +137,46 @@ func _game_events() -> void:
 	events.emit_stage_started(&"res://world/stages/dark_forest.tscn")
 	_check(events.stage_kills == 0, "stage start resets kills")
 	_check(seen[0] == "res://world/stages/dark_forest.tscn", "stage_started sent")
+
+
+func _health_bar() -> void:
+	var entity := EntityBase.new()
+	entity.base_max_health = 50.0
+	var bar := ProgressBar.new()
+	bar.name = "HealthBar"
+	entity.add_child(bar)
+	root.add_child(entity)
+	_check(entity.health_bar_component != null, "entity with a HealthBar gets a HealthBarComponent")
+	entity.take_damage(25.0)
+	_check(is_equal_approx(bar.value, 0.5), "the component draws the bar")
+	_check(bar.visible, "entity bar stays visible")
+	var plain := EntityBase.new()
+	root.add_child(plain)
+	_check(plain.health_bar_component == null, "no bar, no component")
+	entity.queue_free()
+	plain.queue_free()
+
+
+func _enemy_death_event() -> void:
+	var data := EnemyData.new()
+	data.display_name = "Teste"
+	var enemy := EnemyBase.new()
+	enemy.add_to_group(Groups.ENEMY)
+	var health := HealthComponent.new()
+	health.name = "HealthComponent"
+	health.max_health = 5.0
+	enemy.add_child(health)
+	health.owner = enemy
+	root.add_child(enemy)
+	enemy.enemy_data = data
+	var got := [null, null]
+	var events := root.get_node("GameEvents")
+	var listener := func(who: Node2D, what: Resource) -> void:
+		got[0] = who
+		got[1] = what
+	events.enemy_died.connect(listener)
+	health.damage(10.0)
+	await process_frame
+	events.enemy_died.disconnect(listener)
+	_check(got[0] == enemy, "enemy_died says which monster died")
+	_check(got[1] == data, "enemy_died carries the monster data")
