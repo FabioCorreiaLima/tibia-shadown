@@ -1,0 +1,23 @@
+class_name Groups
+extends RefCounted
+## Nomes dos grupos da cena num lugar só, no lugar das strings escritas à mão.
+## Uso: get_tree().get_first_node_in_group(Groups.PLAYER) ou Groups.first_player(self).
+
+const PLAYER := &"player"
+const ENEMY := &"enemy"
+const BOSS := &"boss"
+const NPC := &"npc"
+const ENTITIES_LAYER := &"entities_layer"
+const FOREGROUND_LAYER := &"foreground_layer"
+
+
+static func first_player(from: Node) -> Node2D:
+	if from == null or not from.is_inside_tree():
+		return null
+	return from.get_tree().get_first_node_in_group(PLAYER) as Node2D
+
+
+static func enemies(from: Node) -> Array[Node]:
+	if from == null or not from.is_inside_tree():
+		return []
+	return from.get_tree().get_nodes_in_group(ENEMY)
