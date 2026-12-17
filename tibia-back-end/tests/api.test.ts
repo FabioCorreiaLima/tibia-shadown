@@ -120,7 +120,9 @@ describe("players, saves and stages", () => {
     const unknownField = await app.inject({ method: "PATCH", url: `/players/${player.id}/progress`, headers: auth(token), payload: { isAdmin: true } });
     expect(unknownField.statusCode).toBe(400);
 
-    expect((await app.inject({ method: "GET", url: `/players/${player.id}/state`, headers: auth(token) })).statusCode).toBe(204);
+    const empty = await app.inject({ method: "GET", url: `/players/${player.id}/state`, headers: auth(token) });
+    expect(empty.statusCode).toBe(200);
+    expect(empty.json()).toEqual({ state: null });
     const state = { current_class: "sorcerer", inventory: { bank_gold: 120 } };
     const put = await app.inject({ method: "PUT", url: `/players/${player.id}/state`, headers: auth(token), payload: { state } });
     expect(put.statusCode).toBe(200);
