@@ -12,7 +12,17 @@ enum EntityState {
 	DEAD
 }
 
-@export var base_max_health: float = 100.0
+## Vida máxima. Se a entidade tem um filho HealthComponent (o jogador e os
+## inimigos antigos), ele guarda a vida e esta propriedade lê e escreve nele,
+## para existir uma fonte só.
+@export var base_max_health: float = 100.0:
+	get:
+		return _health_node.max_health if _health_node != null else _own_max_health
+	set(value):
+		if _health_node != null:
+			_health_node.max_health = value
+		else:
+			_own_max_health = value
 @export var base_max_mana: float = 100.0
 @export var base_movement_speed: float = 80.0
 @export var base_defense: float = 0.0
@@ -22,7 +32,15 @@ enum EntityState {
 @export var health_bar: ProgressBar
 @export var visual_root: CanvasItem
 
-var current_health: float
+## Vida atual. Mesma regra de base_max_health: com HealthComponent, lê e escreve nele.
+var current_health: float:
+	get:
+		return _health_node.current_health if _health_node != null else _own_health
+	set(value):
+		if _health_node != null:
+			_health_node.current_health = value
+		else:
+			_own_health = value
 var current_mana: float
 var state: EntityState = EntityState.IDLE
 var base_damage_multiplier: float = 1.0
@@ -34,10 +52,18 @@ var bonus_defense: float = 0.0
 var _active_buffs: Dictionary = {}
 var _next_buff_id: int = 0
 var _is_dead: bool = false
+var _health_node: HealthComponent = null
+var _own_health: float = 0.0
+var _own_max_health: float = 100.0
 
 
 func _ready() -> void:
-	current_health = base_max_health
+	_health_node = get_node_or_null("HealthComponent") as HealthComponent
+	if _health_node != null:
+		_health_node.health_changed.connect(_on_health_node_changed)
+		_health_node.died.connect(_on_health_node_died)
+	else:
+		current_health = base_max_health
 	current_mana = base_max_mana
 	if health_bar == null:
 		health_bar = get_node_or_null("HealthBar") as ProgressBar
@@ -58,6 +84,10 @@ func take_damage(amount: float, element: int = -1) -> float:
 	var mitigated_damage := maxf(amount - maxf(base_defense + bonus_defense, 0.0), 0.0)
 	if mitigated_damage <= 0.0:
 		return 0.0
+	if _health_node != null:
+		# O HealthComponent avisa a mudança, trata a morte e o efeito de dano.
+		_health_node.damage(mitigated_damage)
+		return mitigated_damage
 	current_health = maxf(current_health - mitigated_damage, 0.0)
 	_update_health_bar()
 	health_changed.emit(current_health, base_max_health)
@@ -71,6 +101,9 @@ func heal(amount: float) -> float:
 	if _is_dead or amount <= 0.0:
 		return 0.0
 	var previous_health := current_health
+	if _health_node != null:
+		_health_node.heal(amount)
+		return current_health - previous_health
 	current_health = minf(current_health + amount, base_max_health)
 	var healed_amount := current_health - previous_health
 	if healed_amount > 0.0:
@@ -134,6 +167,20 @@ func _die() -> void:
 	state = EntityState.DEAD
 	entity_died.emit(self)
 	queue_free()
+
+
+func _on_health_node_changed() -> void:
+	_update_health_bar()
+	health_changed.emit(current_health, base_max_health)
+
+
+## O HealthComponent já remove a entidade da cena; aqui só marcamos a morte.
+func _on_health_node_died() -> void:
+	if _is_dead:
+		return
+	_is_dead = true
+	state = EntityState.DEAD
+	entity_died.emit(self)
 
 
 func _update_health_bar() -> void:

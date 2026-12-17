@@ -71,30 +71,6 @@ func apply_vocation(data: VocationData) -> void:
 	_vocation_initialized = true
 
 
-func take_damage(amount: float, element: int = -1) -> float:
-	var legacy_health := get_node_or_null("HealthComponent")
-	if legacy_health == null or not legacy_health.has_method("damage"):
-		return super.take_damage(amount, element)
-	if _is_dead or amount <= 0.0 or is_element_immune(element):
-		return 0.0
-	var applied_damage := maxf(amount - maxf(base_defense + bonus_defense, 0.0), 0.0)
-	if applied_damage <= 0.0:
-		return 0.0
-	legacy_health.call("damage", applied_damage)
-	return applied_damage
-
-
-func heal(amount: float) -> float:
-	var legacy_health := get_node_or_null("HealthComponent")
-	if legacy_health == null or not legacy_health.has_method("heal"):
-		return super.heal(amount)
-	if _is_dead or amount <= 0.0:
-		return 0.0
-	var previous_health := float(legacy_health.get("current_health"))
-	legacy_health.call("heal", amount)
-	return float(legacy_health.get("current_health")) - previous_health
-
-
 func _play_movement_animation(direction: Vector2) -> void:
 	if character_sprite == null or character_sprite.sprite_frames == null:
 		return

@@ -85,18 +85,6 @@ func apply_enemy_data(data: EnemyData) -> void:
 	_update_health_bar()
 
 
-func take_damage(amount: float, element: int = -1) -> float:
-	if enemy_data != null:
-		return super.take_damage(amount, element)
-	var legacy_health := get_node_or_null("HealthComponent")
-	if legacy_health == null or not legacy_health.has_method("damage"):
-		return super.take_damage(amount, element)
-	if is_element_immune(element):
-		return 0.0
-	legacy_health.call("damage", amount)
-	return amount
-
-
 func _die() -> void:
 	if _is_dead:
 		return
