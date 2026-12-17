@@ -30,6 +30,8 @@ import { PgStageRepository } from "./modules/stages/stage.pg-repository.js";
 import { StageService } from "./modules/stages/stage.service.js";
 import { PgGemRepository } from "./modules/gems/gem.pg-repository.js";
 import { GemService } from "./modules/gems/gem.service.js";
+import { PgContentRepository } from "./modules/content/content.pg-repository.js";
+import { ContentService } from "./modules/content/content.service.js";
 
 /**
  * Everything the routes need. Required parts carry the game's core flow;
@@ -50,6 +52,7 @@ export interface AppServices {
   monsters?: MonsterService;
   spells?: SpellRepository;
   market?: MarketRepository;
+  content?: ContentService;
 }
 
 /** Wires the PostgreSQL repositories into the services. The only place that knows both. */
@@ -75,5 +78,6 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     monsters: new MonsterService(new PgMonsterRepository(db)),
     spells,
     market: new PgMarketRepository(db),
+    content: new ContentService(new PgContentRepository(db)),
   };
 }

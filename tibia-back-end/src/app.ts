@@ -15,6 +15,7 @@ import { stageRoutes } from "./modules/stages/stage.routes.js";
 import { gemRoutes } from "./modules/gems/gem.routes.js";
 import { inventoryRoutes } from "./modules/inventory/inventory.routes.js";
 import { itemRoutes } from "./modules/items/item.routes.js";
+import { contentRoutes } from "./modules/content/content.routes.js";
 import { vocationRoutes } from "./modules/vocations/vocation.routes.js";
 import { worldRoutes } from "./modules/world/world.routes.js";
 import { npcRoutes } from "./modules/npcs/npc.routes.js";
@@ -72,6 +73,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   if (s.monsters) await app.register(monsterRoutes, { monsters: s.monsters });
   if (s.spells) await app.register(spellRoutes, { spells: s.spells });
   if (s.market) await app.register(marketRoutes, { market: s.market });
+  if (s.content) await app.register(contentRoutes, { content: s.content });
 
   // The online world lives in the same process, behind the same login.
   const world = new GameWorld(s.stages, clock);

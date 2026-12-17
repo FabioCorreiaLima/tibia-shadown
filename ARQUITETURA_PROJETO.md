@@ -447,7 +447,7 @@ O `DatabaseManager` emite sinais `database_loaded`, `vocation_data_loaded` e `sp
 
 ## Equipamentos, cidade e modo online
 
-- **Itens:** `items/data/items.json` traz 107 itens (espadas, machados, clavas, arcos, bestas, lanças, munição, varinhas, bastões, escudos, grimórios, capacetes, armaduras, calças, botas, amuletos, anéis e consumíveis), com nível, vocação, raridade e atributos. A lista e os ícones são gerados por `python3 tools/items/build_items.py`; para criar um item, acrescente uma linha lá. `ItemDatabase` lê o JSON.
+- **Itens:** `items/data/items.json` traz 107 itens (espadas, machados, clavas, arcos, bestas, lanças, munição, varinhas, bastões, escudos, grimórios, capacetes, armaduras, calças, botas, amuletos, anéis e consumíveis), com nível, vocação, raridade, atributos e durabilidade. A lista e os ícones são gerados por `python3 tools/items/build_items.py`; para criar um item, acrescente uma linha lá. `ItemDatabase` lê o JSON.
 - **Mochila e equipamento:** `PlayerInventory` (autoload) guarda bolsa, equipamento, munição, banco e recompensa diária. Itens de outra vocação ou de nível acima não podem ser equipados. Os atributos equipados entram na caçada (`player.gd` e as habilidades de espada e machado), e a vitória dá espólio.
 - **Cidade:** `world/town/hub_world.tscn` abre depois da escolha do personagem. Tem Mercador, Ferreira, Maga (lojas com estoques diferentes), Banqueira, Mestra de missões (recompensa diária) e um portal. O mapa e os NPCs são gerados por `python3 tools/world/build_hub_map.py` (`world/town/data/hub_layout.json`).
 - **Fases do portal:** `world/stages/stage_registry.gd`. Uma fase com `scene` vazio aparece como "Em breve"; basta preencher o caminho da cena quando ela existir.
@@ -483,6 +483,25 @@ No Godot, o autoload `ApiClient` (`autoload/api_client.gd`) faz as chamadas:
 Se a API não responder, o jogo segue offline com o save local. O endereço fica em
 `project.godot` (`tibia/api/base_url`) ou em `user://api.cfg`.
 Teste: `tests/api_client_test.gd` roda contra `tibia-back-end/tests/e2e/memory-server.ts`.
+
+### Conteúdo do jogo vindo do banco (fase 2)
+
+Itens e mercadores ficam nas tabelas `home_item`, `home_npc` e
+`home_npcitemssells` do banco (migração `008_items_in_home_tables.sql`). A
+tabela `home_content_version` guarda o número da versão do conteúdo; quem muda
+um item aumenta esse número.
+
+- A API entrega `GET /content/version` e `GET /content` (públicas, sem dados de jogador).
+- O autoload `ContentService` usa a cópia salva em `user://content.json`, pergunta a
+  versão ao servidor e baixa tudo só quando ela mudou. Depois avisa com
+  `GameEvents.content_updated`.
+- `ItemDatabase` lê o que o `ContentService` entrega. Sem servidor e sem cópia,
+  usa `items/data/items.json`, que continua indo com o jogo.
+- `durability` (coluna `max_durability`) é a durabilidade de um item novo; anéis,
+  amuletos, munição e consumíveis não têm. O desgaste de cada item do jogador e o
+  conserto no ferreiro ainda não existem.
+- `tools/content/build_items_migration.py` gera a migração a partir do
+  `items.json`; `migrations/undo/008_undo.sql` desfaz tudo à mão.
 
 ## Chefões e moradores novos
 

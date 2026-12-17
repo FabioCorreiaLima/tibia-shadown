@@ -13,7 +13,8 @@
    "sell": 6,
    "desc": "Já viu dias melhores, mas ainda corta.",
    "attack": 7,
-   "defense": 5
+   "defense": 5,
+   "durability": 100
   },
   "sword_short": {
    "name": "Espada Curta",
@@ -29,7 +30,8 @@
    "sell": 15,
    "desc": "Lâmina simples de ferro, boa para quem está começando.",
    "attack": 10,
-   "defense": 8
+   "defense": 8,
+   "durability": 100
   },
   "sword_steel": {
    "name": "Espada de Aço",
@@ -44,7 +46,8 @@
    "sell": 105,
    "desc": "Forjada nas oficinas da cidade, equilibrada e resistente.",
    "attack": 16,
-   "defense": 12
+   "defense": 12,
+   "durability": 150
   },
   "sword_crimson": {
    "name": "Sabre Rubro",
@@ -59,7 +62,8 @@
    "sell": 375,
    "desc": "Curvo e rápido, pintado com o sangue de batalhas antigas.",
    "attack": 24,
-   "defense": 16
+   "defense": 16,
+   "durability": 150
   },
   "sword_dusk": {
    "name": "Espada do Crepúsculo",
@@ -75,7 +79,8 @@
    "desc": "Brilha fraco quando o sol se põe.",
    "attack": 32,
    "defense": 20,
-   "bonus": "+1 espada"
+   "bonus": "+1 espada",
+   "durability": 200
   },
   "sword_fire": {
    "name": "Lâmina Flamejante",
@@ -91,7 +96,8 @@
    "desc": "O metal nunca esfria. Queima quem estiver no caminho.",
    "attack": 38,
    "defense": 22,
-   "element": "Fogo +8"
+   "element": "Fogo +8",
+   "durability": 300
   },
   "sword_runic": {
    "name": "Montante Rúnico",
@@ -107,7 +113,8 @@
    "desc": "Runas antigas correm pela lâmina de duas mãos.",
    "attack": 44,
    "defense": 26,
-   "hands": 2
+   "hands": 2,
+   "durability": 300
   },
   "sword_celestial": {
    "name": "Espada Celestial",
@@ -123,7 +130,8 @@
    "desc": "Dizem que caiu do céu numa noite sem lua.",
    "attack": 50,
    "defense": 32,
-   "bonus": "+3 espada"
+   "bonus": "+3 espada",
+   "durability": 400
   },
   "axe_hatchet": {
    "name": "Machadinha",
@@ -138,7 +146,8 @@
    "sell": 10,
    "desc": "Corta lenha e, às vezes, goblins.",
    "attack": 9,
-   "defense": 5
+   "defense": 5,
+   "durability": 100
   },
   "axe": {
    "name": "Machado de Batalha",
@@ -153,7 +162,8 @@
    "sell": 160,
    "desc": "Pesado, mas abre caminho entre escudos.",
    "attack": 20,
-   "defense": 10
+   "defense": 10,
+   "durability": 150
   },
   "axe_executioner": {
    "name": "Machado do Carrasco",
@@ -169,7 +179,8 @@
    "desc": "Ninguém gosta de ver esse machado de perto.",
    "attack": 28,
    "defense": 12,
-   "hands": 2
+   "hands": 2,
+   "durability": 200
   },
   "axe_frost": {
    "name": "Machado Glacial",
@@ -185,7 +196,8 @@
    "desc": "Deixa uma trilha de gelo a cada golpe.",
    "attack": 34,
    "defense": 16,
-   "element": "Gelo +6"
+   "element": "Gelo +6",
+   "durability": 200
   },
   "axe_dwarven": {
    "name": "Ceifador Anão",
@@ -201,7 +213,8 @@
    "desc": "Obra-prima das forjas sob a montanha.",
    "attack": 47,
    "defense": 24,
-   "bonus": "+3 machado"
+   "bonus": "+3 machado",
+   "durability": 400
   },
   "club_wood": {
    "name": "Clava de Madeira",
@@ -216,7 +229,8 @@
    "sell": 8,
    "desc": "Um galho grosso e muita vontade.",
    "attack": 8,
-   "defense": 6
+   "defense": 6,
+   "durability": 100
   },
   "mace": {
    "name": "Maça Cravejada",
@@ -231,7 +245,8 @@
    "sell": 275,
    "desc": "Cravos de aço que amassam qualquer armadura.",
    "attack": 22,
-   "defense": 14
+   "defense": 14,
+   "durability": 150
   },
   "hammer_war": {
    "name": "Martelo de Guerra",
@@ -247,7 +262,8 @@
    "desc": "Faz tremer o chão a cada golpe.",
    "attack": 30,
    "defense": 18,
-   "hands": 2
+   "hands": 2,
+   "durability": 200
   },
   "hammer_thunder": {
    "name": "Martelo Trovejante",
@@ -263,7 +279,8 @@
    "desc": "Faíscas saltam da cabeça do martelo.",
    "attack": 40,
    "defense": 22,
-   "element": "Energia +8"
+   "element": "Energia +8",
+   "durability": 300
   },
   "club_titan": {
    "name": "Clava do Titã",
@@ -279,7 +296,8 @@
    "desc": "Só os mais fortes conseguem erguê-la.",
    "attack": 48,
    "defense": 28,
-   "bonus": "+3 clava"
+   "bonus": "+3 clava",
+   "durability": 400
   },
   "spear": {
    "name": "Lança",
@@ -294,7 +312,8 @@
    "sell": 5,
    "desc": "Pode ser arremessada e recolhida depois.",
    "attack": 12,
-   "range": 4
+   "range": 4,
+   "durability": 100
   },
   "bow": {
    "name": "Arco de Caça",
@@ -310,7 +329,8 @@
    "desc": "Madeira flexível e corda trançada. Usa flechas.",
    "attack": 14,
    "range": 6,
-   "hands": 2
+   "hands": 2,
+   "durability": 100
   },
   "crossbow_light": {
    "name": "Besta Leve",
@@ -326,7 +346,8 @@
    "desc": "Dispara virotes com força e precisão.",
    "attack": 18,
    "range": 6,
-   "hands": 2
+   "hands": 2,
+   "durability": 150
   },
   "spear_royal": {
    "name": "Lança Real",
@@ -341,7 +362,8 @@
    "sell": 450,
    "desc": "A lança da guarda do rei.",
    "attack": 30,
-   "range": 4
+   "range": 4,
+   "durability": 150
   },
   "bow_elven": {
    "name": "Arco Élfico",
@@ -358,7 +380,8 @@
    "attack": 24,
    "range": 7,
    "hands": 2,
-   "bonus": "+2 distância"
+   "bonus": "+2 distância",
+   "durability": 200
   },
   "crossbow_heavy": {
    "name": "Besta Pesada",
@@ -374,7 +397,8 @@
    "desc": "Atravessa armaduras de placas.",
    "attack": 30,
    "range": 6,
-   "hands": 2
+   "hands": 2,
+   "durability": 200
   },
   "bow_solar": {
    "name": "Arco Solar",
@@ -391,7 +415,8 @@
    "attack": 38,
    "range": 7,
    "hands": 2,
-   "element": "Sagrado +8"
+   "element": "Sagrado +8",
+   "durability": 400
   },
   "arrow": {
    "name": "Flecha",
@@ -483,7 +508,8 @@
    "desc": "Solta pequenas faíscas azuis.",
    "damage": "8-18",
    "element": "Energia",
-   "range": 3
+   "range": 3,
+   "durability": 100
   },
   "wand_vortex": {
    "name": "Varinha do Vórtice",
@@ -499,7 +525,8 @@
    "desc": "Gira o ar em pequenos redemoinhos.",
    "damage": "13-25",
    "element": "Energia",
-   "range": 3
+   "range": 3,
+   "durability": 150
   },
   "wand_ember": {
    "name": "Varinha das Brasas",
@@ -515,7 +542,8 @@
    "desc": "A ponta brilha como carvão aceso.",
    "damage": "18-34",
    "element": "Fogo",
-   "range": 3
+   "range": 3,
+   "durability": 150
   },
   "wand_storm": {
    "name": "Varinha da Tempestade",
@@ -531,7 +559,8 @@
    "desc": "Raios presos em cristal violeta.",
    "damage": "24-42",
    "element": "Energia",
-   "range": 3
+   "range": 3,
+   "durability": 200
   },
   "wand_inferno": {
    "name": "Varinha do Inferno",
@@ -547,7 +576,8 @@
    "desc": "Quente demais para segurar sem luvas.",
    "damage": "30-50",
    "element": "Fogo",
-   "range": 3
+   "range": 3,
+   "durability": 200
   },
   "staff_arcane": {
    "name": "Cajado Arcano",
@@ -564,7 +594,8 @@
    "damage": "38-62",
    "element": "Morte",
    "range": 3,
-   "hands": 2
+   "hands": 2,
+   "durability": 300
   },
   "wand_abyss": {
    "name": "Varinha Abissal",
@@ -580,7 +611,8 @@
    "desc": "Sussurra em línguas esquecidas.",
    "damage": "48-78",
    "element": "Morte",
-   "range": 4
+   "range": 4,
+   "durability": 400
   },
   "rod_moss": {
    "name": "Bastão de Musgo",
@@ -596,7 +628,8 @@
    "desc": "Ainda cresce musgo nele.",
    "damage": "8-18",
    "element": "Terra",
-   "range": 3
+   "range": 3,
+   "durability": 100
   },
   "rod_frost": {
    "name": "Bastão Gélido",
@@ -612,7 +645,8 @@
    "desc": "Frio ao toque, mesmo no verão.",
    "damage": "13-25",
    "element": "Gelo",
-   "range": 3
+   "range": 3,
+   "durability": 150
   },
   "rod_roots": {
    "name": "Bastão das Raízes",
@@ -628,7 +662,8 @@
    "desc": "Raízes se enrolam no cabo.",
    "damage": "18-34",
    "element": "Terra",
-   "range": 3
+   "range": 3,
+   "durability": 150
   },
   "staff_wood": {
    "name": "Cajado da Floresta",
@@ -645,7 +680,8 @@
    "damage": "24-42",
    "element": "Terra",
    "range": 3,
-   "bonus": "+8% cura"
+   "bonus": "+8% cura",
+   "durability": 200
   },
   "rod_glacier": {
    "name": "Bastão Glacial",
@@ -661,7 +697,8 @@
    "desc": "Congela o ar ao redor do alvo.",
    "damage": "30-50",
    "element": "Gelo",
-   "range": 3
+   "range": 3,
+   "durability": 200
   },
   "rod_ancient": {
    "name": "Bastão Ancestral",
@@ -677,7 +714,8 @@
    "desc": "Passado de druida em druida por mil anos.",
    "damage": "48-78",
    "element": "Terra",
-   "range": 4
+   "range": 4,
+   "durability": 400
   },
   "shield_wood": {
    "name": "Escudo de Madeira",
@@ -692,7 +730,8 @@
    "price": 40,
    "sell": 10,
    "desc": "Tábuas reforçadas com um disco de ferro.",
-   "defense": 10
+   "defense": 10,
+   "durability": 100
   },
   "shield_bronze": {
    "name": "Escudo de Bronze",
@@ -707,7 +746,8 @@
    "price": 180,
    "sell": 45,
    "desc": "Redondo e brilhante.",
-   "defense": 14
+   "defense": 14,
+   "durability": 100
   },
   "shield_iron": {
    "name": "Escudo de Ferro",
@@ -722,7 +762,8 @@
    "price": 520,
    "sell": 130,
    "desc": "Chapa grossa que segura golpes pesados.",
-   "defense": 18
+   "defense": 18,
+   "durability": 150
   },
   "shield_guardian": {
    "name": "Escudo do Guardião",
@@ -737,7 +778,8 @@
    "price": 1600,
    "sell": 400,
    "desc": "Usado pelos guardas dos portões.",
-   "defense": 23
+   "defense": 23,
+   "durability": 150
   },
   "shield_tower": {
    "name": "Escudo de Torre",
@@ -751,7 +793,8 @@
    "price": 4200,
    "sell": 1050,
    "desc": "Grande como uma porta.",
-   "defense": 28
+   "defense": 28,
+   "durability": 200
   },
   "shield_dragon": {
    "name": "Escudo do Dragão",
@@ -767,7 +810,8 @@
    "sell": 2750,
    "desc": "Feito com escamas de um dragão verde.",
    "defense": 33,
-   "bonus": "+5% resistência a fogo"
+   "bonus": "+5% resistência a fogo",
+   "durability": 300
   },
   "shield_royal": {
    "name": "Escudo Real",
@@ -783,7 +827,8 @@
    "sell": 8000,
    "desc": "Carrega o brasão da antiga guarda do reino.",
    "defense": 38,
-   "bonus": "+5% resistência a tudo"
+   "bonus": "+5% resistência a tudo",
+   "durability": 400
   },
   "spellbook": {
    "name": "Grimório",
@@ -799,7 +844,8 @@
    "sell": 38,
    "desc": "Feitiços básicos anotados à mão.",
    "defense": 8,
-   "bonus": "+5 mana"
+   "bonus": "+5 mana",
+   "durability": 100
   },
   "spellbook_tides": {
    "name": "Grimório das Marés",
@@ -815,7 +861,8 @@
    "sell": 1500,
    "desc": "As páginas nunca secam.",
    "defense": 16,
-   "bonus": "+3 nível mágico"
+   "bonus": "+3 nível mágico",
+   "durability": 200
   },
   "spellbook_shadow": {
    "name": "Tomo das Sombras",
@@ -831,7 +878,8 @@
    "sell": 4500,
    "desc": "Escrito com tinta que não reflete luz.",
    "defense": 20,
-   "bonus": "+5 nível mágico"
+   "bonus": "+5 nível mágico",
+   "durability": 300
   },
   "helmet_leather": {
    "name": "Capacete de Couro",
@@ -843,7 +891,8 @@
    "price": 25,
    "sell": 6,
    "desc": "Couro curtido que protege de arranhões.",
-   "armor": 1
+   "armor": 1,
+   "durability": 100
   },
   "helmet_bronze": {
    "name": "Capacete de Bronze",
@@ -858,7 +907,8 @@
    "price": 160,
    "sell": 40,
    "desc": "Simples, mas segura uma pancada.",
-   "armor": 3
+   "armor": 3,
+   "durability": 100
   },
   "helmet_steel": {
    "name": "Elmo de Aço",
@@ -873,7 +923,8 @@
    "price": 1100,
    "sell": 275,
    "desc": "Elmo com viseira e uma pluma vermelha.",
-   "armor": 6
+   "armor": 6,
+   "durability": 150
   },
   "helmet_warrior": {
    "name": "Elmo do Guerreiro",
@@ -888,7 +939,8 @@
    "sell": 1250,
    "desc": "Chifres de touro sobre aço escurecido.",
    "armor": 8,
-   "bonus": "+1 espada, machado e clava"
+   "bonus": "+1 espada, machado e clava",
+   "durability": 200
   },
   "helmet_winged": {
    "name": "Elmo Alado",
@@ -903,7 +955,8 @@
    "sell": 1550,
    "desc": "Asas prateadas que cortam o vento.",
    "armor": 7,
-   "bonus": "+2 distância"
+   "bonus": "+2 distância",
+   "durability": 200
   },
   "helmet_dragon": {
    "name": "Elmo do Dragão",
@@ -918,7 +971,8 @@
    "price": 14000,
    "sell": 3500,
    "desc": "Moldado no crânio de um dragão jovem.",
-   "armor": 10
+   "armor": 10,
+   "durability": 300
   },
   "hood_mage": {
    "name": "Capuz Místico",
@@ -934,7 +988,8 @@
    "sell": 95,
    "desc": "Tecido encantado que guarda energia mágica.",
    "armor": 2,
-   "bonus": "+5 mana"
+   "bonus": "+5 mana",
+   "durability": 100
   },
   "hat_wizard": {
    "name": "Chapéu do Mago",
@@ -950,7 +1005,8 @@
    "sell": 350,
    "desc": "Pontudo e cheio de estrelas bordadas.",
    "armor": 2,
-   "bonus": "+1 nível mágico"
+   "bonus": "+1 nível mágico",
+   "durability": 150
   },
   "crown_royal": {
    "name": "Coroa Real",
@@ -963,7 +1019,8 @@
    "sell": 7500,
    "desc": "Já repousou sobre a cabeça de três reis.",
    "armor": 8,
-   "bonus": "+10% vida"
+   "bonus": "+10% vida",
+   "durability": 400
   },
   "armor_leather": {
    "name": "Armadura de Couro",
@@ -975,7 +1032,8 @@
    "price": 70,
    "sell": 18,
    "desc": "Leve e confortável para longas caçadas.",
-   "armor": 4
+   "armor": 4,
+   "durability": 100
   },
   "armor_chain": {
    "name": "Cota de Malha",
@@ -990,7 +1048,8 @@
    "price": 300,
    "sell": 75,
    "desc": "Milhares de anéis de ferro entrelaçados.",
-   "armor": 6
+   "armor": 6,
+   "durability": 100
   },
   "armor_bronze": {
    "name": "Armadura de Bronze",
@@ -1005,7 +1064,8 @@
    "price": 900,
    "sell": 225,
    "desc": "Brilha ao sol e assusta lobos.",
-   "armor": 8
+   "armor": 8,
+   "durability": 150
   },
   "armor_plate": {
    "name": "Armadura de Placas",
@@ -1019,7 +1079,8 @@
    "price": 2200,
    "sell": 550,
    "desc": "Placas de aço sobrepostas. Pesada e muito segura.",
-   "armor": 10
+   "armor": 10,
+   "durability": 150
   },
   "armor_elven": {
    "name": "Armadura Élfica",
@@ -1034,7 +1095,8 @@
    "sell": 900,
    "desc": "Folhas de prata costuradas em couro fino.",
    "armor": 9,
-   "bonus": "+1 distância"
+   "bonus": "+1 distância",
+   "durability": 200
   },
   "armor_knight": {
    "name": "Armadura do Cavaleiro",
@@ -1049,7 +1111,8 @@
    "sell": 1800,
    "desc": "Usada pela ordem dos cavaleiros do norte.",
    "armor": 12,
-   "bonus": "+1 espada"
+   "bonus": "+1 espada",
+   "durability": 200
   },
   "armor_dragon_scale": {
    "name": "Armadura de Escamas",
@@ -1064,7 +1127,8 @@
    "price": 16000,
    "sell": 4000,
    "desc": "Escamas verdes que resistem ao fogo.",
-   "armor": 14
+   "armor": 14,
+   "durability": 300
   },
   "armor_dragon": {
    "name": "Armadura do Dragão",
@@ -1079,7 +1143,8 @@
    "sell": 10000,
    "desc": "Forjada no fôlego de um dragão ancião.",
    "armor": 16,
-   "bonus": "+5% resistência a tudo"
+   "bonus": "+5% resistência a tudo",
+   "durability": 400
   },
   "robe_mage": {
    "name": "Manto Azul",
@@ -1095,7 +1160,8 @@
    "sell": 160,
    "desc": "Bordado com fios de ouro e runas de proteção.",
    "armor": 5,
-   "bonus": "+10 mana"
+   "bonus": "+10 mana",
+   "durability": 150
   },
   "robe_arcanist": {
    "name": "Túnica do Arcanista",
@@ -1111,7 +1177,8 @@
    "sell": 1600,
    "desc": "Tecida com fios de luz da lua.",
    "armor": 8,
-   "bonus": "+2 nível mágico"
+   "bonus": "+2 nível mágico",
+   "durability": 200
   },
   "robe_ember": {
    "name": "Manto das Brasas",
@@ -1126,7 +1193,8 @@
    "sell": 3750,
    "desc": "Está sempre morno ao toque.",
    "armor": 10,
-   "bonus": "+8% dano de fogo"
+   "bonus": "+8% dano de fogo",
+   "durability": 300
   },
   "robe_grove": {
    "name": "Manto do Bosque",
@@ -1141,7 +1209,8 @@
    "sell": 3750,
    "desc": "Pequenas flores nascem na barra.",
    "armor": 10,
-   "bonus": "+8% cura"
+   "bonus": "+8% cura",
+   "durability": 300
   },
   "legs_leather": {
    "name": "Calça de Couro",
@@ -1153,7 +1222,8 @@
    "price": 30,
    "sell": 8,
    "desc": "Proteção básica para as pernas.",
-   "armor": 1
+   "armor": 1,
+   "durability": 100
   },
   "legs_chain": {
    "name": "Calça de Malha",
@@ -1168,7 +1238,8 @@
    "price": 220,
    "sell": 55,
    "desc": "Anéis de ferro do joelho para baixo.",
-   "armor": 3
+   "armor": 3,
+   "durability": 100
   },
   "legs_bronze": {
    "name": "Calça de Bronze",
@@ -1183,7 +1254,8 @@
    "price": 700,
    "sell": 175,
    "desc": "Combina com a armadura de bronze.",
-   "armor": 5
+   "armor": 5,
+   "durability": 150
   },
   "legs_plate": {
    "name": "Calça de Placas",
@@ -1197,7 +1269,8 @@
    "price": 1600,
    "sell": 400,
    "desc": "Combina com a armadura de placas.",
-   "armor": 7
+   "armor": 7,
+   "durability": 150
   },
   "legs_knight": {
    "name": "Calça do Cavaleiro",
@@ -1211,7 +1284,8 @@
    "price": 5200,
    "sell": 1300,
    "desc": "Parte do traje da ordem do norte.",
-   "armor": 8
+   "armor": 8,
+   "durability": 200
   },
   "legs_rune": {
    "name": "Calça Rúnica",
@@ -1227,7 +1301,8 @@
    "sell": 1250,
    "desc": "Runas que brilham ao andar.",
    "armor": 6,
-   "bonus": "+1 nível mágico"
+   "bonus": "+1 nível mágico",
+   "durability": 200
   },
   "legs_dragon": {
    "name": "Calça do Dragão",
@@ -1242,7 +1317,8 @@
    "price": 34000,
    "sell": 8500,
    "desc": "Escamas que nunca arranham.",
-   "armor": 10
+   "armor": 10,
+   "durability": 400
   },
   "boots_leather": {
    "name": "Botas de Couro",
@@ -1254,7 +1330,8 @@
    "price": 20,
    "sell": 5,
    "desc": "Solado firme para andar longe.",
-   "armor": 1
+   "armor": 1,
+   "durability": 100
   },
   "boots_steel": {
    "name": "Botas de Aço",
@@ -1269,7 +1346,8 @@
    "price": 700,
    "sell": 175,
    "desc": "Biqueira de aço e passos firmes.",
-   "armor": 3
+   "armor": 3,
+   "durability": 150
   },
   "boots_mage": {
    "name": "Botas do Mago",
@@ -1285,7 +1363,8 @@
    "sell": 300,
    "desc": "Macias e encantadas.",
    "armor": 2,
-   "bonus": "Regenera 2 mana/s"
+   "bonus": "Regenera 2 mana/s",
+   "durability": 150
   },
   "boots_hare": {
    "name": "Botas da Lebre",
@@ -1298,7 +1377,8 @@
    "sell": 1500,
    "desc": "Quem usa nunca chega atrasado.",
    "armor": 1,
-   "bonus": "+20 velocidade"
+   "bonus": "+20 velocidade",
+   "durability": 200
   },
   "boots_winged": {
    "name": "Botas Aladas",
@@ -1311,7 +1391,8 @@
    "sell": 7000,
    "desc": "Parecem flutuar acima do chão.",
    "armor": 3,
-   "bonus": "+30 velocidade"
+   "bonus": "+30 velocidade",
+   "durability": 400
   },
   "necklace_silver": {
    "name": "Colar de Prata",

@@ -17,9 +17,11 @@ import { PasswordResetService } from "../src/modules/auth/password-reset.service
 import { MemoryMailer } from "../src/shared/mail/mailer.js";
 import type { Mailer } from "../src/shared/mail/mailer.js";
 import type { VocationRepository } from "../src/modules/vocations/vocation.repository.js";
+import { InMemoryContentRepository } from "../src/modules/content/content.memory-repository.js";
+import { ContentService } from "../src/modules/content/content.service.js";
 
 /** Builds the real app on top of in-memory repositories. */
-export async function buildTestApp(options: { authRateLimit?: number; clock?: () => number; mailer?: Mailer } = {}) {
+export async function buildTestApp(options: { authRateLimit?: number; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository } = {}) {
   const uow = new NoopUnitOfWork();
   const users = new InMemoryUserRepository();
   const playerRepo = new InMemoryPlayerRepository(new Map([[1, "Knight"], [2, "Sorcerer"], [3, "Paladin"], [4, "Druid"]]));
@@ -50,6 +52,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     stages: new StageService(stageRepo, players, gems, options.clock),
     gems,
     vocations,
+    content: new ContentService(options.content ?? new InMemoryContentRepository()),
   };
   const app = await buildApp({
     env: {
