@@ -1,0 +1,510 @@
+# Esquema do banco (Neon / Postgres)
+
+Mapa das tabelas, colunas e ligações do banco do jogo, lido do banco real em
+2026-12-17 (depois da migração `008_items_in_home_tables.sql`). Serve para não
+precisar consultar o banco toda vez. Só estrutura: nenhum dado, senha ou
+endereço do banco aqui.
+
+**Mantenha atualizado:** todo PR que muda o banco (arquivo novo em
+`tibia-back-end/migrations/`) atualiza este arquivo no mesmo PR.
+
+## Como ler
+
+- `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).
+- `PK` = chave primária. `UNIQUE(...)` = não repete. `a -> tabela` = chave
+  estrangeira: a coluna `a` aponta para o `id` (ou a PK) da outra tabela.
+- **API:** módulo de `tibia-back-end/src/modules/` que lê ou grava a tabela.
+  Sem API = só o site antigo (Django) usa.
+- Tipos abreviados: `int` = integer, `bool` = boolean, `float8` = double
+  precision, `timestamptz` = timestamp with time zone, `varchar` = character
+  varying.
+
+## Regras do Fabio para o banco
+
+- Conteúdo do jogo (itens, vocações, magias, talentos, monstros...) vai nas
+  tabelas `home_*`. Se faltar algo, crie ou altere uma tabela `home_*`,
+  preferindo coluna ou tabela nova a mudar o que já existe.
+- As tabelas `game_*` guardam o progresso do jogo novo (fases, gemas, save).
+- Antes de qualquer mudança no banco: backup (uma branch no Neon), mostrar ao
+  Fabio exatamente o que muda e esperar o sim. A API aplica as migrações ao
+  ser publicada.
+
+## Mapa das ligações principais
+
+```
+home_customuser ─1:1─ home_account ─1:N─ home_player ──> home_vocation
+                                          │  ├─> home_server, home_city (town_id)
+                                          │  └─> home_location (current/destination)
+                                          ├─1:1─ home_inventory ─1:N─ home_inventoryitem ──> home_item
+                                          ├─1:1─ home_equipment ──> home_equipmentitem ──> home_item
+                                          ├─1:N─ home_spellsplayer ──> home_spells
+                                          ├─1:1─ game_player_state, game_gem_wallet
+                                          └─1:N─ game_gem_ledger, game_stage_run, game_stage_progress ──> game_stage
+home_city ─1:N─ home_location ─1:N─ home_locationmonster ──> home_monster ─1:N─ home_monsterloot ──> home_item
+home_location ─1:N─ home_npc ─1:1─ home_npcitemssells / home_npcitemsbuys (itens em jsonb)
+```
+
+## Tabelas do jogo novo (`game_*`) e da API
+
+### api_schema_migrations
+Quais arquivos de `migrations/` já rodaram. API: `database/migrate.ts`.
+- PK(name)
+```
+name text!, applied_at timestamptz!
+```
+
+### game_stage
+As fases do modo caça (16 hoje). API: stages.
+- PK(id)
+```
+id varchar(64)!, title varchar(120)!, description text!, level_required int!, sort_order int!, available bool!, created_at timestamptz!
+```
+
+### game_stage_open_run
+Fase começada e ainda não terminada (confere o tempo no servidor). API: stages.
+- PK(id); player_id -> home_player; stage_id -> game_stage
+```
+id uuid!, player_id bigint!, stage_id varchar(64)!, started_at timestamptz!
+```
+
+### game_stage_run
+Cada partida terminada de uma fase. API: stages.
+- PK(id); player_id -> home_player; stage_id -> game_stage
+```
+id bigint!, player_id bigint!, stage_id varchar(64)!, cleared bool!, time_seconds int!, score bigint!, kills int!, experience_gained bigint!, gold_gained bigint!, finished_at timestamptz!
+```
+
+### game_stage_progress
+Resumo por personagem e fase (vezes jogadas, recorde). API: stages.
+- PK(player_id, stage_id); player_id -> home_player; stage_id -> game_stage
+```
+player_id bigint!, stage_id varchar(64)!, runs int!, clears int!, best_time_seconds int, best_score bigint!, total_kills bigint!, last_played_at timestamptz!
+```
+
+### game_player_state
+Save do jogo por personagem, em jsonb. API: game-state.
+- PK(player_id); player_id -> home_player
+```
+player_id bigint!, state jsonb!, updated_at timestamptz!
+```
+
+### game_gem_wallet
+Saldo de gemas do personagem. API: gems.
+- PK(player_id); player_id -> home_player
+```
+player_id bigint!, balance int!, updated_at timestamptz!
+```
+
+### game_gem_ledger
+Cada ganho ou gasto de gemas, com o saldo depois. API: gems.
+- PK(id); player_id -> home_player
+```
+id bigint!, player_id bigint!, amount int!, reason varchar(32)!, ref varchar(96), balance_after int!, created_at timestamptz!
+```
+
+### game_password_reset
+Códigos de "Esqueci a senha" (só o hash do código). API: auth.
+- PK(id); user_id -> home_customuser
+```
+id uuid!, user_id bigint!, code_hash character(64)!, expires_at timestamptz!, attempts int!, used_at timestamptz, created_at timestamptz!
+```
+
+## Contas e personagens (`home_*`)
+
+### home_customuser
+Usuário de login (e-mail e senha com hash do Django). API: auth.
+- PK(id); UNIQUE(email)
+```
+id bigint!, password varchar(128)!, last_login timestamptz, is_superuser bool!, first_name varchar(150)!, last_name varchar(150)!, is_staff bool!, is_active bool!, date_joined timestamptz!, email varchar(254)!, ban_until timestamptz, ban_reason text
+```
+
+### home_account
+Conta do jogo, uma por usuário (VIP, moedas, telefone). API: auth.
+- PK(id); UNIQUE(user_id); user_id -> home_customuser
+```
+id bigint!, vip_time timestamptz, lastday int!, account_type smallint!, coins int!, coins_transferable int!, tournament_coins int!, creation int!, recruiter int!, user_id bigint!, country_code varchar(5)!, phone_number varchar(15)!, state_code varchar(3)!, notify_on_player_attack bool!, notify_on_pve_end bool!, phone_verified_at timestamptz, verification_code varchar(6)!
+```
+
+### home_player
+Personagem. Vida e mana (atuais e máximas) são por personagem; hoje a API cria
+todos com 150 e 55 (`players/player.defaults.ts`). `movement_speed_to_travel`
+é a velocidade de viagem do mapa do site, não a de andar no jogo. Muitas
+colunas `*_minimized` e `tutorial_*` são só da tela do site. API: players,
+market, stages.
+- PK(id); UNIQUE(name); account_id -> home_account; vocation_id -> home_vocation; server_id -> home_server; town_id -> home_city; current_location_id -> home_location; destination_id -> home_location; potion_to_heal_id -> home_item; potion_to_mana_id -> home_item
+```
+id bigint!, name varchar(255)!, level int!, health int!, healthmax int!, experience bigint!, lookprimary int!, looksecondary int!, lookhead int!, lookdetail int!, maglevel int!, mana int!, manamax int!, percentage_heal float8!, percentage_mana float8!, pos int!, conditions bytea!, sex int!, lastlogin bigint!, firstlogin bool!, lastip int!, skull smallint!, skulltime bigint!, lastlogout bigint!, onlinetime int!, balance bigint!, stamina_amount int!, stamina_updated_at timestamptz!, skill_attack int!, skill_defense int!, skill_fishing int!, xpboost_stamina int, xpboost_value int, task_points bigint!, boss_points int!, in_combat bool!, is_online bool!, travel_end_time timestamptz, movement_speed_to_travel int!, energy_to_travel int!, inventory_minimized bool!, travel_minimized bool!, monsters_minimized bool!, combatpvelog_minimized bool!, playerinfo_minimized bool!, equipment_minimized bool!, npc_minimized bool!, profile_minimized bool!, spells_minimized bool!, players_minimized bool!, account_id bigint!, current_location_id bigint, destination_id bigint, potion_to_heal_id bigint, potion_to_mana_id bigint, town_id bigint, server_id bigint, vocation_id bigint, lookaddon1 bool!, lookaddon2 bool!, outfit_name varchar(255)!, mount_name varchar(255)!, chat_minimized bool!, atualizacoes_minimized bool!, combatpvplog_minimized bool!, toppvp_minimized bool!, last_death_at timestamptz, map_minimized bool!, tutorial_001 bool!, tutorial_002 bool!, tutorial_003 bool!, tutorial_004 bool!, energy_to_travel_reduction int!, movement_speed_to_travel_reduction int!, monstersdead_minimized bool!, auto_organize bool!, hide_empty_slots bool!, globalcombatpvelog_minimized bool!, pvp_mode bool!, allow_game_sound bool!, topbestiary_minimized bool!, friends_minimized bool!, monsterskilled_minimized bool!, stamina int!, stamina_last_change int!, staminamax int!, travel_start_time timestamptz, npc_company timestamptz
+```
+
+### home_vocation
+As 4 vocações (knight, paladin, sorcerer, druid; ids 1 a 4). `description`
+guarda o título ("Knight"). API: players, vocations.
+- PK(id)
+```
+id bigint!, name varchar(50)!, description text!
+```
+
+### home_server
+Mundos do jogo. API: world.
+- PK(id); UNIQUE(name)
+```
+id bigint!, name varchar(100)!, creation_date timestamptz!, status varchar(50)!, energy_to_revive int!, record_players_online int!, date_record_players_online timestamptz
+```
+
+## Conteúdo do jogo (`home_*`)
+
+### home_content_version
+Uma linha (id 1) com a versão do conteúdo; o jogo baixa `/content` quando ela
+muda. API: content.
+- PK(id)
+```
+id smallint!, version int!, updated_at timestamptz!
+```
+
+### home_item
+Itens (107 do jogo têm `game_key`). As colunas `game_key` até
+`max_durability` vieram da migração 008; as outras são do site. API: content,
+items, inventory, market, monsters.
+- PK(id)
+```
+id bigint!, name varchar(100)!, item_type varchar(50)!, friendly_type_name varchar(50)!, description text, image text, level_to_use int!, level_to_do int!, price_to_sell int!, price_to_buy int!, tier_class int, imbuing_slots int, bonus text, protecao text, dropa_de text, mod_na_defesa text, dano_elemental text, duracao_em_minutos text, peso_em_oz numeric(10,2), soul_points text, cargas text, regeneracao_em_segs text, mana_p_fazer text, dano_medio text, spell_words text, alcance text, bonus_de_skill text, localizacao text, mana_por_ataque text, magic_level_p_usar text, tipo text, premium text, efeito text, percentage_hit text, atributos text, equipment_attack int, equipment_defense int, equipment_magic int, equipment_weapon_onehand bool!, equipment_vocation text, equipment_slots int, potion_effect_duration int, potion_heal_amount_paladin int, potion_heal_amount_paladin_premmy int, potion_attack_amount int, potion_defense_amount int, potion_magic_amount int, potion_heal_amount_knight int, potion_heal_amount_knight_premmy int, stackable bool!, food_heal_amount_knight int, food_heal_amount_knight_premmy int, food_heal_amount_paladin int, food_heal_amount_paladin_premmy int, food_heal_amount_sorcerer_druid int, food_heal_amount_sorcerer_druid_premmy int, food_mana_amount_knight int, food_mana_amount_knight_premmy int, food_mana_amount_paladin int, food_mana_amount_paladin_premmy int, food_mana_amount_sorcerer_druid int, food_mana_amount_sorcerer_druid_premmy int, potion_heal_amount_sorcerer_druid int, potion_heal_amount_sorcerer_druid_premmy int, potion_mana_amount_knight int, potion_mana_amount_knight_premmy int, potion_mana_amount_paladin int, potion_mana_amount_paladin_premmy int, potion_mana_amount_sorcerer_druid int, potion_mana_amount_sorcerer_druid_premmy int, equipment_movement_speed_to_travel int, potion_movement_speed_to_travel_amount int, updated_at timestamptz!, status bool!, game_key varchar(64), game_order int, rarity varchar(20), equipment_slot varchar(20), equipment_armor int, max_stack int, max_durability int
+```
+
+### home_spells
+Magias. Hoje vazia. `group`, `effect` e `vocation` são texto livre. API: spells.
+- PK(id); UNIQUE(name)
+```
+id bigint!, name varchar(255)!, image text, spell_words text, prem bool!, mana int!, level int!, price int!, group text, effect text, vocation text, status bool!, item_name text, conjure_amount int, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_movement_speed_to_travel int!, bonus_equipment_slots int!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_magic_amount int!, bonus_potion_mana_amount int!, bonus_potion_movement_speed_to_travel_amount int!, heal_max int!, heal_min int!
+```
+
+### home_spellsplayer
+Magias que cada personagem aprendeu. API: spells.
+- PK(id); player_id -> home_player; spell_id -> home_spells
+```
+id bigint!, status bool!, player_id bigint!, spell_id bigint!
+```
+
+### home_npc
+Moradores (os 4 mercadores do jogo têm `game_key`). API: content, npcs.
+- PK(id); location_id -> home_location
+```
+id bigint!, name varchar(100)!, npc_type varchar(50)!, location_id bigint, status bool!, game_key varchar(64)
+```
+
+### home_npcitemssells
+O que cada morador vende (lista de itens em jsonb). API: content, npcs.
+- PK(id); UNIQUE(npc_id); npc_id -> home_npc
+```
+id bigint!, npc_id bigint!, itens jsonb
+```
+
+### home_npcitemsbuys
+O que cada morador compra (jsonb). API: npcs.
+- PK(id); UNIQUE(npc_id); npc_id -> home_npc
+```
+id bigint!, npc_id bigint!, itens jsonb
+```
+
+### home_monster
+Monstros do site. API: monsters, world.
+- PK(id)
+```
+id bigint!, name varchar(100)!, health int!, attack int, defense int, energy int, combat_time interval, experience_reward bigint, image text, race varchar(100), behaviour text, description text, immune text, loot_list text, strong text, weakness text, gold int, fixed_locations text, status bool!
+```
+
+### home_monsterloot
+O que cada monstro deixa cair, com chance e bônus. API: monsters.
+- PK(id); UNIQUE(item_id, monster_id); item_id -> home_item; monster_id -> home_monster
+```
+id bigint!, drop_chance float8!, drop_min int!, drop_max int!, item_id bigint!, monster_id bigint!, max_bonus_attack int!, max_bonus_defense int!, max_bonus_food_heal_amount int!, max_bonus_food_mana_amount int!, max_bonus_magic int!, max_bonus_potion_attack_amount int!, max_bonus_potion_defense_amount int!, max_bonus_potion_effect_duration int!, max_bonus_potion_heal_amount int!, max_bonus_potion_mana_amount int!, max_bonus_movement_speed_to_travel int!, max_bonus_slot int!, bonus_attack_chance float8!, bonus_defense_chance float8!, bonus_food_heal_amount_chance float8!, bonus_food_mana_amount_chance float8!, bonus_magic_chance float8!, bonus_potion_attack_amount_chance float8!, bonus_potion_defense_amount_chance float8!, bonus_potion_effect_duration_chance float8!, bonus_potion_heal_amount_chance float8!, bonus_potion_mana_amount_chance float8!, bonus_movement_speed_to_travel_chance float8!, bonus_slot_chance float8!, bonus_potion_magic_amount_chance float8!, bonus_potion_movement_speed_to_travel_amount_chance float8!, max_bonus_potion_magic_amount int!, max_bonus_potion_movement_speed_to_travel_amount int!
+```
+
+### home_city
+Cidades do mapa do site. API: world.
+- PK(id)
+```
+id bigint!, name varchar(100)!, description text!, posx int!, posy int!, posx_map int!, posy_map int!
+```
+
+### home_location
+Lugares dentro de uma cidade. API: world.
+- PK(id); city_id -> home_city
+```
+id bigint!, name varchar(100)!, description text!, level_requirement int!, pos int!, city_id bigint!, image text, pvp bool!, temple bool!
+```
+
+### home_locationmonster
+Quais monstros aparecem em cada lugar. API: world.
+- PK(id); location_id -> home_location; monster_id -> home_monster
+```
+id bigint!, quantity int!, location_id bigint!, monster_id bigint!
+```
+
+### home_quest
+Missões dadas por um morador. Sem API.
+- PK(id); npc_id -> home_npc
+```
+id bigint!, name varchar(100)!, description text!, required_level int!, experience_reward bigint!, npc_id bigint!
+```
+
+### home_quest_rewards
+Itens de recompensa de cada missão. Sem API.
+- PK(id); UNIQUE(item_id, quest_id); item_id -> home_item; quest_id -> home_quest
+```
+id int!, quest_id bigint!, item_id bigint!
+```
+
+### home_forgerecipe
+Receitas de forja de um morador (reagentes em jsonb, item de resultado). Sem API.
+- PK(id); npc_id -> home_npc; result_item_id -> home_item
+```
+id bigint!, reagents jsonb!, npc_id bigint!, result_item_id bigint!, bonus_attack_chance float8, bonus_defense_chance float8, bonus_food_heal_amount_chance float8, bonus_food_mana_amount_chance float8, bonus_magic_chance float8, bonus_movement_speed_to_travel_chance float8, bonus_potion_attack_amount_chance float8, bonus_potion_defense_amount_chance float8, bonus_potion_effect_duration_chance float8, bonus_potion_heal_amount_chance float8, bonus_potion_magic_amount_chance float8, bonus_potion_mana_amount_chance float8, bonus_potion_movement_speed_to_travel_amount_chance float8, bonus_slot_chance float8, max_bonus_attack int, max_bonus_defense int, max_bonus_food_heal_amount int, max_bonus_food_mana_amount int, max_bonus_magic int, max_bonus_movement_speed_to_travel int, max_bonus_potion_attack_amount int, max_bonus_potion_defense_amount int, max_bonus_potion_effect_duration int, max_bonus_potion_heal_amount int, max_bonus_potion_magic_amount int, max_bonus_potion_mana_amount int, max_bonus_potion_movement_speed_to_travel_amount int, max_bonus_slot int, quantity int!, min_bonus_attack int, min_bonus_defense int, min_bonus_food_heal_amount int, min_bonus_food_mana_amount int, min_bonus_magic int, min_bonus_movement_speed_to_travel int, min_bonus_potion_attack_amount int, min_bonus_potion_defense_amount int, min_bonus_potion_effect_duration int, min_bonus_potion_heal_amount int, min_bonus_potion_magic_amount int, min_bonus_potion_mana_amount int, min_bonus_potion_movement_speed_to_travel_amount int, min_bonus_slot int, status bool!, name varchar(100)
+```
+
+### home_bestiary
+Tarefas de bestiário (matar N monstros para um morador). Sem API.
+- PK(id); monster_id -> home_monster; monster_daily_id -> home_monster; npc_id -> home_npc
+```
+id bigint!, name varchar(255)!, description text!, required_quantity int!, experience_reward bigint!, monster_id bigint, npc_id bigint!, type text!, daily_last_date timestamptz, monster_daily_id bigint
+```
+
+### home_bestiary_monster_daily_to_change
+Monstros que podem virar a tarefa diária de um bestiário. Sem API.
+- PK(id); UNIQUE(bestiary_id, monster_id); bestiary_id -> home_bestiary; monster_id -> home_monster
+```
+id int!, bestiary_id bigint!, monster_id bigint!
+```
+
+### home_bestiaryreward
+Itens de recompensa de um bestiário, com chances de bônus. Sem API.
+- PK(id); bestiary_id -> home_bestiary; item_id -> home_item
+```
+id bigint!, quantity int!, bonus_attack_chance float8, bonus_defense_chance float8, bonus_magic_chance float8, bonus_movement_speed_to_travel_chance float8, bonus_slot_chance float8, bonus_potion_effect_duration_chance float8, bonus_potion_heal_amount_chance float8, bonus_potion_mana_amount_chance float8, bonus_potion_attack_amount_chance float8, bonus_potion_defense_amount_chance float8, bonus_potion_magic_amount_chance float8, bonus_potion_movement_speed_to_travel_amount_chance float8, bonus_food_heal_amount_chance float8, bonus_food_mana_amount_chance float8, max_bonus_attack int, max_bonus_defense int, max_bonus_magic int, max_bonus_movement_speed_to_travel int, max_bonus_slot int, max_bonus_potion_effect_duration int, max_bonus_potion_heal_amount int, max_bonus_potion_mana_amount int, max_bonus_potion_attack_amount int, max_bonus_potion_defense_amount int, max_bonus_potion_magic_amount int, max_bonus_potion_movement_speed_to_travel_amount int, max_bonus_food_heal_amount int, max_bonus_food_mana_amount int, bestiary_id bigint!, item_id bigint!, min_bonus_attack int, min_bonus_defense int, min_bonus_food_heal_amount int, min_bonus_food_mana_amount int, min_bonus_magic int, min_bonus_movement_speed_to_travel int, min_bonus_potion_attack_amount int, min_bonus_potion_defense_amount int, min_bonus_potion_effect_duration int, min_bonus_potion_heal_amount int, min_bonus_potion_magic_amount int, min_bonus_potion_mana_amount int, min_bonus_potion_movement_speed_to_travel_amount int, min_bonus_slot int
+```
+
+## Itens do personagem (`home_*`)
+
+### home_inventory
+Mochila, uma por personagem. API: inventory, players.
+- PK(id); UNIQUE(player_id); player_id -> home_player
+```
+id bigint!, slots int!, player_id bigint!
+```
+
+### home_inventoryitem
+Cada item na mochila, com os bônus que ganhou. API: inventory.
+- PK(id); inventory_id -> home_inventory; item_id -> home_item
+```
+id bigint!, quantity bigint!, inventory_slot int!, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_slots int!, inventory_id bigint!, item_id bigint!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_mana_amount int!, bonus_equipment_movement_speed_to_travel int!, bonus_potion_magic_amount int!, bonus_potion_movement_speed_to_travel_amount int!
+```
+
+### home_equipment
+O que o personagem veste, um campo por espaço do corpo. API: inventory, players.
+- PK(id); UNIQUE(player_id); player_id -> home_player; ammo_id, amulet_id, armor_id, backpack_id, boots_id, helmet_id, leg_id, ring_id, shield_id, weapon_id -> home_equipmentitem
+```
+id bigint!, ammo_id bigint, amulet_id bigint, armor_id bigint, backpack_id bigint, boots_id bigint, helmet_id bigint, leg_id bigint, ring_id bigint, shield_id bigint, weapon_id bigint, player_id bigint!
+```
+
+### home_equipmentitem
+Um item vestido, com os bônus que ganhou. API: inventory.
+- PK(id); equipment_id -> home_equipment; item_id -> home_item
+```
+id bigint!, equipment_id bigint, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_slots int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_equipment_movement_speed_to_travel int!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, slot varchar(50)!, item_id bigint!, quantity bigint!, bonus_potion_magic_amount int!, bonus_potion_movement_speed_to_travel_amount int!
+```
+
+### home_favoriteequipmentitem / home_favoriteinventoryitem
+Itens marcados como favoritos. Sem API.
+- favoriteequipmentitem: PK(id); UNIQUE(equipment_slot_id, player_id); equipment_slot_id -> home_equipmentitem; player_id -> home_player
+- favoriteinventoryitem: PK(id); UNIQUE(inventory_slot_id, player_id); inventory_slot_id -> home_inventoryitem; player_id -> home_player
+```
+home_favoriteequipmentitem: id bigint!, favorited_at timestamptz!, equipment_slot_id bigint!, player_id bigint!
+home_favoriteinventoryitem: id bigint!, favorited_at timestamptz!, inventory_slot_id bigint!, player_id bigint!
+```
+
+### home_boxrewarditem
+Itens de recompensa guardados numa caixa do personagem. Sem API.
+- PK(id); item_id -> home_item; player_id -> home_player
+```
+id bigint!, quantity int!, created_at timestamptz!, item_id bigint, player_id bigint!, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_movement_speed_to_travel int!, bonus_equipment_slots int!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_magic_amount int!, bonus_potion_mana_amount int!, bonus_potion_movement_speed_to_travel_amount int!
+```
+
+### home_ignoredloot
+Itens que o personagem não quer pegar. Sem API.
+- PK(id); UNIQUE(item_id, player_id); item_id -> home_item; player_id -> home_player
+```
+id bigint!, item_id bigint!, player_id bigint!
+```
+
+### home_playerpotionusage
+Quantas poções de cada tipo o personagem usou. Sem API.
+- PK(id); item_id -> home_item; player_id -> home_player
+```
+id bigint!, total_used bigint!, item_id bigint!, player_id bigint!
+```
+
+### home_itemdestroylog
+Registro de itens destruídos. Sem API.
+- PK(id); player_id -> home_player
+```
+id bigint!, item_name varchar(100)!, quantity bigint!, destroyed_at timestamptz!, player_id bigint!
+```
+
+## Mercado e lojas (`home_*`)
+
+### home_marketitem
+Ofertas do mercado entre jogadores. API: market.
+- PK(id); item_id -> home_item; seller_id -> home_player
+```
+id bigint!, quantity bigint!, price bigint!, stackable bool!, created_at timestamptz!, item_id bigint!, seller_id bigint!, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_slots int!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_mana_amount int!, bonus_equipment_movement_speed_to_travel int!, bonus_potion_magic_amount int!, bonus_potion_movement_speed_to_travel_amount int!
+```
+
+### home_markettransactionlog
+Vendas feitas no mercado. Sem API.
+- PK(id); buyer_id -> home_player; item_id -> home_item; seller_id -> home_player
+```
+id bigint!, quantity bigint!, price bigint!, date timestamptz!, item_id bigint!, buyer_id bigint!, seller_id bigint!
+```
+
+### home_npctransactionlog
+Compras e vendas com moradores. Sem API.
+- PK(id); item_id -> home_item; npc_id -> home_npc
+```
+id bigint!, transaction_type varchar(10)!, amount int!, timestamp timestamptz!, item_id bigint!, npc_id bigint!
+```
+
+### home_transaction
+Pagamentos de VIP e produtos. Sem API.
+- PK(id); player_id -> home_player
+```
+id bigint!, product varchar(255)!, status varchar(20)!, amount numeric(10,2)!, transaction_date timestamptz!, payment_date timestamptz, qrcode text, payment_code text, payment_id text, vip_days int!, player_id bigint!, email_sent bool!, extra_data jsonb, vocation_applied bool!
+```
+
+## Combate e viagem do site (`home_*`, sem API)
+
+### home_activepvecombat
+Caça em andamento de um personagem.
+- PK(id); location_monster_id -> home_locationmonster; monster_id -> home_monster; player_id -> home_player
+```
+id bigint!, start_time timestamptz!, end_time timestamptz!, monster_id bigint!, player_id bigint!, location_monster_id bigint, actual_end_time timestamptz!, time_combat int!
+```
+
+### home_activegrouppvecombat
+Caça em andamento de um grupo.
+- PK(id); location_monster_id -> home_locationmonster; monster_id -> home_monster; group_id -> home_group
+```
+id bigint!, monster_quantity int!, start_time timestamptz!, end_time timestamptz!, group_id bigint!, location_monster_id bigint, monster_id bigint!, actual_end_time timestamptz, actual_monster_quantity int!
+```
+
+### home_activepvpcombat
+Luta entre jogadores em andamento.
+- PK(id); attacker_id -> home_player; defender_id -> home_player
+```
+id bigint!, start_time timestamptz!, end_time timestamptz!, attacker_id bigint!, defender_id bigint!
+```
+
+### home_pvecombatlog / home_pvecombatgloballog
+Resultado de cada caça (do personagem / geral).
+- PK(id); player_id -> home_player
+```
+home_pvecombatlog: id bigint!, date timestamptz!, initial_player_health int!, player_health_lost int!, average_damage_player_caused float8!, average_damage_monster_caused float8!, loot_received jsonb!, loot_not_received jsonb!, player_id bigint!, health_recovered int!, mana_spent_on_healing int!, total_turns int!, initial_player_healthmax int!, final_player_health int, monsters_killed int!, total_damage_to_monsters int!, total_damage_to_player int!, monster text, combat_log jsonb, level int!, vocation text, healing_spells_used jsonb!, time_combat int!, status_combat text
+home_pvecombatgloballog: id bigint!, date timestamptz!, monster text, level int!, healing_spells_used jsonb!, vocation text, monsters_killed int!, initial_player_health int!, initial_player_healthmax int!, player_health_lost int!, total_damage_to_monsters int!, total_damage_to_player int!, average_damage_player_caused float8!, average_damage_monster_caused float8!, loot_received jsonb!, loot_not_received jsonb!, mana_spent_on_healing int!, health_recovered int!, total_turns int!, final_player_health int, combat_log jsonb, player_id bigint!, time_combat int!, status_combat text
+```
+
+### home_pvpcombatlog
+Resultado de cada luta entre jogadores.
+- PK(id); attacker_id -> home_player; defender_id -> home_player
+```
+id bigint!, winner int, initial_attacker_health int!, initial_defender_health int!, attacker_health_lost int!, defender_health_lost int!, timestamp timestamptz!, attacker_id bigint!, defender_id bigint!, final_attacker_attack int!, attacker_average_damage float8!, final_attacker_defense int!, final_defender_attack int!, final_defender_defense int!, defender_average_damage float8!, initial_attacker_attack int!, initial_attacker_defense int!, total_turns int!, attacker_ammo_spent int!, defender_ammo_spent int!, initial_defender_attack int!, initial_defender_defense int!, attacker_critical_hits int!, attacker_total_damage float8!, defender_critical_hits int!, defender_total_damage float8!, attacker_exp_lost bigint!, defender_exp_lost bigint!, final_attacker_level int!, final_defender_level int!, initial_attacker_level int!, initial_defender_level int!, attacker_health_recovered int!, attacker_mana_spent int!, defender_health_recovered int!, defender_mana_spent int!, final_attacker_health int!, final_defender_health int!, attacker_potions_used jsonb, combat_detail_json jsonb, defender_potions_used jsonb
+```
+
+### home_monsterkillcount
+Quantos de cada monstro o personagem matou.
+- PK(id); UNIQUE(monster_id, player_id); monster_id -> home_monster; player_id -> home_player
+```
+id bigint!, total_kills bigint!, monster_id bigint!, player_id bigint!
+```
+
+### home_bestiarytask / home_bestiarytasklog
+Tarefa de bestiário em andamento e as já terminadas.
+- PK(id); bestiary_id -> home_bestiary; monster_id -> home_monster; npc_id -> home_npc; player_id -> home_player
+```
+home_bestiarytask: id bigint!, defeated_quantity int!, experience_reward bigint!, start_date timestamptz!, completion_date timestamptz, monster_id bigint!, npc_id bigint!, player_id bigint!, bestiary_id bigint!
+home_bestiarytasklog: id bigint!, defeated_quantity int!, experience_reward bigint!, completion_date timestamptz!, bestiary_id bigint!, monster_id bigint!, npc_id bigint!, player_id bigint!
+```
+
+### home_travellog
+Viagens entre lugares do mapa do site.
+- PK(id); destination_id -> home_location; origin_id -> home_location; player_id -> home_player
+```
+id bigint!, travel_time interval!, travel_end_time timestamptz!, travel_effect text!, destination_id bigint!, origin_id bigint!, player_id bigint!
+```
+
+## Social (`home_*`, sem API)
+
+### home_friendrelation
+Pedidos e amizades entre personagens.
+- PK(id); UNIQUE(from_player_id, to_player_id); from_player_id -> home_player; to_player_id -> home_player
+```
+id bigint!, status varchar(10)!, created_at timestamptz!, from_player_id bigint!, to_player_id bigint!
+```
+
+### home_chatlog
+Mensagens do chat.
+- PK(id); receiver_id -> home_player; sender_id -> home_player
+```
+id bigint!, timestamp timestamptz!, message text!, is_system bool!, receiver_id bigint, sender_id bigint
+```
+
+### home_group / home_groupmembership / home_groupwaitinglist
+Grupos de caça (dupla), membros e convites.
+- home_group: PK(id); UNIQUE(name); UNIQUE(leader_id); leader_id -> home_player
+- home_groupmembership: PK(id); group_id -> home_group; player_id -> home_player
+- home_groupwaitinglist: PK(id); UNIQUE(player_id); group_id -> home_group; player_id -> home_player
+```
+home_group: id bigint!, name varchar(255)!, created_at timestamptz!, leader_id bigint!
+home_groupmembership: id bigint!, joined_at timestamptz!, group_id bigint!, player_id bigint!
+home_groupwaitinglist: id bigint!, invited_by_leader bool!, created_at timestamptz!, updated_at timestamptz!, group_id bigint!, player_id bigint!
+```
+
+### home_guild / home_guildmember / home_guildjoinrequest / home_guildlog
+Guildas, membros, pedidos de entrada e registro de ações.
+- home_guild: PK(id); UNIQUE(name); leader_id -> home_player; server_id -> home_server
+- home_guildmember: PK(id); UNIQUE(player_id); guild_id -> home_guild; player_id -> home_player
+- home_guildjoinrequest: PK(id); UNIQUE(player_id); guild_id -> home_guild; player_id -> home_player
+- home_guildlog: PK(id); guild_id -> home_guild; performed_by_id -> home_player
+```
+home_guild: id bigint!, name varchar(20)!, description text!, creation_date timestamptz!, deletion_date timestamptz, is_deleted bool!, leader_id bigint!, server_id bigint!, logo varchar(50)!
+home_guildmember: id bigint!, role varchar(20)!, personal_description text!, guild_id bigint!, player_id bigint!
+home_guildjoinrequest: id bigint!, status varchar(20)!, requested_at timestamptz!, guild_id bigint!, player_id bigint!
+home_guildlog: id bigint!, action_type varchar(20)!, details text!, timestamp timestamptz!, guild_id bigint, performed_by_id bigint
+```
+
+### home_feedback
+Sugestões e problemas enviados pelos jogadores.
+- PK(id); player_id -> home_player
+```
+id bigint!, feedback_type varchar(10)!, message text!, created_at timestamptz!, player_id bigint!, email varchar(254)!
+```
+
+### home_banlog
+Banimentos de usuários.
+- PK(id); user_id -> home_customuser
+```
+id bigint!, ban_date timestamptz!, ban_duration interval!, ban_reason text!, user_id bigint!
+```
+
+### home_updatelog
+Notas de atualização mostradas no site.
+- PK(id)
+```
+id bigint!, date timestamptz!, update_type varchar(50)!, description text!, status varchar(50)!
+```
+
+## Tabelas internas do Django (não mexer)
+
+Usadas pelo site antigo para login de administrador, permissões e sessões.
+Nenhuma é usada pela API do jogo.
+
+- `auth_group` (PK id; UNIQUE name), `auth_permission` (content_type_id -> django_content_type), `auth_group_permissions` (group_id -> auth_group; permission_id -> auth_permission)
+- `home_customuser_groups` (customuser_id -> home_customuser; group_id -> auth_group), `home_customuser_user_permissions` (customuser_id -> home_customuser; permission_id -> auth_permission)
+- `django_admin_log` (user_id -> home_customuser; content_type_id -> django_content_type), `django_content_type`, `django_migrations`, `django_session`
