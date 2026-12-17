@@ -70,6 +70,13 @@ func _run() -> void:
 	_check(bar != null and bar.get_child_count() == 2, "spell icons sit in the top panel")
 	var player = current_scene.get_node("%Player")
 	var health = player.health_component
+	# A vida tem uma fonte só: o jogador lê e escreve no HealthComponent.
+	_check(player.current_health == health.current_health, "player life reads the HealthComponent")
+	_check(player.base_max_health == health.max_health, "player max life reads the HealthComponent")
+	var life_before: float = health.current_health
+	var hit: float = player.take_damage(5.0 + player.base_defense + player.bonus_defense)
+	_check(is_equal_approx(health.current_health, life_before - hit), "take_damage lowers the HealthComponent")
+	_check(is_equal_approx(player.heal(hit), hit) and is_equal_approx(health.current_health, life_before), "heal raises the HealthComponent")
 	health.damage(health.current_health + 10.0)
 	await process_frame
 	var popup: Node = null

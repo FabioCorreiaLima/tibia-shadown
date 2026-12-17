@@ -1,77 +1,166 @@
 extends CharacterBody2D
 class_name EntityBase
+## Base of every creature in the game (player, monsters, bosses). It keeps no
+## numbers of its own: life is in the HealthComponent, mana in the
+## ManaComponent, defense, speed and buffs in the StatsComponent, and the
+## current state in a StateMachine. The properties below are shortcuts
+## to those components, so the scenes and data that set them keep working.
 
 signal health_changed(current_health: float, maximum_health: float)
 signal entity_died(entity: EntityBase)
 
-enum EntityState {
-	IDLE,
-	MOVING,
-	ATTACKING,
-	STUNNED,
-	DEAD
-}
-
-@export var base_max_health: float = 100.0
-@export var base_max_mana: float = 100.0
-@export var base_movement_speed: float = 80.0
-@export var base_defense: float = 0.0
-@export var mana_regeneration: float = 0.0
+@export var base_max_health: float = 100.0:
+	get:
+		return _health_node.max_health if _health_node != null else _own_max_health
+	set(value):
+		if _health_node != null:
+			_health_node.max_health = value
+		else:
+			_own_max_health = value
+@export var base_max_mana: float = 100.0:
+	get:
+		return mana.max_mana
+	set(value):
+		mana.max_mana = value
+@export var base_movement_speed: float = 80.0:
+	get:
+		return stats.base_movement_speed
+	set(value):
+		stats.base_movement_speed = value
+@export var base_defense: float = 0.0:
+	get:
+		return stats.base_defense
+	set(value):
+		stats.base_defense = value
+@export var mana_regeneration: float = 0.0:
+	get:
+		return mana.regeneration_per_second
+	set(value):
+		mana.regeneration_per_second = value
 @export var faction: StringName = &"neutral"
-@export var immune_elements: PackedInt32Array = PackedInt32Array()
+@export var immune_elements: PackedInt32Array = PackedInt32Array():
+	get:
+		return stats.immune_elements
+	set(value):
+		stats.immune_elements = value
+## A barra da cena. Quem desenha é o HealthBarComponent, criado no _ready.
 @export var health_bar: ProgressBar
 @export var visual_root: CanvasItem
 
-var current_health: float
-var current_mana: float
-var state: EntityState = EntityState.IDLE
-var base_damage_multiplier: float = 1.0
-var base_movement_multiplier: float = 1.0
-var damage_multiplier: float = 1.0
-var movement_multiplier: float = 1.0
-var bonus_defense: float = 0.0
+## Components every entity has. Created here, so no scene needs to add them.
+var stats: StatsComponent = StatsComponent.new()
+## Desenha a barra de vida. Fica null quando a entidade não tem barra.
+var health_bar_component: HealthBarComponent = null
+var mana: ManaComponent = ManaComponent.new()
+var state_machine: StateMachine = StateMachine.new()
 
-var _active_buffs: Dictionary = {}
-var _next_buff_id: int = 0
+## Life. With a HealthComponent child (the player and the animated monsters)
+## it reads and writes that component, so there is one source.
+var current_health: float:
+	get:
+		return _health_node.current_health if _health_node != null else _own_health
+	set(value):
+		if _health_node != null:
+			_health_node.current_health = value
+		else:
+			_own_health = value
+var current_mana: float:
+	get:
+		return mana.current_mana
+	set(value):
+		mana.current_mana = value
+var state: StateMachine.State:
+	get:
+		return state_machine.current_state
+var base_damage_multiplier: float:
+	get:
+		return stats.base_damage_multiplier
+	set(value):
+		stats.base_damage_multiplier = value
+var base_movement_multiplier: float:
+	get:
+		return stats.base_movement_multiplier
+	set(value):
+		stats.base_movement_multiplier = value
+## Results after buffs, read only.
+var damage_multiplier: float:
+	get:
+		return stats.damage_multiplier
+var movement_multiplier: float:
+	get:
+		return stats.movement_multiplier
+var bonus_defense: float:
+	get:
+		return stats.bonus_defense
+
 var _is_dead: bool = false
+var _health_node: HealthComponent = null
+var _own_health: float = 0.0
+var _own_max_health: float = 100.0
+
+
+func _init() -> void:
+	stats.name = "StatsComponent"
+	mana.name = "ManaComponent"
+	state_machine.name = "StateMachine"
+	add_child(stats)
+	add_child(mana)
+	add_child(state_machine)
 
 
 func _ready() -> void:
-	current_health = base_max_health
-	current_mana = base_max_mana
+	_health_node = get_node_or_null("HealthComponent") as HealthComponent
+	if _health_node != null:
+		_health_node.health_changed.connect(_on_health_node_changed)
+		_health_node.died.connect(_on_health_node_died)
+	else:
+		current_health = base_max_health
 	if health_bar == null:
 		health_bar = get_node_or_null("HealthBar") as ProgressBar
+	_setup_health_bar_component()
 	if visual_root == null:
 		visual_root = get_node_or_null("Visuals") as CanvasItem
 	_update_health_bar()
 
 
-func _process(delta: float) -> void:
-	if _is_dead or mana_regeneration <= 0.0 or current_mana >= base_max_mana:
-		return
-	current_mana = minf(base_max_mana, current_mana + mana_regeneration * delta)
+func is_dead() -> bool:
+	return _is_dead
 
 
+## Damage before defense: the DamageCalculator takes off defense and
+## immunities, then apply_damage removes the rest from life.
 func take_damage(amount: float, element: int = -1) -> float:
-	if _is_dead or amount <= 0.0 or is_element_immune(element):
+	if _is_dead or amount <= 0.0:
 		return 0.0
-	var mitigated_damage := maxf(amount - maxf(base_defense + bonus_defense, 0.0), 0.0)
-	if mitigated_damage <= 0.0:
+	var result := DamageCalculator.calculate(amount, stats.defense, element, stats.immune_elements)
+	return apply_damage(result.total())
+
+
+## Removes damage that was already calculated (defense and immunities done).
+func apply_damage(amount: float) -> float:
+	if _is_dead or amount <= 0.0:
 		return 0.0
-	current_health = maxf(current_health - mitigated_damage, 0.0)
+	if _health_node != null:
+		# The HealthComponent reports the change, handles death and the hit effect.
+		_health_node.damage(amount)
+		return amount
+	current_health = maxf(current_health - amount, 0.0)
 	_update_health_bar()
 	health_changed.emit(current_health, base_max_health)
 	_play_hit_feedback()
 	if current_health <= 0.0:
 		_die()
-	return mitigated_damage
+	return amount
 
 
 func heal(amount: float) -> float:
 	if _is_dead or amount <= 0.0:
 		return 0.0
 	var previous_health := current_health
-	current_health = minf(current_health + amount, base_max_health)
+	if _health_node != null:
+		_health_node.heal(amount)
+		return current_health - previous_health
+	current_health += DamageCalculator.calculate_heal(amount, base_max_health, current_health)
 	var healed_amount := current_health - previous_health
 	if healed_amount > 0.0:
 		_update_health_bar()
@@ -80,21 +169,11 @@ func heal(amount: float) -> float:
 
 
 func spend_mana(amount: float) -> bool:
-	if amount < 0.0:
-		push_error("Mana cost cannot be negative.")
-		return false
-	if current_mana < amount:
-		return false
-	current_mana -= amount
-	return true
+	return mana.spend(amount)
 
 
 func restore_mana(amount: float) -> float:
-	if amount <= 0.0:
-		return 0.0
-	var previous_mana := current_mana
-	current_mana = minf(current_mana + amount, base_max_mana)
-	return current_mana - previous_mana
+	return mana.restore(amount)
 
 
 func apply_spell_buff(
@@ -103,44 +182,64 @@ func apply_spell_buff(
 	speed_bonus_multiplier: float,
 	duration: float
 ) -> void:
-	if duration <= 0.0:
-		push_error("A spell buff must have a positive duration.")
-		return
-	var buff_id := _next_buff_id
-	_next_buff_id += 1
-	_active_buffs[buff_id] = {
-		"damage": maxf(damage_bonus_multiplier, 0.0),
-		"defense": defense_bonus_amount,
-		"speed": maxf(speed_bonus_multiplier, 0.0)
-	}
-	_recalculate_buffs()
-	get_tree().create_timer(duration).timeout.connect(_remove_spell_buff.bind(buff_id))
+	stats.add_modifier(damage_bonus_multiplier, defense_bonus_amount, speed_bonus_multiplier, duration)
 
 
 func is_element_immune(element: int) -> bool:
-	return element >= 0 and immune_elements.has(element)
+	return stats.is_element_immune(element)
 
 
-func set_state(next_state: EntityState) -> void:
-	if _is_dead and next_state != EntityState.DEAD:
-		return
-	state = next_state
+## Changes the state. A dead entity stays dead.
+func set_state(next_state: StateMachine.State) -> void:
+	state_machine.transition_to(next_state)
 
 
 func _die() -> void:
 	if _is_dead:
 		return
-	_is_dead = true
-	state = EntityState.DEAD
-	entity_died.emit(self)
+	_mark_dead()
 	queue_free()
 
 
-func _update_health_bar() -> void:
-	if health_bar == null:
+func _mark_dead() -> void:
+	_is_dead = true
+	mana.paused = true
+	state_machine.transition_to(StateMachine.State.DEAD, true)
+	entity_died.emit(self)
+
+
+func _on_health_node_changed() -> void:
+	_update_health_bar()
+	health_changed.emit(current_health, base_max_health)
+
+
+## The HealthComponent already removes the entity from the scene; here we
+## only mark the death.
+func _on_health_node_died() -> void:
+	if _is_dead:
 		return
-	health_bar.max_value = 1.0
-	health_bar.value = current_health / maxf(base_max_health, 1.0)
+	_mark_dead()
+
+
+## Dados de jogo desta entidade (EnemyData, BossData...). A base não tem.
+func get_game_data() -> GameData:
+	return null
+
+
+func _setup_health_bar_component() -> void:
+	health_bar_component = get_node_or_null("HealthBarComponent") as HealthBarComponent
+	if health_bar_component == null and health_bar != null:
+		health_bar_component = HealthBarComponent.new()
+		health_bar_component.name = "HealthBarComponent"
+		# A barra das entidades fica sempre à mostra, como antes.
+		health_bar_component.show_only_when_damaged = false
+		health_bar_component.bar = health_bar
+		add_child(health_bar_component)
+
+
+func _update_health_bar() -> void:
+	if health_bar_component != null:
+		health_bar_component.set_health(current_health, base_max_health)
 
 
 func _play_hit_feedback() -> void:
@@ -150,20 +249,3 @@ func _play_hit_feedback() -> void:
 	var tween := create_tween()
 	tween.tween_property(visual_root, "modulate", Color(1.0, 0.45, 0.45), 0.06)
 	tween.tween_property(visual_root, "modulate", original_modulate, 0.12)
-
-
-func _remove_spell_buff(buff_id: int) -> void:
-	if not _active_buffs.has(buff_id):
-		return
-	_active_buffs.erase(buff_id)
-	_recalculate_buffs()
-
-
-func _recalculate_buffs() -> void:
-	damage_multiplier = base_damage_multiplier
-	movement_multiplier = base_movement_multiplier
-	bonus_defense = 0.0
-	for buff in _active_buffs.values():
-		damage_multiplier *= float(buff["damage"])
-		movement_multiplier *= float(buff["speed"])
-		bonus_defense += float(buff["defense"])

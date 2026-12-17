@@ -32,7 +32,7 @@ func _on_frame_changed() -> void:
 		return
 	_has_damaged = true
 	for body in get_overlapping_bodies():
-		if not body.is_in_group("player"):
+		if not body.is_in_group(Groups.PLAYER):
 			continue
 		var health_component := body.get_node_or_null("HealthComponent") as HealthComponent
 		if health_component == null:

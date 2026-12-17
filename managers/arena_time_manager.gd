@@ -25,6 +25,7 @@ func get_time_elapsed() -> float:
 	return timer.wait_time - timer.time_left
 
 func on_timer_timeout():
+	GameEvents.emit_stage_cleared(StringName(owner.scene_file_path) if owner != null else &"")
 	var end_screen_instance = end_screen_scene.instantiate()
 	add_child(end_screen_instance)
 	end_screen_instance.play_jingle()

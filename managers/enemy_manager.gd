@@ -73,7 +73,7 @@ func get_spawn_position() -> Vector2:
 func on_timer_timeout() -> void:
 	timer.start()
 	
-	var entities_layer := get_tree().get_first_node_in_group("entities_layer") as Node
+	var entities_layer := get_tree().get_first_node_in_group(Groups.ENTITIES_LAYER) as Node
 	if entities_layer == null:
 		push_error("Cannot spawn an enemy: entities_layer group was not found.")
 		return

@@ -10,7 +10,7 @@ signal enemy_defeated(enemy: EnemyBase, experience_reward: float)
 @onready var animation_controller: EnemyAnimationController = get_node_or_null("EnemyAnimationController") as EnemyAnimationController
 
 var _generic_attack_cooldown_remaining: float = 0.0
-var _target_group: StringName = &"player"
+var _target_group: StringName = Groups.PLAYER
 var _forced_target: Node2D
 var _forced_target_generation: int = 0
 
@@ -21,7 +21,7 @@ func _ready() -> void:
 		spell_caster = get_node_or_null("SpellCaster") as SpellCasterComponent
 	if character_sprite == null:
 		character_sprite = get_node_or_null("Visuals/Texture") as AnimatedSprite2D
-	add_to_group("enemy")
+	add_to_group(Groups.ENEMY)
 	if enemy_data != null:
 		apply_enemy_data(enemy_data)
 
@@ -33,7 +33,7 @@ func _physics_process(delta: float) -> void:
 	var target := _find_target()
 	if target == null:
 		velocity = Vector2.ZERO
-		set_state(EntityState.IDLE)
+		set_state(StateMachine.State.IDLE)
 		move_and_slide()
 		_play_animation(false)
 		return
@@ -41,7 +41,7 @@ func _physics_process(delta: float) -> void:
 	var distance := offset.length()
 	if distance <= enemy_data.attack_range:
 		velocity = Vector2.ZERO
-		set_state(EntityState.ATTACKING)
+		set_state(StateMachine.State.ATTACKING)
 		if _generic_attack_cooldown_remaining <= 0.0 and spell_caster != null:
 			if spell_caster.cast_next_available(target):
 				_generic_attack_cooldown_remaining = enemy_data.attack_interval
@@ -49,12 +49,12 @@ func _physics_process(delta: float) -> void:
 		_play_animation(false)
 	elif distance <= enemy_data.aggro_range:
 		velocity = offset.normalized() * base_movement_speed * movement_multiplier
-		set_state(EntityState.MOVING)
+		set_state(StateMachine.State.MOVING)
 		move_and_slide()
 		_play_animation(true)
 	else:
 		velocity = Vector2.ZERO
-		set_state(EntityState.IDLE)
+		set_state(StateMachine.State.IDLE)
 		move_and_slide()
 		_play_animation(false)
 
@@ -81,20 +81,13 @@ func apply_enemy_data(data: EnemyData) -> void:
 		elif data.sprite_frames.has_animation("walk"):
 			character_sprite.play("walk")
 	if spell_caster != null:
-		spell_caster.configure(data.spells, self, &"player", data.aggro_range)
+		spell_caster.configure(data.spells, self, Groups.PLAYER, data.aggro_range)
 	_update_health_bar()
 
 
-func take_damage(amount: float, element: int = -1) -> float:
-	if enemy_data != null:
-		return super.take_damage(amount, element)
-	var legacy_health := get_node_or_null("HealthComponent")
-	if legacy_health == null or not legacy_health.has_method("damage"):
-		return super.take_damage(amount, element)
-	if is_element_immune(element):
-		return 0.0
-	legacy_health.call("damage", amount)
-	return amount
+## Os dados do monstro (o chefão devolve o BossData), para o aviso de morte.
+func get_game_data() -> GameData:
+	return enemy_data
 
 
 func _die() -> void:

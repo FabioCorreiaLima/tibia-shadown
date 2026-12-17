@@ -53,7 +53,7 @@ func _physics_process(delta: float) -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if _spent:
 		return
-	if not body.is_in_group("player"):
+	if not body.is_in_group(Groups.PLAYER):
 		return
 
 	_spent = true

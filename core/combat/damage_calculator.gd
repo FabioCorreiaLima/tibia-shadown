@@ -1,10 +1,10 @@
-extends RefCounted
 class_name DamageCalculator
+extends RefCounted
+## Conta única de dano: ataque contra defesa, elemento e crítico.
+## As entidades guardam defesa e multiplicador de dano no StatsComponent;
+## aqui só entra número. Quem ataca já manda o ataque multiplicado.
 
-## Centraliza o cálculo de dano entre entidades, evitando lógica duplicada
-## em EntityBase, HealthComponent, Player, EnemyBase e BossBase.
-
-## Elementos de dano reconhecidos pelo sistema.
+## Elementos de dano. -1 quer dizer "sem elemento", que nunca é barrado.
 enum Element {
 	PHYSICAL = 0,
 	FIRE = 1,
@@ -15,65 +15,48 @@ enum Element {
 	DEATH = 6,
 }
 
-## Resultado de um cálculo de dano.
-class DamageResult:
-	var damage_applied: float = 0.0
-	var damage_mitigated: float = 0.0
-	var is_critical: bool = false
-	var is_blocked: bool = false
-	var element: Element = Element.PHYSICAL
 
-## Calcula o dano final após defesa, bônus, multiplicadores e imunidades.
-##
-## @param base_damage Dano bruto antes de mitigação.
-## @param defense Defesa total do alvo (base + bônus).
-## @param damage_multiplier Multiplicador de dano do atacante (buffs, talentos, equipamento).
-## @param element_element Elemento do dano (para verificação de imunidade).
-## @param immune_elements Array de elementos aos quais o alvo é imune.
-## @param critical_chance Chance de crítico (0.0 a 1.0). Padrão 0.0.
-## @param critical_multiplier Multiplicador de crítico. Padrão 2.0.
-func calculate(
-	base_damage: float,
-	defense: float,
-	damage_multiplier: float = 1.0,
-	element_element: Element = Element.PHYSICAL,
+## Resultado de um cálculo, para a entidade saber o que mostrar e o que aplicar.
+class DamageResult:
+	var raw_damage: float = 0.0
+	var final_damage: float = 0.0
+	var is_critical: bool = false
+	var is_immune: bool = false
+	var element: int = -1
+
+	func total() -> float:
+		return 0.0 if is_immune else final_damage
+
+
+static func calculate(
+	attack: float,
+	defense: float = 0.0,
+	element: int = -1,
 	immune_elements: PackedInt32Array = PackedInt32Array(),
 	critical_chance: float = 0.0,
 	critical_multiplier: float = 2.0,
+	rng: RandomNumberGenerator = null
 ) -> DamageResult:
 	var result := DamageResult.new()
-	result.element = element_element
-
-	## Verifica imunidade ao elemento.
-	if element_element >= 0 and immune_elements.has(element_element):
-		result.damage_applied = 0.0
-		result.damage_mitigated = base_damage
-		result.is_blocked = true
+	result.raw_damage = maxf(attack, 0.0)
+	result.element = element
+	if element >= 0 and immune_elements.has(element):
+		result.is_immune = true
 		return result
-
-	## Aplica multiplicador de dano do atacante.
-	var modified_damage := base_damage * damage_multiplier
-
-	## Verifica crítico.
-	var roll := randf()
-	if roll < critical_chance:
-		result.is_critical = true
-		modified_damage *= critical_multiplier
-
-	## Aplica mitigação por defesa (mínimo 0).
-	var mitigated := maxf(modified_damage - maxf(defense, 0.0), 0.0)
-	result.damage_mitigated = modified_damage - mitigated
-	result.damage_applied = mitigated
-
+	# Só sorteia quando há chance de crítico, para não gastar o gerador à toa.
+	if critical_chance > 0.0:
+		var random := rng
+		if random == null:
+			random = RandomNumberGenerator.new()
+			random.randomize()
+		result.is_critical = random.randf() < critical_chance
+	var damage := result.raw_damage
+	if result.is_critical:
+		damage *= maxf(critical_multiplier, 1.0)
+	result.final_damage = maxf(damage - maxf(defense, 0.0), 0.0)
 	return result
 
-## Calcula cura após modifiers de cura (se houver no futuro).
-func calculate_heal(
-	base_heal: float,
-	heal_multiplier: float = 1.0,
-	max_health: float = 100.0,
-	current_health: float = 100.0,
-) -> float:
-	var modified_heal := base_heal * heal_multiplier
-	var space := max_health - current_health
-	return minf(modified_heal, maxf(space, 0.0))
+
+## Cura que de fato cabe na vida que falta.
+static func calculate_heal(amount: float, max_health: float, current_health: float) -> float:
+	return clampf(amount, 0.0, maxf(max_health - current_health, 0.0))
