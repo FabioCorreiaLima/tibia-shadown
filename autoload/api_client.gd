@@ -10,6 +10,7 @@ signal logged_out
 signal sync_failed(message: String)
 ## The active character's gems, as the server counts them.
 signal gems_changed(gems: int)
+signal daily_creature_changed(creature: Dictionary)
 
 const CONFIG_PATH := "user://api.cfg"
 const DEFAULT_BASE_URL := "https://tibia-back-end.onrender.com"
@@ -39,6 +40,10 @@ var _run: Dictionary = {}
 var gems := -1
 ## What the server charges to get back up in a stage.
 var revive_cost := 15
+## Today's creature from the server ({family, name, description,
+## experienceMultiplier}); empty until known or when there is none.
+var daily_creature: Dictionary = {}
+var _daily_creature_day := ""
 
 
 func _ready() -> void:
@@ -197,6 +202,34 @@ func start_stage_run_for_scene(scene_path: String) -> void:
 		if str(stage.get("scene", "")) == scene_path:
 			await start_stage_run(str(stage.get("id", "")))
 			return
+
+
+# --- Creature of the day ---------------------------------------------------
+
+## Asks the server for today's creature; needs no login. Keeps the last answer
+## when the server can't be reached.
+func refresh_daily_creature() -> Dictionary:
+	var result := await request("GET", "/daily-creature", null, false)
+	if result.ok and result.data is Dictionary:
+		set_daily_creature(result.data)
+	return result
+
+
+## Stores the server's answer; public so tests can feed it.
+func set_daily_creature(data: Dictionary) -> void:
+	var creature: Variant = data.get("creature")
+	daily_creature = creature if creature is Dictionary else {}
+	_daily_creature_day = str(data.get("day", ""))
+	daily_creature_changed.emit(daily_creature)
+
+
+## How much more experience a monster of this family leaves today (1 = normal).
+func daily_experience_multiplier(family: String) -> float:
+	if family.is_empty() or daily_creature.is_empty():
+		return 1.0
+	if str(daily_creature.get("family", "")) != family:
+		return 1.0
+	return maxf(1.0, float(daily_creature.get("experienceMultiplier", 1.0)))
 
 
 # --- Gems -------------------------------------------------------------------

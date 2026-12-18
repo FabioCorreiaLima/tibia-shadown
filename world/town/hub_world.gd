@@ -35,6 +35,7 @@ var _talk_button: Button
 var _hud_status: Label
 var _hud_gold: Label
 var _hud_gems: Label
+var _hud_creature: Label
 var _remote_nodes: Dictionary = {}
 var _send_timer := 0.0
 var _modal_open := false
@@ -306,6 +307,13 @@ func _build_hud() -> void:
 	_hud_status = PixelUI.make_label("", 13, PixelUI.MUTED_TEXT, false)
 	_hud_status.autowrap_mode = TextServer.AUTOWRAP_OFF
 	who.add_child(_hud_status)
+	_hud_creature = PixelUI.make_label("", 13, Color("#F4C95D"), false)
+	_hud_creature.name = "DailyCreatureLabel"
+	_hud_creature.autowrap_mode = TextServer.AUTOWRAP_OFF
+	who.add_child(_hud_creature)
+	ApiClient.daily_creature_changed.connect(_on_daily_creature)
+	_on_daily_creature(ApiClient.daily_creature)
+	ApiClient.refresh_daily_creature()
 	_hud_gold = PixelUI.make_label("", 16, PixelUI.GOLD, false)
 	_hud_gold.autowrap_mode = TextServer.AUTOWRAP_OFF
 	top_row.add_child(_hud_gold)
@@ -533,6 +541,19 @@ func _open_profile() -> void:
 
 func _open_talents() -> void:
 	_open_screen(TALENT_SCREEN)
+
+
+func _on_daily_creature(creature: Dictionary) -> void:
+	if _hud_creature == null or not is_instance_valid(_hud_creature):
+		return
+	_hud_creature.visible = not creature.is_empty()
+	_hud_creature.text = "Criatura do dia: %s, experiência x%s" % [
+		str(creature.get("name", "")), _multiplier_text(float(creature.get("experienceMultiplier", 1.0)))
+	] if not creature.is_empty() else ""
+
+
+func _multiplier_text(value: float) -> String:
+	return str(int(value)) if is_equal_approx(value, roundf(value)) else "%.1f" % value
 
 
 func _on_gems_changed(gems: int) -> void:

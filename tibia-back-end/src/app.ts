@@ -14,6 +14,7 @@ import { gameStateRoutes } from "./modules/game-state/game-state.routes.js";
 import { stageRoutes } from "./modules/stages/stage.routes.js";
 import { gemRoutes } from "./modules/gems/gem.routes.js";
 import { dailyTaskRoutes } from "./modules/daily-tasks/daily-task.routes.js";
+import { dailyCreatureRoutes } from "./modules/daily-creature/daily-creature.routes.js";
 import { inventoryRoutes } from "./modules/inventory/inventory.routes.js";
 import { itemRoutes } from "./modules/items/item.routes.js";
 import { contentRoutes } from "./modules/content/content.routes.js";
@@ -68,6 +69,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   await app.register(stageRoutes, { stages: s.stages });
   await app.register(gemRoutes, { gems: s.gems });
   if (s.dailyTasks) await app.register(dailyTaskRoutes, { dailyTasks: s.dailyTasks });
+  if (s.dailyCreature) await app.register(dailyCreatureRoutes, { dailyCreature: s.dailyCreature });
   if (s.inventory) await app.register(inventoryRoutes, { inventory: s.inventory });
   if (s.items) await app.register(itemRoutes, { items: s.items });
   if (s.vocations) await app.register(vocationRoutes, { vocations: s.vocations });
