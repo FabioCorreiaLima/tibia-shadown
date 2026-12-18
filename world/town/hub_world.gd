@@ -11,7 +11,8 @@ const PLAYER_SCENE := preload("res://entities/player/scenes/player.tscn")
 const SHOP_SCREEN := preload("res://ui/scenes/shop_screen.tscn")
 const INVENTORY_SCREEN := preload("res://ui/scenes/inventory_screen.tscn")
 const MISSIONS_SCREEN := preload("res://ui/scenes/missions_screen.tscn")
-const MAIN_MENU := "res://ui/scenes/MainHubScreen.tscn"
+const PROFILE_SCREEN := preload("res://ui/scenes/profile_screen.tscn")
+const TALENT_SCREEN := preload("res://ui/scenes/talent_screen.tscn")
 const TALK_DISTANCE := 62.0
 const VOCATION_FRAMES := "res://entities/player/animations/%s.tres"
 const NPC_FRAMES := "res://entities/npcs/animations/%s.tres"
@@ -29,6 +30,7 @@ var _nearby: Dictionary = {}    # what the player can talk to now
 var _talk_button: Button
 var _hud_status: Label
 var _hud_gold: Label
+var _hud_gems: Label
 var _remote_nodes: Dictionary = {}
 var _send_timer := 0.0
 var _modal_open := false
@@ -280,12 +282,25 @@ func _build_hud() -> void:
 	_hud_gold = PixelUI.make_label("", 16, PixelUI.GOLD, false)
 	_hud_gold.autowrap_mode = TextServer.AUTOWRAP_OFF
 	top_row.add_child(_hud_gold)
+	_hud_gems = PixelUI.make_label("", 16, Color("#9FE3FF"), false)
+	_hud_gems.name = "GemsLabel"
+	_hud_gems.autowrap_mode = TextServer.AUTOWRAP_OFF
+	top_row.add_child(_hud_gems)
+	# Gems live on the server: show what we know now and ask for the latest count.
+	ApiClient.gems_changed.connect(_on_gems_changed)
+	_on_gems_changed(ApiClient.gems)
+	ApiClient.refresh_gems()
 
 	var buttons := HFlowContainer.new()
 	buttons.add_theme_constant_override("h_separation", 6)
 	buttons.add_theme_constant_override("v_separation", 6)
 	column.add_child(buttons)
-	for entry in [["Mochila", "BagButton", _open_inventory, "gold"], ["Online", "OnlineButton", _open_online, "navy"], ["Menu", "MenuButton", _go_menu, "red"]]:
+	for entry in [
+		["Mochila", "BagButton", _open_inventory, "gold"],
+		["Personagem", "CharacterButton", _open_profile, "red"],
+		["Talentos", "TalentsButton", _open_talents, "green"],
+		["Online", "OnlineButton", _open_online, "navy"],
+	]:
 		var btn := Button.new()
 		btn.text = entry[0]
 		btn.name = entry[1]
@@ -473,6 +488,19 @@ func _open_shop(merchant: String, shell: Dictionary) -> void:
 
 func _open_inventory() -> void:
 	_open_screen(INVENTORY_SCREEN)
+
+
+func _open_profile() -> void:
+	_open_screen(PROFILE_SCREEN)
+
+
+func _open_talents() -> void:
+	_open_screen(TALENT_SCREEN)
+
+
+func _on_gems_changed(gems: int) -> void:
+	if _hud_gems != null and is_instance_valid(_hud_gems):
+		_hud_gems.text = "%d gemas" % gems if gems >= 0 else ""
 
 
 func _open_missions(shell: Dictionary) -> void:
@@ -750,10 +778,6 @@ func _open_online() -> void:
 	send_btn.name = "SendButton"
 	send_btn.pressed.connect(send)
 	row.add_child(send_btn)
-
-
-func _go_menu() -> void:
-	ScreenTransition.transition_to_scene(MAIN_MENU)
 
 
 # ---------------------------------------------------------------- other players

@@ -99,8 +99,8 @@ func _check_legacy_back(scene_path: String) -> void:
 		return
 	back.pressed.emit()
 	await _seconds(1.2)
-	if current_scene == null or current_scene.scene_file_path != HUB:
-		_failures.append("Back em %s não voltou para o hub" % scene_path)
+	if current_scene == null or current_scene.scene_file_path != TOWN:
+		_failures.append("Back em %s não voltou para a cidade" % scene_path)
 
 
 func _check_game_hud_and_pause() -> void:
@@ -185,7 +185,35 @@ func _check_town() -> void:
 			_failures.append("Fase futura deveria aparecer como Em breve")
 		portal.queue_free()
 	await _frames(2)
-	town.find_child("OnlineButton", true, false).pressed.emit()
+	if town.find_child("MenuButton", true, false) != null:
+		_failures.append("A barra da cidade ainda tem o botão Menu")
+	for entry in [["CharacterButton", "Personagem"], ["TalentsButton", "Talentos"]]:
+		var bar_button := town.find_child(entry[0], true, false) as Button
+		if bar_button == null:
+			_failures.append("A barra da cidade não tem o botão %s" % entry[1])
+			continue
+		var before := town.get_child_count()
+		bar_button.pressed.emit()
+		await _frames(3)
+		var screen: Node = town.get_child(town.get_child_count() - 1) if town.get_child_count() > before else null
+		if screen == null or not screen.has_signal("back_pressed"):
+			_failures.append("Botão %s não abriu a janela" % entry[1])
+			continue
+		_check_fits_screen(screen, "janela " + entry[1])
+		screen.back_pressed.emit()
+		await _frames(3)
+		if is_instance_valid(screen) and not screen.is_queued_for_deletion():
+			_failures.append("Janela %s não fechou ao voltar" % entry[1])
+	var profile_button := town.find_child("CharacterButton", true, false) as Button
+	if profile_button != null:
+		profile_button.pressed.emit()
+		await _frames(3)
+		var profile: Node = town.get_child(town.get_child_count() - 1)
+		if profile.find_child("SwitchCharacterButton", true, false) == null or profile.find_child("OptionsButton", true, false) == null:
+			_failures.append("Janela Personagem sem Trocar personagem ou Opções")
+		profile.queue_free()
+		await _frames(2)
+		town.find_child("OnlineButton", true, false).pressed.emit()
 	await _frames(2)
 	var online := _last_modal(town)
 	if online == null or online.find_child("ConnectButton", true, false) == null or online.find_child("ChatInput", true, false) == null:
