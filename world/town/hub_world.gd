@@ -44,6 +44,8 @@ var _modal_open := false
 var _departures: PortalDepartures
 var _departure: Dictionary = {}  # {scene, id, title} while the local countdown runs
 var _training: TrainingGround
+var _idle_button: Button
+var _idle_busy := false
 
 
 func _ready() -> void:
@@ -237,7 +239,43 @@ func _build_training() -> void:
 	_training.training_changed.connect(func(active: bool) -> void:
 		if active:
 			_toast("Campo de treino: seus ataques e magias acertam os bonecos.")
+		_refresh_idle_button()
 	)
+
+
+## Text and visibility of the idle training button: shown at the camp, and
+## anywhere while training so the experience can be collected.
+func _refresh_idle_button() -> void:
+	if _idle_button == null:
+		return
+	var training := ApiClient.is_idle_training()
+	var at_camp := _training != null and _training.is_active()
+	_idle_button.visible = ApiClient.has_active_player() and (training or at_camp)
+	if training:
+		var ready := ApiClient.idle_training_experience_now()
+		_idle_button.text = "Treino parado: %d de experiência (receber)" % ready
+	else:
+		_idle_button.text = "Começar treino parado"
+	_idle_button.disabled = _idle_busy
+
+
+func _on_idle_button() -> void:
+	if _idle_busy:
+		return
+	_idle_busy = true
+	_refresh_idle_button()
+	if ApiClient.is_idle_training():
+		var result := await ApiClient.claim_idle_training()
+		if result.ok:
+			var gained := int((result.data.get("experience", {}) as Dictionary).get("gained", 0)) if result.data.get("experience") is Dictionary else 0
+			_toast("Treino terminado: +%d de experiência." % gained if gained > 0 else "Treino terminado. Antes de 10 minutos ele não dá experiência.")
+		else:
+			_toast("Não deu para terminar o treino agora.")
+	else:
+		var result := await ApiClient.start_idle_training()
+		_toast("Treino parado começou: 6 de experiência por hora, até 12 horas. Para caçar, receba o treino antes." if result.ok else "Não deu para começar o treino agora.")
+	_idle_busy = false
+	_refresh_idle_button()
 
 
 func _name_tag(text: String, color: Color, y: float) -> Label:
@@ -370,6 +408,24 @@ func _build_hud() -> void:
 	_talk_button.pressed.connect(_interact)
 	_talk_button.visible = false
 	column.add_child(_talk_button)
+
+	# Idle training: start it at the training camp, collect it anywhere.
+	_idle_button = Button.new()
+	_idle_button.name = "IdleTrainingButton"
+	_idle_button.custom_minimum_size = Vector2(0, 44)
+	_idle_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	FantasySkin.apply_button(_idle_button, "gold", 15)
+	_idle_button.pressed.connect(_on_idle_button)
+	_idle_button.visible = false
+	column.add_child(_idle_button)
+	ApiClient.idle_training_changed.connect(func(_s: Dictionary) -> void: _refresh_idle_button())
+	var idle_timer := Timer.new()
+	idle_timer.name = "IdleTrainingTimer"
+	idle_timer.wait_time = 20.0
+	idle_timer.autostart = true
+	idle_timer.timeout.connect(_refresh_idle_button)
+	add_child(idle_timer)
+	ApiClient.refresh_idle_training()
 	var bottom_pad := Control.new()
 	bottom_pad.custom_minimum_size = Vector2(0, 150)
 	bottom_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -796,6 +852,9 @@ func danger_label(level: int) -> String:
 ## Starts the countdown above the portal. Everyone online in town sees it.
 func begin_departure(stage: Dictionary, danger: int = 0) -> void:
 	if not _departure.is_empty():
+		return
+	if ApiClient.is_idle_training():
+		_toast("Receba o treino parado antes de caçar.")
 		return
 	_departure = {"scene": str(stage["scene"]), "id": str(stage["id"]), "title": str(stage["title"]), "danger": danger}
 	_departures.show_countdown(PortalDepartures.LOCAL_ID, _player_name(), _departure["title"], DEPARTURE_SECONDS)

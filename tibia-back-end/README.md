@@ -211,6 +211,7 @@ que se roda à mão.
 | 013 | criatura do dia: cria `home_daily_creature` (6 famílias de monstros) |
 | 014 | níveis de perigo: cria `home_stage_danger` e a coluna `danger` em `game_stage_open_run` |
 | 015 | experiência no servidor: copia o nível do save para `home_player` uma vez (sem tabela ou coluna nova) |
+| 016 | treino parado: cria `home_idle_training` |
 
 ### Render com o Blueprint (recomendado)
 
