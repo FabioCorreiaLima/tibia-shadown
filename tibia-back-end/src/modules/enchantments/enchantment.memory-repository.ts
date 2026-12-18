@@ -1,16 +1,20 @@
 import type { EnchantmentRepository } from "./enchantment.repository.js";
 
 export class InMemoryEnchantmentRepository implements EnchantmentRepository {
-  private readonly rows = new Map<string, Date>();
+  private readonly rows = new Map<string, { expiresAt: Date; itemKey: string | null }>();
 
   async list(playerId: number) {
     const prefix = `${playerId}:`;
     return [...this.rows.entries()]
       .filter(([key]) => key.startsWith(prefix))
-      .map(([key, expiresAt]) => ({ kind: key.slice(prefix.length), expiresAt }));
+      .map(([key, row]) => ({ kind: key.slice(prefix.length), expiresAt: row.expiresAt, itemKey: row.itemKey }));
   }
 
-  async set(playerId: number, kind: string, expiresAt: Date) {
-    this.rows.set(`${playerId}:${kind}`, expiresAt);
+  async set(playerId: number, kind: string, expiresAt: Date, itemKey: string) {
+    this.rows.set(`${playerId}:${kind}`, { expiresAt, itemKey });
+  }
+
+  async remove(playerId: number, kind: string) {
+    this.rows.delete(`${playerId}:${kind}`);
   }
 }

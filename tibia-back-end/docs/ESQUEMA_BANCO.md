@@ -92,6 +92,24 @@ A forja e os encantamentos passam a gastar ouro (`reason = 'forge'`,
 `'forge_refund'`, `'enchantment'` em `home_gold_ledger`). Fundar guilda continua em
 gemas. Desfazer: `migrations/undo/019_undo.sql`.
 
+**Migração 020** em 2026-12-18 (encantamentos com materiais): acrescenta
+`item_key varchar(64)` em `home_enchantment` (o item em que o encantamento está) e 6
+itens novos em `home_item` (`game_order` 107 a 112, `item_type = 'material'`):
+brasa_eterna, presa_afiada, fragmento_de_granito, cristal_do_eco, seiva_rubra e
+po_de_osso_bento. As fases onde cada material cai ficam na coluna do site
+`dropa_de` (chaves das fases, separadas por vírgula). Sobe `home_content_version`.
+Nenhuma linha existente muda. Desfazer: `migrations/undo/020_undo.sql`.
+
+**Migração 021** em 2026-12-18 (mochila e equipamentos no servidor): copia uma vez
+a mochila e os itens vestidos de cada save (`game_player_state.state.player.inventory`)
+para `home_inventoryitem` (na ordem da mochila, em `inventory_slot`) e
+`home_equipmentitem`, e aponta a coluna certa de `home_equipment` para cada item
+vestido. Quem não tinha mochila no save recebe o kit inicial. Só mexe em
+personagens sem nenhum item nessas tabelas (elas estavam vazias), então nenhuma
+linha existente muda. A partir daqui o save do jogo não guarda mais a mochila, e
+personagens novos recebem o kit inicial e 300 de ouro (`reason = 'starter'`) já
+no banco. Desfazer: `migrations/undo/021_undo.sql`.
+
 **Mantenha atualizado:** todo PR que muda o banco (arquivo novo em
 `tibia-back-end/migrations/`) atualiza este arquivo no mesmo PR.
 
@@ -251,7 +269,7 @@ id smallint!, version int!, updated_at timestamptz!
 ```
 
 ### home_item
-Itens (107 do jogo têm `game_key`). As colunas `game_key` até
+Itens (113 do jogo têm `game_key`: 107 da migração 008 e 6 materiais da 020). As colunas `game_key` até
 `max_durability` vieram da migração 008; as outras são do site. API: content,
 items, inventory, market, monsters.
 - PK(id)
@@ -374,28 +392,36 @@ id bigint!, quantity int!, bonus_attack_chance float8, bonus_defense_chance floa
 ## Itens do personagem (`home_*`)
 
 ### home_inventory
-Mochila, uma por personagem. API: inventory, players.
+Mochila, uma por personagem. API: inventory, players, player-items (`/players/:id/items`).
 - PK(id); UNIQUE(player_id); player_id -> home_player
 ```
 id bigint!, slots int!, player_id bigint!
 ```
 
 ### home_inventoryitem
-Cada item na mochila, com os bônus que ganhou. API: inventory.
+Cada item na mochila, com os bônus que ganhou. Desde a migração 021 é a mochila
+que o jogo mostra: `inventory_slot` é a posição (0 a 19), e a API (player-items,
+gold, market, enchantments, stages) muda estas linhas a cada compra, venda, troca,
+uso ou espólio. Itens do jogo têm todos os `bonus_*` em 0. API: inventory, player-items.
 - PK(id); inventory_id -> home_inventory; item_id -> home_item
 ```
 id bigint!, quantity bigint!, inventory_slot int!, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_slots int!, inventory_id bigint!, item_id bigint!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_mana_amount int!, bonus_equipment_movement_speed_to_travel int!, bonus_potion_magic_amount int!, bonus_potion_movement_speed_to_travel_amount int!
 ```
 
 ### home_equipment
-O que o personagem veste, um campo por espaço do corpo. API: inventory, players.
+O que o personagem veste, um campo por espaço do corpo. Espaços do jogo: weapon ->
+weapon_id, body -> armor_id, legs -> leg_id, boots -> boots_id, head -> helmet_id,
+shield -> shield_id, ring -> ring_id, amulet -> amulet_id, backpack -> backpack_id,
+ammo -> ammo_id. As chaves estrangeiras são `DEFERRABLE INITIALLY DEFERRED`. API:
+inventory, players, player-items.
 - PK(id); UNIQUE(player_id); player_id -> home_player; ammo_id, amulet_id, armor_id, backpack_id, boots_id, helmet_id, leg_id, ring_id, shield_id, weapon_id -> home_equipmentitem
 ```
 id bigint!, ammo_id bigint, amulet_id bigint, armor_id bigint, backpack_id bigint, boots_id bigint, helmet_id bigint, leg_id bigint, ring_id bigint, shield_id bigint, weapon_id bigint, player_id bigint!
 ```
 
 ### home_equipmentitem
-Um item vestido, com os bônus que ganhou. API: inventory.
+Um item vestido, com os bônus que ganhou. `slot` é o espaço do jogo (weapon, body,
+legs...); na munição, `quantity` é quantas flechas. API: inventory, player-items.
 - PK(id); equipment_id -> home_equipment; item_id -> home_item
 ```
 id bigint!, equipment_id bigint, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_slots int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_equipment_movement_speed_to_travel int!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, slot varchar(50)!, item_id bigint!, quantity bigint!, bonus_potion_magic_amount int!, bonus_potion_movement_speed_to_travel_amount int!
@@ -522,8 +548,9 @@ player_id bigint!, item_key varchar(64)!, tier smallint! (padrão 0), updated_at
 ### home_gold_ledger
 Histórico do ouro de cada personagem: cada ganho ou gasto, com o saldo depois. O
 saldo atual fica em `home_player.balance`. `reason`: `from_save`, `stage_run`, `daily`,
-`npc_buy`, `npc_sale`, `market_buy`, `market_sale`, `market_refund`, `forge`,
-`forge_refund`, `enchantment`. Um `ref` repetido para o mesmo motivo não
+`npc_buy`, `npc_sale`, `npc_refund`, `market_buy`, `market_sale`, `market_refund`, `forge`,
+`forge_refund`, `enchantment`, `enchantment_refund`, `starter` (300 para cada
+personagem novo, `ref = 'new-character'`). Um `ref` repetido para o mesmo motivo não
 paga duas vezes. Migração 019. API: gold.
 - PK(id); player_id -> home_player (cascade); UNIQUE(player_id, reason, ref) quando `ref` não é nulo
 ```
@@ -531,13 +558,16 @@ id bigint!, player_id bigint!, amount bigint!, reason varchar(32)!, ref varchar(
 ```
 
 ### home_enchantment
-Quando termina cada encantamento de cada personagem. Os tipos, custos e bônus
-ficam na API (ENCHANTMENT_RULES): Lâmina ardente (+10% de dano), Pele de pedra
-(+3 de defesa) e Sangue forte (+40 de vida máxima), 6 horas cada, até 12 somando.
-Migração 018. API: enchantments.
+Quando termina cada encantamento de cada personagem, e em qual item está
+(`item_key`, migração 020). Os tipos, custos e bônus ficam na API
+(ENCHANTMENT_RULES), 400 de ouro e materiais cada: Lâmina ardente na arma (+10% de
+dano; 5 brasa_eterna e 3 presa_afiada), Pele de pedra na armadura (+3 de defesa; 5
+fragmento_de_granito e 3 cristal_do_eco) e Sangue forte na armadura (+40 de vida
+máxima; 5 seiva_rubra e 3 po_de_osso_bento). O bônus só vale enquanto o item está
+vestido. 6 horas cada, até 12 somando. Migração 018. API: enchantments.
 - PK(player_id, kind); player_id -> home_player (cascade)
 ```
-player_id bigint!, kind varchar(32)!, expires_at timestamptz!
+player_id bigint!, kind varchar(32)!, expires_at timestamptz!, item_key varchar(64)
 ```
 
 ## Combate e viagem do site (`home_*`, sem API)

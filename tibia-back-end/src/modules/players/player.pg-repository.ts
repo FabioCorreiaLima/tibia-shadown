@@ -3,6 +3,9 @@ import type { Transaction } from "../../database/unit-of-work.js";
 import { NEW_PLAYER_DEFAULTS, STARTER_BAG_SLOTS } from "./player.defaults.js";
 import type { PlayerRepository } from "./player.repository.js";
 import type { NewPlayer, Player, PlayerProgress } from "./player.types.js";
+import { starterKit } from "../inventory/bag.js";
+import { GOLD_RULES } from "../gold/gold.service.js";
+import { writePlayerItems } from "../inventory/player-items.pg-repository.js";
 
 const SELECT_PLAYER = `
   select p.id, p.account_id, p.name, p.level, p.experience, p.vocation_id, v.name as vocation_name,
@@ -123,6 +126,13 @@ export class PgPlayerRepository implements PlayerRepository {
     const q = tx ?? this.db;
     await q.query(`insert into home_inventory (slots, player_id) values ($1, $2)`, [STARTER_BAG_SLOTS, playerId]);
     await q.query(`insert into home_equipment (player_id) values ($1)`, [playerId]);
+    // The starter kit is a new character's first bag and gear, kept on the server from the start.
+    await writePlayerItems(q, playerId, starterKit());
+    // And the first gold, written in the ledger like any other gold.
+    await q.query(
+      `with g as (update home_player set balance = balance + $2 where id = $1 returning balance)
+       insert into home_gold_ledger (player_id, amount, reason, ref, balance_after)
+       select $1, $2, 'starter', 'new-character', g.balance from g`, [playerId, GOLD_RULES.starter]);
   }
 
   async updateProgress(id: number, progress: PlayerProgress): Promise<void> {

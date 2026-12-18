@@ -1,3 +1,4 @@
+import { InMemoryPlayerItemsRepository } from "../src/modules/inventory/player-items.memory-repository.js";
 import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildTestApp } from "./helpers.js";
@@ -22,7 +23,8 @@ async function setup(rolls: number[]) {
     merchants: [],
   });
   let i = 0;
-  ({ app, gold } = await buildTestApp({ content, forgeRoll: () => rolls[i++ % rolls.length] }));
+  let itemsRepo!: InMemoryPlayerItemsRepository;
+  ({ app, gold, itemsRepo } = await buildTestApp({ content, forgeRoll: () => rolls[i++ % rolls.length] }));
   const reg = await app.inject({
     method: "POST", url: "/auth/register",
     payload: { email: "forja@example.com", password: "senha123", name: "Fabio", character: { name: "Ferreiro", vocation: "Knight" } },
@@ -31,7 +33,9 @@ async function setup(rolls: number[]) {
   const playerId = (await app.inject({ method: "GET", url: "/players", headers: auth(token) })).json().items[0].id as number;
   // Enough gold for +1, +2 and +3 (300 + 600 + 1200 = 2100), not for +4 (2000 more).
   await gold.grant(playerId, STARTING_GOLD, "from_save", "test");
-  return { token, base: `/players/${playerId}/forge` };
+  // The forge works on what is worn: the rusty sword, with a spare one in the bag.
+  itemsRepo.byPlayer.set(playerId, { slots: 20, bag: [{ id: "sword_rusty", qty: 1 }], equipment: { weapon: "sword_rusty" }, ammo: 0 });
+  return { token, base: `/players/${playerId}/forge`, itemsRepo, playerId };
 }
 
 describe("forge", () => {
@@ -55,11 +59,16 @@ describe("forge", () => {
   });
 
   it("refuses unknown items, items that can't be forged and tries without gold", async () => {
-    const { token, base } = await setup([0]);
+    const { token, base, itemsRepo, playerId } = await setup([0]);
     const unknown = await app.inject({ method: "POST", url: base, headers: auth(token), payload: { item: "nada" } });
     expect(unknown.statusCode).toBe(404);
     const potion = await app.inject({ method: "POST", url: base, headers: auth(token), payload: { item: "potion_health" } });
     expect(potion.json().error).toBe("NOT_FORGEABLE");
+    // A sword only in the bag can't go to the forge.
+    itemsRepo.byPlayer.set(playerId, { slots: 20, bag: [{ id: "sword_rusty", qty: 1 }], equipment: {}, ammo: 0 });
+    const loose = await app.inject({ method: "POST", url: base, headers: auth(token), payload: { item: "sword_rusty" } });
+    expect(loose.json().error).toBe("ITEM_NOT_WORN");
+    itemsRepo.byPlayer.set(playerId, { slots: 20, bag: [], equipment: { weapon: "sword_rusty" }, ammo: 0 });
     for (let t = 0; t < 3; t++) {
       expect((await app.inject({ method: "POST", url: base, headers: auth(token), payload: { item: "sword_rusty" } })).statusCode).toBe(200);
     }

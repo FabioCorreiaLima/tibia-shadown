@@ -56,7 +56,7 @@ describe("gold", () => {
     expect((await ana.wallet()).daily.available).toBe(true);
   });
 
-  it("buys only what the merchant sells, for gold, and sells up to the daily limit", async () => {
+  it("buys only what the merchant sells, for gold, and sells only what the bag on the server holds", async () => {
     await setup();
     const ana = await player("loja@example.com", "Ana Loja");
     const buy = (merchant: string, it: string, quantity = 1) =>
@@ -70,6 +70,8 @@ describe("gold", () => {
     expect((await buy("", "relic")).json().error).toBe("NOT_SOLD_HERE");
     const bought = (await buy("ferreira", "sword_rusty", 2)).json();
     expect([bought.spent, bought.gold]).toEqual([300, 100]);
+    // Swords don't stack: each one takes a place of its own in the bag kept on the server.
+    expect(bought.items.bag.filter((s: { id: string }) => s.id === "sword_rusty")).toHaveLength(2);
     // The town market sells what any merchant sells.
     await gold.grant(ana.id, 150, "from_save", "test-2");
     expect((await buy("", "sword_rusty")).json().gold).toBe(100);
@@ -77,7 +79,10 @@ describe("gold", () => {
     expect((await sell("relic")).json().error).toBe("NOT_BOUGHT");
     const sold = (await sell("potion_health", 5)).json();
     expect([sold.earned, sold.gold]).toEqual([40, 140]);
-    expect((await ana.wallet()).npcSalesLeft).toBe(GOLD_RULES.npcSalesPerDay - 40);
+    expect(sold.items.bag.some((s: { id: string }) => s.id === "potion_health")).toBe(false);
+    // The five potions of the starter kit are gone, so there is nothing left to sell.
+    expect((await sell("potion_health")).json().error).toBe("ITEM_NOT_IN_BAG");
+    expect((await ana.wallet()).gold).toBe(140);
   });
 
   it("gives gold for the monsters of a finished run", async () => {

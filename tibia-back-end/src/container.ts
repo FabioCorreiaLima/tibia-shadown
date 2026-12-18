@@ -12,6 +12,8 @@ import { PgGameStateRepository } from "./modules/game-state/game-state.pg-reposi
 import { GameStateService } from "./modules/game-state/game-state.service.js";
 import { PgInventoryRepository } from "./modules/inventory/inventory.pg-repository.js";
 import { InventoryService } from "./modules/inventory/inventory.service.js";
+import { PgPlayerItemsRepository } from "./modules/inventory/player-items.pg-repository.js";
+import { PlayerItemsService } from "./modules/inventory/player-items.service.js";
 import { PgItemRepository } from "./modules/items/item.pg-repository.js";
 import { ItemService } from "./modules/items/item.service.js";
 import { PgVocationRepository } from "./modules/vocations/vocation.repository.js";
@@ -70,6 +72,8 @@ export interface AppServices {
   forge?: ForgeService;
   enchantments?: EnchantmentService;
   inventory?: InventoryService;
+  /** The bag and gear the game plays with, kept in home_inventoryitem and home_equipmentitem. */
+  playerItems?: PlayerItemsService;
   items?: ItemService;
   vocations?: VocationRepository;
   world?: WorldService;
@@ -98,22 +102,25 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const stageRepo = new PgStageRepository(db);
   const dailyBoss = new DailyBossService(stageRepo, players, gems);
   const content = new ContentService(new PgContentRepository(db));
-  const gold = new GoldService(new PgGoldRepository(db), players, content);
+  const playerItems = new PlayerItemsService(new PgPlayerItemsRepository(db), players, content);
+  const gold = new GoldService(new PgGoldRepository(db), players, content, Date.now, playerItems);
+  const gameStates = new PgGameStateRepository(db);
   const guildRepo = new PgGuildRepository(db);
   return {
     auth: new AuthService(users, hasher, uow),
     resets: new PasswordResetService(users, new PgPasswordResetRepository(db), hasher, mailer, uow),
     players,
-    gameState: new GameStateService(new PgGameStateRepository(db), players),
-    stages: new StageService(stageRepo, players, gems, Date.now, dailyTasks, idleTraining, dailyBoss, gold),
+    gameState: new GameStateService(gameStates, players),
+    stages: new StageService(stageRepo, players, gems, Date.now, dailyTasks, idleTraining, dailyBoss, gold, playerItems),
     gems,
     gold,
     dailyTasks,
     dailyCreature: new DailyCreatureService(new PgDailyCreatureRepository(db)),
     idleTraining,
     dailyBoss,
-    enchantments: new EnchantmentService(new PgEnchantmentRepository(db), players, gold),
-    forge: new ForgeService(new PgForgeRepository(db), players, gold, content),
+    enchantments: new EnchantmentService(new PgEnchantmentRepository(db), players, gold, playerItems),
+    forge: new ForgeService(new PgForgeRepository(db), players, gold, content, undefined, playerItems),
+    playerItems,
     inventory: new InventoryService(new PgInventoryRepository(db), spells, players),
     items: new ItemService(new PgItemRepository(db)),
     vocations: new PgVocationRepository(db),
@@ -121,7 +128,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     npcs: new NpcService(new PgNpcRepository(db)),
     monsters: new MonsterService(new PgMonsterRepository(db)),
     spells,
-    market: new MarketService(new PgMarketRepository(db), players, gems, content, Date.now, gold),
+    market: new MarketService(new PgMarketRepository(db), players, gems, content, Date.now, gold, playerItems),
     ranking: new RankingService(new PgRankingRepository(db), players),
     content,
     guilds: guildRepo,

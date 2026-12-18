@@ -25,6 +25,8 @@ export interface ContentItem {
   stack?: number;
   /** Durability of a new copy; missing when the item never wears. */
   durability?: number;
+  /** Stage keys where this item drops after a won hunt (materials). */
+  drops_in?: string[];
 }
 
 export interface ContentMerchant {

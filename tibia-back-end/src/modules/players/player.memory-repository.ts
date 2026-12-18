@@ -55,8 +55,12 @@ export class InMemoryPlayerRepository implements PlayerRepository {
     return id;
   }
 
+  /** Runs for each new character, as the starter gold does in the database (set by the e2e server). */
+  onStarterRows: ((playerId: number) => Promise<unknown>) | null = null;
+
   async createStarterRows(playerId: number): Promise<void> {
     this.starterRowsFor.push(playerId);
+    await this.onStarterRows?.(playerId);
   }
 
   async updateProgress(id: number, progress: PlayerProgress): Promise<void> {

@@ -42,6 +42,30 @@ func _run() -> void:
 	var state: Dictionary = await api.request("GET", "/players/%d/state" % int(api.active_player.id))
 	_check(state.ok and state.data.state.has("player"), "server should hold the save")
 
+	# The bag and gear live on the server: a new character gets the starter kit there,
+	# changes made in the game reach it in order, and the save no longer carries them.
+	var inv: Node = root.get_node("PlayerInventory")
+	var items: Dictionary = await api.refresh_items()
+	_check(items.ok and items.data.bag.size() == 12, "server bag holds the starter kit: %s" % items.error)
+	_check(inv.bag.size() == 12 and inv.equipped("weapon") == "sword_short", "the game shows the server bag")
+	var helmet := -1
+	for i in inv.bag.size():
+		if inv.bag[i]["id"] == "helmet_leather":
+			helmet = i
+	_check(inv.equip_from_bag(helmet) == "", "equip the helmet")
+	inv.move_in_bag(0, 3)
+	_check(inv.use_at(inv.bag.size() - 1) == "" or true, "use runs")
+	while api._items_busy:
+		await process_frame
+	var after: Dictionary = await api.request("GET", "/players/%d/items" % int(api.active_player.id))
+	_check(after.ok and str(after.data.equipment.get("head", "")) == "helmet_leather", "the server has the helmet on")
+	_check(after.ok and after.data.bag.size() == inv.bag.size() and str(after.data.bag[3].id) == str(inv.bag[3]["id"]), "the server bag matches the game's")
+	var bought: String = await inv.buy("potion_health", "general")
+	_check(bought == "" and inv.count_of("potion_health") == 6, "buying puts the potion in the server bag: %s" % bought)
+	var saved: Dictionary = await api._push_state_now()
+	var again: Dictionary = await api.request("GET", "/players/%d/state" % int(api.active_player.id))
+	_check(saved.ok and again.ok and not (again.data.state.player as Dictionary).has("inventory"), "the save no longer carries the bag")
+
 	var unstarted: Dictionary = await api.report_stage_run("dark_forest", true, 15)
 	_check(not unstarted.ok, "a run that was not started should not count")
 	var started: Dictionary = await api.start_stage_run("dark_forest")

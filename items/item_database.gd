@@ -4,7 +4,7 @@ extends RefCounted
 ## PlayerInventory autoload, the item cards and the market.
 
 ## Item pictures live in one folder per kind: weapons, equipment, consumables.
-const ICON_DIRS := ["res://items/weapons/", "res://items/equipment/", "res://items/consumables/"]
+const ICON_DIRS := ["res://items/weapons/", "res://items/equipment/", "res://items/consumables/", "res://items/materials/"]
 
 ## Equipment slots in the order the paperdoll shows them.
 const SLOTS := ["amulet", "head", "backpack", "weapon", "body", "shield", "ring", "legs", "ammo", "boots"]
@@ -51,9 +51,11 @@ const CATEGORIES := {
 	"armor": "Defesa",
 	"accessory": "Acessórios",
 	"consumable": "Consumíveis",
+	"material": "Materiais",
 }
 
 const TYPE_NAMES := {
+	"material": "Material",
 	"sword": "Espada",
 	"axe": "Machado",
 	"club": "Clava",
@@ -219,7 +221,26 @@ static func category(item_id: String) -> String:
 		return "armor"
 	if ["amulet", "ring", "backpack"].has(kind):
 		return "accessory"
+	if kind == "material":
+		return "material"
 	return "consumable"
+
+
+static func is_material(item_id: String) -> bool:
+	return str(get_item(item_id).get("type", "")) == "material"
+
+
+## Materials that drop after a won hunt in this stage (drops_in in the item data).
+static func stage_materials(stage_id: String) -> Array[String]:
+	_ensure_loaded()
+	var found: Array[String] = []
+	if stage_id.is_empty():
+		return found
+	for item_id in _order:
+		var stages: Variant = _items[item_id].get("drops_in", [])
+		if str(_items[item_id].get("type", "")) == "material" and stages is Array and (stages as Array).has(stage_id):
+			found.append(item_id)
+	return found
 
 
 static func is_equipment(item_id: String) -> bool:
@@ -293,7 +314,8 @@ static func random_loot(max_level: int, rng: RandomNumberGenerator = null) -> St
 	var total := 0.0
 	for item_id in _order:
 		var item: Dictionary = _items[item_id]
-		if int(item.get("level", 1)) > max_level or str(item.get("type", "")) == "backpack":
+		# Materials only drop in their own stages (stage_materials).
+		if int(item.get("level", 1)) > max_level or str(item.get("type", "")) in ["backpack", "material"]:
 			continue
 		var weight := float(weights.get(str(item.get("rarity", "common")), 1.0))
 		pool.append(item_id)

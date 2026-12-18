@@ -1,6 +1,8 @@
 extends Node
-## The player's bag and worn equipment.  Saved through SaveManager with the rest
-## of the player, and announced through `changed`.
+## The player's bag and worn equipment, announced through `changed`.
+## With an account the server keeps them (home_inventoryitem, home_equipmentitem):
+## each change shows here at once and goes to the server, and the server's answer
+## is what stays. Without an account they are saved with the rest of the player.
 
 signal changed
 
@@ -38,10 +40,15 @@ func _ready() -> void:
 	var api := get_node_or_null("/root/ApiClient")
 	if api != null:
 		api.gold_changed.connect(_on_server_gold)
+		if api.has_signal("items_changed"):
+			api.items_changed.connect(apply_server_view)
 
 
 # ---------------------------------------------------------------- storage
 func _load() -> void:
+	# With an account the bag comes from the server, never from the save.
+	if on_server():
+		return
 	var data: Dictionary = SaveManager.get_inventory()
 	if not data.has("bag"):
 		bag = []
@@ -71,9 +78,36 @@ func _load() -> void:
 ## persist=false keeps the starter kit in memory only, so merely opening a
 ## screen never writes a save file.
 func _save(persist: bool = true) -> void:
-	if persist:
+	if persist and not on_server():
 		SaveManager.set_inventory({"bag": bag.duplicate(true), "equipment": equipment.duplicate(), "ammo_count": ammo_count, "bank_gold": bank_gold, "last_daily": last_daily})
 	changed.emit()
+
+
+# ---------------------------------------------------------------- server
+## True when the server keeps the bag: a character of an account is chosen.
+func on_server() -> bool:
+	return ApiClient.has_active_player()
+
+
+## Takes the bag and gear the server sent ({slots, bag, equipment, ammo_count}).
+func apply_server_view(view: Dictionary) -> void:
+	bag = []
+	for entry in view.get("bag", []):
+		if entry is Dictionary and ItemDatabase.has(str(entry.get("id", ""))):
+			bag.append({"id": str(entry["id"]), "qty": int(entry.get("qty", 1))})
+	equipment = {}
+	var worn: Variant = view.get("equipment", {})
+	if worn is Dictionary:
+		for slot in worn:
+			if ItemDatabase.has(str(worn[slot])):
+				equipment[str(slot)] = str(worn[slot])
+	ammo_count = int(view.get("ammo_count", 0)) if equipment.has("ammo") else 0
+	changed.emit()
+
+
+func _tell_server(action: String, body: Dictionary) -> void:
+	if on_server():
+		ApiClient.items_action(action, body)
 
 
 # ---------------------------------------------------------------- queries
@@ -189,7 +223,7 @@ func can_fit(item_id: String, qty: int = 1) -> bool:
 		for entry in bag:
 			if entry["id"] == item_id and int(entry["qty"]) + qty <= stack:
 				return true
-	return not is_full()
+	return used_slots() + int(ceil(float(qty) / float(maxi(stack, 1)))) <= BAG_SIZE
 
 
 # ---------------------------------------------------------------- changes
@@ -203,7 +237,11 @@ func add_item(item_id: String, qty: int = 1) -> bool:
 				entry["qty"] = int(entry["qty"]) + qty
 				_save()
 				return true
-	bag.append({"id": item_id, "qty": qty})
+	var left := qty
+	while left > 0:
+		var take := mini(left, maxi(stack, 1))
+		bag.append({"id": item_id, "qty": take})
+		left -= take
 	_save()
 	return true
 
@@ -232,6 +270,11 @@ func remove_item(item_id: String, qty: int = 1) -> bool:
 func remove_at(index: int, qty: int = 1) -> void:
 	if index < 0 or index >= bag.size():
 		return
+	_remove_at_local(index, qty)
+	_tell_server("discard", {"index": index, "quantity": qty})
+
+
+func _remove_at_local(index: int, qty: int) -> void:
 	var entry: Dictionary = bag[index]
 	entry["qty"] = int(entry["qty"]) - qty
 	if int(entry["qty"]) <= 0:
@@ -259,6 +302,7 @@ func equip_from_bag(index: int) -> String:
 	if slot == "ammo":
 		ammo_count = qty
 	_save()
+	_tell_server("equip", {"index": index})
 	return ""
 
 
@@ -270,6 +314,7 @@ func move_in_bag(from_index: int, to_index: int) -> void:
 	bag.remove_at(from_index)
 	bag.insert(clampi(to_index, 0, bag.size()), entry)
 	_save()
+	_tell_server("move", {"from": from_index, "to": maxi(to_index, 0)})
 
 
 func unequip(slot: String) -> String:
@@ -283,6 +328,7 @@ func unequip(slot: String) -> String:
 	if slot == "ammo":
 		ammo_count = 0
 	_save()
+	_tell_server("unequip", {"slot": slot})
 	return ""
 
 
@@ -293,7 +339,8 @@ func use_at(index: int) -> String:
 	var item_id: String = bag[index]["id"]
 	if not ItemDatabase.is_usable(item_id):
 		return ""
-	remove_at(index, 1)
+	_remove_at_local(index, 1)
+	_tell_server("use", {"index": index})
 	return str(ItemDatabase.get_item(item_id).get("effect", "Usado"))
 
 
@@ -318,12 +365,13 @@ func buy(item_id: String, merchant: String = "") -> String:
 		return "Ouro insuficiente."
 	if not can_fit(item_id):
 		return "A mochila está cheia."
-	if ApiClient.has_active_player():
+	if on_server():
+		# The server puts the item in the bag it keeps and sends the bag back.
 		var result: Dictionary = await ApiClient.shop_buy(merchant, item_id, 1)
 		if not result.get("ok", false):
 			return _gold_error(result, "Não deu para comprar agora.")
-	else:
-		SaveManager.set_meta_upgrade_currency(gold() - price)
+		return ""
+	SaveManager.set_meta_upgrade_currency(gold() - price)
 	add_item(item_id)
 	return ""
 
@@ -339,14 +387,14 @@ func sell_at(index: int) -> int:
 		return 0
 	var item_id: String = bag[index]["id"]
 	var value := int(ItemDatabase.get_item(item_id).get("sell", 0))
-	if ApiClient.has_active_player():
+	if on_server():
+		# The server takes the item from the bag it keeps and sends the bag back.
 		var result: Dictionary = await ApiClient.shop_sell(item_id, 1)
 		if not result.get("ok", false):
 			last_sale_error = _gold_error(result, "Não deu para vender agora.")
 			return 0
-		value = int(result.data.get("earned", value)) if result.data is Dictionary else value
-	else:
-		SaveManager.set_meta_upgrade_currency(gold() + value)
+		return int(result.data.get("earned", value)) if result.data is Dictionary else value
+	SaveManager.set_meta_upgrade_currency(gold() + value)
 	# The bag may have changed while the server answered: take the same item out.
 	if index < bag.size() and bag[index]["id"] == item_id:
 		remove_at(index, 1)
@@ -363,8 +411,10 @@ func _gold_error(result: Dictionary, fallback: String) -> String:
 			return "Este mercador não vende isso."
 		"NOT_BOUGHT":
 			return "Os mercadores não compram isso."
-		"SALES_LIMIT":
-			return "Os mercadores já pagaram o máximo de hoje. Volte amanhã."
+		"BAG_FULL":
+			return "A mochila está cheia."
+		"ITEM_NOT_IN_BAG":
+			return "Esse item não está mais na mochila."
 	return fallback
 
 
@@ -381,6 +431,31 @@ func grant_hunt_loot(count: int) -> Array[String]:
 			added.append(item_id)
 	return added
 
+
+
+## Materials for enchantments after a won hunt: each material of this stage
+## drops 1 or 2. Returns [[item_id, qty], ...] of what went into the bag.
+func grant_stage_materials(stage_id: String, rng: RandomNumberGenerator = null) -> Array:
+	if rng == null:
+		rng = RandomNumberGenerator.new()
+		rng.randomize()
+	var added := []
+	for item_id in ItemDatabase.stage_materials(stage_id):
+		var qty := rng.randi_range(1, 2)
+		if add_item(item_id, qty):
+			added.append([item_id, qty])
+	return added
+
+
+## Takes the materials an enchantment used out of the bag. With an account the
+## server already took them and sent the bag back, so nothing changes here.
+func spend_materials(materials: Dictionary) -> void:
+	if on_server():
+		return
+	for item_id in materials:
+		var qty := mini(count_of(str(item_id)), int(materials[item_id]))
+		if qty > 0:
+			remove_item(str(item_id), qty)
 
 
 # ---------------------------------------------------------------- bank
