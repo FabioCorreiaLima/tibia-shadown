@@ -22,9 +22,9 @@ func _ready():
 		meta_upgrade_card_instance.set_meta_upgrade(upgrade)
 
 func on_back_pressed():
-	# Opened on its own (e.g. after a run via the end screen): go back to the hub.
+	# Opened on its own (e.g. after a run via the end screen): go back to the town.
 	if get_tree().current_scene == self:
-		ScreenTransition.transition_to_scene('res://ui/scenes/MainHubScreen.tscn')
+		ScreenTransition.transition_to_scene('res://world/town/hub_world.tscn')
 		return
 	# Opened as an overlay from the old main menu: let the opener close it.
 	ScreenTransition.transition()

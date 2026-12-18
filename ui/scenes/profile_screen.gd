@@ -3,6 +3,8 @@ extends CanvasLayer
 signal back_pressed
 
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
+const OPTIONS_SCREEN := preload("res://ui/scenes/options_menu.tscn")
+const CHARACTER_SELECT := "res://ui/scenes/CharacterSelectScreen.tscn"
 
 var _detail_holder: VBoxContainer
 
@@ -142,6 +144,19 @@ func _ready() -> void:
 	_detail_holder = VBoxContainer.new()
 	content.add_child(_detail_holder)
 
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	content.add_child(actions)
+	var options_btn := PixelUI.make_button("Opções", Vector2(120, 40))
+	options_btn.name = "OptionsButton"
+	options_btn.pressed.connect(_open_options)
+	actions.add_child(options_btn)
+	var switch_btn := PixelUI.make_button("Trocar personagem", Vector2(180, 40))
+	switch_btn.name = "SwitchCharacterButton"
+	switch_btn.pressed.connect(_switch_character)
+	actions.add_child(switch_btn)
+
 
 func _show_item(item_id: String, slot_name: String) -> void:
 	for child in _detail_holder.get_children():
@@ -161,6 +176,17 @@ func _stats_grid_add(grid: GridContainer, label_text: String, value_text: String
 	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	val.autowrap_mode = TextServer.AUTOWRAP_OFF
 	grid.add_child(val)
+
+
+func _open_options() -> void:
+	var options := OPTIONS_SCREEN.instantiate()
+	options.layer = layer + 1
+	options.back_pressed.connect(options.queue_free)
+	add_child(options)
+
+
+func _switch_character() -> void:
+	ScreenTransition.transition_to_scene(CHARACTER_SELECT)
 
 
 func _on_back() -> void:
