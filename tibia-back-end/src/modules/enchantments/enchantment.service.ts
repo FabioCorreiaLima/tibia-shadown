@@ -1,6 +1,6 @@
 import { AppError } from "../../shared/errors.js";
-import type { GameStateRepository } from "../game-state/game-state.repository.js";
 import type { GoldService } from "../gold/gold.service.js";
+import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { PlayerService } from "../players/player.service.js";
 import type { EnchantmentRepository } from "./enchantment.repository.js";
 
@@ -36,50 +36,12 @@ export type EnchantmentKind = keyof typeof ENCHANTMENT_RULES.kinds;
 
 const HOUR = 3_600_000;
 
-type Bag = Array<{ id: string; qty: number }>;
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-/** The bag and the worn items in the game's save (state.player.inventory). */
-export function readInventory(state: Record<string, unknown> | null | undefined) {
-  const player = state && isObject(state.player) ? state.player : null;
-  const inventory = player && isObject(player.inventory) ? player.inventory : null;
-  const equipment = inventory && isObject(inventory.equipment) ? inventory.equipment : {};
-  const rawBag: unknown[] = inventory && Array.isArray(inventory.bag) ? inventory.bag : [];
-  const bag: Bag = rawBag
-    .filter(isObject)
-    .map((e) => ({ ...e, id: String(e.id ?? ""), qty: Math.max(0, Math.floor(Number(e.qty ?? 0))) }));
-  return { player, inventory, equipment: equipment as Record<string, unknown>, bag };
-}
-
-export function countIn(bag: Bag, itemKey: string): number {
-  return bag.filter((e) => e.id === itemKey).reduce((sum, e) => sum + e.qty, 0);
-}
-
-/** Takes `qty` copies of the item out of the bag, from the first stacks on. */
-export function takeFrom(bag: Bag, itemKey: string, qty: number): Bag {
-  let left = qty;
-  const out: Bag = [];
-  for (const entry of bag) {
-    if (entry.id === itemKey && left > 0) {
-      const used = Math.min(left, entry.qty);
-      left -= used;
-      if (entry.qty - used > 0) out.push({ ...entry, qty: entry.qty - used });
-    } else {
-      out.push(entry);
-    }
-  }
-  return out;
-}
-
 export class EnchantmentService {
   constructor(
     private readonly enchantments: EnchantmentRepository,
     private readonly players: PlayerService,
     private readonly gold: GoldService,
-    private readonly states: GameStateRepository,
+    private readonly items: PlayerItemsService,
     private readonly now: () => number = Date.now,
   ) {}
 
@@ -89,19 +51,17 @@ export class EnchantmentService {
   }
 
   /**
-   * Puts the enchantment on the item worn in its slot. The game saves first, so
-   * the server reads the worn item and the materials from the save, takes the
-   * materials out of it and charges the gold.
+   * Puts the enchantment on the item worn in its slot. The worn item and the
+   * materials are read from the bag and gear kept on the server; the gold and
+   * the materials are taken here.
    */
   async apply(accountId: number, playerId: number, kind: string) {
     await this.players.getOwned(accountId, playerId);
     if (!(kind in ENCHANTMENT_RULES.kinds)) throw new AppError("Unknown enchantment", 404, "ENCHANTMENT_NOT_FOUND");
     const rule = ENCHANTMENT_RULES.kinds[kind as EnchantmentKind];
 
-    const saved = await this.states.find(playerId);
-    const { player, inventory, equipment, bag } = readInventory(saved?.state);
-    const worn = equipment[rule.slot];
-    const itemKey = typeof worn === "string" ? worn : "";
+    const carried = await this.items.load(playerId);
+    const itemKey = carried.equipment[rule.slot] ?? "";
     if (!itemKey) {
       throw new AppError(rule.slot === "weapon" ? "Wear a weapon first" : "Wear a body armor first", 422, "NO_ITEM_IN_SLOT");
     }
@@ -113,19 +73,21 @@ export class EnchantmentService {
     if (left + ENCHANTMENT_RULES.durationHours * HOUR > ENCHANTMENT_RULES.maxHours * HOUR) {
       throw new AppError("This enchantment already lasts as long as it can", 422, "ENCHANTMENT_FULL");
     }
-    const missing = Object.entries(rule.materials).filter(([key, qty]) => countIn(bag, key) < qty);
+    const counts = await this.items.counts(playerId, Object.keys(rule.materials));
+    const missing = Object.entries(rule.materials).filter(([key, qty]) => (counts[key] ?? 0) < qty);
     if (missing.length > 0) {
       throw new AppError(`Missing materials: ${missing.map(([key]) => key).join(", ")}`, 422, "MISSING_MATERIALS");
     }
 
-    const paid = await this.gold.spend(playerId, rule.cost, "enchantment", `${kind}:${itemKey}:${now}`, "This enchantment");
-
-    // The materials leave the save on the server too, so they can't be used twice.
-    let newBag = bag;
-    for (const [key, qty] of Object.entries(rule.materials)) newBag = takeFrom(newBag, key, qty);
-    if (saved && player && inventory) {
-      const state = { ...saved.state, player: { ...player, inventory: { ...inventory, bag: newBag } } };
-      await this.states.save(playerId, state);
+    const ref = `${kind}:${itemKey}:${now}`;
+    let paid = await this.gold.spend(playerId, rule.cost, "enchantment", ref, "This enchantment");
+    let items;
+    try {
+      items = await this.items.take(playerId, Object.entries(rule.materials).map(([id, qty]) => ({ id, qty })));
+    } catch (error) {
+      // The materials were used elsewhere between the look and the payment.
+      paid = await this.gold.grant(playerId, rule.cost, "enchantment_refund", ref);
+      throw error;
     }
 
     // One enchantment per item: another kind on the same item comes off.
@@ -136,7 +98,7 @@ export class EnchantmentService {
     await this.enchantments.set(playerId, kind, expiresAt, itemKey);
     return {
       kind, itemKey, expiresAt: expiresAt.toISOString(), spent: rule.cost, gold: paid,
-      materials: rule.materials, active: await this.active(playerId),
+      materials: rule.materials, active: await this.active(playerId), items,
     };
   }
 

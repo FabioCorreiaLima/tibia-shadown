@@ -2,6 +2,7 @@ import { AppError } from "../../shared/errors.js";
 import { gameDay, nextGameDay } from "../../shared/game-day.js";
 import type { ContentService } from "../content/content.service.js";
 import type { PlayerService } from "../players/player.service.js";
+import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { GoldReason, GoldRepository } from "./gold.repository.js";
 
 /** How gold is earned and spent. The game only shows it; these numbers live here. */
@@ -12,11 +13,10 @@ export const GOLD_RULES = {
   dangerShare: 0.25,
   /** The mission giver's prize, once per game day. */
   daily: 100,
-  /** Most gold a character gets from selling to merchants in one game day. The bag still lives in the
-   *  game, so the server can't see what is sold; this keeps an edited save from making endless gold. */
-  npcSalesPerDay: 20_000,
   /** Most copies of one item in one merchant purchase or sale. */
   maxQuantity: 100,
+  /** A new character's first gold (the game gave the same 300 before gold moved to the server). */
+  starter: 300,
 } as const;
 
 export interface GoldReward {
@@ -30,22 +30,21 @@ export class GoldService {
     private readonly players: PlayerService,
     private readonly content?: ContentService,
     private readonly clock: () => number = Date.now,
+    private readonly items?: PlayerItemsService,
   ) {}
 
   balance(playerId: number) {
     return this.gold.balance(playerId);
   }
 
-  /** The character's gold and what the daily prize and merchant sales allow today. */
+  /** The character's gold and whether today's prize is still there. */
   async wallet(accountId: number, playerId: number) {
     await this.players.getOwned(accountId, playerId);
     const now = this.clock();
     const day = gameDay(now);
-    const sold = await this.gold.earnedSince(playerId, "npc_sale", this.dayStart(now));
     return {
       gold: await this.gold.balance(playerId),
       daily: { amount: GOLD_RULES.daily, available: !(await this.gold.has(playerId, "daily", day)), nextAt: nextGameDay(now).toISOString() },
-      npcSalesLeft: Math.max(0, GOLD_RULES.npcSalesPerDay - sold),
     };
   }
 
@@ -65,7 +64,7 @@ export class GoldService {
     return { gained: GOLD_RULES.daily, balance: change.balance };
   }
 
-  /** Buys from a merchant at the item's price; the game puts the item in the bag once this answers. */
+  /** Buys from a merchant at the item's price; the item goes into the bag kept on the server. */
   async buyFromMerchant(accountId: number, playerId: number, merchant: string, itemKey: string, quantity: number) {
     await this.players.getOwned(accountId, playerId);
     const content = await this.requireContent();
@@ -74,25 +73,32 @@ export class GoldService {
     const item = content.items[itemKey];
     if (!item || !sellers.some((m) => m.items.includes(itemKey))) throw new AppError("This merchant doesn't sell that", 404, "NOT_SOLD_HERE");
     this.checkQuantity(quantity);
+    const wanted = [{ id: itemKey, qty: quantity }];
+    await this.requireItems().assertFits(playerId, wanted);
     const cost = item.price * quantity;
     const change = await this.gold.spend(playerId, cost, "npc_buy", null);
     if (!change.done) throw new AppError(`This costs ${cost} gold`, 422, "NOT_ENOUGH_GOLD");
-    return { itemKey, quantity, spent: cost, gold: change.balance };
+    let items;
+    try {
+      items = await this.requireItems().give(playerId, wanted);
+    } catch (error) {
+      // The bag filled up between the look and the payment: the gold goes back.
+      await this.gold.grant(playerId, cost, "npc_refund", null);
+      throw error;
+    }
+    return { itemKey, quantity, spent: cost, gold: change.balance, items };
   }
 
-  /** Sells to a merchant at the item's sell price, up to the daily limit. The game takes the item out of the bag. */
+  /** Sells to a merchant at the item's sell price; the item leaves the bag kept on the server first. */
   async sellToMerchant(accountId: number, playerId: number, itemKey: string, quantity: number) {
     await this.players.getOwned(accountId, playerId);
     const item = (await this.requireContent()).items[itemKey];
     if (!item || item.sell <= 0) throw new AppError("Merchants don't buy this", 404, "NOT_BOUGHT");
     this.checkQuantity(quantity);
     const value = item.sell * quantity;
-    const sold = await this.gold.earnedSince(playerId, "npc_sale", this.dayStart(this.clock()));
-    if (sold + value > GOLD_RULES.npcSalesPerDay) {
-      throw new AppError(`Merchants pay at most ${GOLD_RULES.npcSalesPerDay} gold a day`, 422, "SALES_LIMIT");
-    }
+    const items = await this.requireItems().take(playerId, [{ id: itemKey, qty: quantity }]);
     const change = await this.gold.grant(playerId, value, "npc_sale", null);
-    return { itemKey, quantity, earned: value, gold: change.balance };
+    return { itemKey, quantity, earned: value, gold: change.balance, items };
   }
 
   /** Takes gold for something the server sells (forge, enchantment, guild); throws when there isn't enough. */
@@ -113,8 +119,9 @@ export class GoldService {
     }
   }
 
-  private dayStart(now: number) {
-    return new Date(nextGameDay(now).getTime() - 86_400_000);
+  private requireItems() {
+    if (!this.items) throw new AppError("Items are not available", 503, "ITEMS_UNAVAILABLE");
+    return this.items;
   }
 
   private async requireContent() {

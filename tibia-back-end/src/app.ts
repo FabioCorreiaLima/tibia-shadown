@@ -21,6 +21,7 @@ import { forgeRoutes } from "./modules/forge/forge.routes.js";
 import { idleTrainingRoutes } from "./modules/idle-training/idle-training.routes.js";
 import { dailyBossRoutes } from "./modules/daily-boss/daily-boss.routes.js";
 import { inventoryRoutes } from "./modules/inventory/inventory.routes.js";
+import { playerItemsRoutes } from "./modules/inventory/player-items.routes.js";
 import { itemRoutes } from "./modules/items/item.routes.js";
 import { contentRoutes } from "./modules/content/content.routes.js";
 import { vocationRoutes } from "./modules/vocations/vocation.routes.js";
@@ -83,6 +84,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   if (s.enchantments) await app.register(enchantmentRoutes, { enchantments: s.enchantments });
   if (s.dailyBoss) await app.register(dailyBossRoutes, { dailyBoss: s.dailyBoss });
   if (s.inventory) await app.register(inventoryRoutes, { inventory: s.inventory });
+  if (s.playerItems) await app.register(playerItemsRoutes, { items: s.playerItems });
   if (s.items) await app.register(itemRoutes, { items: s.items });
   if (s.vocations) await app.register(vocationRoutes, { vocations: s.vocations });
   if (s.world) await app.register(worldRoutes, { world: s.world });

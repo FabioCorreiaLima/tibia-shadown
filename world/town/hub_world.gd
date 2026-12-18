@@ -369,6 +369,7 @@ func _build_hud() -> void:
 	ApiClient.refresh_daily_boss()
 	ApiClient.refresh_forge()
 	ApiClient.refresh_enchantments()
+	ApiClient.refresh_items()
 	_hud_event = PixelUI.make_label("", 13, Color("#C9A2FF"), false)
 	_hud_event.name = "EventBanner"
 	_hud_event.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -1129,7 +1130,6 @@ func _market_buy_view(search: String = "") -> void:
 				return
 			var bought: Dictionary = await ApiClient.market_buy(id)
 			if bought.ok:
-				PlayerInventory.add_item(key, qty)
 				_market_say("Você comprou %s. %s" % [market_offer_text(listing), _market_balance_text()])
 			else:
 				_market_say(market_error_text(str(bought.get("code", ""))))
@@ -1209,7 +1209,6 @@ func _market_sell_form(item_key: String, have: int) -> void:
 		confirm.disabled = true
 		var answer: Dictionary = await ApiClient.market_sell(item_key, qty, int(price_input.value), currency.call())
 		if answer.ok:
-			PlayerInventory.remove_item(item_key, qty)
 			_market_say("%s está à venda por %s." % [item_name, market_price_text(int(price_input.value), currency.call())])
 			show_market_view("mine")
 		else:
@@ -1243,7 +1242,6 @@ func _market_mine_view() -> void:
 				return
 			var back: Dictionary = await ApiClient.market_cancel(id)
 			if back.ok:
-				PlayerInventory.add_item(key, qty)
 				_market_say("A oferta saiu do mercado e o item voltou para a mochila.")
 			else:
 				_market_say(market_error_text(str(back.get("code", ""))))
@@ -1451,7 +1449,7 @@ static func enchantment_effect_text(rule: Dictionary) -> String:
 
 func _open_enchantments(shell: Dictionary) -> void:
 	shell["close"].call()
-	var modal := _modal("Encantamentos", "Maga Selene encanta você por algumas horas", Vector2(540, 620))
+	var modal := _modal("Encantamentos", "Maga Selene encanta a arma ou a armadura que você veste", Vector2(560, 660))
 	var body: VBoxContainer = modal["body"]
 	var gems_label := PixelUI.make_label("", 15, PixelUI.GOLD, false)
 	gems_label.name = "EnchantGold"
@@ -1481,7 +1479,11 @@ func _open_enchantments(shell: Dictionary) -> void:
 			var text := "%s: %s" % [str(rule.get("title", kind)), enchantment_effect_text(rule)]
 			if left > 0:
 				text += " (falta %s)" % time_left_text(left)
-			var label := PixelUI.make_label(text, 15, PixelUI.LIGHT_TEXT, true)
+			text += "\n" + enchantment_item_text(rule, ApiClient.enchantment_item(str(kind)) if left > 0 else "")
+			var needs := enchantment_materials_text(rule)
+			if not needs.is_empty():
+				text += "\n" + needs
+			var label := PixelUI.make_label(text, 14, PixelUI.LIGHT_TEXT, true)
 			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			row.add_child(label)
 			var btn := PixelUI.make_button("%s: %d ouro" % ["Renovar" if left > 0 else "Encantar", int(rule.get("cost", 0))], Vector2(190, 42), false)
@@ -1502,10 +1504,38 @@ func _open_enchantments(shell: Dictionary) -> void:
 	fill.call(fill)
 
 
+## Which item the enchantment goes on: the one worn in its slot.
+static func enchantment_item_text(rule: Dictionary, enchanted: String) -> String:
+	var slot := str(rule.get("slot", ""))
+	var worn := PlayerInventory.equipped(slot)
+	var place := "na arma" if slot == "weapon" else "na armadura"
+	if worn.is_empty():
+		return "Vai %s: vista uma primeiro." % place
+	var worn_name := str(ItemDatabase.get_item(worn).get("name", worn))
+	if not enchanted.is_empty() and enchanted != worn:
+		return "Está em %s, que você não veste agora. Encantar passa para %s." % [str(ItemDatabase.get_item(enchanted).get("name", enchanted)), worn_name]
+	return "Vai %s: %s." % [place, worn_name]
+
+
+## "Materiais: Brasa Eterna 3/5, Presa Afiada 4/3", counting what is in the bag.
+static func enchantment_materials_text(rule: Dictionary) -> String:
+	var needs: Variant = rule.get("materials", {})
+	if not (needs is Dictionary) or (needs as Dictionary).is_empty():
+		return ""
+	var parts: Array[String] = []
+	for key in needs:
+		parts.append("%s %d/%d" % [str(ItemDatabase.get_item(str(key)).get("name", key)), PlayerInventory.count_of(str(key)), int(needs[key])])
+	return "Materiais: " + ", ".join(parts)
+
+
 static func enchantment_error_text(code: String) -> String:
 	match code:
 		"NOT_ENOUGH_GOLD":
 			return "Você não tem ouro suficiente para esse encantamento."
+		"NO_ITEM_IN_SLOT":
+			return "Vista a arma ou a armadura que vai receber o encantamento."
+		"MISSING_MATERIALS":
+			return "Faltam materiais. Eles caem nas caçadas de cada fase."
 		"ENCHANTMENT_FULL":
 			return "Esse encantamento já está com o tempo máximo."
 	return "Não deu para encantar agora. Tente de novo em instantes."

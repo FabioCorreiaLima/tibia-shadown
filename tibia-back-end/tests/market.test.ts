@@ -1,3 +1,4 @@
+import { InMemoryPlayerItemsRepository } from "../src/modules/inventory/player-items.memory-repository.js";
 import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildTestApp } from "./helpers.js";
@@ -12,6 +13,7 @@ const item = (extra: Record<string, unknown>) => ({
   name: "x", type: "sword", slot: "weapon", rarity: "common", level: 1, vocations: [], price: 1, sell: 1, desc: "", ...extra,
 });
 let now = Date.UTC(2026, 11, 18, 12);
+let itemsRepo: InMemoryPlayerItemsRepository;
 
 async function player(email: string, name: string) {
   const reg = await app.inject({
@@ -31,7 +33,7 @@ async function setup() {
     items: [["sword_rusty", item({ attack: 10 }) as never], ["potion_health", item({ type: "potion", slot: "", stack: 20 }) as never]],
     merchants: [],
   });
-  ({ app } = await buildTestApp({ content, clock: () => now }));
+  ({ app, itemsRepo } = await buildTestApp({ content, clock: () => now }));
   return { seller: await player("vende@example.com", "Vendedora"), buyer: await player("compra@example.com", "Comprador") };
 }
 
@@ -62,6 +64,8 @@ describe("player market", () => {
 
   it("checks quantity, gems and the offer limit, takes offers back and hides old ones", async () => {
     const { seller, buyer } = await setup();
+    // Twelve swords in the seller's bag on the server, enough for every offer below.
+    itemsRepo.byPlayer.set(seller.id, { slots: 20, bag: Array.from({ length: 12 }, () => ({ id: "sword_rusty", qty: 1 })), equipment: {}, ammo: 0 });
     const tooMany = await app.inject({ method: "POST", url: seller.base, headers: auth(seller.token), payload: { item: "sword_rusty", quantity: 2, price: 10 } });
     expect(tooMany.json().error).toBe("INVALID_QUANTITY");
     const unknown = await app.inject({ method: "POST", url: seller.base, headers: auth(seller.token), payload: { item: "nada", quantity: 1, price: 10 } });
@@ -72,7 +76,9 @@ describe("player market", () => {
     expect(poor.json().error).toBe("NOT_ENOUGH_GEMS");
 
     const back = await app.inject({ method: "POST", url: `${seller.base}/${pricey.listing.id}/cancel`, headers: auth(seller.token) });
-    expect(back.json()).toEqual({ itemKey: "sword_rusty", quantity: 1 });
+    expect(back.json()).toMatchObject({ itemKey: "sword_rusty", quantity: 1 });
+    // The sword went back into the bag on the server.
+    expect(back.json().items.bag.filter((s: { id: string }) => s.id === "sword_rusty")).toHaveLength(12);
     const notYours = await app.inject({ method: "POST", url: `${buyer.base}/${pricey.listing.id}/cancel`, headers: auth(buyer.token) });
     expect(notYours.json().error).toBe("LISTING_GONE");
 

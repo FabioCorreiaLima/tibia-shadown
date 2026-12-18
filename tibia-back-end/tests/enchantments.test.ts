@@ -9,10 +9,6 @@ afterEach(async () => app?.close());
 const auth = (token: string) => ({ authorization: `Bearer ${token}` });
 const HOUR = 3_600_000;
 
-function save(bag: Array<{ id: string; qty: number }>, equipment: Record<string, string>) {
-  return { state: { player: { inventory: { bag, equipment, ammo_count: 0 } } } };
-}
-
 describe("enchantments", () => {
   it("go on the worn weapon or armor, take gold and materials, add up to the cap and end", async () => {
     let now = 9_000_000;
@@ -25,8 +21,9 @@ describe("enchantments", () => {
     const token = reg.json().token as string;
     const playerId = (await app.inject({ method: "GET", url: "/players", headers: auth(token) })).json().items[0].id as number;
     const base = `/players/${playerId}/enchantments`;
-    const put = (bag: Array<{ id: string; qty: number }>, equipment: Record<string, string>) =>
-      app.inject({ method: "PUT", url: `/players/${playerId}/state`, headers: auth(token), payload: save(bag, equipment) });
+    // The bag and gear the server keeps (home_inventoryitem and home_equipmentitem).
+    const put = async (bag: Array<{ id: string; qty: number }>, equipment: Record<string, string>) =>
+      test.itemsRepo.byPlayer.set(playerId, { slots: 20, bag: bag.map((s) => ({ ...s })), equipment, ammo: 0 });
     const enchant = (kind: string) => app.inject({ method: "POST", url: base, headers: auth(token), payload: { kind } });
 
     expect((await enchant("nada")).statusCode).toBe(404);
@@ -45,8 +42,8 @@ describe("enchantments", () => {
     const first = (await enchant("lamina_ardente")).json();
     expect([first.spent, first.gold, first.itemKey]).toEqual([cost, 2000 - cost, "sword_short"]);
     expect(first.active[0].secondsLeft).toBe(6 * 3600);
-    const left = (await test.gameStates.find(playerId))!.state as { player: { inventory: { bag: Array<{ id: string; qty: number }> } } };
-    expect(left.player.inventory.bag.slice(0, 2)).toEqual([{ id: "brasa_eterna", qty: 7 }, { id: "presa_afiada", qty: 4 }]);
+    expect(first.items.bag.slice(0, 2)).toEqual([{ id: "brasa_eterna", qty: 7 }, { id: "presa_afiada", qty: 4 }]);
+    expect((await test.itemsRepo.load(playerId)).bag[0]).toEqual({ id: "brasa_eterna", qty: 7 });
 
     now += 1000;
     const second = (await enchant("lamina_ardente")).json();

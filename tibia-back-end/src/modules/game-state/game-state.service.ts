@@ -22,8 +22,19 @@ export class GameStateService {
     if (Buffer.byteLength(JSON.stringify(state)) > MAX_STATE_BYTES) {
       throw new AppError("Save is too large", 413, "PAYLOAD_TOO_LARGE");
     }
-    return this.states.save(playerId, cleanTalents(state, player.level));
+    return this.states.save(playerId, withoutItems(cleanTalents(state, player.level)));
   }
+}
+
+/**
+ * The bag, the gear and the gold live in their own tables now, so a save no
+ * longer keeps a copy of them that could disagree with the server's.
+ */
+export function withoutItems(state: Record<string, unknown>): Record<string, unknown> {
+  const player = state.player;
+  if (!isObject(player) || !("inventory" in player)) return state;
+  const { inventory: _dropped, ...rest } = player;
+  return { ...state, player: rest };
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {

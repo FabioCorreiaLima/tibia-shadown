@@ -18,6 +18,8 @@ signal idle_training_changed(status: Dictionary)
 signal daily_boss_changed(boss: Dictionary)
 signal forge_changed(tiers: Dictionary)
 signal enchantments_changed(active: Dictionary)
+## The bag and gear the server keeps for the active character (GET /players/:id/items).
+signal items_changed(view: Dictionary)
 
 const CONFIG_PATH := "user://api.cfg"
 const DEFAULT_BASE_URL := "https://tibia-back-end.onrender.com"
@@ -78,6 +80,9 @@ var enchantments: Dictionary = {}
 var enchantment_rules: Dictionary = {}
 ## The item (key) each running enchantment is on; its bonus counts only while worn.
 var enchantment_items: Dictionary = {}
+## Bag changes go to the server one at a time, in the order they were made here.
+var _items_busy := false
+var _items_queue: Array = []
 var forge_rules := {"maxTier": 5, "costs": [300, 600, 1200, 2000, 3000], "chances": [100, 85, 70, 55, 40], "bonusPerTier": 0.1}
 
 
@@ -176,6 +181,7 @@ func select_player(player: Dictionary) -> void:
 	gold_wallet = {}
 	_set_gold(-1)
 	refresh_gold()
+	refresh_items()
 
 
 func logout() -> void:
@@ -453,14 +459,20 @@ func market_sell(item_key: String, quantity: int, price: int, currency: String =
 	if not has_active_player():
 		return _fail(0, "Offline")
 	var body := {"item": item_key, "quantity": quantity, "price": price, "currency": currency if currency in ["gold", "gems"] else "gold"}
-	return await request("POST", "/players/%d/market" % int(active_player.id), body)
+	await _items_idle()
+	var result := await request("POST", "/players/%d/market" % int(active_player.id), body)
+	if result.ok and result.data is Dictionary:
+		apply_items(result.data.get("items"))
+	return result
 
 
 func market_buy(listing_id: int) -> Dictionary:
 	if not has_active_player():
 		return _fail(0, "Offline")
+	await _items_idle()
 	var result := await request("POST", "/players/%d/market/%d/buy" % [int(active_player.id), listing_id])
 	if result.ok and result.data is Dictionary:
+		apply_items(result.data.get("items"))
 		if result.data.has("gold"):
 			_set_gold(int(result.data.gold))
 		if result.data.has("gems"):
@@ -471,7 +483,11 @@ func market_buy(listing_id: int) -> Dictionary:
 func market_cancel(listing_id: int) -> Dictionary:
 	if not has_active_player():
 		return _fail(0, "Offline")
-	return await request("POST", "/players/%d/market/%d/cancel" % [int(active_player.id), listing_id])
+	await _items_idle()
+	var result := await request("POST", "/players/%d/market/%d/cancel" % [int(active_player.id), listing_id])
+	if result.ok and result.data is Dictionary:
+		apply_items(result.data.get("items"))
+	return result
 
 
 ## What the seller receives for an offer at this price.
@@ -521,22 +537,17 @@ func refresh_enchantments() -> Dictionary:
 	return result
 
 
-## Puts or renews an enchantment on the worn weapon or armor. The save goes to
-## the server first, because the server reads the worn item and the materials
-## from it; it takes the gold and the materials, and the bag here follows.
+## Puts or renews an enchantment on the worn weapon or armor. The server reads
+## the worn item and the materials from the bag it keeps, takes the gold and the
+## materials, and sends the bag back.
 func enchant(kind: String) -> Dictionary:
 	if not has_active_player():
 		return _fail(0, "Entre com sua conta para usar encantamentos.")
-	_save_timer.stop()
-	var pushed := await _push_state_now()
-	if not pushed.ok:
-		return pushed
+	await _items_idle()
 	var result := await request("POST", "/players/%d/enchantments" % int(active_player.id), {"kind": kind})
 	if result.ok and result.data is Dictionary:
 		_set_gold(int(result.data.get("gold", gold)))
-		var inventory := get_node_or_null("/root/PlayerInventory")
-		if inventory != null and result.data.get("materials") is Dictionary:
-			inventory.spend_materials(result.data.materials)
+		apply_items(result.data.get("items"))
 		set_enchantments(result.data)
 	return result
 
@@ -803,22 +814,24 @@ func shop_buy(merchant: String, item_key: String, quantity: int = 1) -> Dictiona
 	if not has_active_player():
 		return _fail(0, "Entre com sua conta para comprar.")
 	var body := {"merchant": merchant, "item": item_key, "quantity": quantity}
+	await _items_idle()
 	var result := await request("POST", "/players/%d/shop/buy" % int(active_player.id), body)
 	if result.ok and result.data is Dictionary:
 		_set_gold(int(result.data.get("gold", gold)))
+		apply_items(result.data.get("items"))
 	return result
 
 
-## Sells to a merchant; the server pays the gold, up to a daily limit.
+## Sells to a merchant from the bag the server keeps; the server pays the gold.
 func shop_sell(item_key: String, quantity: int = 1) -> Dictionary:
 	if not has_active_player():
 		return _fail(0, "Entre com sua conta para vender.")
 	var body := {"item": item_key, "quantity": quantity}
+	await _items_idle()
 	var result := await request("POST", "/players/%d/shop/sell" % int(active_player.id), body)
 	if result.ok and result.data is Dictionary:
 		_set_gold(int(result.data.get("gold", gold)))
-		if gold_wallet.has("npcSalesLeft"):
-			gold_wallet["npcSalesLeft"] = maxi(0, int(gold_wallet.npcSalesLeft) - int(result.data.get("earned", 0)))
+		apply_items(result.data.get("items"))
 	return result
 
 
@@ -846,7 +859,65 @@ func report_stage_run(stage_id: String, cleared: bool, kills: int = 0) -> Dictio
 	if result.ok and result.data is Dictionary and result.data.get("experience") is Dictionary:
 		var xp: Dictionary = result.data.experience
 		apply_server_level(int(xp.get("level", 1)), int(xp.get("experience", 0)))
+	if result.ok and result.data is Dictionary:
+		apply_items(result.data.get("items"))
 	return result
+
+
+# --- Bag and gear (kept by the server) -------------------------------------
+
+## Reads the bag and the worn items the server keeps.
+func refresh_items() -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	await _items_idle()
+	var result := await request("GET", "/players/%d/items" % int(active_player.id))
+	if result.ok and result.data is Dictionary:
+		apply_items(result.data)
+	return result
+
+
+## Hands the server's bag to the game. Ignored while changes made here are
+## still on their way, so a late answer never undoes them; the last answer wins.
+func apply_items(view: Variant) -> void:
+	if not (view is Dictionary) or not (view as Dictionary).has("bag"):
+		return
+	if _items_busy or not _items_queue.is_empty():
+		return
+	items_changed.emit(view)
+
+
+## Sends one bag change ("equip", "unequip", "move", "use" or "discard"). Changes
+## go out one at a time in order. When the server refuses one, the game takes
+## the server's bag again.
+func items_action(action: String, body: Dictionary) -> void:
+	if not has_active_player():
+		return
+	_items_queue.append([action, body])
+	if _items_busy:
+		return
+	_items_busy = true
+	var last: Dictionary = {}
+	var refused := false
+	while not _items_queue.is_empty():
+		var next: Array = _items_queue.pop_front()
+		var result := await request("POST", "/players/%d/items/%s" % [int(active_player.id), str(next[0])], next[1])
+		if result.ok and result.data is Dictionary:
+			var data: Dictionary = result.data
+			last = data.get("items", data) if data.get("items") is Dictionary else data
+		else:
+			refused = true
+			sync_failed.emit(str(result.get("error", "")))
+	_items_busy = false
+	if refused or last.is_empty():
+		refresh_items()
+	else:
+		apply_items(last)
+
+
+func _items_idle() -> void:
+	while _items_busy:
+		await get_tree().process_frame
 
 
 # --- Low level --------------------------------------------------------------

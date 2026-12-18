@@ -239,6 +239,7 @@ func _handle(m: Dictionary) -> void:
 				ApiClient._set_gold(int(m.get("gold", 0)))
 			if m.has("level"):
 				ApiClient.apply_server_level(int(m.get("level", 1)), int(m.get("experience", 0)))
+			ApiClient.apply_items(m.get("items"))
 			stage_recorded.emit(m)
 		"portal_countdown":
 			portal_countdown.emit(int(m.get("id", 0)), str(m.get("name", "")).substr(0, 24),

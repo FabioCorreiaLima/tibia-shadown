@@ -1,5 +1,7 @@
 import { buildApp } from "../src/app.js";
 import { InMemoryGoldRepository } from "../src/modules/gold/gold.memory-repository.js";
+import { InMemoryPlayerItemsRepository } from "../src/modules/inventory/player-items.memory-repository.js";
+import { PlayerItemsService } from "../src/modules/inventory/player-items.service.js";
 import { GoldService } from "../src/modules/gold/gold.service.js";
 import type { AppServices } from "../src/container.js";
 import { NoopUnitOfWork } from "../src/database/unit-of-work.js";
@@ -42,7 +44,7 @@ import { WorldService } from "../src/modules/world/world.service.js";
 import type { WorldRepository } from "../src/modules/world/world.repository.js";
 
 /** Builds the real app on top of in-memory repositories. */
-export async function buildTestApp(options: { authRateLimit?: number; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository; dailyBoss?: boolean; forgeRoll?: () => number } = {}) {
+export async function buildTestApp(options: { authRateLimit?: number; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository; dailyBoss?: boolean; forgeRoll?: () => number; lootRoll?: (max: number) => number } = {}) {
   const uow = new NoopUnitOfWork();
   const users = new InMemoryUserRepository();
   const playerRepo = new InMemoryPlayerRepository(new Map([[1, "Knight"], [2, "Sorcerer"], [3, "Paladin"], [4, "Druid"]]));
@@ -72,9 +74,11 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const guildRepo = new InMemoryGuildRepository();
   const content = new ContentService(options.content ?? new InMemoryContentRepository());
   const goldRepo = new InMemoryGoldRepository(options.clock);
-  const gold = new GoldService(goldRepo, players, content, options.clock);
+  const itemsRepo = new InMemoryPlayerItemsRepository();
+  const playerItems = new PlayerItemsService(itemsRepo, players, content, options.lootRoll);
+  const gold = new GoldService(goldRepo, players, content, options.clock, playerItems);
   const gameStates = new InMemoryGameStateRepository();
-  const forge = new ForgeService(new InMemoryForgeRepository(), players, gold, content, options.forgeRoll);
+  const forge = new ForgeService(new InMemoryForgeRepository(), players, gold, content, options.forgeRoll, playerItems);
   // One world and no cities, enough for the game's world list.
   const worldRepo: WorldRepository = {
     listServers: async () => [{ id: 1, name: "Shadown", status: "online", createdAt: new Date(0), recordPlayersOnline: 0 }],
@@ -88,7 +92,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     resets: new PasswordResetService(users, resetCodes, hasher, mailer, uow, options.clock),
     players,
     gameState: new GameStateService(gameStates, players),
-    stages: new StageService(stageRepo, players, gems, options.clock, dailyTasks, idleTraining, options.dailyBoss ? dailyBoss : undefined, gold),
+    stages: new StageService(stageRepo, players, gems, options.clock, dailyTasks, idleTraining, options.dailyBoss ? dailyBoss : undefined, gold, playerItems),
     gems,
     gold,
     dailyTasks,
@@ -100,8 +104,9 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     forge,
     clock: options.clock,
     ranking: new RankingService(new InMemoryRankingRepository(() => playerRepo.players), players),
-    market: new MarketService(new InMemoryMarketRepository(async (id) => (await playerRepo.findById(id))?.name ?? `#${id}`, options.clock), players, gems, content, options.clock, gold),
-    enchantments: new EnchantmentService(new InMemoryEnchantmentRepository(), players, gold, gameStates, options.clock),
+    market: new MarketService(new InMemoryMarketRepository(async (id) => (await playerRepo.findById(id))?.name ?? `#${id}`, options.clock), players, gems, content, options.clock, gold, playerItems),
+    enchantments: new EnchantmentService(new InMemoryEnchantmentRepository(), players, gold, playerItems, options.clock),
+    playerItems,
     guilds: guildRepo,
     guildService: new GuildService(guildRepo, players, gems),
     world: new WorldService(worldRepo),
@@ -114,5 +119,5 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     services,
     clock: options.clock,
   });
-  return { app, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, dailyTaskRepo, gold, goldRepo, gameStates };
+  return { app, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems };
 }

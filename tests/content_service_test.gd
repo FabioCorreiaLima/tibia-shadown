@@ -21,7 +21,7 @@ func _run() -> void:
 	await process_frame
 	ItemDatabase.use_bundled_file()
 	_check(ItemDatabase.content_version() == 0, "starts from the bundled file")
-	_check(ItemDatabase.all_ids().size() == 107, "bundled file has 107 items")
+	_check(ItemDatabase.all_ids().size() == 113, "bundled file has 113 items (107 + 6 materials)")
 	_check(ItemDatabase.max_durability("sword_rusty") == 100, "common sword wears from 100")
 	_check(ItemDatabase.max_durability("potion_health") == 0, "potion never wears")
 

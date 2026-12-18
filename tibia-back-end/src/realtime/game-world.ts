@@ -272,8 +272,10 @@ export class GameWorld {
     let experience;
     let dailyBossGems = 0;
     let events: string[] = [];
+    let loot: unknown[] = [];
+    let items: unknown = null;
     try {
-      ({ gems, gold, experience, dailyBossGems, events } = await this.stages.recordRun(s.accountId, s.id, stage.id, result, stage.danger));
+      ({ gems, gold, experience, dailyBossGems, events, loot, items } = await this.stages.recordRun(s.accountId, s.id, stage.id, result, stage.danger));
     } finally {
       s.busy = false;
     }
@@ -282,7 +284,7 @@ export class GameWorld {
       gemsGained: gems.gained, gems: gems.balance,
       goldGained: gold?.gained ?? 0, gold: gold?.balance ?? null,
       experienceGained: experience.gained, level: experience.level, experience: experience.experience,
-      levelsGained: experience.levelsGained, dailyBossGems, events });
+      levelsGained: experience.levelsGained, dailyBossGems, events, loot, items });
     this.backToTown(s);
   }
 

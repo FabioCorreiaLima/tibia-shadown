@@ -66,7 +66,9 @@ export type ServerMessage =
   | { t: "stage_recorded"; stageId: string; cleared: boolean; timeSeconds: number; score: number; kills: number;
       gemsGained: number; gems: number;
       goldGained: number; gold: number | null;
-      experienceGained: number; level: number; experience: number; levelsGained: number; dailyBossGems: number; events: string[] }
+      experienceGained: number; level: number; experience: number; levelsGained: number; dailyBossGems: number; events: string[];
+      /** Loot of a won hunt and the bag after it, both from the server. */
+      loot: unknown[]; items: unknown }
   | { t: "revived"; gems: number; spent: number }
   | { t: "portal_countdown"; id: number; name: string; stageId: string; seconds: number }
   | { t: "portal_cancel"; id: number }
