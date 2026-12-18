@@ -5,8 +5,15 @@ extends Node2D
 @onready var area_range: Area2D = $Area
 @onready var random_stream: RandomStreamPlayer2DComponent = $RandomStreamPlayer2DComponent
 
+## Experience this vial is worth; the creature of the day leaves bigger ones.
+var amount := 1.0
+
+
 func _ready():
 	area_range.area_entered.connect(on_area_entered)
+	if amount > 1.0:
+		texture.modulate = Color(1.0, 0.85, 0.35)
+		texture.scale *= 1.25
 
 func tween_collect(percent: float, start_position: Vector2):
 	var player = get_tree().get_first_node_in_group('player')
@@ -22,7 +29,7 @@ func tween_collect(percent: float, start_position: Vector2):
 
 
 func collect():
-	GameEvents.emit_experience_vial_collected(1)
+	GameEvents.emit_experience_vial_collected(amount)
 	queue_free()
 
 

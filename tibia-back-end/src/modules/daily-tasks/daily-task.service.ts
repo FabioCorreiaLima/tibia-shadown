@@ -4,11 +4,11 @@ import type { PlayerService } from "../players/player.service.js";
 import type { GemService } from "../gems/gem.service.js";
 import type { StageRunResult } from "../stages/stage.repository.js";
 import type { DailyTaskRepository } from "./daily-task.repository.js";
+import { gameDay, nextGameDay } from "../../shared/game-day.js";
 
 /** How the daily tasks work. The day turns at midnight in Brasília (UTC-3). */
 export const DAILY_TASK_RULES = {
   perDay: 3,
-  dayOffsetHours: -3,
 } as const;
 
 /** Three tasks a day for each character, drawn by the server and paid in gems. */
@@ -71,12 +71,11 @@ export class DailyTaskService {
 
   /** The day's date (YYYY-MM-DD) in the game's time zone. */
   today(): string {
-    return new Date(this.now() + DAILY_TASK_RULES.dayOffsetHours * 3_600_000).toISOString().slice(0, 10);
+    return gameDay(this.now());
   }
 
   private nextReset(): Date {
-    const start = Date.parse(`${this.today()}T00:00:00Z`) - DAILY_TASK_RULES.dayOffsetHours * 3_600_000;
-    return new Date(start + 86_400_000);
+    return nextGameDay(this.now());
   }
 
   private async ensureDrawn(playerId: number, level: number, day: string) {

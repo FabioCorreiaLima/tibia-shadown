@@ -13,6 +13,8 @@ import { InMemoryGemRepository } from "../src/modules/gems/gem.memory-repository
 import { GemService } from "../src/modules/gems/gem.service.js";
 import { InMemoryDailyTaskRepository } from "../src/modules/daily-tasks/daily-task.memory-repository.js";
 import { DailyTaskService } from "../src/modules/daily-tasks/daily-task.service.js";
+import { InMemoryDailyCreatureRepository } from "../src/modules/daily-creature/daily-creature.memory-repository.js";
+import { DailyCreatureService } from "../src/modules/daily-creature/daily-creature.service.js";
 import { DjangoPasswordHasher } from "../src/shared/security/django-password.js";
 import { InMemoryPasswordResetRepository } from "../src/modules/auth/password-reset.repository.js";
 import { PasswordResetService } from "../src/modules/auth/password-reset.service.js";
@@ -68,6 +70,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     stages: new StageService(stageRepo, players, gems, options.clock, dailyTasks),
     gems,
     dailyTasks,
+    dailyCreature: new DailyCreatureService(new InMemoryDailyCreatureRepository(), options.clock),
     vocations,
     content: new ContentService(options.content ?? new InMemoryContentRepository()),
     guilds: guildRepo,

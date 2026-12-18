@@ -32,6 +32,8 @@ import { PgGemRepository } from "./modules/gems/gem.pg-repository.js";
 import { GemService } from "./modules/gems/gem.service.js";
 import { PgDailyTaskRepository } from "./modules/daily-tasks/daily-task.pg-repository.js";
 import { DailyTaskService } from "./modules/daily-tasks/daily-task.service.js";
+import { PgDailyCreatureRepository } from "./modules/daily-creature/daily-creature.pg-repository.js";
+import { DailyCreatureService } from "./modules/daily-creature/daily-creature.service.js";
 import { PgContentRepository } from "./modules/content/content.pg-repository.js";
 import { ContentService } from "./modules/content/content.service.js";
 import { PgGuildRepository } from "./modules/guilds/guild.pg-repository.js";
@@ -49,6 +51,7 @@ export interface AppServices {
   stages: StageService;
   gems: GemService;
   dailyTasks?: DailyTaskService;
+  dailyCreature?: DailyCreatureService;
   inventory?: InventoryService;
   items?: ItemService;
   vocations?: VocationRepository;
@@ -78,6 +81,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     stages: new StageService(new PgStageRepository(db), players, gems, Date.now, dailyTasks),
     gems,
     dailyTasks,
+    dailyCreature: new DailyCreatureService(new PgDailyCreatureRepository(db)),
     inventory: new InventoryService(new PgInventoryRepository(db), spells, players),
     items: new ItemService(new PgItemRepository(db)),
     vocations: new PgVocationRepository(db),

@@ -36,11 +36,16 @@ endereço do banco aqui.
 (`mina_abandonada` nível 72, `caverna_de_cristal` nível 80 e `campo_de_cinzas`
 nível 90), 19 fases no total.
 
-**Migração 012 (tarefas diárias):** cria `home_daily_task` (as tarefas que podem
+**Migração 012 aplicada** em 2026-12-18 (tarefas diárias): cria `home_daily_task` (as tarefas que podem
 ser sorteadas, 8 hoje) e `home_daily_task_progress` (as 3 tarefas de cada
 personagem por dia e o progresso). Não muda nenhuma tabela que já existe. As
 gemas pagas entram em `game_gem_ledger` com `reason = 'daily_task'` e `ref =
 '<dia>:<tarefa>'`. Desfazer: `migrations/undo/012_undo.sql`.
+
+**Migração 013 (criatura do dia):** cria `home_daily_creature`, com as 6 famílias
+de monstros do jogo. A API sorteia uma por dia, igual para todos, e ela deixa
+experiência em dobro. Não muda nenhuma tabela que já existe. Desfazer:
+`migrations/undo/013_undo.sql`.
 
 **Mantenha atualizado:** todo PR que muda o banco (arquivo novo em
 `tibia-back-end/migrations/`) atualiza este arquivo no mesmo PR.
@@ -417,7 +422,7 @@ Pagamentos de VIP e produtos. Sem API.
 id bigint!, product varchar(255)!, status varchar(20)!, amount numeric(10,2)!, transaction_date timestamptz!, payment_date timestamptz, qrcode text, payment_code text, payment_id text, vip_days int!, player_id bigint!, email_sent bool!, extra_data jsonb, vocation_applied bool!
 ```
 
-## Tarefas diárias (`home_*`)
+## Tarefas diárias e criatura do dia (`home_*`)
 
 ### home_daily_task
 As tarefas que a API pode sortear. Migração 012. API: daily-tasks.
@@ -432,6 +437,14 @@ Migração 012. API: daily-tasks.
 - PK(player_id, day, task_key); player_id -> home_player (cascade); task_key -> home_daily_task
 ```
 player_id bigint!, day date!, task_key varchar(32)!, slot smallint!, progress int!, claimed_at timestamptz, updated_at timestamptz!
+```
+
+### home_daily_creature
+As famílias de monstros que podem ser a criatura do dia (`family` é a do
+`enemy_roster.json` do jogo). Migração 013. API: daily-creature.
+- PK(family)
+```
+family varchar(32)!, game_order smallint!, name varchar(60)!, description text!, experience_multiplier numeric(4,2)!, active boolean!
 ```
 
 ## Combate e viagem do site (`home_*`, sem API)
