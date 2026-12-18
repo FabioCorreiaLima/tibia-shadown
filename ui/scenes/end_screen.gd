@@ -59,17 +59,20 @@ func _show_loot() -> void:
 	if inventory == null:
 		return
 	var loot: Array = inventory.grant_hunt_loot(2)
+	var materials: Array = inventory.grant_stage_materials(_current_stage_id())
 	var box := VBoxContainer.new()
 	box.name = "LootBox"
 	box.add_theme_constant_override("separation", 4)
 	description_label.get_parent().add_child(box)
 	description_label.get_parent().move_child(box, description_label.get_index() + 1)
-	if loot.is_empty():
+	if loot.is_empty() and materials.is_empty():
 		box.add_child(PixelUI.make_label("Sem espólio: a mochila está cheia.", 14, PixelUI.MUTED_TEXT, true))
 		return
 	box.add_child(PixelUI.make_label("Espólio guardado na mochila", 15, PixelUI.GOLD, true))
 	for item_id in loot:
 		box.add_child(ItemCard.listing(str(item_id), 1, "", false, Callable()))
+	for entry in materials:
+		box.add_child(ItemCard.listing(str(entry[0]), int(entry[1]), "", false, Callable()))
 
 ## The only button after a hunt: the upgrades screen became talents, so it
 ## goes straight back to town. The old "Menu principal" button is hidden and

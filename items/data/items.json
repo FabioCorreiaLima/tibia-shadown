@@ -1674,6 +1674,109 @@
    "desc": "Ilumina áreas escuras.",
    "effect": "Ilumina por 60s",
    "stack": 20
+  },
+  "brasa_eterna": {
+   "name": "Brasa Eterna",
+   "type": "material",
+   "slot": "",
+   "rarity": "uncommon",
+   "level": 1,
+   "vocations": [],
+   "price": 0,
+   "sell": 12,
+   "desc": "Um carvão que nunca apaga. A maga Selene usa para encantar armas.",
+   "stack": 50,
+   "drops_in": [
+    "lich_inferno",
+    "forja_vulcanica",
+    "campo_de_cinzas"
+   ]
+  },
+  "presa_afiada": {
+   "name": "Presa Afiada",
+   "type": "material",
+   "slot": "",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [],
+   "price": 0,
+   "sell": 8,
+   "desc": "Dente de fera, ainda cortante. Serve para encantar armas.",
+   "stack": 50,
+   "drops_in": [
+    "dark_forest",
+    "bosque_dos_cogumelos",
+    "oasis_das_dunas"
+   ]
+  },
+  "fragmento_de_granito": {
+   "name": "Fragmento de Granito",
+   "type": "material",
+   "slot": "",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [],
+   "price": 0,
+   "sell": 10,
+   "desc": "Pedra dura das minas e ruínas. Serve para encantar armaduras.",
+   "stack": 50,
+   "drops_in": [
+    "ancient_ruins",
+    "mina_abandonada",
+    "salao_das_estatuas"
+   ]
+  },
+  "cristal_do_eco": {
+   "name": "Cristal do Eco",
+   "type": "material",
+   "slot": "",
+   "rarity": "uncommon",
+   "level": 1,
+   "vocations": [],
+   "price": 0,
+   "sell": 14,
+   "desc": "Cristal que repete qualquer som. Serve para encantar armaduras.",
+   "stack": 50,
+   "drops_in": [
+    "ice_caverns",
+    "caverna_de_cristal",
+    "cidadela_celeste"
+   ]
+  },
+  "seiva_rubra": {
+   "name": "Seiva Rubra",
+   "type": "material",
+   "slot": "",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [],
+   "price": 0,
+   "sell": 10,
+   "desc": "Seiva grossa e vermelha de plantas do pântano. Serve para encantar armaduras.",
+   "stack": 50,
+   "drops_in": [
+    "poison_swamp",
+    "porto_naufragado"
+   ]
+  },
+  "po_de_osso_bento": {
+   "name": "Pó de Osso Bento",
+   "type": "material",
+   "slot": "",
+   "rarity": "uncommon",
+   "level": 1,
+   "vocations": [],
+   "price": 0,
+   "sell": 14,
+   "desc": "Ossos antigos moídos com água benta. Serve para encantar armaduras.",
+   "stack": 50,
+   "drops_in": [
+    "forgotten_crypt",
+    "praca_da_capela",
+    "nave_da_catedral",
+    "claustro_dos_monges",
+    "catedral_profanada"
+   ]
   }
  },
  "merchants": {

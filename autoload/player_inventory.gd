@@ -383,6 +383,29 @@ func grant_hunt_loot(count: int) -> Array[String]:
 
 
 
+## Materials for enchantments after a won hunt: each material of this stage
+## drops 1 or 2. Returns [[item_id, qty], ...] of what went into the bag.
+func grant_stage_materials(stage_id: String, rng: RandomNumberGenerator = null) -> Array:
+	if rng == null:
+		rng = RandomNumberGenerator.new()
+		rng.randomize()
+	var added := []
+	for item_id in ItemDatabase.stage_materials(stage_id):
+		var qty := rng.randi_range(1, 2)
+		if add_item(item_id, qty):
+			added.append([item_id, qty])
+	return added
+
+
+## Takes the materials an enchantment used out of the bag (the server already
+## took them out of the saved copy).
+func spend_materials(materials: Dictionary) -> void:
+	for item_id in materials:
+		var qty := mini(count_of(str(item_id)), int(materials[item_id]))
+		if qty > 0:
+			remove_item(str(item_id), qty)
+
+
 # ---------------------------------------------------------------- bank
 ## With an account the bank is only a place to see the gold: the server keeps it,
 ## and the gold that was in the bank was added to it once (migration 019).

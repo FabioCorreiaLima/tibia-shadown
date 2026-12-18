@@ -31,6 +31,7 @@ interface ItemRow {
   efeito: string | null;
   max_stack: number | null;
   max_durability: number | null;
+  dropa_de?: string | null;
 }
 
 /** Turns a home_item row into the item the game reads. Empty fields are left out. */
@@ -57,6 +58,8 @@ export function toContentItem(r: ItemRow): ContentItem {
   if (r.efeito !== null) item.effect = r.efeito;
   if (r.max_stack !== null) item.stack = r.max_stack;
   if (r.max_durability !== null) item.durability = r.max_durability;
+  const drops = (r.dropa_de ?? "").split(",").map((s) => s.trim()).filter((s) => /^[a-z0-9_]+$/.test(s));
+  if (r.item_type === "material" && drops.length > 0) item.drops_in = drops;
   return item;
 }
 
@@ -190,7 +193,7 @@ export class PgContentRepository implements ContentRepository {
       `select game_key, name, item_type, equipment_slot, rarity, level_to_use, equipment_vocation,
               price_to_buy, price_to_sell, description, equipment_attack, equipment_defense,
               equipment_armor, dano_medio, dano_elemental, alcance, equipment_weapon_onehand,
-              bonus, efeito, max_stack, max_durability
+              bonus, efeito, max_stack, max_durability, dropa_de
          from home_item
         where game_key is not null and status = true
         order by game_order nulls last, id`,

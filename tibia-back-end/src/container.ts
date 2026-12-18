@@ -99,12 +99,13 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const dailyBoss = new DailyBossService(stageRepo, players, gems);
   const content = new ContentService(new PgContentRepository(db));
   const gold = new GoldService(new PgGoldRepository(db), players, content);
+  const gameStates = new PgGameStateRepository(db);
   const guildRepo = new PgGuildRepository(db);
   return {
     auth: new AuthService(users, hasher, uow),
     resets: new PasswordResetService(users, new PgPasswordResetRepository(db), hasher, mailer, uow),
     players,
-    gameState: new GameStateService(new PgGameStateRepository(db), players),
+    gameState: new GameStateService(gameStates, players),
     stages: new StageService(stageRepo, players, gems, Date.now, dailyTasks, idleTraining, dailyBoss, gold),
     gems,
     gold,
@@ -112,7 +113,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     dailyCreature: new DailyCreatureService(new PgDailyCreatureRepository(db)),
     idleTraining,
     dailyBoss,
-    enchantments: new EnchantmentService(new PgEnchantmentRepository(db), players, gold),
+    enchantments: new EnchantmentService(new PgEnchantmentRepository(db), players, gold, gameStates),
     forge: new ForgeService(new PgForgeRepository(db), players, gold, content),
     inventory: new InventoryService(new PgInventoryRepository(db), spells, players),
     items: new ItemService(new PgItemRepository(db)),

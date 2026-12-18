@@ -73,6 +73,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const content = new ContentService(options.content ?? new InMemoryContentRepository());
   const goldRepo = new InMemoryGoldRepository(options.clock);
   const gold = new GoldService(goldRepo, players, content, options.clock);
+  const gameStates = new InMemoryGameStateRepository();
   const forge = new ForgeService(new InMemoryForgeRepository(), players, gold, content, options.forgeRoll);
   // One world and no cities, enough for the game's world list.
   const worldRepo: WorldRepository = {
@@ -86,7 +87,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     auth: new AuthService(users, hasher, uow),
     resets: new PasswordResetService(users, resetCodes, hasher, mailer, uow, options.clock),
     players,
-    gameState: new GameStateService(new InMemoryGameStateRepository(), players),
+    gameState: new GameStateService(gameStates, players),
     stages: new StageService(stageRepo, players, gems, options.clock, dailyTasks, idleTraining, options.dailyBoss ? dailyBoss : undefined, gold),
     gems,
     gold,
@@ -100,7 +101,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     clock: options.clock,
     ranking: new RankingService(new InMemoryRankingRepository(() => playerRepo.players), players),
     market: new MarketService(new InMemoryMarketRepository(async (id) => (await playerRepo.findById(id))?.name ?? `#${id}`, options.clock), players, gems, content, options.clock, gold),
-    enchantments: new EnchantmentService(new InMemoryEnchantmentRepository(), players, gold, options.clock),
+    enchantments: new EnchantmentService(new InMemoryEnchantmentRepository(), players, gold, gameStates, options.clock),
     guilds: guildRepo,
     guildService: new GuildService(guildRepo, players, gems),
     world: new WorldService(worldRepo),
@@ -113,5 +114,5 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     services,
     clock: options.clock,
   });
-  return { app, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, dailyTaskRepo, gold, goldRepo };
+  return { app, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, dailyTaskRepo, gold, goldRepo, gameStates };
 }

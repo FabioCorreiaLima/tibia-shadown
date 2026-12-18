@@ -76,6 +76,8 @@ var forge_tiers: Dictionary = {}
 ## from the server (kinds with title, cost and what each adds).
 var enchantments: Dictionary = {}
 var enchantment_rules: Dictionary = {}
+## The item (key) each running enchantment is on; its bonus counts only while worn.
+var enchantment_items: Dictionary = {}
 var forge_rules := {"maxTier": 5, "costs": [300, 600, 1200, 2000, 3000], "chances": [100, 85, 70, 55, 40], "bonusPerTier": 0.1}
 
 
@@ -519,13 +521,22 @@ func refresh_enchantments() -> Dictionary:
 	return result
 
 
-## Buys or renews an enchantment; the server takes the gems.
+## Puts or renews an enchantment on the worn weapon or armor. The save goes to
+## the server first, because the server reads the worn item and the materials
+## from it; it takes the gold and the materials, and the bag here follows.
 func enchant(kind: String) -> Dictionary:
 	if not has_active_player():
 		return _fail(0, "Entre com sua conta para usar encantamentos.")
+	_save_timer.stop()
+	var pushed := await _push_state_now()
+	if not pushed.ok:
+		return pushed
 	var result := await request("POST", "/players/%d/enchantments" % int(active_player.id), {"kind": kind})
 	if result.ok and result.data is Dictionary:
 		_set_gold(int(result.data.get("gold", gold)))
+		var inventory := get_node_or_null("/root/PlayerInventory")
+		if inventory != null and result.data.get("materials") is Dictionary:
+			inventory.spend_materials(result.data.materials)
 		set_enchantments(result.data)
 	return result
 
@@ -537,10 +548,18 @@ func set_enchantments(data: Dictionary) -> void:
 		enchantment_rules = (data["rules"] as Dictionary).duplicate(true)
 	var now := Time.get_unix_time_from_system()
 	enchantments = {}
+	enchantment_items = {}
 	for entry in data.get("active", []):
 		if entry is Dictionary:
-			enchantments[str(entry.get("kind", ""))] = now + float(entry.get("secondsLeft", 0))
+			var kind := str(entry.get("kind", ""))
+			enchantments[kind] = now + float(entry.get("secondsLeft", 0))
+			enchantment_items[kind] = str(entry.get("itemKey", ""))
 	enchantments_changed.emit(enchantments)
+
+
+## The item an enchantment is on; "" when none.
+func enchantment_item(kind: String) -> String:
+	return str(enchantment_items.get(kind, ""))
 
 
 ## Seconds left of one enchantment; 0 when it is not running.
@@ -556,10 +575,20 @@ func enchantment_bonuses() -> Dictionary:
 		if enchantment_seconds_left(kind) <= 0 or not kinds.get(kind) is Dictionary:
 			continue
 		var rule: Dictionary = kinds[kind]
+		if not _enchanted_item_worn(kind, str(rule.get("slot", ""))):
+			continue
 		bonus["damage_percent"] += float(rule.get("damagePercent", 0))
 		bonus["defense"] += float(rule.get("defense", 0))
 		bonus["max_health"] += float(rule.get("maxHealth", 0))
 	return bonus
+
+
+func _enchanted_item_worn(kind: String, slot: String) -> bool:
+	var item_key := enchantment_item(kind)
+	var inventory := get_node_or_null("/root/PlayerInventory")
+	if item_key.is_empty() or slot.is_empty() or inventory == null:
+		return false
+	return inventory.equipped(slot) == item_key
 
 
 # --- Idle training -----------------------------------------------------------
