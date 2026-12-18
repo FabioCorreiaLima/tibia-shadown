@@ -80,6 +80,8 @@ func _ready() -> void:
 	NetworkManager.duel_declined.connect(_on_duel_declined)
 	NetworkManager.duel_cancelled.connect(_on_duel_cancelled)
 	NetworkManager.duel_finished.connect(show_duel_result)
+	NetworkManager.outfit_changed.connect(_on_outfit_changed)
+	ApiClient.outfits_changed.connect(apply_outfits)
 	_raid.sync(NetworkManager.raid_view)
 	# Back in town: the next trip starts at normal danger unless picked again.
 	ApiClient.current_danger = 0
@@ -634,6 +636,11 @@ func open_npc(npc_id: String) -> void:
 			options.append(["Ver os chefões", "BestiaryButton", _open_bestiary.bind(shell)])
 		"lore":
 			options.append(["Contar mais", "LoreButton", _next_lore_line.bind(data, speech)])
+			if npc_id == "traveler":
+				options.append(["Ver trajes", "OutfitsButton", func() -> void:
+					shell["close"].call()
+					open_outfits()
+				])
 		"talk":
 			options.append(["Abrir o portal", "PortalButton", func() -> void:
 				shell["close"].call()
@@ -1636,6 +1643,91 @@ static func enchantment_effect_text(rule: Dictionary) -> String:
 	return ""
 
 
+# ---------------------------------------------------------------- outfits
+## Outfits from the traveler Caio: each one is bought once with gems and can be
+## worn again at any time. They only change the colors of the clothes.
+func open_outfits() -> void:
+	var modal := _modal("Trajes", "Viajante Caio trouxe tecidos de todas as terras do portal", Vector2(560, 660))
+	var body: VBoxContainer = modal["body"]
+	var gems_label := PixelUI.make_label("", 15, PixelUI.GOLD, false)
+	gems_label.name = "OutfitGems"
+	body.add_child(gems_label)
+	body.add_child(PixelUI.make_label("Os trajes só mudam a cor da roupa, na cidade e nas fases. Todos os jogadores online veem.", 13, PixelUI.MUTED_TEXT, true))
+	var list := VBoxContainer.new()
+	list.name = "OutfitList"
+	list.add_theme_constant_override("separation", 8)
+	body.add_child(list)
+	var result_label := PixelUI.make_label("", 15, PixelUI.LIGHT_TEXT, true)
+	result_label.name = "OutfitResult"
+	body.add_child(result_label)
+	var fill := func(_self: Callable) -> void:
+		if not is_instance_valid(list):
+			return
+		gems_label.text = "Suas gemas: %d" % maxi(ApiClient.gems, 0)
+		for child in list.get_children():
+			child.queue_free()
+		if ApiClient.outfit_catalog.is_empty():
+			list.add_child(PixelUI.make_label("Entre com sua conta para ver os trajes.", 14, PixelUI.MUTED_TEXT, true))
+			return
+		var worn := Outfits.DEFAULT if ApiClient.worn_outfit.is_empty() else ApiClient.worn_outfit
+		for entry in ApiClient.outfit_catalog:
+			var key := str(entry.get("key", ""))
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 8)
+			var swatch := ColorRect.new()
+			swatch.custom_minimum_size = Vector2(28, 28)
+			swatch.color = Color.html(str(entry.get("tint", "#ffffff"))) if float(entry.get("strength", 0.0)) > 0.0 else Color(0.55, 0.45, 0.35)
+			swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			row.add_child(swatch)
+			var label := PixelUI.make_label(outfit_row_text(entry, worn), 14, PixelUI.LIGHT_TEXT, true)
+			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(label)
+			if key != worn:
+				var owned := ApiClient.owned_outfits.has(key)
+				var btn := PixelUI.make_button("Vestir" if owned else "Comprar: %d gemas" % int(entry.get("priceGems", 0)), Vector2(190, 42), false)
+				btn.name = "Outfit_%s" % key
+				btn.pressed.connect(func() -> void:
+					btn.disabled = true
+					var answer: Dictionary
+					if owned:
+						answer = await ApiClient.wear_outfit(key)
+					else:
+						answer = await ApiClient.buy_outfit(key)
+					if not is_instance_valid(result_label):
+						return
+					result_label.text = ("Você está com o %s." % str(entry.get("title", key))) if answer.ok else outfit_error_text(str(answer.get("code", "")))
+					_self.call(_self)
+				)
+				row.add_child(btn)
+			list.add_child(row)
+	fill.call(fill)
+	if ApiClient.has_active_player():
+		await ApiClient.refresh_outfits()
+		fill.call(fill)
+
+
+## "Traje rubi: 25 gemas", "Traje rubi: seu", "Traje rubi: você está usando".
+static func outfit_row_text(entry: Dictionary, worn: String) -> String:
+	var key := str(entry.get("key", ""))
+	var title := str(entry.get("title", key))
+	if key == worn:
+		return "%s: você está usando" % title
+	if ApiClient.owned_outfits.has(key):
+		return "%s: seu" % title
+	return "%s: %d gemas" % [title, int(entry.get("priceGems", 0))]
+
+
+static func outfit_error_text(code: String) -> String:
+	match code:
+		"NOT_ENOUGH_GEMS":
+			return "Você não tem gemas suficientes para esse traje."
+		"OUTFIT_OWNED":
+			return "Esse traje já é seu."
+		"OUTFIT_NOT_OWNED":
+			return "Compre esse traje antes de vestir."
+	return "Não deu para trocar de traje agora. Tente de novo em instantes."
+
+
 func _open_enchantments(shell: Dictionary) -> void:
 	shell["close"].call()
 	var modal := _modal("Encantamentos", "Maga Selene encanta a arma ou a armadura que você veste", Vector2(560, 660))
@@ -2059,11 +2151,27 @@ func _sync_remote_nodes() -> void:
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sprite.offset = Vector2(0, -14)
 		sprite.play("idledown")
+		Outfits.apply(sprite, ApiClient.outfit_catalog, str(state.get("outfit", "")))
 		avatar.add_child(sprite)
 		avatar.add_child(_name_tag(str(state["name"]), VOCATION_COLORS.get(str(state["vocation"]), Color.WHITE), -50))
 		add_child(avatar)
 		_remote_nodes[id] = avatar
 	_refresh_hud()
+
+
+## Puts the outfits on again: this character's and everyone else's in town.
+func apply_outfits() -> void:
+	if player != null and is_instance_valid(player):
+		Outfits.apply(player.get_node_or_null("%PlayerTexture") as CanvasItem, ApiClient.outfit_catalog, ApiClient.worn_outfit)
+	for id in _remote_nodes.keys():
+		var state: Dictionary = NetworkManager.remote_players.get(id, {})
+		Outfits.apply(_remote_nodes[id].get_node_or_null("Sprite") as CanvasItem, ApiClient.outfit_catalog, str(state.get("outfit", "")))
+
+
+func _on_outfit_changed(player_id: int, outfit: String) -> void:
+	if ApiClient.has_active_player() and player_id == int(ApiClient.active_player.id):
+		ApiClient.worn_outfit = "" if outfit == Outfits.DEFAULT else outfit
+	apply_outfits()
 
 
 func _update_remote_nodes(delta: float) -> void:

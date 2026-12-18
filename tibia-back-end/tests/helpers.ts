@@ -21,6 +21,8 @@ import { InMemoryDailyCreatureRepository } from "../src/modules/daily-creature/d
 import { DailyCreatureService } from "../src/modules/daily-creature/daily-creature.service.js";
 import { InMemoryEnchantmentRepository } from "../src/modules/enchantments/enchantment.memory-repository.js";
 import { EnchantmentService } from "../src/modules/enchantments/enchantment.service.js";
+import { InMemoryOutfitRepository } from "../src/modules/outfits/outfit.memory-repository.js";
+import { OutfitService } from "../src/modules/outfits/outfit.service.js";
 import { InMemoryForgeRepository } from "../src/modules/forge/forge.memory-repository.js";
 import { ForgeService } from "../src/modules/forge/forge.service.js";
 import { InMemoryMarketRepository } from "../src/modules/market/market.memory-repository.js";
@@ -95,6 +97,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     return { name: p?.name ?? `#${id}`, level: p?.level ?? 1, vocation: p?.vocationName ?? null };
   });
   const duels = new DuelService(duelRepo, players, playerItems, content, gold, forge, enchantments, options.clock, options.duelRoll);
+  const outfits = new OutfitService(new InMemoryOutfitRepository(playerRepo.players), players, gems);
   const services: AppServices = {
     auth: new AuthService(users, hasher, uow),
     resets: new PasswordResetService(users, resetCodes, hasher, mailer, uow, options.clock),
@@ -115,6 +118,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     market: new MarketService(new InMemoryMarketRepository(async (id) => (await playerRepo.findById(id))?.name ?? `#${id}`, options.clock), players, gems, content, options.clock, gold, playerItems),
     enchantments,
     duels,
+    outfits,
     playerItems,
     guilds: guildRepo,
     guildService: new GuildService(guildRepo, players, gems),

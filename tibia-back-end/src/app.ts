@@ -16,6 +16,7 @@ import { gemRoutes } from "./modules/gems/gem.routes.js";
 import { dailyTaskRoutes } from "./modules/daily-tasks/daily-task.routes.js";
 import { dailyCreatureRoutes } from "./modules/daily-creature/daily-creature.routes.js";
 import { enchantmentRoutes } from "./modules/enchantments/enchantment.routes.js";
+import { outfitRoutes } from "./modules/outfits/outfit.routes.js";
 import { guildRoutes } from "./modules/guilds/guild.routes.js";
 import { forgeRoutes } from "./modules/forge/forge.routes.js";
 import { idleTrainingRoutes } from "./modules/idle-training/idle-training.routes.js";
@@ -84,6 +85,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   if (s.idleTraining) await app.register(idleTrainingRoutes, { idleTraining: s.idleTraining });
   if (s.forge) await app.register(forgeRoutes, { forge: s.forge });
   if (s.enchantments) await app.register(enchantmentRoutes, { enchantments: s.enchantments });
+  if (s.outfits) await app.register(outfitRoutes, { outfits: s.outfits });
   if (s.dailyBoss) await app.register(dailyBossRoutes, { dailyBoss: s.dailyBoss });
   if (s.inventory) await app.register(inventoryRoutes, { inventory: s.inventory });
   if (s.playerItems) await app.register(playerItemsRoutes, { items: s.playerItems });
@@ -110,6 +112,8 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   const duelRunner: DuelRunner | null = s.duels ? (a, b) => s.duels!.fight(a, b) : null;
   const world = new GameWorld(s.stages, clock, WORLD_RULES, s.guilds, raidPay, undefined, duelRunner);
   app.decorate("gameWorld", world);
+  // A new outfit shows at once on the character, for everyone in the same room.
+  if (s.outfits) s.outfits.onChange = (playerId, outfit) => world.setOutfit(playerId, outfit);
   if (s.guildService) {
     // Joining or leaving updates the guild chat of a character who is online.
     s.guildService.onMembershipChange = (playerId) => world.refreshGuild(playerId);

@@ -94,6 +94,17 @@ export class GemService {
     return change.balance;
   }
 
+  /**
+   * Takes the price of an outfit. `ref` names the outfit, so each one is paid
+   * once: `repeated` is true when it was already paid before.
+   */
+  async spendOutfit(playerId: number, amount: number, ref: string) {
+    await this.balanceWithWelcome(playerId);
+    const change = await this.gems.spend(playerId, amount, "outfit", ref);
+    if (!change.done && !change.repeated) throw new AppError(`This outfit costs ${amount} gems`, 422, "NOT_ENOUGH_GEMS");
+    return { balance: change.balance, repeated: change.repeated };
+  }
+
   /** Takes the gems to found a guild; `ref` is unique for each try. */
   async spendGuild(playerId: number, amount: number, ref: string) {
     await this.balanceWithWelcome(playerId);
@@ -141,6 +152,11 @@ export class GemService {
     if (change.repeated) throw new AppError("Already revived in this run", 409, "REVIVE_USED");
     if (!change.done) throw new AppError(`A revive costs ${GEM_RULES.revive} gems`, 422, "NOT_ENOUGH_GEMS");
     return { gems: change.balance, spent: GEM_RULES.revive };
+  }
+
+  /** The character's gems (with the welcome gems, the first time). */
+  balanceOf(playerId: number) {
+    return this.balanceWithWelcome(playerId);
   }
 
   private async balanceWithWelcome(playerId: number) {

@@ -1,0 +1,107 @@
+extends SceneTree
+## Checks outfits (trajes) in town: the traveler Caio offers them, the window
+## lists the catalog with prices, an outfit from the server dyes this
+## character's sprite and another player's, and the adventurer's outfit takes
+## the dye off.
+##
+## Run: godot --headless --path . --audio-driver Dummy --script res://tests/outfit_test.gd
+## Prints "OUTFIT_TEST_PASSED" and exits 0 on success.
+
+const TOWN := "res://world/town/hub_world.tscn"
+const CATALOG := [
+	{"key": "aventureiro", "title": "Traje de aventureiro", "priceGems": 0, "tint": "#ffffff", "strength": 0},
+	{"key": "rubi", "title": "Traje rubi", "priceGems": 25, "tint": "#ff5a5a", "strength": 0.8},
+	{"key": "safira", "title": "Traje safira", "priceGems": 25, "tint": "#668cff", "strength": 0.8},
+]
+
+var _failures: Array[String] = []
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var err := change_scene_to_file(TOWN)
+	if err != OK:
+		_fail("não abriu a cidade (erro %d)" % err)
+	else:
+		await _frames(6)
+		if current_scene == null or not current_scene.has_method("open_outfits"):
+			_fail("a cidade não carregou o script com os trajes")
+		else:
+			await _check_outfits(current_scene)
+	if _failures.is_empty():
+		print("OUTFIT_TEST_PASSED")
+		quit(0)
+	else:
+		for failure in _failures:
+			printerr("OUTFIT_TEST_FAILED: ", failure)
+		quit(1)
+
+
+func _check_outfits(town: Node) -> void:
+	var api: Node = root.get_node("ApiClient")
+	var net: Node = root.get_node("NetworkManager")
+	var own := town.player.get_node_or_null("%PlayerTexture") as CanvasItem
+
+	# The server's answer: the catalog, what the character owns and wears.
+	api.set_outfits({"catalog": CATALOG, "owned": ["aventureiro", "rubi"], "worn": "rubi", "gems": 5})
+	await _frames(2)
+	if str(api.worn_outfit) != "rubi":
+		_fail("o traje vestido deveria ser rubi, veio %s" % str(api.worn_outfit))
+	var mat := own.material as ShaderMaterial if own != null else null
+	if mat == null or absf(float(mat.get_shader_parameter("strength")) - 0.8) > 0.01:
+		_fail("o personagem deveria estar tingido com o traje rubi")
+
+	# The adventurer's outfit takes the dye off.
+	api.set_outfits({"worn": "aventureiro"})
+	await _frames(2)
+	if own != null and own.material != null:
+		_fail("o traje de aventureiro deveria tirar a tinta da roupa")
+	if str(api.worn_outfit) != "":
+		_fail("o traje de aventureiro se guarda como vazio, veio %s" % str(api.worn_outfit))
+
+	# Another player in town arrives dressed, and changes outfit later.
+	net.remote_players[88] = {"name": "Gil", "vocation": "druid", "level": 3, "outfit": "safira", "pos": town.player.global_position + Vector2(200, 0)}
+	net.players_changed.emit()
+	await _frames(2)
+	var other: CanvasItem = town._remote_nodes[88].get_node("Sprite")
+	var other_mat := other.material as ShaderMaterial
+	if other_mat == null or Color(other_mat.get_shader_parameter("tint")).to_html(false) != "668cff":
+		_fail("o outro jogador deveria aparecer com o traje safira")
+	net._handle({"t": "outfit", "id": 88, "outfit": ""})
+	await _frames(2)
+	if other.material != null:
+		_fail("quando o outro jogador volta ao traje de aventureiro, a tinta deveria sair")
+
+	# The traveler Caio offers the outfits; the window shows prices and what is owned.
+	town.open_npc("traveler")
+	await _frames(2)
+	var button := town.find_child("OutfitsButton", true, false) as Button
+	if button == null:
+		_fail("o Viajante Caio deveria oferecer Ver trajes")
+		return
+	button.pressed.emit()
+	await _frames(3)
+	var list := town.find_child("OutfitList", true, false)
+	if list == null or list.get_child_count() != CATALOG.size():
+		_fail("a janela de trajes deveria listar %d trajes" % CATALOG.size())
+	if town.find_child("Outfit_safira", true, false) == null:
+		_fail("o traje safira deveria ter o botão de comprar")
+	var texts: Array[String] = []
+	for entry in CATALOG:
+		texts.append(town.outfit_row_text(entry, "aventureiro"))
+	if texts != ["Traje de aventureiro: você está usando", "Traje rubi: seu", "Traje safira: 25 gemas"]:
+		_fail("os textos dos trajes vieram errados: %s" % str(texts))
+	if town.outfit_error_text("NOT_ENOUGH_GEMS").is_empty():
+		_fail("faltou o texto para quando não há gemas")
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _fail(message: String) -> void:
+	_failures.append(message)

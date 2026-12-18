@@ -18,6 +18,8 @@ signal idle_training_changed(status: Dictionary)
 signal daily_boss_changed(boss: Dictionary)
 signal forge_changed(tiers: Dictionary)
 signal enchantments_changed(active: Dictionary)
+## The outfits the character owns or the one they wear changed.
+signal outfits_changed
 ## The bag and gear the server keeps for the active character (GET /players/:id/items).
 signal items_changed(view: Dictionary)
 
@@ -78,6 +80,11 @@ var forge_tiers: Dictionary = {}
 ## from the server (kinds with title, cost and what each adds).
 var enchantments: Dictionary = {}
 var enchantment_rules: Dictionary = {}
+## Outfits (home_outfit): the catalog, the keys the character owns and the key
+## they wear ("" or "aventureiro" is the free adventurer's outfit).
+var outfit_catalog: Array = []
+var owned_outfits: Array = ["aventureiro"]
+var worn_outfit: String = ""
 ## The item (key) each running enchantment is on; its bonus counts only while worn.
 var enchantment_items: Dictionary = {}
 ## Bag changes go to the server one at a time, in the order they were made here.
@@ -176,6 +183,9 @@ func select_player(player: Dictionary) -> void:
 	active_player = player
 	set_forge({"upgrades": []})
 	set_enchantments({"active": []})
+	owned_outfits = ["aventureiro"]
+	worn_outfit = str(player.get("outfitName", ""))
+	refresh_outfits()
 	_set_gems(-1)
 	refresh_gems()
 	gold_wallet = {}
@@ -536,6 +546,53 @@ func remove_guild_member(member_id: int) -> Dictionary:
 	if not has_active_player():
 		return _fail(0, "Offline")
 	return await request("POST", "/players/%d/guild/members/%d/remove" % [int(active_player.id), member_id], {})
+
+
+# --- Outfits -----------------------------------------------------------------
+
+func refresh_outfits() -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	var result := await request("GET", "/players/%d/outfits" % int(active_player.id))
+	if result.ok and result.data is Dictionary:
+		set_outfits(result.data)
+	return result
+
+
+## Buys an outfit with gems (once) and puts it on.
+func buy_outfit(key: String) -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Entre com sua conta para comprar trajes.")
+	var result := await request("POST", "/players/%d/outfits/buy" % int(active_player.id), {"outfit": key})
+	if result.ok and result.data is Dictionary:
+		set_outfits(result.data)
+	return result
+
+
+## Puts on an outfit the character owns.
+func wear_outfit(key: String) -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Entre com sua conta para vestir trajes.")
+	var result := await request("POST", "/players/%d/outfits/wear" % int(active_player.id), {"outfit": key})
+	if result.ok and result.data is Dictionary:
+		set_outfits(result.data)
+	return result
+
+
+## Stores the server's answer; public so tests can feed it.
+func set_outfits(data: Dictionary) -> void:
+	if data.get("catalog") is Array:
+		outfit_catalog = (data["catalog"] as Array).duplicate(true)
+	if data.get("owned") is Array:
+		owned_outfits = (data["owned"] as Array).duplicate()
+	if data.has("worn"):
+		var worn := str(data["worn"])
+		worn_outfit = "" if worn == "aventureiro" else worn
+		if not active_player.is_empty():
+			active_player["outfitName"] = worn_outfit
+	if data.has("gems"):
+		_set_gems(int(data["gems"]))
+	outfits_changed.emit()
 
 
 # --- Enchantments ------------------------------------------------------------
