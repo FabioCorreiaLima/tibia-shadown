@@ -49,6 +49,13 @@ export class GemService {
     return { gained, balance };
   }
 
+  /** Gems for a finished daily task; `ref` names the day and task, so each is paid once. */
+  async rewardDailyTask(playerId: number, ref: string, amount: number): Promise<GemReward> {
+    await this.balanceWithWelcome(playerId);
+    const change = await this.gems.grant(playerId, amount, "daily_task", ref);
+    return { gained: change.done ? amount : 0, balance: change.balance };
+  }
+
   /** Takes the revive cost; `runRef` names the run so it can be used only once there. */
   async spendRevive(playerId: number, runRef: string) {
     await this.balanceWithWelcome(playerId);

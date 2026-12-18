@@ -30,6 +30,8 @@ import { PgStageRepository } from "./modules/stages/stage.pg-repository.js";
 import { StageService } from "./modules/stages/stage.service.js";
 import { PgGemRepository } from "./modules/gems/gem.pg-repository.js";
 import { GemService } from "./modules/gems/gem.service.js";
+import { PgDailyTaskRepository } from "./modules/daily-tasks/daily-task.pg-repository.js";
+import { DailyTaskService } from "./modules/daily-tasks/daily-task.service.js";
 import { PgContentRepository } from "./modules/content/content.pg-repository.js";
 import { ContentService } from "./modules/content/content.service.js";
 import { PgGuildRepository } from "./modules/guilds/guild.pg-repository.js";
@@ -46,6 +48,7 @@ export interface AppServices {
   gameState: GameStateService;
   stages: StageService;
   gems: GemService;
+  dailyTasks?: DailyTaskService;
   inventory?: InventoryService;
   items?: ItemService;
   vocations?: VocationRepository;
@@ -66,13 +69,15 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const players = new PlayerService(new PgPlayerRepository(db), uow);
   const spells = new PgSpellRepository(db);
   const gems = new GemService(new PgGemRepository(db), players);
+  const dailyTasks = new DailyTaskService(new PgDailyTaskRepository(db), players, gems);
   return {
     auth: new AuthService(users, hasher, uow),
     resets: new PasswordResetService(users, new PgPasswordResetRepository(db), hasher, mailer, uow),
     players,
     gameState: new GameStateService(new PgGameStateRepository(db), players),
-    stages: new StageService(new PgStageRepository(db), players, gems),
+    stages: new StageService(new PgStageRepository(db), players, gems, Date.now, dailyTasks),
     gems,
+    dailyTasks,
     inventory: new InventoryService(new PgInventoryRepository(db), spells, players),
     items: new ItemService(new PgItemRepository(db)),
     vocations: new PgVocationRepository(db),

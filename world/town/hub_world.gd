@@ -480,7 +480,7 @@ func open_npc(npc_id: String) -> void:
 		"quests":
 			var daily_text := "Pegar recompensa do dia (%d ouro)" % PlayerInventory.DAILY_REWARD
 			options.append([daily_text, "DailyButton", _claim_daily.bind(shell)])
-			options.append(["Ver missões", "MissionsButton", _open_missions.bind(shell)])
+			options.append(["Tarefas do dia", "MissionsButton", _open_missions.bind(shell)])
 		"bestiary":
 			options.append(["Ver os chefões", "BestiaryButton", _open_bestiary.bind(shell)])
 		"lore":

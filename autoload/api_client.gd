@@ -212,6 +212,24 @@ func refresh_gems() -> Dictionary:
 	return result
 
 
+## The active character's three tasks for today, drawn by the server.
+func daily_tasks() -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Entre com sua conta para ver as tarefas do dia.")
+	return await request("GET", "/players/%d/daily-tasks" % int(active_player.id))
+
+
+## Collects a finished task; the server pays the gems once.
+func claim_daily_task(task_key: String) -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Entre com sua conta para receber a recompensa.")
+	var path := "/players/%d/daily-tasks/%s/claim" % [int(active_player.id), task_key.uri_encode()]
+	var result := await request("POST", path)
+	if result.ok and result.data is Dictionary:
+		_set_gems(int(result.data.get("gems", gems)))
+	return result
+
+
 ## Pays the revive in the stage being played: online through the world
 ## server, solo through the run the server is timing.
 func revive_in_stage() -> Dictionary:

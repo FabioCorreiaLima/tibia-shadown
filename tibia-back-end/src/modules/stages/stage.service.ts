@@ -2,6 +2,7 @@ import { AppError, NotFoundError } from "../../shared/errors.js";
 import type { PlayerService } from "../players/player.service.js";
 import type { GemService } from "../gems/gem.service.js";
 import { randomUUID } from "node:crypto";
+import type { DailyTaskService } from "../daily-tasks/daily-task.service.js";
 import type { StageRepository, StageRunResult } from "./stage.repository.js";
 import { RUN_LIMITS, settleRun } from "./stage-run.js";
 
@@ -15,6 +16,7 @@ export class StageService {
     private readonly players: PlayerService,
     private readonly gems: GemService,
     private readonly now: () => number = Date.now,
+    private readonly dailyTasks?: DailyTaskService,
   ) {}
 
   /** Starts the server's clock for a run played outside the online world. */
@@ -72,6 +74,7 @@ export class StageService {
     const progress = await this.stages.recordRun(playerId, stageId, result);
     const firstClear = result.cleared && progress.clears === 1;
     const gems = await this.gems.rewardRun(playerId, stageId, result.cleared, firstClear);
+    await this.dailyTasks?.recordRun(accountId, playerId, result);
     return { progress, gems };
   }
 
