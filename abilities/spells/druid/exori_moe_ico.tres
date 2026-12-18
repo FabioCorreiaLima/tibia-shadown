@@ -19,3 +19,5 @@ duration = 1.2
 area_radius = 28.0
 projectile_speed = 320.0
 icon = ExtResource("icon_tex")
+power_ups = PackedStringArray("Executa um ataque adicional", "Aumenta o dano em 10%", "Aumenta o dano em 10%", "Aumenta o dano em 10%", "Aumenta o dano em 10%")
+star_effects = Array[Dictionary]([{"damage": 0.1}, {"damage": 0.1}, {"damage": 0.1}, {"damage": 0.1}])

@@ -109,7 +109,44 @@ func cast_spell(spell: SpellData, target: Node2D = null) -> bool:
 		return false
 	effect.configure(spell, caster, resolved_target, target_group)
 	scene_root.add_child(effect)
+	if spell.cast_type == SpellData.CastType.PROJECTILE and spell.projectile_count > 1:
+		_fire_extra_shots(spell, resolved_target, scene_root)
 	return true
+
+## The other shots of a PROJECTILE spell with projectile_count > 1: each goes
+## to the next nearest enemy, or back to the first target when there are
+## fewer enemies than shots. They leave a little to the side of the caster
+## so the shots can be told apart.
+func _fire_extra_shots(spell: SpellData, first_target: Node2D, scene_root: Node) -> void:
+	var targets: Array[Node2D] = [first_target]
+	for candidate in _targets_by_distance():
+		if candidate != first_target:
+			targets.append(candidate)
+	var side := Vector2.ZERO
+	if first_target != null:
+		side = (first_target.global_position - caster.global_position).normalized().orthogonal()
+	for shot in range(1, spell.projectile_count):
+		var extra := spell.effect_scene.instantiate() as SpellEffect
+		if extra == null:
+			return
+		var shot_target: Node2D = targets[shot % targets.size()]
+		extra.configure(spell, caster, shot_target, target_group)
+		# alternate sides: +12, -12, +24, -24 ...
+		var offset := 12.0 * float((shot + 1) / 2) * (1.0 if shot % 2 == 1 else -1.0)
+		extra.global_position += side * offset
+		scene_root.add_child(extra)
+
+## Enemies in reach, nearest first.
+func _targets_by_distance() -> Array[Node2D]:
+	var found: Array[Node2D] = []
+	for candidate in get_tree().get_nodes_in_group(target_group):
+		if candidate is Node2D and candidate != caster \
+		and caster.global_position.distance_to((candidate as Node2D).global_position) <= maximum_target_distance:
+			found.append(candidate as Node2D)
+	found.sort_custom(func(a: Node2D, b: Node2D) -> bool:
+		return caster.global_position.distance_squared_to(a.global_position) \
+			< caster.global_position.distance_squared_to(b.global_position))
+	return found
 
 func _find_nearest_target() -> Node2D:
 	if caster == null:

@@ -21,8 +21,13 @@ GRENADE, CHAIN), damage range, recharge and tier (nvel). What it does not give,
 and is decided here (all in the tables below, so they are easy to retune):
 element, radius, speed, mana (stage spells cost none) and the look.
 Damage = average of the range x DAMAGE_SCALE, because the game's enemies were
-balanced for bigger numbers than the list's. The star "power-ups" of the list
-are not modelled: the game keeps its own picks (+25% damage, area, -1 s).
+balanced for bigger numbers than the list's.
+
+The star "power-ups" of the list are the improvements of each spell in a stage:
+star 1 is learning it, stars 2 to 5 are its four picks, in the list's order.
+parse_stars() turns each star's text into SpellData.star_effects (more damage,
+less recharge, extra shots, faster shots, extra chain hits); a text it does not
+know stops the script, so nothing of the list is lost silently.
 """
 import json
 import re
@@ -82,6 +87,48 @@ LOOKS = {
 }
 
 
+# What each sentence of a star does. Checked in order; each match is cut out
+# of the text before the next pattern runs.
+STAR_PATTERNS = [
+    (r"Aumenta a velocidade e dano dos disparos em (\d+)%", lambda n: {"speed": n / 100, "damage": n / 100}),
+    (r"Aumenta a velocidade dos disparos em (\d+)%", lambda n: {"speed": n / 100}),
+    (r"Aumenta o? ?dano em (\d+)%", lambda n: {"damage": n / 100}),
+    (r"Tempo de recarga -(\d+) segundos?", lambda n: {"cooldown": float(n)}),
+    (r"\+(\d+) disparos? adiciona(?:l|is)", lambda n: {"projectiles": n}),
+    (r"\+(\d+) acertos? adiciona(?:l|is)", lambda n: {"chain_hits": n}),
+]
+
+
+def parse_stars(text):
+    """The list's star texts: (texts of stars 1-5, effects of stars 2-5)."""
+    flat = re.sub(r"\s+", " ", text).strip()
+    parts = [p.strip() for p in re.split(r"⭐ ?\d ?: ?", flat) if p.strip()]
+    if len(parts) != 5:
+        sys.exit(f"expected 5 stars, got {len(parts)}: {text!r}")
+    effects = []
+    for part in parts[1:]:
+        rest, effect = part, {}
+        for pattern, make in STAR_PATTERNS:
+            for m in list(re.finditer(pattern, rest)):
+                for key, value in make(int(m.group(1))).items():
+                    effect[key] = effect.get(key, 0) + value
+            rest = re.sub(pattern, "", rest)
+        if rest.strip():
+            sys.exit(f"star text not understood: {rest.strip()!r} in {part!r}")
+        effects.append(effect)
+    return parts, effects
+
+
+def gd_value(v):
+    return str(v) if isinstance(v, int) else repr(round(float(v), 4))
+
+
+def star_lines(s):
+    texts = ", ".join('"' + x.replace("\\", "\\\\").replace('"', '\\"') + '"' for x in s["star_texts"])
+    dicts = ", ".join("{" + ", ".join(f'"{k}": {gd_value(v)}' for k, v in sorted(e.items())) + "}" for e in s["star_effects"])
+    return f"power_ups = PackedStringArray({texts})\nstar_effects = Array[Dictionary]([{dicts}])\n"
+
+
 def stem_of(name, vocation, vocations):
     stem = name.lower().replace(" ", "_")
     if len(vocations) > 1 and vocation in SHARED_SUFFIX:
@@ -134,6 +181,7 @@ def spec(entry, vocation):
         # Rings are smaller than the old 160-180 ones: they covered half the screen.
         radius = 90.0 if cooldown <= 4 else 105.0 if cooldown <= 8 else 120.0
         out.update(cast=AREA, radius=radius, duration=0.3)
+    out["star_texts"], out["star_effects"] = parse_stars(entry["efeitos_de_power_up"])
     look_key = name + "@" + vocation if (name + "@" + vocation) in LOOKS else name
     out["look"] = LOOKS[look_key]
     return out
@@ -162,7 +210,7 @@ duration = {s["duration"]}
 area_radius = {s["radius"]}
 projectile_speed = {s["speed"]}
 icon = ExtResource("icon_tex")
-'''
+''' + star_lines(s)
 
 
 def write_icon(vocation, s, entry):

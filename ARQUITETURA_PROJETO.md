@@ -204,10 +204,17 @@ python3 tools/content/build_spells_zip_migration.py   # migração 024, desfazer
 ```
 
 Tipos de lançamento: `area` (anel ao redor), `wave` (onda que cresce),
-`projectile` (tiro), `chain` (acerta o alvo e salta até 3 vezes para o inimigo
-mais perto) e `grenade` (marca o chão e explode 3 s depois). Dano =
-média da faixa da lista x 4. As estrelas de power-up da lista não existem no
-jogo: ele usa as suas melhorias (+25% de dano, área, -1 s).
+`projectile` (tiro), `chain` (acerta o alvo e salta `chain_jumps` vezes, 3 de
+início, para o inimigo mais perto) e `grenade` (marca o chão e explode 3 s
+depois). Dano = média da faixa da lista x 4.
+
+As estrelas de power-up da lista são as melhorias de cada magia na fase: a
+estrela 1 é aprender a magia, e cada escolha seguinte dá a próxima estrela, até
+a 5. O texto das estrelas fica em `SpellData.power_ups` e o efeito das estrelas
+2 a 5 em `SpellData.star_effects` (`damage`, `cooldown`, `projectiles`, `speed`,
+`chain_hits`), somados sobre o valor base. O `spells_from_zip.py` lê esses
+textos e para se encontrar uma frase que não conhece. Magias sem estrelas
+(curas e buffs) continuam com as melhorias genéricas (+25% de dano, área, -1 s).
 
 ### Knight — `entities/player/vocations/knight.tres`
 
