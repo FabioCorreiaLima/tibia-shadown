@@ -1,18 +1,15 @@
-[gd_resource type="Resource" script_class="VocationData" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="VocationData" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://entities/player/base/vocation_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="2_spell_script"]
-[ext_resource type="Resource" path="res://abilities/spells/sorcerer/exori_flam.tres" id="0_exori_flam"]
-[ext_resource type="Resource" path="res://abilities/spells/sorcerer/exevo_vis_hur.tres" id="3_exevo_vis_hur"]
-[ext_resource type="Resource" path="res://abilities/spells/sorcerer/exevo_flam_hur.tres" id="4_exevo_flam_hur"]
-[ext_resource type="Resource" path="res://abilities/spells/sorcerer/exevo_max_mort.tres" id="5_exevo_max_mort"]
-[ext_resource type="Resource" path="res://abilities/spells/sorcerer/exevo_mort_ora.tres" id="6_exevo_mort_ora"]
-[ext_resource type="Resource" path="res://abilities/spells/sorcerer/exevo_gran_mas_vis.tres" id="7_exevo_gran_mas_vis"]
-[ext_resource type="Resource" path="res://abilities/spells/sorcerer/exevo_gran_mas_flam.tres" id="8_exevo_gran_mas_flam"]
+[ext_resource type="Resource" path="res://abilities/spells/sorcerer/exori_vis.tres" id="3_exori_vis"]
+[ext_resource type="Resource" path="res://abilities/spells/sorcerer/exevo_gran_mas_flam.tres" id="4_exevo_gran_mas_flam"]
+[ext_resource type="Resource" path="res://abilities/spells/sorcerer/exevo_gran_mas_vis.tres" id="5_exevo_gran_mas_vis"]
+[ext_resource type="Resource" path="res://abilities/spells/sorcerer/exevo_vis_lux.tres" id="6_exevo_vis_lux"]
+[ext_resource type="Resource" path="res://abilities/spells/sorcerer/exori_flam.tres" id="7_exori_flam"]
+[ext_resource type="Resource" path="res://abilities/spells/sorcerer/exori_mort.tres" id="8_exori_mort"]
 [ext_resource type="Resource" path="res://abilities/spells/sorcerer/exura_vita.tres" id="9_exura_vita"]
 [ext_resource type="Resource" path="res://abilities/spells/sorcerer/utamo_vita.tres" id="10_utamo_vita"]
-[ext_resource type="Resource" path="res://abilities/spells/sorcerer/exori_moe_tempo.tres" id="11_exori_moe_tempo"]
-[ext_resource type="Resource" path="res://abilities/spells/sorcerer/exori_kor_tempo.tres" id="12_exori_kor_tempo"]
 [ext_resource type="SpriteFrames" path="res://entities/player/animations/sorcerer.tres" id="91_frames"]
 [ext_resource type="Texture2D" path="res://entities/player/sprites/sorcerer.png" id="90_texture"]
 
@@ -28,4 +25,4 @@ max_mana = 150.0
 mana_regeneration = 2.0
 movement_speed = 80.0
 defense = 0.0
-spells = Array[ExtResource("2_spell_script")]([ExtResource("0_exori_flam"), ExtResource("3_exevo_vis_hur"), ExtResource("4_exevo_flam_hur"), ExtResource("5_exevo_max_mort"), ExtResource("6_exevo_mort_ora"), ExtResource("7_exevo_gran_mas_vis"), ExtResource("8_exevo_gran_mas_flam"), ExtResource("9_exura_vita"), ExtResource("10_utamo_vita"), ExtResource("11_exori_moe_tempo"), ExtResource("12_exori_kor_tempo")])
+spells = Array[ExtResource("2_spell_script")]([ExtResource("3_exori_vis"), ExtResource("4_exevo_gran_mas_flam"), ExtResource("5_exevo_gran_mas_vis"), ExtResource("6_exevo_vis_lux"), ExtResource("7_exori_flam"), ExtResource("8_exori_mort"), ExtResource("9_exura_vita"), ExtResource("10_utamo_vita")])

@@ -113,6 +113,17 @@ no banco. Desfazer: `migrations/undo/021_undo.sql`.
 **Mantenha atualizado:** todo PR que muda o banco (arquivo novo em
 `tibia-back-end/migrations/`) atualiza este arquivo no mesmo PR.
 
+**Migração 024** (magias da lista Tibia Chronicles, ainda não aplicada no Neon): atualiza as
+magias de ataque em `home_spells` e acrescenta 3 colunas anuláveis: `damage_min float8` e
+`damage_max float8` (a faixa de dano da lista; `damage` continua sendo o número que o jogo
+usa, a média vezes 4) e `power_ups text` (o texto das estrelas). Reaproveita as colunas que
+já existiam (`name`, `spell_words`, `vocation`, `level`, `mana`, `group`, `effect`, `cooldown`,
+`damage`, `effect_data`). As linhas do jogo (`game_key` preenchido) são atualizadas ou criadas
+(12 magias novas, 50 linhas do jogo no total, 38 ativas hoje e 39 depois); as 11 magias que
+saíram do jogo ficam com `status = false`, nenhuma linha é apagada. Linhas do site
+(`game_key` nulo) não mudam. Os tipos de lançamento `chain` e `grenade` são novos valores de
+`group`. Sobe `home_content_version`. Desfazer: `migrations/undo/024_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).
@@ -280,10 +291,10 @@ id bigint!, name varchar(100)!, item_type varchar(50)!, friendly_type_name varch
 ```
 
 ### home_spells
-Magias. Hoje vazia. `group`, `effect` e `vocation` são texto livre. API: spells.
+Magias. Guarda também as magias do jogo (linhas com `game_key`, migrações 009 e 024). `group`, `effect` e `vocation` são texto livre. API: spells.
 - PK(id); UNIQUE(name)
 ```
-id bigint!, name varchar(255)!, image text, spell_words text, prem bool!, mana int!, level int!, price int!, group text, effect text, vocation text, status bool!, item_name text, conjure_amount int, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_movement_speed_to_travel int!, bonus_equipment_slots int!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_magic_amount int!, bonus_potion_mana_amount int!, bonus_potion_movement_speed_to_travel_amount int!, heal_max int!, heal_min int!
+id bigint!, name varchar(255)!, image text, spell_words text, prem bool!, mana int!, level int!, price int!, group text, effect text, vocation text, status bool!, item_name text, conjure_amount int, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_movement_speed_to_travel int!, bonus_equipment_slots int!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_magic_amount int!, bonus_potion_mana_amount int!, bonus_potion_movement_speed_to_travel_amount int!, heal_max int!, heal_min int!, game_key varchar(64), cooldown float8, damage float8, effect_data jsonb, damage_min float8, damage_max float8, power_ups text
 ```
 
 ### home_spellsplayer

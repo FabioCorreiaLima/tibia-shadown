@@ -6,6 +6,10 @@ class_name StageSpellBook
 
 signal spells_changed
 
+## Spells whose size is an area the player can make bigger.
+const AREA_TYPES: Array[SpellData.CastType] = [
+	SpellData.CastType.AREA, SpellData.CastType.WAVE, SpellData.CastType.GRENADE,
+]
 const BASE_SLOTS := 4
 const MAX_IMPROVEMENTS := 8           # per spell
 const DAMAGE_STEP := 0.25             # +25% damage (or healing) per pick
@@ -85,7 +89,8 @@ func _starting_spell() -> SpellData:
 	for spell in vocation_spells():
 		if spell.damage > 0.0 and spell.cast_type in [
 			SpellData.CastType.AREA, SpellData.CastType.TARGET,
-			SpellData.CastType.PROJECTILE, SpellData.CastType.WAVE]:
+			SpellData.CastType.PROJECTILE, SpellData.CastType.WAVE,
+			SpellData.CastType.CHAIN, SpellData.CastType.GRENADE]:
 			return spell
 	return null
 
@@ -210,7 +215,7 @@ func spell_offers() -> Array[SpellUpgrade]:
 			continue
 		if spell.damage > 0.0 or spell.heal_amount > 0.0:
 			out.append(_make_offer(spell, SpellUpgrade.Kind.DAMAGE))
-		if spell.cast_type in [SpellData.CastType.AREA, SpellData.CastType.WAVE] and not spell.orbit:
+		if spell.cast_type in AREA_TYPES and not spell.orbit:
 			out.append(_make_offer(spell, SpellUpgrade.Kind.AREA))
 		if now.cooldown - COOLDOWN_STEP >= MIN_COOLDOWN:
 			out.append(_make_offer(spell, SpellUpgrade.Kind.COOLDOWN))
@@ -243,7 +248,7 @@ func _describe(spell: SpellData, kind: SpellUpgrade.Kind) -> String:
 			parts.append("Dano %d" % roundi(s.damage))
 		if s.heal_amount > 0.0:
 			parts.append("Cura %d" % roundi(s.heal_amount))
-		if spell.cast_type in [SpellData.CastType.AREA, SpellData.CastType.WAVE]:
+		if spell.cast_type in AREA_TYPES:
 			parts.append("Área %d" % roundi(s.area_radius))
 		parts.append("Recarga %s" % _secs(s.cooldown))
 		return "Nova magia\n" + "\n".join(parts)

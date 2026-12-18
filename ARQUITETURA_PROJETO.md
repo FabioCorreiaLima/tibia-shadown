@@ -190,16 +190,33 @@ Cada vocação tem a sua pasta em `abilities/spells/<classe>/` (`knight`,
   geradas por `tools/sprites/spell_fx/build.py`.
 
 `abilities/base/spell_visuals.gd` diz qual efeito cada magia usa (projétil,
-impacto, anel, aura). O ataque básico também é por vocação: Knight golpeia com
-a espada, Paladin (o arqueiro) atira flechas, Sorcerer derruba meteoros e
-Druid derruba estacas de gelo.
+impacto, anel, aura). O ataque básico de cada vocação é a primeira magia da lista
+(`exori hur`, `exori san`, `exori vis`, `exori frigo`): um tiro em linha reta a
+cada 2 s.
+
+As magias de ataque vêm da lista `tools/content/data/tibia_spells.json` (Tibia
+Chronicles). Para mudar uma delas, edite o JSON ou as tabelas de
+`tools/content/spells_from_zip.py` e rode, na raiz:
+
+```
+python3 tools/content/spells_from_zip.py              # .tres, ícones, listas e visuais
+python3 tools/content/build_spells_zip_migration.py   # migração 024, desfazer e fixture
+```
+
+Tipos de lançamento: `area` (anel ao redor), `wave` (onda que cresce),
+`projectile` (tiro), `chain` (acerta o alvo e salta até 3 vezes para o inimigo
+mais perto) e `grenade` (marca o chão e explode 3 s depois). Dano =
+média da faixa da lista x 4. As estrelas de power-up da lista não existem no
+jogo: ele usa as suas melhorias (+25% de dano, área, -1 s).
 
 ### Knight — `entities/player/vocations/knight.tres`
 
+- `exori hur` — `abilities/spells/knight/exori_hur.tres`
 - `exori` — `abilities/spells/knight/exori.tres`
-- `exori gran` — `abilities/spells/knight/exori_gran.tres`
-- `exori mas` — `abilities/spells/knight/exori_mas.tres`
+- `exori amp kor` — `abilities/spells/knight/exori_amp_kor.tres`
 - `exori ico` — `abilities/spells/knight/exori_ico.tres`
+- `exori mas` — `abilities/spells/knight/exori_mas.tres`
+- `exori min` — `abilities/spells/knight/exori_min.tres`
 - `exura ico` — `abilities/spells/knight/exura_ico.tres`
 - `exura med ico` — `abilities/spells/knight/exura_med_ico.tres`
 - `exeta res` — `abilities/spells/knight/exeta_res.tres`
@@ -208,9 +225,12 @@ Druid derruba estacas de gelo.
 
 ### Paladin — `entities/player/vocations/paladin.tres`
 
-- `exevo mas san` — `abilities/spells/paladin/exevo_mas_san.tres`
 - `exori san` — `abilities/spells/paladin/exori_san.tres`
+- `exevo mas san` — `abilities/spells/paladin/exevo_mas_san.tres`
+- `exevo tempo mas san` — `abilities/spells/paladin/exevo_tempo_mas_san.tres`
 - `exori con` — `abilities/spells/paladin/exori_con.tres`
+- `exori mas san` — `abilities/spells/paladin/exori_mas_san.tres`
+- `exori min paladin` — `abilities/spells/paladin/exori_min_paladin.tres`
 - `exura san` — `abilities/spells/paladin/exura_san.tres`
 - `exura gran san` — `abilities/spells/paladin/exura_gran_san.tres`
 - `utori con` — `abilities/spells/paladin/utori_con.tres`
@@ -218,25 +238,25 @@ Druid derruba estacas de gelo.
 
 ### Sorcerer — `entities/player/vocations/sorcerer.tres`
 
-- `exevo vis hur` — `abilities/spells/sorcerer/exevo_vis_hur.tres`
-- `exevo flam hur` — `abilities/spells/sorcerer/exevo_flam_hur.tres`
-- `exevo max mort` — `abilities/spells/sorcerer/exevo_max_mort.tres`
-- `exevo mort ora` — `abilities/spells/sorcerer/exevo_mort_ora.tres`
-- `exevo gran mas vis` — `abilities/spells/sorcerer/exevo_gran_mas_vis.tres`
+- `exori vis` — `abilities/spells/sorcerer/exori_vis.tres`
 - `exevo gran mas flam` — `abilities/spells/sorcerer/exevo_gran_mas_flam.tres`
+- `exevo gran mas vis` — `abilities/spells/sorcerer/exevo_gran_mas_vis.tres`
+- `exevo vis lux` — `abilities/spells/sorcerer/exevo_vis_lux.tres`
+- `exori flam` — `abilities/spells/sorcerer/exori_flam.tres`
+- `exori mort` — `abilities/spells/sorcerer/exori_mort.tres`
+- `exura vita` — `abilities/spells/sorcerer/exura_vita.tres`
 - `utamo vita` — `abilities/spells/sorcerer/utamo_vita.tres`
-- `exori moe tempo` — `abilities/spells/sorcerer/exori_moe_tempo.tres`
-- `exori kor tempo` — `abilities/spells/sorcerer/exori_kor_tempo.tres`
 
 ### Druid — `entities/player/vocations/druid.tres`
 
+- `exori frigo` — `abilities/spells/druid/exori_frigo.tres`
+- `exevo frigo hur` — `abilities/spells/druid/exevo_frigo_hur.tres`
+- `exevo gran mas frigo` — `abilities/spells/druid/exevo_gran_mas_frigo.tres`
+- `exevo ulus tera` — `abilities/spells/druid/exevo_ulus_tera.tres`
+- `exori moe ico` — `abilities/spells/druid/exori_moe_ico.tres`
+- `exori tera` — `abilities/spells/druid/exori_tera.tres`
 - `exura sio` — `abilities/spells/druid/exura_sio.tres`
 - `exura gran mas res` — `abilities/spells/druid/exura_gran_mas_res.tres`
-- `exevo frigo hur` — `abilities/spells/druid/exevo_frigo_hur.tres`
-- `exevo gran frigo hur` — `abilities/spells/druid/exevo_gran_frigo_hur.tres`
-- `exevo tera hur` — `abilities/spells/druid/exevo_tera_hur.tres`
-- `exevo gran mas frigo` — `abilities/spells/druid/exevo_gran_mas_frigo.tres`
-- `exevo gran mas tera` — `abilities/spells/druid/exevo_gran_mas_tera.tres`
 - `utito dru` — `abilities/spells/druid/utito_dru.tres`
 - `utura sio` — `abilities/spells/druid/utura_sio.tres`
 

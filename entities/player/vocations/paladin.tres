@@ -1,15 +1,17 @@
-[gd_resource type="Resource" script_class="VocationData" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="VocationData" load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://entities/player/base/vocation_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="2_spell_script"]
-[ext_resource type="Resource" path="res://abilities/spells/paladin/exori_arco.tres" id="0_exori_arco"]
-[ext_resource type="Resource" path="res://abilities/spells/paladin/exevo_mas_san.tres" id="3_exevo_mas_san"]
-[ext_resource type="Resource" path="res://abilities/spells/paladin/exori_san.tres" id="4_exori_san"]
-[ext_resource type="Resource" path="res://abilities/spells/paladin/exori_con.tres" id="5_exori_con"]
-[ext_resource type="Resource" path="res://abilities/spells/paladin/exura_san.tres" id="6_exura_san"]
-[ext_resource type="Resource" path="res://abilities/spells/paladin/exura_gran_san.tres" id="7_exura_gran_san"]
-[ext_resource type="Resource" path="res://abilities/spells/paladin/utori_con.tres" id="8_utori_con"]
-[ext_resource type="Resource" path="res://abilities/spells/paladin/utori_hur.tres" id="9_utori_hur"]
+[ext_resource type="Resource" path="res://abilities/spells/paladin/exori_san.tres" id="3_exori_san"]
+[ext_resource type="Resource" path="res://abilities/spells/paladin/exevo_mas_san.tres" id="4_exevo_mas_san"]
+[ext_resource type="Resource" path="res://abilities/spells/paladin/exevo_tempo_mas_san.tres" id="5_exevo_tempo_mas_san"]
+[ext_resource type="Resource" path="res://abilities/spells/paladin/exori_con.tres" id="6_exori_con"]
+[ext_resource type="Resource" path="res://abilities/spells/paladin/exori_mas_san.tres" id="7_exori_mas_san"]
+[ext_resource type="Resource" path="res://abilities/spells/paladin/exori_min_paladin.tres" id="8_exori_min_paladin"]
+[ext_resource type="Resource" path="res://abilities/spells/paladin/exura_san.tres" id="9_exura_san"]
+[ext_resource type="Resource" path="res://abilities/spells/paladin/exura_gran_san.tres" id="10_exura_gran_san"]
+[ext_resource type="Resource" path="res://abilities/spells/paladin/utori_con.tres" id="11_utori_con"]
+[ext_resource type="Resource" path="res://abilities/spells/paladin/utori_hur.tres" id="12_utori_hur"]
 [ext_resource type="SpriteFrames" path="res://entities/player/animations/paladin.tres" id="91_frames"]
 [ext_resource type="Texture2D" path="res://entities/player/sprites/paladin.png" id="90_texture"]
 
@@ -25,4 +27,4 @@ max_mana = 100.0
 mana_regeneration = 1.4
 movement_speed = 85.0
 defense = 2.0
-spells = Array[ExtResource("2_spell_script")]([ExtResource("0_exori_arco"), ExtResource("3_exevo_mas_san"), ExtResource("4_exori_san"), ExtResource("5_exori_con"), ExtResource("6_exura_san"), ExtResource("7_exura_gran_san"), ExtResource("8_utori_con"), ExtResource("9_utori_hur")])
+spells = Array[ExtResource("2_spell_script")]([ExtResource("3_exori_san"), ExtResource("4_exevo_mas_san"), ExtResource("5_exevo_tempo_mas_san"), ExtResource("6_exori_con"), ExtResource("7_exori_mas_san"), ExtResource("8_exori_min_paladin"), ExtResource("9_exura_san"), ExtResource("10_exura_gran_san"), ExtResource("11_utori_con"), ExtResource("12_utori_hur")])

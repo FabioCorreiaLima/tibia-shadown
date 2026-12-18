@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://abilities/base/spell_effect.tscn" id="2_effect"]
+[ext_resource type="Texture2D" path="res://abilities/spells/sorcerer/icons/exevo_vis_lux.png" id="icon_tex"]
+
+[resource]
+script = ExtResource("1_script")
+spell_name = "exevo vis lux"
+display_name = "Exevo Vis Lux"
+mana_cost = 34.0
+cooldown = 4.0
+damage = 50.0
+level_required = 1
+cast_type = 2
+element = 2
+effect_scene = ExtResource("2_effect")
+duration = 0.5
+area_radius = 120.0
+projectile_speed = 300.0
+icon = ExtResource("icon_tex")

@@ -1,6 +1,12 @@
 extends Node
 class_name SpellCasterComponent
 
+## Spells of these kinds do nothing without an enemy to aim at.
+const NEEDS_TARGET: Array[SpellData.CastType] = [
+	SpellData.CastType.TARGET, SpellData.CastType.PROJECTILE,
+	SpellData.CastType.CHAIN, SpellData.CastType.GRENADE,
+]
+
 @export var spells: Array[SpellData] = []
 @export var target_group: StringName = &"enemy"
 @export var maximum_target_distance: float = 500.0
@@ -72,10 +78,9 @@ func cast_spell(spell: SpellData, target: Node2D = null) -> bool:
 		resolved_target = caster
 	elif resolved_target == null:
 		resolved_target = _find_nearest_target()
-	if spell.cast_type in [SpellData.CastType.TARGET, SpellData.CastType.PROJECTILE] \
-	and resolved_target == null:
+	if spell.cast_type in NEEDS_TARGET and resolved_target == null:
 		return false
-	if spell.cast_type in [SpellData.CastType.TARGET, SpellData.CastType.PROJECTILE] \
+	if spell.cast_type in NEEDS_TARGET \
 	and resolved_target != caster \
 	and caster.global_position.distance_to(resolved_target.global_position) > maximum_target_distance:
 		return false

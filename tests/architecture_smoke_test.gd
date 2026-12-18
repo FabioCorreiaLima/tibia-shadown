@@ -16,22 +16,23 @@ const PLAYER_CLASS_PATHS: Dictionary = {
 
 const EXPECTED_SPELLS: Dictionary = {
 	"knight": [
-		"exori", "exori gran", "exori mas", "exori ico", "exura ico",
-		"exura med ico", "exeta res", "utito tempo", "utamo tempo"
+		"exori hur", "exori", "exori amp kor", "exori ico",
+		"exori mas", "exori min", "exura ico", "exura med ico",
+		"exeta res", "utito tempo", "utamo tempo"
 	],
 	"paladin": [
-		"exori arco", "exevo mas san", "exori san", "exori con", "exura san",
-		"exura gran san", "utori con", "utori hur"
+		"exori san", "exevo mas san", "exevo tempo mas san", "exori con",
+		"exori mas san", "exori min paladin", "exura san", "exura gran san",
+		"utori con", "utori hur"
 	],
 	"sorcerer": [
-		"exori flam", "exevo vis hur", "exevo flam hur", "exevo max mort", "exevo mort ora",
-		"exevo gran mas vis", "exevo gran mas flam", "exura vita", "utamo vita",
-		"exori moe tempo", "exori kor tempo"
+		"exori vis", "exevo gran mas flam", "exevo gran mas vis", "exevo vis lux",
+		"exori flam", "exori mort", "exura vita", "utamo vita"
 	],
 	"druid": [
-		"exori frigo", "exura sio", "exura gran mas res", "exevo frigo hur",
-		"exevo gran frigo hur", "exevo tera hur", "exevo gran mas frigo",
-		"exevo gran mas tera", "utito dru", "utura sio"
+		"exori frigo", "exevo frigo hur", "exevo gran mas frigo", "exevo ulus tera",
+		"exori moe ico", "exori tera", "exura sio", "exura gran mas res",
+		"utito dru", "utura sio"
 	]
 }
 

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://abilities/base/spell_effect.tscn" id="2_effect"]
+[ext_resource type="Texture2D" path="res://abilities/spells/sorcerer/icons/exori_vis.png" id="icon_tex"]
+
+[resource]
+script = ExtResource("1_script")
+spell_name = "exori vis"
+display_name = "Exori Vis"
+mana_cost = 22.0
+cooldown = 2.0
+damage = 16.0
+level_required = 1
+cast_type = 3
+element = 2
+effect_scene = ExtResource("2_effect")
+duration = 1.2
+area_radius = 28.0
+projectile_speed = 320.0
+icon = ExtResource("icon_tex")

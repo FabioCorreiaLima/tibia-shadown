@@ -1,16 +1,18 @@
-[gd_resource type="Resource" script_class="VocationData" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="VocationData" load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://entities/player/base/vocation_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="2_spell_script"]
-[ext_resource type="Resource" path="res://abilities/spells/knight/exori.tres" id="3_exori"]
-[ext_resource type="Resource" path="res://abilities/spells/knight/exori_gran.tres" id="4_exori_gran"]
-[ext_resource type="Resource" path="res://abilities/spells/knight/exori_mas.tres" id="5_exori_mas"]
+[ext_resource type="Resource" path="res://abilities/spells/knight/exori_hur.tres" id="3_exori_hur"]
+[ext_resource type="Resource" path="res://abilities/spells/knight/exori.tres" id="4_exori"]
+[ext_resource type="Resource" path="res://abilities/spells/knight/exori_amp_kor.tres" id="5_exori_amp_kor"]
 [ext_resource type="Resource" path="res://abilities/spells/knight/exori_ico.tres" id="6_exori_ico"]
-[ext_resource type="Resource" path="res://abilities/spells/knight/exura_ico.tres" id="7_exura_ico"]
-[ext_resource type="Resource" path="res://abilities/spells/knight/exura_med_ico.tres" id="8_exura_med_ico"]
-[ext_resource type="Resource" path="res://abilities/spells/knight/exeta_res.tres" id="9_exeta_res"]
-[ext_resource type="Resource" path="res://abilities/spells/knight/utito_tempo.tres" id="10_utito_tempo"]
-[ext_resource type="Resource" path="res://abilities/spells/knight/utamo_tempo.tres" id="11_utamo_tempo"]
+[ext_resource type="Resource" path="res://abilities/spells/knight/exori_mas.tres" id="7_exori_mas"]
+[ext_resource type="Resource" path="res://abilities/spells/knight/exori_min.tres" id="8_exori_min"]
+[ext_resource type="Resource" path="res://abilities/spells/knight/exura_ico.tres" id="9_exura_ico"]
+[ext_resource type="Resource" path="res://abilities/spells/knight/exura_med_ico.tres" id="10_exura_med_ico"]
+[ext_resource type="Resource" path="res://abilities/spells/knight/exeta_res.tres" id="11_exeta_res"]
+[ext_resource type="Resource" path="res://abilities/spells/knight/utito_tempo.tres" id="12_utito_tempo"]
+[ext_resource type="Resource" path="res://abilities/spells/knight/utamo_tempo.tres" id="13_utamo_tempo"]
 [ext_resource type="SpriteFrames" path="res://entities/player/animations/knight.tres" id="91_frames"]
 [ext_resource type="Texture2D" path="res://entities/player/sprites/warrior.png" id="90_texture"]
 
@@ -26,4 +28,4 @@ max_mana = 50.0
 mana_regeneration = 1.0
 movement_speed = 75.0
 defense = 5.0
-spells = Array[ExtResource("2_spell_script")]([ExtResource("3_exori"), ExtResource("4_exori_gran"), ExtResource("5_exori_mas"), ExtResource("6_exori_ico"), ExtResource("7_exura_ico"), ExtResource("8_exura_med_ico"), ExtResource("9_exeta_res"), ExtResource("10_utito_tempo"), ExtResource("11_utamo_tempo")])
+spells = Array[ExtResource("2_spell_script")]([ExtResource("3_exori_hur"), ExtResource("4_exori"), ExtResource("5_exori_amp_kor"), ExtResource("6_exori_ico"), ExtResource("7_exori_mas"), ExtResource("8_exori_min"), ExtResource("9_exura_ico"), ExtResource("10_exura_med_ico"), ExtResource("11_exeta_res"), ExtResource("12_utito_tempo"), ExtResource("13_utamo_tempo")])

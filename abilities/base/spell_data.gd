@@ -7,7 +7,11 @@ enum CastType {
 	WAVE,
 	PROJECTILE,
 	BUFF,
-	STANCE
+	STANCE,
+	## Hits the target, then jumps to the nearest enemies one after another.
+	CHAIN,
+	## Marks the ground at the target and blows up there after a few seconds.
+	GRENADE
 }
 
 enum Element {
