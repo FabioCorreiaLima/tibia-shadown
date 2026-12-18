@@ -6,6 +6,19 @@ import type { DailyTaskService } from "../daily-tasks/daily-task.service.js";
 import type { StageRepository, StageRunResult } from "./stage.repository.js";
 import { RUN_LIMITS, settleRun } from "./stage-run.js";
 
+/**
+ * Danger levels: after clearing a stage at one level, the next one opens.
+ * The game makes monsters stronger and leave more experience; the server
+ * checks which levels are open and pays the extra gems.
+ */
+export const DANGER_RULES = {
+  maxLevel: 5,
+  monsterHealthPerLevel: 0.3,
+  monsterDamagePerLevel: 0.15,
+  experiencePerLevel: 0.25,
+  gemsPerLevel: 2,
+} as const;
+
 /** Runs left open longer than this are forgotten. */
 const RUN_TTL_MS = 2 * 60 * 60 * 1000;
 
@@ -20,13 +33,13 @@ export class StageService {
   ) {}
 
   /** Starts the server's clock for a run played outside the online world. */
-  async startRun(accountId: number, playerId: number, stageId: string) {
-    await this.assertCanEnter(accountId, playerId, stageId);
+  async startRun(accountId: number, playerId: number, stageId: string, danger = 0) {
+    await this.assertCanEnter(accountId, playerId, stageId, danger);
     const startedAt = this.now();
     const runId = randomUUID();
     // Saved in the database, so the run survives a restart of the server.
-    await this.stages.openRun({ id: runId, playerId, stageId, startedAt: new Date(startedAt) }, new Date(startedAt - RUN_TTL_MS));
-    return { runId, stageId, startedAt: new Date(startedAt).toISOString() };
+    await this.stages.openRun({ id: runId, playerId, stageId, startedAt: new Date(startedAt), danger }, new Date(startedAt - RUN_TTL_MS));
+    return { runId, stageId, danger, startedAt: new Date(startedAt).toISOString() };
   }
 
   /** Ends a run started with startRun; the time is the server's, not the game's. */
@@ -40,7 +53,7 @@ export class StageService {
       throw new AppError("This run was not started or has already ended", 409, "RUN_NOT_OPEN");
     }
     const result = settleRun(this.now() - startedAt, claimedCleared, claimedKills, RUN_LIMITS);
-    const { progress, gems } = await this.recordRun(accountId, playerId, stageId, result);
+    const { progress, gems } = await this.recordRun(accountId, playerId, stageId, result, run.danger ?? 0);
     return { result, progress, gems };
   }
 
@@ -58,22 +71,43 @@ export class StageService {
     return this.stages.listProgress(playerId);
   }
 
-  /** Throws unless this character may enter the stage now. */
-  async assertCanEnter(accountId: number, playerId: number, stageId: string) {
+  /** The danger level each stage is open to for this character. */
+  async dangerLevels(accountId: number, playerId: number) {
+    await this.players.getOwned(accountId, playerId);
+    const cleared = new Map((await this.stages.listDanger(playerId)).map((d) => [d.stageId, d.bestCleared]));
+    const items = (await this.stages.list()).map((s) => {
+      const bestCleared = cleared.get(s.id) ?? -1;
+      return { stageId: s.id, bestCleared, unlocked: Math.min(DANGER_RULES.maxLevel, bestCleared + 1) };
+    });
+    return { rules: DANGER_RULES, items };
+  }
+
+  /** Throws unless this character may enter the stage now, at this danger level. */
+  async assertCanEnter(accountId: number, playerId: number, stageId: string, danger = 0) {
     const player = await this.players.getOwned(accountId, playerId);
     const stage = await this.requireStage(stageId);
     if (!stage.available) throw new AppError("This stage is not open yet", 422, "STAGE_LOCKED");
     if (player.level < stage.levelRequired) {
       throw new AppError(`This stage needs level ${stage.levelRequired}`, 422, "LEVEL_TOO_LOW");
     }
+    if (!Number.isInteger(danger) || danger < 0 || danger > DANGER_RULES.maxLevel) {
+      throw new AppError("Unknown danger level", 422, "DANGER_INVALID");
+    }
+    if (danger > 0) {
+      const best = (await this.stages.listDanger(playerId)).find((d) => d.stageId === stageId)?.bestCleared ?? -1;
+      if (danger > best + 1) {
+        throw new AppError(`Clear danger ${danger - 1} in this stage first`, 422, "DANGER_LOCKED");
+      }
+    }
     return stage;
   }
 
-  async recordRun(accountId: number, playerId: number, stageId: string, result: StageRunResult) {
-    await this.assertCanEnter(accountId, playerId, stageId);
+  async recordRun(accountId: number, playerId: number, stageId: string, result: StageRunResult, danger = 0) {
+    await this.assertCanEnter(accountId, playerId, stageId, danger);
     const progress = await this.stages.recordRun(playerId, stageId, result);
+    if (result.cleared) await this.stages.recordDanger(playerId, stageId, danger);
     const firstClear = result.cleared && progress.clears === 1;
-    const gems = await this.gems.rewardRun(playerId, stageId, result.cleared, firstClear);
+    const gems = await this.gems.rewardRun(playerId, stageId, result.cleared, firstClear, danger * DANGER_RULES.gemsPerLevel);
     await this.dailyTasks?.recordRun(accountId, playerId, result);
     return { progress, gems };
   }

@@ -42,6 +42,14 @@ export interface OpenStageRun {
   playerId: number;
   stageId: string;
   startedAt: Date;
+  /** Danger level picked for this run, 0 for normal. */
+  danger?: number;
+}
+
+/** The highest danger level a character has cleared in a stage (home_stage_danger). */
+export interface StageDanger {
+  stageId: string;
+  bestCleared: number;
 }
 
 export interface StageRepository {
@@ -56,4 +64,8 @@ export interface StageRepository {
   listProgress(playerId: number): Promise<StageProgress[]>;
   recordRun(playerId: number, stageId: string, result: StageRunResult): Promise<StageProgress>;
   leaderboard(stageId: string, limit: number): Promise<LeaderboardEntry[]>;
+  /** The danger levels this character has cleared, one row per stage. */
+  listDanger(playerId: number): Promise<StageDanger[]>;
+  /** Keeps the higher of the stored level and `level`. */
+  recordDanger(playerId: number, stageId: string, level: number): Promise<void>;
 }

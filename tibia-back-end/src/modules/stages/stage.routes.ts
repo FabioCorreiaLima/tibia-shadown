@@ -13,6 +13,8 @@ const runBody = z.object({
   kills: z.number().int().min(0).max(100_000).default(0),
 });
 
+const startBody = z.object({ danger: z.number().int().min(0).max(20).default(0) });
+
 export async function stageRoutes(app: FastifyInstance, opts: { stages: StageService }) {
   app.get("/stages", async () => ({ items: await opts.stages.list() }));
 
@@ -26,9 +28,15 @@ export async function stageRoutes(app: FastifyInstance, opts: { stages: StageSer
     return { items: await opts.stages.progress(currentUser(request).accountId, id) };
   });
 
+  app.get("/players/:id/stages/danger", { preHandler: requireAuth }, async (request) => {
+    const { id } = idParam.parse(request.params);
+    return opts.stages.dangerLevels(currentUser(request).accountId, id);
+  });
+
   app.post("/players/:id/stages/:stageId/start", { preHandler: requireAuth }, async (request, reply) => {
     const params = idParam.extend({ stageId }).parse(request.params);
-    const run = await opts.stages.startRun(currentUser(request).accountId, params.id, params.stageId);
+    const { danger } = startBody.parse(request.body ?? {});
+    const run = await opts.stages.startRun(currentUser(request).accountId, params.id, params.stageId, danger);
     return reply.status(201).send(run);
   });
 

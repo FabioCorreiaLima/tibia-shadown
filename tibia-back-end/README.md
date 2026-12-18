@@ -209,6 +209,7 @@ que se roda à mão.
 | 011 | 3 fases novas em `game_stage`: Mina Abandonada, Caverna de Cristal e Campo de Cinzas |
 | 012 | tarefas diárias: cria `home_daily_task` (8 tarefas) e `home_daily_task_progress` |
 | 013 | criatura do dia: cria `home_daily_creature` (6 famílias de monstros) |
+| 014 | níveis de perigo: cria `home_stage_danger` e a coluna `danger` em `game_stage_open_run` |
 
 ### Render com o Blueprint (recomendado)
 

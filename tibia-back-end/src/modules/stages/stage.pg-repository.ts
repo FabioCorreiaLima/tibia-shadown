@@ -1,6 +1,6 @@
 import type { Db } from "../../database/pool.js";
 import { withTransaction } from "../../database/pool.js";
-import type { LeaderboardEntry, OpenStageRun, Stage, StageProgress, StageRepository, StageRunResult } from "./stage.repository.js";
+import type { LeaderboardEntry, OpenStageRun, Stage, StageDanger, StageProgress, StageRepository, StageRunResult } from "./stage.repository.js";
 
 interface StageRow {
   id: string; title: string; description: string; level_required: number; sort_order: number; available: boolean;
@@ -18,6 +18,10 @@ const toProgress = (r: ProgressRow): StageProgress => ({
   stageId: r.stage_id, runs: r.runs, clears: r.clears, bestTimeSeconds: r.best_time_seconds,
   bestScore: r.best_score, totalKills: r.total_kills, lastPlayedAt: r.last_played_at,
 });
+interface OpenRunRow { id: string; player_id: string | number; stage_id: string; started_at: Date; danger: number | null }
+const toOpenRun = (r: OpenRunRow): OpenStageRun => ({
+  id: r.id, playerId: Number(r.player_id), stageId: r.stage_id, startedAt: r.started_at, danger: r.danger ?? 0,
+});
 const PROGRESS_COLUMNS = "stage_id, runs, clears, best_time_seconds, best_score, total_kills, last_played_at";
 
 export class PgStageRepository implements StageRepository {
@@ -27,26 +31,24 @@ export class PgStageRepository implements StageRepository {
     await withTransaction(this.db, async (client) => {
       await client.query(`delete from game_stage_open_run where player_id = $1 or started_at < $2`, [run.playerId, staleBefore]);
       await client.query(
-        `insert into game_stage_open_run (id, player_id, stage_id, started_at) values ($1, $2, $3, $4)`,
-        [run.id, run.playerId, run.stageId, run.startedAt],
+        `insert into game_stage_open_run (id, player_id, stage_id, started_at, danger) values ($1, $2, $3, $4, $5)`,
+        [run.id, run.playerId, run.stageId, run.startedAt, run.danger ?? 0],
       );
     });
   }
 
   async takeRun(id: string): Promise<OpenStageRun | null> {
-    const { rows } = await this.db.query<{ id: string; player_id: string | number; stage_id: string; started_at: Date }>(
-      `delete from game_stage_open_run where id = $1 returning id, player_id, stage_id, started_at`, [id],
+    const { rows } = await this.db.query<OpenRunRow>(
+      `delete from game_stage_open_run where id = $1 returning id, player_id, stage_id, started_at, danger`, [id],
     );
-    const r = rows[0];
-    return r ? { id: r.id, playerId: Number(r.player_id), stageId: r.stage_id, startedAt: r.started_at } : null;
+    return rows[0] ? toOpenRun(rows[0]) : null;
   }
 
   async findRun(id: string): Promise<OpenStageRun | null> {
-    const { rows } = await this.db.query<{ id: string; player_id: string | number; stage_id: string; started_at: Date }>(
-      `select id, player_id, stage_id, started_at from game_stage_open_run where id = $1`, [id],
+    const { rows } = await this.db.query<OpenRunRow>(
+      `select id, player_id, stage_id, started_at, danger from game_stage_open_run where id = $1`, [id],
     );
-    const r = rows[0];
-    return r ? { id: r.id, playerId: Number(r.player_id), stageId: r.stage_id, startedAt: r.started_at } : null;
+    return rows[0] ? toOpenRun(rows[0]) : null;
   }
 
   async list(): Promise<Stage[]> {
@@ -110,5 +112,21 @@ export class PgStageRepository implements StageRepository {
     return rows.map((r) => ({
       playerId: r.player_id, playerName: r.name, level: r.level, bestScore: r.best_score, bestTimeSeconds: r.best_time_seconds,
     }));
+  }
+
+  async listDanger(playerId: number): Promise<StageDanger[]> {
+    const { rows } = await this.db.query<{ stage_id: string; best_cleared: number }>(
+      `select stage_id, best_cleared from home_stage_danger where player_id = $1 order by stage_id`, [playerId],
+    );
+    return rows.map((r) => ({ stageId: r.stage_id, bestCleared: r.best_cleared }));
+  }
+
+  async recordDanger(playerId: number, stageId: string, level: number): Promise<void> {
+    await this.db.query(
+      `insert into home_stage_danger as d (player_id, stage_id, best_cleared) values ($1, $2, $3)
+       on conflict (player_id, stage_id) do update
+         set best_cleared = greatest(d.best_cleared, excluded.best_cleared), updated_at = now()`,
+      [playerId, stageId, level],
+    );
   }
 }
