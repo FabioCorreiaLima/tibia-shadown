@@ -29,13 +29,14 @@ endereço do banco aqui.
   home_talent_node`, `level`, `cost`, `branch`, `bonus jsonb`; 15 nós);
 - sobe `home_content_version` em 1.
 
-**Migração 010 ainda não aplicada:** `010_talents_from_upgrades.sql` só chega ao
-banco quando a API for publicada. Ela não cria nem muda colunas: insere 2 nós em
-`home_talent_node` (`hunter_instinct`, bônus `vial_drop` 0.20, e `regeneration`,
-bônus `health_regen` 0.5; os dois filhos de `vigor`, nível 3, custo 1,
-`game_order` 15 e 16), que substituem as melhorias de depois da caçada, e sobe
-`home_content_version` em 1. A árvore passa a ter 17 nós. Desfazer:
-`migrations/undo/010_undo.sql`.
+**Migração 010 aplicada** em 2026-12-18: 2 nós novos em `home_talent_node`
+(`hunter_instinct` e `regeneration`), 17 no total, e `home_content_version` 3.
+
+**Migração 011 ainda não aplicada:** `011_mine_cave_ash_stages.sql` só chega ao
+banco quando a API for publicada. Ela não cria nem muda colunas: insere 3 linhas
+em `game_stage` (`mina_abandonada` nível 72, `caverna_de_cristal` nível 80 e
+`campo_de_cinzas` nível 90, `sort_order` 17 a 19), e o banco passa a ter 19
+fases. Desfazer: `migrations/undo/011_undo.sql`.
 
 **Mantenha atualizado:** todo PR que muda o banco (arquivo novo em
 `tibia-back-end/migrations/`) atualiza este arquivo no mesmo PR.
@@ -86,7 +87,7 @@ name text!, applied_at timestamptz!
 ```
 
 ### game_stage
-As fases do modo caça (16 hoje). API: stages.
+As fases do modo caça (16 hoje, 19 depois da migração 011). API: stages.
 - PK(id)
 ```
 id varchar(64)!, title varchar(120)!, description text!, level_required int!, sort_order int!, available bool!, created_at timestamptz!

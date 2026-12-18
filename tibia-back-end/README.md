@@ -206,6 +206,7 @@ que se roda à mão.
 | 008 | itens e mercadores em `home_item` e `home_npc` (fase 2 do plano) e a versão do conteúdo (`home_content_version`) |
 | 009 | vocações e magias do jogo em `home_vocation` (6 colunas novas) e `home_spells` (4 colunas novas e 38 magias) e a árvore de talentos em `home_talent_tree` e `home_talent_node` (fase 3). Gerada por `tools/content/build_vocations_spells_migration.py` |
 | 010 | 2 talentos novos em `home_talent_node` (Faro de Caçador e Regeneração), que substituem as melhorias de depois da caçada. Gerada pelo mesmo script |
+| 011 | 3 fases novas em `game_stage`: Mina Abandonada, Caverna de Cristal e Campo de Cinzas |
 
 ### Render com o Blueprint (recomendado)
 

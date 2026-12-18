@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://abilities/base/spell_effect.tscn" id="2_effect"]
+
+[resource]
+script = ExtResource("1_script")
+spell_name = "pickaxe_strike"
+display_name = "Golpe de Picareta"
+mana_cost = 0.0
+cooldown = 1.5
+damage = 72
+cast_type = 0
+element = 0
+effect_scene = ExtResource("2_effect")
+duration = 0.3
+area_radius = 52
+projectile_speed = 300

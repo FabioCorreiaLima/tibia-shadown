@@ -98,6 +98,95 @@ def _cliff_tile(img, rect, rng):
     art.paint_rock_underside(img, (rect[0], rect[1], rect[2], rect[3] - 2), rng)
 
 
+def _mine_floor_tile(img, rect, rng):
+    art.paint_noise(img, rect, [(104, 82, 62), (96, 76, 58), (112, 90, 68)], rng, 4, 5)
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(img)
+    for _ in range(3):
+        x, y = rng.randint(1, 14), rng.randint(1, 14)
+        d.point((x, y), fill=church.jitter((70, 58, 48), rng, 6))
+    if rng.random() < 0.3:
+        x, y = rng.randint(2, 12), rng.randint(2, 12)
+        d.rectangle((x, y, x + 1, y + 1), fill=(150, 140, 130, 255))
+
+
+def _rails_tile(img, rect, rng, horizontal=True):
+    """Mine floor with two rails on wooden ties, lined up across tiles."""
+    _mine_floor_tile(img, rect, rng)
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(img)
+    tie, tie_d = (112, 78, 46, 255), (76, 52, 30, 255)
+    steel, steel_l = (120, 124, 136, 255), (186, 190, 204, 255)
+    for k in (2, 10):
+        if horizontal:
+            d.rectangle((k, 2, k + 3, 13), fill=tie)
+            d.line((k, 13, k + 3, 13), fill=tie_d)
+        else:
+            d.rectangle((2, k, 13, k + 3), fill=tie)
+            d.line((13, k, 13, k + 3), fill=tie_d)
+    for k in (4, 11):
+        if horizontal:
+            d.line((0, k, T - 1, k), fill=steel)
+            d.line((0, k - 1, T - 1, k - 1), fill=steel_l)
+        else:
+            d.line((k, 0, k, T - 1), fill=steel)
+            d.line((k - 1, 0, k - 1, T - 1), fill=steel_l)
+
+
+def _chasm_tile(img, rect, rng):
+    art.paint_noise(img, rect, [(14, 12, 14), (18, 15, 18), (10, 9, 12)], rng, 4, 2)
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(img)
+    if rng.random() < 0.35:
+        x, y = rng.randint(2, 12), rng.randint(2, 12)
+        d.point((x, y), fill=(60, 52, 70, 255))
+
+
+def _cave_floor_tile(img, rect, rng):
+    art.paint_noise(img, rect, [(70, 76, 96), (64, 70, 90), (76, 82, 102)], rng, 4, 4)
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(img)
+    if rng.random() < 0.45:
+        x, y = rng.randint(2, 13), rng.randint(2, 13)
+        d.point((x, y), fill=(190, 160, 255, 255))
+    if rng.random() < 0.4:
+        x = rng.randint(3, 10)
+        d.line((x, 3, x + 3, 7), fill=(50, 54, 72, 255))
+
+
+def _crystal_pool_tile(img, rect, rng):
+    art.paint_water(img, rect, rng, (70, 40, 120), (170, 120, 240))
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(img)
+    if rng.random() < 0.5:
+        x, y = rng.randint(2, 12), rng.randint(2, 12)
+        d.point((x, y), fill=(240, 220, 255, 255))
+
+
+def _ash_tile(img, rect, rng):
+    art.paint_noise(img, rect, [(92, 88, 86), (100, 96, 92), (84, 80, 80), (108, 102, 98)], rng, 4, 5)
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(img)
+    if rng.random() < 0.3:
+        d.point((rng.randint(2, 13), rng.randint(2, 13)), fill=(255, 130, 50, 255))
+    if rng.random() < 0.4:
+        x, y = rng.randint(1, 10), rng.randint(2, 13)
+        d.line((x, y, x + 4, y), fill=(130, 126, 120, 255))
+
+
+def _fire_fissure_tile(img, rect, rng):
+    """Burning ground: dark cracks with flames showing through."""
+    art.paint_noise(img, rect, [(46, 26, 22), (56, 30, 24), (40, 22, 20)], rng, 4, 4)
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(img)
+    for _ in range(3):
+        x, y = rng.randint(0, 12), rng.randint(0, 12)
+        h = rng.randint(3, 6)
+        d.line((x, y + h, x + 1, y, x + 3, y + h - 1), fill=(236, 96 + rng.randint(0, 50), 28, 255), width=1)
+        d.point((x + 1, y + 1), fill=(255, 226, 120, 255))
+
+
+
 # name -> (painter(img, rect, rng), solid)
 TERRAINS = [
     ("sand", lambda i, r, g: art.paint_sand(i, r, g), False),
@@ -121,6 +210,14 @@ TERRAINS = [
     ("stone_wall", lambda i, r, g: church.paint_wall(i, r, church.DAY, g, trim=False), True),
     ("dark_floor", lambda i, r, g: church.paint_floor(i, r, church.NIGHT, g), False),
     ("dark_wall", lambda i, r, g: church.paint_wall(i, r, church.NIGHT, g, trim=False), True),
+    ("mine_floor", _mine_floor_tile, False),
+    ("rails_h", lambda i, r, g: _rails_tile(i, r, g, True), False),
+    ("rails_v", lambda i, r, g: _rails_tile(i, r, g, False), False),
+    ("chasm", _chasm_tile, True),
+    ("cave_floor", _cave_floor_tile, False),
+    ("crystal_pool", _crystal_pool_tile, True),
+    ("ash", _ash_tile, False),
+    ("fire_fissure", _fire_fissure_tile, True),
 ]
 
 

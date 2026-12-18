@@ -19,6 +19,9 @@ const BOSSES := [
 	"res://entities/bosses/data/magma_smith.tres",
 	"res://entities/bosses/data/spore_queen.tres",
 	"res://entities/bosses/data/storm_griffin.tres",
+	"res://entities/bosses/data/ore_golem.tres",
+	"res://entities/bosses/data/crystal_spider.tres",
+	"res://entities/bosses/data/ash_phoenix.tres",
 ]
 
 

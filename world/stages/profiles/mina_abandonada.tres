@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyStageProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/stages/profiles/enemy_stage_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "mina_abandonada"
+title = "Mina Abandonada"
+description = "Esqueletos de mineiros, slimes de terra grandes e espíritos de fogo da escuridão."
+enemy_profile_ids = PackedStringArray("skeletonsoldier", "skeletonelite", "earthslimelarge", "earthsprite", "earthbushsniper", "darkfiresprite")

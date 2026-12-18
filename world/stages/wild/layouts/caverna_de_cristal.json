@@ -1,0 +1,391 @@
+{
+ "id": "caverna_de_cristal",
+ "size": [
+  1536,
+  768
+ ],
+ "origin": [
+  -320,
+  -176
+ ],
+ "tiles": {
+  "terrains": [
+   "cave_floor",
+   "crystal_pool",
+   "dark_wall"
+  ],
+  "rows": [
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "ccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc",
+   "ccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc",
+   "ccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc",
+   "ccccaaaaaaaaabbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccaaaaaaaaaaaaaacccc",
+   "ccccaaaaaaabbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccaaaaaaaaaaaacccc",
+   "ccccaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccaaaaaaaaaaacccc",
+   "ccccaaaaabbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccaaaaaaaaaaacccc",
+   "ccccaaaaabbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccaaaaaaaaaaacccc",
+   "ccccaaaabbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccaaaaaaaaaaacccc",
+   "ccccaaaabbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccaaaaaaaaaaacccc",
+   "ccccaaaabbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccaaaaaaaaaaaacccc",
+   "ccccaaaaabbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccaaaaaaaaaaaaaacccc",
+   "ccccaaaaabbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc",
+   "ccccaaaaaabbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc",
+   "ccccaaaaaaaabbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc",
+   "ccccaaaaaaaaaabbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc",
+   "ccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc",
+   "ccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc",
+   "ccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc",
+   "ccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc",
+   "ccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc",
+   "ccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc",
+   "ccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc",
+   "ccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc",
+   "ccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbaaaaaaaaacccc",
+   "ccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbaaaaaacccc",
+   "ccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbaaaaacccc",
+   "ccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbaaaacccc",
+   "ccccaaaaaaaaaaaaaaaaaaabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbaaacccc",
+   "ccccaaaaaaaaaaaaaaaaabbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbaaacccc",
+   "ccccaaaaaaaaaaaaaaaabbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbaaacccc",
+   "ccccaaaaaaaaaaaaaaabbbbbbbbbbbbbbbaaaaaaaaaaaacccaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbaaacccc",
+   "ccccaaaaaaaaaaaaaaabbbbbbbbbbbbbbbaaaaaaaaaacccccccaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbaaaacccc",
+   "ccccaaaaaaaaaaaaaaabbbbbbbbbbbbbbbaaaaaaaaacccccccccaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbaaaaacccc",
+   "ccccaaaaaaaaaaaaaaaabbbbbbbbbbbbbaaaaaaaaaacccccccccaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbaaaaaacccc",
+   "ccccaaaaaaaaaaaaaaaaabbbbbbbbbbbaaaaaaaaaaacccccccccaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbaaaaaaaaacccc",
+   "ccccaaaaaaaaaaaaaaaaaaabbbbbbaaaaaaaaaaaaaacccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc",
+   "ccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc",
+   "ccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  ]
+ },
+ "props": [
+  {
+   "name": "crystal_cluster",
+   "x": 1240,
+   "y": 450
+  },
+  {
+   "name": "crystal_cluster",
+   "x": 420,
+   "y": 520
+  },
+  {
+   "name": "crystal_cluster",
+   "x": 1000,
+   "y": 170
+  },
+  {
+   "name": "crystal_cluster",
+   "x": 180,
+   "y": 420
+  },
+  {
+   "name": "crystal_cluster",
+   "x": 1420,
+   "y": 300
+  },
+  {
+   "name": "crystal_cluster_blue",
+   "x": 560,
+   "y": 220
+  },
+  {
+   "name": "crystal_cluster_blue",
+   "x": 1340,
+   "y": 660
+  },
+  {
+   "name": "crystal_cluster_blue",
+   "x": 860,
+   "y": 180
+  },
+  {
+   "name": "stalagmite",
+   "x": 1116,
+   "y": 327
+  },
+  {
+   "name": "stalagmite",
+   "x": 724,
+   "y": 475
+  },
+  {
+   "name": "stalagmite_b",
+   "x": 1023,
+   "y": 307
+  },
+  {
+   "name": "stalagmite",
+   "x": 887,
+   "y": 295
+  },
+  {
+   "name": "stalagmite",
+   "x": 295,
+   "y": 446
+  },
+  {
+   "name": "stalagmite",
+   "x": 872,
+   "y": 398
+  },
+  {
+   "name": "stalagmite_b",
+   "x": 826,
+   "y": 571
+  },
+  {
+   "name": "stalagmite_b",
+   "x": 1369,
+   "y": 470
+  },
+  {
+   "name": "stalagmite_b",
+   "x": 587,
+   "y": 624
+  },
+  {
+   "name": "stalagmite",
+   "x": 489,
+   "y": 265
+  },
+  {
+   "name": "stalagmite_b",
+   "x": 248,
+   "y": 603
+  },
+  {
+   "name": "stalagmite_b",
+   "x": 1405,
+   "y": 664
+  },
+  {
+   "name": "stalagmite_b",
+   "x": 1366,
+   "y": 169
+  },
+  {
+   "name": "stalagmite",
+   "x": 127,
+   "y": 514
+  },
+  {
+   "name": "stalagmite_b",
+   "x": 1123,
+   "y": 405
+  },
+  {
+   "name": "stalagmite_b",
+   "x": 860,
+   "y": 501
+  },
+  {
+   "name": "stalagmite",
+   "x": 86,
+   "y": 202
+  },
+  {
+   "name": "stalagmite_b",
+   "x": 689,
+   "y": 312
+  },
+  {
+   "name": "stalagmite",
+   "x": 1050,
+   "y": 621
+  },
+  {
+   "name": "stalagmite",
+   "x": 531,
+   "y": 437
+  },
+  {
+   "name": "stalagmite",
+   "x": 669,
+   "y": 622
+  },
+  {
+   "name": "stalagmite_b",
+   "x": 568,
+   "y": 313
+  },
+  {
+   "name": "stalagmite",
+   "x": 1361,
+   "y": 389
+  },
+  {
+   "name": "stalagmite",
+   "x": 1272,
+   "y": 323
+  },
+  {
+   "name": "crystal",
+   "x": 982,
+   "y": 687
+  },
+  {
+   "name": "crystal_violet",
+   "x": 158,
+   "y": 115
+  },
+  {
+   "name": "crystal",
+   "x": 1247,
+   "y": 672
+  },
+  {
+   "name": "crystal_violet",
+   "x": 1091,
+   "y": 472
+  },
+  {
+   "name": "crystal_violet",
+   "x": 681,
+   "y": 226
+  },
+  {
+   "name": "glowcaps",
+   "x": 80,
+   "y": 268
+  },
+  {
+   "name": "crystal_violet",
+   "x": 191,
+   "y": 664
+  },
+  {
+   "name": "glowcaps",
+   "x": 1426,
+   "y": 210
+  },
+  {
+   "name": "crystal",
+   "x": 357,
+   "y": 366
+  },
+  {
+   "name": "crystal_violet",
+   "x": 596,
+   "y": 117
+  },
+  {
+   "name": "crystal",
+   "x": 483,
+   "y": 662
+  },
+  {
+   "name": "crystal",
+   "x": 457,
+   "y": 425
+  },
+  {
+   "name": "glowcaps",
+   "x": 381,
+   "y": 447
+  },
+  {
+   "name": "crystal",
+   "x": 84,
+   "y": 119
+  },
+  {
+   "name": "crystal_violet",
+   "x": 1044,
+   "y": 684
+  },
+  {
+   "name": "glowcaps",
+   "x": 1052,
+   "y": 241
+  },
+  {
+   "name": "crystal",
+   "x": 248,
+   "y": 346
+  },
+  {
+   "name": "crystal_violet",
+   "x": 106,
+   "y": 371
+  },
+  {
+   "name": "crystal",
+   "x": 1442,
+   "y": 504
+  },
+  {
+   "name": "crystal",
+   "x": 372,
+   "y": 112
+  },
+  {
+   "name": "crystal",
+   "x": 1308,
+   "y": 232
+  },
+  {
+   "name": "crystal_violet",
+   "x": 638,
+   "y": 476
+  },
+  {
+   "name": "glowcaps",
+   "x": 324,
+   "y": 521
+  },
+  {
+   "name": "crystal",
+   "x": 594,
+   "y": 410
+  },
+  {
+   "name": "crystal",
+   "x": 981,
+   "y": 415
+  },
+  {
+   "name": "crystal",
+   "x": 1445,
+   "y": 373
+  }
+ ],
+ "walls": [
+  [
+   0,
+   0,
+   1536,
+   16
+  ],
+  [
+   0,
+   752,
+   1536,
+   16
+  ],
+  [
+   0,
+   0,
+   16,
+   768
+  ],
+  [
+   1520,
+   0,
+   16,
+   768
+  ]
+ ],
+ "tint": [
+  0.72,
+  0.74,
+  0.92
+ ]
+}
