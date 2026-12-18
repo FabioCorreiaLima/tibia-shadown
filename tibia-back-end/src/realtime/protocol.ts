@@ -47,6 +47,8 @@ export interface PublicPlayer {
   id: number;
   name: string;
   vocation: string;
+  /** Outfit worn (home_outfit key; "" for the adventurer's outfit). */
+  outfit: string;
   level: number;
   x: number;
   y: number;
@@ -58,6 +60,7 @@ export interface PublicPlayer {
 export type ServerMessage =
   | { t: "welcome"; you: PublicPlayer; room: string; players: PublicPlayer[]; tickRate: number }
   | { t: "joined"; player: PublicPlayer }
+  | { t: "outfit"; id: number; outfit: string }
   | { t: "left"; id: number }
   | { t: "state"; players: PublicPlayer[] }
   | { t: "chat"; channel: ChatChannel; from: number; name: string; text: string; at: number }

@@ -206,7 +206,7 @@ Cada ganho ou gasto de gemas, com o saldo depois. API: gems.
 ```
 id bigint!, player_id bigint!, amount int!, reason varchar(32)!, ref varchar(96), balance_after int!, created_at timestamptz!
 ```
-`reason`: welcome, stage_clear, first_clear, revive, daily_task, daily_boss (`ref` = o dia, então paga uma vez por dia), forge (tentativa de forja), forge_refund (gemas de uma forja que não salvou) enchantment (encantamento da maga), guild_create (fundar guilda), guild_refund (gemas de uma guilda que não foi criada), market_buy (compra no mercado, `ref` = a oferta), market_refund (compra que outro jogador fez antes) market_sale (pagamento ao vendedor, já sem a taxa de 5%) e raid (3 gemas para quem ajudou a vencer a invasão da cidade, uma vez por invasão).
+`reason`: welcome, stage_clear, first_clear, revive, daily_task, daily_boss (`ref` = o dia, então paga uma vez por dia), forge (tentativa de forja), forge_refund (gemas de uma forja que não salvou) enchantment (encantamento da maga), guild_create (fundar guilda), guild_refund (gemas de uma guilda que não foi criada), market_buy (compra no mercado, `ref` = a oferta), market_refund (compra que outro jogador fez antes) market_sale (pagamento ao vendedor, já sem a taxa de 5%) raid (3 gemas para quem ajudou a vencer a invasão da cidade, uma vez por invasão) e outfit (compra de um traje, `ref` = `outfit:<traje>`, então cada traje se paga uma vez).
 
 ### game_password_reset
 Códigos de "Esqueci a senha" (só o hash do código). API: auth.
@@ -237,7 +237,9 @@ todos com 150 e 55 (`players/player.defaults.ts`). `movement_speed_to_travel`
 é a velocidade de viagem do mapa do site, não a de andar no jogo. Muitas
 colunas `*_minimized` e `tutorial_*` são só da tela do site. `balance` é o ouro
 do personagem desde a migração 019; só muda junto com uma linha em
-`home_gold_ledger`. API: players, market, stages, gold.
+`home_gold_ledger`. `outfit_name` é o traje que o personagem veste (chave de
+`home_outfit`; vazio = traje de aventureiro), desde a migração 022; antes
+estava vazio para todos. API: players, market, stages, gold, outfits.
 - PK(id); UNIQUE(name); account_id -> home_account; vocation_id -> home_vocation; server_id -> home_server; town_id -> home_city; current_location_id -> home_location; destination_id -> home_location; potion_to_heal_id -> home_item; potion_to_mana_id -> home_item
 ```
 id bigint!, name varchar(255)!, level int!, health int!, healthmax int!, experience bigint!, lookprimary int!, looksecondary int!, lookhead int!, lookdetail int!, maglevel int!, mana int!, manamax int!, percentage_heal float8!, percentage_mana float8!, pos int!, conditions bytea!, sex int!, lastlogin bigint!, firstlogin bool!, lastip int!, skull smallint!, skulltime bigint!, lastlogout bigint!, onlinetime int!, balance bigint!, stamina_amount int!, stamina_updated_at timestamptz!, skill_attack int!, skill_defense int!, skill_fishing int!, xpboost_stamina int, xpboost_value int, task_points bigint!, boss_points int!, in_combat bool!, is_online bool!, travel_end_time timestamptz, movement_speed_to_travel int!, energy_to_travel int!, inventory_minimized bool!, travel_minimized bool!, monsters_minimized bool!, combatpvelog_minimized bool!, playerinfo_minimized bool!, equipment_minimized bool!, npc_minimized bool!, profile_minimized bool!, spells_minimized bool!, players_minimized bool!, account_id bigint!, current_location_id bigint, destination_id bigint, potion_to_heal_id bigint, potion_to_mana_id bigint, town_id bigint, server_id bigint, vocation_id bigint, lookaddon1 bool!, lookaddon2 bool!, outfit_name varchar(255)!, mount_name varchar(255)!, chat_minimized bool!, atualizacoes_minimized bool!, combatpvplog_minimized bool!, toppvp_minimized bool!, last_death_at timestamptz, map_minimized bool!, tutorial_001 bool!, tutorial_002 bool!, tutorial_003 bool!, tutorial_004 bool!, energy_to_travel_reduction int!, movement_speed_to_travel_reduction int!, monstersdead_minimized bool!, auto_organize bool!, hide_empty_slots bool!, globalcombatpvelog_minimized bool!, pvp_mode bool!, allow_game_sound bool!, topbestiary_minimized bool!, friends_minimized bool!, monsterskilled_minimized bool!, stamina int!, stamina_last_change int!, staminamax int!, travel_start_time timestamptz, npc_company timestamptz
@@ -557,6 +559,24 @@ paga duas vezes. Migração 019. API: gold.
 - PK(id); player_id -> home_player (cascade); UNIQUE(player_id, reason, ref) quando `ref` não é nulo
 ```
 id bigint!, player_id bigint!, amount bigint!, reason varchar(32)!, ref varchar(96), balance_after bigint!, created_at timestamptz! (padrão now())
+```
+
+### home_outfit
+Catálogo de trajes (migração 022). Só mudam a cor da roupa no jogo, sem bônus.
+`tint` é a cor (#rrggbb) e `strength` o quanto a roupa pega essa cor (0 deixa como
+está). `aventureiro` é grátis e de todos. Os outros custam gemas
+(`game_gem_ledger`, `reason = 'outfit'`). API: outfits.
+- PK(game_key)
+```
+game_key varchar(32)!, title varchar(64)!, price_gems int! (padrão 0), tint varchar(9)! (padrão '#ffffff'), strength real! (padrão 0), game_order int! (padrão 0), status bool! (padrão true)
+```
+
+### home_player_outfit
+Trajes que cada personagem comprou (migração 022). O traje vestido fica em
+`home_player.outfit_name`. API: outfits.
+- PK(player_id, outfit_key); player_id -> home_player (cascade); outfit_key -> home_outfit
+```
+player_id bigint!, outfit_key varchar(32)!, created_at timestamptz! (padrão now())
 ```
 
 ### home_enchantment

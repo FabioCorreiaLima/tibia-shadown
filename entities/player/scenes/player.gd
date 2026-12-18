@@ -61,6 +61,8 @@ func _apply_skin(player_class: PlayerClass, vocation: VocationData) -> void:
 		)
 	else:
 		player_texture.set_sprite_frames_resource(player_class.sprite_frames_path)
+	# The outfit (traje) the character wears only changes the colors.
+	Outfits.apply(player_texture, ApiClient.outfit_catalog, ApiClient.worn_outfit)
 
 
 # Dano por contato: a regra antiga, 1 de dano a cada meio segundo enquanto um

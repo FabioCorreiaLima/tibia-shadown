@@ -42,6 +42,8 @@ import { PgDailyCreatureRepository } from "./modules/daily-creature/daily-creatu
 import { DailyCreatureService } from "./modules/daily-creature/daily-creature.service.js";
 import { PgEnchantmentRepository } from "./modules/enchantments/enchantment.pg-repository.js";
 import { EnchantmentService } from "./modules/enchantments/enchantment.service.js";
+import { PgOutfitRepository } from "./modules/outfits/outfit.pg-repository.js";
+import { OutfitService } from "./modules/outfits/outfit.service.js";
 import { PgForgeRepository } from "./modules/forge/forge.pg-repository.js";
 import { ForgeService } from "./modules/forge/forge.service.js";
 import { PgDuelRepository } from "./modules/duels/duel.pg-repository.js";
@@ -73,6 +75,7 @@ export interface AppServices {
   dailyBoss?: DailyBossService;
   forge?: ForgeService;
   enchantments?: EnchantmentService;
+  outfits?: OutfitService;
   inventory?: InventoryService;
   /** The bag and gear the game plays with, kept in home_inventoryitem and home_equipmentitem. */
   playerItems?: PlayerItemsService;
@@ -125,6 +128,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     dailyBoss,
     enchantments,
     forge,
+    outfits: new OutfitService(new PgOutfitRepository(db), players, gems),
     duels: new DuelService(new PgDuelRepository(db), players, playerItems, content, gold, forge, enchantments),
     playerItems,
     inventory: new InventoryService(new PgInventoryRepository(db), spells, players),

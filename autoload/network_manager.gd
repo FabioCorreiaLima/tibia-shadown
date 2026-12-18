@@ -33,6 +33,8 @@ signal duel_sent(to_id: int, to_name: String)
 signal duel_declined(by_id: int, by_name: String, reason: String)
 signal duel_cancelled(from_id: int)
 signal duel_finished(duel: Dictionary)
+## Someone in the room, or this character, put on another outfit.
+signal outfit_changed(player_id: int, outfit: String)
 
 const SEND_RATE := 10.0
 const RECONNECT_SECONDS := 3.0
@@ -211,6 +213,12 @@ func _handle(m: Dictionary) -> void:
 			_put(m.get("player", {}))
 			players_changed.emit()
 			_set_status("Conectado ao mundo")
+		"outfit":
+			var who := int(m.get("id", 0))
+			var outfit := str(m.get("outfit", "")).substr(0, 32)
+			if remote_players.has(who):
+				remote_players[who]["outfit"] = outfit
+			outfit_changed.emit(who, outfit)
 		"left":
 			if remote_players.erase(int(m.get("id", 0))):
 				players_changed.emit()
@@ -323,6 +331,7 @@ func _put(p: Dictionary) -> bool:
 	remote_players[id] = {
 		"name": str(p.get("name", "")).substr(0, 24),
 		"vocation": str(p.get("vocation", "knight")).to_lower().substr(0, 16),
+		"outfit": str(p.get("outfit", "")).substr(0, 32),
 		"level": int(p.get("level", 1)),
 		"pos": Vector2(float(p.get("x", 0)), float(p.get("y", 0))),
 		"anim": str(p.get("anim", "idle")) + str(p.get("dir", "down")),

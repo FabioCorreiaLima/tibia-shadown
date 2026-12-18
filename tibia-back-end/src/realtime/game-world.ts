@@ -31,6 +31,8 @@ interface Session {
   accountId: number;
   name: string;
   vocation: string;
+  /** Outfit worn (home_outfit key; "" for the adventurer's outfit). */
+  outfit: string;
   level: number;
   conn: Connection;
   room: string;
@@ -114,6 +116,7 @@ export class GameWorld {
       accountId: player.accountId,
       name: player.name,
       vocation: player.vocationName ?? "Knight",
+      outfit: player.outfitName ?? "",
       level: player.level,
       conn,
       room: TOWN,
@@ -353,6 +356,16 @@ export class GameWorld {
   }
 
   /** Reads the guild again for a character who is online, after they joined or left one. */
+  /** Shows a new outfit on a character who is online, to everyone in the same room. */
+  setOutfit(playerId: number, outfit: string) {
+    const s = this.sessions.get(playerId);
+    if (!s) return;
+    s.outfit = outfit;
+    const message = { t: "outfit" as const, id: s.id, outfit };
+    s.conn.send(message);
+    this.broadcast(s.room, message, s.id);
+  }
+
   refreshGuild(playerId: number) {
     const s = this.sessions.get(playerId);
     if (s) void this.loadGuild(s);
@@ -504,7 +517,7 @@ export class GameWorld {
 }
 
 function view(s: Session): PublicPlayer {
-  return { id: s.id, name: s.name, vocation: s.vocation, level: s.level, x: s.x, y: s.y, dir: s.dir, anim: s.anim };
+  return { id: s.id, name: s.name, vocation: s.vocation, outfit: s.outfit, level: s.level, x: s.x, y: s.y, dir: s.dir, anim: s.anim };
 }
 
 declare module "fastify" {

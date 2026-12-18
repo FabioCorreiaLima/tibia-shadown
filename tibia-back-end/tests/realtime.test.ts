@@ -142,6 +142,23 @@ describe("online world", () => {
     expect((await c.sock.next("duel_cancel")).from).toBe(a.playerId);
   });
 
+  it("shows a new outfit at once to everyone in town", async () => {
+    await start();
+    const a = await online("traje1@example.com", "Bela");
+    const b = await online("traje2@example.com", "Gil");
+    expect(a.welcome.you.outfit).toBe("");
+    const bought = await app.inject({
+      method: "POST", url: `/players/${a.playerId}/outfits/buy`,
+      headers: { authorization: `Bearer ${a.token}` }, payload: { outfit: "safira" },
+    });
+    expect(bought.statusCode).toBe(200);
+    expect(await b.sock.next("outfit")).toMatchObject({ id: a.playerId, outfit: "safira" });
+    expect(await a.sock.next("outfit")).toMatchObject({ id: a.playerId, outfit: "safira" });
+    // Someone who arrives later sees it in the list of players.
+    const c = await online("traje3@example.com", "Ana");
+    expect(c.welcome.players.find((p: any) => p.id === a.playerId).outfit).toBe("safira");
+  });
+
   it("lets two players see each other move and chat in town", async () => {
     await start();
     const a = await online("a@example.com", "Aldo");
