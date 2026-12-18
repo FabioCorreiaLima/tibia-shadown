@@ -51,6 +51,13 @@ export class GemService {
     return { gained, balance };
   }
 
+  /** Gems for helping win a world invasion; `ref` names the invasion, so each pays once. */
+  async rewardRaid(playerId: number, ref: string, amount: number): Promise<GemReward> {
+    await this.balanceWithWelcome(playerId);
+    const change = await this.gems.grant(playerId, amount, "raid", ref);
+    return { gained: change.done ? amount : 0, balance: change.balance };
+  }
+
   /** Gems for a finished daily task; `ref` names the day and task, so each is paid once. */
   async rewardDailyTask(playerId: number, ref: string, amount: number): Promise<GemReward> {
     await this.balanceWithWelcome(playerId);

@@ -206,7 +206,7 @@ Cada ganho ou gasto de gemas, com o saldo depois. API: gems.
 ```
 id bigint!, player_id bigint!, amount int!, reason varchar(32)!, ref varchar(96), balance_after int!, created_at timestamptz!
 ```
-`reason`: welcome, stage_clear, first_clear, revive, daily_task, daily_boss (`ref` = o dia, então paga uma vez por dia), forge (tentativa de forja), forge_refund (gemas de uma forja que não salvou) enchantment (encantamento da maga), guild_create (fundar guilda), guild_refund (gemas de uma guilda que não foi criada), market_buy (compra no mercado, `ref` = a oferta), market_refund (compra que outro jogador fez antes) e market_sale (pagamento ao vendedor, já sem a taxa de 5%).
+`reason`: welcome, stage_clear, first_clear, revive, daily_task, daily_boss (`ref` = o dia, então paga uma vez por dia), forge (tentativa de forja), forge_refund (gemas de uma forja que não salvou) enchantment (encantamento da maga), guild_create (fundar guilda), guild_refund (gemas de uma guilda que não foi criada), market_buy (compra no mercado, `ref` = a oferta), market_refund (compra que outro jogador fez antes) market_sale (pagamento ao vendedor, já sem a taxa de 5%) e raid (3 gemas para quem ajudou a vencer a invasão da cidade, uma vez por invasão).
 
 ### game_password_reset
 Códigos de "Esqueci a senha" (só o hash do código). API: auth.
@@ -550,7 +550,8 @@ Histórico do ouro de cada personagem: cada ganho ou gasto, com o saldo depois. 
 saldo atual fica em `home_player.balance`. `reason`: `from_save`, `stage_run`, `daily`,
 `npc_buy`, `npc_sale`, `npc_refund`, `market_buy`, `market_sale`, `market_refund`, `forge`,
 `forge_refund`, `enchantment`, `enchantment_refund`, `starter` (300 para cada
-personagem novo, `ref = 'new-character'`). Um `ref` repetido para o mesmo motivo não
+personagem novo, `ref = 'new-character'`), `raid` (prêmio da invasão da cidade,
+`ref = 'raid:<evento>:<início>'`, uma vez por invasão). Um `ref` repetido para o mesmo motivo não
 paga duas vezes. Migração 019. API: gold.
 - PK(id); player_id -> home_player (cascade); UNIQUE(player_id, reason, ref) quando `ref` não é nulo
 ```

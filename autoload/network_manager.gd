@@ -22,6 +22,11 @@ signal gems_updated(gems: int)
 ## Someone in town is about to go through the portal (only a notice).
 signal portal_countdown(player_id: int, player_name: String, stage_id: String, seconds: float)
 signal portal_cancelled(player_id: int)
+## The world invasion as the server sees it: {active, endsAt, invaders: [{id, x, y, hp, max}]}.
+signal raid_changed(view: Dictionary)
+signal raid_started(count: int)
+signal raid_ended(won: bool)
+signal raid_rewarded(gold: int, gems: int)
 
 const SEND_RATE := 10.0
 const RECONNECT_SECONDS := 3.0
@@ -51,6 +56,8 @@ var local_vocation := "knight"
 var in_stage := ""
 ## Messages heard in this session, oldest first: {channel, name, text}.
 var chat_log: Array = []
+## The last invasion state from the server; empty when none is running.
+var raid_view: Dictionary = {}
 ## The character's guild, as the server says; empty while it has none.
 var guild_name := ""
 
@@ -164,6 +171,8 @@ func _process(delta: float) -> void:
 			var code := _ws.get_close_code()
 			_ws = null
 			_close()
+			if not raid_view.is_empty():
+				_set_raid({})
 			if code in FINAL_CLOSE_CODES:
 				_want_online = false
 				_set_status("Desconectado")
@@ -225,6 +234,7 @@ func _handle(m: Dictionary) -> void:
 			position_corrected.emit(Vector2(float(m.get("x", 0)), float(m.get("y", 0))))
 		"stage_entered":
 			in_stage = str(m.get("stageId", ""))
+			_set_raid({})
 			remote_players.clear()
 			players_changed.emit()
 			_stage_reply = {"ok": true}
@@ -246,6 +256,18 @@ func _handle(m: Dictionary) -> void:
 				str(m.get("stageId", "")).substr(0, 64), clampf(float(m.get("seconds", 3)), 0.0, 10.0))
 		"portal_cancel":
 			portal_cancelled.emit(int(m.get("id", 0)))
+		"raid_state":
+			_set_raid(_clean_raid(m))
+		"raid_start":
+			raid_started.emit(clampi(int(m.get("count", 0)), 0, 99))
+		"raid_end":
+			raid_ended.emit(bool(m.get("won", false)))
+		"raid_reward":
+			if m.get("goldBalance") != null:
+				ApiClient._set_gold(int(m.get("goldBalance", 0)))
+			if m.get("gemsBalance") != null:
+				gems_updated.emit(int(m.get("gemsBalance", 0)))
+			raid_rewarded.emit(maxi(0, int(m.get("gold", 0))), maxi(0, int(m.get("gems", 0))))
 		"revived":
 			gems_updated.emit(int(m.get("gems", 0)))
 			_revive_reply = {"ok": true, "gems": int(m.get("gems", 0))}
@@ -313,6 +335,34 @@ func chat_lines(channel: String) -> Array:
 func send_portal_countdown(stage_id: String) -> void:
 	if is_online() and in_stage.is_empty():
 		_send({"t": "portal_countdown", "stageId": stage_id.substr(0, 64)})
+
+
+## A hit on a world-invasion monster. The server decides if it lands and how hard.
+func send_raid_hit(invader_id: int) -> void:
+	if is_online() and in_stage.is_empty() and invader_id > 0:
+		_send({"t": "raid_hit", "id": invader_id})
+
+
+func _set_raid(view: Dictionary) -> void:
+	raid_view = view if bool(view.get("active", false)) else {}
+	raid_changed.emit(raid_view)
+
+
+## Keeps only the fields the game uses, with sane limits.
+func _clean_raid(m: Dictionary) -> Dictionary:
+	var invaders: Array = []
+	var raw = m.get("invaders", [])
+	if raw is Array:
+		for inv in (raw as Array).slice(0, 40):
+			if inv is Dictionary:
+				invaders.append({
+					"id": int(inv.get("id", 0)),
+					"pos": Vector2(float(inv.get("x", 0)), float(inv.get("y", 0))),
+					"hp": maxf(0.0, float(inv.get("hp", 0))),
+					"max": maxf(1.0, float(inv.get("max", 1))),
+				})
+	var ends = m.get("endsAt")
+	return {"active": bool(m.get("active", false)), "endsAt": float(ends) if ends != null else 0.0, "invaders": invaders}
 
 
 func send_portal_cancel() -> void:

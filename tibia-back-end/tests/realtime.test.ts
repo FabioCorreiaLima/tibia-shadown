@@ -77,6 +77,36 @@ async function online(email: string, name: string, guild?: { id: number; name: s
 }
 
 describe("online world", () => {
+  it("runs a world invasion: the server checks each hit and pays the helpers when it ends", async () => {
+    await start();
+    // 21:30 in Brasília: inside the night invasion window, which ends at 22:00.
+    now = Date.UTC(2026, 11, 19, 0, 30);
+    const a = await online("raid@example.com", "Rui");
+    app.gameWorld.tick();
+    expect((await a.sock.next("raid_start")).count).toBeGreaterThan(0);
+    const state = await a.sock.next("raid_state", (m) => m.active);
+    const near = state.invaders
+      .map((i: any) => ({ ...i, d: Math.hypot(i.x - 784, i.y - 896) }))
+      .sort((x: any, y: any) => x.d - y.d)[0];
+    expect(near.d).toBeLessThanOrEqual(120);
+
+    // An unknown invader and hits faster than allowed change nothing.
+    await a.sock.send({ t: "raid_hit", id: 999_999 });
+    for (let i = 0; i < 5; i++) await a.sock.send({ t: "raid_hit", id: near.id });
+    const hurt = await a.sock.next("raid_state", (m) => m.invaders.some((i: any) => i.id === near.id && i.hp < i.max));
+    await new Promise((r) => setTimeout(r, 50));
+    const hp = hurt.invaders.find((i: any) => i.id === near.id).hp;
+    expect(hp).toBeGreaterThanOrEqual(near.max - 3 * 12);
+
+    // The window closes with invaders standing: no gems, but gold for the help.
+    now = Date.UTC(2026, 11, 19, 1, 0);
+    app.gameWorld.tick();
+    expect((await a.sock.next("raid_end")).won).toBe(false);
+    const reward = await a.sock.next("raid_reward");
+    expect(reward).toMatchObject({ gold: 60, gems: 0 });
+    expect(reward.goldBalance).toBeGreaterThanOrEqual(60);
+  });
+
   it("lets two players see each other move and chat in town", async () => {
     await start();
     const a = await online("a@example.com", "Aldo");

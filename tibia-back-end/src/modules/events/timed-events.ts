@@ -41,6 +41,22 @@ export const TIMED_EVENTS: readonly TimedEvent[] = [
     endHour: 17,
     clearGems: 3,
   },
+  {
+    key: "invasao_meio_dia",
+    title: "Invasão da cidade",
+    description: "Monstros cercam a praça. Quem lutar ganha ouro, e gemas se a cidade vencer.",
+    days: EVERY_DAY,
+    startHour: 12,
+    endHour: 13,
+  },
+  {
+    key: "invasao_noite",
+    title: "Invasão da cidade",
+    description: "Monstros cercam a praça. Quem lutar ganha ouro, e gemas se a cidade vencer.",
+    days: EVERY_DAY,
+    startHour: 21,
+    endHour: 22,
+  },
 ];
 
 const HOUR_MS = 3_600_000;
