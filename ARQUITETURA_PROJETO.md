@@ -223,6 +223,7 @@ Druid derruba estacas de gelo.
 - `exevo max mort` — `abilities/spells/sorcerer/exevo_max_mort.tres`
 - `exevo mort ora` — `abilities/spells/sorcerer/exevo_mort_ora.tres`
 - `exevo gran mas vis` — `abilities/spells/sorcerer/exevo_gran_mas_vis.tres`
+- `exevo gran mas flam` — `abilities/spells/sorcerer/exevo_gran_mas_flam.tres`
 - `utamo vita` — `abilities/spells/sorcerer/utamo_vita.tres`
 - `exori moe tempo` — `abilities/spells/sorcerer/exori_moe_tempo.tres`
 - `exori kor tempo` — `abilities/spells/sorcerer/exori_kor_tempo.tres`

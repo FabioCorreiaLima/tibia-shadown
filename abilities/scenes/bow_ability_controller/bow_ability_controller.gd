@@ -1,7 +1,6 @@
 extends Node
 
 const MAX_RANGE := 360.0
-const MAGE_DIAMOND_SPACING := 32.0
 ## Knight: a sword swing at whatever is close, instead of arrows.
 const KNIGHT_REACH := 84.0
 const KNIGHT_DAMAGE := 6
@@ -15,8 +14,6 @@ const MAGE_ICE_SPELL_SCENE: PackedScene = preload(
 )
 
 @onready var timer: Timer = $Timer
-
-var _mage_uses_diamond_attack := false
 
 func _ready() -> void:
 	match ClassManager.current_class.id:
@@ -49,21 +46,12 @@ func _on_timer_timeout() -> void:
 		return
 	player.play_attack(target.global_position)
 	if class_id == "sorcerer" or class_id == "druid":
-		var impact_positions: Array[Vector2]
-		var impact_scale: float
-		var ring_radius := 0.0
-		var ring_width := 0.0
-		if _mage_uses_diamond_attack:
-			impact_positions = _get_mage_diamond_pattern(MAGE_DIAMOND_SPACING)
-			impact_scale = 1.0
-			ring_radius = MAGE_DIAMOND_SPACING * 5.5
-			ring_width = MAGE_DIAMOND_SPACING * 0.65
-		else:
-			var direction := target.global_position - player.global_position
-			var spacing := maxf(24.0, direction.length() / 4.0)
-			impact_positions = _get_mage_ice_pattern(direction, spacing)
-			impact_scale = 1.0
-		_mage_uses_diamond_attack = not _mage_uses_diamond_attack
+		# The basic attack drops bolts in a cone toward the nearest enemy. It used
+		# to switch every other shot to a diamond of 60 bolts inside a ring of
+		# 176 px, which covered the whole screen even in the town.
+		var direction := target.global_position - player.global_position
+		var spacing := maxf(24.0, direction.length() / 4.0)
+		var impact_positions := _get_mage_ice_pattern(direction, spacing)
 
 		var ice_spell := MAGE_ICE_SPELL_SCENE.instantiate() as MageIceSpell
 		if ice_spell == null:
@@ -73,9 +61,9 @@ func _on_timer_timeout() -> void:
 			impact_positions,
 			8,
 			{},
-			impact_scale,
-			ring_radius,
-			ring_width,
+			1.0,
+			0.0,
+			0.0,
 			MageIceSpell.FIRE_SHEET if class_id == "sorcerer" else MageIceSpell.ICE_SHEET,
 			FIRE_RING if class_id == "sorcerer" else MageIceSpell.RING_ICE
 		)
@@ -137,15 +125,6 @@ func _get_mage_ice_pattern(
 	var positions: Array[Vector2] = []
 	for cell in cells:
 		positions.append(side * cell.x * spacing + forward * cell.y * spacing)
-	return positions
-
-func _get_mage_diamond_pattern(spacing: float) -> Array[Vector2]:
-	var positions: Array[Vector2] = []
-	for forward in range(-5, 6):
-		for side in range(-5, 6):
-			if abs(forward) + abs(side) > 5 or (forward == 0 and side == 0):
-				continue
-			positions.append(Vector2(side * spacing, forward * spacing))
 	return positions
 
 func _get_nearest_enemy(player: Player) -> Node2D:
