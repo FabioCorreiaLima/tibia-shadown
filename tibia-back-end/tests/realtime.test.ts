@@ -205,4 +205,25 @@ describe("online world", () => {
     expect((await a.sock.next("error")).code).toBe("REPLACED");
     expect((await a.sock.closed()).code).toBe(4009);
   });
+
+  it("shows the town who is about to go through the portal, and when they give up", async () => {
+    await start();
+    const a = await online("a@example.com", "Aldo");
+    const b = await online("b@example.com", "Bia");
+    await a.sock.next("joined");
+
+    await b.sock.send({ t: "portal_countdown", stageId: "dark_forest" });
+    const notice = await a.sock.next("portal_countdown");
+    expect(notice).toMatchObject({ id: b.playerId, name: "Bia", stageId: "dark_forest", seconds: 3 });
+
+    await b.sock.send({ t: "portal_cancel" });
+    expect((await a.sock.next("portal_cancel")).id).toBe(b.playerId);
+
+    // Only a few notices per window: the fourth one is dropped.
+    for (let i = 0; i < 3; i++) await b.sock.send({ t: "portal_countdown", stageId: "dark_forest" });
+    for (let i = 0; i < 2; i++) await a.sock.next("portal_countdown");
+    await b.sock.send({ t: "chat", text: "pronto" });
+    await a.sock.next("chat");
+    await expect(a.sock.next("portal_countdown")).rejects.toThrow("no portal_countdown");
+  });
 });

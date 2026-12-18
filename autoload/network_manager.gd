@@ -16,6 +16,9 @@ signal server_error(message: String)
 signal stage_recorded(result: Dictionary)
 ## The server's gem count for this character changed.
 signal gems_updated(gems: int)
+## Someone in town is about to go through the portal (only a notice).
+signal portal_countdown(player_id: int, player_name: String, stage_id: String, seconds: float)
+signal portal_cancelled(player_id: int)
 
 const SEND_RATE := 10.0
 const RECONNECT_SECONDS := 3.0
@@ -222,6 +225,11 @@ func _handle(m: Dictionary) -> void:
 			if m.has("gems"):
 				gems_updated.emit(int(m.get("gems", 0)))
 			stage_recorded.emit(m)
+		"portal_countdown":
+			portal_countdown.emit(int(m.get("id", 0)), str(m.get("name", "")).substr(0, 24),
+				str(m.get("stageId", "")).substr(0, 64), clampf(float(m.get("seconds", 3)), 0.0, 10.0))
+		"portal_cancel":
+			portal_cancelled.emit(int(m.get("id", 0)))
 		"revived":
 			gems_updated.emit(int(m.get("gems", 0)))
 			_revive_reply = {"ok": true, "gems": int(m.get("gems", 0))}
@@ -278,6 +286,17 @@ func send_chat(text: String) -> void:
 	if clean.is_empty() or not is_online():
 		return
 	_send({"t": "chat", "text": clean})
+
+
+## Tells the others in town that this player is about to go through the portal.
+func send_portal_countdown(stage_id: String) -> void:
+	if is_online() and in_stage.is_empty():
+		_send({"t": "portal_countdown", "stageId": stage_id.substr(0, 64)})
+
+
+func send_portal_cancel() -> void:
+	if is_online() and in_stage.is_empty():
+		_send({"t": "portal_cancel"})
 
 
 ## Asks the server to enter a stage. Returns {ok} or {ok: false, message}.

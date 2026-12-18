@@ -24,6 +24,12 @@ export const WORLD_RULES = {
   /** Largest message accepted, in bytes. */
   maxMessageBytes: 4096,
   chat: { maxLength: 120, burst: 5, windowMs: 5_000 },
+  /**
+   * The countdown before someone goes through the town portal. Everyone in
+   * town sees it; it is only a notice, the stage is still entered and checked
+   * with enter_stage. A few per window, so it can't be used to spam the town.
+   */
+  portal: { countdownSeconds: 3, burst: 3, windowMs: 10_000 },
   /** Seconds the game must hold to clear an arena, with a little leeway. */
   minClearSeconds: 290,
   /** Upper bound on kills per second of play. */

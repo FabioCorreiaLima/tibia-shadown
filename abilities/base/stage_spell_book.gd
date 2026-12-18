@@ -46,6 +46,17 @@ func setup(player_node: Node2D) -> void:
 		learn(first)
 
 
+## Stops every spell this book started: the Exori rings and the caster's list.
+func stop() -> void:
+	for orbit in _orbits.values():
+		if is_instance_valid(orbit):
+			orbit.queue_free()
+	_orbits.clear()
+	if caster != null and is_instance_valid(caster):
+		var none: Array[SpellData] = []
+		caster.configure(none, player as EntityBase, &"enemy", 420.0)
+
+
 func slot_count() -> int:
 	return BASE_SLOTS + int(_talents.get("spell_slots", 0.0))
 

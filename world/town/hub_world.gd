@@ -14,6 +14,10 @@ const MISSIONS_SCREEN := preload("res://ui/scenes/missions_screen.tscn")
 const PROFILE_SCREEN := preload("res://ui/scenes/profile_screen.tscn")
 const TALENT_SCREEN := preload("res://ui/scenes/talent_screen.tscn")
 const TALK_DISTANCE := 62.0
+## Seconds between choosing a hunt and going through the portal. Walking
+## away from the portal or pressing Cancelar stops it.
+const DEPARTURE_SECONDS := 3.0
+const DEPARTURE_REACH := 140.0
 const VOCATION_FRAMES := "res://entities/player/animations/%s.tres"
 const NPC_FRAMES := "res://entities/npcs/animations/%s.tres"
 const VOCATION_COLORS := {
@@ -34,6 +38,9 @@ var _hud_gems: Label
 var _remote_nodes: Dictionary = {}
 var _send_timer := 0.0
 var _modal_open := false
+var _departures: PortalDepartures
+var _departure: Dictionary = {}  # {scene, id, title} while the local countdown runs
+var _training: TrainingGround
 
 
 func _ready() -> void:
@@ -42,6 +49,7 @@ func _ready() -> void:
 	_build_npcs()
 	_build_portal()
 	_spawn_player()
+	_build_training()
 	_build_hud()
 	NetworkManager.local_name = _player_name()
 	NetworkManager.local_vocation = PlayerInventory.vocation_id()
@@ -50,6 +58,8 @@ func _ready() -> void:
 	NetworkManager.position_corrected.connect(_on_server_position)
 	NetworkManager.server_error.connect(_on_server_error)
 	NetworkManager.chat_received.connect(_on_chat)
+	NetworkManager.portal_countdown.connect(_on_remote_departure)
+	NetworkManager.portal_cancelled.connect(_on_remote_departure_cancelled)
 	# Back from a stage: tell the server we are in town again.
 	if not NetworkManager.in_stage.is_empty():
 		NetworkManager.leave_stage()
@@ -205,6 +215,23 @@ func _build_portal() -> void:
 	pulse.tween_property(swirl, "modulate:a", 1.0, 0.9)
 	glow.texture_scale = 2.0
 	_portal.add_child(_name_tag("Portal", Color("#C8A0F0"), -58))
+	_departures = PortalDepartures.new()
+	_departures.name = "Departures"
+	_portal.add_child(_departures)
+
+
+func _build_training() -> void:
+	var data: Dictionary = _layout.get("training", {})
+	if data.is_empty():
+		return
+	_training = TrainingGround.new()
+	_training.name = "TrainingGround"
+	add_child(_training)
+	_training.setup(data, player)
+	_training.training_changed.connect(func(active: bool) -> void:
+		if active:
+			_toast("Campo de treino: seus ataques e magias acertam os bonecos.")
+	)
 
 
 func _name_tag(text: String, color: Color, y: float) -> Label:
@@ -357,6 +384,7 @@ func _on_net_status(text: String) -> void:
 func _process(delta: float) -> void:
 	if player == null:
 		return
+	_update_departure()
 	_update_nearby()
 	_animate_npcs(delta)
 	_send_timer -= delta
@@ -376,6 +404,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _update_nearby() -> void:
 	var best: Dictionary = {}
+	if not _departure.is_empty():
+		best = {"kind": "departure"}
+		if best.hash() != _nearby.hash():
+			_nearby = best
+			_talk_button.text = "  Cancelar saída  "
+			_talk_button.visible = true
+		return
 	var best_dist := TALK_DISTANCE
 	for entry in _npcs:
 		var dist := player.global_position.distance_to(entry["node"].global_position)
@@ -401,7 +436,9 @@ func _update_nearby() -> void:
 func _interact() -> void:
 	if _nearby.is_empty():
 		return
-	if _nearby["kind"] == "portal":
+	if _nearby["kind"] == "departure":
+		cancel_departure()
+	elif _nearby["kind"] == "portal":
 		open_portal()
 	else:
 		open_npc(str(_nearby["data"]["id"]))
@@ -617,9 +654,28 @@ func _open_bank(shell: Dictionary) -> void:
 
 
 # ---------------------------------------------------------------- portal
-func open_portal() -> void:
+## The portal has one button per kind of trip: Caçar for the hunting
+## grounds, and Desafio once stages of that kind exist.
+func open_portal(mode: String = "hunt") -> void:
 	var shell := _modal("Portal", "Escolha para onde ir", Vector2(560, 760))
 	var body: VBoxContainer = shell["body"]
+	var modes := portal_modes()
+	if modes.size() > 1:
+		var tabs := HBoxContainer.new()
+		tabs.name = "PortalModes"
+		tabs.add_theme_constant_override("separation", 6)
+		body.add_child(tabs)
+		for entry in modes:
+			var tab := Button.new()
+			tab.name = "Mode_%s" % entry["id"]
+			tab.text = entry["title"]
+			tab.custom_minimum_size = Vector2(120, 40)
+			FantasySkin.apply_button(tab, "gold" if entry["id"] == mode else "navy", 15)
+			tab.pressed.connect(func() -> void:
+				shell["close"].call()
+				open_portal(entry["id"])
+			)
+			tabs.add_child(tab)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -630,6 +686,8 @@ func open_portal() -> void:
 	scroll.add_child(list)
 	var level := PlayerInventory.player_level()
 	for stage in StageRegistry.all():
+		if _stage_mode(stage) != mode:
+			continue
 		var available := StageRegistry.is_available(stage)
 		var card := PanelContainer.new()
 		card.name = "Stage_%s" % str(stage["id"])
@@ -659,8 +717,70 @@ func open_portal() -> void:
 		else:
 			btn.text = "Entrar"
 			FantasySkin.apply_button(btn, "green", 16)
-			btn.pressed.connect(_enter_stage.bind(str(stage["scene"]), str(stage["id"])))
+			btn.pressed.connect(func() -> void:
+				shell["close"].call()
+				begin_departure(stage)
+			)
 		row.add_child(btn)
+
+
+## The trips the portal offers: always Caçar, and Desafio when the stage list
+## has challenge stages.
+static func portal_modes() -> Array:
+	var modes := [{"id": "hunt", "title": "Caçar"}]
+	for stage in StageRegistry.all():
+		if _stage_mode(stage) == "challenge":
+			modes.append({"id": "challenge", "title": "Desafio"})
+			break
+	return modes
+
+
+static func _stage_mode(stage: Dictionary) -> String:
+	return str(stage.get("mode", "hunt"))
+
+
+## Starts the countdown above the portal. Everyone online in town sees it.
+func begin_departure(stage: Dictionary) -> void:
+	if not _departure.is_empty():
+		return
+	_departure = {"scene": str(stage["scene"]), "id": str(stage["id"]), "title": str(stage["title"])}
+	_departures.show_countdown(PortalDepartures.LOCAL_ID, _player_name(), _departure["title"], DEPARTURE_SECONDS)
+	NetworkManager.send_portal_countdown(_departure["id"])
+
+
+func cancel_departure() -> void:
+	if _departure.is_empty():
+		return
+	_departure = {}
+	_departures.remove(PortalDepartures.LOCAL_ID)
+	NetworkManager.send_portal_cancel()
+
+
+func _update_departure() -> void:
+	if _departure.is_empty():
+		return
+	if player.global_position.distance_to(_portal.global_position) > DEPARTURE_REACH:
+		cancel_departure()
+		_toast("Você se afastou do portal.")
+		return
+	if _departures.seconds_left(PortalDepartures.LOCAL_ID) > 0.0:
+		return
+	var trip := _departure
+	_departure = {}
+	_departures.remove(PortalDepartures.LOCAL_ID)
+	_enter_stage(trip["scene"], trip["id"])
+
+
+func _on_remote_departure(player_id: int, player_name: String, stage_id: String, seconds: float) -> void:
+	var title := stage_id
+	for stage in StageRegistry.all():
+		if str(stage["id"]) == stage_id:
+			title = str(stage["title"])
+	_departures.show_countdown(player_id, player_name, title, seconds)
+
+
+func _on_remote_departure_cancelled(player_id: int) -> void:
+	_departures.remove(player_id)
 
 
 func _enter_stage(scene_path: String, stage_id: String = "") -> void:
