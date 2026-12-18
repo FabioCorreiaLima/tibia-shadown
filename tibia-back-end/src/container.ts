@@ -44,6 +44,8 @@ import { PgEnchantmentRepository } from "./modules/enchantments/enchantment.pg-r
 import { EnchantmentService } from "./modules/enchantments/enchantment.service.js";
 import { PgForgeRepository } from "./modules/forge/forge.pg-repository.js";
 import { ForgeService } from "./modules/forge/forge.service.js";
+import { PgDuelRepository } from "./modules/duels/duel.pg-repository.js";
+import { DuelService } from "./modules/duels/duel.service.js";
 import { PgIdleTrainingRepository } from "./modules/idle-training/idle-training.pg-repository.js";
 import { IdleTrainingService } from "./modules/idle-training/idle-training.service.js";
 import { DailyBossService } from "./modules/daily-boss/daily-boss.service.js";
@@ -82,6 +84,7 @@ export interface AppServices {
   spells?: SpellRepository;
   market?: MarketService;
   ranking?: RankingService;
+  duels?: DuelService;
   /** Replaced in tests; the timed events read it. */
   clock?: () => number;
   content?: ContentService;
@@ -106,6 +109,8 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const gold = new GoldService(new PgGoldRepository(db), players, content, Date.now, playerItems);
   const gameStates = new PgGameStateRepository(db);
   const guildRepo = new PgGuildRepository(db);
+  const enchantments = new EnchantmentService(new PgEnchantmentRepository(db), players, gold, playerItems);
+  const forge = new ForgeService(new PgForgeRepository(db), players, gold, content, undefined, playerItems);
   return {
     auth: new AuthService(users, hasher, uow),
     resets: new PasswordResetService(users, new PgPasswordResetRepository(db), hasher, mailer, uow),
@@ -118,8 +123,9 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     dailyCreature: new DailyCreatureService(new PgDailyCreatureRepository(db)),
     idleTraining,
     dailyBoss,
-    enchantments: new EnchantmentService(new PgEnchantmentRepository(db), players, gold, playerItems),
-    forge: new ForgeService(new PgForgeRepository(db), players, gold, content, undefined, playerItems),
+    enchantments,
+    forge,
+    duels: new DuelService(new PgDuelRepository(db), players, playerItems, content, gold, forge, enchantments),
     playerItems,
     inventory: new InventoryService(new PgInventoryRepository(db), spells, players),
     items: new ItemService(new PgItemRepository(db)),

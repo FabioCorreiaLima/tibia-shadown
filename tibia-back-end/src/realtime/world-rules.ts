@@ -32,6 +32,8 @@ export const WORLD_RULES = {
   portal: { countdownSeconds: 3, burst: 3, windowMs: 10_000 },
   /** Hits on world-invasion monsters accepted per second (extras are dropped). */
   raidHits: { burst: 3, windowMs: 1_000 },
+  /** Ranked duel invites: seconds to answer, and how many invites in a window. */
+  duel: { inviteSeconds: 20, burst: 3, windowMs: 10_000 },
   /** Seconds the game must hold to clear an arena, with a little leeway. */
   minClearSeconds: 290,
   /** Upper bound on kills per second of play. */

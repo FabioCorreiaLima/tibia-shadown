@@ -107,6 +107,41 @@ describe("online world", () => {
     expect(reward.goldBalance).toBeGreaterThanOrEqual(60);
   });
 
+  it("runs a ranked duel: invite, answer, a fight on the server and the result for both", async () => {
+    await start();
+    const a = await online("duel1@example.com", "Lia");
+    const b = await online("duel2@example.com", "Teo");
+    const c = await online("duel3@example.com", "Ivo");
+
+    await a.sock.send({ t: "duel_invite", to: b.playerId });
+    const invited = await b.sock.next("duel_invited");
+    expect(invited).toMatchObject({ from: a.playerId, name: "Lia" });
+    expect((await a.sock.next("duel_sent")).to).toBe(b.playerId);
+
+    // Only the invited character can answer, and only the open invite.
+    await c.sock.send({ t: "duel_answer", from: a.playerId, accept: true });
+    expect((await c.sock.next("error")).code).toBe("DUEL_EXPIRED");
+
+    await b.sock.send({ t: "duel_answer", from: a.playerId, accept: true });
+    const [ra, rb] = await Promise.all([a.sock.next("duel_result"), b.sock.next("duel_result")]);
+    expect(ra.duel.id).toBe(rb.duel.id);
+    expect(ra.duel.challenger.id).toBe(a.playerId);
+    expect(ra.duel.opponent.id).toBe(b.playerId);
+    expect((await c.sock.next("system")).text).toContain("duelo ranqueado");
+
+    // A no reaches the challenger; an unanswered invite runs out.
+    await b.sock.send({ t: "duel_invite", to: a.playerId });
+    await a.sock.next("duel_invited");
+    await a.sock.send({ t: "duel_answer", from: b.playerId, accept: false });
+    expect((await b.sock.next("duel_declined")).reason).toBe("declined");
+
+    await a.sock.send({ t: "duel_invite", to: c.playerId });
+    await c.sock.next("duel_invited");
+    now += 21_000;
+    expect((await a.sock.next("duel_declined")).reason).toBe("expired");
+    expect((await c.sock.next("duel_cancel")).from).toBe(a.playerId);
+  });
+
   it("lets two players see each other move and chat in town", async () => {
     await start();
     const a = await online("a@example.com", "Aldo");

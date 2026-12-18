@@ -27,12 +27,21 @@ signal raid_changed(view: Dictionary)
 signal raid_started(count: int)
 signal raid_ended(won: bool)
 signal raid_rewarded(gold: int, gems: int)
+## Ranked duels: an invite came in, ours went out, an answer or a result arrived.
+signal duel_invited(from_id: int, from_name: String, level: int, seconds: float)
+signal duel_sent(to_id: int, to_name: String)
+signal duel_declined(by_id: int, by_name: String, reason: String)
+signal duel_cancelled(from_id: int)
+signal duel_finished(duel: Dictionary)
 
 const SEND_RATE := 10.0
 const RECONNECT_SECONDS := 3.0
 const STAGE_REPLY_SECONDS := 6.0
 ## Closing codes after which reconnecting would not help.
 const FINAL_CLOSE_CODES := [4001, 4003, 4009]
+## Seconds a ranked duel invite stays open (the server's own number).
+const DUEL_INVITE_SECONDS := 20.0
+
 const ERROR_TEXT := {
 	"LEVEL_TOO_LOW": "Seu nível ainda não basta para essa fase.",
 	"STAGE_LOCKED": "Essa fase ainda não abriu.",
@@ -46,6 +55,10 @@ const ERROR_TEXT := {
 	"NOT_IN_STAGE": "Você não está numa fase.",
 	"NOT_ENOUGH_GEMS": "Você não tem gemas suficientes para reviver.",
 	"REVIVE_USED": "Você já reviveu nesta fase.",
+	"DUEL_EXPIRED": "Esse convite de duelo não está mais aberto.",
+	"DUEL_NOT_FREE": "Você só pode duelar na cidade, fora do portal.",
+	"DUEL_SELF": "Você não pode duelar consigo mesmo.",
+	"DUELS_CLOSED": "Os duelos estão fechados agora.",
 }
 
 ## server player id -> {name, vocation, level, pos (Vector2), anim, time}
@@ -262,6 +275,27 @@ func _handle(m: Dictionary) -> void:
 			raid_started.emit(clampi(int(m.get("count", 0)), 0, 99))
 		"raid_end":
 			raid_ended.emit(bool(m.get("won", false)))
+		"system":
+			var notice := {"channel": "global", "name": "Aviso", "text": str(m.get("text", "")).substr(0, 160)}
+			chat_log.append(notice)
+			if chat_log.size() > 100:
+				chat_log.pop_front()
+			chat_received.emit("global", notice["name"], notice["text"])
+		"duel_invited":
+			duel_invited.emit(int(m.get("from", 0)), str(m.get("name", "")).substr(0, 24), int(m.get("level", 1)), DUEL_INVITE_SECONDS)
+		"duel_sent":
+			duel_sent.emit(int(m.get("to", 0)), str(m.get("name", "")).substr(0, 24))
+		"duel_declined":
+			duel_declined.emit(int(m.get("by", 0)), str(m.get("name", "")).substr(0, 24), str(m.get("reason", "")).substr(0, 40))
+		"duel_cancel":
+			duel_cancelled.emit(int(m.get("from", 0)))
+		"duel_result":
+			var duel = m.get("duel")
+			if duel is Dictionary:
+				var own := int(ApiClient.active_player.get("id", 0)) if ApiClient.has_active_player() else 0
+				if duel.get("goldBalance") != null and own > 0 and int(duel.get("winnerId", 0)) == own:
+					ApiClient._set_gold(int(duel.get("goldBalance", 0)))
+				duel_finished.emit(duel)
 		"raid_reward":
 			if m.get("goldBalance") != null:
 				ApiClient._set_gold(int(m.get("goldBalance", 0)))
@@ -338,6 +372,18 @@ func send_portal_countdown(stage_id: String) -> void:
 
 
 ## A hit on a world-invasion monster. The server decides if it lands and how hard.
+## Asks another character in town for a ranked duel.
+func send_duel_invite(player_id: int) -> void:
+	if is_online() and in_stage.is_empty() and player_id > 0:
+		_send({"t": "duel_invite", "to": player_id})
+
+
+## Answers a ranked duel invite.
+func send_duel_answer(from_id: int, accept: bool) -> void:
+	if is_online() and from_id > 0:
+		_send({"t": "duel_answer", "from": from_id, "accept": accept})
+
+
 func send_raid_hit(invader_id: int) -> void:
 	if is_online() and in_stage.is_empty() and invader_id > 0:
 		_send({"t": "raid_hit", "id": invader_id})

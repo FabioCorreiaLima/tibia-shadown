@@ -550,7 +550,8 @@ Histórico do ouro de cada personagem: cada ganho ou gasto, com o saldo depois. 
 saldo atual fica em `home_player.balance`. `reason`: `from_save`, `stage_run`, `daily`,
 `npc_buy`, `npc_sale`, `npc_refund`, `market_buy`, `market_sale`, `market_refund`, `forge`,
 `forge_refund`, `enchantment`, `enchantment_refund`, `starter` (300 para cada
-personagem novo, `ref = 'new-character'`), `raid` (prêmio da invasão da cidade,
+personagem novo, `ref = 'new-character'`), `duel` (20 de ouro para quem vence um duelo ranqueado,
+`ref = 'duel:<id em home_pvpcombatlog>'`), `raid` (prêmio da invasão da cidade,
 `ref = 'raid:<evento>:<início>'`, uma vez por invasão). Um `ref` repetido para o mesmo motivo não
 paga duas vezes. Migração 019. API: gold.
 - PK(id); player_id -> home_player (cascade); UNIQUE(player_id, reason, ref) quando `ref` não é nulo
@@ -603,8 +604,13 @@ home_pvecombatgloballog: id bigint!, date timestamptz!, monster text, level int!
 ```
 
 ### home_pvpcombatlog
-Resultado de cada luta entre jogadores.
-- PK(id); attacker_id -> home_player; defender_id -> home_player
+Resultado de cada luta entre jogadores. A API guarda aqui os duelos ranqueados
+(módulo `duels`): `attacker_id` é quem desafiou, `defender_id` quem aceitou,
+`winner` = 1 (quem desafiou venceu), 2 (quem aceitou venceu) ou null (empate).
+Duelo não tira experiência nem gasta munição ou poção, então essas colunas ficam 0 ou null.
+`combat_detail_json` guarda os turnos (`{"turns":[{"by","damage","crit","left"}]}`).
+A temporada é o mês no horário de Brasília; pontos: vitória 3, empate 1.
+- PK(id) (identity); attacker_id -> home_player; defender_id -> home_player
 ```
 id bigint!, winner int, initial_attacker_health int!, initial_defender_health int!, attacker_health_lost int!, defender_health_lost int!, timestamp timestamptz!, attacker_id bigint!, defender_id bigint!, final_attacker_attack int!, attacker_average_damage float8!, final_attacker_defense int!, final_defender_attack int!, final_defender_defense int!, defender_average_damage float8!, initial_attacker_attack int!, initial_attacker_defense int!, total_turns int!, attacker_ammo_spent int!, defender_ammo_spent int!, initial_defender_attack int!, initial_defender_defense int!, attacker_critical_hits int!, attacker_total_damage float8!, defender_critical_hits int!, defender_total_damage float8!, attacker_exp_lost bigint!, defender_exp_lost bigint!, final_attacker_level int!, final_defender_level int!, initial_attacker_level int!, initial_defender_level int!, attacker_health_recovered int!, attacker_mana_spent int!, defender_health_recovered int!, defender_mana_spent int!, final_attacker_health int!, final_defender_health int!, attacker_potions_used jsonb, combat_detail_json jsonb, defender_potions_used jsonb
 ```

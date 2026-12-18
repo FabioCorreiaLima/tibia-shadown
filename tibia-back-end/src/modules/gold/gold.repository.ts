@@ -2,7 +2,7 @@
 export type GoldReason =
   | "from_save" | "stage_run" | "daily" | "npc_buy" | "npc_sale"
   | "market_buy" | "market_refund" | "market_sale"
-  | "forge" | "forge_refund" | "enchantment" | "enchantment_refund" | "npc_refund" | "starter" | "raid";
+  | "forge" | "forge_refund" | "enchantment" | "enchantment_refund" | "npc_refund" | "starter" | "raid" | "duel";
 
 export interface GoldChange {
   /** False when nothing changed: a one-time change already happened, or there was too little gold. */

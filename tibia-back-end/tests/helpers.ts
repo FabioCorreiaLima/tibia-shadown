@@ -27,6 +27,8 @@ import { InMemoryMarketRepository } from "../src/modules/market/market.memory-re
 import { MarketService } from "../src/modules/market/market.service.js";
 import { InMemoryRankingRepository } from "../src/modules/ranking/ranking.memory-repository.js";
 import { RankingService } from "../src/modules/ranking/ranking.service.js";
+import { InMemoryDuelRepository } from "../src/modules/duels/duel.memory-repository.js";
+import { DuelService } from "../src/modules/duels/duel.service.js";
 import { InMemoryIdleTrainingRepository } from "../src/modules/idle-training/idle-training.memory-repository.js";
 import { IdleTrainingService } from "../src/modules/idle-training/idle-training.service.js";
 import { DailyBossService } from "../src/modules/daily-boss/daily-boss.service.js";
@@ -44,7 +46,7 @@ import { WorldService } from "../src/modules/world/world.service.js";
 import type { WorldRepository } from "../src/modules/world/world.repository.js";
 
 /** Builds the real app on top of in-memory repositories. */
-export async function buildTestApp(options: { authRateLimit?: number; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository; dailyBoss?: boolean; forgeRoll?: () => number; lootRoll?: (max: number) => number } = {}) {
+export async function buildTestApp(options: { authRateLimit?: number; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository; dailyBoss?: boolean; forgeRoll?: () => number; lootRoll?: (max: number) => number; duelRoll?: (max: number) => number } = {}) {
   const uow = new NoopUnitOfWork();
   const users = new InMemoryUserRepository();
   const playerRepo = new InMemoryPlayerRepository(new Map([[1, "Knight"], [2, "Sorcerer"], [3, "Paladin"], [4, "Druid"]]));
@@ -87,6 +89,12 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     findLocation: async () => null,
     listLocationMonsters: async () => [],
   };
+  const enchantments = new EnchantmentService(new InMemoryEnchantmentRepository(), players, gold, playerItems, options.clock);
+  const duelRepo = new InMemoryDuelRepository((id) => {
+    const p = playerRepo.players.find((x) => x.id === id);
+    return { name: p?.name ?? `#${id}`, level: p?.level ?? 1, vocation: p?.vocationName ?? null };
+  });
+  const duels = new DuelService(duelRepo, players, playerItems, content, gold, forge, enchantments, options.clock, options.duelRoll);
   const services: AppServices = {
     auth: new AuthService(users, hasher, uow),
     resets: new PasswordResetService(users, resetCodes, hasher, mailer, uow, options.clock),
@@ -105,7 +113,8 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     clock: options.clock,
     ranking: new RankingService(new InMemoryRankingRepository(() => playerRepo.players), players),
     market: new MarketService(new InMemoryMarketRepository(async (id) => (await playerRepo.findById(id))?.name ?? `#${id}`, options.clock), players, gems, content, options.clock, gold, playerItems),
-    enchantments: new EnchantmentService(new InMemoryEnchantmentRepository(), players, gold, playerItems, options.clock),
+    enchantments,
+    duels,
     playerItems,
     guilds: guildRepo,
     guildService: new GuildService(guildRepo, players, gems),
@@ -119,5 +128,5 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     services,
     clock: options.clock,
   });
-  return { app, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems };
+  return { app, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, duelRepo, duels };
 }

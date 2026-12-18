@@ -32,6 +32,8 @@ export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("portal_countdown"), stageId: z.string().min(1).max(64) }).strict(),
   z.object({ t: z.literal("portal_cancel") }).strict(),
   z.object({ t: z.literal("raid_hit"), id: z.number().int().positive() }).strict(),
+  z.object({ t: z.literal("duel_invite"), to: z.number().int().positive() }).strict(),
+  z.object({ t: z.literal("duel_answer"), from: z.number().int().positive(), accept: z.boolean() }).strict(),
   z.object({ t: z.literal("ping"), at: finite.optional() }).strict(),
 ]);
 
@@ -77,5 +79,10 @@ export type ServerMessage =
   | { t: "raid_start"; endsAt: number | null; count: number }
   | { t: "raid_end"; won: boolean }
   | { t: "raid_reward"; gold: number; gems: number; goldBalance: number | null; gemsBalance: number | null }
+  | { t: "duel_invited"; from: number; name: string; level: number; expiresAt: number }
+  | { t: "duel_sent"; to: number; name: string; expiresAt: number }
+  | { t: "duel_declined"; by: number; name: string; reason: string }
+  | { t: "duel_cancel"; from: number }
+  | { t: "duel_result"; duel: unknown }
   | { t: "error"; code: string; message: string }
   | { t: "pong"; at?: number; serverTime: number };

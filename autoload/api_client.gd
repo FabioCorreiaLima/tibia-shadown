@@ -417,6 +417,18 @@ func ranking(bracket: String = "todos", page_size: int = 30) -> Dictionary:
 	return await request("GET", "/ranking?bracket=%s&pageSize=%d" % [bracket.uri_encode(), page_size], null, false)
 
 
+## The ranked duel table of this season (the game's calendar month).
+func duel_table() -> Dictionary:
+	return await request("GET", "/duels", null, false)
+
+
+## The active character's place this season, duels left today and latest duels.
+func my_duels() -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	return await request("GET", "/players/%d/duels" % int(active_player.id))
+
+
 ## Where the active character stands in their own level range and overall.
 func my_ranking() -> Dictionary:
 	if not has_active_player():
