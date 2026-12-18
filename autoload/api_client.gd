@@ -13,6 +13,7 @@ signal gems_changed(gems: int)
 signal daily_creature_changed(creature: Dictionary)
 signal idle_training_changed(status: Dictionary)
 signal daily_boss_changed(boss: Dictionary)
+signal forge_changed(tiers: Dictionary)
 
 const CONFIG_PATH := "user://api.cfg"
 const DEFAULT_BASE_URL := "https://tibia-back-end.onrender.com"
@@ -58,6 +59,10 @@ var _idle_training_read_at := 0.0
 ## Today's boss for the active character: {day, bonusGems, stage: {id, title,
 ## levelRequired} or null, claimed}. Empty until known.
 var daily_boss: Dictionary = {}
+## Forged tiers of the active character's items, by item key ({"sword_rusty": 2}),
+## and the forge rules from the server (costs, chances, bonusPerTier, maxTier).
+var forge_tiers: Dictionary = {}
+var forge_rules := {"maxTier": 5, "costs": [4, 8, 12, 18, 25], "chances": [100, 85, 70, 55, 40], "bonusPerTier": 0.1}
 
 
 func _ready() -> void:
@@ -148,6 +153,7 @@ func class_for_player(player: Dictionary) -> String:
 
 func select_player(player: Dictionary) -> void:
 	active_player = player
+	set_forge({"upgrades": []})
 	_set_gems(-1)
 	refresh_gems()
 
@@ -279,6 +285,53 @@ func daily_boss_stage_id() -> String:
 	if not stage is Dictionary or bool(daily_boss.get("claimed", false)):
 		return ""
 	return str((stage as Dictionary).get("id", ""))
+
+
+# --- Forge -------------------------------------------------------------------
+
+## Reads how far the active character forged each item.
+func refresh_forge() -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	var result := await request("GET", "/players/%d/forge" % int(active_player.id))
+	if result.ok and result.data is Dictionary:
+		set_forge(result.data)
+	return result
+
+
+## One try at the next tier; the server rolls and takes the gems.
+func forge_item(item_key: String) -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Entre com sua conta para usar a forja.")
+	var result := await request("POST", "/players/%d/forge" % int(active_player.id), {"item": item_key})
+	if result.ok and result.data is Dictionary:
+		_set_gems(int(result.data.get("gems", gems)))
+		forge_tiers[item_key] = int(result.data.get("tier", forge_tier(item_key)))
+		forge_changed.emit(forge_tiers)
+	return result
+
+
+## Stores the server's answer; public so tests can feed it.
+func set_forge(data: Dictionary) -> void:
+	if data.get("rules") is Dictionary:
+		forge_rules = (data["rules"] as Dictionary).duplicate()
+	forge_tiers = {}
+	for entry in data.get("upgrades", []):
+		if entry is Dictionary:
+			forge_tiers[str(entry.get("itemKey", ""))] = int(entry.get("tier", 0))
+	forge_changed.emit(forge_tiers)
+
+
+func forge_tier(item_key: String) -> int:
+	return int(forge_tiers.get(item_key, 0))
+
+
+## What the item's forged tier adds to one of its numbers (attack, defense, armor).
+func forge_bonus(item_key: String, base: int) -> int:
+	var tier := forge_tier(item_key)
+	if tier <= 0 or base <= 0:
+		return 0
+	return maxi(tier, int(floor(float(base) * float(forge_rules.get("bonusPerTier", 0.1)) * tier)))
 
 
 # --- Idle training -----------------------------------------------------------

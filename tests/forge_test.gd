@@ -1,0 +1,65 @@
+extends SceneTree
+## The forge raises what the character wears and lists it at the smith.
+
+const TOWN := "res://world/town/hub_world.tscn"
+
+var _failures: Array[String] = []
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(ok: bool, label: String) -> void:
+	if not ok:
+		_failures.append(label)
+		print("FAIL: " + label)
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _run() -> void:
+	await process_frame
+	var api: Node = root.get_node("ApiClient")
+	var inv: Node = root.get_node("PlayerInventory")
+	var weapon: String = inv.equipped("weapon")
+	_check(not weapon.is_empty(), "starter weapon is worn")
+	api.set_forge({"upgrades": []})
+	var before: int = inv.totals()["attack"]
+	var base := int(ItemDatabase.get_item(weapon).get("attack", 0))
+	api.set_forge({"upgrades": [{"itemKey": weapon, "tier": 2}], "rules": {"maxTier": 5, "costs": [4, 8, 12, 18, 25], "chances": [100, 85, 70, 55, 40], "bonusPerTier": 0.1}})
+	_check(api.forge_tier(weapon) == 2, "tier from the server")
+	var expected := maxi(2, int(floor(base * 0.2)))
+	_check(inv.totals()["attack"] == before + expected, "forged weapon adds %d attack, got %d -> %d" % [expected, before, inv.totals()["attack"]])
+	_check(api.forge_bonus("nothing", 10) == 0, "unforged item adds nothing")
+
+	var err := change_scene_to_file(TOWN)
+	_check(err == OK, "town opens")
+	await _frames(6)
+	var town := current_scene
+	api.set_forge({"upgrades": [{"itemKey": weapon, "tier": 2}]})
+	var listed := false
+	for entry in town.forge_candidates():
+		if entry["id"] == weapon and int(entry["tier"]) == 2:
+			listed = true
+	_check(listed, "worn weapon is a forge candidate at +2")
+	town.open_npc("smith")
+	await _frames(2)
+	var forge_button: Button = town.find_child("ForgeButton", true, false)
+	_check(forge_button != null, "the smith offers the forge")
+	if forge_button != null:
+		forge_button.pressed.emit()
+		await _frames(3)
+		var row_button: Button = town.find_child("Forge_%s" % weapon, true, false)
+		_check(row_button != null and row_button.text == "Forjar: 12 gemas, 70%", "forge row shows cost and chance, got %s" % (row_button.text if row_button != null else "<none>"))
+	_check(town.forge_error_text("NOT_ENOUGH_GEMS") == "Você não tem gemas suficientes para essa forja.", "error text in Portuguese")
+	api.set_forge({"upgrades": []})
+	await _frames(2)
+	if _failures.is_empty():
+		print("FORGE_TEST_PASSED")
+		quit(0)
+	else:
+		quit(1)

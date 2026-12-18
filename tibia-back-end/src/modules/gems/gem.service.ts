@@ -70,6 +70,20 @@ export class GemService {
     return this.gems.has(playerId, "daily_boss", day);
   }
 
+  /** Takes the gems of a forge try; `ref` is unique for each try. */
+  async spendForge(playerId: number, amount: number, ref: string) {
+    await this.balanceWithWelcome(playerId);
+    const change = await this.gems.spend(playerId, amount, "forge", ref);
+    if (!change.done) throw new AppError(`This forge try costs ${amount} gems`, 422, "NOT_ENOUGH_GEMS");
+    return { balance: change.balance, ref };
+  }
+
+  /** Gives back the gems of a forge try that could not be saved. */
+  async refundForge(playerId: number, amount: number, ref: string) {
+    const change = await this.gems.grant(playerId, amount, "forge_refund", ref);
+    return change.balance;
+  }
+
   /** Takes the revive cost; `runRef` names the run so it can be used only once there. */
   async spendRevive(playerId: number, runRef: string) {
     await this.balanceWithWelcome(playerId);

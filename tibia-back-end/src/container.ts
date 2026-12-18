@@ -34,6 +34,8 @@ import { PgDailyTaskRepository } from "./modules/daily-tasks/daily-task.pg-repos
 import { DailyTaskService } from "./modules/daily-tasks/daily-task.service.js";
 import { PgDailyCreatureRepository } from "./modules/daily-creature/daily-creature.pg-repository.js";
 import { DailyCreatureService } from "./modules/daily-creature/daily-creature.service.js";
+import { PgForgeRepository } from "./modules/forge/forge.pg-repository.js";
+import { ForgeService } from "./modules/forge/forge.service.js";
 import { PgIdleTrainingRepository } from "./modules/idle-training/idle-training.pg-repository.js";
 import { IdleTrainingService } from "./modules/idle-training/idle-training.service.js";
 import { DailyBossService } from "./modules/daily-boss/daily-boss.service.js";
@@ -57,6 +59,7 @@ export interface AppServices {
   dailyCreature?: DailyCreatureService;
   idleTraining?: IdleTrainingService;
   dailyBoss?: DailyBossService;
+  forge?: ForgeService;
   inventory?: InventoryService;
   items?: ItemService;
   vocations?: VocationRepository;
@@ -81,6 +84,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const idleTraining = new IdleTrainingService(new PgIdleTrainingRepository(db), players);
   const stageRepo = new PgStageRepository(db);
   const dailyBoss = new DailyBossService(stageRepo, players, gems);
+  const content = new ContentService(new PgContentRepository(db));
   return {
     auth: new AuthService(users, hasher, uow),
     resets: new PasswordResetService(users, new PgPasswordResetRepository(db), hasher, mailer, uow),
@@ -92,6 +96,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     dailyCreature: new DailyCreatureService(new PgDailyCreatureRepository(db)),
     idleTraining,
     dailyBoss,
+    forge: new ForgeService(new PgForgeRepository(db), players, gems, content),
     inventory: new InventoryService(new PgInventoryRepository(db), spells, players),
     items: new ItemService(new PgItemRepository(db)),
     vocations: new PgVocationRepository(db),
@@ -100,7 +105,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     monsters: new MonsterService(new PgMonsterRepository(db)),
     spells,
     market: new PgMarketRepository(db),
-    content: new ContentService(new PgContentRepository(db)),
+    content,
     guilds: new PgGuildRepository(db),
   };
 }

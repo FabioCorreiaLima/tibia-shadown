@@ -15,6 +15,8 @@ import { InMemoryDailyTaskRepository } from "../src/modules/daily-tasks/daily-ta
 import { DailyTaskService } from "../src/modules/daily-tasks/daily-task.service.js";
 import { InMemoryDailyCreatureRepository } from "../src/modules/daily-creature/daily-creature.memory-repository.js";
 import { DailyCreatureService } from "../src/modules/daily-creature/daily-creature.service.js";
+import { InMemoryForgeRepository } from "../src/modules/forge/forge.memory-repository.js";
+import { ForgeService } from "../src/modules/forge/forge.service.js";
 import { InMemoryIdleTrainingRepository } from "../src/modules/idle-training/idle-training.memory-repository.js";
 import { IdleTrainingService } from "../src/modules/idle-training/idle-training.service.js";
 import { DailyBossService } from "../src/modules/daily-boss/daily-boss.service.js";
@@ -31,7 +33,7 @@ import { WorldService } from "../src/modules/world/world.service.js";
 import type { WorldRepository } from "../src/modules/world/world.repository.js";
 
 /** Builds the real app on top of in-memory repositories. */
-export async function buildTestApp(options: { authRateLimit?: number; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository; dailyBoss?: boolean } = {}) {
+export async function buildTestApp(options: { authRateLimit?: number; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository; dailyBoss?: boolean; forgeRoll?: () => number } = {}) {
   const uow = new NoopUnitOfWork();
   const users = new InMemoryUserRepository();
   const playerRepo = new InMemoryPlayerRepository(new Map([[1, "Knight"], [2, "Sorcerer"], [3, "Paladin"], [4, "Druid"]]));
@@ -59,6 +61,8 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const idleTraining = new IdleTrainingService(new InMemoryIdleTrainingRepository(), players, options.clock);
   const dailyBoss = new DailyBossService(stageRepo, players, gems, options.clock);
   const guildRepo = new InMemoryGuildRepository();
+  const content = new ContentService(options.content ?? new InMemoryContentRepository());
+  const forge = new ForgeService(new InMemoryForgeRepository(), players, gems, content, options.forgeRoll);
   // One world and no cities, enough for the game's world list.
   const worldRepo: WorldRepository = {
     listServers: async () => [{ id: 1, name: "Shadown", status: "online", createdAt: new Date(0), recordPlayersOnline: 0 }],
@@ -79,7 +83,8 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     idleTraining,
     dailyBoss,
     vocations,
-    content: new ContentService(options.content ?? new InMemoryContentRepository()),
+    content,
+    forge,
     guilds: guildRepo,
     world: new WorldService(worldRepo),
   };

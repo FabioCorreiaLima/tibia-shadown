@@ -104,13 +104,22 @@ func totals() -> Dictionary:
 			continue
 		var item := ItemDatabase.get_item(item_id)
 		for key in result:
-			result[key] += int(item.get(key, 0))
+			var base := int(item.get(key, 0))
+			result[key] += base + _forge_bonus(item_id, base)
 	var weapon := ItemDatabase.get_item(equipped("weapon"))
 	if weapon.has("damage") and equip_problem(equipped("weapon")).is_empty():
 		result["attack"] += int(ItemDatabase.attributes(equipped("weapon")).get("damage", 0.0))
 	if str(weapon.get("type", "")) == "distance" and not equipped("ammo").is_empty():
 		result["attack"] += int(ItemDatabase.get_item(equipped("ammo")).get("attack", 0)) / 5
 	return result
+
+
+## Extra from the forge for one number of an item; 0 without an account.
+func _forge_bonus(item_id: String, base: int) -> int:
+	var api := get_node_or_null("/root/ApiClient")
+	if api == null:
+		return 0
+	return int(api.forge_bonus(item_id, base))
 
 
 ## What the equipment adds to a character in a hunt or battle.
