@@ -92,6 +92,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     vocations,
     content,
     forge,
+    clock: options.clock,
     ranking: new RankingService(new InMemoryRankingRepository(() => playerRepo.players), players),
     market: new MarketService(new InMemoryMarketRepository(async (id) => (await playerRepo.findById(id))?.name ?? `#${id}`, options.clock), players, gems, content, options.clock),
     enchantments: new EnchantmentService(new InMemoryEnchantmentRepository(), players, gems, options.clock),

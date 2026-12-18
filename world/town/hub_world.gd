@@ -37,6 +37,7 @@ var _hud_gold: Label
 var _hud_gems: Label
 var _hud_creature: Label
 var _hud_boss: Label
+var _hud_event: Label
 ## Danger level picked for each stage in the portal, kept while in town.
 var _danger_choice: Dictionary = {}
 var _remote_nodes: Dictionary = {}
@@ -368,6 +369,20 @@ func _build_hud() -> void:
 	ApiClient.refresh_daily_boss()
 	ApiClient.refresh_forge()
 	ApiClient.refresh_enchantments()
+	_hud_event = PixelUI.make_label("", 13, Color("#C9A2FF"), false)
+	_hud_event.name = "EventBanner"
+	_hud_event.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_hud_event.visible = false
+	who.add_child(_hud_event)
+	ApiClient.timed_events_changed.connect(_on_timed_events)
+	_on_timed_events(ApiClient.timed_events)
+	ApiClient.refresh_timed_events()
+	var event_timer := Timer.new()
+	event_timer.name = "EventRefreshTimer"
+	event_timer.wait_time = 120.0
+	event_timer.autostart = true
+	event_timer.timeout.connect(ApiClient.refresh_timed_events)
+	hud.add_child(event_timer)
 	_hud_gold = PixelUI.make_label("", 16, PixelUI.GOLD, false)
 	_hud_gold.autowrap_mode = TextServer.AUTOWRAP_OFF
 	top_row.add_child(_hud_gold)
@@ -635,6 +650,14 @@ func _on_daily_creature(creature: Dictionary) -> void:
 	_hud_creature.text = "Criatura do dia: %s, experiência x%s" % [
 		str(creature.get("name", "")), _multiplier_text(float(creature.get("experienceMultiplier", 1.0)))
 	] if not creature.is_empty() else ""
+
+
+func _on_timed_events(events: Dictionary) -> void:
+	if _hud_event == null or not is_instance_valid(_hud_event):
+		return
+	var text := ApiClient.timed_event_text(events)
+	_hud_event.text = text
+	_hud_event.visible = not text.is_empty()
 
 
 func _on_daily_boss(boss: Dictionary) -> void:

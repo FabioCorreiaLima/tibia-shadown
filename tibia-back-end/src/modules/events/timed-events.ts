@@ -1,0 +1,117 @@
+/**
+ * Events with a fixed time, worked out from the clock alone (no table).
+ * Times are in Brasília time, which has no daylight saving: UTC-3 all year.
+ */
+export const EVENT_UTC_OFFSET_HOURS = -3;
+export const EVENT_TIMEZONE = "America/Sao_Paulo";
+
+export interface TimedEvent {
+  key: string;
+  title: string;
+  description: string;
+  /** Days of the week it runs, 0 = Sunday … 6 = Saturday, in Brasília time. */
+  days: readonly number[];
+  /** Start and end hour in Brasília time; the end hour is not included. */
+  startHour: number;
+  endHour: number;
+  /** Multiplies the experience of a stage run finished during the event. */
+  experienceMultiplier?: number;
+  /** Extra gems for each stage cleared during the event. */
+  clearGems?: number;
+}
+
+const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6] as const;
+
+export const TIMED_EVENTS: readonly TimedEvent[] = [
+  {
+    key: "hora_dourada",
+    title: "Hora dourada",
+    description: "Caçadas dão 50% a mais de experiência.",
+    days: EVERY_DAY,
+    startHour: 20,
+    endHour: 21,
+    experienceMultiplier: 1.5,
+  },
+  {
+    key: "chuva_de_gemas",
+    title: "Chuva de gemas",
+    description: "Cada fase vencida dá 3 gemas a mais.",
+    days: [0, 6],
+    startHour: 14,
+    endHour: 17,
+    clearGems: 3,
+  },
+];
+
+const HOUR_MS = 3_600_000;
+const DAY_MS = 24 * HOUR_MS;
+
+/** Brasília day of the week and hour for a UTC moment. */
+function local(ms: number) {
+  const shifted = new Date(ms + EVENT_UTC_OFFSET_HOURS * HOUR_MS);
+  return { day: shifted.getUTCDay(), hour: shifted.getUTCHours(), midnight: ms - (((ms + EVENT_UTC_OFFSET_HOURS * HOUR_MS) % DAY_MS) + DAY_MS) % DAY_MS };
+}
+
+export interface EventWindow {
+  key: string;
+  title: string;
+  description: string;
+  startsAt: Date;
+  endsAt: Date;
+}
+
+const windowOf = (e: TimedEvent, midnight: number): EventWindow => ({
+  key: e.key,
+  title: e.title,
+  description: e.description,
+  startsAt: new Date(midnight + e.startHour * HOUR_MS),
+  endsAt: new Date(midnight + e.endHour * HOUR_MS),
+});
+
+/** Events running at this moment. */
+export function activeEvents(now: number, events: readonly TimedEvent[] = TIMED_EVENTS): EventWindow[] {
+  const { day, hour, midnight } = local(now);
+  return events.filter((e) => e.days.includes(day) && hour >= e.startHour && hour < e.endHour).map((e) => windowOf(e, midnight));
+}
+
+/** The next start of each event that is not running now, soonest first. */
+export function upcomingEvents(now: number, events: readonly TimedEvent[] = TIMED_EVENTS): EventWindow[] {
+  const { midnight } = local(now);
+  const next: EventWindow[] = [];
+  for (const e of events) {
+    for (let d = 0; d < 8; d++) {
+      const dayStart = midnight + d * DAY_MS;
+      const w = windowOf(e, dayStart);
+      if (e.days.includes(local(dayStart).day) && w.startsAt.getTime() > now) {
+        next.push(w);
+        break;
+      }
+    }
+  }
+  return next.sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+}
+
+const WEEKDAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+const hh = (ms: number) => `${String(local(ms).hour).padStart(2, "0")}:00`;
+
+/** A short pt-BR line for the town banner, in Brasília time. */
+export function whenText(w: EventWindow, now: number): string {
+  const start = w.startsAt.getTime();
+  if (start <= now) return `até ${hh(w.endsAt.getTime())}`;
+  const days = Math.round((local(start).midnight - local(now).midnight) / DAY_MS);
+  const day = days === 0 ? "hoje" : days === 1 ? "amanhã" : WEEKDAYS[local(start).day];
+  return `${day} às ${hh(start)}`;
+}
+
+/** What the running events add to a stage run finished now. */
+export function eventBonuses(now: number, events: readonly TimedEvent[] = TIMED_EVENTS) {
+  const running = new Set(activeEvents(now, events).map((w) => w.key));
+  let experienceMultiplier = 1;
+  let clearGems = 0;
+  for (const e of events) {
+    if (!running.has(e.key)) continue;
+    experienceMultiplier *= e.experienceMultiplier ?? 1;
+    clearGems += e.clearGems ?? 0;
+  }
+  return { experienceMultiplier, clearGems, events: [...running] };
+}
