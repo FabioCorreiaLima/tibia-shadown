@@ -178,7 +178,7 @@ Cada ganho ou gasto de gemas, com o saldo depois. API: gems.
 ```
 id bigint!, player_id bigint!, amount int!, reason varchar(32)!, ref varchar(96), balance_after int!, created_at timestamptz!
 ```
-`reason`: welcome, stage_clear, first_clear, revive, daily_task, daily_boss (`ref` = o dia, então paga uma vez por dia), forge (tentativa de forja), forge_refund (gemas de uma forja que não salvou) enchantment (encantamento da maga), guild_create (fundar guilda) e guild_refund (gemas de uma guilda que não foi criada).
+`reason`: welcome, stage_clear, first_clear, revive, daily_task, daily_boss (`ref` = o dia, então paga uma vez por dia), forge (tentativa de forja), forge_refund (gemas de uma forja que não salvou) enchantment (encantamento da maga), guild_create (fundar guilda), guild_refund (gemas de uma guilda que não foi criada), market_buy (compra no mercado, `ref` = a oferta), market_refund (compra que outro jogador fez antes) e market_sale (pagamento ao vendedor, já sem a taxa de 5%).
 
 ### game_password_reset
 Códigos de "Esqueci a senha" (só o hash do código). API: auth.
@@ -430,14 +430,14 @@ id bigint!, item_name varchar(100)!, quantity bigint!, destroyed_at timestamptz!
 ## Mercado e lojas (`home_*`)
 
 ### home_marketitem
-Ofertas do mercado entre jogadores. API: market.
+Ofertas do mercado entre jogadores. API: market (lista as ofertas, põe à venda, compra e retira). O preço é em gemas e vale para a oferta inteira; ofertas feitas pelo jogo têm todos os `bonus_*` em 0. Uma oferta fica à venda por 7 dias; depois só o vendedor a vê, para retirar.
 - PK(id); item_id -> home_item; seller_id -> home_player
 ```
 id bigint!, quantity bigint!, price bigint!, stackable bool!, created_at timestamptz!, item_id bigint!, seller_id bigint!, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_slots int!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_mana_amount int!, bonus_equipment_movement_speed_to_travel int!, bonus_potion_magic_amount int!, bonus_potion_movement_speed_to_travel_amount int!
 ```
 
 ### home_markettransactionlog
-Vendas feitas no mercado. Sem API.
+Vendas feitas no mercado. API: market grava uma linha por compra (o preço é em gemas).
 - PK(id); buyer_id -> home_player; item_id -> home_item; seller_id -> home_player
 ```
 id bigint!, quantity bigint!, price bigint!, date timestamptz!, item_id bigint!, buyer_id bigint!, seller_id bigint!

@@ -1,0 +1,62 @@
+extends SceneTree
+## The player market lists the bag for sale, shows what the seller receives and
+## takes items out of the bag across stacks.
+
+const TOWN := "res://world/town/hub_world.tscn"
+
+var _failures: Array[String] = []
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(ok: bool, label: String) -> void:
+	if not ok:
+		_failures.append(label)
+		print("FAIL: " + label)
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _run() -> void:
+	await process_frame
+	var inventory: Node = root.get_node("/root/PlayerInventory")
+	var api: Node = root.get_node("/root/ApiClient")
+	var saved_bag: Array = inventory.bag.duplicate(true)
+	inventory.bag = [{"id": "potion_health", "qty": 3}, {"id": "potion_health", "qty": 2}]
+	_check(inventory.remove_item("potion_health", 4), "takes items from more than one stack")
+	_check(inventory.count_of("potion_health") == 1, "one potion is left")
+	_check(not inventory.remove_item("potion_health", 2), "can't take more than the bag holds")
+	_check(inventory.count_of("potion_health") == 1, "a failed take changes nothing")
+
+	_check(api.market_payout(20) == 19, "the seller gets the price minus 5%")
+	_check(api.market_payout(2) == 1, "the fee is at least one gem")
+
+	var err := change_scene_to_file(TOWN)
+	_check(err == OK, "town opens")
+	await _frames(6)
+	var town := current_scene
+	inventory.bag = [{"id": "potion_health", "qty": 1}]
+	town.open_market("sell")
+	await _frames(3)
+	var sell: Button = town.find_child("MarketSellItem_potion_health", true, false)
+	_check(sell != null, "each bag item can be put on sale")
+	_check(town.find_child("MarketTabBuy", true, false) != null and town.find_child("MarketTabMine", true, false) != null, "buy and my offers tabs")
+	if sell != null:
+		sell.pressed.emit()
+		await _frames(3)
+		_check(town.find_child("MarketPrice", true, false) != null, "the sale asks for a price")
+		var payout: Label = town.find_child("MarketPayout", true, false)
+		_check(payout != null and payout.text.contains("9 gemas"), "it shows what the seller receives")
+	_check(town.market_offer_text({"itemKey": "potion_health", "quantity": 2, "price": 15}).ends_with("x2 por 15 gemas"), "an offer reads with its quantity and price")
+	_check(town.market_error_text("LISTING_GONE") == "Essa oferta já saiu do mercado.", "error text in Portuguese")
+	inventory.bag = saved_bag
+	if _failures.is_empty():
+		print("PLAYER_MARKET_TEST_PASSED")
+		quit(0)
+	else:
+		quit(1)

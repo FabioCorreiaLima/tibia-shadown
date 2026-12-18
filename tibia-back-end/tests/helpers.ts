@@ -19,6 +19,8 @@ import { InMemoryEnchantmentRepository } from "../src/modules/enchantments/encha
 import { EnchantmentService } from "../src/modules/enchantments/enchantment.service.js";
 import { InMemoryForgeRepository } from "../src/modules/forge/forge.memory-repository.js";
 import { ForgeService } from "../src/modules/forge/forge.service.js";
+import { InMemoryMarketRepository } from "../src/modules/market/market.memory-repository.js";
+import { MarketService } from "../src/modules/market/market.service.js";
 import { InMemoryIdleTrainingRepository } from "../src/modules/idle-training/idle-training.memory-repository.js";
 import { IdleTrainingService } from "../src/modules/idle-training/idle-training.service.js";
 import { DailyBossService } from "../src/modules/daily-boss/daily-boss.service.js";
@@ -88,6 +90,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     vocations,
     content,
     forge,
+    market: new MarketService(new InMemoryMarketRepository(async (id) => (await playerRepo.findById(id))?.name ?? `#${id}`, options.clock), players, gems, content, options.clock),
     enchantments: new EnchantmentService(new InMemoryEnchantmentRepository(), players, gems, options.clock),
     guilds: guildRepo,
     guildService: new GuildService(guildRepo, players, gems),
