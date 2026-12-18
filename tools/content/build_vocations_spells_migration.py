@@ -12,8 +12,8 @@ It writes three files:
 
 Reads entities/player/vocations/*.tres, the spells they list, and
 data/talents/talent_tree.json. The SQL only adds nullable columns and rows to
-home_vocation and home_spells, and creates home_talent_node (the site has no
-talent table). Nothing that exists is changed or removed.
+home_vocation and home_spells, and creates home_talent_tree and
+home_talent_node (the site has no talent tables). Nothing that exists is changed or removed.
 """
 import json
 import re
@@ -21,6 +21,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 VOCATIONS = ["knight", "paladin", "sorcerer", "druid"]
+# The game has one talent tree; its key in home_talent_tree.
+TREE_KEY = "main"
 SQL_OUT = ROOT / "tibia-back-end/migrations/009_vocations_spells_talents.sql"
 UNDO_OUT = ROOT / "tibia-back-end/migrations/undo/009_undo.sql"
 FIXTURE_OUT = ROOT / "tests/fixtures/phase3_content.json"
@@ -139,65 +141,92 @@ def build():
             spells[stem] = spell
             order += 1
     tree = json.loads((ROOT / "data/talents/talent_tree.json").read_text(encoding="utf-8"))
-    talents = {"points_per_levels": tree["points_per_levels"], "nodes": tree["nodes"]}
+    talents = {"columns": tree["columns"], "rows": tree["rows"],
+               "points_per_levels": tree["points_per_levels"], "nodes": tree["nodes"]}
     return vocations, spells, talents
 
 
 def vocation_sql(vocations):
     rows = ",\n  ".join(
-        "(" + ", ".join([q(key), q(v["name"]), q(v["description"]), q(v["max_health"]), q(v["max_mana"]),
-                         q(v["mana_regeneration"]), q(v["movement_speed"]), q(v["defense"])]) + ")"
-        for key, v in vocations.items()
+        "(" + ", ".join([q(v["name"]), q(v["max_health"]), q(v["max_mana"]), q(v["mana_regeneration"]),
+                         q(v["movement_speed"]), q(v["defense"]), q(v["description"])]) + ")"
+        for v in vocations.values()
     )
     return f"""-- 2. The 4 vocations: added if the site lacks them (as migration 003 does), then
--- given the game's key and stats.
+-- given the game's starting stats and the text of the choosing screen.
 insert into home_vocation (name, description)
-select v.name, v.description from (values
-  {", ".join("(" + q(v["name"]) + ", " + q(v["description"]) + ")" for v in vocations.values())}
-) as v(name, description)
+select v.name, v.title from (values
+  {", ".join("(" + q(key) + ", " + q(v["name"]) + ")" for key, v in vocations.items())}
+) as v(name, title)
 where not exists (select 1 from home_vocation h where lower(h.name) = lower(v.name));
 
 update home_vocation h
-   set game_key = v.game_key, max_health = v.max_health, max_mana = v.max_mana,
-       mana_regeneration = v.mana_regeneration, movement_speed = v.movement_speed, defense = v.defense
+   set start_health = v.start_health, start_mana = v.start_mana, mana_regeneration = v.mana_regeneration,
+       movement_speed = v.movement_speed, defense = v.defense, selection_text = v.selection_text
   from (values
   {rows}
-) as v(game_key, name, description, max_health, max_mana, mana_regeneration, movement_speed, defense)
- where lower(h.name) = lower(v.name) and h.game_key is null;
+) as v(name, start_health, start_mana, mana_regeneration, movement_speed, defense, selection_text)
+ where lower(h.name) = lower(v.name) and h.start_health is null;
 """
+
+
+# What goes in home_spells.effect_data: the rest of SpellData, under its own names,
+# plus "order" (place in the vocation lists) and "icon" (name of the icon image).
+EFFECT_DATA_KEYS = [
+    "order", "duration", "area_radius", "projectile_speed", "damage_buff_multiplier",
+    "defense_buff", "speed_buff_multiplier", "taunt_targets", "support_target_group",
+    "unlocked_by_default", "orbit", "icon",
+]
+# home_spells columns the site requires (not null, no default); a game spell gives none.
+SITE_BONUS_COLUMNS = [
+    "bonus_equipment_attack", "bonus_equipment_defense", "bonus_equipment_magic",
+    "bonus_equipment_movement_speed_to_travel", "bonus_equipment_slots", "bonus_food_heal_amount",
+    "bonus_food_mana_amount", "bonus_potion_attack_amount", "bonus_potion_defense_amount",
+    "bonus_potion_effect_duration", "bonus_potion_heal_amount", "bonus_potion_magic_amount",
+    "bonus_potion_mana_amount", "bonus_potion_movement_speed_to_travel_amount",
+]
+
+
+def whole(value, what):
+    """The site keeps mana and healing as integers; stop if a spell file has a fraction."""
+    if float(value) != int(value):
+        raise SystemExit(f"{what} = {value} is not a whole number; home_spells keeps it as integer")
+    return int(value)
 
 
 def spell_sql(vocations, spells):
     rows = []
     for key, s in spells.items():
         vocation_name = vocations[s["vocation"]]["name"]
+        effect_data = {k: s[k] for k in EFFECT_DATA_KEYS}
         rows.append("(" + ", ".join([
-            q(key), q(s["order"]), q(s["display_name"]), q(s["spell_name"]), q(vocation_name),
-            q(s["level_required"]), q(int(round(s["mana_cost"]))), q(int(round(s["heal_amount"]))),
-            q(s["cooldown"]), q(s["damage"]), q(s["heal_amount"]), q(s["cast_type"]), q(s["element"]),
-            q(s["duration"]), q(s["area_radius"]), q(s["projectile_speed"]), q(s["damage_buff_multiplier"]),
-            q(s["defense_buff"]), q(s["speed_buff_multiplier"]), q(s["taunt_targets"]),
-            q(s["support_target_group"]), q(s["unlocked_by_default"]), q(s["orbit"]), q(s["icon"]),
+            q(key), q(s["display_name"]), q(s["spell_name"]), q(vocation_name),
+            q(s["level_required"]), q(whole(s["mana_cost"], f"{key}.mana_cost")),
+            q(whole(s["heal_amount"], f"{key}.heal_amount")),
+            q(s["cast_type"]), q(s["element"]), q(s["cooldown"]), q(s["damage"]),
+            q(json.dumps(effect_data, ensure_ascii=False)) + "::jsonb",
         ]) + ")")
     body = ",\n  ".join(rows)
-    return f"""-- 3. The {len(spells)} spells of the four vocations, in the order each vocation lists them.
--- name is the display name and spell_words the words said ("exori ico").
+    bonus_cols = ", ".join(SITE_BONUS_COLUMNS)
+    bonus_zeros = ", ".join("0" for _ in SITE_BONUS_COLUMNS)
+    return f"""-- 3. The {len(spells)} spells of the four vocations. Columns the site already has:
+-- name (display name), spell_words (words said, "exori ico"), vocation, level,
+-- mana, heal_min and heal_max (healing), "group" (cast type: target, area...) and
+-- effect (element: fire, holy...). New: game_key, cooldown, damage and
+-- effect_data (the rest; "order" is the place in the vocation lists).
+-- The site's bonus_* columns are required, so a spell gets 0 in each.
 insert into home_spells (
-  game_key, game_order, name, spell_words, vocation, level, mana, heal_min,
-  cooldown, damage, heal_amount, cast_type, element, duration, area_radius, projectile_speed,
-  damage_buff_multiplier, defense_buff, speed_buff_multiplier, taunt_targets,
-  support_target_group, unlocked_by_default, orbit, icon_key, price, prem, heal_max, status
+  game_key, name, spell_words, vocation, level, mana, heal_min, heal_max,
+  "group", effect, cooldown, damage, effect_data, price, prem, status,
+  {bonus_cols}
 )
-select v.game_key, v.game_order, v.name, v.spell_words, v.vocation, v.level, v.mana, v.heal_min,
-       v.cooldown, v.damage, v.heal_amount, v.cast_type, v.element, v.duration, v.area_radius, v.projectile_speed,
-       v.damage_buff_multiplier, v.defense_buff, v.speed_buff_multiplier, v.taunt_targets,
-       v.support_target_group, v.unlocked_by_default, v.orbit, v.icon_key, 0, false, v.heal_min, true
+select v.game_key, v.name, v.spell_words, v.vocation, v.level, v.mana, v.heal, v.heal,
+       v.cast_type, v.element, v.cooldown, v.damage, v.effect_data, 0, false, true,
+       {bonus_zeros}
 from (values
   {body}
-) as v(game_key, game_order, name, spell_words, vocation, level, mana, heal_min,
-       cooldown, damage, heal_amount, cast_type, element, duration, area_radius, projectile_speed,
-       damage_buff_multiplier, defense_buff, speed_buff_multiplier, taunt_targets,
-       support_target_group, unlocked_by_default, orbit, icon_key)
+) as v(game_key, name, spell_words, vocation, level, mana, heal, cast_type, element,
+       cooldown, damage, effect_data)
 on conflict (game_key) where game_key is not null do nothing;
 """
 
@@ -206,14 +235,19 @@ def talent_sql(talents):
     rows = []
     for position, n in enumerate(talents["nodes"]):
         rows.append("(" + ", ".join([
-            q(n["id"]), q(position), q(n["title"]), q(n["desc"]), q(n["col"]), q(n["row"]),
+            q(n["id"]), q(TREE_KEY), q(position), q(n["title"]), q(n["desc"]), q(n["col"]), q(n["row"]),
             q(n["parent"] or None), q(n["level"]), q(n["cost"]), q(n["branch"]),
             q(json.dumps(n["bonus"], ensure_ascii=False)) + "::jsonb",
         ]) + ")")
     body = ",\n  ".join(rows)
-    return f"""-- 4. The talent tree: {len(talents["nodes"])} nodes. The site has no talent table, so this one is new.
--- parent is null for the first node; bonus holds what the node gives.
-insert into home_talent_node (game_key, game_order, title, description, col, row, parent_key, level, cost, branch, bonus)
+    return f"""-- 4. The talent tree: its size and points per level, then its {len(talents["nodes"])} nodes.
+-- The site has no talent tables, so these are new. parent is null for the first
+-- node; bonus holds what the node gives.
+insert into home_talent_tree (game_key, columns, rows, points_per_levels)
+values ({q(TREE_KEY)}, {q(talents["columns"])}, {q(talents["rows"])}, {q(talents["points_per_levels"])})
+on conflict (game_key) do nothing;
+
+insert into home_talent_node (game_key, tree_key, game_order, title, description, col, row, parent_key, level, cost, branch, bonus)
 values
   {body}
 on conflict (game_key) do nothing;
@@ -225,40 +259,40 @@ def sql(vocations, spells, talents):
 -- Generated by tools/content/build_vocations_spells_migration.py from the game's
 -- vocation and spell files and data/talents/talent_tree.json.
 -- Only adds nullable columns and new rows to home_vocation and home_spells, and
--- creates home_talent_node; no existing column or row changes.
+-- creates home_talent_tree and home_talent_node; no existing column or row
+-- changes. home_vocation gets 6 columns and home_spells 4 (game_key, cooldown,
+-- damage, effect_data); both reuse the columns they already have.
 -- Undo: migrations/undo/009_undo.sql.
 
--- 1. New columns. game_key is the game's name for the row; null means "not a game row".
-alter table home_vocation add column if not exists game_key varchar(32);
-alter table home_vocation add column if not exists max_health double precision;
-alter table home_vocation add column if not exists max_mana double precision;
+-- 1. New columns and tables.
+-- home_vocation: what a new character of each vocation starts with, and the text
+-- of the choosing screen (description keeps the site's title, "Knight"). The name
+-- is already the game's key (knight, paladin...). Each character's own life and
+-- mana stay in home_player (healthmax, manamax).
+alter table home_vocation add column if not exists start_health double precision;
+alter table home_vocation add column if not exists start_mana double precision;
 alter table home_vocation add column if not exists mana_regeneration double precision;
 alter table home_vocation add column if not exists movement_speed double precision;
 alter table home_vocation add column if not exists defense double precision;
-create unique index if not exists home_vocation_game_key_idx on home_vocation (game_key) where game_key is not null;
+alter table home_vocation add column if not exists selection_text text;
 
+-- home_spells: game_key is the game's name for the spell; null means "not a game spell".
 alter table home_spells add column if not exists game_key varchar(64);
-alter table home_spells add column if not exists game_order integer;
 alter table home_spells add column if not exists cooldown double precision;
 alter table home_spells add column if not exists damage double precision;
-alter table home_spells add column if not exists heal_amount double precision;
-alter table home_spells add column if not exists cast_type varchar(16);
-alter table home_spells add column if not exists element varchar(16);
-alter table home_spells add column if not exists duration double precision;
-alter table home_spells add column if not exists area_radius double precision;
-alter table home_spells add column if not exists projectile_speed double precision;
-alter table home_spells add column if not exists damage_buff_multiplier double precision;
-alter table home_spells add column if not exists defense_buff double precision;
-alter table home_spells add column if not exists speed_buff_multiplier double precision;
-alter table home_spells add column if not exists taunt_targets boolean;
-alter table home_spells add column if not exists support_target_group varchar(32);
-alter table home_spells add column if not exists unlocked_by_default boolean;
-alter table home_spells add column if not exists orbit boolean;
-alter table home_spells add column if not exists icon_key varchar(64);
+alter table home_spells add column if not exists effect_data jsonb;
 create unique index if not exists home_spells_game_key_idx on home_spells (game_key) where game_key is not null;
+
+create table if not exists home_talent_tree (
+  game_key          varchar(32) primary key,
+  columns           smallint    not null,
+  rows              smallint    not null,
+  points_per_levels smallint    not null
+);
 
 create table if not exists home_talent_node (
   game_key     varchar(64) primary key,
+  tree_key     varchar(32)  not null references home_talent_tree (game_key),
   game_order   integer      not null,
   title        varchar(80)  not null,
   description  varchar(200) not null,
@@ -286,20 +320,14 @@ def undo_sql():
 -- what 009 added to them is removed.
 begin;
 drop table if exists home_talent_node;
+drop table if exists home_talent_tree;
 delete from home_spells where game_key is not null;
 drop index if exists home_spells_game_key_idx;
-alter table home_spells drop column if exists game_key, drop column if exists game_order,
-  drop column if exists cooldown, drop column if exists damage, drop column if exists heal_amount,
-  drop column if exists cast_type, drop column if exists element, drop column if exists duration,
-  drop column if exists area_radius, drop column if exists projectile_speed,
-  drop column if exists damage_buff_multiplier, drop column if exists defense_buff,
-  drop column if exists speed_buff_multiplier, drop column if exists taunt_targets,
-  drop column if exists support_target_group, drop column if exists unlocked_by_default,
-  drop column if exists orbit, drop column if exists icon_key;
-drop index if exists home_vocation_game_key_idx;
-alter table home_vocation drop column if exists game_key, drop column if exists max_health,
-  drop column if exists max_mana, drop column if exists mana_regeneration,
-  drop column if exists movement_speed, drop column if exists defense;
+alter table home_spells drop column if exists game_key, drop column if exists cooldown,
+  drop column if exists damage, drop column if exists effect_data;
+alter table home_vocation drop column if exists start_health, drop column if exists start_mana,
+  drop column if exists mana_regeneration, drop column if exists movement_speed,
+  drop column if exists defense, drop column if exists selection_text;
 update home_content_version set version = version + 1, updated_at = now() where id = 1;
 delete from api_schema_migrations where name = '009_vocations_spells_talents.sql';
 commit;

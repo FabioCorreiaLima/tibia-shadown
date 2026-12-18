@@ -90,8 +90,14 @@ export interface ContentTalentNode {
   bonus: Record<string, number>;
 }
 
-export interface ContentTalents {
+/** Size of the talent tree and how many levels give one talent point. */
+export interface ContentTalentTree {
+  columns: number;
+  rows: number;
   points_per_levels: number;
+}
+
+export interface ContentTalents extends ContentTalentTree {
   nodes: ContentTalentNode[];
 }
 
@@ -114,6 +120,8 @@ export interface ContentRepository {
   vocations(): Promise<Array<[string, Omit<ContentVocation, "spells">]>>;
   /** The spells of all vocations, in the order each vocation lists them. */
   spells(): Promise<Array<[string, ContentSpell]>>;
+  /** The talent tree's size and points per level; null before it is in the database. */
+  talentTree(): Promise<ContentTalentTree | null>;
   /** The talent nodes, in the order of the tree. */
   talents(): Promise<ContentTalentNode[]>;
 }

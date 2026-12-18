@@ -5,6 +5,7 @@ import type {
   ContentRepository,
   ContentSpell,
   ContentTalentNode,
+  ContentTalentTree,
   ContentVocation,
 } from "./content.repository.js";
 
@@ -60,11 +61,13 @@ export function toContentItem(r: ItemRow): ContentItem {
 }
 
 interface VocationRow {
+  /** home_vocation.name: the game's key (knight, paladin...). */
   game_key: string;
-  name: string;
-  description: string | null;
-  max_health: number;
-  max_mana: number;
+  /** home_vocation.description: the title the site shows ("Knight"). */
+  title: string;
+  selection_text: string | null;
+  start_health: number;
+  start_mana: number;
   mana_regeneration: number;
   movement_speed: number;
   defense: number;
@@ -73,28 +76,19 @@ interface VocationRow {
 /** Turns a home_vocation row into the vocation the game reads (the spell list is added later). */
 export function toContentVocation(r: VocationRow): Omit<ContentVocation, "spells"> {
   return {
-    name: r.name,
-    description: r.description ?? "",
-    max_health: Number(r.max_health),
-    max_mana: Number(r.max_mana),
+    name: r.title,
+    description: r.selection_text ?? "",
+    max_health: Number(r.start_health),
+    max_mana: Number(r.start_mana),
     mana_regeneration: Number(r.mana_regeneration),
     movement_speed: Number(r.movement_speed),
     defense: Number(r.defense),
   };
 }
 
-interface SpellRow {
-  game_key: string;
-  name: string;
-  spell_words: string;
-  vocation_key: string;
-  mana: number;
-  level: number;
-  cooldown: number;
-  damage: number;
-  heal_amount: number;
-  cast_type: string;
-  element: string;
+/** What home_spells.effect_data holds: the rest of SpellData, under its own names. */
+export interface SpellEffectData {
+  order: number;
   duration: number;
   area_radius: number;
   projectile_speed: number;
@@ -105,11 +99,30 @@ interface SpellRow {
   support_target_group: string;
   unlocked_by_default: boolean;
   orbit: boolean;
-  icon_key: string;
+  icon: string;
+}
+
+interface SpellRow {
+  game_key: string;
+  name: string;
+  spell_words: string;
+  vocation_key: string;
+  mana: number;
+  level: number;
+  /** heal_min of the site; the game's spells heal a fixed amount (heal_min = heal_max). */
+  heal_min: number;
+  /** "group" of the site: the cast type (target, area...). */
+  cast_type: string;
+  /** effect of the site: the element (fire, holy...). */
+  element: string;
+  cooldown: number;
+  damage: number;
+  effect_data: SpellEffectData;
 }
 
 /** Turns a home_spells row into the spell the game reads, with the names of SpellData. */
 export function toContentSpell(r: SpellRow): ContentSpell {
+  const e = r.effect_data;
   return {
     spell_name: r.spell_words,
     display_name: r.name,
@@ -117,21 +130,21 @@ export function toContentSpell(r: SpellRow): ContentSpell {
     mana_cost: Number(r.mana),
     cooldown: Number(r.cooldown),
     damage: Number(r.damage),
-    heal_amount: Number(r.heal_amount),
+    heal_amount: Number(r.heal_min),
     level_required: Number(r.level),
     cast_type: r.cast_type,
     element: r.element,
-    duration: Number(r.duration),
-    area_radius: Number(r.area_radius),
-    projectile_speed: Number(r.projectile_speed),
-    damage_buff_multiplier: Number(r.damage_buff_multiplier),
-    defense_buff: Number(r.defense_buff),
-    speed_buff_multiplier: Number(r.speed_buff_multiplier),
-    taunt_targets: r.taunt_targets,
-    support_target_group: r.support_target_group,
-    unlocked_by_default: r.unlocked_by_default,
-    orbit: r.orbit,
-    icon: r.icon_key,
+    duration: Number(e.duration),
+    area_radius: Number(e.area_radius),
+    projectile_speed: Number(e.projectile_speed),
+    damage_buff_multiplier: Number(e.damage_buff_multiplier),
+    defense_buff: Number(e.defense_buff),
+    speed_buff_multiplier: Number(e.speed_buff_multiplier),
+    taunt_targets: Boolean(e.taunt_targets),
+    support_target_group: String(e.support_target_group),
+    unlocked_by_default: Boolean(e.unlocked_by_default),
+    orbit: Boolean(e.orbit),
+    icon: String(e.icon),
   };
 }
 
@@ -203,9 +216,10 @@ export class PgContentRepository implements ContentRepository {
 
   async vocations(): Promise<Array<[string, Omit<ContentVocation, "spells">]>> {
     const { rows } = await this.db.query<VocationRow>(
-      `select game_key, name, description, max_health, max_mana, mana_regeneration, movement_speed, defense
+      `select lower(name) as game_key, description as title, selection_text, start_health, start_mana,
+              mana_regeneration, movement_speed, defense
          from home_vocation
-        where game_key is not null
+        where start_health is not null
         order by id`,
     );
     return rows.map((r) => [r.game_key, toContentVocation(r)]);
@@ -213,22 +227,31 @@ export class PgContentRepository implements ContentRepository {
 
   async spells(): Promise<Array<[string, ContentSpell]>> {
     const { rows } = await this.db.query<SpellRow>(
-      `select s.game_key, s.name, s.spell_words, v.game_key as vocation_key, s.mana, s.level,
-              s.cooldown, s.damage, s.heal_amount, s.cast_type, s.element, s.duration, s.area_radius,
-              s.projectile_speed, s.damage_buff_multiplier, s.defense_buff, s.speed_buff_multiplier,
-              s.taunt_targets, s.support_target_group, s.unlocked_by_default, s.orbit, s.icon_key
+      `select s.game_key, s.name, s.spell_words, lower(v.name) as vocation_key, s.mana, s.level,
+              s.heal_min, s."group" as cast_type, s.effect as element, s.cooldown, s.damage, s.effect_data
          from home_spells s
-         join home_vocation v on lower(v.name) = lower(s.vocation) and v.game_key is not null
+         join home_vocation v on lower(v.name) = lower(s.vocation) and v.start_health is not null
         where s.game_key is not null and s.status = true
-        order by s.game_order, s.id`,
+        order by (s.effect_data->>'order')::int nulls last, s.id`,
     );
     return rows.map((r) => [r.game_key, toContentSpell(r)]);
+  }
+
+  async talentTree(): Promise<ContentTalentTree | null> {
+    const { rows } = await this.db.query<ContentTalentTree>(
+      `select columns, rows, points_per_levels from home_talent_tree where game_key = 'main'`,
+    );
+    const tree = rows[0];
+    return tree
+      ? { columns: Number(tree.columns), rows: Number(tree.rows), points_per_levels: Number(tree.points_per_levels) }
+      : null;
   }
 
   async talents(): Promise<ContentTalentNode[]> {
     const { rows } = await this.db.query<TalentRow>(
       `select game_key, title, description, col, row, parent_key, level, cost, branch, bonus
          from home_talent_node
+        where tree_key = 'main'
         order by game_order`,
     );
     return rows.map(toContentTalent);

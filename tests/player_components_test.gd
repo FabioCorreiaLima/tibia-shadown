@@ -424,9 +424,12 @@ func _player_scene() -> void:
 	var inventory := root.get_node("PlayerInventory")
 	inventory.equipment = {}
 	var scene := load("res://entities/player/scenes/player.tscn") as PackedScene
-	var player := scene.instantiate() as Player
-	_check(player != null, "player: the scene opens as a Player")
-	if player == null:
+	# Not typed as Player: player.gd uses the ClassManager autoload, which a
+	# --script test cannot see while it is being compiled.
+	var player: PlayerBase = scene.instantiate() as PlayerBase
+	var is_player := player != null and (player.get_script() as Script).get_global_name() == &"Player"
+	_check(is_player, "player: the scene opens as a Player")
+	if not is_player:
 		return
 	player.town_mode = true
 	root.add_child(player)
@@ -442,9 +445,12 @@ func _player_scene() -> void:
 	_check(player.animation.dash_effect_scene != null, "player: the dash effect comes from the scene")
 	_check(player.movement.body == player and player.movement.stats == player.stats, "player: movement is wired to the body and the stats")
 
-	var vocation := ClassManager.current_class.vocation_data
+	# Autoloads and the scripts that use them (TalentTree uses ClassManager) are
+	# reached at run time: a --script test is compiled before the autoloads exist.
+	var vocation: VocationData = root.get_node("ClassManager").current_class.vocation_data
+	var talent_tree: GDScript = load("res://abilities/talents/talent_tree.gd")
 	_check(_near(player.movement.max_speed, player.stats.movement_speed), "player: one source for the speed")
-	if TalentTree.current_bonuses().is_empty():
+	if talent_tree.current_bonuses().is_empty():
 		_check(_near(player.movement.max_speed, vocation.movement_speed), "player: with no talents or gear, the speed is the vocation's")
 
 	var upgrade := AbilityUpgrade.new()

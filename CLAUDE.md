@@ -5,6 +5,7 @@ Jogo em Godot 4.7, escrito em GDScript, inspirado no Tibia. A API e o servidor o
 ## Primeiro leia
 
 - `ARQUITETURA_PROJETO.md`: mapa de pastas (seção 2), classes base (`EntityBase`, `PlayerBase`, `EnemyBase`, `BossBase`, `SpellData`) e como criar vocações, monstros, chefões e magias. Siga o que está lá antes de qualquer outra regra.
+- `tibia-back-end/docs/ESQUEMA_BANCO.md`: todas as tabelas do banco, colunas, chaves e ligações, e qual parte da API usa cada uma. Consulte antes de mexer no banco ou na API, em vez de procurar no banco.
 
 ## Skills de Godot
 
@@ -31,6 +32,8 @@ Regras que valem sempre:
 - Não mova nem renomeie arquivos existentes e não rode `scripts/audit_project.py` sem o Fabio pedir.
 - Dentro das pastas acima, use o padrão da skill: uma coisa nova = uma pasta com cena e script do mesmo nome; dados em `Resource` (`.tres`) separados da cena.
 - Dados do jogo no banco ficam nas tabelas `home_*` do site: pode acrescentar colunas anuláveis e linhas novas (como as migrações 008 e 009), mas nunca mude nem apague colunas ou linhas que o site já tem. Tabela que o site não tem (talentos) nasce como `home_*` também. Toda migração de conteúdo traz o seu desfazer em `tibia-back-end/migrations/undo/`.
+- Toda migração nova em `tibia-back-end/migrations/` atualiza `tibia-back-end/docs/ESQUEMA_BANCO.md` no mesmo PR.
+- Antes de mudar o banco: backup (branch no Neon), mostrar ao Fabio o que muda e esperar o sim.
 - Nunca grave senha, endereço do banco ou chave de API em arquivos do repositório. O `.env` fica fora do git.
 
 ## Skills que não foram copiadas
