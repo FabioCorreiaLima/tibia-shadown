@@ -31,9 +31,10 @@ import { monsterRoutes } from "./modules/monsters/monster.routes.js";
 import { spellRoutes } from "./modules/spells/spell.routes.js";
 import { marketRoutes } from "./modules/market/market.routes.js";
 import { rankingRoutes } from "./modules/ranking/ranking.routes.js";
+import { duelRoutes } from "./modules/duels/duel.routes.js";
 import { eventRoutes } from "./modules/events/events.routes.js";
 import { goldRoutes } from "./modules/gold/gold.routes.js";
-import { GameWorld, type RaidPay } from "./realtime/game-world.js";
+import { GameWorld, type DuelRunner, type RaidPay } from "./realtime/game-world.js";
 import { WORLD_RULES } from "./realtime/world-rules.js";
 
 import { realtimeRoutes } from "./realtime/realtime.routes.js";
@@ -94,6 +95,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   if (s.spells) await app.register(spellRoutes, { spells: s.spells });
   if (s.market) await app.register(marketRoutes, { market: s.market });
   if (s.ranking) await app.register(rankingRoutes, { ranking: s.ranking });
+  if (s.duels) await app.register(duelRoutes, { duels: s.duels });
   await app.register(eventRoutes, { clock: s.clock });
   if (s.gold) await app.register(goldRoutes, { gold: s.gold });
   if (s.content) await app.register(contentRoutes, { content: s.content });
@@ -104,7 +106,9 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
     goldBalance: s.gold && gold > 0 ? await s.gold.grant(playerId, gold, "raid", ref) : null,
     gemsBalance: gems > 0 ? (await s.gems.rewardRaid(playerId, ref, gems)).balance : null,
   });
-  const world = new GameWorld(s.stages, clock, WORLD_RULES, s.guilds, raidPay);
+  // A ranked duel the challenged character accepted: fought, saved and paid by the duel service.
+  const duelRunner: DuelRunner | null = s.duels ? (a, b) => s.duels!.fight(a, b) : null;
+  const world = new GameWorld(s.stages, clock, WORLD_RULES, s.guilds, raidPay, undefined, duelRunner);
   app.decorate("gameWorld", world);
   if (s.guildService) {
     // Joining or leaving updates the guild chat of a character who is online.

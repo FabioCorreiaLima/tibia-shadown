@@ -13,6 +13,10 @@ import { WorldRaid, type RaidEnd } from "./world-raid.js";
 export type RaidPay = (playerId: number, gold: number, gems: number, ref: string) =>
   Promise<{ goldBalance: number | null; gemsBalance: number | null }>;
 
+/** Fights a ranked duel the challenged character accepted; throws an AppError when it can't happen. */
+export type DuelRunner = (challengerId: number, opponentId: number) =>
+  Promise<{ winnerId: number | null; challenger: { name: string }; opponent: { name: string } } & Record<string, unknown>>;
+
 /** The socket as the world sees it: something to send to and to close. */
 export interface Connection {
   send(message: ServerMessage): void;
@@ -39,6 +43,8 @@ interface Session {
   chat: RateWindow;
   portal: RateWindow;
   raidHits: RateWindow;
+  duelInvites: RateWindow;
+  dueling: boolean;
   departing: boolean;
   guild: { id: number; name: string } | null;
   stage: { id: string; enteredAt: number; danger: number } | null;
@@ -54,6 +60,8 @@ interface Session {
 export class GameWorld {
   private readonly sessions = new Map<number, Session>();
   private timer: NodeJS.Timeout | null = null;
+  /** Open ranked duel invites, by the character who was challenged. */
+  private readonly duelInvites = new Map<number, { from: number; expiresAt: number }>();
 
   constructor(
     private readonly stages: StageService,
@@ -62,6 +70,7 @@ export class GameWorld {
     private readonly guilds: GuildRepository | null = null,
     private readonly raidPay: RaidPay | null = null,
     readonly raid: WorldRaid = new WorldRaid(),
+    private readonly duels: DuelRunner | null = null,
   ) {}
 
   start() {
@@ -117,6 +126,8 @@ export class GameWorld {
       chat: new RateWindow(this.rules.chat.burst, this.rules.chat.windowMs),
       portal: new RateWindow(this.rules.portal.burst, this.rules.portal.windowMs),
       raidHits: new RateWindow(this.rules.raidHits.burst, this.rules.raidHits.windowMs),
+      duelInvites: new RateWindow(this.rules.duel.burst, this.rules.duel.windowMs),
+      dueling: false,
       departing: false,
       guild: null,
       stage: null,
@@ -149,6 +160,8 @@ export class GameWorld {
         case "portal_countdown": return this.portalCountdown(s, message.stageId);
         case "portal_cancel": return this.portalCancel(s);
         case "raid_hit": return this.raidHit(s, message.id);
+        case "duel_invite": return this.duelInvite(s, message.to);
+        case "duel_answer": return await this.duelAnswer(s, message.from, message.accept);
         case "ping": return s.conn.send({ t: "pong", at: message.at, serverTime: this.now() });
         case "hello": return s.conn.send({ t: "error", code: "ALREADY_IN", message: "Already connected" });
       }
@@ -161,6 +174,7 @@ export class GameWorld {
   /** Sends each room the latest positions of everyone in it. */
   tick() {
     this.raidTick();
+    this.expireDuelInvites();
     const byRoom = new Map<string, Session[]>();
     for (const s of this.sessions.values()) {
       if (s.room !== TOWN) continue;
@@ -236,6 +250,104 @@ export class GameWorld {
         this.sessions.get(p.playerId)?.conn.send({ t: "raid_reward", gold: p.gold, gems: p.gems, ...paid });
       } catch {
         // One failed payment must not stop the others.
+      }
+    }
+  }
+
+  // --- Ranked duels ---------------------------------------------------------
+
+  /** Can stand in a duel now: in town, not in a stage, not leaving, not already in one. */
+  private freeForDuel(s: Session | undefined): s is Session {
+    return !!s && s.room === TOWN && !s.stage && !s.departing && !s.dueling;
+  }
+
+  /** Asks another character in town for a ranked duel. They have a few seconds to answer. */
+  private duelInvite(s: Session, toId: number) {
+    if (!this.duels) throw new AppError("Duels are not open", 503, "DUELS_CLOSED");
+    if (toId === s.id) throw new AppError("You can't duel yourself", 422, "DUEL_SELF");
+    if (!this.freeForDuel(s)) throw new AppError("You can only duel in town", 409, "DUEL_NOT_FREE");
+    if (!s.duelInvites.hit(this.now())) return;
+    const target = this.sessions.get(toId);
+    if (!this.freeForDuel(target)) {
+      s.conn.send({ t: "duel_declined", by: toId, name: this.sessions.get(toId)?.name ?? "", reason: "busy" });
+      return;
+    }
+    const open = this.duelInvites.get(toId);
+    if (open && open.expiresAt > this.now()) {
+      s.conn.send({ t: "duel_declined", by: toId, name: target.name, reason: "busy" });
+      return;
+    }
+    // One open invite per challenger: a new one replaces the old.
+    for (const [to, invite] of this.duelInvites) {
+      if (invite.from === s.id) {
+        this.duelInvites.delete(to);
+        this.sessions.get(to)?.conn.send({ t: "duel_cancel", from: s.id });
+      }
+    }
+    const expiresAt = this.now() + this.rules.duel.inviteSeconds * 1000;
+    this.duelInvites.set(toId, { from: s.id, expiresAt });
+    target.conn.send({ t: "duel_invited", from: s.id, name: s.name, level: s.level, expiresAt });
+    s.conn.send({ t: "duel_sent", to: toId, name: target.name, expiresAt });
+  }
+
+  /** The challenged character's answer. On a yes the server fights the duel and tells both. */
+  private async duelAnswer(s: Session, fromId: number, accept: boolean) {
+    const invite = this.duelInvites.get(s.id);
+    if (!invite || invite.from !== fromId || invite.expiresAt <= this.now()) {
+      throw new AppError("This invite is no longer open", 409, "DUEL_EXPIRED");
+    }
+    this.duelInvites.delete(s.id);
+    const challenger = this.sessions.get(fromId);
+    if (!challenger) throw new AppError("The other character left", 409, "DUEL_EXPIRED");
+    if (!accept) {
+      challenger.conn.send({ t: "duel_declined", by: s.id, name: s.name, reason: "declined" });
+      return;
+    }
+    if (!this.duels || !this.freeForDuel(challenger) || !this.freeForDuel(s)) {
+      challenger.conn.send({ t: "duel_declined", by: s.id, name: s.name, reason: "busy" });
+      s.conn.send({ t: "duel_declined", by: fromId, name: challenger.name, reason: "busy" });
+      return;
+    }
+    challenger.dueling = true;
+    s.dueling = true;
+    try {
+      const duel = await this.duels(fromId, s.id);
+      for (const o of [challenger, s]) if (this.sessions.get(o.id) === o) o.conn.send({ t: "duel_result", duel });
+      const winner = duel.winnerId === fromId ? duel.challenger.name : duel.winnerId === s.id ? duel.opponent.name : null;
+      const loser = duel.winnerId === fromId ? duel.opponent.name : duel.challenger.name;
+      this.broadcast(TOWN, { t: "system", text: winner
+        ? `${winner} venceu ${loser} num duelo ranqueado.`
+        : `${duel.challenger.name} e ${duel.opponent.name} empataram num duelo ranqueado.` });
+    } catch (err) {
+      const reason = err instanceof AppError ? err.code : "SERVER_ERROR";
+      challenger.conn.send({ t: "duel_declined", by: s.id, name: s.name, reason });
+      s.conn.send({ t: "duel_declined", by: fromId, name: challenger.name, reason });
+    } finally {
+      challenger.dueling = false;
+      s.dueling = false;
+    }
+  }
+
+  private expireDuelInvites() {
+    const now = this.now();
+    for (const [to, invite] of this.duelInvites) {
+      if (invite.expiresAt > now) continue;
+      this.duelInvites.delete(to);
+      const target = this.sessions.get(to);
+      this.sessions.get(invite.from)?.conn.send({ t: "duel_declined", by: to, name: target?.name ?? "", reason: "expired" });
+      target?.conn.send({ t: "duel_cancel", from: invite.from });
+    }
+  }
+
+  /** A character who leaves takes their invites with them. */
+  private dropDuelInvites(playerId: number) {
+    for (const [to, invite] of this.duelInvites) {
+      if (to === playerId) {
+        this.duelInvites.delete(to);
+        this.sessions.get(invite.from)?.conn.send({ t: "duel_declined", by: to, name: "", reason: "left" });
+      } else if (invite.from === playerId) {
+        this.duelInvites.delete(to);
+        this.sessions.get(to)?.conn.send({ t: "duel_cancel", from: playerId });
       }
     }
   }
@@ -374,6 +486,7 @@ export class GameWorld {
 
   private remove(s: Session) {
     this.sessions.delete(s.id);
+    this.dropDuelInvites(s.id);
     this.broadcast(s.room, { t: "left", id: s.id }, s.id);
   }
 

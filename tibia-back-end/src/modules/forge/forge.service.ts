@@ -34,6 +34,11 @@ export class ForgeService {
     return { rules: FORGE_RULES, upgrades };
   }
 
+  /** Tiers of a character's forged items, for other services (ownership already checked). */
+  tiers(playerId: number) {
+    return this.forge.list(playerId);
+  }
+
   async tryUpgrade(accountId: number, playerId: number, itemKey: string) {
     await this.players.getOwned(accountId, playerId);
     const item = (await this.content.get()).items[itemKey];

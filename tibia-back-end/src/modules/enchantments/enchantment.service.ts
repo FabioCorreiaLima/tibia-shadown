@@ -103,6 +103,11 @@ export class EnchantmentService {
   }
 
   /** Only the ones still running, with the item they are on and the seconds left. */
+  /** Enchantments still running, for other services (ownership already checked). */
+  activeFor(playerId: number) {
+    return this.active(playerId);
+  }
+
   private async active(playerId: number) {
     const now = this.now();
     return (await this.enchantments.list(playerId))
