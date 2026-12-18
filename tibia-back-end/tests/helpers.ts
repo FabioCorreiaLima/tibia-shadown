@@ -11,6 +11,8 @@ import { InMemoryStageRepository } from "../src/modules/stages/stage.memory-repo
 import { StageService } from "../src/modules/stages/stage.service.js";
 import { InMemoryGemRepository } from "../src/modules/gems/gem.memory-repository.js";
 import { GemService } from "../src/modules/gems/gem.service.js";
+import { InMemoryDailyTaskRepository } from "../src/modules/daily-tasks/daily-task.memory-repository.js";
+import { DailyTaskService } from "../src/modules/daily-tasks/daily-task.service.js";
 import { DjangoPasswordHasher } from "../src/shared/security/django-password.js";
 import { InMemoryPasswordResetRepository } from "../src/modules/auth/password-reset.repository.js";
 import { PasswordResetService } from "../src/modules/auth/password-reset.service.js";
@@ -47,6 +49,8 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const resetCodes = new InMemoryPasswordResetRepository();
   const gemRepo = new InMemoryGemRepository();
   const gems = new GemService(gemRepo, players);
+  const dailyTaskRepo = new InMemoryDailyTaskRepository();
+  const dailyTasks = new DailyTaskService(dailyTaskRepo, players, gems, options.clock);
   const guildRepo = new InMemoryGuildRepository();
   // One world and no cities, enough for the game's world list.
   const worldRepo: WorldRepository = {
@@ -61,8 +65,9 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     resets: new PasswordResetService(users, resetCodes, hasher, mailer, uow, options.clock),
     players,
     gameState: new GameStateService(new InMemoryGameStateRepository(), players),
-    stages: new StageService(stageRepo, players, gems, options.clock),
+    stages: new StageService(stageRepo, players, gems, options.clock, dailyTasks),
     gems,
+    dailyTasks,
     vocations,
     content: new ContentService(options.content ?? new InMemoryContentRepository()),
     guilds: guildRepo,
@@ -76,5 +81,5 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     services,
     clock: options.clock,
   });
-  return { app, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo };
+  return { app, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, dailyTaskRepo };
 }

@@ -207,6 +207,7 @@ que se roda à mão.
 | 009 | vocações e magias do jogo em `home_vocation` (6 colunas novas) e `home_spells` (4 colunas novas e 38 magias) e a árvore de talentos em `home_talent_tree` e `home_talent_node` (fase 3). Gerada por `tools/content/build_vocations_spells_migration.py` |
 | 010 | 2 talentos novos em `home_talent_node` (Faro de Caçador e Regeneração), que substituem as melhorias de depois da caçada. Gerada pelo mesmo script |
 | 011 | 3 fases novas em `game_stage`: Mina Abandonada, Caverna de Cristal e Campo de Cinzas |
+| 012 | tarefas diárias: cria `home_daily_task` (8 tarefas) e `home_daily_task_progress` |
 
 ### Render com o Blueprint (recomendado)
 

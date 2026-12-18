@@ -1,5 +1,5 @@
 /** Why gems were added or taken; kept with every change in game_gem_ledger. */
-export type GemReason = "welcome" | "stage_clear" | "first_clear" | "revive";
+export type GemReason = "welcome" | "stage_clear" | "first_clear" | "revive" | "daily_task";
 
 export interface GemChange {
   /** False when nothing changed: a one-time change already happened, or there were too few gems. */

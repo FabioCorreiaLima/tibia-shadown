@@ -32,11 +32,15 @@ endereço do banco aqui.
 **Migração 010 aplicada** em 2026-12-18: 2 nós novos em `home_talent_node`
 (`hunter_instinct` e `regeneration`), 17 no total, e `home_content_version` 3.
 
-**Migração 011 ainda não aplicada:** `011_mine_cave_ash_stages.sql` só chega ao
-banco quando a API for publicada. Ela não cria nem muda colunas: insere 3 linhas
-em `game_stage` (`mina_abandonada` nível 72, `caverna_de_cristal` nível 80 e
-`campo_de_cinzas` nível 90, `sort_order` 17 a 19), e o banco passa a ter 19
-fases. Desfazer: `migrations/undo/011_undo.sql`.
+**Migração 011 aplicada** em 2026-12-18: 3 linhas em `game_stage`
+(`mina_abandonada` nível 72, `caverna_de_cristal` nível 80 e `campo_de_cinzas`
+nível 90), 19 fases no total.
+
+**Migração 012 (tarefas diárias):** cria `home_daily_task` (as tarefas que podem
+ser sorteadas, 8 hoje) e `home_daily_task_progress` (as 3 tarefas de cada
+personagem por dia e o progresso). Não muda nenhuma tabela que já existe. As
+gemas pagas entram em `game_gem_ledger` com `reason = 'daily_task'` e `ref =
+'<dia>:<tarefa>'`. Desfazer: `migrations/undo/012_undo.sql`.
 
 **Mantenha atualizado:** todo PR que muda o banco (arquivo novo em
 `tibia-back-end/migrations/`) atualiza este arquivo no mesmo PR.
@@ -87,7 +91,7 @@ name text!, applied_at timestamptz!
 ```
 
 ### game_stage
-As fases do modo caça (16 hoje, 19 depois da migração 011). API: stages.
+As fases do modo caça (19 hoje). API: stages.
 - PK(id)
 ```
 id varchar(64)!, title varchar(120)!, description text!, level_required int!, sort_order int!, available bool!, created_at timestamptz!
@@ -134,6 +138,7 @@ Cada ganho ou gasto de gemas, com o saldo depois. API: gems.
 ```
 id bigint!, player_id bigint!, amount int!, reason varchar(32)!, ref varchar(96), balance_after int!, created_at timestamptz!
 ```
+`reason`: welcome, stage_clear, first_clear, revive, daily_task.
 
 ### game_password_reset
 Códigos de "Esqueci a senha" (só o hash do código). API: auth.
@@ -410,6 +415,23 @@ Pagamentos de VIP e produtos. Sem API.
 - PK(id); player_id -> home_player
 ```
 id bigint!, product varchar(255)!, status varchar(20)!, amount numeric(10,2)!, transaction_date timestamptz!, payment_date timestamptz, qrcode text, payment_code text, payment_id text, vip_days int!, player_id bigint!, email_sent bool!, extra_data jsonb, vocation_applied bool!
+```
+
+## Tarefas diárias (`home_*`)
+
+### home_daily_task
+As tarefas que a API pode sortear. Migração 012. API: daily-tasks.
+- PK(game_key); kind em ('kills', 'clears', 'runs')
+```
+game_key varchar(32)!, game_order smallint!, title varchar(80)!, description text!, kind varchar(16)!, target int!, min_level int!, reward_gems int!, active boolean!
+```
+
+### home_daily_task_progress
+As 3 tarefas de cada personagem no dia (dia de Brasília) e quanto já fez.
+Migração 012. API: daily-tasks.
+- PK(player_id, day, task_key); player_id -> home_player (cascade); task_key -> home_daily_task
+```
+player_id bigint!, day date!, task_key varchar(32)!, slot smallint!, progress int!, claimed_at timestamptz, updated_at timestamptz!
 ```
 
 ## Combate e viagem do site (`home_*`, sem API)
