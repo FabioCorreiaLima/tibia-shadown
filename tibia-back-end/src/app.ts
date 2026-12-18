@@ -16,6 +16,7 @@ import { gemRoutes } from "./modules/gems/gem.routes.js";
 import { dailyTaskRoutes } from "./modules/daily-tasks/daily-task.routes.js";
 import { dailyCreatureRoutes } from "./modules/daily-creature/daily-creature.routes.js";
 import { enchantmentRoutes } from "./modules/enchantments/enchantment.routes.js";
+import { guildRoutes } from "./modules/guilds/guild.routes.js";
 import { forgeRoutes } from "./modules/forge/forge.routes.js";
 import { idleTrainingRoutes } from "./modules/idle-training/idle-training.routes.js";
 import { dailyBossRoutes } from "./modules/daily-boss/daily-boss.routes.js";
@@ -91,6 +92,11 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   // The online world lives in the same process, behind the same login.
   const world = new GameWorld(s.stages, clock, WORLD_RULES, s.guilds);
   app.decorate("gameWorld", world);
+  if (s.guildService) {
+    // Joining or leaving updates the guild chat of a character who is online.
+    s.guildService.onMembershipChange = (playerId) => world.refreshGuild(playerId);
+    await app.register(guildRoutes, { guilds: s.guildService });
+  }
   await app.register(realtimeRoutes, { world, players: s.players });
   app.addHook("onReady", async () => world.start());
   app.addHook("preClose", async () => world.stop());

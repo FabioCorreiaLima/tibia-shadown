@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import WebSocket from "ws";
 import { buildTestApp } from "./helpers.js";
-import type { InMemoryGuildRepository } from "../src/modules/guilds/guild.repository.js";
+import type { InMemoryGuildRepository } from "../src/modules/guilds/guild.memory-repository.js";
 
 let app: FastifyInstance;
 let guilds: InMemoryGuildRepository;

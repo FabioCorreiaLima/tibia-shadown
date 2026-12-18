@@ -43,6 +43,7 @@ import { IdleTrainingService } from "./modules/idle-training/idle-training.servi
 import { DailyBossService } from "./modules/daily-boss/daily-boss.service.js";
 import { PgContentRepository } from "./modules/content/content.pg-repository.js";
 import { ContentService } from "./modules/content/content.service.js";
+import { GuildService } from "./modules/guilds/guild.service.js";
 import { PgGuildRepository } from "./modules/guilds/guild.pg-repository.js";
 import type { GuildRepository } from "./modules/guilds/guild.repository.js";
 
@@ -73,6 +74,7 @@ export interface AppServices {
   market?: MarketRepository;
   content?: ContentService;
   guilds?: GuildRepository;
+  guildService?: GuildService;
 }
 
 /** Wires the PostgreSQL repositories into the services. The only place that knows both. */
@@ -88,6 +90,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const stageRepo = new PgStageRepository(db);
   const dailyBoss = new DailyBossService(stageRepo, players, gems);
   const content = new ContentService(new PgContentRepository(db));
+  const guildRepo = new PgGuildRepository(db);
   return {
     auth: new AuthService(users, hasher, uow),
     resets: new PasswordResetService(users, new PgPasswordResetRepository(db), hasher, mailer, uow),
@@ -110,6 +113,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     spells,
     market: new PgMarketRepository(db),
     content,
-    guilds: new PgGuildRepository(db),
+    guilds: guildRepo,
+    guildService: new GuildService(guildRepo, players, gems),
   };
 }

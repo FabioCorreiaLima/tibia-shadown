@@ -30,7 +30,8 @@ import type { Mailer } from "../src/shared/mail/mailer.js";
 import type { VocationRepository } from "../src/modules/vocations/vocation.repository.js";
 import { InMemoryContentRepository } from "../src/modules/content/content.memory-repository.js";
 import { ContentService } from "../src/modules/content/content.service.js";
-import { InMemoryGuildRepository } from "../src/modules/guilds/guild.repository.js";
+import { GuildService } from "../src/modules/guilds/guild.service.js";
+import { InMemoryGuildRepository } from "../src/modules/guilds/guild.memory-repository.js";
 import { WorldService } from "../src/modules/world/world.service.js";
 import type { WorldRepository } from "../src/modules/world/world.repository.js";
 
@@ -89,6 +90,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     forge,
     enchantments: new EnchantmentService(new InMemoryEnchantmentRepository(), players, gems, options.clock),
     guilds: guildRepo,
+    guildService: new GuildService(guildRepo, players, gems),
     world: new WorldService(worldRepo),
   };
   const app = await buildApp({
