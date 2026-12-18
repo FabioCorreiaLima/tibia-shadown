@@ -204,7 +204,7 @@ id bigint!, vip_time timestamptz, lastday int!, account_type smallint!, coins in
 ```
 
 ### home_player
-Personagem. Vida e mana (atuais e máximas) são por personagem; hoje a API cria
+Personagem. A classificação (API ranking) lê `level`, `experience` e `vocation_id` daqui, sem tabela própria: ordena por nível, depois experiência, depois id, e divide em faixas de nível (1 a 9, 10 a 29, 30 a 59, 60+). Vida e mana (atuais e máximas) são por personagem; hoje a API cria
 todos com 150 e 55 (`players/player.defaults.ts`). `movement_speed_to_travel`
 é a velocidade de viagem do mapa do site, não a de andar no jogo. Muitas
 colunas `*_minimized` e `tutorial_*` são só da tela do site. API: players,

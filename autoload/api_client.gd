@@ -365,6 +365,20 @@ func create_guild(guild_name: String, description: String) -> Dictionary:
 	return result
 
 
+# --- Ranking ----------------------------------------------------------------
+
+## Characters by level in one level range ("todos", "1-9", "10-29", "30-59", "60+").
+func ranking(bracket: String = "todos", page_size: int = 30) -> Dictionary:
+	return await request("GET", "/ranking?bracket=%s&pageSize=%d" % [bracket.uri_encode(), page_size], null, false)
+
+
+## Where the active character stands in their own level range and overall.
+func my_ranking() -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	return await request("GET", "/players/%d/ranking" % int(active_player.id))
+
+
 # --- Player market --------------------------------------------------------
 # Offers are paid in gems, which only the server moves. The bag stays in the
 # game: it gives up an item once the server takes the offer, and receives one
