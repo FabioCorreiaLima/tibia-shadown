@@ -43,9 +43,9 @@ export async function stageRoutes(app: FastifyInstance, opts: { stages: StageSer
   app.post("/players/:id/stages/:stageId/runs", { preHandler: requireAuth }, async (request, reply) => {
     const params = idParam.extend({ stageId }).parse(request.params);
     const body = runBody.parse(request.body);
-    const { result, progress, gems, experience, dailyBossGems } = await opts.stages.finishRun(
+    const { result, progress, gems, experience, dailyBossGems, events } = await opts.stages.finishRun(
       currentUser(request).accountId, params.id, params.stageId, body.runId, body.cleared, body.kills);
-    return reply.status(201).send({ ...progress, run: result, gems, experience, dailyBossGems });
+    return reply.status(201).send({ ...progress, run: result, gems, experience, dailyBossGems, events });
   });
 
   // Getting back up after falling costs gems; the server checks the run and the balance.

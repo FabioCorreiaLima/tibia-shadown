@@ -75,6 +75,8 @@ export interface AppServices {
   spells?: SpellRepository;
   market?: MarketService;
   ranking?: RankingService;
+  /** Replaced in tests; the timed events read it. */
+  clock?: () => number;
   content?: ContentService;
   guilds?: GuildRepository;
   guildService?: GuildService;

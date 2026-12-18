@@ -11,6 +11,7 @@ signal sync_failed(message: String)
 ## The active character's gems, as the server counts them.
 signal gems_changed(gems: int)
 signal daily_creature_changed(creature: Dictionary)
+signal timed_events_changed(events: Dictionary)
 signal idle_training_changed(status: Dictionary)
 signal daily_boss_changed(boss: Dictionary)
 signal forge_changed(tiers: Dictionary)
@@ -47,6 +48,8 @@ var revive_cost := 15
 ## Today's creature from the server ({family, name, description,
 ## experienceMultiplier}); empty until known or when there is none.
 var daily_creature: Dictionary = {}
+## Last answer of GET /events: {active: [...], upcoming: [...]}, each with title, description and when.
+var timed_events: Dictionary = {}
 var _daily_creature_day := ""
 ## Danger levels: what the server allows per stage and the level of the trip
 ## being played (0 = normal). The rules mirror the server's DANGER_RULES.
@@ -265,6 +268,31 @@ func refresh_daily_creature() -> Dictionary:
 	if result.ok and result.data is Dictionary:
 		set_daily_creature(result.data)
 	return result
+
+
+# --- Timed events ----------------------------------------------------------
+
+## Asks the server which timed events run now and which come next; needs no
+## login. Keeps the last answer when the server can't be reached.
+func refresh_timed_events() -> Dictionary:
+	var result := await request("GET", "/events", null, false)
+	if result.ok and result.data is Dictionary:
+		timed_events = result.data
+		timed_events_changed.emit(timed_events)
+	return result
+
+
+## One line for the town banner: the running event, else the next one.
+func timed_event_text(events: Dictionary) -> String:
+	var active: Array = events.get("active", []) if events.get("active") is Array else []
+	if not active.is_empty() and active[0] is Dictionary:
+		var e: Dictionary = active[0]
+		return "%s agora: %s Vale %s." % [str(e.get("title", "")), str(e.get("description", "")), str(e.get("when", ""))]
+	var upcoming: Array = events.get("upcoming", []) if events.get("upcoming") is Array else []
+	if not upcoming.is_empty() and upcoming[0] is Dictionary:
+		var n: Dictionary = upcoming[0]
+		return "Próximo evento: %s, %s." % [str(n.get("title", "")), str(n.get("when", ""))]
+	return ""
 
 
 # --- Daily boss --------------------------------------------------------------
