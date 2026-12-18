@@ -43,14 +43,49 @@ func _run() -> void:
 	_check(um.charges_used == 1, "full bar opens a choice")
 	_check(paused, "choice pauses the stage")
 	var offers: Array = book.spell_offers()
-	var learn = offers.filter(func(o): return o.kind == 0)
-	var damage = offers.filter(func(o): return o.kind == 1)
+	var learn = offers.filter(func(o): return o.kind == SpellUpgrade.Kind.LEARN)
+	var stars = offers.filter(func(o): return o.kind == SpellUpgrade.Kind.STAR)
 	_check(learn.size() > 0, "offers a new spell")
-	_check(damage.size() > 0, "offers more damage")
-	var before: float = book._copies[first].damage
-	book.apply_upgrade(damage[0])
-	_check(book._copies[first].damage > before, "damage pick raises damage")
+	# Exori Hur follows the list's stars: +1 shot, +10% speed, +20% speed and damage, +1 shot.
+	_check(first == "exori hur", "knight starts with Exori Hur")
+	_check(stars.size() == 1 and offers.filter(func(o): return o.kind == SpellUpgrade.Kind.DAMAGE).is_empty(),
+		"a spell with stars offers only its next star")
+	_check(stars.size() == 1 and stars[0].description.begins_with("⭐ 2: +1 disparo adicional"), "star 2 shows the list's text")
+	var base: SpellData = book._source[first]
+	book.apply_upgrade(stars[0])
 	_check(book.rank(first) == 2, "rank goes up")
+	_check(book._copies[first].projectile_count == 2, "star 2 adds a shot")
+	for i in 3:
+		var next_star = book.spell_offers().filter(func(o): return o.kind == SpellUpgrade.Kind.STAR and o.spell == base)
+		_check(next_star.size() == 1, "offers star %d" % (i + 3))
+		if next_star.size() == 1:
+			book.apply_upgrade(next_star[0])
+	var top: SpellData = book._copies[first]
+	_check(book.rank(first) == 5, "reaches star 5")
+	_check(top.projectile_count == 3, "two extra shots at star 5")
+	_check(is_equal_approx(top.projectile_speed, base.projectile_speed * 1.3), "+10% and +20% shot speed")
+	_check(is_equal_approx(top.damage, base.damage * 1.2), "+20% damage at star 4")
+	_check(book.spell_offers().filter(func(o): return o.spell == base).is_empty(), "no picks after star 5")
+	# star sums of other spells of the list
+	var amp: SpellData = load("res://abilities/spells/knight/exori_amp_kor.tres")
+	var amp_top: SpellData = book.improved_copy(amp, {"stars": 5})
+	_check(amp_top.chain_jumps == amp.chain_jumps + 2, "Exori Amp Kor: +2 hits")
+	_check(is_equal_approx(amp_top.cooldown, amp.cooldown - 2.0), "Exori Amp Kor: -2 s")
+	_check(is_equal_approx(amp_top.damage, amp.damage * 1.45), "Exori Amp Kor: +15% and +30% damage")
+	var flam: SpellData = load("res://abilities/spells/sorcerer/exevo_gran_mas_flam.tres")
+	_check(is_equal_approx(book.improved_copy(flam, {"stars": 5}).damage, flam.damage * 1.5), "Exevo Gran Mas Flam: +5+10+15+20%")
+	# the extra shots leave the caster as separate effects
+	var effects_before := current_scene.get_children().filter(func(c): return c is SpellEffect).size()
+	var shot: SpellData = book._copies[first]
+	book.caster._cooldown_remaining.erase(shot)
+	var enemy := Node2D.new()
+	enemy.add_to_group(&"enemy")
+	current_scene.add_child(enemy)
+	enemy.global_position = current_scene.get_node("%Player").global_position + Vector2(200, 0)
+	book.caster.cast_spell(shot, enemy)
+	var effects_after := current_scene.get_children().filter(func(c): return c is SpellEffect).size()
+	_check(effects_after - effects_before == 3, "star 5 Exori Hur fires three shots")
+	enemy.queue_free()
 	book.apply_upgrade(learn[0])
 	_check(book.order.size() == 2, "learned a second spell")
 	print("spells: ", book.order, " ranks ", book.order.map(func(k): return book.rank(k)))

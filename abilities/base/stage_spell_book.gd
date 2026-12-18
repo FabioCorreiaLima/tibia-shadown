@@ -1,8 +1,10 @@
 extends Node
 class_name StageSpellBook
 ## The spells the player picked during one stage. Each pick teaches a spell
-## or raises its rank (more damage, bigger area, faster recharge). Learned
-## spells are cast on their own whenever an enemy is in reach.
+## or raises its rank. Spells with stars (the list's power-ups, see
+## SpellData.star_effects) go up one star per pick, star 5 at most; the others
+## get more damage, a bigger area or a faster recharge. Learned spells are
+## cast on their own whenever an enemy is in reach.
 
 signal spells_changed
 
@@ -24,7 +26,7 @@ const ORBIT_FALLBACK_SCREEN_RADIUS := 480.0
 
 var player: Node2D
 var caster: SpellCasterComponent
-var learned: Dictionary = {}          # spell_name -> {"damage": n, "area": n, "cooldown": n}
+var learned: Dictionary = {}          # spell_name -> {"damage": n, "area": n, "cooldown": n, "stars": n}
 var order: Array[String] = []         # spell_name in the order they were learned
 var _source: Dictionary = {}          # spell_name -> original SpellData
 var _copies: Dictionary = {}          # spell_name -> improved SpellData in use
@@ -100,7 +102,7 @@ func learn(spell: SpellData) -> void:
 		return
 	_source[spell.spell_name] = spell
 	order.append(spell.spell_name)
-	learned[spell.spell_name] = {"damage": 0, "area": 0, "cooldown": 0}
+	learned[spell.spell_name] = {"damage": 0, "area": 0, "cooldown": 0, "stars": 1}
 	_refresh(spell.spell_name)
 
 
@@ -115,6 +117,8 @@ func rank(spell_name: String) -> int:
 	if not learned.has(spell_name):
 		return 0
 	var ups: Dictionary = learned[spell_name]
+	if (_source[spell_name] as SpellData).has_stars():
+		return int(ups["stars"])
 	return 1 + int(ups["damage"]) + int(ups["area"]) + int(ups["cooldown"])
 
 
@@ -170,11 +174,17 @@ func apply_upgrade(upgrade: SpellUpgrade) -> void:
 			improve(upgrade.spell.spell_name, "area")
 		SpellUpgrade.Kind.COOLDOWN:
 			improve(upgrade.spell.spell_name, "cooldown")
+		SpellUpgrade.Kind.STAR:
+			var key := upgrade.spell.spell_name
+			if learned.has(key) and int(learned[key]["stars"]) < upgrade.spell.max_stars():
+				improve(key, "stars")
 
 
 ## A copy of the spell with its improvements and the talent bonuses applied.
 ## Spells in a stage cost no mana; their recharge time limits them.
 func improved_copy(spell: SpellData, ups: Dictionary) -> SpellData:
+	if spell.has_stars():
+		return _starred_copy(spell, int(ups.get("stars", 1)))
 	var s := spell.duplicate() as SpellData
 	var dmg := 1.0 + DAMAGE_STEP * float(ups.get("damage", 0))
 	s.mana_cost = 0.0
@@ -193,6 +203,34 @@ func improved_copy(spell: SpellData, ups: Dictionary) -> SpellData:
 	return s
 
 
+## A copy of a spell with stars: what stars 2 to `stars` add, summed on the
+## base values (two stars of +10% damage = +20%), plus the talent bonuses.
+func _starred_copy(spell: SpellData, stars: int) -> SpellData:
+	var total := star_totals(spell, stars)
+	var s := spell.duplicate() as SpellData
+	s.mana_cost = 0.0
+	s.damage = spell.damage * (1.0 + float(total["damage"])) * (1.0 + float(_talents.get("spell_damage", 0.0)))
+	s.heal_amount = spell.heal_amount * (1.0 + float(_talents.get("heal", 0.0)))
+	s.area_radius = spell.area_radius * (1.0 + float(_talents.get("spell_area", 0.0)))
+	s.projectile_count = spell.projectile_count + int(total["projectiles"])
+	s.projectile_speed = spell.projectile_speed * (1.0 + float(total["speed"]))
+	s.chain_jumps = spell.chain_jumps + int(total["chain_hits"])
+	var cd := spell.cooldown - float(total["cooldown"])
+	cd *= 1.0 - minf(0.5, float(_talents.get("cooldown", 0.0)))
+	s.cooldown = maxf(minf(MIN_COOLDOWN, spell.cooldown), cd)
+	return s
+
+
+## What stars 2 to `stars` of the spell add together.
+static func star_totals(spell: SpellData, stars: int) -> Dictionary:
+	var total := {"damage": 0.0, "cooldown": 0.0, "projectiles": 0, "speed": 0.0, "chain_hits": 0}
+	for i in clampi(stars - 1, 0, spell.star_effects.size()):
+		var effect: Dictionary = spell.star_effects[i]
+		for key in effect:
+			total[key] = total.get(key, 0) + effect[key]
+	return total
+
+
 static func spell_title(spell: SpellData) -> String:
 	return spell.display_name if not spell.display_name.is_empty() else spell.spell_name.capitalize()
 
@@ -204,6 +242,10 @@ func spell_offers() -> Array[SpellUpgrade]:
 	for key in order:
 		var spell: SpellData = _source[key]
 		var now: SpellData = _copies[key]
+		if spell.has_stars():
+			if int(learned[key]["stars"]) < spell.max_stars():
+				out.append(_make_offer(spell, SpellUpgrade.Kind.STAR))
+			continue
 		if spell.orbit:
 			# The ring grows until it fills the screen, whatever else was picked.
 			if not orbit_at_max(key):
@@ -251,11 +293,19 @@ func _describe(spell: SpellData, kind: SpellUpgrade.Kind) -> String:
 		if spell.cast_type in AREA_TYPES:
 			parts.append("Área %d" % roundi(s.area_radius))
 		parts.append("Recarga %s" % _secs(s.cooldown))
+		if s.projectile_count > 1:
+			parts.append("Disparos %d" % s.projectile_count)
+		if spell.has_stars() and not spell.power_ups.is_empty():
+			parts.push_front("⭐ 1: " + spell.power_ups[0])
 		return "Nova magia\n" + "\n".join(parts)
 	var ups: Dictionary = learned[spell.spell_name]
 	var now := improved_copy(spell, ups)
 	var next_ups := ups.duplicate()
 	match kind:
+		SpellUpgrade.Kind.STAR:
+			var star := int(ups["stars"]) + 1
+			next_ups["stars"] = star
+			return _describe_star(spell, star, now, improved_copy(spell, next_ups))
 		SpellUpgrade.Kind.DAMAGE:
 			next_ups["damage"] = int(ups["damage"]) + 1
 			var nxt := improved_copy(spell, next_ups)
@@ -272,6 +322,24 @@ func _describe(spell: SpellData, kind: SpellUpgrade.Kind) -> String:
 			next_ups["cooldown"] = int(ups["cooldown"]) + 1
 			var nxt := improved_copy(spell, next_ups)
 			return "-1 s de recarga\nRecarga %s para %s" % [_secs(now.cooldown), _secs(nxt.cooldown)]
+
+
+## "⭐ 3: Aumenta o dano em 10%" and what changes, number by number.
+func _describe_star(spell: SpellData, star: int, now: SpellData, nxt: SpellData) -> String:
+	var lines: Array[String] = []
+	var text := spell.power_ups[star - 1] if star - 1 < spell.power_ups.size() else ""
+	lines.append("⭐ %d: %s" % [star, text])
+	if roundi(nxt.damage) != roundi(now.damage):
+		lines.append("Dano %d para %d" % [roundi(now.damage), roundi(nxt.damage)])
+	if not is_equal_approx(nxt.cooldown, now.cooldown):
+		lines.append("Recarga %s para %s" % [_secs(now.cooldown), _secs(nxt.cooldown)])
+	if nxt.projectile_count != now.projectile_count:
+		lines.append("Disparos %d para %d" % [now.projectile_count, nxt.projectile_count])
+	if roundi(nxt.projectile_speed) != roundi(now.projectile_speed):
+		lines.append("Velocidade %d para %d" % [roundi(now.projectile_speed), roundi(nxt.projectile_speed)])
+	if nxt.chain_jumps != now.chain_jumps:
+		lines.append("Saltos %d para %d" % [now.chain_jumps, nxt.chain_jumps])
+	return "\n".join(lines)
 
 
 static func _secs(v: float) -> String:

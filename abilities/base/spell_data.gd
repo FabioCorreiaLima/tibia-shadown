@@ -47,3 +47,27 @@ enum Element {
 ## chosen (the Exori ring of each vocation). cooldown is the time between
 ## hits and area_radius the size of the ring.
 @export var orbit: bool = false
+## How many shots a PROJECTILE spell fires at once (each at its own enemy
+## when there are enough of them).
+@export_range(1, 10, 1) var projectile_count: int = 1
+## How many times a CHAIN spell jumps after its first hit.
+@export_range(0, 20, 1) var chain_jumps: int = 3
+## The list's star texts (stars 1 to 5): star 1 is what the spell does, the
+## others are its improvements in a stage.
+@export var power_ups: PackedStringArray = PackedStringArray()
+## What stars 2 to 5 do, one Dictionary each, in order. Keys (all optional):
+## "damage" (share of the base damage added, 0.1 = +10%), "cooldown" (seconds
+## taken off), "projectiles" (extra shots), "speed" (share of the base shot
+## speed added) and "chain_hits" (extra chain jumps). Empty: the spell uses
+## the generic picks (+damage, +area, -recharge).
+@export var star_effects: Array[Dictionary] = []
+
+
+## Whether the spell improves star by star (the list's power-ups).
+func has_stars() -> bool:
+	return not star_effects.is_empty()
+
+
+## Highest star the spell can reach (1 = just learned).
+func max_stars() -> int:
+	return 1 + star_effects.size()

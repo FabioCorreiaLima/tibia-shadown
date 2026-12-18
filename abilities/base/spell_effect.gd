@@ -3,9 +3,8 @@ class_name SpellEffect
 
 ## A grenade blows up this long after it lands.
 const GRENADE_FUSE := 3.0
-## A chain spell jumps to the next enemy this often, and at most this many times.
+## A chain spell jumps to the next enemy this often (how many times: SpellData.chain_jumps).
 const CHAIN_STEP := 0.18
-const CHAIN_JUMPS := 3
 
 var spell_data: SpellData
 var caster: EntityBase
@@ -136,7 +135,7 @@ func _process_chain(delta: float) -> void:
 		return
 	_chain_clock = 0.0
 	var next := _next_chain_target()
-	if next == null or _chain_hits > CHAIN_JUMPS:
+	if next == null or _chain_hits > spell_data.chain_jumps:
 		queue_free()
 		return
 	_chain_hit(next)
