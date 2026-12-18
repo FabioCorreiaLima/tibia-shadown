@@ -11,6 +11,7 @@ signal sync_failed(message: String)
 ## The active character's gems, as the server counts them.
 signal gems_changed(gems: int)
 signal daily_creature_changed(creature: Dictionary)
+signal idle_training_changed(status: Dictionary)
 
 const CONFIG_PATH := "user://api.cfg"
 const DEFAULT_BASE_URL := "https://tibia-back-end.onrender.com"
@@ -49,6 +50,10 @@ var _daily_creature_day := ""
 var danger_rules := {"maxLevel": 5, "monsterHealthPerLevel": 0.3, "monsterDamagePerLevel": 0.15, "experiencePerLevel": 0.25, "gemsPerLevel": 2}
 var danger_unlocked: Dictionary = {}
 var current_danger := 0
+## Idle training from the server: {training, elapsedSeconds, experienceReady,
+## rules}. _idle_training_read_at is when it was read, to count on locally.
+var idle_training: Dictionary = {}
+var _idle_training_read_at := 0.0
 
 
 func _ready() -> void:
@@ -244,6 +249,66 @@ func refresh_daily_creature() -> Dictionary:
 	if result.ok and result.data is Dictionary:
 		set_daily_creature(result.data)
 	return result
+
+
+# --- Idle training -----------------------------------------------------------
+
+## Reads whether the active character is training at the camp and what it earned.
+func refresh_idle_training() -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	var result := await request("GET", "/players/%d/training" % int(active_player.id))
+	if result.ok and result.data is Dictionary:
+		set_idle_training(result.data)
+	return result
+
+
+func start_idle_training() -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	var result := await request("POST", "/players/%d/training/start" % int(active_player.id), {})
+	if result.ok and result.data is Dictionary:
+		set_idle_training(result.data)
+	return result
+
+
+## Ends training; the server gives the experience it earned.
+func claim_idle_training() -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	var result := await request("POST", "/players/%d/training/claim" % int(active_player.id), {})
+	if result.ok and result.data is Dictionary:
+		var xp: Variant = result.data.get("experience")
+		if xp is Dictionary:
+			apply_server_level(int(xp.get("level", 1)), int(xp.get("experience", 0)))
+		set_idle_training({"training": false, "elapsedSeconds": 0, "experienceReady": 0, "rules": idle_training.get("rules", {})})
+	return result
+
+
+## Stores the server's answer; public so tests can feed it.
+func set_idle_training(data: Dictionary) -> void:
+	idle_training = data.duplicate()
+	_idle_training_read_at = Time.get_unix_time_from_system()
+	idle_training_changed.emit(idle_training)
+
+
+func is_idle_training() -> bool:
+	return bool(idle_training.get("training", false))
+
+
+## Experience the training has earned by now, counted on from the last read
+## with the server's rules. The server still decides what is paid.
+func idle_training_experience_now() -> int:
+	if not is_idle_training():
+		return 0
+	var rules: Dictionary = idle_training.get("rules", {}) if idle_training.get("rules") is Dictionary else {}
+	var per_hour := float(rules.get("experiencePerHour", 6))
+	var max_hours := float(rules.get("maxHours", 12))
+	var min_minutes := float(rules.get("minMinutes", 10))
+	var seconds := float(idle_training.get("elapsedSeconds", 0)) + maxf(0.0, Time.get_unix_time_from_system() - _idle_training_read_at)
+	if seconds < min_minutes * 60.0:
+		return 0
+	return int(floor(minf(seconds, max_hours * 3600.0) / 3600.0 * per_hour))
 
 
 ## Stores the server's answer; public so tests can feed it.

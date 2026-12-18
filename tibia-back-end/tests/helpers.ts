@@ -15,6 +15,8 @@ import { InMemoryDailyTaskRepository } from "../src/modules/daily-tasks/daily-ta
 import { DailyTaskService } from "../src/modules/daily-tasks/daily-task.service.js";
 import { InMemoryDailyCreatureRepository } from "../src/modules/daily-creature/daily-creature.memory-repository.js";
 import { DailyCreatureService } from "../src/modules/daily-creature/daily-creature.service.js";
+import { InMemoryIdleTrainingRepository } from "../src/modules/idle-training/idle-training.memory-repository.js";
+import { IdleTrainingService } from "../src/modules/idle-training/idle-training.service.js";
 import { DjangoPasswordHasher } from "../src/shared/security/django-password.js";
 import { InMemoryPasswordResetRepository } from "../src/modules/auth/password-reset.repository.js";
 import { PasswordResetService } from "../src/modules/auth/password-reset.service.js";
@@ -53,6 +55,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const gems = new GemService(gemRepo, players);
   const dailyTaskRepo = new InMemoryDailyTaskRepository();
   const dailyTasks = new DailyTaskService(dailyTaskRepo, players, gems, options.clock);
+  const idleTraining = new IdleTrainingService(new InMemoryIdleTrainingRepository(), players, options.clock);
   const guildRepo = new InMemoryGuildRepository();
   // One world and no cities, enough for the game's world list.
   const worldRepo: WorldRepository = {
@@ -67,10 +70,11 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     resets: new PasswordResetService(users, resetCodes, hasher, mailer, uow, options.clock),
     players,
     gameState: new GameStateService(new InMemoryGameStateRepository(), players),
-    stages: new StageService(stageRepo, players, gems, options.clock, dailyTasks),
+    stages: new StageService(stageRepo, players, gems, options.clock, dailyTasks, idleTraining),
     gems,
     dailyTasks,
     dailyCreature: new DailyCreatureService(new InMemoryDailyCreatureRepository(), options.clock),
+    idleTraining,
     vocations,
     content: new ContentService(options.content ?? new InMemoryContentRepository()),
     guilds: guildRepo,

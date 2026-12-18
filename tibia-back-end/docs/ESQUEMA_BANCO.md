@@ -52,7 +52,7 @@ perigo que cada personagem venceu em cada fase) e acrescenta a coluna `danger
 smallint not null default 0` em `game_stage_open_run`. Nenhum valor existente
 muda. Desfazer: `migrations/undo/014_undo.sql`.
 
-**Migração 015 (experiência no servidor):** não cria tabela nem coluna. Copia
+**Migração 015 aplicada** em 2026-12-18 (experiência no servidor): não cria tabela nem coluna. Copia
 uma vez o nível e a experiência do save (`game_player_state.state.player.stats`)
 para `home_player.level` e `home_player.experience`, só onde o save é maior,
 com limite no nível 200. Daí em diante, só o servidor sobe esses valores: cada
@@ -60,6 +60,10 @@ caçada terminada dá experiência pelas mortes que o servidor contou (0,45 por
 morte, mais 25% por nível de perigo), e cada nível L pede L × 5 de experiência.
 `home_player.experience` é a experiência dentro do nível atual, como o jogo mostra.
 Desfazer: voltar os dois valores pela branch de backup do Neon (`migrations/undo/015_undo.sql`).
+
+**Migração 016 (treino parado):** cria `home_idle_training`, com no máximo um
+treino aberto por personagem. Nenhuma tabela existente muda. Desfazer:
+`migrations/undo/016_undo.sql`.
 
 **Mantenha atualizado:** todo PR que muda o banco (arquivo novo em
 `tibia-back-end/migrations/`) atualiza este arquivo no mesmo PR.
@@ -467,6 +471,15 @@ abre depois de vencer este (até 5). Migração 014. API: stages.
 - PK(player_id, stage_id); player_id -> home_player (cascade); stage_id -> game_stage (cascade)
 ```
 player_id bigint!, stage_id varchar(64)!, best_cleared smallint!, updated_at timestamptz!
+```
+
+### home_idle_training
+O treino parado aberto de cada personagem: 6 de experiência por hora, contando
+no máximo 12 horas, nada antes de 10 minutos. Enquanto ele existe, o personagem
+não entra em fases. Migração 016. API: idle-training.
+- PK(player_id); player_id -> home_player (cascade)
+```
+player_id bigint!, started_at timestamptz! (padrão now())
 ```
 
 ## Combate e viagem do site (`home_*`, sem API)

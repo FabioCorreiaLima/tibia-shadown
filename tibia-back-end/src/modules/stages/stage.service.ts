@@ -31,11 +31,12 @@ export class StageService {
     private readonly gems: GemService,
     private readonly now: () => number = Date.now,
     private readonly dailyTasks?: DailyTaskService,
+    private readonly training?: { isTraining(playerId: number): Promise<boolean> },
   ) {}
 
   /** Starts the server's clock for a run played outside the online world. */
   async startRun(accountId: number, playerId: number, stageId: string, danger = 0) {
-    await this.assertCanEnter(accountId, playerId, stageId, danger);
+    await this.assertCanEnter(accountId, playerId, stageId, danger, true);
     const startedAt = this.now();
     const runId = randomUUID();
     // Saved in the database, so the run survives a restart of the server.
@@ -84,7 +85,7 @@ export class StageService {
   }
 
   /** Throws unless this character may enter the stage now, at this danger level. */
-  async assertCanEnter(accountId: number, playerId: number, stageId: string, danger = 0) {
+  async assertCanEnter(accountId: number, playerId: number, stageId: string, danger = 0, entering = false) {
     const player = await this.players.getOwned(accountId, playerId);
     const stage = await this.requireStage(stageId);
     if (!stage.available) throw new AppError("This stage is not open yet", 422, "STAGE_LOCKED");
@@ -93,6 +94,10 @@ export class StageService {
     }
     if (!Number.isInteger(danger) || danger < 0 || danger > DANGER_RULES.maxLevel) {
       throw new AppError("Unknown danger level", 422, "DANGER_INVALID");
+    }
+    // Only a new entry is blocked by training; a run already under way still counts.
+    if (entering && await this.training?.isTraining(playerId)) {
+      throw new AppError("Finish idle training before hunting", 422, "TRAINING_ACTIVE");
     }
     if (danger > 0) {
       const best = (await this.stages.listDanger(playerId)).find((d) => d.stageId === stageId)?.bestCleared ?? -1;

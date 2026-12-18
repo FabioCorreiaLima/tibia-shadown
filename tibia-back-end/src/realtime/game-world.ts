@@ -236,7 +236,7 @@ export class GameWorld {
     if (s.busy) return;
     s.busy = true;
     try {
-      await this.stages.assertCanEnter(s.accountId, s.id, stageId, danger);
+      await this.stages.assertCanEnter(s.accountId, s.id, stageId, danger, true);
     } finally {
       s.busy = false;
     }
