@@ -4,6 +4,7 @@ import type {
   ContentRepository,
   ContentSpell,
   ContentTalentNode,
+  ContentTalentTree,
   ContentVocation,
 } from "./content.repository.js";
 
@@ -16,6 +17,7 @@ export class InMemoryContentRepository implements ContentRepository {
       merchants: Array<[string, ContentMerchant]>;
       vocations?: Array<[string, Omit<ContentVocation, "spells">]>;
       spells?: Array<[string, ContentSpell]>;
+      talentTree?: ContentTalentTree;
       talents?: ContentTalentNode[];
     } = { version: 0, items: [], merchants: [] },
   ) {}
@@ -38,6 +40,10 @@ export class InMemoryContentRepository implements ContentRepository {
 
   async spells() {
     return this.data.spells ?? [];
+  }
+
+  async talentTree() {
+    return this.data.talentTree ?? null;
   }
 
   async talents() {

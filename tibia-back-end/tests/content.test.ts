@@ -45,6 +45,7 @@ describe("content", () => {
       version: 4, items: [], merchants: [],
       vocations: [["knight", knight], ["sorcerer", sorcerer]],
       spells: [["exori", strike], ["exevo", bolt], ["exura", heal]],
+      talentTree: { columns: 6, rows: 4, points_per_levels: 3 },
       talents: [node],
     });
     const { app } = await buildTestApp({ content: repo });
@@ -53,7 +54,7 @@ describe("content", () => {
     expect(body.vocations.knight.spells).toEqual(["exori", "exura"]);
     expect(body.vocations.sorcerer.spells).toEqual(["exevo"]);
     expect(Object.keys(body.spells)).toEqual(["exori", "exevo", "exura"]);
-    expect(body.talents).toEqual({ points_per_levels: 2, nodes: [node] });
+    expect(body.talents).toEqual({ columns: 6, rows: 4, points_per_levels: 3, nodes: [node] });
     await app.close();
   });
 
@@ -62,7 +63,7 @@ describe("content", () => {
     const body = (await app.inject({ method: "GET", url: "/content" })).json();
     expect(body.vocations).toEqual({});
     expect(body.spells).toEqual({});
-    expect(body.talents.nodes).toEqual([]);
+    expect(body.talents).toEqual({ columns: 5, rows: 5, points_per_levels: 2, nodes: [] });
     await app.close();
   });
 });
@@ -75,21 +76,31 @@ describe("content mappers", () => {
   it("turns a home_vocation row into the vocation the game reads", () => {
     const knight = fixture.vocations.knight;
     const { spells: _spells, ...stats } = knight;
-    expect(toContentVocation({ game_key: "knight", ...stats, description: knight.description })).toEqual(stats);
-    expect(toContentVocation({ game_key: "x", name: "X", description: null, max_health: 1, max_mana: 2, mana_regeneration: 3, movement_speed: 4, defense: 5 }).description).toBe("");
+    // name is the key ("knight"), description the site's title ("Knight"), selection_text the game's text.
+    const row = {
+      game_key: "knight", title: knight.name, selection_text: knight.description, start_health: knight.max_health,
+      start_mana: knight.max_mana, mana_regeneration: knight.mana_regeneration, movement_speed: knight.movement_speed,
+      defense: knight.defense,
+    };
+    expect(toContentVocation(row)).toEqual(stats);
+    expect(toContentVocation({ ...row, selection_text: null }).description).toBe("");
   });
 
   it("turns a home_spells row into the spell the game reads", () => {
     const spell = fixture.spells.exori_ico;
+    // As migration 009 stores it: cast type in "group", element in effect, healing in
+    // heal_min, and the rest in effect_data.
     const row = {
       game_key: "exori_ico", name: spell.display_name, spell_words: spell.spell_name, vocation_key: spell.vocation,
-      mana: spell.mana_cost, level: spell.level_required, cooldown: spell.cooldown, damage: spell.damage,
-      heal_amount: spell.heal_amount, cast_type: spell.cast_type, element: spell.element, duration: spell.duration,
-      area_radius: spell.area_radius, projectile_speed: spell.projectile_speed,
-      damage_buff_multiplier: spell.damage_buff_multiplier, defense_buff: spell.defense_buff,
-      speed_buff_multiplier: spell.speed_buff_multiplier, taunt_targets: spell.taunt_targets,
-      support_target_group: spell.support_target_group, unlocked_by_default: spell.unlocked_by_default,
-      orbit: spell.orbit, icon_key: spell.icon,
+      mana: spell.mana_cost, level: spell.level_required, heal_min: spell.heal_amount, cast_type: spell.cast_type,
+      element: spell.element, cooldown: spell.cooldown, damage: spell.damage,
+      effect_data: {
+        order: 3, duration: spell.duration, area_radius: spell.area_radius, projectile_speed: spell.projectile_speed,
+        damage_buff_multiplier: spell.damage_buff_multiplier, defense_buff: spell.defense_buff,
+        speed_buff_multiplier: spell.speed_buff_multiplier, taunt_targets: spell.taunt_targets,
+        support_target_group: spell.support_target_group, unlocked_by_default: spell.unlocked_by_default,
+        orbit: spell.orbit, icon: spell.icon,
+      },
     };
     expect(toContentSpell(row)).toEqual(spell);
   });
@@ -104,5 +115,6 @@ describe("content mappers", () => {
     const nodes: Array<{ id: string; parent: string; level: number; cost: number }> = fixture.talents.nodes;
     expect(nodes.map(({ id, parent, level, cost }) => ({ id, parent, level, cost }))).toEqual(TALENT_NODES);
     expect(fixture.talents.points_per_levels).toBe(2);
+    expect([fixture.talents.columns, fixture.talents.rows]).toEqual([5, 5]);
   });
 });

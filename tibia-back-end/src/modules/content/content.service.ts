@@ -17,11 +17,12 @@ export class ContentService {
   async get(): Promise<GameContent> {
     const version = await this.content.version();
     if (this.cached && this.cached.version === version) return this.cached;
-    const [items, merchants, vocations, spells, talents] = await Promise.all([
+    const [items, merchants, vocations, spells, tree, talents] = await Promise.all([
       this.content.items(),
       this.content.merchants(),
       this.content.vocations(),
       this.content.spells(),
+      this.content.talentTree(),
       this.content.talents(),
     ]);
     // Each vocation lists its spells in the order the spells came.
@@ -34,7 +35,8 @@ export class ContentService {
       merchants: Object.fromEntries(merchants),
       vocations: withSpells,
       spells: Object.fromEntries(spells),
-      talents: { points_per_levels: POINTS_PER_LEVELS, nodes: talents },
+      // Before migration 009 there is no tree row: the server's own numbers stand in.
+      talents: { ...(tree ?? { columns: 5, rows: 5, points_per_levels: POINTS_PER_LEVELS }), nodes: talents },
     };
     return this.cached;
   }

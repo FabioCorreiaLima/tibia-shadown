@@ -5,16 +5,32 @@ Mapa das tabelas, colunas e ligações do banco do jogo, lido do banco real em
 precisar consultar o banco toda vez. Só estrutura: nenhum dado, senha ou
 endereço do banco aqui.
 
-**Migração 009 ainda não aplicada:** `009_vocations_spells_talents.sql` está na
-`main`, mas só chega ao banco quando a API for publicada. Ela acrescenta em
-`home_vocation` as colunas `game_key`, `max_health`, `max_mana`,
-`mana_regeneration`, `movement_speed` e `defense`; em `home_spells` 18 colunas
-(`game_key`, `game_order`, `cooldown`, `damage`, `heal_amount`, `cast_type`,
-`element`, `duration`, `area_radius`, `projectile_speed`,
-`damage_buff_multiplier`, `defense_buff`, `speed_buff_multiplier`,
-`taunt_targets`, `support_target_group`, `unlocked_by_default`, `orbit`,
-`icon_key`) e 38 magias; e cria a tabela `home_talent_node`. Quando ela rodar,
-atualize as seções abaixo.
+**Migração 009 ainda não aplicada:** `009_vocations_spells_talents.sql` só
+chega ao banco quando a API for publicada. Ela:
+
+- acrescenta em `home_vocation` 6 colunas anuláveis: `start_health`,
+  `start_mana`, `mana_regeneration`, `movement_speed`, `defense` (todas
+  `float8`, o que um personagem novo da vocação recebe) e `selection_text text`
+  (texto da tela de escolha). O `name` já é a chave do jogo (`knight`...) e o
+  `description` continua com o título ("Knight"). A vida e a mana de cada
+  personagem continuam em `home_player` (`healthmax`, `manamax`);
+- acrescenta em `home_spells` 4 colunas anuláveis: `game_key varchar(64)`
+  (único quando preenchido), `cooldown float8`, `damage float8` e
+  `effect_data jsonb` (o resto do efeito: `order`, `duration`, `area_radius`,
+  `projectile_speed`, `damage_buff_multiplier`, `defense_buff`,
+  `speed_buff_multiplier`, `taunt_targets`, `support_target_group`,
+  `unlocked_by_default`, `orbit`, `icon`). Reaproveita as que já existem:
+  `group` = tipo de lançamento (`target`, `area`...), `effect` = elemento
+  (`fire`, `holy`...), `heal_min` e `heal_max` = cura. Insere as 38 magias com 0
+  nas colunas `bonus_*` (obrigatórias no site);
+- cria `home_talent_tree` (`game_key varchar(32)` PK, `columns`, `rows`,
+  `points_per_levels`, todas `smallint!`; uma linha, `main`) e
+  `home_talent_node` (`game_key` PK, `tree_key -> home_talent_tree`,
+  `game_order`, `title`, `description`, `col`, `row`, `parent_key ->
+  home_talent_node`, `level`, `cost`, `branch`, `bonus jsonb`; 15 nós);
+- sobe `home_content_version` em 1.
+
+Quando ela rodar, passe isto para as seções abaixo.
 
 **Mantenha atualizado:** todo PR que muda o banco (arquivo novo em
 `tibia-back-end/migrations/`) atualiza este arquivo no mesmo PR.

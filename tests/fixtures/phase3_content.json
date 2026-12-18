@@ -960,6 +960,8 @@
     }
   },
   "talents": {
+    "columns": 5,
+    "rows": 5,
     "points_per_levels": 2,
     "nodes": [
       {

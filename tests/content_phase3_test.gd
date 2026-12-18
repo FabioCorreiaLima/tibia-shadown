@@ -90,8 +90,13 @@ func _spells_match(spells: Dictionary) -> void:
 
 func _talents_match(talents: Dictionary) -> void:
 	var nodes: Array = talents.get("nodes", [])
-	var own := TalentTree.nodes()
-	_check(int(talents.get("points_per_levels", 0)) == int(TalentTree.data().get("points_per_levels", -1)), "talents: points per levels")
+	# Loaded at run time: TalentTree uses the ClassManager autoload, which a
+	# --script test cannot see while it is being compiled.
+	var talent_tree: GDScript = load("res://abilities/talents/talent_tree.gd")
+	var own: Array = talent_tree.nodes()
+	var tree: Dictionary = talent_tree.data()
+	for field in ["points_per_levels", "columns", "rows"]:
+		_check(int(talents.get(field, 0)) == int(tree.get(field, -1)), "talents: %s" % field)
 	_check(nodes.size() == own.size() and nodes.size() == 15, "talents: 15 nodes")
 	for index in mini(nodes.size(), own.size()):
 		var wanted: Dictionary = nodes[index]
