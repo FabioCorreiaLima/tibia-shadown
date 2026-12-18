@@ -394,6 +394,7 @@ func _build_hud() -> void:
 	ApiClient.gems_changed.connect(_on_gems_changed)
 	_on_gems_changed(ApiClient.gems)
 	ApiClient.refresh_gems()
+	ApiClient.refresh_gold()
 
 	var buttons := HFlowContainer.new()
 	buttons.add_theme_constant_override("h_separation", 6)
@@ -764,7 +765,9 @@ func _boss_card(boss: BossData) -> Control:
 
 
 func _claim_daily(shell: Dictionary) -> void:
-	var gained := PlayerInventory.claim_daily()
+	var gained: int = await PlayerInventory.claim_daily()
+	if not is_instance_valid(shell["layer"]):
+		return
 	if gained > 0:
 		PixelUI.show_toast(shell["layer"], "Você recebeu %d de ouro. Volte amanhã!" % gained, PixelUI.GREEN)
 	else:
@@ -779,6 +782,10 @@ func _open_bank(shell: Dictionary) -> void:
 	var info := PixelUI.make_label("", 17, PixelUI.LIGHT_TEXT, true)
 	info.name = "BankInfo"
 	body.add_child(info)
+	if PlayerInventory.bank_on_server():
+		info.text = "Seu ouro fica guardado no servidor: %d ouro" % PlayerInventory.gold()
+		body.add_child(PixelUI.make_label("Com a sua conta, nenhum ouro se perde, então não precisa depositar nem sacar.", 13, PixelUI.MUTED_TEXT, true))
+		return
 	var refresh := func() -> void:
 		info.text = "Com você: %d ouro\nNo banco: %d ouro" % [PlayerInventory.gold(), PlayerInventory.bank_gold]
 	refresh.call()
@@ -817,14 +824,14 @@ func forge_candidates() -> Array:
 ## Portuguese text for the forge's error codes from the server.
 static func forge_error_text(code: String) -> String:
 	match code:
-		"NOT_ENOUGH_GEMS":
-			return "Você não tem gemas suficientes para essa forja."
+		"NOT_ENOUGH_GOLD":
+			return "Você não tem ouro suficiente para essa forja."
 		"MAX_TIER":
 			return "Esse item já está no nível máximo."
 		"NOT_FORGEABLE":
 			return "Só armas e armaduras podem ser forjadas."
 		"FORGE_CONFLICT":
-			return "O item mudou durante a forja. Tente de novo; as gemas voltaram."
+			return "O item mudou durante a forja. Tente de novo; o ouro voltou."
 	return "Não deu para forjar agora. Tente de novo em instantes."
 
 
@@ -832,10 +839,10 @@ func _open_forge(shell: Dictionary) -> void:
 	shell["close"].call()
 	var forge := _modal("Forja", "Ferreira Tália sobe o nível do que você veste", Vector2(540, 680))
 	var body: VBoxContainer = forge["body"]
-	var gems_label := PixelUI.make_label("", 15, Color("#9FE3FF"), false)
-	gems_label.name = "ForgeGems"
+	var gems_label := PixelUI.make_label("", 15, PixelUI.GOLD, false)
+	gems_label.name = "ForgeGold"
 	body.add_child(gems_label)
-	body.add_child(PixelUI.make_label("Cada nível dá 10% a mais de ataque, defesa e armadura do item. Se a forja falhar, o item fica como estava e as gemas são gastas.", 13, PixelUI.MUTED_TEXT, true))
+	body.add_child(PixelUI.make_label("Cada nível dá 10% a mais de ataque, defesa e armadura do item. Se a forja falhar, o item fica como estava e o ouro é gasto.", 13, PixelUI.MUTED_TEXT, true))
 	var list := VBoxContainer.new()
 	list.name = "ForgeList"
 	list.add_theme_constant_override("separation", 8)
@@ -844,7 +851,7 @@ func _open_forge(shell: Dictionary) -> void:
 	result_label.name = "ForgeResult"
 	body.add_child(result_label)
 	var fill := func(_self: Callable) -> void:
-		gems_label.text = "Suas gemas: %d" % maxi(ApiClient.gems, 0)
+		gems_label.text = "Seu ouro: %d" % PlayerInventory.gold()
 		for child in list.get_children():
 			child.queue_free()
 		var candidates := forge_candidates()
@@ -865,7 +872,7 @@ func _open_forge(shell: Dictionary) -> void:
 			if tier < max_tier:
 				var cost := int((rules.get("costs", []) as Array)[tier])
 				var chance := int((rules.get("chances", []) as Array)[tier])
-				btn.text = "Forjar: %d gemas, %d%%" % [cost, chance]
+				btn.text = "Forjar: %d ouro, %d%%" % [cost, chance]
 				btn.pressed.connect(func() -> void:
 					btn.disabled = true
 					var answer: Dictionary = await ApiClient.forge_item(str(entry["id"]))
@@ -953,7 +960,9 @@ func show_ranking_mine(data: Dictionary) -> void:
 func show_ranking(data: Dictionary) -> void:
 	if not is_instance_valid(_ranking_body):
 		return
+	# Take the old rows out now, so new rows keep their names (RankingRow_1...).
 	for child in _ranking_body.get_children():
+		_ranking_body.remove_child(child)
 		child.queue_free()
 	var bracket := str(data.get("bracket", "todos"))
 	_ranking_body.add_child(PixelUI.make_label("Classificação de %s" % bracket_title(bracket), 15, PixelUI.LIGHT_TEXT, false))
@@ -979,6 +988,8 @@ static func market_error_text(code: String) -> String:
 	match code:
 		"NOT_ENOUGH_GEMS":
 			return "Você não tem gemas suficientes para essa oferta."
+		"NOT_ENOUGH_GOLD":
+			return "Você não tem ouro suficiente para essa oferta."
 		"LISTING_GONE":
 			return "Essa oferta já saiu do mercado."
 		"OWN_LISTING":
@@ -994,7 +1005,7 @@ static func market_error_text(code: String) -> String:
 
 ## Opens the market on "buy", "sell" or "mine".
 func open_market(view: String = "buy") -> void:
-	var shell := _modal("Mercado dos jogadores", "Compre e venda itens por gemas", Vector2(580, 800))
+	var shell := _modal("Mercado dos jogadores", "Compre e venda itens por ouro ou gemas", Vector2(580, 800))
 	var body: VBoxContainer = shell["body"]
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 6)
@@ -1049,13 +1060,22 @@ static func market_offer_text(listing: Dictionary) -> String:
 	var key := str(listing.get("itemKey", ""))
 	var item_name := str(ItemDatabase.get_item(key).get("name", (listing.get("item", {}) as Dictionary).get("name", key)))
 	var qty := int(listing.get("quantity", 1))
-	return "%s%s por %d gemas" % [item_name, (" x%d" % qty) if qty > 1 else "", int(listing.get("price", 0))]
+	return "%s%s por %s" % [item_name, (" x%d" % qty) if qty > 1 else "", market_price_text(int(listing.get("price", 0)), str(listing.get("currency", "gems")))]
+
+
+## "120 ouro" or "15 gemas".
+static func market_price_text(amount: int, currency: String) -> String:
+	return ("%d ouro" if currency == "gold" else "%d gemas") % amount
+
+
+func _market_balance_text() -> String:
+	return "Seu ouro: %d   Suas gemas: %d" % [PlayerInventory.gold(), maxi(ApiClient.gems, 0)]
 
 
 func show_market_view(view: String) -> void:
 	if not _market_clear():
 		return
-	_market_say("Suas gemas: %d" % maxi(ApiClient.gems, 0))
+	_market_say(_market_balance_text())
 	match view:
 		"buy":
 			await _market_buy_view()
@@ -1110,7 +1130,7 @@ func _market_buy_view(search: String = "") -> void:
 			var bought: Dictionary = await ApiClient.market_buy(id)
 			if bought.ok:
 				PlayerInventory.add_item(key, qty)
-				_market_say("Você comprou %s. Suas gemas: %d" % [market_offer_text(listing), maxi(ApiClient.gems, 0)])
+				_market_say("Você comprou %s. %s" % [market_offer_text(listing), _market_balance_text()])
 			else:
 				_market_say(market_error_text(str(bought.get("code", ""))))
 			if is_instance_valid(_market_body) and _market_clear():
@@ -1149,20 +1169,29 @@ func _market_sell_form(item_key: String, have: int) -> void:
 	qty_input.editable = max_qty > 1
 	qty_input.custom_minimum_size = Vector2(0, 42)
 	_market_body.add_child(qty_input)
+	var currency_input := OptionButton.new()
+	currency_input.name = "MarketCurrency"
+	currency_input.add_item("Cobrar em ouro")
+	currency_input.add_item("Cobrar em gemas")
+	currency_input.custom_minimum_size = Vector2(0, 42)
+	_market_body.add_child(currency_input)
+	var currency := func() -> String:
+		return "gems" if currency_input.selected == 1 else "gold"
 	var price_input := SpinBox.new()
 	price_input.name = "MarketPrice"
 	price_input.min_value = int(rules.get("minPrice", 2))
 	price_input.max_value = int(rules.get("maxPrice", 100000))
 	price_input.value = maxi(int(rules.get("minPrice", 2)), 10)
-	price_input.prefix = "Preço em gemas"
+	price_input.prefix = "Preço"
 	price_input.custom_minimum_size = Vector2(0, 42)
 	_market_body.add_child(price_input)
 	var payout := PixelUI.make_label("", 14, PixelUI.MUTED_TEXT, true)
 	payout.name = "MarketPayout"
 	_market_body.add_child(payout)
 	var update_payout := func(_v: float = 0.0) -> void:
-		payout.text = "Você recebe %d gemas quando alguém comprar." % ApiClient.market_payout(int(price_input.value))
+		payout.text = "Você recebe %s quando alguém comprar." % market_price_text(ApiClient.market_payout(int(price_input.value)), currency.call())
 	price_input.value_changed.connect(update_payout)
+	currency_input.item_selected.connect(func(_i: int) -> void: update_payout.call())
 	update_payout.call()
 	var confirm := PixelUI.make_button("Pôr à venda", Vector2(0, 46), true)
 	confirm.name = "MarketConfirmSell"
@@ -1178,10 +1207,10 @@ func _market_sell_form(item_key: String, have: int) -> void:
 			show_market_view("sell")
 			return
 		confirm.disabled = true
-		var answer: Dictionary = await ApiClient.market_sell(item_key, qty, int(price_input.value))
+		var answer: Dictionary = await ApiClient.market_sell(item_key, qty, int(price_input.value), currency.call())
 		if answer.ok:
 			PlayerInventory.remove_item(item_key, qty)
-			_market_say("%s está à venda por %d gemas." % [item_name, int(price_input.value)])
+			_market_say("%s está à venda por %s." % [item_name, market_price_text(int(price_input.value), currency.call())])
 			show_market_view("mine")
 		else:
 			_market_say(market_error_text(str(answer.get("code", ""))))
@@ -1424,8 +1453,8 @@ func _open_enchantments(shell: Dictionary) -> void:
 	shell["close"].call()
 	var modal := _modal("Encantamentos", "Maga Selene encanta você por algumas horas", Vector2(540, 620))
 	var body: VBoxContainer = modal["body"]
-	var gems_label := PixelUI.make_label("", 15, Color("#9FE3FF"), false)
-	gems_label.name = "EnchantGems"
+	var gems_label := PixelUI.make_label("", 15, PixelUI.GOLD, false)
+	gems_label.name = "EnchantGold"
 	body.add_child(gems_label)
 	var hours := int(ApiClient.enchantment_rules.get("durationHours", 6))
 	body.add_child(PixelUI.make_label("Cada encantamento dura %d horas, contando mesmo com o jogo fechado. Renovar soma mais %d horas, até %d no total." % [hours, hours, int(ApiClient.enchantment_rules.get("maxHours", 12))], 13, PixelUI.MUTED_TEXT, true))
@@ -1437,7 +1466,7 @@ func _open_enchantments(shell: Dictionary) -> void:
 	result_label.name = "EnchantResult"
 	body.add_child(result_label)
 	var fill := func(_self: Callable) -> void:
-		gems_label.text = "Suas gemas: %d" % maxi(ApiClient.gems, 0)
+		gems_label.text = "Seu ouro: %d" % PlayerInventory.gold()
 		for child in list.get_children():
 			child.queue_free()
 		var kinds: Dictionary = ApiClient.enchantment_rules.get("kinds", {}) if ApiClient.enchantment_rules.get("kinds") is Dictionary else {}
@@ -1455,7 +1484,7 @@ func _open_enchantments(shell: Dictionary) -> void:
 			var label := PixelUI.make_label(text, 15, PixelUI.LIGHT_TEXT, true)
 			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			row.add_child(label)
-			var btn := PixelUI.make_button("%s: %d gemas" % ["Renovar" if left > 0 else "Encantar", int(rule.get("cost", 0))], Vector2(190, 42), false)
+			var btn := PixelUI.make_button("%s: %d ouro" % ["Renovar" if left > 0 else "Encantar", int(rule.get("cost", 0))], Vector2(190, 42), false)
 			btn.name = "Enchant_%s" % kind
 			btn.pressed.connect(func() -> void:
 				btn.disabled = true
@@ -1475,8 +1504,8 @@ func _open_enchantments(shell: Dictionary) -> void:
 
 static func enchantment_error_text(code: String) -> String:
 	match code:
-		"NOT_ENOUGH_GEMS":
-			return "Você não tem gemas suficientes para esse encantamento."
+		"NOT_ENOUGH_GOLD":
+			return "Você não tem ouro suficiente para esse encantamento."
 		"ENCHANTMENT_FULL":
 			return "Esse encantamento já está com o tempo máximo."
 	return "Não deu para encantar agora. Tente de novo em instantes."

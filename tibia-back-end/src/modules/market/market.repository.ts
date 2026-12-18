@@ -1,7 +1,10 @@
 import type { Page, Pagination } from "../../shared/http/pagination.js";
 import type { ItemSummary } from "../items/item.repository.js";
 
-/** One offer on the player market (home_marketitem). `price` is for the whole offer, in gems. */
+/** What an offer is priced in. Offers made before gold existed are in gems. */
+export type MarketCurrency = "gold" | "gems";
+
+/** One offer on the player market (home_marketitem). `price` is for the whole offer, in `currency`. */
 export interface MarketListing {
   id: number;
   item: ItemSummary;
@@ -9,6 +12,7 @@ export interface MarketListing {
   itemKey: string | null;
   quantity: number;
   price: number;
+  currency: MarketCurrency;
   stackable: boolean;
   sellerId: number;
   sellerName: string;
@@ -28,6 +32,7 @@ export interface NewListing {
   itemKey: string;
   quantity: number;
   price: number;
+  currency: MarketCurrency;
   stackable: boolean;
 }
 
@@ -38,6 +43,7 @@ export interface TakenListing {
   itemKey: string;
   quantity: number;
   price: number;
+  currency: MarketCurrency;
   sellerId: number;
 }
 
@@ -45,6 +51,7 @@ export interface MarketSale {
   itemId: number;
   quantity: number;
   price: number;
+  currency: MarketCurrency;
   buyerId: number;
   sellerId: number;
 }

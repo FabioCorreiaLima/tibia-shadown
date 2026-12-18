@@ -35,6 +35,9 @@ func _ready() -> void:
 		persistence.player_data_loaded.connect(func(_data: Dictionary) -> void:
 			call_deferred("_load")
 		)
+	var api := get_node_or_null("/root/ApiClient")
+	if api != null:
+		api.gold_changed.connect(_on_server_gold)
 
 
 # ---------------------------------------------------------------- storage
@@ -294,29 +297,75 @@ func use_at(index: int) -> String:
 	return str(ItemDatabase.get_item(item_id).get("effect", "Usado"))
 
 
+## True when gold comes from the server: a character is chosen and its gold is known.
+func gold_on_server() -> bool:
+	return ApiClient.has_active_player() and ApiClient.gold >= 0
+
+
+## The character's gold. With an account it is the server's; the local save
+## only counts when playing without one.
 func gold() -> int:
+	if gold_on_server():
+		return ApiClient.gold
 	return SaveManager.get_meta_upgrade_currency()
 
 
-func buy(item_id: String) -> String:
+## Buys one item; with an account the server takes the gold first. Returns an
+## error text, or "" when the item is in the bag.
+func buy(item_id: String, merchant: String = "") -> String:
 	var price := int(ItemDatabase.get_item(item_id).get("price", 0))
 	if gold() < price:
 		return "Ouro insuficiente."
 	if not can_fit(item_id):
 		return "A mochila está cheia."
-	SaveManager.set_meta_upgrade_currency(gold() - price)
+	if ApiClient.has_active_player():
+		var result: Dictionary = await ApiClient.shop_buy(merchant, item_id, 1)
+		if not result.get("ok", false):
+			return _gold_error(result, "Não deu para comprar agora.")
+	else:
+		SaveManager.set_meta_upgrade_currency(gold() - price)
 	add_item(item_id)
 	return ""
 
 
+## Sells one of the item at this bag slot. Returns the gold received (0 when
+## the sale didn't go through; `last_sale_error` says why).
+var last_sale_error := ""
+
+
 func sell_at(index: int) -> int:
+	last_sale_error = ""
 	if index < 0 or index >= bag.size():
 		return 0
 	var item_id: String = bag[index]["id"]
 	var value := int(ItemDatabase.get_item(item_id).get("sell", 0))
-	SaveManager.set_meta_upgrade_currency(gold() + value)
-	remove_at(index, 1)
+	if ApiClient.has_active_player():
+		var result: Dictionary = await ApiClient.shop_sell(item_id, 1)
+		if not result.get("ok", false):
+			last_sale_error = _gold_error(result, "Não deu para vender agora.")
+			return 0
+		value = int(result.data.get("earned", value)) if result.data is Dictionary else value
+	else:
+		SaveManager.set_meta_upgrade_currency(gold() + value)
+	# The bag may have changed while the server answered: take the same item out.
+	if index < bag.size() and bag[index]["id"] == item_id:
+		remove_at(index, 1)
+	else:
+		remove_item(item_id, 1)
 	return value
+
+
+func _gold_error(result: Dictionary, fallback: String) -> String:
+	match str(result.get("code", "")):
+		"NOT_ENOUGH_GOLD":
+			return "Ouro insuficiente."
+		"NOT_SOLD_HERE":
+			return "Este mercador não vende isso."
+		"NOT_BOUGHT":
+			return "Os mercadores não compram isso."
+		"SALES_LIMIT":
+			return "Os mercadores já pagaram o máximo de hoje. Volte amanhã."
+	return fallback
 
 
 
@@ -335,7 +384,22 @@ func grant_hunt_loot(count: int) -> Array[String]:
 
 
 # ---------------------------------------------------------------- bank
+## With an account the bank is only a place to see the gold: the server keeps it,
+## and the gold that was in the bank was added to it once (migration 019).
+func bank_on_server() -> bool:
+	return ApiClient.has_active_player()
+
+
+func _on_server_gold(value: int) -> void:
+	if value >= 0 and bank_gold > 0:
+		bank_gold = 0
+		_save()
+	changed.emit()
+
+
 func deposit(amount: int) -> int:
+	if bank_on_server():
+		return 0
 	amount = clampi(amount, 0, gold())
 	if amount <= 0:
 		return 0
@@ -346,6 +410,8 @@ func deposit(amount: int) -> int:
 
 
 func withdraw(amount: int) -> int:
+	if bank_on_server():
+		return 0
 	amount = clampi(amount, 0, bank_gold)
 	if amount <= 0:
 		return 0
@@ -360,10 +426,16 @@ const DAILY_REWARD := 100
 
 
 func daily_available() -> bool:
+	if ApiClient.has_active_player():
+		return ApiClient.daily_gold_available()
 	return last_daily != Time.get_date_string_from_system()
 
 
+## The daily prize; with an account the server pays it once a game day.
 func claim_daily() -> int:
+	if ApiClient.has_active_player():
+		var result: Dictionary = await ApiClient.claim_daily_gold()
+		return int(result.data.get("gained", 0)) if result.get("ok", false) and result.data is Dictionary else 0
 	if not daily_available():
 		return 0
 	last_daily = Time.get_date_string_from_system()

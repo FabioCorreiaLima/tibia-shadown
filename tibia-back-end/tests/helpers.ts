@@ -1,4 +1,6 @@
 import { buildApp } from "../src/app.js";
+import { InMemoryGoldRepository } from "../src/modules/gold/gold.memory-repository.js";
+import { GoldService } from "../src/modules/gold/gold.service.js";
 import type { AppServices } from "../src/container.js";
 import { NoopUnitOfWork } from "../src/database/unit-of-work.js";
 import { AuthService } from "../src/modules/auth/auth.service.js";
@@ -69,7 +71,9 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const dailyBoss = new DailyBossService(stageRepo, players, gems, options.clock);
   const guildRepo = new InMemoryGuildRepository();
   const content = new ContentService(options.content ?? new InMemoryContentRepository());
-  const forge = new ForgeService(new InMemoryForgeRepository(), players, gems, content, options.forgeRoll);
+  const goldRepo = new InMemoryGoldRepository(options.clock);
+  const gold = new GoldService(goldRepo, players, content, options.clock);
+  const forge = new ForgeService(new InMemoryForgeRepository(), players, gold, content, options.forgeRoll);
   // One world and no cities, enough for the game's world list.
   const worldRepo: WorldRepository = {
     listServers: async () => [{ id: 1, name: "Shadown", status: "online", createdAt: new Date(0), recordPlayersOnline: 0 }],
@@ -83,8 +87,9 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     resets: new PasswordResetService(users, resetCodes, hasher, mailer, uow, options.clock),
     players,
     gameState: new GameStateService(new InMemoryGameStateRepository(), players),
-    stages: new StageService(stageRepo, players, gems, options.clock, dailyTasks, idleTraining, options.dailyBoss ? dailyBoss : undefined),
+    stages: new StageService(stageRepo, players, gems, options.clock, dailyTasks, idleTraining, options.dailyBoss ? dailyBoss : undefined, gold),
     gems,
+    gold,
     dailyTasks,
     dailyCreature: new DailyCreatureService(new InMemoryDailyCreatureRepository(), options.clock),
     idleTraining,
@@ -94,8 +99,8 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     forge,
     clock: options.clock,
     ranking: new RankingService(new InMemoryRankingRepository(() => playerRepo.players), players),
-    market: new MarketService(new InMemoryMarketRepository(async (id) => (await playerRepo.findById(id))?.name ?? `#${id}`, options.clock), players, gems, content, options.clock),
-    enchantments: new EnchantmentService(new InMemoryEnchantmentRepository(), players, gems, options.clock),
+    market: new MarketService(new InMemoryMarketRepository(async (id) => (await playerRepo.findById(id))?.name ?? `#${id}`, options.clock), players, gems, content, options.clock, gold),
+    enchantments: new EnchantmentService(new InMemoryEnchantmentRepository(), players, gold, options.clock),
     guilds: guildRepo,
     guildService: new GuildService(guildRepo, players, gems),
     world: new WorldService(worldRepo),
@@ -108,5 +113,5 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     services,
     clock: options.clock,
   });
-  return { app, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, dailyTaskRepo };
+  return { app, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, dailyTaskRepo, gold, goldRepo };
 }

@@ -10,6 +10,8 @@ signal logged_out
 signal sync_failed(message: String)
 ## The active character's gems, as the server counts them.
 signal gems_changed(gems: int)
+## The server's gold for the active character changed (-1 while unknown).
+signal gold_changed(gold: int)
 signal daily_creature_changed(creature: Dictionary)
 signal timed_events_changed(events: Dictionary)
 signal idle_training_changed(status: Dictionary)
@@ -43,6 +45,10 @@ var _vocations_by_name: Dictionary = {}
 var _run: Dictionary = {}
 ## Gems of the active character, read from the server; -1 until known.
 var gems := -1
+## Gold lives on the server; -1 until the first answer.
+var gold := -1
+## The daily prize and what merchants still pay today, from GET /players/:id/gold.
+var gold_wallet: Dictionary = {}
 ## What the server charges to get back up in a stage.
 var revive_cost := 15
 ## Today's creature from the server ({family, name, description,
@@ -70,7 +76,7 @@ var forge_tiers: Dictionary = {}
 ## from the server (kinds with title, cost and what each adds).
 var enchantments: Dictionary = {}
 var enchantment_rules: Dictionary = {}
-var forge_rules := {"maxTier": 5, "costs": [4, 8, 12, 18, 25], "chances": [100, 85, 70, 55, 40], "bonusPerTier": 0.1}
+var forge_rules := {"maxTier": 5, "costs": [300, 600, 1200, 2000, 3000], "chances": [100, 85, 70, 55, 40], "bonusPerTier": 0.1}
 
 
 func _ready() -> void:
@@ -165,6 +171,9 @@ func select_player(player: Dictionary) -> void:
 	set_enchantments({"active": []})
 	_set_gems(-1)
 	refresh_gems()
+	gold_wallet = {}
+	_set_gold(-1)
+	refresh_gold()
 
 
 func logout() -> void:
@@ -339,7 +348,7 @@ func forge_item(item_key: String) -> Dictionary:
 		return _fail(0, "Entre com sua conta para usar a forja.")
 	var result := await request("POST", "/players/%d/forge" % int(active_player.id), {"item": item_key})
 	if result.ok and result.data is Dictionary:
-		_set_gems(int(result.data.get("gems", gems)))
+		_set_gold(int(result.data.get("gold", gold)))
 		forge_tiers[item_key] = int(result.data.get("tier", forge_tier(item_key)))
 		forge_changed.emit(forge_tiers)
 	return result
@@ -437,10 +446,12 @@ func my_market() -> Dictionary:
 	return result
 
 
-func market_sell(item_key: String, quantity: int, price: int) -> Dictionary:
+## Puts an offer on the market, priced in "gold" or "gems" as the seller picks.
+func market_sell(item_key: String, quantity: int, price: int, currency: String = "gold") -> Dictionary:
 	if not has_active_player():
 		return _fail(0, "Offline")
-	return await request("POST", "/players/%d/market" % int(active_player.id), {"item": item_key, "quantity": quantity, "price": price})
+	var body := {"item": item_key, "quantity": quantity, "price": price, "currency": currency if currency in ["gold", "gems"] else "gold"}
+	return await request("POST", "/players/%d/market" % int(active_player.id), body)
 
 
 func market_buy(listing_id: int) -> Dictionary:
@@ -448,7 +459,10 @@ func market_buy(listing_id: int) -> Dictionary:
 		return _fail(0, "Offline")
 	var result := await request("POST", "/players/%d/market/%d/buy" % [int(active_player.id), listing_id])
 	if result.ok and result.data is Dictionary:
-		_set_gems(int(result.data.get("gems", gems)))
+		if result.data.has("gold"):
+			_set_gold(int(result.data.gold))
+		if result.data.has("gems"):
+			_set_gems(int(result.data.gems))
 	return result
 
 
@@ -511,7 +525,7 @@ func enchant(kind: String) -> Dictionary:
 		return _fail(0, "Entre com sua conta para usar encantamentos.")
 	var result := await request("POST", "/players/%d/enchantments" % int(active_player.id), {"kind": kind})
 	if result.ok and result.data is Dictionary:
-		_set_gems(int(result.data.get("gems", gems)))
+		_set_gold(int(result.data.get("gold", gold)))
 		set_enchantments(result.data)
 	return result
 
@@ -719,6 +733,73 @@ func _set_gems(value: int) -> void:
 	gems_changed.emit(gems)
 
 
+# --- Gold -------------------------------------------------------------------
+# Gold lives on the server (home_player.balance). The game shows it and asks the
+# server for every change: merchant purchases and sales, the daily prize, the
+# forge, enchantments and guild founding.
+
+func refresh_gold() -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	var result := await request("GET", "/players/%d/gold" % int(active_player.id))
+	if result.ok and result.data is Dictionary:
+		set_gold_wallet(result.data)
+	return result
+
+
+## Stores the wallet answer; public so tests can feed it.
+func set_gold_wallet(data: Dictionary) -> void:
+	gold_wallet = data.duplicate(true)
+	_set_gold(int(data.get("gold", gold)))
+
+
+func daily_gold_available() -> bool:
+	var daily: Variant = gold_wallet.get("daily")
+	return daily is Dictionary and bool(daily.get("available", false))
+
+
+func claim_daily_gold() -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Entre com sua conta para receber a recompensa.")
+	var result := await request("POST", "/players/%d/gold/daily" % int(active_player.id))
+	if result.ok and result.data is Dictionary:
+		_set_gold(int(result.data.get("balance", gold)))
+		if gold_wallet.get("daily") is Dictionary:
+			gold_wallet.daily["available"] = false
+	return result
+
+
+## Buys from a merchant ("" is the town market); the server takes the gold.
+func shop_buy(merchant: String, item_key: String, quantity: int = 1) -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Entre com sua conta para comprar.")
+	var body := {"merchant": merchant, "item": item_key, "quantity": quantity}
+	var result := await request("POST", "/players/%d/shop/buy" % int(active_player.id), body)
+	if result.ok and result.data is Dictionary:
+		_set_gold(int(result.data.get("gold", gold)))
+	return result
+
+
+## Sells to a merchant; the server pays the gold, up to a daily limit.
+func shop_sell(item_key: String, quantity: int = 1) -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Entre com sua conta para vender.")
+	var body := {"item": item_key, "quantity": quantity}
+	var result := await request("POST", "/players/%d/shop/sell" % int(active_player.id), body)
+	if result.ok and result.data is Dictionary:
+		_set_gold(int(result.data.get("gold", gold)))
+		if gold_wallet.has("npcSalesLeft"):
+			gold_wallet["npcSalesLeft"] = maxi(0, int(gold_wallet.npcSalesLeft) - int(result.data.get("earned", 0)))
+	return result
+
+
+func _set_gold(value: int) -> void:
+	if value == gold:
+		return
+	gold = value
+	gold_changed.emit(gold)
+
+
 ## Says how the run ended. Time, score, experience and gold are worked out by
 ## the server, so the game only sends whether the stage was cleared and the kills.
 func report_stage_run(stage_id: String, cleared: bool, kills: int = 0) -> Dictionary:
@@ -731,6 +812,8 @@ func report_stage_run(stage_id: String, cleared: bool, kills: int = 0) -> Dictio
 	var result := await request("POST", "/players/%d/stages/%s/runs" % [int(active_player.id), stage_id], body)
 	if result.ok and result.data is Dictionary and result.data.get("gems") is Dictionary:
 		_set_gems(int(result.data.gems.get("balance", gems)))
+	if result.ok and result.data is Dictionary and result.data.get("gold") is Dictionary:
+		_set_gold(int(result.data.gold.get("balance", gold)))
 	if result.ok and result.data is Dictionary and result.data.get("experience") is Dictionary:
 		var xp: Dictionary = result.data.experience
 		apply_server_level(int(xp.get("level", 1)), int(xp.get("experience", 0)))

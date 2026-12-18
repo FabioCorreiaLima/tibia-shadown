@@ -20,5 +20,8 @@ func get_upgrade_count(upgrade_id: String) -> int:
 	return current[upgrade_id]['quantity']
 
 func on_experience_collected(number: float) -> void:
+	# With an account the server pays gold for each monster when the run ends.
+	if ApiClient.has_active_player():
+		return
 	var current_currency := SaveManager.get_meta_upgrade_currency()
 	SaveManager.set_meta_upgrade_currency(current_currency + number)

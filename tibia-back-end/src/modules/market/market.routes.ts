@@ -12,6 +12,7 @@ const sellBody = z.object({
   item: z.string().min(1).max(64).regex(/^[a-z0-9_]+$/),
   quantity: z.number().int().min(1).max(MARKET_RULES.maxQuantity),
   price: z.number().int().min(MARKET_RULES.minPrice).max(MARKET_RULES.maxPrice),
+  currency: z.enum(MARKET_RULES.currencies).default("gems"),
 });
 const listingParams = z.object({ id: z.coerce.number().int().positive(), listingId: z.coerce.number().int().positive() });
 
