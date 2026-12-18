@@ -1,3 +1,4 @@
+import { applyExperience } from "../stages/run-experience.js";
 import type { Transaction, UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError, ConflictError, ForbiddenError, NotFoundError } from "../../shared/errors.js";
 import type { PlayerRepository } from "./player.repository.js";
@@ -99,5 +100,17 @@ export class PlayerService {
     }
     await this.players.updateProgress(playerId, progress);
     return (await this.players.findById(playerId))!;
+  }
+
+  /**
+   * Gives a character experience the server worked out itself, such as from a
+   * finished run. This is the one way level and experience go up.
+   */
+  async grantExperience(playerId: number, gained: number) {
+    const player = await this.players.findById(playerId);
+    if (!player) throw new NotFoundError("Player");
+    const next = applyExperience(player.level, player.experience, gained);
+    if (gained > 0) await this.players.updateProgress(playerId, { level: next.level, experience: next.experience });
+    return { gained: Math.max(0, Math.floor(gained)), ...next };
   }
 }

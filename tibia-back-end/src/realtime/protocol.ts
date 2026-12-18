@@ -64,7 +64,8 @@ export type ServerMessage =
   | { t: "stage_entered"; stageId: string; danger: number }
   | { t: "stage_left"; room: string; x: number; y: number }
   | { t: "stage_recorded"; stageId: string; cleared: boolean; timeSeconds: number; score: number; kills: number;
-      gemsGained: number; gems: number }
+      gemsGained: number; gems: number;
+      experienceGained: number; level: number; experience: number; levelsGained: number }
   | { t: "revived"; gems: number; spent: number }
   | { t: "portal_countdown"; id: number; name: string; stageId: string; seconds: number }
   | { t: "portal_cancel"; id: number }

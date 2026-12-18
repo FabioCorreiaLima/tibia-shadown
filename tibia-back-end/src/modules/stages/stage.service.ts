@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import type { DailyTaskService } from "../daily-tasks/daily-task.service.js";
 import type { StageRepository, StageRunResult } from "./stage.repository.js";
 import { RUN_LIMITS, settleRun } from "./stage-run.js";
+import { runExperience } from "./run-experience.js";
 
 /**
  * Danger levels: after clearing a stage at one level, the next one opens.
@@ -53,8 +54,8 @@ export class StageService {
       throw new AppError("This run was not started or has already ended", 409, "RUN_NOT_OPEN");
     }
     const result = settleRun(this.now() - startedAt, claimedCleared, claimedKills, RUN_LIMITS);
-    const { progress, gems } = await this.recordRun(accountId, playerId, stageId, result, run.danger ?? 0);
-    return { result, progress, gems };
+    const { progress, gems, experience } = await this.recordRun(accountId, playerId, stageId, result, run.danger ?? 0);
+    return { result: { ...result, experienceGained: experience.gained }, progress, gems, experience };
   }
 
   list() {
@@ -104,12 +105,15 @@ export class StageService {
 
   async recordRun(accountId: number, playerId: number, stageId: string, result: StageRunResult, danger = 0) {
     await this.assertCanEnter(accountId, playerId, stageId, danger);
+    // Experience is worked out here, from the kills the server already capped.
+    result = { ...result, experienceGained: runExperience(result.kills, danger, DANGER_RULES.experiencePerLevel) };
     const progress = await this.stages.recordRun(playerId, stageId, result);
     if (result.cleared) await this.stages.recordDanger(playerId, stageId, danger);
     const firstClear = result.cleared && progress.clears === 1;
     const gems = await this.gems.rewardRun(playerId, stageId, result.cleared, firstClear, danger * DANGER_RULES.gemsPerLevel);
     await this.dailyTasks?.recordRun(accountId, playerId, result);
-    return { progress, gems };
+    const experience = await this.players.grantExperience(playerId, result.experienceGained);
+    return { progress, gems, experience };
   }
 
   /** Pays for a revive in a run started with startRun; once per run. */

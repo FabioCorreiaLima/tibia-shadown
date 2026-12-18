@@ -186,6 +186,32 @@ func _prepare_class(class_id: String) -> void:
 	DataPersistenceManager.ensure_class(class_id)
 	DataPersistenceManager.set_class_stat(class_id, "unlocked", true)
 	DataPersistenceManager.set_current_class(class_id)
+	_adopt_server_level(class_id)
+
+
+## The server is what grows a character's level. The save may show more (from
+## before the server counted experience), but it never stays below the server.
+func apply_server_level(level: int, experience: int) -> void:
+	if not has_active_player() or level < 1:
+		return
+	active_player["level"] = level
+	active_player["experience"] = max(experience, 0)
+	_adopt_server_level(DataPersistenceManager.get_current_class())
+
+
+func _adopt_server_level(class_id: String) -> void:
+	if class_id.is_empty() or not has_active_player():
+		return
+	var server_level := int(active_player.get("level", 1))
+	var server_xp := int(active_player.get("experience", 0))
+	var saved_level := int(DataPersistenceManager.get_class_stat(class_id, "level", 1))
+	var saved_xp := int(DataPersistenceManager.get_class_stat(class_id, "xp", 0))
+	if server_level < saved_level or (server_level == saved_level and server_xp <= saved_xp):
+		return
+	DataPersistenceManager.set_class_stat(class_id, "level", server_level)
+	DataPersistenceManager.set_class_stat(class_id, "xp", server_xp)
+	DataPersistenceManager.set_player_stat("level", server_level)
+	DataPersistenceManager.set_player_stat("xp", server_xp)
 
 
 ## Asks the server to start timing a stage run. The server keeps the clock,
@@ -343,6 +369,9 @@ func report_stage_run(stage_id: String, cleared: bool, kills: int = 0) -> Dictio
 	var result := await request("POST", "/players/%d/stages/%s/runs" % [int(active_player.id), stage_id], body)
 	if result.ok and result.data is Dictionary and result.data.get("gems") is Dictionary:
 		_set_gems(int(result.data.gems.get("balance", gems)))
+	if result.ok and result.data is Dictionary and result.data.get("experience") is Dictionary:
+		var xp: Dictionary = result.data.experience
+		apply_server_level(int(xp.get("level", 1)), int(xp.get("experience", 0)))
 	return result
 
 
