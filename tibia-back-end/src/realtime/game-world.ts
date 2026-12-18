@@ -7,6 +7,11 @@ import type { GuildRepository } from "../modules/guilds/guild.repository.js";
 import type { Anim, ChatChannel, ClientMessage, Direction, PublicPlayer, ServerMessage } from "./protocol.js";
 import { RateWindow, cleanChatText } from "./rate-window.js";
 import { WORLD_RULES, type WorldRules } from "./world-rules.js";
+import { WorldRaid, type RaidEnd } from "./world-raid.js";
+
+/** Pays one helper of a finished invasion; `ref` keeps it to once per invasion. */
+export type RaidPay = (playerId: number, gold: number, gems: number, ref: string) =>
+  Promise<{ goldBalance: number | null; gemsBalance: number | null }>;
 
 /** The socket as the world sees it: something to send to and to close. */
 export interface Connection {
@@ -33,6 +38,7 @@ interface Session {
   moves: RateWindow;
   chat: RateWindow;
   portal: RateWindow;
+  raidHits: RateWindow;
   departing: boolean;
   guild: { id: number; name: string } | null;
   stage: { id: string; enteredAt: number; danger: number } | null;
@@ -54,6 +60,8 @@ export class GameWorld {
     private readonly now: () => number = Date.now,
     readonly rules: WorldRules = WORLD_RULES,
     private readonly guilds: GuildRepository | null = null,
+    private readonly raidPay: RaidPay | null = null,
+    readonly raid: WorldRaid = new WorldRaid(),
   ) {}
 
   start() {
@@ -108,6 +116,7 @@ export class GameWorld {
       moves: new RateWindow(this.rules.maxMovesPerSecond, 1000),
       chat: new RateWindow(this.rules.chat.burst, this.rules.chat.windowMs),
       portal: new RateWindow(this.rules.portal.burst, this.rules.portal.windowMs),
+      raidHits: new RateWindow(this.rules.raidHits.burst, this.rules.raidHits.windowMs),
       departing: false,
       guild: null,
       stage: null,
@@ -116,6 +125,7 @@ export class GameWorld {
     this.sessions.set(s.id, s);
     conn.send({ t: "welcome", you: view(s), room: s.room, players: this.others(s), tickRate: this.rules.tickRate });
     this.broadcast(s.room, { t: "joined", player: view(s) }, s.id);
+    if (this.raid.active) s.conn.send({ t: "raid_state", ...this.raid.view() });
     void this.loadGuild(s);
   }
 
@@ -138,6 +148,7 @@ export class GameWorld {
         case "revive": return await this.revive(s);
         case "portal_countdown": return this.portalCountdown(s, message.stageId);
         case "portal_cancel": return this.portalCancel(s);
+        case "raid_hit": return this.raidHit(s, message.id);
         case "ping": return s.conn.send({ t: "pong", at: message.at, serverTime: this.now() });
         case "hello": return s.conn.send({ t: "error", code: "ALREADY_IN", message: "Already connected" });
       }
@@ -149,6 +160,7 @@ export class GameWorld {
 
   /** Sends each room the latest positions of everyone in it. */
   tick() {
+    this.raidTick();
     const byRoom = new Map<string, Session[]>();
     for (const s of this.sessions.values()) {
       if (s.room !== TOWN) continue;
@@ -182,6 +194,50 @@ export class GameWorld {
     s.dir = dir;
     s.anim = anim;
     s.lastMoveAt = now;
+  }
+
+  /** Starts or ends the world invasion on time and tells the town what changed. */
+  private raidTick() {
+    let inTown = 0;
+    for (const s of this.sessions.values()) if (s.room === TOWN) inTown++;
+    const { started, ended } = this.raid.update(this.now(), inTown);
+    if (started) {
+      const v = this.raid.view();
+      this.broadcast(TOWN, { t: "raid_start", endsAt: v.endsAt, count: v.invaders.length });
+    }
+    if (ended) void this.finishRaid(ended);
+    this.sendRaidIfChanged();
+  }
+
+  private sendRaidIfChanged() {
+    if (!this.raid.dirty) return;
+    this.raid.dirty = false;
+    this.broadcast(TOWN, { t: "raid_state", ...this.raid.view() });
+  }
+
+  /** A hit on an invader. The server checks where the character stands and how hard they hit. */
+  private raidHit(s: Session, invaderId: number) {
+    if (s.room !== TOWN || !this.raid.active) return;
+    if (!s.raidHits.hit(this.now())) return;
+    const { dealt, ended } = this.raid.hit(s.id, s.level, invaderId, s.x, s.y);
+    if (dealt <= 0) return;
+    this.sendRaidIfChanged();
+    if (ended) void this.finishRaid(ended);
+  }
+
+  /** Tells the town how it went and pays everyone who helped. */
+  private async finishRaid(end: RaidEnd) {
+    this.broadcast(TOWN, { t: "raid_end", won: end.won });
+    this.sendRaidIfChanged();
+    if (!this.raidPay) return;
+    for (const p of end.payouts) {
+      try {
+        const paid = await this.raidPay(p.playerId, p.gold, p.gems, end.ref);
+        this.sessions.get(p.playerId)?.conn.send({ t: "raid_reward", gold: p.gold, gems: p.gems, ...paid });
+      } catch {
+        // One failed payment must not stop the others.
+      }
+    }
   }
 
   /** Reads the guild again for a character who is online, after they joined or left one. */
@@ -312,6 +368,7 @@ export class GameWorld {
     s.lastMoveAt = this.now();
     s.conn.send({ t: "stage_left", room: TOWN, x: s.x, y: s.y });
     s.conn.send({ t: "state", players: this.others(s) });
+    if (this.raid.active) s.conn.send({ t: "raid_state", ...this.raid.view() });
     this.broadcast(TOWN, { t: "joined", player: view(s) }, s.id);
   }
 

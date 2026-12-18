@@ -30,6 +30,8 @@ export const WORLD_RULES = {
    * with enter_stage. A few per window, so it can't be used to spam the town.
    */
   portal: { countdownSeconds: 3, burst: 3, windowMs: 10_000 },
+  /** Hits on world-invasion monsters accepted per second (extras are dropped). */
+  raidHits: { burst: 3, windowMs: 1_000 },
   /** Seconds the game must hold to clear an arena, with a little leeway. */
   minClearSeconds: 290,
   /** Upper bound on kills per second of play. */

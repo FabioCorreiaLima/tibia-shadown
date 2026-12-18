@@ -46,6 +46,7 @@ var _modal_open := false
 var _departures: PortalDepartures
 var _departure: Dictionary = {}  # {scene, id, title} while the local countdown runs
 var _training: TrainingGround
+var _raid: RaidLayer
 var _idle_button: Button
 var _idle_busy := false
 
@@ -57,6 +58,7 @@ func _ready() -> void:
 	_build_portal()
 	_spawn_player()
 	_build_training()
+	_build_raid()
 	_build_hud()
 	NetworkManager.local_name = _player_name()
 	NetworkManager.local_vocation = PlayerInventory.vocation_id()
@@ -67,6 +69,13 @@ func _ready() -> void:
 	NetworkManager.chat_received.connect(_on_chat)
 	NetworkManager.portal_countdown.connect(_on_remote_departure)
 	NetworkManager.portal_cancelled.connect(_on_remote_departure_cancelled)
+	NetworkManager.raid_changed.connect(_raid.sync)
+	NetworkManager.raid_started.connect(func(_count: int) -> void:
+		_notice("Invasão! Monstros cercam a praça. Quem lutar ganha ouro."))
+	NetworkManager.raid_ended.connect(func(won: bool) -> void:
+		_notice("A cidade venceu a invasão!" if won else "Os invasores foram embora antes de cair."))
+	NetworkManager.raid_rewarded.connect(_on_raid_reward)
+	_raid.sync(NetworkManager.raid_view)
 	# Back in town: the next trip starts at normal danger unless picked again.
 	ApiClient.current_danger = 0
 	ApiClient.refresh_danger_levels()
@@ -228,6 +237,13 @@ func _build_portal() -> void:
 	_departures = PortalDepartures.new()
 	_departures.name = "Departures"
 	_portal.add_child(_departures)
+
+
+func _build_raid() -> void:
+	_raid = RaidLayer.new()
+	_raid.name = "RaidLayer"
+	add_child(_raid)
+	_raid.setup(player, _training)
 
 
 func _build_training() -> void:
@@ -1738,6 +1754,18 @@ func _refresh_chat() -> void:
 		lines.append("%s%s: %s" % [tag, entry["name"], entry["text"]])
 	_hud_chat.text = "\n".join(lines)
 	_hud_chat.visible = not lines.is_empty()
+
+
+func _notice(message: String) -> void:
+	var layer := get_node_or_null("TownHud")
+	PixelUI.show_toast(layer if layer != null else self, message, PixelUI.GOLD)
+
+
+func _on_raid_reward(gold: int, gems: int) -> void:
+	var text := "Pela invasão: %d de ouro" % gold
+	if gems > 0:
+		text += " e %d gemas" % gems
+	_notice(text)
 
 
 func _toast(message: String) -> void:

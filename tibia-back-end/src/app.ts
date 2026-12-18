@@ -33,8 +33,9 @@ import { marketRoutes } from "./modules/market/market.routes.js";
 import { rankingRoutes } from "./modules/ranking/ranking.routes.js";
 import { eventRoutes } from "./modules/events/events.routes.js";
 import { goldRoutes } from "./modules/gold/gold.routes.js";
-import { GameWorld } from "./realtime/game-world.js";
+import { GameWorld, type RaidPay } from "./realtime/game-world.js";
 import { WORLD_RULES } from "./realtime/world-rules.js";
+
 import { realtimeRoutes } from "./realtime/realtime.routes.js";
 
 export interface AppDeps {
@@ -98,7 +99,12 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   if (s.content) await app.register(contentRoutes, { content: s.content });
 
   // The online world lives in the same process, behind the same login.
-  const world = new GameWorld(s.stages, clock, WORLD_RULES, s.guilds);
+  // Everyone who fought a world invasion gets gold, and gems on a win, once per invasion.
+  const raidPay: RaidPay = async (playerId, gold, gems, ref) => ({
+    goldBalance: s.gold && gold > 0 ? await s.gold.grant(playerId, gold, "raid", ref) : null,
+    gemsBalance: gems > 0 ? (await s.gems.rewardRaid(playerId, ref, gems)).balance : null,
+  });
+  const world = new GameWorld(s.stages, clock, WORLD_RULES, s.guilds, raidPay);
   app.decorate("gameWorld", world);
   if (s.guildService) {
     // Joining or leaving updates the guild chat of a character who is online.
