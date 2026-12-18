@@ -34,7 +34,10 @@ func _ready() -> void:
 	_apply_equipment_bonuses()
 	_apply_talent_bonuses()
 	health_component.current_health = health_component.max_health
-	mobile_controls.set_pause_button_visible(!town_mode)
+	# The stage HUD has its own pause button, and a stage has no dash: the
+	# touch controls keep only the joystick there.
+	mobile_controls.set_pause_button_visible(false)
+	mobile_controls.set_dash_button_visible(town_mode)
 
 	health_bar.visible = !town_mode
 	if not town_mode:

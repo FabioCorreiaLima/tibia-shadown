@@ -43,6 +43,11 @@ func _run() -> void:
 	_check(um.charges_used == 1, "full bar opens a choice")
 	_check(paused, "choice pauses the stage")
 	var offers: Array = book.spell_offers()
+	# Only the list's spells (with stars) in a stage: no heals, buffs or old upgrades.
+	_check(book.vocation_spells().all(func(s): return s.has_stars()), "stage spells all come from the list")
+	_check(um.pick_upgrades().all(func(u): return u is SpellUpgrade and u.spell.has_stars()), "choices are only spells of the list")
+	var cam: Camera2D = current_scene.get_viewport().get_camera_2d()
+	_check(cam != null and cam.zoom.x >= 1.4, "stage camera zoom is set")
 	var learn = offers.filter(func(o): return o.kind == SpellUpgrade.Kind.LEARN)
 	var stars = offers.filter(func(o): return o.kind == SpellUpgrade.Kind.STAR)
 	_check(learn.size() > 0, "offers a new spell")
