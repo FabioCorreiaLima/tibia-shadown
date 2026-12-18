@@ -22,6 +22,12 @@ export class PgGemRepository implements GemRepository {
   }
 
   /** One locked read-check-write, so two requests at once can't both spend the same gems. */
+  async has(playerId: number, reason: GemReason, ref: string): Promise<boolean> {
+    const { rowCount } = await this.db.query(
+      "select 1 from game_gem_ledger where player_id = $1 and reason = $2 and ref = $3 limit 1", [playerId, reason, ref]);
+    return (rowCount ?? 0) > 0;
+  }
+
   private change(playerId: number, amount: number, reason: GemReason, ref: string | null): Promise<GemChange> {
     return withTransaction(this.db, async (client: pg.PoolClient) => {
       await client.query(

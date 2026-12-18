@@ -3,6 +3,7 @@ import type { PlayerService } from "../players/player.service.js";
 import type { GemService } from "../gems/gem.service.js";
 import { randomUUID } from "node:crypto";
 import type { DailyTaskService } from "../daily-tasks/daily-task.service.js";
+import type { DailyBossService } from "../daily-boss/daily-boss.service.js";
 import type { StageRepository, StageRunResult } from "./stage.repository.js";
 import { RUN_LIMITS, settleRun } from "./stage-run.js";
 import { runExperience } from "./run-experience.js";
@@ -32,6 +33,7 @@ export class StageService {
     private readonly now: () => number = Date.now,
     private readonly dailyTasks?: DailyTaskService,
     private readonly training?: { isTraining(playerId: number): Promise<boolean> },
+    private readonly dailyBoss?: DailyBossService,
   ) {}
 
   /** Starts the server's clock for a run played outside the online world. */
@@ -55,8 +57,8 @@ export class StageService {
       throw new AppError("This run was not started or has already ended", 409, "RUN_NOT_OPEN");
     }
     const result = settleRun(this.now() - startedAt, claimedCleared, claimedKills, RUN_LIMITS);
-    const { progress, gems, experience } = await this.recordRun(accountId, playerId, stageId, result, run.danger ?? 0);
-    return { result: { ...result, experienceGained: experience.gained }, progress, gems, experience };
+    const { progress, gems, experience, dailyBossGems } = await this.recordRun(accountId, playerId, stageId, result, run.danger ?? 0);
+    return { result: { ...result, experienceGained: experience.gained }, progress, gems, experience, dailyBossGems };
   }
 
   list() {
@@ -110,15 +112,19 @@ export class StageService {
 
   async recordRun(accountId: number, playerId: number, stageId: string, result: StageRunResult, danger = 0) {
     await this.assertCanEnter(accountId, playerId, stageId, danger);
+    const player = await this.players.getOwned(accountId, playerId);
     // Experience is worked out here, from the kills the server already capped.
     result = { ...result, experienceGained: runExperience(result.kills, danger, DANGER_RULES.experiencePerLevel) };
     const progress = await this.stages.recordRun(playerId, stageId, result);
     if (result.cleared) await this.stages.recordDanger(playerId, stageId, danger);
     const firstClear = result.cleared && progress.clears === 1;
-    const gems = await this.gems.rewardRun(playerId, stageId, result.cleared, firstClear, danger * DANGER_RULES.gemsPerLevel);
+    const runGems = await this.gems.rewardRun(playerId, stageId, result.cleared, firstClear, danger * DANGER_RULES.gemsPerLevel);
+    // Today's boss pays a bonus once a day, by the level the character entered with.
+    const boss = (await this.dailyBoss?.recordRun(playerId, player.level, stageId, result.cleared)) ?? { gained: 0, balance: null };
+    const gems = { gained: runGems.gained + boss.gained, balance: boss.balance ?? runGems.balance };
     await this.dailyTasks?.recordRun(accountId, playerId, result);
     const experience = await this.players.grantExperience(playerId, result.experienceGained);
-    return { progress, gems, experience };
+    return { progress, gems, experience, dailyBossGems: boss.gained };
   }
 
   /** Pays for a revive in a run started with startRun; once per run. */

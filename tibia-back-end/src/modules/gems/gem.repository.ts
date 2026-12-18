@@ -1,5 +1,5 @@
 /** Why gems were added or taken; kept with every change in game_gem_ledger. */
-export type GemReason = "welcome" | "stage_clear" | "first_clear" | "revive" | "daily_task";
+export type GemReason = "welcome" | "stage_clear" | "first_clear" | "revive" | "daily_task" | "daily_boss";
 
 export interface GemChange {
   /** False when nothing changed: a one-time change already happened, or there were too few gems. */
@@ -16,4 +16,6 @@ export interface GemRepository {
   grant(playerId: number, amount: number, reason: GemReason, ref: string | null): Promise<GemChange>;
   /** Takes gems if there are enough. With a `ref`, the same reason and ref take only once. */
   spend(playerId: number, amount: number, reason: GemReason, ref: string | null): Promise<GemChange>;
+  /** Whether a change with this reason and ref already happened. */
+  has(playerId: number, reason: GemReason, ref: string): Promise<boolean>;
 }

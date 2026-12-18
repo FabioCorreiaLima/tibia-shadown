@@ -263,8 +263,9 @@ export class GameWorld {
     s.busy = true;
     let gems;
     let experience;
+    let dailyBossGems = 0;
     try {
-      ({ gems, experience } = await this.stages.recordRun(s.accountId, s.id, stage.id, result, stage.danger));
+      ({ gems, experience, dailyBossGems } = await this.stages.recordRun(s.accountId, s.id, stage.id, result, stage.danger));
     } finally {
       s.busy = false;
     }
@@ -272,7 +273,7 @@ export class GameWorld {
     s.conn.send({ t: "stage_recorded", stageId: stage.id, cleared, timeSeconds, score, kills,
       gemsGained: gems.gained, gems: gems.balance,
       experienceGained: experience.gained, level: experience.level, experience: experience.experience,
-      levelsGained: experience.levelsGained });
+      levelsGained: experience.levelsGained, dailyBossGems });
     this.backToTown(s);
   }
 

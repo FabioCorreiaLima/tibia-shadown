@@ -61,9 +61,15 @@ morte, mais 25% por nível de perigo), e cada nível L pede L × 5 de experiênc
 `home_player.experience` é a experiência dentro do nível atual, como o jogo mostra.
 Desfazer: voltar os dois valores pela branch de backup do Neon (`migrations/undo/015_undo.sql`).
 
-**Migração 016 (treino parado):** cria `home_idle_training`, com no máximo um
+**Migração 016 aplicada** em 2026-12-18 (treino parado): cria `home_idle_training`, com no máximo um
 treino aberto por personagem. Nenhuma tabela existente muda. Desfazer:
 `migrations/undo/016_undo.sql`.
+
+**Chefe do dia (sem migração):** o bônus do chefe do dia entra em
+`game_gem_ledger` com `reason = 'daily_boss'` e `ref` = o dia (`AAAA-MM-DD`,
+horário de Brasília). O índice único de (player_id, reason, ref) garante um
+pagamento por dia. A fase do dia é sorteada pela API entre as fases que o
+nível do personagem abre; nada mais é guardado.
 
 **Mantenha atualizado:** todo PR que muda o banco (arquivo novo em
 `tibia-back-end/migrations/`) atualiza este arquivo no mesmo PR.
@@ -161,7 +167,7 @@ Cada ganho ou gasto de gemas, com o saldo depois. API: gems.
 ```
 id bigint!, player_id bigint!, amount int!, reason varchar(32)!, ref varchar(96), balance_after int!, created_at timestamptz!
 ```
-`reason`: welcome, stage_clear, first_clear, revive, daily_task.
+`reason`: welcome, stage_clear, first_clear, revive, daily_task, daily_boss (`ref` = o dia, então paga uma vez por dia).
 
 ### game_password_reset
 Códigos de "Esqueci a senha" (só o hash do código). API: auth.

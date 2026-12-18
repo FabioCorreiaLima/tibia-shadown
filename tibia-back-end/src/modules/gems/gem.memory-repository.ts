@@ -17,6 +17,10 @@ export class InMemoryGemRepository implements GemRepository {
     return this.change(playerId, -Math.abs(amount), reason, ref);
   }
 
+  async has(playerId: number, reason: GemReason, ref: string): Promise<boolean> {
+    return this.ledger.some((l) => l.playerId === playerId && l.reason === reason && l.ref === ref);
+  }
+
   private async change(playerId: number, amount: number, reason: GemReason, ref: string | null): Promise<GemChange> {
     const balance = this.wallets.get(playerId) ?? 0;
     if (ref !== null && this.ledger.some((l) => l.playerId === playerId && l.reason === reason && l.ref === ref)) {
