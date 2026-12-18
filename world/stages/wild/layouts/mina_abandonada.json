@@ -1,0 +1,353 @@
+{
+ "id": "mina_abandonada",
+ "size": [
+  1536,
+  768
+ ],
+ "origin": [
+  -320,
+  -176
+ ],
+ "tiles": {
+  "terrains": [
+   "chasm",
+   "mine_floor",
+   "rails_h",
+   "rails_v",
+   "stone_wall"
+  ],
+  "rows": [
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbddbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbddbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbddbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbddbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbddbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbddbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbddbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbddbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbddbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeee",
+   "eeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeee",
+   "eeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddbbbbbbbbbbbbbbbbbaaaaaabbbbbbbbbeeeeee",
+   "eeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddbbbbbbbbbbbbbbbbbaaaaaabbbbbbbbbeeeeee",
+   "eeeeeeccccccccccccccccccccccccccccccccccccccccccccccccccddcccccccccccccccccccccccccccccccceeeeee",
+   "eeeeeeccccccccccccccccccccccccccccccccccccccccccccccccccddcccccccccccccccccccccccccccccccceeeeee",
+   "eeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddbbbbbbbbbbbbbbbbbaaaaaabbbbbbbbbeeeeee",
+   "eeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddbbbbbbbbbbbbbbbbbaaaaaabbbbbbbbbeeeeee",
+   "eeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddbbbbbbbbbbbbbbbbbaaaaaabbbbbbbbbeeeeee",
+   "eeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeee",
+   "eeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeee",
+   "eeeeeebbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeee",
+   "eeeeeebbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeee",
+   "eeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeee",
+   "eeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeebbbbbeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbddbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeebbbbbeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbddbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeebbbbbeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbddbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeebbbbbeeeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbddbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeebbbbbeeeeeeeeeeeeeeeeeeebbbbbbbbbbaaaaaaaaaaaaabbbddbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeebbbbbeeeeeeeeeeeeeeeeeeebbbbbbbbbbaaaaaaaaaaaaabbbddbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeebbbbbeeeeeeeeeeeeeeeeeeebbbbbbbbbbaaaaaaaaaaaaabbbddbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeebbbbbeeeeeeeeeeeeeeeeeeebbbbbbbbbbaaaaaaaaaaaaabbbddbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeebbbbbeeeeeeeeeeeeeeeeeeebbbbbbbbbbaaaaaaaaaaaaabbbddbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeebbbbbeeeeeeeeeeeeeeeeeeebbbbbbbbbbaaaaaaaaaaaaabbbddbbbbbbbbbbbbeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  ]
+ },
+ "props": [
+  {
+   "name": "minecart",
+   "x": 300,
+   "y": 356
+  },
+  {
+   "name": "minecart",
+   "x": 1340,
+   "y": 356
+  },
+  {
+   "name": "minecart",
+   "x": 910,
+   "y": 210
+  },
+  {
+   "name": "minecart_empty",
+   "x": 700,
+   "y": 470
+  },
+  {
+   "name": "support_beam",
+   "x": 640,
+   "y": 118
+  },
+  {
+   "name": "mine_lantern",
+   "x": 680,
+   "y": 128
+  },
+  {
+   "name": "support_beam",
+   "x": 800,
+   "y": 118
+  },
+  {
+   "name": "mine_lantern",
+   "x": 840,
+   "y": 128
+  },
+  {
+   "name": "support_beam",
+   "x": 960,
+   "y": 118
+  },
+  {
+   "name": "mine_lantern",
+   "x": 1000,
+   "y": 128
+  },
+  {
+   "name": "mine_lantern",
+   "x": 620,
+   "y": 300
+  },
+  {
+   "name": "mine_lantern",
+   "x": 1000,
+   "y": 300
+  },
+  {
+   "name": "mine_lantern",
+   "x": 560,
+   "y": 520
+  },
+  {
+   "name": "mine_lantern",
+   "x": 1060,
+   "y": 460
+  },
+  {
+   "name": "mine_lantern",
+   "x": 1000,
+   "y": 640
+  },
+  {
+   "name": "mine_lantern",
+   "x": 600,
+   "y": 400
+  },
+  {
+   "name": "ore_gold",
+   "x": 734,
+   "y": 359
+  },
+  {
+   "name": "ore_copper",
+   "x": 488,
+   "y": 473
+  },
+  {
+   "name": "basalt_rock",
+   "x": 1189,
+   "y": 266
+  },
+  {
+   "name": "ore_copper",
+   "x": 388,
+   "y": 379
+  },
+  {
+   "name": "ore_gold",
+   "x": 1104,
+   "y": 564
+  },
+  {
+   "name": "ore_gold",
+   "x": 1242,
+   "y": 440
+  },
+  {
+   "name": "ore_copper",
+   "x": 817,
+   "y": 504
+  },
+  {
+   "name": "basalt_rock",
+   "x": 136,
+   "y": 616
+  },
+  {
+   "name": "basalt_rock",
+   "x": 458,
+   "y": 307
+  },
+  {
+   "name": "basalt_rock",
+   "x": 332,
+   "y": 458
+  },
+  {
+   "name": "ore_copper",
+   "x": 1324,
+   "y": 462
+  },
+  {
+   "name": "ore_gold",
+   "x": 117,
+   "y": 484
+  },
+  {
+   "name": "ore_copper",
+   "x": 1079,
+   "y": 313
+  },
+  {
+   "name": "ore_gold",
+   "x": 881,
+   "y": 348
+  },
+  {
+   "name": "basalt_rock",
+   "x": 223,
+   "y": 305
+  },
+  {
+   "name": "ore_gold",
+   "x": 546,
+   "y": 314
+  },
+  {
+   "name": "basalt_rock",
+   "x": 232,
+   "y": 497
+  },
+  {
+   "name": "basalt_rock",
+   "x": 1402,
+   "y": 482
+  },
+  {
+   "name": "basalt_rock",
+   "x": 788,
+   "y": 201
+  },
+  {
+   "name": "ore_gold",
+   "x": 724,
+   "y": 556
+  },
+  {
+   "name": "basalt_rock",
+   "x": 804,
+   "y": 575
+  },
+  {
+   "name": "ore_gold",
+   "x": 520,
+   "y": 631
+  },
+  {
+   "name": "barrel",
+   "x": 1413,
+   "y": 377
+  },
+  {
+   "name": "bones",
+   "x": 168,
+   "y": 411
+  },
+  {
+   "name": "bones",
+   "x": 1018,
+   "y": 557
+  },
+  {
+   "name": "barrel",
+   "x": 990,
+   "y": 451
+  },
+  {
+   "name": "barrel",
+   "x": 596,
+   "y": 615
+  },
+  {
+   "name": "barrel",
+   "x": 411,
+   "y": 463
+  },
+  {
+   "name": "crate",
+   "x": 770,
+   "y": 433
+  },
+  {
+   "name": "bones",
+   "x": 1163,
+   "y": 439
+  },
+  {
+   "name": "barrel",
+   "x": 1102,
+   "y": 649
+  },
+  {
+   "name": "barrel",
+   "x": 755,
+   "y": 284
+  },
+  {
+   "name": "crate",
+   "x": 1406,
+   "y": 285
+  },
+  {
+   "name": "bones",
+   "x": 1302,
+   "y": 278
+  }
+ ],
+ "walls": [
+  [
+   0,
+   0,
+   1536,
+   16
+  ],
+  [
+   0,
+   752,
+   1536,
+   16
+  ],
+  [
+   0,
+   0,
+   16,
+   768
+  ],
+  [
+   1520,
+   0,
+   16,
+   768
+  ]
+ ],
+ "tint": [
+  0.82,
+  0.78,
+  0.74
+ ]
+}

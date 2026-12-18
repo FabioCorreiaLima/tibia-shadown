@@ -115,6 +115,27 @@ const STAGES := [
 		"scene": "res://world/stages/cidadela_celeste.tscn",
 		"level": 65,
 	},
+	{
+		"id": "mina_abandonada",
+		"title": "Mina Abandonada",
+		"description": "Galerias de pedra com trilhos, carrinhos de minério e buracos sem fundo. Chefe: Golem de Minério.",
+		"scene": "res://world/stages/mina_abandonada.tscn",
+		"level": 72,
+	},
+	{
+		"id": "caverna_de_cristal",
+		"title": "Caverna de Cristal",
+		"description": "Uma caverna escura iluminada por cristais roxos em volta de lagos que brilham. Chefe: Aranha de Cristal.",
+		"scene": "res://world/stages/caverna_de_cristal.tscn",
+		"level": 80,
+	},
+	{
+		"id": "campo_de_cinzas",
+		"title": "Campo de Cinzas",
+		"description": "Uma planície queimada, com árvores mortas, colunas de fogo e rachaduras em chamas. Chefe: Fênix de Cinzas.",
+		"scene": "res://world/stages/campo_de_cinzas.tscn",
+		"level": 90,
+	},
 ]
 
 

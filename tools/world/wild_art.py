@@ -553,3 +553,135 @@ def wind_shrine():
     img = outline(img)
     glow(img, (20, 15), 12, (160, 230, 255, 120))
     return img
+
+
+# ------------------------------------------------------------------ mine, crystal cave and ash fields
+def minecart(full=True):
+    img, d = _img(36, 30)
+    _shadow(d, 18, 27, 15)
+    iron, iron_d, iron_l = (92, 88, 96, 255), (56, 52, 60, 255), (150, 146, 156, 255)
+    if full:
+        for x, y, c in ((10, 8, (230, 190, 70)), (18, 5, (200, 160, 60)), (25, 8, (120, 110, 104)), (14, 4, (250, 214, 100))):
+            d.ellipse((x - 5, y - 3, x + 5, y + 5), fill=c + (255,))
+    d.polygon([(3, 9), (33, 9), (30, 23), (6, 23)], fill=iron)
+    d.line((3, 9, 33, 9), fill=iron_l, width=2)
+    d.polygon([(18, 9), (33, 9), (30, 23), (18, 23)], fill=iron_d)
+    for x in (10, 18, 26):
+        d.line((x, 11, x, 22), fill=darker(iron, 0.7))
+    for x in (10, 26):
+        d.ellipse((x - 4, 21, x + 4, 29), fill=(40, 38, 44, 255))
+        d.ellipse((x - 1, 24, x + 1, 26), fill=iron_l)
+    return outline(img)
+
+
+def ore_vein(colour=(240, 196, 70), seed=31):
+    img = rock((96, 84, 80), 38, 28, seed)
+    d = ImageDraw.Draw(img)
+    rng = random.Random(seed)
+    c = colour + (255,)
+    for _ in range(6):
+        x, y = rng.randint(8, 28), rng.randint(8, 20)
+        d.polygon([(x, y), (x + 3, y - 2), (x + 4, y + 1), (x + 1, y + 3)], fill=c)
+        d.point((x + 1, y), fill=lighter(c, 1.3))
+    return img
+
+
+def support_beam():
+    img, d = _img(40, 48)
+    _shadow(d, 20, 45, 18)
+    wood, wood_d, wood_l = (128, 88, 52, 255), (86, 58, 34, 255), (164, 120, 76, 255)
+    for x in (4, 31):
+        d.rectangle((x, 8, x + 5, 45), fill=wood)
+        d.line((x, 8, x, 45), fill=wood_l)
+        d.line((x + 5, 8, x + 5, 45), fill=wood_d)
+    d.rectangle((1, 4, 39, 10), fill=wood)
+    d.line((1, 4, 39, 4), fill=wood_l)
+    d.line((1, 10, 39, 10), fill=wood_d)
+    for x in (6, 33):
+        d.point((x, 7), fill=(60, 60, 66, 255))
+    return outline(img)
+
+
+def mine_lantern():
+    img, d = _img(16, 40)
+    _shadow(d, 8, 37, 6)
+    d.rectangle((7, 12, 9, 37), fill=(110, 76, 46, 255))
+    d.line((8, 10, 14, 10), fill=(70, 64, 70, 255), width=2)
+    d.rectangle((10, 12, 15, 20), fill=(60, 56, 62, 255))
+    d.rectangle((11, 13, 14, 19), fill=(255, 210, 110, 255))
+    img = outline(img)
+    glow(img, (12, 16), 9, (255, 200, 100, 130))
+    return img
+
+
+def stalagmite(seed=41, colour=(96, 100, 120)):
+    img, d = _img(26, 48)
+    rng = random.Random(seed)
+    _shadow(d, 13, 45, 11)
+    c = colour + (255,)
+    tip = rng.randint(2, 10)
+    d.polygon([(2, 45), (9, 20), (13, tip), (17, 18), (24, 45)], fill=c)
+    d.polygon([(13, tip), (17, 18), (24, 45), (13, 45)], fill=darker(c, 0.75))
+    for y in range(tip + 8, 42, 7):
+        d.line((7, y, 19, y + 1), fill=darker(c, 0.85))
+    d.line((10, 22, 12, tip + 3), fill=lighter(c, 1.25))
+    return outline(img, (30, 32, 44, 255))
+
+
+def crystal_cluster(colour=(190, 130, 255), seed=43):
+    img, d = _img(48, 60)
+    rng = random.Random(seed)
+    _shadow(d, 24, 56, 20)
+    c = colour + (255,)
+    shards = [(24, 4, 8), (12, 18, 6), (36, 16, 6), (6, 32, 4), (42, 30, 4), (28, 26, 5)]
+    for cx, top, w in shards:
+        top += rng.randint(-2, 2)
+        d.polygon([(cx - w, 55), (cx - w, top + w), (cx, top), (cx + w, top + w), (cx + w, 55)], fill=c)
+        d.polygon([(cx, top), (cx + w, top + w), (cx + w, 55), (cx, 55)], fill=darker(c, 0.72))
+        d.line((cx - w + 1, top + w, cx - w + 1, 52), fill=lighter(c, 1.35))
+    d.rectangle((4, 52, 44, 56), fill=(84, 88, 108, 255))
+    img = outline(img, (36, 24, 60, 255))
+    glow(img, (24, 26), 22, colour + (120,))
+    return img
+
+
+def charred_tree(seed=51):
+    img, d = _img(44, 64)
+    rng = random.Random(seed)
+    _shadow(d, 22, 61, 12)
+    bark, bark_d = (46, 38, 36, 255), (26, 20, 20, 255)
+    d.polygon([(17, 61), (19, 24), (25, 24), (27, 61)], fill=bark)
+    d.line((25, 26, 26, 60), fill=bark_d, width=2)
+    for side, y in ((-1, 30), (1, 22), (-1, 16), (1, 36)):
+        x1 = 22 + side * rng.randint(12, 18)
+        y1 = y - rng.randint(8, 14)
+        d.line((22, y, x1, y1), fill=bark, width=3)
+        d.line((x1, y1, x1 + side * 4, y1 - 5), fill=bark, width=2)
+    for _ in range(4):
+        x, y = rng.randint(18, 26), rng.randint(30, 58)
+        d.point((x, y), fill=(255, 120, 40, 255))
+    img = outline(img, (14, 10, 10, 255))
+    glow(img, (22, 56), 8, (255, 110, 40, 90))
+    return img
+
+
+def ember_rock(seed=53):
+    img = rock((70, 60, 60), 34, 24, seed)
+    d = ImageDraw.Draw(img)
+    rng = random.Random(seed)
+    for _ in range(3):
+        x, y = rng.randint(8, 24), rng.randint(8, 16)
+        d.line((x, y, x + rng.randint(3, 6), y + rng.randint(-2, 2)), fill=(255, 130, 40, 255))
+    glow(img, (17, 13), 12, (255, 120, 40, 100))
+    return img
+
+
+def fire_pillar():
+    img, d = _img(24, 44)
+    _shadow(d, 12, 41, 9)
+    d.ellipse((3, 34, 21, 42), fill=(40, 26, 22, 255))
+    d.polygon([(5, 38), (8, 20), (11, 28), (13, 8), (16, 24), (19, 38)], fill=(240, 100, 30, 255))
+    d.polygon([(8, 38), (11, 22), (13, 30), (16, 38)], fill=(255, 200, 80, 255))
+    img = outline(img, (60, 20, 10, 255))
+    glow(img, (12, 26), 14, (255, 130, 40, 140))
+    return img

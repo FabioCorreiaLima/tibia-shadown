@@ -70,4 +70,42 @@ boss("storm_griffin", "Grifo da Tempestade", "Guardião da Cidadela Celeste",
      "Metade águia, metade leão, faz ninho no alto da cidadela entre as nuvens. Os raios não o ferem, e cada bater de asas traz uma rajada de vento.",
      "cidadela_celeste", 12500.0, 44.0, 11.0, 280.0, 0.9, 8300.0, ["ENERGY"], 1.3, ph)
 
+# Ore Golem — abandoned mine
+a = spell("pickaxe_strike", "Golpe de Picareta", "TARGET", "PHYSICAL", 72, 1.5, 0.3, 52)
+b = spell("ore_shards", "Lascas de Minério", "PROJECTILE", "EARTH", 50, 1.2, 1.2, 14, 360)
+c = spell("cave_in", "Desabamento", "AREA", "EARTH", 80, 5.0, 0.7, 180)
+d = spell("gold_crust", "Crosta de Ouro", "BUFF", "EARTH", 0, 14.0, 4.0, 48, 300, 0, 18)
+ph = [phase("ore_golem", 1, "Guardião da Mina", 1.0, 1.0, 1.0, [a, b]),
+      phase("ore_golem", 2, "Lanterna acesa", 0.6, 1.3, 1.1, [a, b, d]),
+      phase("ore_golem", 3, "Galeria desabando", 0.3, 1.8, 1.3, [a, b, c, d])]
+boss("ore_golem", "Golem de Minério", "Guardião da Mina Abandonada",
+     "Os mineiros foram embora, mas a mina continuou de pé. As pedras com veios de ouro se juntaram em volta de uma lanterna esquecida e passaram a vigiar as galerias.",
+     "mina_abandonada", 14500.0, 24.0, 16.0, 200.0, 1.2, 9600.0, ["EARTH"], 1.35, ph)
+
+# Crystal Spider — crystal cave
+a = spell("crystal_bite", "Picada de Cristal", "TARGET", "PHYSICAL", 70, 1.3, 0.3, 48)
+b = spell("prism_shard", "Estilhaço Prismático", "PROJECTILE", "ENERGY", 54, 1.0, 1.2, 14, 420)
+c = spell("resonance", "Ressonância", "AREA", "ENERGY", 84, 4.5, 0.6, 170)
+d = spell("crystal_web", "Teia Cristalina", "WAVE", "ICE", 78, 7.0, 1.1, 280)
+e = spell("refraction", "Refração", "BUFF", "ENERGY", 0, 15.0, 4.0, 48, 300, 0, 14)
+ph = [phase("crystal_spider", 1, "Senhora da Caverna", 1.0, 1.0, 1.0, [a, b]),
+      phase("crystal_spider", 2, "Cristais vibrando", 0.6, 1.3, 1.25, [a, b, c, e]),
+      phase("crystal_spider", 3, "Teia de luz", 0.3, 1.85, 1.4, [a, b, c, d, e])]
+boss("crystal_spider", "Aranha de Cristal", "Senhora da Caverna de Cristal",
+     "Os cristais cresceram nas costas dela durante séculos de sono. Quando acorda, eles vibram e soltam estilhaços de luz por toda a caverna.",
+     "caverna_de_cristal", 16500.0, 40.0, 13.0, 260.0, 1.0, 11000.0, ["ENERGY"], 1.3, ph)
+
+# Ash Phoenix — ash fields
+a = spell("ember_talon", "Garra em Brasa", "TARGET", "FIRE", 78, 1.3, 0.3, 50)
+b = spell("cinder_feather", "Pena de Cinza", "PROJECTILE", "FIRE", 58, 0.9, 1.1, 14, 440)
+c = spell("ash_storm", "Tempestade de Cinzas", "AREA", "FIRE", 90, 4.5, 0.7, 180)
+d = spell("rebirth_flame", "Chama do Renascer", "BUFF", "FIRE", 0, 18.0, 0.5, 48, 300, 900)
+e = spell("firewall_wave", "Muralha de Fogo", "WAVE", "FIRE", 86, 7.0, 1.1, 300)
+ph = [phase("ash_phoenix", 1, "Ave das Cinzas", 1.0, 1.0, 1.0, [a, b]),
+      phase("ash_phoenix", 2, "Brasas acesas", 0.6, 1.35, 1.25, [a, b, c, d]),
+      phase("ash_phoenix", 3, "Renascida no fogo", 0.3, 1.9, 1.45, [a, b, c, d, e])]
+boss("ash_phoenix", "Fênix de Cinzas", "Senhora do Campo de Cinzas",
+     "Uma ave feita das cinzas do campo queimado. Cada vez que parece cair, o fogo dentro dela volta a acender e cura as feridas.",
+     "campo_de_cinzas", 19000.0, 46.0, 12.0, 280.0, 0.9, 12800.0, ["FIRE"], 1.35, ph)
+
 print("wild boss data written")

@@ -176,6 +176,28 @@
    0
   ]
  },
+ "charred_tree": {
+  "size": [
+   44,
+   64
+  ],
+  "solid": [
+   12,
+   8,
+   0
+  ]
+ },
+ "charred_tree_b": {
+  "size": [
+   44,
+   64
+  ],
+  "solid": [
+   12,
+   8,
+   0
+  ]
+ },
  "church": {
   "size": [
    304,
@@ -225,11 +247,59 @@
    0
   ]
  },
+ "crystal_cluster": {
+  "light": [
+   0.75,
+   0.5,
+   1.0
+  ],
+  "size": [
+   48,
+   60
+  ],
+  "solid": [
+   38,
+   12,
+   0
+  ]
+ },
+ "crystal_cluster_blue": {
+  "light": [
+   0.5,
+   0.82,
+   1.0
+  ],
+  "size": [
+   48,
+   60
+  ],
+  "solid": [
+   38,
+   12,
+   0
+  ]
+ },
  "crystal_gold": {
   "light": [
    1.0,
    0.85,
    0.45
+  ],
+  "size": [
+   28,
+   44
+  ],
+  "solid": [
+   18,
+   8,
+   0
+  ]
+ },
+ "crystal_violet": {
+  "light": [
+   0.75,
+   0.5,
+   1.0
   ],
   "size": [
    28,
@@ -268,6 +338,22 @@
    0
   ]
  },
+ "ember_rock": {
+  "light": [
+   1.0,
+   0.5,
+   0.15
+  ],
+  "size": [
+   34,
+   24
+  ],
+  "solid": [
+   28,
+   10,
+   0
+  ]
+ },
  "fern": {
   "size": [
    32,
@@ -275,6 +361,18 @@
   ],
   "solid": null,
   "sway": 0.08
+ },
+ "fire_pillar": {
+  "light": [
+   1.0,
+   0.55,
+   0.2
+  ],
+  "size": [
+   24,
+   44
+  ],
+  "solid": null
  },
  "flowers": {
   "size": [
@@ -407,6 +505,44 @@
    0
   ]
  },
+ "mine_lantern": {
+  "light": [
+   1.0,
+   0.8,
+   0.45
+  ],
+  "size": [
+   16,
+   40
+  ],
+  "solid": [
+   6,
+   6,
+   0
+  ]
+ },
+ "minecart": {
+  "size": [
+   36,
+   30
+  ],
+  "solid": [
+   30,
+   10,
+   0
+  ]
+ },
+ "minecart_empty": {
+  "size": [
+   36,
+   30
+  ],
+  "solid": [
+   30,
+   10,
+   0
+  ]
+ },
  "mossy_rock": {
   "size": [
    34,
@@ -506,6 +642,28 @@
    0
   ]
  },
+ "ore_copper": {
+  "size": [
+   38,
+   28
+  ],
+  "solid": [
+   32,
+   10,
+   0
+  ]
+ },
+ "ore_gold": {
+  "size": [
+   38,
+   28
+  ],
+  "solid": [
+   32,
+   10,
+   0
+  ]
+ },
  "palm": {
   "size": [
    64,
@@ -594,6 +752,28 @@
   ],
   "sway": 0.08
  },
+ "stalagmite": {
+  "size": [
+   26,
+   48
+  ],
+  "solid": [
+   16,
+   8,
+   0
+  ]
+ },
+ "stalagmite_b": {
+  "size": [
+   26,
+   48
+  ],
+  "solid": [
+   16,
+   8,
+   0
+  ]
+ },
  "statue_axe": {
   "size": [
    36,
@@ -670,6 +850,13 @@
    12,
    0
   ]
+ },
+ "support_beam": {
+  "size": [
+   40,
+   48
+  ],
+  "solid": null
  },
  "tent": {
   "size": [

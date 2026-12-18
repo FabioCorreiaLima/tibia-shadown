@@ -216,12 +216,140 @@ def storm_griffin(anim, t):
     return img
 
 
+def ore_golem(anim, t):
+    """A golem of mine rock studded with gold ore, a pickaxe for an arm and a lantern in its chest."""
+    img = canvas()
+    d = ImageDraw.Draw(img)
+    bob = int(1.5 * math.sin(t * math.tau))
+    step = int(4 * math.sin(t * math.tau)) if anim == "walk" else 0
+    ground_shadow(d, 48, 88, 30)
+    rock, rock_d, rock_l = (112, 96, 84, 255), (76, 64, 56, 255), (150, 132, 116, 255)
+    gold = (240, 196, 70, 255)
+    # legs
+    d.rectangle((30, 62 + step, 44, 88), fill=rock_d)
+    d.rectangle((52, 62 - step, 66, 88), fill=rock)
+    # body: stacked boulders
+    shade(d, (20, 28 + bob, 76, 72 + bob), rock, rock_l, rock_d)
+    shade(d, (34, 8 + bob, 62, 34 + bob), rock, rock_l, rock_d)
+    for x, y in ((28, 40), (64, 50), (40, 62), (58, 34), (46, 18)):
+        d.polygon([(x, y + bob), (x + 4, y - 3 + bob), (x + 6, y + 1 + bob), (x + 2, y + 4 + bob)], fill=gold)
+    # eyes
+    d.rectangle((40, 18 + bob, 44, 21 + bob), fill=(255, 220, 120, 255))
+    d.rectangle((52, 18 + bob, 56, 21 + bob), fill=(255, 220, 120, 255))
+    # lantern in the chest
+    d.rectangle((42, 42 + bob, 54, 54 + bob), fill=(50, 46, 52, 255))
+    d.rectangle((44, 44 + bob, 52, 52 + bob), fill=(255, 210, 110, 255))
+    # left arm: a fist of rock
+    d.line((26, 42 + bob, 14, 60 + bob), fill=rock, width=9)
+    d.ellipse((6, 56 + bob, 22, 70 + bob), fill=rock_d)
+    # right arm: a pickaxe that swings down on attack
+    a = (-2.0 + 2.4 * t) if anim == "attack" else -0.5 + 0.05 * math.sin(t * math.tau)
+    hx, hy = 72, 40 + bob
+    tx, ty = hx + 24 * math.sin(a + math.pi / 2), hy - 24 * math.cos(a + math.pi / 2)
+    d.line((68, 40 + bob, hx, hy), fill=rock, width=9)
+    d.line((hx, hy, tx, ty), fill=(120, 84, 50, 255), width=3)
+    # the pick's head lies across the handle, with a point at each end
+    hx2, hy2 = math.cos(a), math.sin(a)          # along the handle
+    nx, ny = -math.sin(a), math.cos(a)           # across it
+    head = [(tx - 15 * nx, ty - 15 * ny), (tx - 3 * nx + 4 * hx2, ty - 3 * ny + 4 * hy2),
+            (tx + 3 * nx + 4 * hx2, ty + 3 * ny + 4 * hy2), (tx + 15 * nx, ty + 15 * ny),
+            (tx + 3 * nx - 2 * hx2, ty + 3 * ny - 2 * hy2), (tx - 3 * nx - 2 * hx2, ty - 3 * ny - 2 * hy2)]
+    d.polygon(head, fill=(164, 166, 182, 255))
+    d.line((head[0], head[1], head[2], head[3]), fill=(214, 216, 230, 255))
+    img = outline(img, (36, 28, 24, 255))
+    glow(img, (48, 48 + bob), 12, (255, 200, 100, 150))
+    glow(img, (42, 19 + bob), 5, (255, 220, 120, 140))
+    glow(img, (54, 19 + bob), 5, (255, 220, 120, 140))
+    if anim == "attack" and t > 0.6:
+        glow(img, (int(tx), 86), 16, (255, 220, 140, 150))
+    return img
+
+
+def crystal_spider(anim, t):
+    """A great spider whose back is a cluster of violet crystals."""
+    img = canvas()
+    d = ImageDraw.Draw(img)
+    bob = int(1.5 * math.sin(t * math.tau))
+    walk = math.sin(t * math.tau * 2) if anim == "walk" else 0.0
+    ground_shadow(d, 48, 86, 34)
+    body, body_d = (60, 56, 84, 255), (36, 32, 54, 255)
+    crys, crys_d, crys_l = (190, 130, 255, 255), (130, 80, 200, 255), (236, 210, 255, 255)
+    # eight legs
+    for k in range(4):
+        for side in (-1, 1):
+            lift = int(4 * walk) * (1 if (k + (side > 0)) % 2 else -1)
+            kx = 48 + side * (10 + k * 3)
+            ky = 58 + k * 4 + bob
+            knee = (48 + side * (28 + k * 4), 40 + k * 6 + bob - lift)
+            foot = (48 + side * (36 + k * 3), 84 - k * 2)
+            d.line((kx, ky, knee[0], knee[1], foot[0], foot[1]), fill=body_d, width=3)
+            d.point(knee, fill=crys_l)
+    # abdomen with crystals
+    shade(d, (26, 36 + bob, 70, 70 + bob), body, (84, 80, 110, 255), body_d)
+    grow = int(5 * math.sin(t * math.pi)) if anim == "attack" else 0
+    for cx, top, w in ((48, 14 - grow, 6), (36, 24 - grow, 4), (60, 22 - grow, 4), (42, 30, 3), (55, 30, 3)):
+        d.polygon([(cx - w, 46 + bob), (cx - w, top + w + bob), (cx, top + bob), (cx + w, top + w + bob), (cx + w, 46 + bob)], fill=crys)
+        d.polygon([(cx, top + bob), (cx + w, top + w + bob), (cx + w, 46 + bob), (cx, 46 + bob)], fill=crys_d)
+    # head with many eyes
+    shade(d, (36, 60 + bob, 60, 78 + bob), body, (84, 80, 110, 255), body_d)
+    for x, y in ((41, 66), (46, 64), (50, 64), (55, 66), (44, 70), (52, 70)):
+        d.point((x, y + bob), fill=(255, 120, 220, 255))
+    for side in (-1, 1):
+        d.line((48 + side * 4, 76 + bob, 48 + side * 6, 82 + bob), fill=crys_l, width=2)
+    img = outline(img, (24, 18, 40, 255))
+    glow(img, (48, 28 + bob), 18 if anim == "attack" else 12, (200, 150, 255, 130))
+    glow(img, (48, 67 + bob), 6, (255, 140, 230, 120))
+    return img
+
+
+def ash_phoenix(anim, t):
+    """A bird of grey ash and embers that bursts into flame when it strikes."""
+    img = canvas()
+    d = ImageDraw.Draw(img)
+    fly = int(4 * math.sin(t * math.tau))
+    flap = math.sin(t * math.tau * (2 if anim == "walk" else 1))
+    burn = math.sin(t * math.pi) if anim == "attack" else 0.0
+    ground_shadow(d, 48, 88, 22)
+    ash, ash_d, ash_l = (120, 112, 108, 255), (72, 66, 64, 255), (170, 162, 156, 255)
+    fire, fire_l = (250, 120, 40, 255), (255, 214, 100, 255)
+    # wings, edged with fire
+    for side in (-1, 1):
+        root = (48 + side * 8, 40 + fly)
+        tip = (48 + side * 46, 10 + fly - int(16 * flap))
+        mid = (48 + side * 38, 50 + fly)
+        d.polygon([root, tip, mid, (48 + side * 16, 56 + fly)], fill=ash)
+        for k in range(4):
+            fx = root[0] + (tip[0] - root[0]) * (0.3 + 0.2 * k)
+            fy = root[1] + (tip[1] - root[1]) * (0.3 + 0.2 * k)
+            d.line((fx, fy, fx + side * 5, fy + 16), fill=fire if k % 2 else ash_d, width=2)
+        d.line((tip[0], tip[1], mid[0], mid[1]), fill=fire, width=2)
+    # tail of flames
+    for k, dx in enumerate((-8, 0, 8)):
+        d.polygon([(48 + dx - 4, 62 + fly), (48 + dx * 2, 86 - k * 3), (48 + dx + 4, 62 + fly)], fill=fire if k != 1 else fire_l)
+    # body and head
+    shade(d, (36, 34 + fly, 60, 66 + fly), ash, ash_l, ash_d)
+    shade(d, (38, 16 + fly, 58, 36 + fly), ash, ash_l, ash_d)
+    d.polygon([(58, 24 + fly), (68, 28 + fly), (58, 31 + fly)], fill=(230, 170, 60, 255))
+    d.rectangle((50, 23 + fly, 53, 26 + fly), fill=fire_l)
+    for x in (42, 48, 54):
+        d.polygon([(x - 3, 18 + fly), (x, 6 + fly - int(6 * burn)), (x + 3, 18 + fly)], fill=fire)
+    img = outline(img, (40, 22, 16, 255))
+    glow(img, (51, 24 + fly), 6, (255, 200, 90, 170))
+    glow(img, (48, 74 + fly // 2), 14, (255, 130, 40, 120))
+    if burn:
+        glow(img, (48, 44 + fly), 30, (255, 140, 40, int(150 * burn)))
+    return img
+
+
 BOSSES = {
     "dune_scarab": dune_scarab,
     "armored_crab": armored_crab,
     "magma_smith": magma_smith,
     "spore_queen": spore_queen,
     "storm_griffin": storm_griffin,
+    "ore_golem": ore_golem,
+    "crystal_spider": crystal_spider,
+    "ash_phoenix": ash_phoenix,
 }
 
 

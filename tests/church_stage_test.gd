@@ -16,6 +16,9 @@ const CHURCH_STAGES := {
 	"forja_vulcanica": "magma_smith",
 	"bosque_dos_cogumelos": "spore_queen",
 	"cidadela_celeste": "storm_griffin",
+	"mina_abandonada": "ore_golem",
+	"caverna_de_cristal": "crystal_spider",
+	"campo_de_cinzas": "ash_phoenix",
 }
 
 var _failed := false

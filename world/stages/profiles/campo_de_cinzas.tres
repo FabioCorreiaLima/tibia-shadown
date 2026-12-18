@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyStageProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/stages/profiles/enemy_stage_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "campo_de_cinzas"
+title = "Campo de Cinzas"
+description = "Espíritos e magos de fogo, slimes da escuridão grandes e esqueletos de elite."
+enemy_profile_ids = PackedStringArray("firesprite", "firebushmage", "earthfiresprite", "darkfiresprite", "darkslimelarge", "skeletonelite", "fireboss")

@@ -68,6 +68,21 @@ PROP_ART = {
     "obelisk": (art.obelisk, (16, 8, 0)),
     "sky_banner": (lambda: art.sky_banner(), (6, 6, 0)),
     "wind_shrine": (art.wind_shrine, (32, 10, 0)),
+    "minecart": (lambda: art.minecart(True), (30, 10, 0)),
+    "minecart_empty": (lambda: art.minecart(False), (30, 10, 0)),
+    "ore_gold": (lambda: art.ore_vein((240, 196, 70), 31), (32, 10, 0)),
+    "ore_copper": (lambda: art.ore_vein((220, 120, 70), 37), (32, 10, 0)),
+    "support_beam": (art.support_beam, None),
+    "mine_lantern": (art.mine_lantern, (6, 6, 0)),
+    "stalagmite": (lambda: art.stalagmite(41), (16, 8, 0)),
+    "stalagmite_b": (lambda: art.stalagmite(47), (16, 8, 0)),
+    "crystal_violet": (lambda: art.crystal((190, 130, 255), 29), (18, 8, 0)),
+    "crystal_cluster": (lambda: art.crystal_cluster((190, 130, 255), 43), (38, 12, 0)),
+    "crystal_cluster_blue": (lambda: art.crystal_cluster((120, 210, 255), 59), (38, 12, 0)),
+    "charred_tree": (lambda: art.charred_tree(51), (12, 8, 0)),
+    "charred_tree_b": (lambda: art.charred_tree(57), (12, 8, 0)),
+    "ember_rock": (lambda: art.ember_rock(53), (28, 10, 0)),
+    "fire_pillar": (art.fire_pillar, None),
 }
 
 
@@ -276,7 +291,70 @@ def cidadela_celeste():
     return s
 
 
-STAGES = [oasis_das_dunas, porto_naufragado, forja_vulcanica, bosque_dos_cogumelos, cidadela_celeste]
+def mina_abandonada():
+    """Old mine galleries: rails between rock walls, carts and ore veins."""
+    s = Stage("mina_abandonada", "mine_floor", 206)
+    # rock walls with galleries cut through them
+    for r in ((0, 0, W, 112), (0, H - 96, W, H), (0, 0, 96, H), (W - 96, 0, W, H)):
+        s.fill("stone_wall", *r)
+    for r in ((96, 112, 560, 288), (1040, 112, 1440, 256), (176, 512, 480, 672), (1120, 496, 1440, 672)):
+        s.fill("stone_wall", *r)
+    s.fill("chasm", 640, 576, 848, 672)
+    s.fill("chasm", 1200, 300, 1296, 420)
+    # rails along the main galleries
+    s.fill("rails_h", 96, 336, W - 96, 368)
+    s.fill("rails_v", 896, 112, 928, H - 96)
+    s.fill("rails_h", 480, 448, 896, 480)
+    for x, y in ((300, 346), (1340, 346), (910, 200)):
+        s.prop("minecart", x, y + 10)
+    s.prop("minecart_empty", 700, 470)
+    for x in range(160, W - 120, 160):
+        s.prop("support_beam", x, 118)
+        s.prop("mine_lantern", x + 40, 128)
+    for x, y in ((620, 300), (1000, 300), (560, 520), (1060, 460), (1000, 640), (600, 400)):
+        s.prop("mine_lantern", x, y)
+    s.scatter(["ore_gold", "ore_copper", "basalt_rock"], 22, (110, 130, W - 110, H - 110), 70)
+    s.scatter(["crate", "barrel", "bones"], 12, (110, 130, W - 110, H - 110), 70)
+    s.tint = [0.82, 0.78, 0.74]
+    return s
+
+
+def caverna_de_cristal():
+    """A glowing cave of violet crystals around still crystal pools."""
+    s = Stage("caverna_de_cristal", "cave_floor", 207)
+    for r in ((0, 0, W, 80), (0, H - 64, W, H), (0, 0, 64, H), (W - 64, 0, W, H)):
+        s.fill("dark_wall", *r)
+    s.fill_where("crystal_pool", lambda x, y: ((x - 300) / 170) ** 2 + ((y - 230) / 110) ** 2 < 1)
+    s.fill_where("crystal_pool", lambda x, y: ((x - 1240) / 190) ** 2 + ((y - 560) / 100) ** 2 < 1)
+    s.fill_where("crystal_pool", lambda x, y: ((x - 420) / 120) ** 2 + ((y - 600) / 70) ** 2 < 1)
+    s.fill_where("dark_wall", lambda x, y: ((x - 1180) / 120) ** 2 + ((y - 200) / 80) ** 2 < 1)
+    s.fill_where("dark_wall", lambda x, y: ((x - 760) / 70) ** 2 + ((y - 640) / 60) ** 2 < 1)
+    for x, y in ((300, 140), (1240, 450), (420, 520), (1000, 170), (180, 420), (1420, 300)):
+        s.prop("crystal_cluster", x, y)
+    for x, y in ((560, 220), (1340, 660), (860, 180)):
+        s.prop("crystal_cluster_blue", x, y)
+    s.scatter(["stalagmite", "stalagmite_b"], 24, (80, 100, W - 80, H - 80), 64)
+    s.scatter(["crystal_violet", "crystal", "glowcaps"], 26, (80, 100, W - 80, H - 80), 56)
+    s.tint = [0.72, 0.74, 0.92]
+    return s
+
+
+def campo_de_cinzas():
+    """A burnt plain: ash, dead trees, fire columns and burning cracks."""
+    s = Stage("campo_de_cinzas", "ash", 208)
+    s.fill_where("fire_fissure", lambda x, y: abs(y - (200 + 70 * math.sin(x / 120.0))) < 18 and not (560 < x < 700))
+    s.fill_where("fire_fissure", lambda x, y: abs(x - (1240 + 60 * math.sin(y / 80.0))) < 16 and y > 300 and not (520 < y < 600))
+    s.fill_where("fire_fissure", lambda x, y: ((x - 330) / 130) ** 2 + ((y - 590) / 70) ** 2 < 1)
+    s.fill_where("dirt_path", lambda x, y: abs(y - (460 + 30 * math.sin(x / 160.0))) < 14)
+    s.scatter(["charred_tree", "charred_tree_b"], 30, (40, 40, W - 40, H - 30), 70)
+    s.scatter(["ember_rock", "basalt_rock", "bones"], 22, (40, 40, W - 40, H - 30), 64)
+    s.scatter(["fire_pillar"], 12, (60, 60, W - 60, H - 40), 110)
+    s.tint = [0.96, 0.84, 0.78]
+    return s
+
+
+STAGES = [oasis_das_dunas, porto_naufragado, forja_vulcanica, bosque_dos_cogumelos, cidadela_celeste,
+          mina_abandonada, caverna_de_cristal, campo_de_cinzas]
 
 
 def main():

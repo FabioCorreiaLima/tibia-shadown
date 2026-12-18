@@ -85,6 +85,38 @@
   "dark_wall": {
    "row": 20,
    "solid": true
+  },
+  "mine_floor": {
+   "row": 21,
+   "solid": false
+  },
+  "rails_h": {
+   "row": 22,
+   "solid": false
+  },
+  "rails_v": {
+   "row": 23,
+   "solid": false
+  },
+  "chasm": {
+   "row": 24,
+   "solid": true
+  },
+  "cave_floor": {
+   "row": 25,
+   "solid": false
+  },
+  "crystal_pool": {
+   "row": 26,
+   "solid": true
+  },
+  "ash": {
+   "row": 27,
+   "solid": false
+  },
+  "fire_fissure": {
+   "row": 28,
+   "solid": true
   }
  }
 }
