@@ -20,6 +20,8 @@ import type { VocationRepository } from "../src/modules/vocations/vocation.repos
 import { InMemoryContentRepository } from "../src/modules/content/content.memory-repository.js";
 import { ContentService } from "../src/modules/content/content.service.js";
 import { InMemoryGuildRepository } from "../src/modules/guilds/guild.repository.js";
+import { WorldService } from "../src/modules/world/world.service.js";
+import type { WorldRepository } from "../src/modules/world/world.repository.js";
 
 /** Builds the real app on top of in-memory repositories. */
 export async function buildTestApp(options: { authRateLimit?: number; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository } = {}) {
@@ -46,6 +48,14 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const gemRepo = new InMemoryGemRepository();
   const gems = new GemService(gemRepo, players);
   const guildRepo = new InMemoryGuildRepository();
+  // One world and no cities, enough for the game's world list.
+  const worldRepo: WorldRepository = {
+    listServers: async () => [{ id: 1, name: "Shadown", status: "online", createdAt: new Date(0), recordPlayersOnline: 0 }],
+    listCities: async () => [],
+    listLocations: async () => [],
+    findLocation: async () => null,
+    listLocationMonsters: async () => [],
+  };
   const services: AppServices = {
     auth: new AuthService(users, hasher, uow),
     resets: new PasswordResetService(users, resetCodes, hasher, mailer, uow, options.clock),
@@ -56,6 +66,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     vocations,
     content: new ContentService(options.content ?? new InMemoryContentRepository()),
     guilds: guildRepo,
+    world: new WorldService(worldRepo),
   };
   const app = await buildApp({
     env: {

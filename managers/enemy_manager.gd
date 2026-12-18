@@ -46,28 +46,31 @@ func _ready() -> void:
 func get_spawn_position() -> Vector2:
 	var player = get_tree().get_first_node_in_group('player') as Node2D
 	if player == null: return Vector2.ZERO
-	
-	var spawn_position: Vector2 = Vector2.ZERO
-	var random_direction = Vector2.RIGHT.rotated(randf_range(0, TAU))
-	# Stages with water, lava or open sky block many directions, so try
-	# twelve directions, then closer in, before giving up.
-	for i in 24:
-		var radius: float = SPAWN_RADIUS if i < 12 else SPAWN_RADIUS * 0.6
-		spawn_position = player.global_position + (random_direction * radius)
-		var additional_check_offset = random_direction * 20
-		
-		var query_parameters = PhysicsRayQueryParameters2D.create(
-			player.global_position,
-			spawn_position + additional_check_offset,
-			1 #Layer Mask Bit
-		)
-		
-		var result = get_tree().root.world_2d.direct_space_state.intersect_ray(query_parameters)
-	
-		if result.is_empty(): break
-		else: random_direction = random_direction.rotated(deg_to_rad(90 if i < 3 else 30))
-		
-	return spawn_position
+
+	var origin: Vector2 = player.global_position
+	var space := get_tree().root.world_2d.direct_space_state
+	var start_angle := randf_range(0, TAU)
+	# Stages with water, lava or open sky block many directions, so try twelve
+	# directions at full distance, then closer in, and take the first spot the
+	# player can see that is not inside a solid tile.
+	for factor in [1.0, 0.6, 0.4, 0.25]:
+		for i in 12:
+			var direction := Vector2.RIGHT.rotated(start_angle + TAU * float(i) / 12.0)
+			var spot: Vector2 = origin + direction * SPAWN_RADIUS * factor
+			if _spawn_spot_free(space, origin, spot, direction):
+				return spot
+	# Boxed in on every side: spawn just next to the player rather than in a wall.
+	return origin + Vector2.RIGHT.rotated(start_angle) * 24.0
+
+
+func _spawn_spot_free(space: PhysicsDirectSpaceState2D, origin: Vector2, spot: Vector2, direction: Vector2) -> bool:
+	var ray := PhysicsRayQueryParameters2D.create(origin, spot + direction * 20, 1)
+	if not space.intersect_ray(ray).is_empty():
+		return false
+	var point := PhysicsPointQueryParameters2D.new()
+	point.position = spot
+	point.collision_mask = 1
+	return space.intersect_point(point).is_empty()
 
 
 func on_timer_timeout() -> void:
