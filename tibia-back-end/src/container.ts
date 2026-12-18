@@ -36,6 +36,7 @@ import { PgDailyCreatureRepository } from "./modules/daily-creature/daily-creatu
 import { DailyCreatureService } from "./modules/daily-creature/daily-creature.service.js";
 import { PgIdleTrainingRepository } from "./modules/idle-training/idle-training.pg-repository.js";
 import { IdleTrainingService } from "./modules/idle-training/idle-training.service.js";
+import { DailyBossService } from "./modules/daily-boss/daily-boss.service.js";
 import { PgContentRepository } from "./modules/content/content.pg-repository.js";
 import { ContentService } from "./modules/content/content.service.js";
 import { PgGuildRepository } from "./modules/guilds/guild.pg-repository.js";
@@ -55,6 +56,7 @@ export interface AppServices {
   dailyTasks?: DailyTaskService;
   dailyCreature?: DailyCreatureService;
   idleTraining?: IdleTrainingService;
+  dailyBoss?: DailyBossService;
   inventory?: InventoryService;
   items?: ItemService;
   vocations?: VocationRepository;
@@ -77,16 +79,19 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const gems = new GemService(new PgGemRepository(db), players);
   const dailyTasks = new DailyTaskService(new PgDailyTaskRepository(db), players, gems);
   const idleTraining = new IdleTrainingService(new PgIdleTrainingRepository(db), players);
+  const stageRepo = new PgStageRepository(db);
+  const dailyBoss = new DailyBossService(stageRepo, players, gems);
   return {
     auth: new AuthService(users, hasher, uow),
     resets: new PasswordResetService(users, new PgPasswordResetRepository(db), hasher, mailer, uow),
     players,
     gameState: new GameStateService(new PgGameStateRepository(db), players),
-    stages: new StageService(new PgStageRepository(db), players, gems, Date.now, dailyTasks, idleTraining),
+    stages: new StageService(stageRepo, players, gems, Date.now, dailyTasks, idleTraining, dailyBoss),
     gems,
     dailyTasks,
     dailyCreature: new DailyCreatureService(new PgDailyCreatureRepository(db)),
     idleTraining,
+    dailyBoss,
     inventory: new InventoryService(new PgInventoryRepository(db), spells, players),
     items: new ItemService(new PgItemRepository(db)),
     vocations: new PgVocationRepository(db),

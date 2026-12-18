@@ -58,6 +58,18 @@ export class GemService {
     return { gained: change.done ? amount : 0, balance: change.balance };
   }
 
+  /** Pays the bonus for today's boss; the day is the ref, so it pays once a day. */
+  async rewardDailyBoss(playerId: number, day: string, amount: number): Promise<GemReward> {
+    await this.balanceWithWelcome(playerId);
+    const change = await this.gems.grant(playerId, amount, "daily_boss", day);
+    return { gained: change.done ? amount : 0, balance: change.balance };
+  }
+
+  /** Whether today's boss bonus was already paid. */
+  dailyBossPaid(playerId: number, day: string) {
+    return this.gems.has(playerId, "daily_boss", day);
+  }
+
   /** Takes the revive cost; `runRef` names the run so it can be used only once there. */
   async spendRevive(playerId: number, runRef: string) {
     await this.balanceWithWelcome(playerId);

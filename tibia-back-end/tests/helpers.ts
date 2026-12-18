@@ -17,6 +17,7 @@ import { InMemoryDailyCreatureRepository } from "../src/modules/daily-creature/d
 import { DailyCreatureService } from "../src/modules/daily-creature/daily-creature.service.js";
 import { InMemoryIdleTrainingRepository } from "../src/modules/idle-training/idle-training.memory-repository.js";
 import { IdleTrainingService } from "../src/modules/idle-training/idle-training.service.js";
+import { DailyBossService } from "../src/modules/daily-boss/daily-boss.service.js";
 import { DjangoPasswordHasher } from "../src/shared/security/django-password.js";
 import { InMemoryPasswordResetRepository } from "../src/modules/auth/password-reset.repository.js";
 import { PasswordResetService } from "../src/modules/auth/password-reset.service.js";
@@ -30,7 +31,7 @@ import { WorldService } from "../src/modules/world/world.service.js";
 import type { WorldRepository } from "../src/modules/world/world.repository.js";
 
 /** Builds the real app on top of in-memory repositories. */
-export async function buildTestApp(options: { authRateLimit?: number; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository } = {}) {
+export async function buildTestApp(options: { authRateLimit?: number; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository; dailyBoss?: boolean } = {}) {
   const uow = new NoopUnitOfWork();
   const users = new InMemoryUserRepository();
   const playerRepo = new InMemoryPlayerRepository(new Map([[1, "Knight"], [2, "Sorcerer"], [3, "Paladin"], [4, "Druid"]]));
@@ -56,6 +57,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const dailyTaskRepo = new InMemoryDailyTaskRepository();
   const dailyTasks = new DailyTaskService(dailyTaskRepo, players, gems, options.clock);
   const idleTraining = new IdleTrainingService(new InMemoryIdleTrainingRepository(), players, options.clock);
+  const dailyBoss = new DailyBossService(stageRepo, players, gems, options.clock);
   const guildRepo = new InMemoryGuildRepository();
   // One world and no cities, enough for the game's world list.
   const worldRepo: WorldRepository = {
@@ -70,11 +72,12 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     resets: new PasswordResetService(users, resetCodes, hasher, mailer, uow, options.clock),
     players,
     gameState: new GameStateService(new InMemoryGameStateRepository(), players),
-    stages: new StageService(stageRepo, players, gems, options.clock, dailyTasks, idleTraining),
+    stages: new StageService(stageRepo, players, gems, options.clock, dailyTasks, idleTraining, options.dailyBoss ? dailyBoss : undefined),
     gems,
     dailyTasks,
     dailyCreature: new DailyCreatureService(new InMemoryDailyCreatureRepository(), options.clock),
     idleTraining,
+    dailyBoss,
     vocations,
     content: new ContentService(options.content ?? new InMemoryContentRepository()),
     guilds: guildRepo,

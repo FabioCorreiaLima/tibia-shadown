@@ -36,6 +36,7 @@ var _hud_status: Label
 var _hud_gold: Label
 var _hud_gems: Label
 var _hud_creature: Label
+var _hud_boss: Label
 ## Danger level picked for each stage in the portal, kept while in town.
 var _danger_choice: Dictionary = {}
 var _remote_nodes: Dictionary = {}
@@ -357,6 +358,14 @@ func _build_hud() -> void:
 	ApiClient.daily_creature_changed.connect(_on_daily_creature)
 	_on_daily_creature(ApiClient.daily_creature)
 	ApiClient.refresh_daily_creature()
+	_hud_boss = PixelUI.make_label("", 13, Color("#FF9F7A"), false)
+	_hud_boss.name = "DailyBossLabel"
+	_hud_boss.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_hud_boss.visible = false
+	who.add_child(_hud_boss)
+	ApiClient.daily_boss_changed.connect(_on_daily_boss)
+	_on_daily_boss(ApiClient.daily_boss)
+	ApiClient.refresh_daily_boss()
 	_hud_gold = PixelUI.make_label("", 16, PixelUI.GOLD, false)
 	_hud_gold.autowrap_mode = TextServer.AUTOWRAP_OFF
 	top_row.add_child(_hud_gold)
@@ -613,6 +622,21 @@ func _on_daily_creature(creature: Dictionary) -> void:
 	] if not creature.is_empty() else ""
 
 
+func _on_daily_boss(boss: Dictionary) -> void:
+	if _hud_boss == null or not is_instance_valid(_hud_boss):
+		return
+	var stage: Variant = boss.get("stage")
+	_hud_boss.visible = stage is Dictionary
+	if not stage is Dictionary:
+		_hud_boss.text = ""
+		return
+	var title := str((stage as Dictionary).get("title", ""))
+	if bool(boss.get("claimed", false)):
+		_hud_boss.text = "Chefe do dia: %s (bônus recebido)" % title
+	else:
+		_hud_boss.text = "Chefe do dia: %s, +%d gemas" % [title, int(boss.get("bonusGems", 0))]
+
+
 func _multiplier_text(value: float) -> String:
 	return str(int(value)) if is_equal_approx(value, roundf(value)) else "%.1f" % value
 
@@ -782,7 +806,10 @@ func open_portal(mode: String = "hunt") -> void:
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text.add_theme_constant_override("separation", 2)
 		row.add_child(text)
-		text.add_child(PixelUI.make_label(str(stage["title"]), 18, PixelUI.GOLD if available else PixelUI.MUTED_TEXT, false))
+		var stage_title := str(stage["title"])
+		if str(stage["id"]) == ApiClient.daily_boss_stage_id():
+			stage_title += " (chefe do dia)"
+		text.add_child(PixelUI.make_label(stage_title, 18, PixelUI.GOLD if available else PixelUI.MUTED_TEXT, false))
 		text.add_child(PixelUI.make_label(str(stage["description"]), 13, PixelUI.LIGHT_TEXT if available else PixelUI.MUTED_TEXT, false))
 		var stage_id := str(stage["id"])
 		var unlocked := ApiClient.danger_unlocked_for(stage_id)

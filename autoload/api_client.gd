@@ -12,6 +12,7 @@ signal sync_failed(message: String)
 signal gems_changed(gems: int)
 signal daily_creature_changed(creature: Dictionary)
 signal idle_training_changed(status: Dictionary)
+signal daily_boss_changed(boss: Dictionary)
 
 const CONFIG_PATH := "user://api.cfg"
 const DEFAULT_BASE_URL := "https://tibia-back-end.onrender.com"
@@ -54,6 +55,9 @@ var current_danger := 0
 ## rules}. _idle_training_read_at is when it was read, to count on locally.
 var idle_training: Dictionary = {}
 var _idle_training_read_at := 0.0
+## Today's boss for the active character: {day, bonusGems, stage: {id, title,
+## levelRequired} or null, claimed}. Empty until known.
+var daily_boss: Dictionary = {}
 
 
 func _ready() -> void:
@@ -249,6 +253,32 @@ func refresh_daily_creature() -> Dictionary:
 	if result.ok and result.data is Dictionary:
 		set_daily_creature(result.data)
 	return result
+
+
+# --- Daily boss --------------------------------------------------------------
+
+## Reads which stage boss pays a bonus today for the active character.
+func refresh_daily_boss() -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	var result := await request("GET", "/players/%d/daily-boss" % int(active_player.id))
+	if result.ok and result.data is Dictionary:
+		set_daily_boss(result.data)
+	return result
+
+
+## Stores the server's answer; public so tests can feed it.
+func set_daily_boss(data: Dictionary) -> void:
+	daily_boss = data.duplicate()
+	daily_boss_changed.emit(daily_boss)
+
+
+## The id of today's boss stage, or "" when there is none or it was already paid.
+func daily_boss_stage_id() -> String:
+	var stage: Variant = daily_boss.get("stage")
+	if not stage is Dictionary or bool(daily_boss.get("claimed", false)):
+		return ""
+	return str((stage as Dictionary).get("id", ""))
 
 
 # --- Idle training -----------------------------------------------------------
