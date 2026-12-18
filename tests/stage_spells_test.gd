@@ -18,7 +18,7 @@ func _initialize() -> void:
 func _run() -> void:
 	await process_frame
 	var tree_script = load("res://abilities/talents/talent_tree.gd")
-	_check(tree_script.nodes().size() == 15, "15 talent nodes")
+	_check(tree_script.nodes().size() == 17, "17 talent nodes")
 	_check(tree_script.sanitize(["vigor", "ghost", "quick_cast"], 30) == ["vigor"], "sanitize drops unknown and orphan talents")
 	_check(tree_script.block_reason("weapon_mastery", [], 30) == "parent", "child needs its parent")
 	_check(tree_script.block_reason("weapon_mastery", ["vigor"], 30) == "", "child opens after parent")

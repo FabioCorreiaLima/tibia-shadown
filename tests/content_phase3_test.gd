@@ -97,7 +97,11 @@ func _talents_match(talents: Dictionary) -> void:
 	var tree: Dictionary = talent_tree.data()
 	for field in ["points_per_levels", "columns", "rows"]:
 		_check(int(talents.get(field, 0)) == int(tree.get(field, -1)), "talents: %s" % field)
-	_check(nodes.size() == own.size() and nodes.size() == 15, "talents: 15 nodes")
+	# The two talents that replaced the old upgrades after a hunt.
+	var from_upgrades: Dictionary = talent_tree.bonuses(["hunter_instinct", "regeneration"])
+	_check(is_equal_approx(float(from_upgrades.get("vial_drop", 0.0)), 0.2), "talent hunter_instinct: vial_drop 0.2")
+	_check(is_equal_approx(float(from_upgrades.get("health_regen", 0.0)), 0.5), "talent regeneration: health_regen 0.5")
+	_check(nodes.size() == own.size() and nodes.size() == 17, "talents: 17 nodes")
 	for index in mini(nodes.size(), own.size()):
 		var wanted: Dictionary = nodes[index]
 		var node: Dictionary = own[index]
@@ -125,7 +129,7 @@ func _service_keeps_content(content: Dictionary) -> void:
 	}
 	_check(service.apply(applied), "content with the new sections is applied")
 	_check(service.vocations.size() == 4 and service.spells.size() == 38, "the service keeps vocations and spells")
-	_check(service.talents.get("nodes", []).size() == 15, "the service keeps the talents")
+	_check(service.talents.get("nodes", []).size() == 17, "the service keeps the talents")
 	_check(service.apply({"version": 12, "items": applied["items"], "merchants": {}}), "older content without the new sections still applies")
 	_check(service.vocations.is_empty() and service.spells.is_empty() and service.talents.is_empty(), "missing sections leave the service empty")
 	ItemDatabase.use_bundled_file()

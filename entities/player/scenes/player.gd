@@ -105,12 +105,12 @@ func on_ability_upgrade_added(ability_upgrade: AbilityUpgrade, current_upgrades:
 		base_movement_multiplier = 1.0 + 0.1 * float(current_upgrades["player_speed"]["quantity"])
 
 
-func on_arena_difficulty_increased(difficulty: int):
-	var health_regeneration_quantity = MetaProgression.get_upgrade_count('health_regeneration')
-	if health_regeneration_quantity > 0:
-		var is_thirty_second_interval = (difficulty % 6) == 0
-		if is_thirty_second_interval:
-			health_component.heal(health_regeneration_quantity)
+## The arena clock ticks every ArenaTimeManager.DIFFICULTY_INTERVAL seconds;
+## the Regeneração talent gives back life on each tick (its bonus is life per second).
+func on_arena_difficulty_increased(_difficulty: int):
+	var per_second := float(TalentTree.current_bonuses().get("health_regen", 0.0))
+	if per_second > 0.0:
+		health_component.heal(per_second * float(ArenaTimeManager.DIFFICULTY_INTERVAL))
 
 
 ## Soma o que os talentos dão a este personagem.
