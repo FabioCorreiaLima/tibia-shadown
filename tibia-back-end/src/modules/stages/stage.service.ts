@@ -10,6 +10,7 @@ import type { StageRepository, StageRunResult } from "./stage.repository.js";
 import { RUN_LIMITS, settleRun } from "./stage-run.js";
 import { runExperience } from "./run-experience.js";
 import { eventBonuses } from "../events/timed-events.js";
+import type { LoyaltyService } from "../loyalty/loyalty.service.js";
 
 /**
  * Danger levels: after clearing a stage at one level, the next one opens.
@@ -39,6 +40,7 @@ export class StageService {
     private readonly dailyBoss?: DailyBossService,
     private readonly gold?: GoldService,
     private readonly items?: PlayerItemsService,
+    private readonly loyalty?: LoyaltyService,
   ) {}
 
   /** Starts the server's clock for a run played outside the online world. */
@@ -119,10 +121,13 @@ export class StageService {
     await this.assertCanEnter(accountId, playerId, stageId, danger);
     const player = await this.players.getOwned(accountId, playerId);
     // Experience is worked out here, from the kills the server already capped,
-    // and grows during a timed event such as the golden hour.
+    // and grows during a timed event such as the golden hour and with the
+    // account's loyalty level. Playing a stage counts the day for loyalty.
     const bonus = eventBonuses(this.now());
+    await this.loyalty?.markPlayed(accountId);
+    const loyaltyMultiplier = (await this.loyalty?.experienceMultiplier(accountId)) ?? 1;
     const baseExperience = runExperience(result.kills, danger, DANGER_RULES.experiencePerLevel);
-    result = { ...result, experienceGained: Math.round(baseExperience * bonus.experienceMultiplier) };
+    result = { ...result, experienceGained: Math.round(baseExperience * bonus.experienceMultiplier * loyaltyMultiplier) };
     const progress = await this.stages.recordRun(playerId, stageId, result);
     if (result.cleared) await this.stages.recordDanger(playerId, stageId, danger);
     const firstClear = result.cleared && progress.clears === 1;

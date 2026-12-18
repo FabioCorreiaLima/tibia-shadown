@@ -427,6 +427,13 @@ func ranking(bracket: String = "todos", page_size: int = 30) -> Dictionary:
 	return await request("GET", "/ranking?bracket=%s&pageSize=%d" % [bracket.uri_encode(), page_size], null, false)
 
 
+## The account's loyalty: days played, level, title and stage experience bonus.
+func loyalty() -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	return await request("GET", "/players/%d/loyalty" % int(active_player.id))
+
+
 ## The ranked duel table of this season (the game's calendar month).
 func duel_table() -> Dictionary:
 	return await request("GET", "/duels", null, false)

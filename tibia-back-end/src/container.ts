@@ -44,6 +44,8 @@ import { PgEnchantmentRepository } from "./modules/enchantments/enchantment.pg-r
 import { EnchantmentService } from "./modules/enchantments/enchantment.service.js";
 import { PgOutfitRepository } from "./modules/outfits/outfit.pg-repository.js";
 import { OutfitService } from "./modules/outfits/outfit.service.js";
+import { PgLoyaltyRepository } from "./modules/loyalty/loyalty.pg-repository.js";
+import { LoyaltyService } from "./modules/loyalty/loyalty.service.js";
 import { PgForgeRepository } from "./modules/forge/forge.pg-repository.js";
 import { ForgeService } from "./modules/forge/forge.service.js";
 import { PgDuelRepository } from "./modules/duels/duel.pg-repository.js";
@@ -76,6 +78,7 @@ export interface AppServices {
   forge?: ForgeService;
   enchantments?: EnchantmentService;
   outfits?: OutfitService;
+  loyalty?: LoyaltyService;
   inventory?: InventoryService;
   /** The bag and gear the game plays with, kept in home_inventoryitem and home_equipmentitem. */
   playerItems?: PlayerItemsService;
@@ -113,13 +116,14 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const gameStates = new PgGameStateRepository(db);
   const guildRepo = new PgGuildRepository(db);
   const enchantments = new EnchantmentService(new PgEnchantmentRepository(db), players, gold, playerItems);
+  const loyalty = new LoyaltyService(new PgLoyaltyRepository(db), players);
   const forge = new ForgeService(new PgForgeRepository(db), players, gold, content, undefined, playerItems);
   return {
     auth: new AuthService(users, hasher, uow),
     resets: new PasswordResetService(users, new PgPasswordResetRepository(db), hasher, mailer, uow),
     players,
     gameState: new GameStateService(gameStates, players),
-    stages: new StageService(stageRepo, players, gems, Date.now, dailyTasks, idleTraining, dailyBoss, gold, playerItems),
+    stages: new StageService(stageRepo, players, gems, Date.now, dailyTasks, idleTraining, dailyBoss, gold, playerItems, loyalty),
     gems,
     gold,
     dailyTasks,
@@ -128,6 +132,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     dailyBoss,
     enchantments,
     forge,
+    loyalty,
     outfits: new OutfitService(new PgOutfitRepository(db), players, gems),
     duels: new DuelService(new PgDuelRepository(db), players, playerItems, content, gold, forge, enchantments),
     playerItems,

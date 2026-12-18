@@ -579,6 +579,17 @@ Trajes que cada personagem comprou (migração 022). O traje vestido fica em
 player_id bigint!, outfit_key varchar(32)!, created_at timestamptz! (padrão now())
 ```
 
+### home_loyalty_day
+Dias em que a conta jogou, no horário de Brasília (migração 023): entrou na cidade
+online ou terminou uma fase. A migração copiou uma vez os dias com fase terminada
+em game_stage_run. A soma dos dias dá o nível de fidelidade, com as regras na API
+(LOYALTY_RULES): um nível a cada 7 dias, até o 10, com +1% de experiência nas fases
+por nível. API: loyalty.
+- PK(account_id, day); account_id -> home_account (cascade)
+```
+account_id bigint!, day date!
+```
+
 ### home_enchantment
 Quando termina cada encantamento de cada personagem, e em qual item está
 (`item_key`, migração 020). Os tipos, custos e bônus ficam na API
