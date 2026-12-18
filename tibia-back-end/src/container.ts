@@ -25,7 +25,7 @@ import { MonsterService } from "./modules/monsters/monster.service.js";
 import { PgSpellRepository } from "./modules/spells/spell.pg-repository.js";
 import type { SpellRepository } from "./modules/spells/spell.repository.js";
 import { PgMarketRepository } from "./modules/market/market.pg-repository.js";
-import type { MarketRepository } from "./modules/market/market.repository.js";
+import { MarketService } from "./modules/market/market.service.js";
 import { PgStageRepository } from "./modules/stages/stage.pg-repository.js";
 import { StageService } from "./modules/stages/stage.service.js";
 import { PgGemRepository } from "./modules/gems/gem.pg-repository.js";
@@ -71,7 +71,7 @@ export interface AppServices {
   npcs?: NpcService;
   monsters?: MonsterService;
   spells?: SpellRepository;
-  market?: MarketRepository;
+  market?: MarketService;
   content?: ContentService;
   guilds?: GuildRepository;
   guildService?: GuildService;
@@ -111,7 +111,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     npcs: new NpcService(new PgNpcRepository(db)),
     monsters: new MonsterService(new PgMonsterRepository(db)),
     spells,
-    market: new PgMarketRepository(db),
+    market: new MarketService(new PgMarketRepository(db), players, gems, content),
     content,
     guilds: guildRepo,
     guildService: new GuildService(guildRepo, players, gems),

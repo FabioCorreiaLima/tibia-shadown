@@ -100,6 +100,27 @@ export class GemService {
     return (await this.gems.grant(playerId, amount, "guild_refund", ref)).balance;
   }
 
+  /** Takes the price of a market offer; `ref` is the offer, so it is paid only once. Returns the new balance. */
+  async spendMarket(playerId: number, amount: number, ref: string) {
+    await this.balanceWithWelcome(playerId);
+    const change = await this.gems.spend(playerId, amount, "market_buy", ref);
+    if (change.repeated) throw new AppError("This offer is no longer on sale", 409, "LISTING_GONE");
+    if (!change.done) throw new AppError(`This offer costs ${amount} gems`, 422, "NOT_ENOUGH_GEMS");
+    return change.balance;
+  }
+
+  /** Gives back the price of an offer that someone else bought first. */
+  async refundMarket(playerId: number, amount: number, ref: string) {
+    return (await this.gems.grant(playerId, amount, "market_refund", ref)).balance;
+  }
+
+  /** Pays the seller of a market offer. */
+  async payMarketSale(playerId: number, amount: number, ref: string) {
+    if (amount <= 0) return;
+    await this.balanceWithWelcome(playerId);
+    await this.gems.grant(playerId, amount, "market_sale", ref);
+  }
+
   /** Gives back the gems of a forge try that could not be saved. */
   async refundForge(playerId: number, amount: number, ref: string) {
     const change = await this.gems.grant(playerId, amount, "forge_refund", ref);

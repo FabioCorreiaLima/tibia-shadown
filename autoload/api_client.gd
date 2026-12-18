@@ -365,6 +365,63 @@ func create_guild(guild_name: String, description: String) -> Dictionary:
 	return result
 
 
+# --- Player market --------------------------------------------------------
+# Offers are paid in gems, which only the server moves. The bag stays in the
+# game: it gives up an item once the server takes the offer, and receives one
+# once a purchase or a take-back is confirmed.
+
+## The market's numbers; replaced by what the server sends.
+var market_rules := {"maxListings": 10, "minPrice": 2, "maxPrice": 100000, "maxQuantity": 100, "feePercent": 5, "days": 7}
+
+
+## Offers on sale by everyone, newest first.
+func market_offers(search: String = "") -> Dictionary:
+	var path := "/market?pageSize=40"
+	if not search.strip_edges().is_empty():
+		path += "&search=%s" % search.strip_edges().uri_encode()
+	var result := await request("GET", path, null, false)
+	if result.ok and result.data is Dictionary and result.data.get("rules") is Dictionary:
+		market_rules = (result.data["rules"] as Dictionary).duplicate()
+	return result
+
+
+## The active character's own offers, including the ones that are no longer on sale.
+func my_market() -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	var result := await request("GET", "/players/%d/market" % int(active_player.id))
+	if result.ok and result.data is Dictionary and result.data.get("rules") is Dictionary:
+		market_rules = (result.data["rules"] as Dictionary).duplicate()
+	return result
+
+
+func market_sell(item_key: String, quantity: int, price: int) -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	return await request("POST", "/players/%d/market" % int(active_player.id), {"item": item_key, "quantity": quantity, "price": price})
+
+
+func market_buy(listing_id: int) -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	var result := await request("POST", "/players/%d/market/%d/buy" % [int(active_player.id), listing_id])
+	if result.ok and result.data is Dictionary:
+		_set_gems(int(result.data.get("gems", gems)))
+	return result
+
+
+func market_cancel(listing_id: int) -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	return await request("POST", "/players/%d/market/%d/cancel" % [int(active_player.id), listing_id])
+
+
+## What the seller receives for an offer at this price.
+func market_payout(price: int) -> int:
+	var fee := maxi(1, int(ceil(float(price) * float(market_rules.get("feePercent", 5)) / 100.0)))
+	return maxi(price - fee, 0)
+
+
 func request_guild(guild_id: int) -> Dictionary:
 	if not has_active_player():
 		return _fail(0, "Offline")

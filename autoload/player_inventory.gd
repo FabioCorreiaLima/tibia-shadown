@@ -205,6 +205,27 @@ func add_item(item_id: String, qty: int = 1) -> bool:
 	return true
 
 
+## Takes `qty` of an item out of the bag, from as many stacks as needed.
+## Returns false, changing nothing, when the bag doesn't hold that many.
+func remove_item(item_id: String, qty: int = 1) -> bool:
+	if count_of(item_id) < qty:
+		return false
+	var left := qty
+	for i in range(bag.size() - 1, -1, -1):
+		if left <= 0:
+			break
+		var entry: Dictionary = bag[i]
+		if entry["id"] != item_id:
+			continue
+		var take := mini(left, int(entry["qty"]))
+		entry["qty"] = int(entry["qty"]) - take
+		left -= take
+		if int(entry["qty"]) <= 0:
+			bag.remove_at(i)
+	_save()
+	return true
+
+
 func remove_at(index: int, qty: int = 1) -> void:
 	if index < 0 or index >= bag.size():
 		return
