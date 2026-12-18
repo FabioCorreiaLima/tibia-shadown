@@ -47,10 +47,19 @@ de monstros do jogo. A API sorteia uma por dia, igual para todos, e ela deixa
 experiência em dobro. Não muda nenhuma tabela que já existe. Desfazer:
 `migrations/undo/013_undo.sql`.
 
-**Migração 014 (níveis de perigo):** cria `home_stage_danger` (o maior nível de
+**Migração 014 aplicada** em 2026-12-18 (níveis de perigo): cria `home_stage_danger` (o maior nível de
 perigo que cada personagem venceu em cada fase) e acrescenta a coluna `danger
 smallint not null default 0` em `game_stage_open_run`. Nenhum valor existente
 muda. Desfazer: `migrations/undo/014_undo.sql`.
+
+**Migração 015 (experiência no servidor):** não cria tabela nem coluna. Copia
+uma vez o nível e a experiência do save (`game_player_state.state.player.stats`)
+para `home_player.level` e `home_player.experience`, só onde o save é maior,
+com limite no nível 200. Daí em diante, só o servidor sobe esses valores: cada
+caçada terminada dá experiência pelas mortes que o servidor contou (0,45 por
+morte, mais 25% por nível de perigo), e cada nível L pede L × 5 de experiência.
+`home_player.experience` é a experiência dentro do nível atual, como o jogo mostra.
+Desfazer: voltar os dois valores pela branch de backup do Neon (`migrations/undo/015_undo.sql`).
 
 **Mantenha atualizado:** todo PR que muda o banco (arquivo novo em
 `tibia-back-end/migrations/`) atualiza este arquivo no mesmo PR.

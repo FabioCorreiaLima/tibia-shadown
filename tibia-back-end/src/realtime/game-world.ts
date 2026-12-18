@@ -262,14 +262,17 @@ export class GameWorld {
     const { cleared, timeSeconds, score, kills } = result;
     s.busy = true;
     let gems;
+    let experience;
     try {
-      ({ gems } = await this.stages.recordRun(s.accountId, s.id, stage.id, result, stage.danger));
+      ({ gems, experience } = await this.stages.recordRun(s.accountId, s.id, stage.id, result, stage.danger));
     } finally {
       s.busy = false;
     }
     if (!this.sessions.has(s.id)) return;
     s.conn.send({ t: "stage_recorded", stageId: stage.id, cleared, timeSeconds, score, kills,
-      gemsGained: gems.gained, gems: gems.balance });
+      gemsGained: gems.gained, gems: gems.balance,
+      experienceGained: experience.gained, level: experience.level, experience: experience.experience,
+      levelsGained: experience.levelsGained });
     this.backToTown(s);
   }
 

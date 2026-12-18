@@ -210,6 +210,7 @@ que se roda à mão.
 | 012 | tarefas diárias: cria `home_daily_task` (8 tarefas) e `home_daily_task_progress` |
 | 013 | criatura do dia: cria `home_daily_creature` (6 famílias de monstros) |
 | 014 | níveis de perigo: cria `home_stage_danger` e a coluna `danger` em `game_stage_open_run` |
+| 015 | experiência no servidor: copia o nível do save para `home_player` uma vez (sem tabela ou coluna nova) |
 
 ### Render com o Blueprint (recomendado)
 
