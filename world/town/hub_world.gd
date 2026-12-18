@@ -326,7 +326,7 @@ func _build_hud() -> void:
 		["Mochila", "BagButton", _open_inventory, "gold"],
 		["Personagem", "CharacterButton", _open_profile, "red"],
 		["Talentos", "TalentsButton", _open_talents, "green"],
-		["Online", "OnlineButton", _open_online, "navy"],
+		["Chat", "ChatButton", _open_chat, "navy"],
 	]:
 		var btn := Button.new()
 		btn.text = entry[0]
@@ -802,7 +802,7 @@ func _on_server_error(message: String) -> void:
 	_toast(message)
 
 
-func _on_chat(_player_name: String, _text: String) -> void:
+func _on_chat(_channel: String, _player_name: String, _text: String) -> void:
 	_refresh_chat()
 
 
@@ -811,7 +811,8 @@ func _refresh_chat() -> void:
 		return
 	var lines: Array = []
 	for entry in NetworkManager.chat_log.slice(-4):
-		lines.append("%s: %s" % [entry["name"], entry["text"]])
+		var tag := "[Guilda] " if str(entry.get("channel", "global")) == "guild" else ""
+		lines.append("%s%s: %s" % [tag, entry["name"], entry["text"]])
 	_hud_chat.text = "\n".join(lines)
 	_hud_chat.visible = not lines.is_empty()
 
@@ -821,83 +822,86 @@ func _toast(message: String) -> void:
 	PixelUI.show_toast(layer if layer != null else self, message, PixelUI.RED)
 
 
-# ---------------------------------------------------------------- online
-func _open_online() -> void:
-	var shell := _modal("Jogar online", "", Vector2(520, 720))
+# ---------------------------------------------------------------- chat
+const CHAT_CHANNELS := [["global", "Global"], ["guild", "Guilda"]]
+
+
+func _open_chat(channel: String = "global") -> void:
+	var shell := _modal("Chat", "", Vector2(520, 720))
 	var body: VBoxContainer = shell["body"]
-	var status := PixelUI.make_label(NetworkManager.status_text(), 16, PixelUI.GOLD, true)
-	status.name = "NetStatus"
-	body.add_child(status)
-	var on_status := func(text: String) -> void:
-		if is_instance_valid(status):
-			status.text = "%s  ·  %d na cidade" % [text, NetworkManager.player_count()] if NetworkManager.is_online() else text
-	on_status.call(NetworkManager.status_text())
-	NetworkManager.status_changed.connect(on_status)
-	shell["layer"].tree_exiting.connect(func() -> void:
-		if NetworkManager.status_changed.is_connected(on_status):
-			NetworkManager.status_changed.disconnect(on_status)
-	)
-	var explain := "Todos jogam no mesmo mundo, pelo servidor do jogo na internet. Você vê os outros andando na cidade, conversa e entra nas fases."
-	if not ApiClient.has_active_player():
-		explain = "Para jogar online, entre com sua conta na tela de login e escolha um personagem."
-	body.add_child(WorldUI.card(explain, PixelUI.MUTED_TEXT, 13))
+	var tabs := HBoxContainer.new()
+	tabs.name = "ChatTabs"
+	tabs.add_theme_constant_override("separation", 6)
+	body.add_child(tabs)
+	for entry in CHAT_CHANNELS:
+		var tab := Button.new()
+		tab.name = "Tab_%s" % entry[0]
+		tab.text = entry[1]
+		tab.custom_minimum_size = Vector2(120, 40)
+		FantasySkin.apply_button(tab, "gold" if entry[0] == channel else "navy", 15)
+		tab.pressed.connect(func() -> void:
+			if entry[0] == channel:
+				return
+			shell["close"].call()
+			_open_chat(entry[0])
+		)
+		tabs.add_child(tab)
 
-	var connect_btn := PixelUI.make_button("Conectar", Vector2(0, 46), true)
-	connect_btn.name = "ConnectButton"
-	connect_btn.disabled = not ApiClient.has_active_player()
-	connect_btn.pressed.connect(func() -> void:
-		var err := NetworkManager.connect_online()
-		if not err.is_empty():
-			PixelUI.show_toast(shell["layer"], err, PixelUI.RED)
-		_refresh_hud()
-	)
-	body.add_child(connect_btn)
-	var leave_btn := PixelUI.make_button("Jogar sozinho", Vector2(0, 44))
-	leave_btn.name = "LeaveButton"
-	leave_btn.pressed.connect(func() -> void:
-		NetworkManager.leave()
-		_refresh_hud()
-	)
-	body.add_child(leave_btn)
+	var info := PixelUI.make_label("", 13, PixelUI.MUTED_TEXT, false)
+	info.name = "ChatInfo"
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(info)
+	var history := PixelUI.make_label("", 14, PixelUI.LIGHT_TEXT, false)
+	history.name = "ChatHistory"
+	history.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	history.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(history)
 
-	body.add_child(PixelUI.make_label("Conversa", 16, PixelUI.GOLD, false))
-	var chat_history := PixelUI.make_label("", 13, PixelUI.LIGHT_TEXT, false)
-	chat_history.name = "ChatHistory"
-	body.add_child(chat_history)
-	var fill_log := func(_n: String = "", _t: String = "") -> void:
-		if not is_instance_valid(chat_history):
-			return
-		var lines: Array = []
-		for entry in NetworkManager.chat_log.slice(-8):
-			lines.append("%s: %s" % [entry["name"], entry["text"]])
-		chat_history.text = "\n".join(lines) if not lines.is_empty() else "Ninguém falou ainda."
-	fill_log.call()
-	NetworkManager.chat_received.connect(fill_log)
-	shell["layer"].tree_exiting.connect(func() -> void:
-		if NetworkManager.chat_received.is_connected(fill_log):
-			NetworkManager.chat_received.disconnect(fill_log)
-	)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	body.add_child(row)
 	var input := LineEdit.new()
 	input.name = "ChatInput"
-	input.placeholder_text = "Escreva uma mensagem"
 	input.max_length = 120
 	input.custom_minimum_size = Vector2(0, 44)
 	input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(input)
-	var send := func(_text: String = "") -> void:
-		if not NetworkManager.is_online():
-			PixelUI.show_toast(shell["layer"], "Conecte ao mundo para conversar.", PixelUI.RED)
-			return
-		NetworkManager.send_chat(input.text)
-		input.text = ""
-	input.text_submitted.connect(send)
 	var send_btn := PixelUI.make_button("Enviar", Vector2(96, 44), true)
 	send_btn.name = "SendButton"
-	send_btn.pressed.connect(send)
 	row.add_child(send_btn)
+
+	var refresh := func(_a = null, _b = null, _c = null) -> void:
+		if not is_instance_valid(history):
+			return
+		var lines: Array = []
+		for entry in NetworkManager.chat_lines(channel).slice(-12):
+			lines.append("%s: %s" % [entry["name"], entry["text"]])
+		var can_send := NetworkManager.is_online() and (channel == "global" or not NetworkManager.guild_name.is_empty())
+		if not NetworkManager.is_online():
+			info.text = "Reconectando ao mundo..." if ApiClient.has_active_player() else "Entre com sua conta para conversar."
+		elif channel == "guild":
+			info.text = "Guilda %s: só os membros online veem." % NetworkManager.guild_name if not NetworkManager.guild_name.is_empty() else "Você ainda não está numa guilda."
+		else:
+			info.text = "%d na cidade veem o que você escreve." % (NetworkManager.player_count())
+		history.text = "\n".join(lines) if not lines.is_empty() else "Ninguém falou ainda."
+		input.editable = can_send
+		send_btn.disabled = not can_send
+		input.placeholder_text = "Escreva para a guilda" if channel == "guild" else "Escreva para a cidade"
+	refresh.call()
+	for sig in [NetworkManager.chat_received, NetworkManager.guild_changed, NetworkManager.status_changed, NetworkManager.players_changed]:
+		sig.connect(refresh)
+	shell["layer"].tree_exiting.connect(func() -> void:
+		for sig in [NetworkManager.chat_received, NetworkManager.guild_changed, NetworkManager.status_changed, NetworkManager.players_changed]:
+			if sig.is_connected(refresh):
+				sig.disconnect(refresh)
+	)
+	var send := func(_text: String = "") -> void:
+		if input.text.strip_edges().is_empty() or send_btn.disabled:
+			return
+		NetworkManager.send_chat(input.text, channel)
+		input.text = ""
+	input.text_submitted.connect(send)
+	send_btn.pressed.connect(send)
 
 
 # ---------------------------------------------------------------- other players

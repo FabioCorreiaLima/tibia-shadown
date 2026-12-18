@@ -2,8 +2,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import WebSocket from "ws";
 import { buildTestApp } from "./helpers.js";
+import type { InMemoryGuildRepository } from "../src/modules/guilds/guild.repository.js";
 
 let app: FastifyInstance;
+let guilds: InMemoryGuildRepository;
 let base = "";
 let now = 1_000_000;
 const clock = () => now;
@@ -16,7 +18,7 @@ afterEach(async () => {
 
 async function start() {
   now = 1_000_000;
-  ({ app } = await buildTestApp({ clock }));
+  ({ app, guildRepo: guilds } = await buildTestApp({ clock }));
   const address = await app.listen({ port: 0, host: "127.0.0.1" });
   base = address.replace("http", "ws");
 }
@@ -65,8 +67,9 @@ function client() {
   };
 }
 
-async function online(email: string, name: string) {
+async function online(email: string, name: string, guild?: { id: number; name: string }) {
   const c = await character(email, name);
+  if (guild) guilds.add(c.playerId, guild.id, guild.name);
   const sock = client();
   await sock.send({ t: "hello", token: c.token, playerId: c.playerId });
   const welcome = await sock.next("welcome");
@@ -93,7 +96,7 @@ describe("online world", () => {
 
     await b.sock.send({ t: "chat", text: "  Olá\u0007 pessoal!  " });
     const heard = await a.sock.next("chat");
-    expect(heard).toMatchObject({ name: "Bia", text: "Olá pessoal!" });
+    expect(heard).toMatchObject({ channel: "global", name: "Bia", text: "Olá pessoal!" });
 
     b.sock.ws.close();
     expect((await a.sock.next("left")).id).toBe(b.playerId);
@@ -225,5 +228,30 @@ describe("online world", () => {
     await b.sock.send({ t: "chat", text: "pronto" });
     await a.sock.next("chat");
     await expect(a.sock.next("portal_countdown")).rejects.toThrow("no portal_countdown");
+  });
+
+  it("sends guild chat only to online members of the same guild", async () => {
+    await start();
+    const lobos = { id: 1, name: "Lobos" };
+    const a = await online("a@example.com", "Aldo", lobos);
+    expect((await a.sock.next("guild")).guild).toEqual({ name: "Lobos" });
+    const b = await online("b@example.com", "Bia", lobos);
+    expect((await b.sock.next("guild")).guild).toEqual({ name: "Lobos" });
+    const c = await online("c@example.com", "Caio", { id: 2, name: "Corvos" });
+    await c.sock.next("guild");
+    const d = await online("d@example.com", "Duda");
+    expect((await d.sock.next("guild")).guild).toBeNull();
+
+    await b.sock.send({ t: "chat", channel: "guild", text: "só para os Lobos" });
+    expect(await a.sock.next("chat")).toMatchObject({ channel: "guild", name: "Bia", text: "só para os Lobos" });
+    expect(await b.sock.next("chat")).toMatchObject({ channel: "guild", text: "só para os Lobos" });
+
+    await d.sock.send({ t: "chat", channel: "guild", text: "oi" });
+    expect((await d.sock.next("error")).code).toBe("NO_GUILD");
+
+    // The next chat that Caio and Duda hear is this global one, so neither heard the guild message.
+    await a.sock.send({ t: "chat", text: "oi cidade" });
+    expect(await c.sock.next("chat")).toMatchObject({ channel: "global", text: "oi cidade" });
+    expect(await d.sock.next("chat")).toMatchObject({ channel: "global", text: "oi cidade" });
   });
 });

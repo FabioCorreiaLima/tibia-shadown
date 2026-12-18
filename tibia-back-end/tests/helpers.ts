@@ -19,6 +19,7 @@ import type { Mailer } from "../src/shared/mail/mailer.js";
 import type { VocationRepository } from "../src/modules/vocations/vocation.repository.js";
 import { InMemoryContentRepository } from "../src/modules/content/content.memory-repository.js";
 import { ContentService } from "../src/modules/content/content.service.js";
+import { InMemoryGuildRepository } from "../src/modules/guilds/guild.repository.js";
 
 /** Builds the real app on top of in-memory repositories. */
 export async function buildTestApp(options: { authRateLimit?: number; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository } = {}) {
@@ -44,6 +45,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const resetCodes = new InMemoryPasswordResetRepository();
   const gemRepo = new InMemoryGemRepository();
   const gems = new GemService(gemRepo, players);
+  const guildRepo = new InMemoryGuildRepository();
   const services: AppServices = {
     auth: new AuthService(users, hasher, uow),
     resets: new PasswordResetService(users, resetCodes, hasher, mailer, uow, options.clock),
@@ -53,6 +55,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     gems,
     vocations,
     content: new ContentService(options.content ?? new InMemoryContentRepository()),
+    guilds: guildRepo,
   };
   const app = await buildApp({
     env: {
@@ -62,5 +65,5 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     services,
     clock: options.clock,
   });
-  return { app, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo };
+  return { app, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo };
 }
