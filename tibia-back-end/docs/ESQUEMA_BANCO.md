@@ -71,6 +71,12 @@ horário de Brasília). O índice único de (player_id, reason, ref) garante um
 pagamento por dia. A fase do dia é sorteada pela API entre as fases que o
 nível do personagem abre; nada mais é guardado.
 
+**Migração 017 aplicada** em 2026-12-18 (forja): cria `home_forge_upgrade`, o nível de forja
+(+0 a +5) de cada item de cada personagem. Cada tentativa gasta gemas em `game_gem_ledger`
+com `reason = 'forge'` (`ref` único por tentativa); se o nível não puder ser salvo, as gemas
+voltam com `reason = 'forge_refund'`. Nenhuma tabela existente muda. Desfazer:
+`migrations/undo/017_undo.sql`.
+
 **Mantenha atualizado:** todo PR que muda o banco (arquivo novo em
 `tibia-back-end/migrations/`) atualiza este arquivo no mesmo PR.
 
@@ -167,7 +173,7 @@ Cada ganho ou gasto de gemas, com o saldo depois. API: gems.
 ```
 id bigint!, player_id bigint!, amount int!, reason varchar(32)!, ref varchar(96), balance_after int!, created_at timestamptz!
 ```
-`reason`: welcome, stage_clear, first_clear, revive, daily_task, daily_boss (`ref` = o dia, então paga uma vez por dia).
+`reason`: welcome, stage_clear, first_clear, revive, daily_task, daily_boss (`ref` = o dia, então paga uma vez por dia), forge (tentativa de forja) e forge_refund (gemas de uma forja que não salvou).
 
 ### game_password_reset
 Códigos de "Esqueci a senha" (só o hash do código). API: auth.
@@ -486,6 +492,15 @@ não entra em fases. Migração 016. API: idle-training.
 - PK(player_id); player_id -> home_player (cascade)
 ```
 player_id bigint!, started_at timestamptz! (padrão now())
+```
+
+### home_forge_upgrade
+Até onde cada personagem forjou cada item, pela chave do item no jogo. Cada nível
+dá 10% do ataque, defesa e armadura do item (no mínimo 1). Custos e chances ficam
+na API (FORGE_RULES). Migração 017. API: forge.
+- PK(player_id, item_key); player_id -> home_player (cascade); CHECK tier entre 0 e 5
+```
+player_id bigint!, item_key varchar(64)!, tier smallint! (padrão 0), updated_at timestamptz! (padrão now())
 ```
 
 ## Combate e viagem do site (`home_*`, sem API)
