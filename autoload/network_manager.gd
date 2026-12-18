@@ -235,6 +235,8 @@ func _handle(m: Dictionary) -> void:
 		"stage_recorded":
 			if m.has("gems"):
 				gems_updated.emit(int(m.get("gems", 0)))
+			if m.get("gold") != null:
+				ApiClient._set_gold(int(m.get("gold", 0)))
 			if m.has("level"):
 				ApiClient.apply_server_level(int(m.get("level", 1)), int(m.get("experience", 0)))
 			stage_recorded.emit(m)

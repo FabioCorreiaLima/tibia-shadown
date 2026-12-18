@@ -31,6 +31,7 @@ import { spellRoutes } from "./modules/spells/spell.routes.js";
 import { marketRoutes } from "./modules/market/market.routes.js";
 import { rankingRoutes } from "./modules/ranking/ranking.routes.js";
 import { eventRoutes } from "./modules/events/events.routes.js";
+import { goldRoutes } from "./modules/gold/gold.routes.js";
 import { GameWorld } from "./realtime/game-world.js";
 import { WORLD_RULES } from "./realtime/world-rules.js";
 import { realtimeRoutes } from "./realtime/realtime.routes.js";
@@ -91,6 +92,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   if (s.market) await app.register(marketRoutes, { market: s.market });
   if (s.ranking) await app.register(rankingRoutes, { ranking: s.ranking });
   await app.register(eventRoutes, { clock: s.clock });
+  if (s.gold) await app.register(goldRoutes, { gold: s.gold });
   if (s.content) await app.register(contentRoutes, { content: s.content });
 
   // The online world lives in the same process, behind the same login.

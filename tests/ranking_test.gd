@@ -29,7 +29,8 @@ func _run() -> void:
 	await _frames(6)
 	var town := current_scene
 	town.open_ranking("todos")
-	await _frames(3)
+	# With a test API the real ranking answers too; let it land before feeding our rows.
+	await create_timer(2.0).timeout
 	for key in ["todos", "1-9", "10-29", "30-59", "60+"]:
 		_check(town.find_child("RankingBracket_%s" % key, true, false) != null, "tab for %s" % key)
 	town.show_ranking({"bracket": "10-29", "items": [

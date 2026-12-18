@@ -82,6 +82,16 @@ termina cada encantamento de cada personagem. As gemas vão para `game_gem_ledge
 `reason = 'enchantment'`. Nenhuma tabela existente muda. Desfazer:
 `migrations/undo/018_undo.sql`.
 
+**Migração 019** em 2026-12-18 (ouro no servidor): cria `home_gold_ledger`, o
+histórico do ouro de cada personagem, e passa a usar `home_player.balance` como o
+ouro atual. Copia uma vez o ouro salvo no jogo (`game_player_state.state`, ouro na
+mão mais o do banco) com `reason = 'from_save'` e `ref = 'migration-019'`.
+Acrescenta `currency varchar(8)! default 'gems'` em `home_marketitem` e
+`home_markettransactionlog` (`gold` ou `gems`; ofertas antigas ficam em gemas).
+A forja e os encantamentos passam a gastar ouro (`reason = 'forge'`,
+`'forge_refund'`, `'enchantment'` em `home_gold_ledger`). Fundar guilda continua em
+gemas. Desfazer: `migrations/undo/019_undo.sql`.
+
 **Mantenha atualizado:** todo PR que muda o banco (arquivo novo em
 `tibia-back-end/migrations/`) atualiza este arquivo no mesmo PR.
 
@@ -207,8 +217,9 @@ id bigint!, vip_time timestamptz, lastday int!, account_type smallint!, coins in
 Personagem. A classificação (API ranking) lê `level`, `experience` e `vocation_id` daqui, sem tabela própria: ordena por nível, depois experiência, depois id, e divide em faixas de nível (1 a 9, 10 a 29, 30 a 59, 60+). Vida e mana (atuais e máximas) são por personagem; hoje a API cria
 todos com 150 e 55 (`players/player.defaults.ts`). `movement_speed_to_travel`
 é a velocidade de viagem do mapa do site, não a de andar no jogo. Muitas
-colunas `*_minimized` e `tutorial_*` são só da tela do site. API: players,
-market, stages.
+colunas `*_minimized` e `tutorial_*` são só da tela do site. `balance` é o ouro
+do personagem desde a migração 019; só muda junto com uma linha em
+`home_gold_ledger`. API: players, market, stages, gold.
 - PK(id); UNIQUE(name); account_id -> home_account; vocation_id -> home_vocation; server_id -> home_server; town_id -> home_city; current_location_id -> home_location; destination_id -> home_location; potion_to_heal_id -> home_item; potion_to_mana_id -> home_item
 ```
 id bigint!, name varchar(255)!, level int!, health int!, healthmax int!, experience bigint!, lookprimary int!, looksecondary int!, lookhead int!, lookdetail int!, maglevel int!, mana int!, manamax int!, percentage_heal float8!, percentage_mana float8!, pos int!, conditions bytea!, sex int!, lastlogin bigint!, firstlogin bool!, lastip int!, skull smallint!, skulltime bigint!, lastlogout bigint!, onlinetime int!, balance bigint!, stamina_amount int!, stamina_updated_at timestamptz!, skill_attack int!, skill_defense int!, skill_fishing int!, xpboost_stamina int, xpboost_value int, task_points bigint!, boss_points int!, in_combat bool!, is_online bool!, travel_end_time timestamptz, movement_speed_to_travel int!, energy_to_travel int!, inventory_minimized bool!, travel_minimized bool!, monsters_minimized bool!, combatpvelog_minimized bool!, playerinfo_minimized bool!, equipment_minimized bool!, npc_minimized bool!, profile_minimized bool!, spells_minimized bool!, players_minimized bool!, account_id bigint!, current_location_id bigint, destination_id bigint, potion_to_heal_id bigint, potion_to_mana_id bigint, town_id bigint, server_id bigint, vocation_id bigint, lookaddon1 bool!, lookaddon2 bool!, outfit_name varchar(255)!, mount_name varchar(255)!, chat_minimized bool!, atualizacoes_minimized bool!, combatpvplog_minimized bool!, toppvp_minimized bool!, last_death_at timestamptz, map_minimized bool!, tutorial_001 bool!, tutorial_002 bool!, tutorial_003 bool!, tutorial_004 bool!, energy_to_travel_reduction int!, movement_speed_to_travel_reduction int!, monstersdead_minimized bool!, auto_organize bool!, hide_empty_slots bool!, globalcombatpvelog_minimized bool!, pvp_mode bool!, allow_game_sound bool!, topbestiary_minimized bool!, friends_minimized bool!, monsterskilled_minimized bool!, stamina int!, stamina_last_change int!, staminamax int!, travel_start_time timestamptz, npc_company timestamptz
@@ -430,17 +441,17 @@ id bigint!, item_name varchar(100)!, quantity bigint!, destroyed_at timestamptz!
 ## Mercado e lojas (`home_*`)
 
 ### home_marketitem
-Ofertas do mercado entre jogadores. API: market (lista as ofertas, põe à venda, compra e retira). O preço é em gemas e vale para a oferta inteira; ofertas feitas pelo jogo têm todos os `bonus_*` em 0. Uma oferta fica à venda por 7 dias; depois só o vendedor a vê, para retirar.
+Ofertas do mercado entre jogadores. API: market (lista as ofertas, põe à venda, compra e retira). O preço vale para a oferta inteira, na moeda de `currency` (`gold` ou `gems`, escolhida por quem vende; migração 019); ofertas feitas pelo jogo têm todos os `bonus_*` em 0. Uma oferta fica à venda por 7 dias; depois só o vendedor a vê, para retirar.
 - PK(id); item_id -> home_item; seller_id -> home_player
 ```
-id bigint!, quantity bigint!, price bigint!, stackable bool!, created_at timestamptz!, item_id bigint!, seller_id bigint!, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_slots int!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_mana_amount int!, bonus_equipment_movement_speed_to_travel int!, bonus_potion_magic_amount int!, bonus_potion_movement_speed_to_travel_amount int!
+id bigint!, quantity bigint!, price bigint!, currency varchar(8)! (padrão 'gems'), stackable bool!, created_at timestamptz!, item_id bigint!, seller_id bigint!, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_slots int!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_mana_amount int!, bonus_equipment_movement_speed_to_travel int!, bonus_potion_magic_amount int!, bonus_potion_movement_speed_to_travel_amount int!
 ```
 
 ### home_markettransactionlog
-Vendas feitas no mercado. API: market grava uma linha por compra (o preço é em gemas).
+Vendas feitas no mercado. API: market grava uma linha por compra, com a moeda em `currency`.
 - PK(id); buyer_id -> home_player; item_id -> home_item; seller_id -> home_player
 ```
-id bigint!, quantity bigint!, price bigint!, date timestamptz!, item_id bigint!, buyer_id bigint!, seller_id bigint!
+id bigint!, quantity bigint!, price bigint!, currency varchar(8)! (padrão 'gems'), date timestamptz!, item_id bigint!, buyer_id bigint!, seller_id bigint!
 ```
 
 ### home_npctransactionlog
@@ -506,6 +517,17 @@ na API (FORGE_RULES). Migração 017. API: forge.
 - PK(player_id, item_key); player_id -> home_player (cascade); CHECK tier entre 0 e 5
 ```
 player_id bigint!, item_key varchar(64)!, tier smallint! (padrão 0), updated_at timestamptz! (padrão now())
+```
+
+### home_gold_ledger
+Histórico do ouro de cada personagem: cada ganho ou gasto, com o saldo depois. O
+saldo atual fica em `home_player.balance`. `reason`: `from_save`, `stage_run`, `daily`,
+`npc_buy`, `npc_sale`, `market_buy`, `market_sale`, `market_refund`, `forge`,
+`forge_refund`, `enchantment`. Um `ref` repetido para o mesmo motivo não
+paga duas vezes. Migração 019. API: gold.
+- PK(id); player_id -> home_player (cascade); UNIQUE(player_id, reason, ref) quando `ref` não é nulo
+```
+id bigint!, player_id bigint!, amount bigint!, reason varchar(32)!, ref varchar(96), balance_after bigint!, created_at timestamptz! (padrão now())
 ```
 
 ### home_enchantment

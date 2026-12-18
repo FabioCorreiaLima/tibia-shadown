@@ -51,8 +51,8 @@ func _run() -> void:
 		await _frames(3)
 		_check(town.find_child("MarketPrice", true, false) != null, "the sale asks for a price")
 		var payout: Label = town.find_child("MarketPayout", true, false)
-		_check(payout != null and payout.text.contains("9 gemas"), "it shows what the seller receives")
-	_check(town.market_offer_text({"itemKey": "potion_health", "quantity": 2, "price": 15}).ends_with("x2 por 15 gemas"), "an offer reads with its quantity and price")
+		_check(payout != null and payout.text.contains("9 ouro"), "it shows what the seller receives")
+	_check(town.market_offer_text({"itemKey": "potion_health", "quantity": 2, "price": 15, "currency": "gems"}).ends_with("x2 por 15 gemas"), "an offer reads with its quantity and price")
 	_check(town.market_error_text("LISTING_GONE") == "Essa oferta já saiu do mercado.", "error text in Portuguese")
 	inventory.bag = saved_bag
 	if _failures.is_empty():

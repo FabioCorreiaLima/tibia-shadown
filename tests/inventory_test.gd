@@ -32,12 +32,12 @@ func _run() -> void:
 	_check(inv.equipped("shield") == "", "shield removed")
 	_check(inv.bag.size() == 2, "shield back in bag")
 
-	_check(inv.buy("sword_steel") != "", "cannot buy without gold")
-	_check(inv.buy("potion_health") == "", "buy potion")
+	_check(await inv.buy("sword_steel") != "", "cannot buy without gold")
+	_check(await inv.buy("potion_health") == "", "buy potion")
 	_check(int(inv.bag[0]["qty"]) == 2, "potion stacked")
 	_check(save.get_meta_upgrade_currency() == 55, "gold spent")
 
-	var value: int = inv.sell_at(1)
+	var value: int = await inv.sell_at(1)
 	_check(value == 10, "sell shield for 10")
 	_check(save.get_meta_upgrade_currency() == 65, "gold received")
 

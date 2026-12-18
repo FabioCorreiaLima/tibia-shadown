@@ -1,5 +1,5 @@
 import { AppError } from "../../shared/errors.js";
-import type { GemService } from "../gems/gem.service.js";
+import type { GoldService } from "../gold/gold.service.js";
 import type { PlayerService } from "../players/player.service.js";
 import type { EnchantmentRepository } from "./enchantment.repository.js";
 
@@ -12,9 +12,9 @@ export const ENCHANTMENT_RULES = {
   /** Renewing adds the hours to what is left, up to this many hours in total. */
   maxHours: 12,
   kinds: {
-    lamina_ardente: { title: "Lâmina ardente", cost: 6, damagePercent: 10 },
-    pele_de_pedra: { title: "Pele de pedra", cost: 6, defense: 3 },
-    sangue_forte: { title: "Sangue forte", cost: 6, maxHealth: 40 },
+    lamina_ardente: { title: "Lâmina ardente", cost: 400, damagePercent: 10 },
+    pele_de_pedra: { title: "Pele de pedra", cost: 400, defense: 3 },
+    sangue_forte: { title: "Sangue forte", cost: 400, maxHealth: 40 },
   },
 } as const;
 
@@ -26,7 +26,7 @@ export class EnchantmentService {
   constructor(
     private readonly enchantments: EnchantmentRepository,
     private readonly players: PlayerService,
-    private readonly gems: GemService,
+    private readonly gold: GoldService,
     private readonly now: () => number = Date.now,
   ) {}
 
@@ -45,10 +45,10 @@ export class EnchantmentService {
     if (left + ENCHANTMENT_RULES.durationHours * HOUR > ENCHANTMENT_RULES.maxHours * HOUR) {
       throw new AppError("This enchantment already lasts as long as it can", 422, "ENCHANTMENT_FULL");
     }
-    const paid = await this.gems.spendEnchantment(playerId, rule.cost, `${kind}:${now}`);
+    const paid = await this.gold.spend(playerId, rule.cost, "enchantment", `${kind}:${now}`, "This enchantment");
     const expiresAt = new Date(now + left + ENCHANTMENT_RULES.durationHours * HOUR);
     await this.enchantments.set(playerId, kind, expiresAt);
-    return { kind, expiresAt: expiresAt.toISOString(), spent: rule.cost, gems: paid, active: await this.active(playerId) };
+    return { kind, expiresAt: expiresAt.toISOString(), spent: rule.cost, gold: paid, active: await this.active(playerId) };
   }
 
   /** Only the ones still running, with the seconds they have left. */

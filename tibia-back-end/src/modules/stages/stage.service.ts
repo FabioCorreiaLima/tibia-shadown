@@ -1,6 +1,7 @@
 import { AppError, NotFoundError } from "../../shared/errors.js";
 import type { PlayerService } from "../players/player.service.js";
 import type { GemService } from "../gems/gem.service.js";
+import type { GoldService } from "../gold/gold.service.js";
 import { randomUUID } from "node:crypto";
 import type { DailyTaskService } from "../daily-tasks/daily-task.service.js";
 import type { DailyBossService } from "../daily-boss/daily-boss.service.js";
@@ -35,6 +36,7 @@ export class StageService {
     private readonly dailyTasks?: DailyTaskService,
     private readonly training?: { isTraining(playerId: number): Promise<boolean> },
     private readonly dailyBoss?: DailyBossService,
+    private readonly gold?: GoldService,
   ) {}
 
   /** Starts the server's clock for a run played outside the online world. */
@@ -58,8 +60,8 @@ export class StageService {
       throw new AppError("This run was not started or has already ended", 409, "RUN_NOT_OPEN");
     }
     const result = settleRun(this.now() - startedAt, claimedCleared, claimedKills, RUN_LIMITS);
-    const { progress, gems, experience, dailyBossGems, events } = await this.recordRun(accountId, playerId, stageId, result, run.danger ?? 0);
-    return { result: { ...result, experienceGained: experience.gained }, progress, gems, experience, dailyBossGems, events };
+    const { progress, gems, gold, experience, dailyBossGems, events } = await this.recordRun(accountId, playerId, stageId, result, run.danger ?? 0);
+    return { result: { ...result, experienceGained: experience.gained }, progress, gems, gold, experience, dailyBossGems, events };
   }
 
   list() {
@@ -128,7 +130,9 @@ export class StageService {
     const gems = { gained: runGems.gained + boss.gained, balance: boss.balance ?? runGems.balance };
     await this.dailyTasks?.recordRun(accountId, playerId, result);
     const experience = await this.players.grantExperience(playerId, result.experienceGained);
-    return { progress, gems, experience, dailyBossGems: boss.gained, events: bonus.events };
+    // Gold for the monsters the server counted; null while gold isn't wired (old tests).
+    const gold = (await this.gold?.rewardRun(playerId, result.kills, danger)) ?? null;
+    return { progress, gems, gold, experience, dailyBossGems: boss.gained, events: bonus.events };
   }
 
   /** Pays for a revive in a run started with startRun; once per run. */

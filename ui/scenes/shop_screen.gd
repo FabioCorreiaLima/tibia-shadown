@@ -229,7 +229,9 @@ func _select(item_id: String, index: int) -> void:
 
 
 func _buy(item_id: String) -> void:
-	var error := PlayerInventory.buy(item_id)
+	var error: String = await PlayerInventory.buy(item_id, merchant)
+	if not is_inside_tree():
+		return
 	if error.is_empty():
 		PixelUI.show_toast(self, "Comprou: %s" % ItemDatabase.get_item(item_id)["name"], PixelUI.GREEN)
 	else:
@@ -241,8 +243,13 @@ func _sell(index: int) -> void:
 	if index < 0 or index >= PlayerInventory.bag.size():
 		return
 	var item_name := str(ItemDatabase.get_item(PlayerInventory.bag[index]["id"])["name"])
-	var value := PlayerInventory.sell_at(index)
-	PixelUI.show_toast(self, "Vendeu %s por %d de ouro" % [item_name, value], PixelUI.GOLD)
+	var value: int = await PlayerInventory.sell_at(index)
+	if not is_inside_tree():
+		return
+	if value <= 0 and not PlayerInventory.last_sale_error.is_empty():
+		PixelUI.show_toast(self, PlayerInventory.last_sale_error, PixelUI.RED)
+	else:
+		PixelUI.show_toast(self, "Vendeu %s por %d de ouro" % [item_name, value], PixelUI.GOLD)
 	if index >= PlayerInventory.bag.size() or PlayerInventory.bag[index]["id"] != _selected_id:
 		_selected_id = ""
 		_selected_index = -1

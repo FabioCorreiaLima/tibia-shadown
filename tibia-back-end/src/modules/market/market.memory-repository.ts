@@ -39,6 +39,7 @@ export class InMemoryMarketRepository implements MarketRepository {
       itemKey: l.itemKey,
       quantity: l.quantity,
       price: l.price,
+      currency: l.currency,
       stackable: l.stackable,
       sellerId: l.sellerId,
       sellerName: await this.names(l.sellerId),
@@ -51,7 +52,7 @@ export class InMemoryMarketRepository implements MarketRepository {
 
   private remove(l: MarketListing): TakenListing {
     this.listings.delete(l.id);
-    return { id: l.id, itemId: l.item.id, itemKey: l.itemKey!, quantity: l.quantity, price: l.price, sellerId: l.sellerId };
+    return { id: l.id, itemId: l.item.id, itemKey: l.itemKey!, quantity: l.quantity, price: l.price, currency: l.currency, sellerId: l.sellerId };
   }
 
   async take(listingId: number) {
