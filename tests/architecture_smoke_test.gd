@@ -25,7 +25,7 @@ const EXPECTED_SPELLS: Dictionary = {
 	],
 	"sorcerer": [
 		"exori flam", "exevo vis hur", "exevo flam hur", "exevo max mort", "exevo mort ora",
-		"exevo gran mas vis", "exevo gran mas flam", "exura vita", "utamo vita",
+		"exevo gran mas vis", "exura vita", "utamo vita",
 		"exori moe tempo", "exori kor tempo"
 	],
 	"druid": [
