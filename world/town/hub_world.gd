@@ -960,7 +960,9 @@ func show_ranking_mine(data: Dictionary) -> void:
 func show_ranking(data: Dictionary) -> void:
 	if not is_instance_valid(_ranking_body):
 		return
+	# Take the old rows out now, so new rows keep their names (RankingRow_1...).
 	for child in _ranking_body.get_children():
+		_ranking_body.remove_child(child)
 		child.queue_free()
 	var bracket := str(data.get("bracket", "todos"))
 	_ranking_body.add_child(PixelUI.make_label("Classificação de %s" % bracket_title(bracket), 15, PixelUI.LIGHT_TEXT, false))
