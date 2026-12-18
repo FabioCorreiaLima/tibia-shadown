@@ -354,5 +354,27 @@
     "Caçar junto de outros jogadores é mais seguro. Converse com eles pelo chat da cidade."
    ]
   }
- ]
+ ],
+ "training": {
+  "area": [
+   1288,
+   776,
+   176,
+   104
+  ],
+  "dummies": [
+   [
+    1316,
+    840
+   ],
+   [
+    1376,
+    852
+   ],
+   [
+    1436,
+    840
+   ]
+  ]
+ }
 }

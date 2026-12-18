@@ -31,6 +31,8 @@ interface Session {
   lastMoveAt: number;
   moves: RateWindow;
   chat: RateWindow;
+  portal: RateWindow;
+  departing: boolean;
   stage: { id: string; enteredAt: number } | null;
   busy: boolean;
 }
@@ -102,6 +104,8 @@ export class GameWorld {
       lastMoveAt: this.now(),
       moves: new RateWindow(this.rules.maxMovesPerSecond, 1000),
       chat: new RateWindow(this.rules.chat.burst, this.rules.chat.windowMs),
+      portal: new RateWindow(this.rules.portal.burst, this.rules.portal.windowMs),
+      departing: false,
       stage: null,
       busy: false,
     };
@@ -127,6 +131,8 @@ export class GameWorld {
         case "leave_stage": return this.leaveStage(s);
         case "stage_result": return await this.stageResult(s, message.cleared, message.kills);
         case "revive": return await this.revive(s);
+        case "portal_countdown": return this.portalCountdown(s, message.stageId);
+        case "portal_cancel": return this.portalCancel(s);
         case "ping": return s.conn.send({ t: "pong", at: message.at, serverTime: this.now() });
         case "hello": return s.conn.send({ t: "error", code: "ALREADY_IN", message: "Already connected" });
       }
@@ -183,6 +189,21 @@ export class GameWorld {
     this.broadcast(s.room, { t: "chat", from: s.id, name: s.name, text, at: this.now() });
   }
 
+  /** Tells the town that this player is about to go through the portal. */
+  private portalCountdown(s: Session, stageId: string) {
+    if (s.room !== TOWN || s.stage) return;
+    if (!s.portal.hit(this.now())) return;
+    s.departing = true;
+    this.broadcast(TOWN, { t: "portal_countdown", id: s.id, name: s.name, stageId,
+      seconds: this.rules.portal.countdownSeconds }, s.id);
+  }
+
+  private portalCancel(s: Session) {
+    if (!s.departing) return;
+    s.departing = false;
+    if (s.room === TOWN) this.broadcast(TOWN, { t: "portal_cancel", id: s.id }, s.id);
+  }
+
   private async enterStage(s: Session, stageId: string) {
     if (s.stage) throw new AppError("Already in a stage", 409, "IN_STAGE");
     if (s.busy) return;
@@ -194,6 +215,7 @@ export class GameWorld {
     }
     if (!this.sessions.has(s.id) || s.stage) return;
     this.broadcast(s.room, { t: "left", id: s.id }, s.id);
+    s.departing = false;
     s.room = stageRoom(stageId);
     s.stage = { id: stageId, enteredAt: this.now() };
     s.conn.send({ t: "stage_entered", stageId });

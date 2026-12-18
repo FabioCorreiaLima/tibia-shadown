@@ -25,6 +25,8 @@ export const clientMessage = z.discriminatedUnion("t", [
     kills: z.number().int().min(0).max(1_000_000),
   }).strict(),
   z.object({ t: z.literal("revive") }).strict(),
+  z.object({ t: z.literal("portal_countdown"), stageId: z.string().min(1).max(64) }).strict(),
+  z.object({ t: z.literal("portal_cancel") }).strict(),
   z.object({ t: z.literal("ping"), at: finite.optional() }).strict(),
 ]);
 
@@ -58,5 +60,7 @@ export type ServerMessage =
   | { t: "stage_recorded"; stageId: string; cleared: boolean; timeSeconds: number; score: number; kills: number;
       gemsGained: number; gems: number }
   | { t: "revived"; gems: number; spent: number }
+  | { t: "portal_countdown"; id: number; name: string; stageId: string; seconds: number }
+  | { t: "portal_cancel"; id: number }
   | { t: "error"; code: string; message: string }
   | { t: "pong"; at?: number; serverTime: number };
