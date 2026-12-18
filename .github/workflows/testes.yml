@@ -1,0 +1,53 @@
+# Runs the API tests and every Godot test on each pull request and on main.
+name: Testes
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tibia-back-end
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tibia-back-end/package-lock.json
+      - run: npm ci --include=dev
+      - run: npm run typecheck
+      - run: npm test
+
+  jogo:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: 4.7.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tibia-back-end/package-lock.json
+      - name: Godot
+        run: |
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d "$RUNNER_TEMP/godot"
+          echo "GODOT=$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
+          rm godot.zip
+      - name: API em memória para o teste do cliente
+        working-directory: tibia-back-end
+        run: |
+          npm ci --include=dev
+          npx tsx tests/e2e/memory-server.ts 3456 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:3456/health >/dev/null && break; sleep 1; done
+      - name: Testes do jogo
+        run: tools/ci/run_godot_tests.sh http://127.0.0.1:3456
