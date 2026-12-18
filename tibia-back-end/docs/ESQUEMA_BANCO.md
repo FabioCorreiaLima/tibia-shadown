@@ -71,11 +71,16 @@ horário de Brasília). O índice único de (player_id, reason, ref) garante um
 pagamento por dia. A fase do dia é sorteada pela API entre as fases que o
 nível do personagem abre; nada mais é guardado.
 
-**Migração 017 aplicada** em 2026-12-18 (forja): cria `home_forge_upgrade`, o nível de forja
+**Migração 017 (forja), ainda não aplicada no Neon:** cria `home_forge_upgrade`, o nível de forja
 (+0 a +5) de cada item de cada personagem. Cada tentativa gasta gemas em `game_gem_ledger`
 com `reason = 'forge'` (`ref` único por tentativa); se o nível não puder ser salvo, as gemas
 voltam com `reason = 'forge_refund'`. Nenhuma tabela existente muda. Desfazer:
 `migrations/undo/017_undo.sql`.
+
+**Migração 018 (encantamentos), ainda não aplicada no Neon:** cria `home_enchantment`, quando
+termina cada encantamento de cada personagem. As gemas vão para `game_gem_ledger` com
+`reason = 'enchantment'`. Nenhuma tabela existente muda. Desfazer:
+`migrations/undo/018_undo.sql`.
 
 **Mantenha atualizado:** todo PR que muda o banco (arquivo novo em
 `tibia-back-end/migrations/`) atualiza este arquivo no mesmo PR.
@@ -173,7 +178,7 @@ Cada ganho ou gasto de gemas, com o saldo depois. API: gems.
 ```
 id bigint!, player_id bigint!, amount int!, reason varchar(32)!, ref varchar(96), balance_after int!, created_at timestamptz!
 ```
-`reason`: welcome, stage_clear, first_clear, revive, daily_task, daily_boss (`ref` = o dia, então paga uma vez por dia), forge (tentativa de forja) e forge_refund (gemas de uma forja que não salvou).
+`reason`: welcome, stage_clear, first_clear, revive, daily_task, daily_boss (`ref` = o dia, então paga uma vez por dia), forge (tentativa de forja), forge_refund (gemas de uma forja que não salvou) e enchantment (encantamento da maga).
 
 ### game_password_reset
 Códigos de "Esqueci a senha" (só o hash do código). API: auth.
@@ -501,6 +506,16 @@ na API (FORGE_RULES). Migração 017. API: forge.
 - PK(player_id, item_key); player_id -> home_player (cascade); CHECK tier entre 0 e 5
 ```
 player_id bigint!, item_key varchar(64)!, tier smallint! (padrão 0), updated_at timestamptz! (padrão now())
+```
+
+### home_enchantment
+Quando termina cada encantamento de cada personagem. Os tipos, custos e bônus
+ficam na API (ENCHANTMENT_RULES): Lâmina ardente (+10% de dano), Pele de pedra
+(+3 de defesa) e Sangue forte (+40 de vida máxima), 6 horas cada, até 12 somando.
+Migração 018. API: enchantments.
+- PK(player_id, kind); player_id -> home_player (cascade)
+```
+player_id bigint!, kind varchar(32)!, expires_at timestamptz!
 ```
 
 ## Combate e viagem do site (`home_*`, sem API)

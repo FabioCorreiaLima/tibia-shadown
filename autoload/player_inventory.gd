@@ -143,6 +143,12 @@ func combat_bonuses() -> Dictionary:
 			bonus["max_health"] += float(number) if not text.contains("%") else 0.0
 		elif text.contains("dano") and text.contains("%"):
 			bonus["damage_multiplier"] += float(number) / 100.0
+	var api := get_node_or_null("/root/ApiClient")
+	if api != null:
+		var magic: Dictionary = api.enchantment_bonuses()
+		bonus["damage_multiplier"] += float(magic["damage_percent"]) / 100.0
+		bonus["defense"] += float(magic["defense"])
+		bonus["max_health"] += float(magic["max_health"])
 	return bonus
 
 

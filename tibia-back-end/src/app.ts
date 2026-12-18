@@ -15,6 +15,7 @@ import { stageRoutes } from "./modules/stages/stage.routes.js";
 import { gemRoutes } from "./modules/gems/gem.routes.js";
 import { dailyTaskRoutes } from "./modules/daily-tasks/daily-task.routes.js";
 import { dailyCreatureRoutes } from "./modules/daily-creature/daily-creature.routes.js";
+import { enchantmentRoutes } from "./modules/enchantments/enchantment.routes.js";
 import { forgeRoutes } from "./modules/forge/forge.routes.js";
 import { idleTrainingRoutes } from "./modules/idle-training/idle-training.routes.js";
 import { dailyBossRoutes } from "./modules/daily-boss/daily-boss.routes.js";
@@ -75,6 +76,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   if (s.dailyCreature) await app.register(dailyCreatureRoutes, { dailyCreature: s.dailyCreature });
   if (s.idleTraining) await app.register(idleTrainingRoutes, { idleTraining: s.idleTraining });
   if (s.forge) await app.register(forgeRoutes, { forge: s.forge });
+  if (s.enchantments) await app.register(enchantmentRoutes, { enchantments: s.enchantments });
   if (s.dailyBoss) await app.register(dailyBossRoutes, { dailyBoss: s.dailyBoss });
   if (s.inventory) await app.register(inventoryRoutes, { inventory: s.inventory });
   if (s.items) await app.register(itemRoutes, { items: s.items });

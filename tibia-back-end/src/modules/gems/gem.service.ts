@@ -78,6 +78,15 @@ export class GemService {
     return { balance: change.balance, ref };
   }
 
+  /** Takes the gems of an enchantment; returns the new balance. */
+  async spendEnchantment(playerId: number, amount: number, ref: string) {
+    await this.balanceWithWelcome(playerId);
+    const change = await this.gems.spend(playerId, amount, "enchantment", ref);
+    if (change.repeated) throw new AppError("This enchantment was just paid", 409, "ENCHANTMENT_REPEATED");
+    if (!change.done) throw new AppError(`This enchantment costs ${amount} gems`, 422, "NOT_ENOUGH_GEMS");
+    return change.balance;
+  }
+
   /** Gives back the gems of a forge try that could not be saved. */
   async refundForge(playerId: number, amount: number, ref: string) {
     const change = await this.gems.grant(playerId, amount, "forge_refund", ref);
