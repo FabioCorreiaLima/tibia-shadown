@@ -9,12 +9,9 @@ func _ready():
 	(health_component as HealthComponent).died.connect(on_died)
 
 func on_died() -> void:
-	var adjusted_drop_percent = drop_percent
-	var experience_gain_upgrade_count = MetaProgression.get_upgrade_count('experience_gain')
-	
-	if experience_gain_upgrade_count > 0:
-		adjusted_drop_percent += .1 * experience_gain_upgrade_count
-	
+	# The Faro de Caçador talent makes monsters leave experience more often.
+	var adjusted_drop_percent := drop_percent + float(TalentTree.current_bonuses().get("vial_drop", 0.0))
+
 	if randf() > adjusted_drop_percent: return
 	if vial_scene == null: return
 	if not owner is Node2D: return

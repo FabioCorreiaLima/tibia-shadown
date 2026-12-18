@@ -27,6 +27,8 @@ export const TALENT_NODES: readonly TalentNode[] = [
   { id: "hardy", parent: "tough_skin", level: 5, cost: 2 },
   { id: "bulwark", parent: "hardy", level: 7, cost: 2 },
   { id: "vocation_master", parent: "quick_cast", level: 10, cost: 3 },
+  { id: "hunter_instinct", parent: "vigor", level: 3, cost: 1 },
+  { id: "regeneration", parent: "vigor", level: 3, cost: 1 },
 ];
 
 const BY_ID = new Map(TALENT_NODES.map((n) => [n.id, n]));

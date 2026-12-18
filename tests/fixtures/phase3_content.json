@@ -1174,6 +1174,34 @@
           "damage": 0.15,
           "max_health": 40
         }
+      },
+      {
+        "id": "hunter_instinct",
+        "title": "Faro de Caçador",
+        "desc": "Monstros deixam experiência 20% mais vezes.",
+        "col": 1,
+        "row": 1,
+        "parent": "vigor",
+        "level": 3,
+        "cost": 1,
+        "branch": "combat",
+        "bonus": {
+          "vial_drop": 0.2
+        }
+      },
+      {
+        "id": "regeneration",
+        "title": "Regeneração",
+        "desc": "Recupera 5 de vida a cada 10 s nas fases.",
+        "col": 3,
+        "row": 1,
+        "parent": "vigor",
+        "level": 3,
+        "cost": 1,
+        "branch": "survival",
+        "bonus": {
+          "health_regen": 0.5
+        }
       }
     ]
   }

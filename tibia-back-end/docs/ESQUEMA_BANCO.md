@@ -5,8 +5,7 @@ Mapa das tabelas, colunas e ligações do banco do jogo, lido do banco real em
 precisar consultar o banco toda vez. Só estrutura: nenhum dado, senha ou
 endereço do banco aqui.
 
-**Migração 009 ainda não aplicada:** `009_vocations_spells_talents.sql` só
-chega ao banco quando a API for publicada. Ela:
+**Migração 009 aplicada no Neon em 2026-12-18.** `009_vocations_spells_talents.sql`:
 
 - acrescenta em `home_vocation` 6 colunas anuláveis: `start_health`,
   `start_mana`, `mana_regeneration`, `movement_speed`, `defense` (todas
@@ -30,7 +29,13 @@ chega ao banco quando a API for publicada. Ela:
   home_talent_node`, `level`, `cost`, `branch`, `bonus jsonb`; 15 nós);
 - sobe `home_content_version` em 1.
 
-Quando ela rodar, passe isto para as seções abaixo.
+**Migração 010 ainda não aplicada:** `010_talents_from_upgrades.sql` só chega ao
+banco quando a API for publicada. Ela não cria nem muda colunas: insere 2 nós em
+`home_talent_node` (`hunter_instinct`, bônus `vial_drop` 0.20, e `regeneration`,
+bônus `health_regen` 0.5; os dois filhos de `vigor`, nível 3, custo 1,
+`game_order` 15 e 16), que substituem as melhorias de depois da caçada, e sobe
+`home_content_version` em 1. A árvore passa a ter 17 nós. Desfazer:
+`migrations/undo/010_undo.sql`.
 
 **Mantenha atualizado:** todo PR que muda o banco (arquivo novo em
 `tibia-back-end/migrations/`) atualiza este arquivo no mesmo PR.

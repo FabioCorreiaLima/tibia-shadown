@@ -71,8 +71,11 @@ func _show_loot() -> void:
 	for item_id in loot:
 		box.add_child(ItemCard.listing(str(item_id), 1, "", false, Callable()))
 
+## The only button after a hunt: the upgrades screen became talents, so it
+## goes straight back to town. The old "Menu principal" button is hidden and
+## goes to the same place.
 func on_continue_button_pressed():
-	ScreenTransition.transition_to_scene('res://ui/scenes/meta_menu.tscn', true)
+	ScreenTransition.transition_to_scene('res://world/town/hub_world.tscn', true)
 
 func on_quit_button_pressed():
 	ScreenTransition.transition_to_scene('res://world/town/hub_world.tscn', true)
