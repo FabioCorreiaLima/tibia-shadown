@@ -29,7 +29,7 @@ run() {
   fi
 }
 
-for t in enchantments forge daily_boss idle_training server_level chat_channels daily_tasks daily_creature stage_danger stage_spells content_phase3 player_components inventory orbit_spell \
+for t in guilds enchantments forge daily_boss idle_training server_level chat_channels daily_tasks daily_creature stage_danger stage_spells content_phase3 player_components inventory orbit_spell \
          ui_navigation town_portal_training church_stage boss_npc content_service icon_resources base_architecture; do
   case $t in
     content_service) marker="CONTENT_TEST_PASSED" ;;

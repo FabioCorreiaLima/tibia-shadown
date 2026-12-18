@@ -184,6 +184,12 @@ export class GameWorld {
     s.lastMoveAt = now;
   }
 
+  /** Reads the guild again for a character who is online, after they joined or left one. */
+  refreshGuild(playerId: number) {
+    const s = this.sessions.get(playerId);
+    if (s) void this.loadGuild(s);
+  }
+
   /** Looks up the character's guild once, after joining, and tells the game. */
   private async loadGuild(s: Session) {
     let guild: Session["guild"] = null;

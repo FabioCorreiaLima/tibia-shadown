@@ -340,6 +340,61 @@ func forge_bonus(item_key: String, base: int) -> int:
 	return maxi(tier, int(floor(float(base) * float(forge_rules.get("bonusPerTier", 0.1)) * tier)))
 
 
+# --- Guilds ------------------------------------------------------------------
+# Every answer about the character's guild comes back as the same view:
+# {rules, guild, role, members, requests, pendingRequest}.
+
+func guild_info() -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Entre com sua conta para ver as guildas.")
+	return await request("GET", "/players/%d/guild" % int(active_player.id))
+
+
+func list_guilds(search: String = "") -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Entre com sua conta para ver as guildas.")
+	return await request("GET", "/guilds?search=%s" % search.uri_encode())
+
+
+func create_guild(guild_name: String, description: String) -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Entre com sua conta para fundar uma guilda.")
+	var result := await request("POST", "/players/%d/guild" % int(active_player.id), {"name": guild_name, "description": description})
+	if result.ok:
+		refresh_gems()
+	return result
+
+
+func request_guild(guild_id: int) -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	return await request("POST", "/players/%d/guild/requests" % int(active_player.id), {"guildId": guild_id})
+
+
+func cancel_guild_request() -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	return await request("DELETE", "/players/%d/guild/requests" % int(active_player.id))
+
+
+func answer_guild_request(request_id: int, accept: bool) -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	return await request("POST", "/players/%d/guild/requests/%d/%s" % [int(active_player.id), request_id, "accept" if accept else "reject"], {})
+
+
+func leave_guild() -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	return await request("POST", "/players/%d/guild/leave" % int(active_player.id), {})
+
+
+func remove_guild_member(member_id: int) -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	return await request("POST", "/players/%d/guild/members/%d/remove" % [int(active_player.id), member_id], {})
+
+
 # --- Enchantments ------------------------------------------------------------
 
 func refresh_enchantments() -> Dictionary:

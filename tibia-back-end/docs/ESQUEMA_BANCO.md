@@ -71,13 +71,13 @@ horário de Brasília). O índice único de (player_id, reason, ref) garante um
 pagamento por dia. A fase do dia é sorteada pela API entre as fases que o
 nível do personagem abre; nada mais é guardado.
 
-**Migração 017 (forja), ainda não aplicada no Neon:** cria `home_forge_upgrade`, o nível de forja
+**Migração 017 aplicada** em 2026-12-18 (forja): cria `home_forge_upgrade`, o nível de forja
 (+0 a +5) de cada item de cada personagem. Cada tentativa gasta gemas em `game_gem_ledger`
 com `reason = 'forge'` (`ref` único por tentativa); se o nível não puder ser salvo, as gemas
 voltam com `reason = 'forge_refund'`. Nenhuma tabela existente muda. Desfazer:
 `migrations/undo/017_undo.sql`.
 
-**Migração 018 (encantamentos), ainda não aplicada no Neon:** cria `home_enchantment`, quando
+**Migração 018 aplicada** em 2026-12-18 (encantamentos): cria `home_enchantment`, quando
 termina cada encantamento de cada personagem. As gemas vão para `game_gem_ledger` com
 `reason = 'enchantment'`. Nenhuma tabela existente muda. Desfazer:
 `migrations/undo/018_undo.sql`.
@@ -178,7 +178,7 @@ Cada ganho ou gasto de gemas, com o saldo depois. API: gems.
 ```
 id bigint!, player_id bigint!, amount int!, reason varchar(32)!, ref varchar(96), balance_after int!, created_at timestamptz!
 ```
-`reason`: welcome, stage_clear, first_clear, revive, daily_task, daily_boss (`ref` = o dia, então paga uma vez por dia), forge (tentativa de forja), forge_refund (gemas de uma forja que não salvou) e enchantment (encantamento da maga).
+`reason`: welcome, stage_clear, first_clear, revive, daily_task, daily_boss (`ref` = o dia, então paga uma vez por dia), forge (tentativa de forja), forge_refund (gemas de uma forja que não salvou) enchantment (encantamento da maga), guild_create (fundar guilda) e guild_refund (gemas de uma guilda que não foi criada).
 
 ### game_password_reset
 Códigos de "Esqueci a senha" (só o hash do código). API: auth.
@@ -607,8 +607,14 @@ home_groupwaitinglist: id bigint!, invited_by_leader bool!, created_at timestamp
 
 ### home_guild / home_guildmember / home_guildjoinrequest / home_guildlog
 Guildas, membros, pedidos de entrada e registro de ações.
-A API lê `home_guildmember` e `home_guild` (só leitura, `is_deleted` falso) para
-saber a guilda de cada personagem no chat da guilda (`src/modules/guilds`).
+A API (`src/modules/guilds`, sem migração) lê e escreve essas quatro tabelas:
+fundar uma guilda (20 gemas, `reason = 'guild_create'` no `game_gem_ledger`;
+`guild_refund` se o nome foi pego no mesmo instante), pedir entrada, aceitar ou
+recusar o pedido (só o líder), tirar um membro (só o líder) e sair. `role` é
+`leader` ou `member`; `status` do pedido é `pending`; `action_type` do registro é
+create, join, leave, kick ou close. Quando o líder sai, o membro mais antigo vira
+líder; quando o último sai, a guilda fica com `is_deleted` verdadeiro e o nome
+continua ocupado (UNIQUE). O chat da guilda usa a mesma leitura, com `is_deleted` falso.
 - home_guild: PK(id); UNIQUE(name); leader_id -> home_player; server_id -> home_server
 - home_guildmember: PK(id); UNIQUE(player_id); guild_id -> home_guild; player_id -> home_player
 - home_guildjoinrequest: PK(id); UNIQUE(player_id); guild_id -> home_guild; player_id -> home_player
