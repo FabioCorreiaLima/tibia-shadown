@@ -27,6 +27,7 @@ config/windows_native_icon="res://icon.ico"
 
 [autoload]
 
+ScreenScale="*res://autoload/screen_scale.tscn"
 SaveManager="*res://autoload/save_manager.tscn"
 GameEvents="*res://autoload/game_events.tscn"
 CRTV="*res://ui/scenes/crtv.tscn"
