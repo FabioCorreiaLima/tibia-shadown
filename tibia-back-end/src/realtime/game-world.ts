@@ -35,7 +35,7 @@ interface Session {
   portal: RateWindow;
   departing: boolean;
   guild: { id: number; name: string } | null;
-  stage: { id: string; enteredAt: number } | null;
+  stage: { id: string; enteredAt: number; danger: number } | null;
   busy: boolean;
 }
 
@@ -132,7 +132,7 @@ export class GameWorld {
       switch (message.t) {
         case "move": return this.move(s, message.x, message.y, message.dir, message.anim);
         case "chat": return this.chat(s, message.text, message.channel);
-        case "enter_stage": return await this.enterStage(s, message.stageId);
+        case "enter_stage": return await this.enterStage(s, message.stageId, message.danger);
         case "leave_stage": return this.leaveStage(s);
         case "stage_result": return await this.stageResult(s, message.cleared, message.kills);
         case "revive": return await this.revive(s);
@@ -231,12 +231,12 @@ export class GameWorld {
     if (s.room === TOWN) this.broadcast(TOWN, { t: "portal_cancel", id: s.id }, s.id);
   }
 
-  private async enterStage(s: Session, stageId: string) {
+  private async enterStage(s: Session, stageId: string, danger = 0) {
     if (s.stage) throw new AppError("Already in a stage", 409, "IN_STAGE");
     if (s.busy) return;
     s.busy = true;
     try {
-      await this.stages.assertCanEnter(s.accountId, s.id, stageId);
+      await this.stages.assertCanEnter(s.accountId, s.id, stageId, danger);
     } finally {
       s.busy = false;
     }
@@ -244,8 +244,8 @@ export class GameWorld {
     this.broadcast(s.room, { t: "left", id: s.id }, s.id);
     s.departing = false;
     s.room = stageRoom(stageId);
-    s.stage = { id: stageId, enteredAt: this.now() };
-    s.conn.send({ t: "stage_entered", stageId });
+    s.stage = { id: stageId, enteredAt: this.now(), danger };
+    s.conn.send({ t: "stage_entered", stageId, danger });
   }
 
   private leaveStage(s: Session) {
@@ -263,7 +263,7 @@ export class GameWorld {
     s.busy = true;
     let gems;
     try {
-      ({ gems } = await this.stages.recordRun(s.accountId, s.id, stage.id, result));
+      ({ gems } = await this.stages.recordRun(s.accountId, s.id, stage.id, result, stage.danger));
     } finally {
       s.busy = false;
     }

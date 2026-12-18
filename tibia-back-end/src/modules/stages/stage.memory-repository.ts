@@ -1,9 +1,10 @@
-import type { LeaderboardEntry, OpenStageRun, Stage, StageProgress, StageRepository, StageRunResult } from "./stage.repository.js";
+import type { LeaderboardEntry, OpenStageRun, Stage, StageDanger, StageProgress, StageRepository, StageRunResult } from "./stage.repository.js";
 
 /** In-memory version for tests. */
 export class InMemoryStageRepository implements StageRepository {
   readonly progress = new Map<string, StageProgress>();
   readonly runs = new Map<string, OpenStageRun>();
+  readonly danger = new Map<string, number>();
 
   constructor(readonly stages: Stage[] = []) {}
 
@@ -55,5 +56,15 @@ export class InMemoryStageRepository implements StageRepository {
 
   async leaderboard(): Promise<LeaderboardEntry[]> {
     return [];
+  }
+
+  async listDanger(playerId: number): Promise<StageDanger[]> {
+    return [...this.danger.entries()].filter(([k]) => k.startsWith(`${playerId}:`))
+      .map(([k, bestCleared]) => ({ stageId: k.slice(k.indexOf(":") + 1), bestCleared }));
+  }
+
+  async recordDanger(playerId: number, stageId: string, level: number): Promise<void> {
+    const key = `${playerId}:${stageId}`;
+    this.danger.set(key, Math.max(this.danger.get(key) ?? -1, level));
   }
 }

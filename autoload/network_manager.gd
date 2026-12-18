@@ -317,11 +317,11 @@ func send_portal_cancel() -> void:
 
 ## Asks the server to enter a stage. Returns {ok} or {ok: false, message}.
 ## In solo mode there is nothing to ask, so it always says yes.
-func enter_stage(stage_id: String) -> Dictionary:
+func enter_stage(stage_id: String, danger: int = 0) -> Dictionary:
 	if not is_online():
 		return {"ok": true}
 	_stage_reply = {}
-	_send({"t": "enter_stage", "stageId": stage_id})
+	_send({"t": "enter_stage", "stageId": stage_id, "danger": danger})
 	var waited := 0.0
 	while _stage_reply.is_empty() and waited < STAGE_REPLY_SECONDS and is_online():
 		await get_tree().process_frame

@@ -44,6 +44,11 @@ var revive_cost := 15
 ## experienceMultiplier}); empty until known or when there is none.
 var daily_creature: Dictionary = {}
 var _daily_creature_day := ""
+## Danger levels: what the server allows per stage and the level of the trip
+## being played (0 = normal). The rules mirror the server's DANGER_RULES.
+var danger_rules := {"maxLevel": 5, "monsterHealthPerLevel": 0.3, "monsterDamagePerLevel": 0.15, "experiencePerLevel": 0.25, "gemsPerLevel": 2}
+var danger_unlocked: Dictionary = {}
+var current_danger := 0
 
 
 func _ready() -> void:
@@ -190,7 +195,7 @@ func start_stage_run(stage_id: String) -> Dictionary:
 	if not has_active_player() or stage_id.is_empty():
 		return _fail(0, "Offline")
 	var path := "/players/%d/stages/%s/start" % [int(active_player.id), stage_id]
-	var result := await request("POST", path)
+	var result := await request("POST", path, {"danger": current_danger})
 	if result.ok:
 		_run = {"stage_id": stage_id, "run_id": str(result.data.runId)}
 	return result
@@ -230,6 +235,44 @@ func daily_experience_multiplier(family: String) -> float:
 	if str(daily_creature.get("family", "")) != family:
 		return 1.0
 	return maxf(1.0, float(daily_creature.get("experienceMultiplier", 1.0)))
+
+
+# --- Danger levels ---------------------------------------------------------
+
+## Reads which danger level each stage is open to for the active character.
+func refresh_danger_levels() -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	var result := await request("GET", "/players/%d/stages/danger" % int(active_player.id))
+	if result.ok and result.data is Dictionary:
+		set_danger_levels(result.data)
+	return result
+
+
+## Stores the server's answer; public so tests can feed it.
+func set_danger_levels(data: Dictionary) -> void:
+	if data.get("rules") is Dictionary:
+		danger_rules.merge(data.rules, true)
+	danger_unlocked = {}
+	for item in data.get("items", []):
+		if item is Dictionary:
+			danger_unlocked[str(item.get("stageId", ""))] = int(item.get("unlocked", 0))
+
+
+func danger_unlocked_for(stage_id: String) -> int:
+	return int(danger_unlocked.get(stage_id, 0))
+
+
+func danger_health_multiplier() -> float:
+	return 1.0 + float(danger_rules.get("monsterHealthPerLevel", 0.0)) * current_danger
+
+
+func danger_damage_multiplier() -> float:
+	return 1.0 + float(danger_rules.get("monsterDamagePerLevel", 0.0)) * current_danger
+
+
+func danger_experience_multiplier() -> float:
+	return 1.0 + float(danger_rules.get("experiencePerLevel", 0.0)) * current_danger
 
 
 # --- Gems -------------------------------------------------------------------

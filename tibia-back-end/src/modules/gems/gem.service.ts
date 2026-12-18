@@ -33,12 +33,14 @@ export class GemService {
   }
 
   /** Gems for a finished run; `firstClear` is true when this run was the character's first clear of the stage. */
-  async rewardRun(playerId: number, stageId: string, cleared: boolean, firstClear: boolean): Promise<GemReward> {
+  async rewardRun(playerId: number, stageId: string, cleared: boolean, firstClear: boolean, dangerBonus = 0): Promise<GemReward> {
     let balance = await this.balanceWithWelcome(playerId);
     let gained = 0;
     if (cleared) {
-      const clear = await this.gems.grant(playerId, GEM_RULES.stageClear, "stage_clear", null);
-      if (clear.done) gained += GEM_RULES.stageClear;
+      // A higher danger level pays a little more for the same clear.
+      const amount = GEM_RULES.stageClear + Math.max(0, Math.floor(dangerBonus));
+      const clear = await this.gems.grant(playerId, amount, "stage_clear", null);
+      if (clear.done) gained += amount;
       balance = clear.balance;
       if (firstClear) {
         const first = await this.gems.grant(playerId, GEM_RULES.firstClear, "first_clear", stageId);

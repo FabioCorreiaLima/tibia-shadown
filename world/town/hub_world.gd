@@ -36,6 +36,8 @@ var _hud_status: Label
 var _hud_gold: Label
 var _hud_gems: Label
 var _hud_creature: Label
+## Danger level picked for each stage in the portal, kept while in town.
+var _danger_choice: Dictionary = {}
 var _remote_nodes: Dictionary = {}
 var _send_timer := 0.0
 var _modal_open := false
@@ -61,6 +63,9 @@ func _ready() -> void:
 	NetworkManager.chat_received.connect(_on_chat)
 	NetworkManager.portal_countdown.connect(_on_remote_departure)
 	NetworkManager.portal_cancelled.connect(_on_remote_departure_cancelled)
+	# Back in town: the next trip starts at normal danger unless picked again.
+	ApiClient.current_danger = 0
+	ApiClient.refresh_danger_levels()
 	# Back from a stage: tell the server we are in town again.
 	if not NetworkManager.in_stage.is_empty():
 		NetworkManager.leave_stage()
@@ -723,6 +728,23 @@ func open_portal(mode: String = "hunt") -> void:
 		row.add_child(text)
 		text.add_child(PixelUI.make_label(str(stage["title"]), 18, PixelUI.GOLD if available else PixelUI.MUTED_TEXT, false))
 		text.add_child(PixelUI.make_label(str(stage["description"]), 13, PixelUI.LIGHT_TEXT if available else PixelUI.MUTED_TEXT, false))
+		var stage_id := str(stage["id"])
+		var unlocked := ApiClient.danger_unlocked_for(stage_id)
+		var choice := {"danger": mini(int(_danger_choice.get(stage_id, 0)), unlocked)}
+		if available and unlocked > 0 and level >= int(stage.get("level", 1)):
+			var danger_btn := Button.new()
+			danger_btn.name = "Danger"
+			danger_btn.custom_minimum_size = Vector2(0, 32)
+			danger_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			danger_btn.tooltip_text = "Toque para trocar o nível de perigo"
+			FantasySkin.apply_button(danger_btn, "red", 13)
+			danger_btn.text = danger_label(int(choice["danger"]))
+			danger_btn.pressed.connect(func() -> void:
+				choice["danger"] = (int(choice["danger"]) + 1) % (unlocked + 1)
+				_danger_choice[stage_id] = choice["danger"]
+				danger_btn.text = danger_label(int(choice["danger"]))
+			)
+			text.add_child(danger_btn)
 		var btn := Button.new()
 		btn.name = "Go"
 		btn.custom_minimum_size = Vector2(96, 44)
@@ -740,7 +762,7 @@ func open_portal(mode: String = "hunt") -> void:
 			FantasySkin.apply_button(btn, "green", 16)
 			btn.pressed.connect(func() -> void:
 				shell["close"].call()
-				begin_departure(stage)
+				begin_departure(stage, int(choice["danger"]))
 			)
 		row.add_child(btn)
 
@@ -760,11 +782,22 @@ static func _stage_mode(stage: Dictionary) -> String:
 	return str(stage.get("mode", "hunt"))
 
 
+## The text on a stage's danger button.
+func danger_label(level: int) -> String:
+	if level <= 0:
+		return "Perigo: normal"
+	return "Perigo %d: monstros +%d%%, experiência +%d%%" % [
+		level,
+		roundi(float(ApiClient.danger_rules.get("monsterHealthPerLevel", 0.3)) * 100.0 * level),
+		roundi(float(ApiClient.danger_rules.get("experiencePerLevel", 0.25)) * 100.0 * level),
+	]
+
+
 ## Starts the countdown above the portal. Everyone online in town sees it.
-func begin_departure(stage: Dictionary) -> void:
+func begin_departure(stage: Dictionary, danger: int = 0) -> void:
 	if not _departure.is_empty():
 		return
-	_departure = {"scene": str(stage["scene"]), "id": str(stage["id"]), "title": str(stage["title"])}
+	_departure = {"scene": str(stage["scene"]), "id": str(stage["id"]), "title": str(stage["title"]), "danger": danger}
 	_departures.show_countdown(PortalDepartures.LOCAL_ID, _player_name(), _departure["title"], DEPARTURE_SECONDS)
 	NetworkManager.send_portal_countdown(_departure["id"])
 
@@ -789,7 +822,7 @@ func _update_departure() -> void:
 	var trip := _departure
 	_departure = {}
 	_departures.remove(PortalDepartures.LOCAL_ID)
-	_enter_stage(trip["scene"], trip["id"])
+	_enter_stage(trip["scene"], trip["id"], int(trip.get("danger", 0)))
 
 
 func _on_remote_departure(player_id: int, player_name: String, stage_id: String, seconds: float) -> void:
@@ -804,13 +837,14 @@ func _on_remote_departure_cancelled(player_id: int) -> void:
 	_departures.remove(player_id)
 
 
-func _enter_stage(scene_path: String, stage_id: String = "") -> void:
+func _enter_stage(scene_path: String, stage_id: String = "", danger: int = 0) -> void:
 	# Online, the server checks the level and starts the clock for this run.
 	if NetworkManager.is_online() and not stage_id.is_empty():
-		var reply: Dictionary = await NetworkManager.enter_stage(stage_id)
+		var reply: Dictionary = await NetworkManager.enter_stage(stage_id, danger)
 		if not bool(reply.get("ok", false)):
 			_toast(str(reply.get("message", "Não foi possível entrar na fase.")))
 			return
+	ApiClient.current_danger = danger
 	ScreenTransition.transition_to_scene(scene_path)
 
 

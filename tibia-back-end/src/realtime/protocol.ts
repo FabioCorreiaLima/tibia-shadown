@@ -21,7 +21,7 @@ export const clientMessage = z.discriminatedUnion("t", [
     text: z.string().min(1).max(500),
     channel: z.enum(["global", "guild"]).default("global"),
   }).strict(),
-  z.object({ t: z.literal("enter_stage"), stageId: z.string().min(1).max(64) }).strict(),
+  z.object({ t: z.literal("enter_stage"), stageId: z.string().min(1).max(64), danger: z.number().int().min(0).max(20).default(0) }).strict(),
   z.object({ t: z.literal("leave_stage") }).strict(),
   z.object({
     t: z.literal("stage_result"),
@@ -61,7 +61,7 @@ export type ServerMessage =
   | { t: "guild"; guild: { name: string } | null }
   | { t: "system"; text: string }
   | { t: "correction"; x: number; y: number }
-  | { t: "stage_entered"; stageId: string }
+  | { t: "stage_entered"; stageId: string; danger: number }
   | { t: "stage_left"; room: string; x: number; y: number }
   | { t: "stage_recorded"; stageId: string; cleared: boolean; timeSeconds: number; score: number; kills: number;
       gemsGained: number; gems: number }

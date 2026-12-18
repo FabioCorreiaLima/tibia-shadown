@@ -42,10 +42,15 @@ personagem por dia e o progresso). Não muda nenhuma tabela que já existe. As
 gemas pagas entram em `game_gem_ledger` com `reason = 'daily_task'` e `ref =
 '<dia>:<tarefa>'`. Desfazer: `migrations/undo/012_undo.sql`.
 
-**Migração 013 (criatura do dia):** cria `home_daily_creature`, com as 6 famílias
+**Migração 013 aplicada** em 2026-12-18 (criatura do dia): cria `home_daily_creature`, com as 6 famílias
 de monstros do jogo. A API sorteia uma por dia, igual para todos, e ela deixa
 experiência em dobro. Não muda nenhuma tabela que já existe. Desfazer:
 `migrations/undo/013_undo.sql`.
+
+**Migração 014 (níveis de perigo):** cria `home_stage_danger` (o maior nível de
+perigo que cada personagem venceu em cada fase) e acrescenta a coluna `danger
+smallint not null default 0` em `game_stage_open_run`. Nenhum valor existente
+muda. Desfazer: `migrations/undo/014_undo.sql`.
 
 **Mantenha atualizado:** todo PR que muda o banco (arquivo novo em
 `tibia-back-end/migrations/`) atualiza este arquivo no mesmo PR.
@@ -106,7 +111,7 @@ id varchar(64)!, title varchar(120)!, description text!, level_required int!, so
 Fase começada e ainda não terminada (confere o tempo no servidor). API: stages.
 - PK(id); player_id -> home_player; stage_id -> game_stage
 ```
-id uuid!, player_id bigint!, stage_id varchar(64)!, started_at timestamptz!
+id uuid!, player_id bigint!, stage_id varchar(64)!, started_at timestamptz!, danger smallint! (migração 014, padrão 0)
 ```
 
 ### game_stage_run
@@ -422,7 +427,7 @@ Pagamentos de VIP e produtos. Sem API.
 id bigint!, product varchar(255)!, status varchar(20)!, amount numeric(10,2)!, transaction_date timestamptz!, payment_date timestamptz, qrcode text, payment_code text, payment_id text, vip_days int!, player_id bigint!, email_sent bool!, extra_data jsonb, vocation_applied bool!
 ```
 
-## Tarefas diárias e criatura do dia (`home_*`)
+## Tarefas diárias, criatura do dia e perigo das fases (`home_*`)
 
 ### home_daily_task
 As tarefas que a API pode sortear. Migração 012. API: daily-tasks.
@@ -445,6 +450,14 @@ As famílias de monstros que podem ser a criatura do dia (`family` é a do
 - PK(family)
 ```
 family varchar(32)!, game_order smallint!, name varchar(60)!, description text!, experience_multiplier numeric(4,2)!, active boolean!
+```
+
+### home_stage_danger
+O maior nível de perigo que o personagem venceu em cada fase; o próximo nível
+abre depois de vencer este (até 5). Migração 014. API: stages.
+- PK(player_id, stage_id); player_id -> home_player (cascade); stage_id -> game_stage (cascade)
+```
+player_id bigint!, stage_id varchar(64)!, best_cleared smallint!, updated_at timestamptz!
 ```
 
 ## Combate e viagem do site (`home_*`, sem API)

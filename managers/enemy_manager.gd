@@ -126,6 +126,11 @@ func _spawn_data_boss(entities_layer: Node) -> void:
 		return
 	boss.boss_data = data_boss
 	entities_layer.add_child(boss)
+	# Danger levels make the boss tougher too.
+	var danger_health: float = ApiClient.danger_health_multiplier()
+	if danger_health > 1.0:
+		boss.base_max_health *= danger_health
+		boss.current_health = boss.base_max_health
 	boss.global_position = get_spawn_position()
 	_data_boss_spawned = true
 	
