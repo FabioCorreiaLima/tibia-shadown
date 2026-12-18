@@ -367,6 +367,7 @@ func _build_hud() -> void:
 	_on_daily_boss(ApiClient.daily_boss)
 	ApiClient.refresh_daily_boss()
 	ApiClient.refresh_forge()
+	ApiClient.refresh_enchantments()
 	_hud_gold = PixelUI.make_label("", 16, PixelUI.GOLD, false)
 	_hud_gold.autowrap_mode = TextServer.AUTOWRAP_OFF
 	top_row.add_child(_hud_gold)
@@ -556,6 +557,8 @@ func open_npc(npc_id: String) -> void:
 			options.append(["Ver mercadorias", "TradeButton", _open_shop.bind(str(data.get("merchant", "general")), shell)])
 			if str(data.get("merchant", "")) == "smith":
 				options.append(["Forjar equipamento", "ForgeButton", _open_forge.bind(shell)])
+			elif str(data.get("merchant", "")) == "magic":
+				options.append(["Encantamentos", "EnchantButton", _open_enchantments.bind(shell)])
 		"bank":
 			options.append(["Abrir o banco", "BankButton", _open_bank.bind(shell)])
 		"quests":
@@ -848,6 +851,86 @@ func _open_forge(shell: Dictionary) -> void:
 			row.add_child(btn)
 			list.add_child(row)
 	fill.call(fill)
+
+
+# ---------------------------------------------------------------- enchantments
+## "2 h 05 min" for a time left in seconds.
+static func time_left_text(seconds: int) -> String:
+	var hours := seconds / 3600
+	var minutes := (seconds % 3600) / 60
+	return "%d h %02d min" % [hours, minutes] if hours > 0 else "%d min" % maxi(1, minutes)
+
+
+static func enchantment_effect_text(rule: Dictionary) -> String:
+	if int(rule.get("damagePercent", 0)) > 0:
+		return "+%d%% de dano" % int(rule["damagePercent"])
+	if int(rule.get("defense", 0)) > 0:
+		return "+%d de defesa" % int(rule["defense"])
+	if int(rule.get("maxHealth", 0)) > 0:
+		return "+%d de vida máxima" % int(rule["maxHealth"])
+	return ""
+
+
+func _open_enchantments(shell: Dictionary) -> void:
+	shell["close"].call()
+	var modal := _modal("Encantamentos", "Maga Selene encanta você por algumas horas", Vector2(540, 620))
+	var body: VBoxContainer = modal["body"]
+	var gems_label := PixelUI.make_label("", 15, Color("#9FE3FF"), false)
+	gems_label.name = "EnchantGems"
+	body.add_child(gems_label)
+	var hours := int(ApiClient.enchantment_rules.get("durationHours", 6))
+	body.add_child(PixelUI.make_label("Cada encantamento dura %d horas, contando mesmo com o jogo fechado. Renovar soma mais %d horas, até %d no total." % [hours, hours, int(ApiClient.enchantment_rules.get("maxHours", 12))], 13, PixelUI.MUTED_TEXT, true))
+	var list := VBoxContainer.new()
+	list.name = "EnchantList"
+	list.add_theme_constant_override("separation", 8)
+	body.add_child(list)
+	var result_label := PixelUI.make_label("", 15, PixelUI.LIGHT_TEXT, true)
+	result_label.name = "EnchantResult"
+	body.add_child(result_label)
+	var fill := func(_self: Callable) -> void:
+		gems_label.text = "Suas gemas: %d" % maxi(ApiClient.gems, 0)
+		for child in list.get_children():
+			child.queue_free()
+		var kinds: Dictionary = ApiClient.enchantment_rules.get("kinds", {}) if ApiClient.enchantment_rules.get("kinds") is Dictionary else {}
+		if kinds.is_empty():
+			list.add_child(PixelUI.make_label("Entre com sua conta para ver os encantamentos.", 14, PixelUI.MUTED_TEXT, true))
+			return
+		for kind in kinds:
+			var rule: Dictionary = kinds[kind]
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 8)
+			var left := ApiClient.enchantment_seconds_left(str(kind))
+			var text := "%s: %s" % [str(rule.get("title", kind)), enchantment_effect_text(rule)]
+			if left > 0:
+				text += " (falta %s)" % time_left_text(left)
+			var label := PixelUI.make_label(text, 15, PixelUI.LIGHT_TEXT, true)
+			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(label)
+			var btn := PixelUI.make_button("%s: %d gemas" % ["Renovar" if left > 0 else "Encantar", int(rule.get("cost", 0))], Vector2(190, 42), false)
+			btn.name = "Enchant_%s" % kind
+			btn.pressed.connect(func() -> void:
+				btn.disabled = true
+				var answer: Dictionary = await ApiClient.enchant(str(kind))
+				if not is_instance_valid(result_label):
+					return
+				if answer.ok:
+					result_label.text = "%s está ativo." % str(rule.get("title", kind))
+				else:
+					result_label.text = enchantment_error_text(str(answer.get("code", "")))
+				_self.call(_self)
+			)
+			row.add_child(btn)
+			list.add_child(row)
+	fill.call(fill)
+
+
+static func enchantment_error_text(code: String) -> String:
+	match code:
+		"NOT_ENOUGH_GEMS":
+			return "Você não tem gemas suficientes para esse encantamento."
+		"ENCHANTMENT_FULL":
+			return "Esse encantamento já está com o tempo máximo."
+	return "Não deu para encantar agora. Tente de novo em instantes."
 
 
 # ---------------------------------------------------------------- portal

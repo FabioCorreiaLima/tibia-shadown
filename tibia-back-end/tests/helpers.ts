@@ -15,6 +15,8 @@ import { InMemoryDailyTaskRepository } from "../src/modules/daily-tasks/daily-ta
 import { DailyTaskService } from "../src/modules/daily-tasks/daily-task.service.js";
 import { InMemoryDailyCreatureRepository } from "../src/modules/daily-creature/daily-creature.memory-repository.js";
 import { DailyCreatureService } from "../src/modules/daily-creature/daily-creature.service.js";
+import { InMemoryEnchantmentRepository } from "../src/modules/enchantments/enchantment.memory-repository.js";
+import { EnchantmentService } from "../src/modules/enchantments/enchantment.service.js";
 import { InMemoryForgeRepository } from "../src/modules/forge/forge.memory-repository.js";
 import { ForgeService } from "../src/modules/forge/forge.service.js";
 import { InMemoryIdleTrainingRepository } from "../src/modules/idle-training/idle-training.memory-repository.js";
@@ -85,6 +87,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     vocations,
     content,
     forge,
+    enchantments: new EnchantmentService(new InMemoryEnchantmentRepository(), players, gems, options.clock),
     guilds: guildRepo,
     world: new WorldService(worldRepo),
   };

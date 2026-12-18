@@ -34,6 +34,8 @@ import { PgDailyTaskRepository } from "./modules/daily-tasks/daily-task.pg-repos
 import { DailyTaskService } from "./modules/daily-tasks/daily-task.service.js";
 import { PgDailyCreatureRepository } from "./modules/daily-creature/daily-creature.pg-repository.js";
 import { DailyCreatureService } from "./modules/daily-creature/daily-creature.service.js";
+import { PgEnchantmentRepository } from "./modules/enchantments/enchantment.pg-repository.js";
+import { EnchantmentService } from "./modules/enchantments/enchantment.service.js";
 import { PgForgeRepository } from "./modules/forge/forge.pg-repository.js";
 import { ForgeService } from "./modules/forge/forge.service.js";
 import { PgIdleTrainingRepository } from "./modules/idle-training/idle-training.pg-repository.js";
@@ -60,6 +62,7 @@ export interface AppServices {
   idleTraining?: IdleTrainingService;
   dailyBoss?: DailyBossService;
   forge?: ForgeService;
+  enchantments?: EnchantmentService;
   inventory?: InventoryService;
   items?: ItemService;
   vocations?: VocationRepository;
@@ -96,6 +99,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     dailyCreature: new DailyCreatureService(new PgDailyCreatureRepository(db)),
     idleTraining,
     dailyBoss,
+    enchantments: new EnchantmentService(new PgEnchantmentRepository(db), players, gems),
     forge: new ForgeService(new PgForgeRepository(db), players, gems, content),
     inventory: new InventoryService(new PgInventoryRepository(db), spells, players),
     items: new ItemService(new PgItemRepository(db)),

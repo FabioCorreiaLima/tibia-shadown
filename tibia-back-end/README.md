@@ -213,6 +213,7 @@ que se roda à mão.
 | 015 | experiência no servidor: copia o nível do save para `home_player` uma vez (sem tabela ou coluna nova) |
 | 016 | treino parado: cria `home_idle_training` |
 | 017 | forja: cria `home_forge_upgrade` |
+| 018 | encantamentos: cria `home_enchantment` |
 
 ### Render com o Blueprint (recomendado)
 

@@ -14,6 +14,7 @@ signal daily_creature_changed(creature: Dictionary)
 signal idle_training_changed(status: Dictionary)
 signal daily_boss_changed(boss: Dictionary)
 signal forge_changed(tiers: Dictionary)
+signal enchantments_changed(active: Dictionary)
 
 const CONFIG_PATH := "user://api.cfg"
 const DEFAULT_BASE_URL := "https://tibia-back-end.onrender.com"
@@ -62,6 +63,10 @@ var daily_boss: Dictionary = {}
 ## Forged tiers of the active character's items, by item key ({"sword_rusty": 2}),
 ## and the forge rules from the server (costs, chances, bonusPerTier, maxTier).
 var forge_tiers: Dictionary = {}
+## Active enchantments by kind, each with the unix time it ends, and the rules
+## from the server (kinds with title, cost and what each adds).
+var enchantments: Dictionary = {}
+var enchantment_rules: Dictionary = {}
 var forge_rules := {"maxTier": 5, "costs": [4, 8, 12, 18, 25], "chances": [100, 85, 70, 55, 40], "bonusPerTier": 0.1}
 
 
@@ -154,6 +159,7 @@ func class_for_player(player: Dictionary) -> String:
 func select_player(player: Dictionary) -> void:
 	active_player = player
 	set_forge({"upgrades": []})
+	set_enchantments({"active": []})
 	_set_gems(-1)
 	refresh_gems()
 
@@ -332,6 +338,60 @@ func forge_bonus(item_key: String, base: int) -> int:
 	if tier <= 0 or base <= 0:
 		return 0
 	return maxi(tier, int(floor(float(base) * float(forge_rules.get("bonusPerTier", 0.1)) * tier)))
+
+
+# --- Enchantments ------------------------------------------------------------
+
+func refresh_enchantments() -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Offline")
+	var result := await request("GET", "/players/%d/enchantments" % int(active_player.id))
+	if result.ok and result.data is Dictionary:
+		set_enchantments(result.data)
+	return result
+
+
+## Buys or renews an enchantment; the server takes the gems.
+func enchant(kind: String) -> Dictionary:
+	if not has_active_player():
+		return _fail(0, "Entre com sua conta para usar encantamentos.")
+	var result := await request("POST", "/players/%d/enchantments" % int(active_player.id), {"kind": kind})
+	if result.ok and result.data is Dictionary:
+		_set_gems(int(result.data.get("gems", gems)))
+		set_enchantments(result.data)
+	return result
+
+
+## Stores the server's answer; public so tests can feed it. Times left are
+## turned into the local clock, so they count down without asking again.
+func set_enchantments(data: Dictionary) -> void:
+	if data.get("rules") is Dictionary:
+		enchantment_rules = (data["rules"] as Dictionary).duplicate(true)
+	var now := Time.get_unix_time_from_system()
+	enchantments = {}
+	for entry in data.get("active", []):
+		if entry is Dictionary:
+			enchantments[str(entry.get("kind", ""))] = now + float(entry.get("secondsLeft", 0))
+	enchantments_changed.emit(enchantments)
+
+
+## Seconds left of one enchantment; 0 when it is not running.
+func enchantment_seconds_left(kind: String) -> int:
+	return maxi(0, int(float(enchantments.get(kind, 0.0)) - Time.get_unix_time_from_system()))
+
+
+## What the running enchantments add: damage_percent, defense and max_health.
+func enchantment_bonuses() -> Dictionary:
+	var bonus := {"damage_percent": 0.0, "defense": 0.0, "max_health": 0.0}
+	var kinds: Dictionary = enchantment_rules.get("kinds", {}) if enchantment_rules.get("kinds") is Dictionary else {}
+	for kind in enchantments:
+		if enchantment_seconds_left(kind) <= 0 or not kinds.get(kind) is Dictionary:
+			continue
+		var rule: Dictionary = kinds[kind]
+		bonus["damage_percent"] += float(rule.get("damagePercent", 0))
+		bonus["defense"] += float(rule.get("defense", 0))
+		bonus["max_health"] += float(rule.get("maxHealth", 0))
+	return bonus
 
 
 # --- Idle training -----------------------------------------------------------
