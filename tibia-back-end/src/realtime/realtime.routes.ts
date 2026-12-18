@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import websocket from "@fastify/websocket";
 import type { WebSocket } from "ws";
+import type { LoyaltyService } from "../modules/loyalty/loyalty.service.js";
 import type { PlayerService } from "../modules/players/player.service.js";
 import type { AccessTokenPayload } from "../shared/http/auth.js";
 import { clientMessage, type ServerMessage } from "./protocol.js";
@@ -13,7 +14,7 @@ import type { Connection, GameWorld } from "./game-world.js";
  * Until then nothing else is accepted, and after five seconds the server
  * hangs up. Oversized, binary, malformed or too frequent messages close it.
  */
-export async function realtimeRoutes(app: FastifyInstance, opts: { world: GameWorld; players: PlayerService }) {
+export async function realtimeRoutes(app: FastifyInstance, opts: { world: GameWorld; players: PlayerService; loyalty?: LoyaltyService }) {
   const { world, players } = opts;
   const rules = world.rules;
   await app.register(websocket, { options: { maxPayload: rules.maxMessageBytes } });
@@ -78,6 +79,8 @@ export async function realtimeRoutes(app: FastifyInstance, opts: { world: GameWo
         clearTimeout(helloTimer);
         playerId = player.id;
         world.join(player, conn);
+        // Entering the online town counts the day for the account's loyalty.
+        void opts.loyalty?.markPlayed(payload.accountId).catch(() => undefined);
       } catch {
         refuse("FORBIDDEN", "This character is not yours", 4003);
       }

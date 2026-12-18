@@ -17,6 +17,7 @@ import { dailyTaskRoutes } from "./modules/daily-tasks/daily-task.routes.js";
 import { dailyCreatureRoutes } from "./modules/daily-creature/daily-creature.routes.js";
 import { enchantmentRoutes } from "./modules/enchantments/enchantment.routes.js";
 import { outfitRoutes } from "./modules/outfits/outfit.routes.js";
+import { loyaltyRoutes } from "./modules/loyalty/loyalty.routes.js";
 import { guildRoutes } from "./modules/guilds/guild.routes.js";
 import { forgeRoutes } from "./modules/forge/forge.routes.js";
 import { idleTrainingRoutes } from "./modules/idle-training/idle-training.routes.js";
@@ -86,6 +87,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   if (s.forge) await app.register(forgeRoutes, { forge: s.forge });
   if (s.enchantments) await app.register(enchantmentRoutes, { enchantments: s.enchantments });
   if (s.outfits) await app.register(outfitRoutes, { outfits: s.outfits });
+  if (s.loyalty) await app.register(loyaltyRoutes, { loyalty: s.loyalty });
   if (s.dailyBoss) await app.register(dailyBossRoutes, { dailyBoss: s.dailyBoss });
   if (s.inventory) await app.register(inventoryRoutes, { inventory: s.inventory });
   if (s.playerItems) await app.register(playerItemsRoutes, { items: s.playerItems });
@@ -119,7 +121,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
     s.guildService.onMembershipChange = (playerId) => world.refreshGuild(playerId);
     await app.register(guildRoutes, { guilds: s.guildService });
   }
-  await app.register(realtimeRoutes, { world, players: s.players });
+  await app.register(realtimeRoutes, { world, players: s.players, loyalty: s.loyalty });
   app.addHook("onReady", async () => world.start());
   app.addHook("preClose", async () => world.stop());
   return app;

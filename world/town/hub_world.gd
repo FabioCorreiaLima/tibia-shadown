@@ -632,6 +632,10 @@ func open_npc(npc_id: String) -> void:
 				shell["close"].call()
 				open_duels()
 			])
+			options.append(["Fidelidade", "LoyaltyButton", func() -> void:
+				shell["close"].call()
+				open_loyalty()
+			])
 		"bestiary":
 			options.append(["Ver os chefões", "BestiaryButton", _open_bestiary.bind(shell)])
 		"lore":
@@ -947,6 +951,51 @@ const RANKING_BRACKETS := [["todos", "Todos"], ["1-9", "1 a 9"], ["10-29", "10 a
 
 
 ## Opens the ranking on the active character's own level range when it is known.
+## How long the account has stayed with the town, and what that gives (Mestra Iara).
+func open_loyalty() -> void:
+	var shell := _modal("Fidelidade", "Cada dia em que você joga conta para a sua conta toda", Vector2(520, 520))
+	var body: VBoxContainer = shell["body"]
+	var list := VBoxContainer.new()
+	list.name = "LoyaltyInfo"
+	list.add_theme_constant_override("separation", 8)
+	body.add_child(list)
+	var answer: Dictionary = await ApiClient.loyalty()
+	if not is_instance_valid(list):
+		return
+	if answer.ok and answer.data is Dictionary:
+		show_loyalty(list, answer.data)
+	else:
+		list.add_child(PixelUI.make_label("Não deu para ler a fidelidade agora.", 14, PixelUI.MUTED_TEXT, true))
+
+
+func show_loyalty(list: VBoxContainer, data: Dictionary) -> void:
+	for child in list.get_children():
+		child.queue_free()
+	var lines := loyalty_lines(data)
+	for i in lines.size():
+		var label := PixelUI.make_label(lines[i], 18 if i == 0 else 14, PixelUI.GOLD if i == 0 else PixelUI.MUTED_TEXT, true)
+		label.name = "LoyaltyLine_%d" % i
+		list.add_child(label)
+
+
+## The lines of the loyalty window, in order: title, days, bonus, next level, today.
+static func loyalty_lines(data: Dictionary) -> PackedStringArray:
+	var days := int(data.get("days", 0))
+	var lines := PackedStringArray()
+	lines.append("%s (nível %d)" % [str(data.get("title", "")), int(data.get("level", 0))])
+	lines.append("1 dia jogado" if days == 1 else "%d dias jogados" % days)
+	var bonus := int(data.get("experienceBonusPercent", 0))
+	lines.append("Ainda sem bônus de experiência nas fases." if bonus == 0 else "Você ganha %d%% a mais de experiência nas fases." % bonus)
+	var next_at = data.get("nextLevelAt")
+	if next_at == null:
+		lines.append("Você chegou ao nível mais alto de fidelidade.")
+	else:
+		var left := int(next_at) - days
+		lines.append("Faltam %s para virar %s." % ["1 dia" if left == 1 else "%d dias" % left, str(data.get("nextTitle", ""))])
+	lines.append("Hoje já contou." if bool(data.get("playedToday", false)) else "Entre na cidade ou termine uma caçada para o dia de hoje contar.")
+	return lines
+
+
 func open_ranking(bracket: String = "") -> void:
 	var shell := _modal("Classificação", "Quem chegou mais longe em cada faixa de nível", Vector2(560, 800))
 	var body: VBoxContainer = shell["body"]

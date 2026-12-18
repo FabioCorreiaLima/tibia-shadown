@@ -23,6 +23,8 @@ import { InMemoryEnchantmentRepository } from "../src/modules/enchantments/encha
 import { EnchantmentService } from "../src/modules/enchantments/enchantment.service.js";
 import { InMemoryOutfitRepository } from "../src/modules/outfits/outfit.memory-repository.js";
 import { OutfitService } from "../src/modules/outfits/outfit.service.js";
+import { InMemoryLoyaltyRepository } from "../src/modules/loyalty/loyalty.memory-repository.js";
+import { LoyaltyService } from "../src/modules/loyalty/loyalty.service.js";
 import { InMemoryForgeRepository } from "../src/modules/forge/forge.memory-repository.js";
 import { ForgeService } from "../src/modules/forge/forge.service.js";
 import { InMemoryMarketRepository } from "../src/modules/market/market.memory-repository.js";
@@ -97,13 +99,15 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     return { name: p?.name ?? `#${id}`, level: p?.level ?? 1, vocation: p?.vocationName ?? null };
   });
   const duels = new DuelService(duelRepo, players, playerItems, content, gold, forge, enchantments, options.clock, options.duelRoll);
+  const loyaltyRepo = new InMemoryLoyaltyRepository();
+  const loyalty = new LoyaltyService(loyaltyRepo, players, options.clock);
   const outfits = new OutfitService(new InMemoryOutfitRepository(playerRepo.players), players, gems);
   const services: AppServices = {
     auth: new AuthService(users, hasher, uow),
     resets: new PasswordResetService(users, resetCodes, hasher, mailer, uow, options.clock),
     players,
     gameState: new GameStateService(gameStates, players),
-    stages: new StageService(stageRepo, players, gems, options.clock, dailyTasks, idleTraining, options.dailyBoss ? dailyBoss : undefined, gold, playerItems),
+    stages: new StageService(stageRepo, players, gems, options.clock, dailyTasks, idleTraining, options.dailyBoss ? dailyBoss : undefined, gold, playerItems, loyalty),
     gems,
     gold,
     dailyTasks,
@@ -119,6 +123,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     enchantments,
     duels,
     outfits,
+    loyalty,
     playerItems,
     guilds: guildRepo,
     guildService: new GuildService(guildRepo, players, gems),
@@ -132,5 +137,5 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     services,
     clock: options.clock,
   });
-  return { app, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, duelRepo, duels };
+  return { app, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, duelRepo, duels, loyaltyRepo };
 }
