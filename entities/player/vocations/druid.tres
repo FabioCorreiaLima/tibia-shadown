@@ -2,16 +2,16 @@
 
 [ext_resource type="Script" path="res://entities/player/base/vocation_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="2_spell_script"]
-[ext_resource type="Resource" path="res://abilities/spells/druid/exori_frigo.tres" id="0_exori_frigo"]
-[ext_resource type="Resource" path="res://abilities/spells/druid/exura_sio.tres" id="3_exura_sio"]
-[ext_resource type="Resource" path="res://abilities/spells/druid/exura_gran_mas_res.tres" id="4_exura_gran_mas_res"]
-[ext_resource type="Resource" path="res://abilities/spells/druid/exevo_frigo_hur.tres" id="5_exevo_frigo_hur"]
-[ext_resource type="Resource" path="res://abilities/spells/druid/exevo_gran_frigo_hur.tres" id="6_exevo_gran_frigo_hur"]
-[ext_resource type="Resource" path="res://abilities/spells/druid/exevo_tera_hur.tres" id="7_exevo_tera_hur"]
-[ext_resource type="Resource" path="res://abilities/spells/druid/exevo_gran_mas_frigo.tres" id="8_exevo_gran_mas_frigo"]
-[ext_resource type="Resource" path="res://abilities/spells/druid/exevo_gran_mas_tera.tres" id="9_exevo_gran_mas_tera"]
-[ext_resource type="Resource" path="res://abilities/spells/druid/utito_dru.tres" id="10_utito_dru"]
-[ext_resource type="Resource" path="res://abilities/spells/druid/utura_sio.tres" id="11_utura_sio"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/exori_frigo.tres" id="3_exori_frigo"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/exevo_frigo_hur.tres" id="4_exevo_frigo_hur"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/exevo_gran_mas_frigo.tres" id="5_exevo_gran_mas_frigo"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/exevo_ulus_tera.tres" id="6_exevo_ulus_tera"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/exori_moe_ico.tres" id="7_exori_moe_ico"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/exori_tera.tres" id="8_exori_tera"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/exura_sio.tres" id="9_exura_sio"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/exura_gran_mas_res.tres" id="10_exura_gran_mas_res"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/utito_dru.tres" id="11_utito_dru"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/utura_sio.tres" id="12_utura_sio"]
 [ext_resource type="SpriteFrames" path="res://entities/player/animations/druid.tres" id="91_frames"]
 [ext_resource type="Texture2D" path="res://entities/player/sprites/druid.png" id="90_texture"]
 
@@ -27,4 +27,4 @@ max_mana = 140.0
 mana_regeneration = 1.8
 movement_speed = 78.0
 defense = 1.0
-spells = Array[ExtResource("2_spell_script")]([ExtResource("0_exori_frigo"), ExtResource("3_exura_sio"), ExtResource("4_exura_gran_mas_res"), ExtResource("5_exevo_frigo_hur"), ExtResource("6_exevo_gran_frigo_hur"), ExtResource("7_exevo_tera_hur"), ExtResource("8_exevo_gran_mas_frigo"), ExtResource("9_exevo_gran_mas_tera"), ExtResource("10_utito_dru"), ExtResource("11_utura_sio")])
+spells = Array[ExtResource("2_spell_script")]([ExtResource("3_exori_frigo"), ExtResource("4_exevo_frigo_hur"), ExtResource("5_exevo_gran_mas_frigo"), ExtResource("6_exevo_ulus_tera"), ExtResource("7_exori_moe_ico"), ExtResource("8_exori_tera"), ExtResource("9_exura_sio"), ExtResource("10_exura_gran_mas_res"), ExtResource("11_utito_dru"), ExtResource("12_utura_sio")])

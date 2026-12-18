@@ -41,7 +41,7 @@ DESCRIPTIONS = {
     "druid": "Curandeiro que usa a força da natureza.",
 }
 # SpellData.CastType and SpellData.Element, in the order of the enums.
-CAST_TYPES = ["target", "area", "wave", "projectile", "buff", "stance"]
+CAST_TYPES = ["target", "area", "wave", "projectile", "buff", "stance", "chain", "grenade"]
 ELEMENTS = ["physical", "fire", "energy", "ice", "earth", "holy", "death"]
 # The defaults written in abilities/base/spell_data.gd.
 SPELL_DEFAULTS = {

@@ -6,15 +6,16 @@
 
 [resource]
 script = ExtResource("1_script")
-level_required = 8
 spell_name = "exevo gran mas flam"
 display_name = "Exevo Gran Mas Flam"
-mana_cost = 160.0
+mana_cost = 82.0
 cooldown = 12.0
-damage = 88.0
-cast_type = 2
+damage = 240.0
+level_required = 8
+cast_type = 1
 element = 1
 effect_scene = ExtResource("2_effect")
-duration = 0.6
-area_radius = 180.0
+duration = 0.3
+area_radius = 120.0
+projectile_speed = 300.0
 icon = ExtResource("icon_tex")

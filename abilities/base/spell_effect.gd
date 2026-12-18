@@ -1,6 +1,12 @@
 extends Node2D
 class_name SpellEffect
 
+## A grenade blows up this long after it lands.
+const GRENADE_FUSE := 3.0
+## A chain spell jumps to the next enemy this often, and at most this many times.
+const CHAIN_STEP := 0.18
+const CHAIN_JUMPS := 3
+
 var spell_data: SpellData
 var caster: EntityBase
 var target: Node2D
@@ -16,6 +22,10 @@ var _healed_targets: Dictionary = {}
 var _look: Dictionary = {}            # pixel-art effect, see SpellVisuals
 var _projectile_sprite: AnimatedSprite2D
 var _wave_rings_shown := 0
+var _chain_last: Node2D
+var _chain_hits := 0
+var _chain_clock := 0.0
+var _exploded := false
 
 
 func configure(
@@ -29,6 +39,9 @@ func configure(
 	target = target_entity
 	target_group = group_name
 	global_position = caster.global_position
+	# A grenade lands on the enemy it was thrown at and stays there.
+	if spell_data.cast_type == SpellData.CastType.GRENADE and target != null:
+		global_position = target.global_position
 	_visual_color = _color_for_element(spell_data.element)
 	if target != null:
 		_projectile_direction = (target.global_position - global_position).normalized()
@@ -66,6 +79,10 @@ func _process(delta: float) -> void:
 		SpellData.CastType.BUFF, SpellData.CastType.STANCE:
 			_apply_support_effect()
 			queue_free()
+		SpellData.CastType.CHAIN:
+			_process_chain(delta)
+		SpellData.CastType.GRENADE:
+			_process_grenade()
 	if spell_data.heal_amount > 0.0 and not _support_applied:
 		_apply_support_effect()
 	if _elapsed >= spell_data.duration:
@@ -73,6 +90,12 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if spell_data != null and spell_data.cast_type == SpellData.CastType.GRENADE and not _exploded:
+		# The warning on the ground: a circle that fills up until the blast.
+		var fill := clampf(_elapsed / GRENADE_FUSE, 0.0, 1.0)
+		draw_arc(Vector2.ZERO, spell_data.area_radius, 0.0, TAU, 48, Color(_visual_color, 0.8), 2.0, true)
+		draw_circle(Vector2.ZERO, spell_data.area_radius * fill, Color(_visual_color, 0.18))
+		return
 	if spell_data == null or not _look.is_empty():
 		return
 	var radius := spell_data.area_radius
@@ -100,6 +123,67 @@ func _process_projectile(delta: float) -> void:
 		queue_free()
 
 
+## Hits the target, then the nearest enemy not hit yet, a few times over.
+func _process_chain(delta: float) -> void:
+	if _chain_hits == 0:
+		if not is_instance_valid(target):
+			queue_free()
+			return
+		_chain_hit(target)
+		return
+	_chain_clock += delta
+	if _chain_clock < CHAIN_STEP:
+		return
+	_chain_clock = 0.0
+	var next := _next_chain_target()
+	if next == null or _chain_hits > CHAIN_JUMPS:
+		queue_free()
+		return
+	_chain_hit(next)
+
+
+func _chain_hit(entity: Node2D) -> void:
+	_apply_to_target(entity)
+	if _look.has("hit"):
+		SpellVisuals.play(get_parent(), _look, _look["hit"], entity.global_position + Vector2(0, -12))
+	_chain_last = entity
+	_chain_hits += 1
+
+
+## The nearest enemy to the last one hit, inside the spell's reach, that was not hit yet.
+func _next_chain_target() -> Node2D:
+	if not is_instance_valid(_chain_last):
+		return null
+	var best: Node2D
+	var best_distance := maxf(spell_data.area_radius, 1.0)
+	for candidate in get_tree().get_nodes_in_group(target_group):
+		if not candidate is Node2D or candidate == caster or _applied_targets.has(candidate):
+			continue
+		var distance := _chain_last.global_position.distance_to((candidate as Node2D).global_position)
+		if distance <= best_distance:
+			best = candidate as Node2D
+			best_distance = distance
+	return best
+
+
+## Waits for the fuse, then hurts everything in the circle where it landed.
+func _process_grenade() -> void:
+	if _exploded:
+		return
+	queue_redraw()
+	if _elapsed < GRENADE_FUSE:
+		return
+	_exploded = true
+	_apply_in_radius(spell_data.area_radius)
+	var parent := get_parent()
+	if _look.has("center"):
+		SpellVisuals.play(parent, _look, _look["center"], global_position + Vector2(0, -10))
+	if _look.has("ring"):
+		SpellVisuals.ring(parent, _look, global_position, spell_data.area_radius * 0.55)
+		SpellVisuals.ring(parent, _look, global_position, spell_data.area_radius * 0.95, 0.03)
+	queue_free()
+
+
 func _apply_in_radius(radius: float) -> void:
 	if radius <= 0.0:
 		return
@@ -115,9 +199,9 @@ func _apply_to_target(entity: Node2D) -> void:
 	if not is_instance_valid(entity) or entity == caster or _applied_targets.has(entity):
 		return
 	_applied_targets[entity] = true
-	if spell_data.cast_type == SpellData.CastType.TARGET and _look.has("strike"):
+	if spell_data.cast_type in [SpellData.CastType.TARGET, SpellData.CastType.CHAIN] and _look.has("strike"):
 		SpellVisuals.play(get_parent(), _look, _look["strike"], entity.global_position)
-		if _look.has("hit"):
+		if _look.has("hit") and spell_data.cast_type == SpellData.CastType.TARGET:
 			SpellVisuals.play(get_parent(), _look, _look["hit"], entity.global_position + Vector2(0, -12), 0.0, 0.12)
 	if spell_data.damage > 0.0 and entity.has_method("take_damage"):
 		entity.call("take_damage", spell_data.damage * caster.damage_multiplier, spell_data.element)
@@ -199,7 +283,8 @@ func _start_visuals() -> void:
 		_projectile_sprite = SpellVisuals.play(self, _look, _look["projectile"], Vector2.ZERO, _projectile_direction.angle(), 0.0, true)
 		if _projectile_sprite != null:
 			_projectile_sprite.position = Vector2(0, -12)
-	if _look.has("center"):
+	var blast_later := spell_data.cast_type == SpellData.CastType.GRENADE
+	if _look.has("center") and not blast_later:
 		SpellVisuals.play(parent, _look, _look["center"], global_position + Vector2(0, -10))
 	if spell_data.cast_type == SpellData.CastType.AREA:
 		SpellVisuals.ring(parent, _look, global_position, spell_data.area_radius * 0.55)

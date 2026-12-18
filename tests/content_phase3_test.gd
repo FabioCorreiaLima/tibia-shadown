@@ -40,7 +40,7 @@ func _run() -> void:
 	var vocations: Dictionary = content.get("vocations", {})
 	var spells: Dictionary = content.get("spells", {})
 	_check(vocations.size() == 4, "4 vocations in the content")
-	_check(spells.size() == 38, "38 spells in the content")
+	_check(spells.size() == 39, "39 spells in the content")
 	_vocations_match(vocations, spells)
 	_spells_match(spells)
 	_talents_match(content.get("talents", {}))
@@ -128,7 +128,7 @@ func _service_keeps_content(content: Dictionary) -> void:
 		"talents": content["talents"],
 	}
 	_check(service.apply(applied), "content with the new sections is applied")
-	_check(service.vocations.size() == 4 and service.spells.size() == 38, "the service keeps vocations and spells")
+	_check(service.vocations.size() == 4 and service.spells.size() == 39, "the service keeps vocations and spells")
 	_check(service.talents.get("nodes", []).size() == 17, "the service keeps the talents")
 	_check(service.apply({"version": 12, "items": applied["items"], "merchants": {}}), "older content without the new sections still applies")
 	_check(service.vocations.is_empty() and service.spells.is_empty() and service.talents.is_empty(), "missing sections leave the service empty")
