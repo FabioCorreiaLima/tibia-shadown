@@ -3,7 +3,8 @@ import type { Player } from "../modules/players/player.types.js";
 import type { StageService } from "../modules/stages/stage.service.js";
 import { settleRun } from "../modules/stages/stage-run.js";
 import { insideWall, pathBlocked } from "./town-map.js";
-import type { Anim, ClientMessage, Direction, PublicPlayer, ServerMessage } from "./protocol.js";
+import type { GuildRepository } from "../modules/guilds/guild.repository.js";
+import type { Anim, ChatChannel, ClientMessage, Direction, PublicPlayer, ServerMessage } from "./protocol.js";
 import { RateWindow, cleanChatText } from "./rate-window.js";
 import { WORLD_RULES, type WorldRules } from "./world-rules.js";
 
@@ -33,6 +34,7 @@ interface Session {
   chat: RateWindow;
   portal: RateWindow;
   departing: boolean;
+  guild: { id: number; name: string } | null;
   stage: { id: string; enteredAt: number } | null;
   busy: boolean;
 }
@@ -51,6 +53,7 @@ export class GameWorld {
     private readonly stages: StageService,
     private readonly now: () => number = Date.now,
     readonly rules: WorldRules = WORLD_RULES,
+    private readonly guilds: GuildRepository | null = null,
   ) {}
 
   start() {
@@ -106,12 +109,14 @@ export class GameWorld {
       chat: new RateWindow(this.rules.chat.burst, this.rules.chat.windowMs),
       portal: new RateWindow(this.rules.portal.burst, this.rules.portal.windowMs),
       departing: false,
+      guild: null,
       stage: null,
       busy: false,
     };
     this.sessions.set(s.id, s);
     conn.send({ t: "welcome", you: view(s), room: s.room, players: this.others(s), tickRate: this.rules.tickRate });
     this.broadcast(s.room, { t: "joined", player: view(s) }, s.id);
+    void this.loadGuild(s);
   }
 
   /** Called when the socket closes. Ignores a socket that was already replaced. */
@@ -126,7 +131,7 @@ export class GameWorld {
     try {
       switch (message.t) {
         case "move": return this.move(s, message.x, message.y, message.dir, message.anim);
-        case "chat": return this.chat(s, message.text);
+        case "chat": return this.chat(s, message.text, message.channel);
         case "enter_stage": return await this.enterStage(s, message.stageId);
         case "leave_stage": return this.leaveStage(s);
         case "stage_result": return await this.stageResult(s, message.cleared, message.kills);
@@ -179,14 +184,36 @@ export class GameWorld {
     s.lastMoveAt = now;
   }
 
-  private chat(s: Session, raw: string) {
+  /** Looks up the character's guild once, after joining, and tells the game. */
+  private async loadGuild(s: Session) {
+    let guild: Session["guild"] = null;
+    try {
+      const found = this.guilds ? await this.guilds.membershipOf(s.id) : null;
+      if (found) guild = { id: found.guildId, name: found.name };
+    } catch {
+      guild = null;
+    }
+    if (this.sessions.get(s.id) !== s) return;
+    s.guild = guild;
+    s.conn.send({ t: "guild", guild: guild ? { name: guild.name } : null });
+  }
+
+  /** Global chat reaches the sender's room; guild chat reaches every online member of the guild. */
+  private chat(s: Session, raw: string, channel: ChatChannel = "global") {
     const text = cleanChatText(raw, this.rules.chat.maxLength);
     if (!text) return;
+    if (channel === "guild" && !s.guild) {
+      s.conn.send({ t: "error", code: "NO_GUILD", message: "You are not in a guild" });
+      return;
+    }
     if (!s.chat.hit(this.now())) {
       s.conn.send({ t: "error", code: "CHAT_TOO_FAST", message: "Wait a moment before sending more messages" });
       return;
     }
-    this.broadcast(s.room, { t: "chat", from: s.id, name: s.name, text, at: this.now() });
+    const message: ServerMessage = { t: "chat", channel, from: s.id, name: s.name, text, at: this.now() };
+    if (channel === "global") return this.broadcast(s.room, message);
+    const guildId = s.guild!.id;
+    for (const o of this.sessions.values()) if (o.guild?.id === guildId) o.conn.send(message);
   }
 
   /** Tells the town that this player is about to go through the portal. */

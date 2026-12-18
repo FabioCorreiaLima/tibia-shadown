@@ -23,6 +23,7 @@ import { monsterRoutes } from "./modules/monsters/monster.routes.js";
 import { spellRoutes } from "./modules/spells/spell.routes.js";
 import { marketRoutes } from "./modules/market/market.routes.js";
 import { GameWorld } from "./realtime/game-world.js";
+import { WORLD_RULES } from "./realtime/world-rules.js";
 import { realtimeRoutes } from "./realtime/realtime.routes.js";
 
 export interface AppDeps {
@@ -76,7 +77,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   if (s.content) await app.register(contentRoutes, { content: s.content });
 
   // The online world lives in the same process, behind the same login.
-  const world = new GameWorld(s.stages, clock);
+  const world = new GameWorld(s.stages, clock, WORLD_RULES, s.guilds);
   app.decorate("gameWorld", world);
   await app.register(realtimeRoutes, { world, players: s.players });
   app.addHook("onReady", async () => world.start());

@@ -500,6 +500,8 @@ home_groupwaitinglist: id bigint!, invited_by_leader bool!, created_at timestamp
 
 ### home_guild / home_guildmember / home_guildjoinrequest / home_guildlog
 Guildas, membros, pedidos de entrada e registro de ações.
+A API lê `home_guildmember` e `home_guild` (só leitura, `is_deleted` falso) para
+saber a guilda de cada personagem no chat da guilda (`src/modules/guilds`).
 - home_guild: PK(id); UNIQUE(name); leader_id -> home_player; server_id -> home_server
 - home_guildmember: PK(id); UNIQUE(player_id); guild_id -> home_guild; player_id -> home_player
 - home_guildjoinrequest: PK(id); UNIQUE(player_id); guild_id -> home_guild; player_id -> home_player

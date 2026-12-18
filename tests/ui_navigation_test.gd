@@ -213,13 +213,15 @@ func _check_town() -> void:
 			_failures.append("Janela Personagem sem Trocar personagem ou Opções")
 		profile.queue_free()
 		await _frames(2)
-		town.find_child("OnlineButton", true, false).pressed.emit()
+		town.find_child("ChatButton", true, false).pressed.emit()
 	await _frames(2)
-	var online := _last_modal(town)
-	if online == null or online.find_child("ConnectButton", true, false) == null or online.find_child("ChatInput", true, false) == null:
-		_failures.append("Painel Online não abriu")
-	elif online != null:
-		online.queue_free()
+	var chat := _last_modal(town)
+	if chat == null or chat.find_child("ChatInput", true, false) == null or chat.find_child("Tab_guild", true, false) == null:
+		_failures.append("Janela Chat não abriu com as abas Global e Guilda")
+	elif chat.find_child("ConnectButton", true, false) != null or town.find_child("OnlineButton", true, false) != null:
+		_failures.append("Chat ainda tem Conectar ou o botão Online")
+	else:
+		chat.queue_free()
 
 
 func _last_modal(town: Node) -> Node:

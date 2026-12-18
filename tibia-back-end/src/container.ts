@@ -32,6 +32,8 @@ import { PgGemRepository } from "./modules/gems/gem.pg-repository.js";
 import { GemService } from "./modules/gems/gem.service.js";
 import { PgContentRepository } from "./modules/content/content.pg-repository.js";
 import { ContentService } from "./modules/content/content.service.js";
+import { PgGuildRepository } from "./modules/guilds/guild.pg-repository.js";
+import type { GuildRepository } from "./modules/guilds/guild.repository.js";
 
 /**
  * Everything the routes need. Required parts carry the game's core flow;
@@ -53,6 +55,7 @@ export interface AppServices {
   spells?: SpellRepository;
   market?: MarketRepository;
   content?: ContentService;
+  guilds?: GuildRepository;
 }
 
 /** Wires the PostgreSQL repositories into the services. The only place that knows both. */
@@ -79,5 +82,6 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     spells,
     market: new PgMarketRepository(db),
     content: new ContentService(new PgContentRepository(db)),
+    guilds: new PgGuildRepository(db),
   };
 }

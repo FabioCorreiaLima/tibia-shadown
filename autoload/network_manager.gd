@@ -9,7 +9,10 @@ extends Node
 
 signal status_changed(text: String)
 signal players_changed
-signal chat_received(player_name: String, text: String)
+## channel is "global" (the room you are in) or "guild" (your guild, anywhere).
+signal chat_received(channel: String, player_name: String, text: String)
+## The server said which guild this character is in (empty: none).
+signal guild_changed(guild_name: String)
 ## The server moved the local player (welcome, a step it refused, leaving a stage).
 signal position_corrected(pos: Vector2)
 signal server_error(message: String)
@@ -29,6 +32,7 @@ const ERROR_TEXT := {
 	"LEVEL_TOO_LOW": "Seu nível ainda não basta para essa fase.",
 	"STAGE_LOCKED": "Essa fase ainda não abriu.",
 	"CHAT_TOO_FAST": "Calma, espere um pouco para mandar mais mensagens.",
+	"NO_GUILD": "Você ainda não está numa guilda.",
 	"REPLACED": "Seu personagem entrou no jogo em outro aparelho.",
 	"UNAUTHORIZED": "Entre de novo com sua conta para jogar online.",
 	"FORBIDDEN": "Esse personagem não é da sua conta.",
@@ -45,8 +49,10 @@ var local_name := "Aventureiro"
 var local_vocation := "knight"
 ## Stage the server has us in, or empty while in town.
 var in_stage := ""
-## Messages heard in this session, oldest first: {name, text}.
+## Messages heard in this session, oldest first: {channel, name, text}.
 var chat_log: Array = []
+## The character's guild, as the server says; empty while it has none.
+var guild_name := ""
 
 var _ws: WebSocketPeer = null
 var _welcomed := false
@@ -202,14 +208,19 @@ func _handle(m: Dictionary) -> void:
 			if changed:
 				players_changed.emit()
 		"chat":
-			var entry := {"name": str(m.get("name", "")).substr(0, 24), "text": str(m.get("text", "")).substr(0, 120)}
+			var channel := "guild" if str(m.get("channel", "global")) == "guild" else "global"
+			var entry := {"channel": channel, "name": str(m.get("name", "")).substr(0, 24), "text": str(m.get("text", "")).substr(0, 120)}
 			chat_log.append(entry)
-			if chat_log.size() > 50:
+			if chat_log.size() > 100:
 				chat_log.pop_front()
 			var chat := get_node_or_null("/root/ChatManager")
 			if chat != null and chat.has_method("add_message"):
-				chat.add_message("global", entry["name"], entry["text"])
-			chat_received.emit(entry["name"], entry["text"])
+				chat.add_message(channel, entry["name"], entry["text"])
+			chat_received.emit(channel, entry["name"], entry["text"])
+		"guild":
+			var g = m.get("guild")
+			guild_name = str(g.get("name", "")).substr(0, 20) if g is Dictionary else ""
+			guild_changed.emit(guild_name)
 		"correction":
 			position_corrected.emit(Vector2(float(m.get("x", 0)), float(m.get("y", 0))))
 		"stage_entered":
@@ -281,11 +292,16 @@ func send_state(pos: Vector2, anim: String = "") -> void:
 	_send(msg)
 
 
-func send_chat(text: String) -> void:
+func send_chat(text: String, channel: String = "global") -> void:
 	var clean := text.strip_edges().substr(0, 120)
 	if clean.is_empty() or not is_online():
 		return
-	_send({"t": "chat", "text": clean})
+	_send({"t": "chat", "text": clean, "channel": "guild" if channel == "guild" else "global"})
+
+
+## Messages of one channel, oldest first.
+func chat_lines(channel: String) -> Array:
+	return chat_log.filter(func(e: Dictionary) -> bool: return str(e.get("channel", "global")) == channel)
 
 
 ## Tells the others in town that this player is about to go through the portal.

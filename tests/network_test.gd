@@ -34,7 +34,7 @@ func _run(base_url: String) -> void:
 	# The sign-up already made the character and picked it.
 	_check(api.has_active_player(), "sign-up should leave the new character selected")
 
-	net.chat_received.connect(func(n: String, t: String) -> void: _heard = "%s|%s" % [n, t])
+	net.chat_received.connect(func(_c: String, n: String, t: String) -> void: _heard = "%s|%s" % [n, t])
 	net.position_corrected.connect(func(p: Vector2) -> void: _corrected = p)
 	var err: String = net.connect_online()
 	_check(err.is_empty(), err)

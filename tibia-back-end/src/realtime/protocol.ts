@@ -16,7 +16,11 @@ export const clientMessage = z.discriminatedUnion("t", [
     dir: z.enum(["down", "up", "left", "right"]).default("down"),
     anim: z.enum(["idle", "walk"]).default("idle"),
   }).strict(),
-  z.object({ t: z.literal("chat"), text: z.string().min(1).max(500) }).strict(),
+  z.object({
+    t: z.literal("chat"),
+    text: z.string().min(1).max(500),
+    channel: z.enum(["global", "guild"]).default("global"),
+  }).strict(),
   z.object({ t: z.literal("enter_stage"), stageId: z.string().min(1).max(64) }).strict(),
   z.object({ t: z.literal("leave_stage") }).strict(),
   z.object({
@@ -33,6 +37,7 @@ export const clientMessage = z.discriminatedUnion("t", [
 export type ClientMessage = z.infer<typeof clientMessage>;
 export type Direction = "down" | "up" | "left" | "right";
 export type Anim = "idle" | "walk";
+export type ChatChannel = "global" | "guild";
 
 /** What other players see of someone in the same room. */
 export interface PublicPlayer {
@@ -52,7 +57,8 @@ export type ServerMessage =
   | { t: "joined"; player: PublicPlayer }
   | { t: "left"; id: number }
   | { t: "state"; players: PublicPlayer[] }
-  | { t: "chat"; from: number; name: string; text: string; at: number }
+  | { t: "chat"; channel: ChatChannel; from: number; name: string; text: string; at: number }
+  | { t: "guild"; guild: { name: string } | null }
   | { t: "system"; text: string }
   | { t: "correction"; x: number; y: number }
   | { t: "stage_entered"; stageId: string }
