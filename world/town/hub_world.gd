@@ -357,8 +357,9 @@ func _build_hud() -> void:
 
 	var top := PanelContainer.new()
 	top.add_theme_stylebox_override("panel", FantasySkin.card_style(false))
-	top.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	top.custom_minimum_size = Vector2(300, 0)
+	# Fills the screen width; the long lines below wrap instead of pushing the
+	# panel (and the gold and gems) past the right edge on narrow phones.
+	top.size_flags_horizontal = Control.SIZE_FILL
 	column.add_child(top)
 	var top_row := HBoxContainer.new()
 	top_row.add_theme_constant_override("separation", 8)
@@ -370,20 +371,22 @@ func _build_hud() -> void:
 	var voc := PlayerInventory.vocation_id()
 	var who_label := PixelUI.make_label("%s  ·  %s nv %d" % [_player_name(), ItemDatabase.VOCATION_NAMES.get(voc, voc), PlayerInventory.player_level()], 15, PixelUI.LIGHT_TEXT, false)
 	who_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	who_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	who_label.clip_text = true
 	who.add_child(who_label)
 	_hud_status = PixelUI.make_label("", 13, PixelUI.MUTED_TEXT, false)
-	_hud_status.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_hud_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	who.add_child(_hud_status)
 	_hud_creature = PixelUI.make_label("", 13, Color("#F4C95D"), false)
 	_hud_creature.name = "DailyCreatureLabel"
-	_hud_creature.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_hud_creature.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	who.add_child(_hud_creature)
 	ApiClient.daily_creature_changed.connect(_on_daily_creature)
 	_on_daily_creature(ApiClient.daily_creature)
 	ApiClient.refresh_daily_creature()
 	_hud_boss = PixelUI.make_label("", 13, Color("#FF9F7A"), false)
 	_hud_boss.name = "DailyBossLabel"
-	_hud_boss.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_hud_boss.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hud_boss.visible = false
 	who.add_child(_hud_boss)
 	ApiClient.daily_boss_changed.connect(_on_daily_boss)
@@ -394,7 +397,7 @@ func _build_hud() -> void:
 	ApiClient.refresh_items()
 	_hud_event = PixelUI.make_label("", 13, Color("#C9A2FF"), false)
 	_hud_event.name = "EventBanner"
-	_hud_event.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_hud_event.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hud_event.visible = false
 	who.add_child(_hud_event)
 	ApiClient.timed_events_changed.connect(_on_timed_events)
@@ -419,9 +422,9 @@ func _build_hud() -> void:
 	ApiClient.refresh_gems()
 	ApiClient.refresh_gold()
 
-	var buttons := HFlowContainer.new()
-	buttons.add_theme_constant_override("h_separation", 6)
-	buttons.add_theme_constant_override("v_separation", 6)
+	# One row that shares the screen width, so the four buttons never wrap.
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 4)
 	column.add_child(buttons)
 	for entry in [
 		["Mochila", "BagButton", _open_inventory, "gold", "bag"],
@@ -432,12 +435,13 @@ func _build_hud() -> void:
 		var btn := Button.new()
 		btn.text = entry[0]
 		btn.name = entry[1]
-		btn.custom_minimum_size = Vector2(96, 40)
-		FantasySkin.apply_button(btn, entry[3], 16)
+		btn.custom_minimum_size = Vector2(0, 40)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		FantasySkin.apply_button(btn, entry[3], 15)
 		# a small drawn icon before the name (tools/ui_art/build_bar_icons.py)
 		btn.icon = load("res://ui/art/icons/bar_%s.png" % entry[4])
-		btn.add_theme_constant_override("icon_max_width", 20)
-		btn.add_theme_constant_override("h_separation", 6)
+		btn.add_theme_constant_override("icon_max_width", 18)
+		btn.add_theme_constant_override("h_separation", 4)
 		btn.pressed.connect(entry[2])
 		buttons.add_child(btn)
 
