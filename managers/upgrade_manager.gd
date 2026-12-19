@@ -11,6 +11,8 @@ const CHOICES := 3
 const MAX_CHARGES := 38
 const FIRST_CHARGE := 2
 const CHARGE_GROWTH_EVERY := 5
+## How many times per stage the choice can be drawn again.
+const REROLLS_PER_STAGE := 4
 
 signal charge_updated(current: float, target: float, charges: int, max_charges: int)
 ## The stage HUD listens for this to show the spells at the top.
@@ -18,6 +20,7 @@ signal spell_book_ready(book: StageSpellBook)
 
 var charge := 0.0
 var charges_used := 0
+var rerolls_left := REROLLS_PER_STAGE
 
 var spell_book: StageSpellBook
 
@@ -99,5 +102,17 @@ func open_choice() -> void:
 		upgrade_screen_instance.free()
 		return
 	add_child(upgrade_screen_instance)
+	if spell_book != null:
+		upgrade_screen_instance.set_spell_slots(spell_book.learned_spells(), spell_book.slot_count())
 	upgrade_screen_instance.set_ability_upgrades(chosen_upgrades as Array[AbilityUpgrade])
+	upgrade_screen_instance.set_reroll(rerolls_left, reroll_choice.bind(upgrade_screen_instance))
 	upgrade_screen_instance.upgrade_selected.connect(on_upgrade_selected)
+
+
+## "Draw again" on the choice: three new cards, while draws are left.
+func reroll_choice(screen: Node) -> void:
+	if rerolls_left <= 0 or not is_instance_valid(screen):
+		return
+	rerolls_left -= 1
+	screen.set_ability_upgrades(pick_upgrades())
+	screen.set_reroll(rerolls_left, reroll_choice.bind(screen))
