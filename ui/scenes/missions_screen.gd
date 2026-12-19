@@ -16,7 +16,7 @@ func _ready() -> void:
 		self,
 		"Tarefas do dia",
 		_on_back,
-		Vector2(540.0, 740.0),
+		Vector2.INF,
 		"Três tarefas novas todo dia, pagas em gemas"
 	)
 	var body: VBoxContainer = shell["body"]

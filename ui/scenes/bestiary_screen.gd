@@ -19,7 +19,7 @@ func _ready() -> void:
 		self,
 		"Bestiário",
 		_on_back,
-		Vector2(540.0, 740.0),
+		Vector2.INF,
 		"Criaturas registradas nas arenas"
 	)
 	var body: VBoxContainer = shell["body"]

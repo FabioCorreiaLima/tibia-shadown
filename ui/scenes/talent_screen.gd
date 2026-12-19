@@ -25,7 +25,7 @@ func _ready() -> void:
 		self,
 		"Árvore de Talentos",
 		_on_back,
-		Vector2(580.0, 760.0),
+		Vector2.INF,
 		"Pontos disponíveis: 0"
 	)
 	_points_label = shell["subtitle"]
