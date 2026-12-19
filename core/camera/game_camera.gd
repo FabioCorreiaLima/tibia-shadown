@@ -6,6 +6,8 @@ extends Camera2D
 ## same as zoom_vector.
 @export var landscape_zoom_vector: Vector2 = Vector2.ZERO
 
+const ScreenScaleScript = preload("res://autoload/screen_scale.gd")
+
 const SMOOTHNESS = 20
 ## Window is "upright" from this height / width on (same as ScreenScale).
 const PORTRAIT_RATIO := 1.2
@@ -20,7 +22,12 @@ func _apply_zoom() -> void:
 	var window_size := Vector2(get_tree().root.size)
 	var landscape := window_size.x > 0.0 and window_size.y / window_size.x < PORTRAIT_RATIO
 	if landscape and landscape_zoom_vector != Vector2.ZERO:
-		zoom = landscape_zoom_vector
+		# landscape_zoom_vector is for the tallest base (720). On a shorter
+		# window (phone held sideways) the base is lower, so the zoom drops in
+		# step and the camera still shows the same share of the stage.
+		var pixel_scale := DisplayServer.screen_get_scale(DisplayServer.window_get_current_screen())
+		var base := float(ScreenScaleScript.base_height_for(window_size, pixel_scale))
+		zoom = landscape_zoom_vector * (base / float(ScreenScaleScript.LANDSCAPE_HEIGHT))
 	else:
 		zoom = zoom_vector
 
