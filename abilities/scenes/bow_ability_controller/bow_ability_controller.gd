@@ -46,6 +46,7 @@ func _on_timer_timeout() -> void:
 		return
 	player.play_attack(target.global_position)
 	if class_id == "sorcerer" or class_id == "druid":
+		CombatSfx.play(player, "cast_fire" if class_id == "sorcerer" else "cast_ice", player.global_position)
 		# The basic attack drops bolts in a cone toward the nearest enemy. It used
 		# to switch every other shot to a diamond of 60 bolts inside a ring of
 		# 176 px, which covered the whole screen even in the town.
@@ -83,6 +84,8 @@ func _on_timer_timeout() -> void:
 	var projectile_speed := 350.0
 	arrow.speed = projectile_speed
 	arrow.launch(target.global_position - arrow.global_position, damage)
+	arrow.hit_sound = "arrow_hit"
+	CombatSfx.play(player, "bow_release", player.global_position)
 
 ## The Knight swings only when something is within reach, and hits
 ## everything in front of him in that reach.
@@ -91,6 +94,8 @@ func _knight_swing(player: Player, target: Node2D) -> void:
 	if to_target.length() > KNIGHT_REACH:
 		return
 	player.play_attack(target.global_position)
+	CombatSfx.play(player, "sword_swing", player.global_position)
+	var hit_any := false
 	var facing := to_target.normalized()
 	var foreground := get_tree().get_first_node_in_group(Groups.FOREGROUND_LAYER) as Node
 	SpellVisuals.play(foreground, KNIGHT_LOOK, "swing",
@@ -105,6 +110,9 @@ func _knight_swing(player: Player, target: Node2D) -> void:
 		var health := enemy.get_node_or_null("HealthComponent") as HealthComponent
 		if health != null:
 			health.damage(KNIGHT_DAMAGE)
+			if not hit_any:
+				hit_any = true
+				CombatSfx.play(player, "sword_hit", enemy.global_position)
 
 
 func _get_mage_ice_pattern(

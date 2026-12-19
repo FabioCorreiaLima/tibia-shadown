@@ -13,7 +13,6 @@ const NEEDS_TARGET: Array[SpellData.CastType] = [
 
 var caster: EntityBase
 var _cooldown_remaining: Dictionary = {}
-var _spell_sound: AudioStream = preload("res://audio/switch1.ogg")
 
 func _ready() -> void:
 	caster = get_parent() as EntityBase
@@ -87,13 +86,9 @@ func cast_spell(spell: SpellData, target: Node2D = null) -> bool:
 	if not caster.spend_mana(spell.mana_cost):
 		return false
 
-	# Play spell sound
-	var audio_player := AudioStreamPlayer2D.new()
-	audio_player.stream = _spell_sound
-	audio_player.position = caster.global_position
-	audio_player.finished.connect(audio_player.queue_free)
-	get_tree().root.add_child(audio_player)
-	audio_player.play()
+	# The cast sound, picked by how the spell is cast and its element.
+	CombatSfx.play(caster, CombatSfx.cast_sound(spell), caster.global_position,
+		0.0 if caster.is_in_group(Groups.PLAYER) else CombatSfx.ENEMY_OFFSET_DB)
 	
 	var effect := spell.effect_scene.instantiate() as SpellEffect
 	if effect == null:

@@ -143,6 +143,7 @@ func _process_chain(delta: float) -> void:
 
 func _chain_hit(entity: Node2D) -> void:
 	_apply_to_target(entity)
+	CombatSfx.play(self, "chain_zap", entity.global_position, _sound_offset())
 	if _look.has("hit"):
 		SpellVisuals.play(get_parent(), _look, _look["hit"], entity.global_position + Vector2(0, -12))
 	_chain_last = entity
@@ -174,6 +175,7 @@ func _process_grenade() -> void:
 		return
 	_exploded = true
 	_apply_in_radius(spell_data.area_radius)
+	CombatSfx.play(self, "explosion", global_position, _sound_offset())
 	var parent := get_parent()
 	if _look.has("center"):
 		SpellVisuals.play(parent, _look, _look["center"], global_position + Vector2(0, -10))
@@ -204,6 +206,8 @@ func _apply_to_target(entity: Node2D) -> void:
 			SpellVisuals.play(get_parent(), _look, _look["hit"], entity.global_position + Vector2(0, -12), 0.0, 0.12)
 	if spell_data.damage > 0.0 and entity.has_method("take_damage"):
 		entity.call("take_damage", spell_data.damage * caster.damage_multiplier, spell_data.element)
+		if spell_data.cast_type != SpellData.CastType.CHAIN:
+			CombatSfx.play(self, CombatSfx.impact_sound(spell_data), entity.global_position, _sound_offset())
 	if spell_data.taunt_targets and entity.has_method("set_forced_target"):
 		entity.call("set_forced_target", caster, spell_data.duration)
 
@@ -305,3 +309,8 @@ func _show_wave_rings(progress: float) -> void:
 		var r: float = spell_data.area_radius * steps[_wave_rings_shown]
 		SpellVisuals.ring(get_parent(), _look, global_position, r, 0.01)
 		_wave_rings_shown += 1
+
+
+## Monsters' spells sound a little quieter than the player's.
+func _sound_offset() -> float:
+	return 0.0 if caster != null and caster.is_in_group(Groups.PLAYER) else CombatSfx.ENEMY_OFFSET_DB
