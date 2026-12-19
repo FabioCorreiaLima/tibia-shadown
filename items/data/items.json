@@ -213,10 +213,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "ancient_ruins",
-    "oasis_das_dunas",
-    "mina_abandonada",
-    "porto_naufragado"
+    "ancient_ruins"
    ]
   },
   "bandagem_putrefata": {
@@ -232,9 +229,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "forgotten_crypt",
-    "catedral_profanada",
-    "porto_naufragado"
+    "forgotten_crypt"
    ]
   },
   "tendao_frenetico": {
@@ -250,10 +245,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "ancient_ruins",
-    "oasis_das_dunas",
-    "mina_abandonada",
-    "porto_naufragado"
+    "oasis_das_dunas"
    ]
   },
   "flecha_certeira": {
@@ -269,10 +261,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "ancient_ruins",
-    "oasis_das_dunas",
-    "mina_abandonada",
-    "porto_naufragado"
+    "ancient_ruins"
    ]
   },
   "cristal_flamejante": {
@@ -306,9 +295,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "ice_caverns",
-    "caverna_de_cristal",
-    "cidadela_celeste"
+    "ice_caverns"
    ]
   },
   "bobina_runica": {
@@ -324,9 +311,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "cidadela_celeste",
-    "salao_das_estatuas",
-    "caverna_de_cristal"
+    "cidadela_celeste"
    ]
   },
   "totem_de_lama": {
@@ -342,10 +327,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "dark_forest",
-    "bosque_dos_cogumelos",
-    "poison_swamp",
-    "mina_abandonada"
+    "dark_forest"
    ]
   },
   "grimorio_necrotico": {
@@ -361,9 +343,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "forgotten_crypt",
-    "catedral_profanada",
-    "porto_naufragado"
+    "catedral_profanada"
    ]
   },
   "cerne_petreo": {
@@ -379,10 +359,9 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "dark_forest",
-    "bosque_dos_cogumelos",
-    "poison_swamp",
-    "mina_abandonada"
+    "ancient_ruins",
+    "mina_abandonada",
+    "salao_das_estatuas"
    ]
   },
   "incenso_consagrado": {
@@ -398,9 +377,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "praca_da_capela",
-    "nave_da_catedral",
-    "claustro_dos_monges"
+    "praca_da_capela"
    ]
   },
   "glandula_ignea": {
@@ -416,9 +393,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "lich_inferno",
-    "forja_vulcanica",
-    "campo_de_cinzas"
+    "lich_inferno"
    ]
   },
   "lamina_glacial": {
@@ -434,9 +409,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "ice_caverns",
-    "caverna_de_cristal",
-    "cidadela_celeste"
+    "caverna_de_cristal"
    ]
   },
   "glandula_eletrica": {
@@ -452,9 +425,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "cidadela_celeste",
-    "salao_das_estatuas",
-    "caverna_de_cristal"
+    "salao_das_estatuas"
    ]
   },
   "punho_telurico": {
@@ -470,10 +441,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "dark_forest",
-    "bosque_dos_cogumelos",
-    "poison_swamp",
-    "mina_abandonada"
+    "bosque_dos_cogumelos"
    ]
   },
   "seiva_apodrecida": {
@@ -489,8 +457,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "forgotten_crypt",
-    "catedral_profanada",
+    "poison_swamp",
     "porto_naufragado"
    ]
   },
@@ -507,10 +474,9 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "ancient_ruins",
-    "oasis_das_dunas",
-    "mina_abandonada",
-    "porto_naufragado"
+    "dark_forest",
+    "bosque_dos_cogumelos",
+    "oasis_das_dunas"
    ]
   },
   "calice_abencoado": {
@@ -526,9 +492,11 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
+    "forgotten_crypt",
     "praca_da_capela",
     "nave_da_catedral",
-    "claustro_dos_monges"
+    "claustro_dos_monges",
+    "catedral_profanada"
    ]
   },
   "quitina_refrataria": {
@@ -544,10 +512,9 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "ancient_ruins",
-    "oasis_das_dunas",
-    "mina_abandonada",
-    "porto_naufragado"
+    "ice_caverns",
+    "caverna_de_cristal",
+    "cidadela_celeste"
    ]
   },
   "escama_resiliente": {
@@ -563,10 +530,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "ancient_ruins",
-    "oasis_das_dunas",
-    "mina_abandonada",
-    "porto_naufragado"
+    "oasis_das_dunas"
    ]
   },
   "membrana_isolante": {
@@ -582,9 +546,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "lich_inferno",
-    "forja_vulcanica",
-    "campo_de_cinzas"
+    "forja_vulcanica"
    ]
   },
   "couro_terroso": {
@@ -600,10 +562,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "dark_forest",
-    "bosque_dos_cogumelos",
-    "poison_swamp",
-    "mina_abandonada"
+    "poison_swamp"
    ]
   },
   "amuleto_runico": {
@@ -619,9 +578,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "cidadela_celeste",
-    "salao_das_estatuas",
-    "caverna_de_cristal"
+    "cidadela_celeste"
    ]
   },
   "placa_rustica": {
@@ -637,10 +594,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "ancient_ruins",
-    "oasis_das_dunas",
-    "mina_abandonada",
-    "porto_naufragado"
+    "ancient_ruins"
    ]
   },
   "fragmento_profano": {
@@ -656,8 +610,6 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "forgotten_crypt",
-    "catedral_profanada",
     "porto_naufragado"
    ]
   },
@@ -674,10 +626,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "ancient_ruins",
-    "oasis_das_dunas",
-    "mina_abandonada",
-    "porto_naufragado"
+    "oasis_das_dunas"
    ]
   },
   "olho_do_vidente": {
@@ -693,10 +642,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "ancient_ruins",
-    "oasis_das_dunas",
-    "mina_abandonada",
-    "porto_naufragado"
+    "ancient_ruins"
    ]
   },
   "espora_de_guerra": {
@@ -712,10 +658,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "ancient_ruins",
-    "oasis_das_dunas",
-    "mina_abandonada",
-    "porto_naufragado"
+    "oasis_das_dunas"
    ]
   },
   "adaga_afiada": {
@@ -731,10 +674,7 @@
    "dust": 5,
    "stack": 50,
    "drops_in": [
-    "ancient_ruins",
-    "oasis_das_dunas",
-    "mina_abandonada",
-    "porto_naufragado"
+    "ancient_ruins"
    ]
   },
   "machado": {

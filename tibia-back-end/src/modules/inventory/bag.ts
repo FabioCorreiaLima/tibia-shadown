@@ -40,16 +40,16 @@ export const EQUIPMENT_COLUMNS: Record<string, string> = {
 
 export const BAG_SLOTS = 20;
 
-/** What a new character starts with (the game's old STARTER_BAG and STARTER_EQUIPMENT). */
+/** What a new character starts with (the game's old STARTER_BAG and STARTER_EQUIPMENT, with the items of the sheet that took their place). */
 export function starterKit(): PlayerItems {
   return {
     slots: BAG_SLOTS,
     bag: [
       ["potion_health", 5], ["potion_mana", 3], ["potion_antidote", 1],
-      ["rope", 1], ["torch", 6], ["shield_wood", 1], ["helmet_leather", 1],
-      ["wand_spark", 1], ["bow", 1], ["arrow", 50], ["ring_life", 1], ["scroll_xp", 1],
+      ["rope", 1], ["torch", 6], ["escudo_basico", 1], ["capacete_basico", 1],
+      ["varinha_basica", 1], ["arco_basico", 1], ["flecha_basica", 50], ["anel_do_tempo", 1], ["scroll_xp", 1],
     ].map(([id, qty]) => ({ id: id as string, qty: qty as number })),
-    equipment: { weapon: "sword_short", body: "armor_leather", legs: "legs_leather", boots: "boots_leather", backpack: "backpack" },
+    equipment: { weapon: "espada_basica", body: "camiseta_basica", legs: "calcas_basicas", boots: "botas_basicas", backpack: "mochila_da_sustentacao" },
     ammo: 0,
   };
 }

@@ -41,17 +41,29 @@ TYPE = {
 }
 SLOT = dict(old.SLOT, trinket="", material="")
 VOCATIONS = {"KNIGHT": "knight", "PALADIN": "paladin", "SORCERER": "sorcerer", "DRUID": "druid"}
-# Where each material drops, by the stages' look: fire, ice, energy, earth,
-# holy, death and the rest.
+# The stages by their look. Each new material drops in one stage of its
+# element, in turn, so a won hunt brings one or two kinds, not a bag full.
 STAGES = {
     "fire": ["lich_inferno", "forja_vulcanica", "campo_de_cinzas"],
-    "ice": ["ice_caverns", "caverna_de_cristal", "cidadela_celeste"],
-    "energy": ["cidadela_celeste", "salao_das_estatuas", "caverna_de_cristal"],
+    "ice": ["ice_caverns", "caverna_de_cristal"],
+    "energy": ["cidadela_celeste", "salao_das_estatuas"],
     "earth": ["dark_forest", "bosque_dos_cogumelos", "poison_swamp", "mina_abandonada"],
     "holy": ["praca_da_capela", "nave_da_catedral", "claustro_dos_monges"],
     "death": ["forgotten_crypt", "catedral_profanada", "porto_naufragado"],
-    "physical": ["ancient_ruins", "oasis_das_dunas", "mina_abandonada", "porto_naufragado"],
+    "physical": ["ancient_ruins", "oasis_das_dunas"],
 }
+# The 6 old materials of the enchantments and the new one that takes each
+# one's place: in the recipes, in the bags and in the stages they dropped in.
+MATERIALS = {
+    "brasa_eterna": "cristal_flamejante",
+    "presa_afiada": "marfim_afiado",
+    "fragmento_de_granito": "cerne_petreo",
+    "cristal_do_eco": "quitina_refrataria",
+    "seiva_rubra": "seiva_apodrecida",
+    "po_de_osso_bento": "calice_abencoado",
+}
+OLD_ITEMS = os.path.join(ROOT, "items", "data", "items.json")
+MAPPING = os.path.join(ROOT, "data", "items", "old_to_new.json")
 WEARS = old.WEARS
 DURABILITY = old.DURABILITY
 
@@ -246,10 +258,61 @@ def convert(row, key):
         entry["stack"] = 100
     if kind == "material":
         entry["stack"] = 50
-        entry["drops_in"] = STAGES[element_of(row["name"])]
     if entry["slot"] in WEARS and kind != "ammo":
         entry["durability"] = DURABILITY[rarity]
     return entry
+
+
+def place_materials(items, old_items):
+    """Where each material drops: an old material's stages, or one stage of its element."""
+    taken = {new: old_items[old]["drops_in"] for old, new in MATERIALS.items()}
+    turn = {el: 0 for el in STAGES}
+    for key, entry in items.items():
+        if entry["type"] != "material":
+            continue
+        if key in taken:
+            entry["drops_in"] = list(taken[key])
+            continue
+        stages = STAGES[element_of(entry["name"])]
+        el = element_of(entry["name"])
+        entry["drops_in"] = [stages[turn[el] % len(stages)]]
+        turn[el] += 1
+
+
+def old_class(key, entry):
+    """Bow, crossbow, spear, arrow or bolt, read from an old item's key."""
+    for word in ("crossbow", "bow", "spear", "bolt", "arrow"):
+        if word in key:
+            return word
+    return entry["type"]
+
+
+def stats(entry):
+    return entry.get("attack", 0) + entry.get("defense", 0) + entry.get("armor", 0)
+
+
+def nearest(old_key, old, items, classes):
+    """The new item that takes an old one's place: same type (and the same kind
+    of bow or ammo), a vocation in common (or none), the closest level and then
+    the closest attack, defense and armor."""
+    if old_key in MATERIALS:
+        return MATERIALS[old_key]
+    if old["type"] in ("consumable", "tool"):
+        return old_key
+    best = None
+    for key, entry in items.items():
+        if entry["type"] != old["type"]:
+            continue
+        if old["type"] in ("distance", "ammo") and classes[key] != old_class(old_key, old):
+            continue
+        if old["vocations"] and entry["vocations"] and not set(old["vocations"]) & set(entry["vocations"]):
+            continue
+        score = (abs(entry["level"] - old["level"]), abs(stats(entry) - stats(old)), entry["level"] > old["level"])
+        if best is None or score < best[0]:
+            best = (score, key)
+    if best is None:
+        raise SystemExit(f"no new item for {old_key}")
+    return best[1]
 
 
 def icon_folder(kind, slot):
@@ -260,13 +323,21 @@ def icon_folder(kind, slot):
 
 def main():
     rows = json.load(open(SHEET, encoding="utf-8"))["items"]
-    items = {}
+    if os.path.exists(MAPPING):
+        # The list being replaced: the one items.json had before the sheet.
+        old_items = json.load(open(MAPPING, encoding="utf-8"))["old_items"]
+    else:
+        old_items = json.load(open(OLD_ITEMS, encoding="utf-8"))["items"]
+    items, classes = {}, {}
+    sheet_class = {"BOW": "bow", "CROSSBOW": "crossbow", "SPEAR": "spear", "STAR": "spear",
+                   "ARROW": "arrow", "BOLT": "bolt"}
     for row in rows:
         if row["name"] in NOT_ITEMS:
             continue
         key = key_for(row["name"], items)
         entry = convert(row, key)
         items[key] = entry
+        classes[key] = sheet_class.get(row["slot"], entry["type"])
         folder = os.path.join(ROOT, "items", icon_folder(entry["type"], entry["slot"]))
         os.makedirs(folder, exist_ok=True)
         icon(entry["type"], row["name"], entry["level"], row["slot"]).save(os.path.join(folder, f"{key}.png"))
@@ -280,6 +351,12 @@ def main():
                  "sell": old.sell_price(price), "desc": desc}
         entry.update(stats)
         items[item_id] = entry
+
+    place_materials(items, old_items)
+    mapping = {k: nearest(k, e, items, classes) for k, e in old_items.items()}
+    with open(MAPPING, "w", encoding="utf-8") as fh:
+        json.dump({"note": "Old item key -> the item that takes its place (migration 025).",
+                   "map": mapping, "old_items": old_items}, fh, ensure_ascii=False, indent=1)
 
     stock = {}
     for key, rule in old.MERCHANTS.items():

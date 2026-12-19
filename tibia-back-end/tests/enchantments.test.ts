@@ -29,11 +29,11 @@ describe("enchantments", () => {
     expect((await enchant("nada")).statusCode).toBe(404);
     await put([], {});
     expect((await enchant("lamina_ardente")).json().error).toBe("NO_ITEM_IN_SLOT");
-    await put([{ id: "brasa_eterna", qty: 4 }, { id: "presa_afiada", qty: 3 }], { weapon: "sword_short", body: "armor_leather" });
+    await put([{ id: "cristal_flamejante", qty: 4 }, { id: "marfim_afiado", qty: 3 }], { weapon: "sword_short", body: "armor_leather" });
     expect((await enchant("lamina_ardente")).json().error).toBe("MISSING_MATERIALS");
 
-    const bag = [{ id: "brasa_eterna", qty: 12 }, { id: "presa_afiada", qty: 7 }, { id: "fragmento_de_granito", qty: 5 },
-      { id: "cristal_do_eco", qty: 3 }, { id: "seiva_rubra", qty: 5 }, { id: "po_de_osso_bento", qty: 3 }];
+    const bag = [{ id: "cristal_flamejante", qty: 12 }, { id: "marfim_afiado", qty: 7 }, { id: "cerne_petreo", qty: 5 },
+      { id: "quitina_refrataria", qty: 3 }, { id: "seiva_apodrecida", qty: 5 }, { id: "calice_abencoado", qty: 3 }];
     await put(bag, { weapon: "sword_short", body: "armor_leather" });
     expect((await enchant("lamina_ardente")).json().error).toBe("NOT_ENOUGH_GOLD");
     await test.gold.grant(playerId, 2000, "from_save", "test");
@@ -42,8 +42,8 @@ describe("enchantments", () => {
     const first = (await enchant("lamina_ardente")).json();
     expect([first.spent, first.gold, first.itemKey]).toEqual([cost, 2000 - cost, "sword_short"]);
     expect(first.active[0].secondsLeft).toBe(6 * 3600);
-    expect(first.items.bag.slice(0, 2)).toEqual([{ id: "brasa_eterna", qty: 7 }, { id: "presa_afiada", qty: 4 }]);
-    expect((await test.itemsRepo.load(playerId)).bag[0]).toEqual({ id: "brasa_eterna", qty: 7 });
+    expect(first.items.bag.slice(0, 2)).toEqual([{ id: "cristal_flamejante", qty: 7 }, { id: "marfim_afiado", qty: 4 }]);
+    expect((await test.itemsRepo.load(playerId)).bag[0]).toEqual({ id: "cristal_flamejante", qty: 7 });
 
     now += 1000;
     const second = (await enchant("lamina_ardente")).json();

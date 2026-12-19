@@ -166,7 +166,7 @@ func _check_town() -> void:
 	_last_modal(town).find_child("TradeButton", true, false).pressed.emit()
 	await _frames(3)
 	var shop := town.get_children().filter(func(n: Node) -> bool: return n.get("merchant") == "smith")
-	if shop.is_empty() or shop[0].find_children("Item_sword_steel", "", true, false).is_empty():
+	if shop.is_empty() or shop[0].find_children("Item_espada_de_espinho", "", true, false).is_empty():
 		_failures.append("Ferreiro não abriu a loja de armas")
 	else:
 		shop[0].queue_free()

@@ -73,7 +73,7 @@ var _idle_training_read_at := 0.0
 ## Today's boss for the active character: {day, bonusGems, stage: {id, title,
 ## levelRequired} or null, claimed}. Empty until known.
 var daily_boss: Dictionary = {}
-## Forged tiers of the active character's items, by item key ({"sword_rusty": 2}),
+## Forged tiers of the active character's items, by item key ({"faca": 2}),
 ## and the forge rules from the server (costs, chances, bonusPerTier, maxTier).
 var forge_tiers: Dictionary = {}
 ## Active enchantments by kind, each with the unix time it ends, and the rules

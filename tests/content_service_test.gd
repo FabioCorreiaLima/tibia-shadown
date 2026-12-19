@@ -21,8 +21,8 @@ func _run() -> void:
 	await process_frame
 	ItemDatabase.use_bundled_file()
 	_check(ItemDatabase.content_version() == 0, "starts from the bundled file")
-	_check(ItemDatabase.all_ids().size() == 113, "bundled file has 113 items (107 + 6 materials)")
-	_check(ItemDatabase.max_durability("sword_rusty") == 100, "common sword wears from 100")
+	_check(ItemDatabase.all_ids().size() == 327, "bundled file has 327 items (319 of the sheet + 8 potions and tools)")
+	_check(ItemDatabase.max_durability("espada_basica") == 100, "common sword wears from 100")
 	_check(ItemDatabase.max_durability("potion_health") == 0, "potion never wears")
 
 	var service: Node = root.get_node("ContentService")
@@ -37,7 +37,7 @@ func _run() -> void:
 	}
 	_check(not service.apply({"version": 8, "items": {}, "merchants": {}}), "empty content refused")
 	_check(not service.apply({"version": 8, "items": {"x": 1}}), "broken item refused")
-	_check(ItemDatabase.has("sword_rusty"), "refused content keeps the old items")
+	_check(ItemDatabase.has("espada_basica"), "refused content keeps the old items")
 
 	_check(service.apply(content), "good content applied")
 	_check(service.version == 7 and ItemDatabase.content_version() == 7, "version 7 in use")

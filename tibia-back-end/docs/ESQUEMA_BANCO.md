@@ -113,7 +113,7 @@ no banco. Desfazer: `migrations/undo/021_undo.sql`.
 **Mantenha atualizado:** todo PR que muda o banco (arquivo novo em
 `tibia-back-end/migrations/`) atualiza este arquivo no mesmo PR.
 
-**Migração 024** (magias da lista Tibia Chronicles, ainda não aplicada no Neon): atualiza as
+**Migração 024 aplicada** em 2026-12-19 (magias da lista Tibia Chronicles): atualiza as
 magias de ataque em `home_spells` e acrescenta 3 colunas anuláveis: `damage_min float8` e
 `damage_max float8` (a faixa de dano da lista; `damage` continua sendo o número que o jogo
 usa, a média vezes 4) e `power_ups text` (o texto das estrelas). Reaproveita as colunas que
@@ -123,6 +123,18 @@ já existiam (`name`, `spell_words`, `vocation`, `level`, `mana`, `group`, `effe
 saíram do jogo ficam com `status = false`, nenhuma linha é apagada. Linhas do site
 (`game_key` nulo) não mudam. Os tipos de lançamento `chain` e `grenade` são novos valores de
 `group`. Sobe `home_content_version`. Desfazer: `migrations/undo/024_undo.sql`.
+
+**Migração 025** (itens da planilha do Fabio, ainda não aplicada no Neon): acrescenta
+`home_item.dust int` (o "dust" da planilha) e põe os 319 itens da planilha em `home_item`,
+usando as colunas que já existiam (`imbuing_slots`, `protecao`, `alcance`, `bonus`,
+`equipment_movement_speed_to_travel`, `dropa_de`...). Cada item que um personagem tem na
+mochila (`home_inventoryitem`) ou vestido (`home_equipmentitem`) passa a ser o item novo
+que ficou no lugar dele (mesmo tipo, uma vocação em comum e o nível mais próximo; a lista
+fica em `data/items/old_to_new.json`); o nível de forja, os encantamentos e as ofertas do
+mercado acompanham. As 4 lojas passam a vender as listas novas. Os 105 itens antigos saem
+de `home_item` (só os que nenhuma linha usa mais). Poções, corda e tocha ficam. Sobe
+`home_content_version`. Não dá para desfazer linha a linha: volte pelo backup do Neon
+feito antes (`migrations/undo/025_undo.sql`).
 
 ## Como ler
 
@@ -282,12 +294,15 @@ id smallint!, version int!, updated_at timestamptz!
 ```
 
 ### home_item
-Itens (113 do jogo têm `game_key`: 107 da migração 008 e 6 materiais da 020). As colunas `game_key` até
-`max_durability` vieram da migração 008; as outras são do site. API: content,
+Itens (327 do jogo têm `game_key`, desde a migração 025: os 319 da planilha do Fabio, que
+trocaram os 105 itens antigos, mais as 8 poções e ferramentas). As colunas `game_key` até
+`max_durability` vieram da migração 008 e `dust` da 025; as outras são do site. A planilha
+usa `imbuing_slots` (espaços de encanto), `protecao` (texto da proteção, como "5 %"),
+`alcance`, `bonus` e `equipment_movement_speed_to_travel` (velocidade). API: content,
 items, inventory, market, monsters.
 - PK(id)
 ```
-id bigint!, name varchar(100)!, item_type varchar(50)!, friendly_type_name varchar(50)!, description text, image text, level_to_use int!, level_to_do int!, price_to_sell int!, price_to_buy int!, tier_class int, imbuing_slots int, bonus text, protecao text, dropa_de text, mod_na_defesa text, dano_elemental text, duracao_em_minutos text, peso_em_oz numeric(10,2), soul_points text, cargas text, regeneracao_em_segs text, mana_p_fazer text, dano_medio text, spell_words text, alcance text, bonus_de_skill text, localizacao text, mana_por_ataque text, magic_level_p_usar text, tipo text, premium text, efeito text, percentage_hit text, atributos text, equipment_attack int, equipment_defense int, equipment_magic int, equipment_weapon_onehand bool!, equipment_vocation text, equipment_slots int, potion_effect_duration int, potion_heal_amount_paladin int, potion_heal_amount_paladin_premmy int, potion_attack_amount int, potion_defense_amount int, potion_magic_amount int, potion_heal_amount_knight int, potion_heal_amount_knight_premmy int, stackable bool!, food_heal_amount_knight int, food_heal_amount_knight_premmy int, food_heal_amount_paladin int, food_heal_amount_paladin_premmy int, food_heal_amount_sorcerer_druid int, food_heal_amount_sorcerer_druid_premmy int, food_mana_amount_knight int, food_mana_amount_knight_premmy int, food_mana_amount_paladin int, food_mana_amount_paladin_premmy int, food_mana_amount_sorcerer_druid int, food_mana_amount_sorcerer_druid_premmy int, potion_heal_amount_sorcerer_druid int, potion_heal_amount_sorcerer_druid_premmy int, potion_mana_amount_knight int, potion_mana_amount_knight_premmy int, potion_mana_amount_paladin int, potion_mana_amount_paladin_premmy int, potion_mana_amount_sorcerer_druid int, potion_mana_amount_sorcerer_druid_premmy int, equipment_movement_speed_to_travel int, potion_movement_speed_to_travel_amount int, updated_at timestamptz!, status bool!, game_key varchar(64), game_order int, rarity varchar(20), equipment_slot varchar(20), equipment_armor int, max_stack int, max_durability int
+id bigint!, name varchar(100)!, item_type varchar(50)!, friendly_type_name varchar(50)!, description text, image text, level_to_use int!, level_to_do int!, price_to_sell int!, price_to_buy int!, tier_class int, imbuing_slots int, bonus text, protecao text, dropa_de text, mod_na_defesa text, dano_elemental text, duracao_em_minutos text, peso_em_oz numeric(10,2), soul_points text, cargas text, regeneracao_em_segs text, mana_p_fazer text, dano_medio text, spell_words text, alcance text, bonus_de_skill text, localizacao text, mana_por_ataque text, magic_level_p_usar text, tipo text, premium text, efeito text, percentage_hit text, atributos text, equipment_attack int, equipment_defense int, equipment_magic int, equipment_weapon_onehand bool!, equipment_vocation text, equipment_slots int, potion_effect_duration int, potion_heal_amount_paladin int, potion_heal_amount_paladin_premmy int, potion_attack_amount int, potion_defense_amount int, potion_magic_amount int, potion_heal_amount_knight int, potion_heal_amount_knight_premmy int, stackable bool!, food_heal_amount_knight int, food_heal_amount_knight_premmy int, food_heal_amount_paladin int, food_heal_amount_paladin_premmy int, food_heal_amount_sorcerer_druid int, food_heal_amount_sorcerer_druid_premmy int, food_mana_amount_knight int, food_mana_amount_knight_premmy int, food_mana_amount_paladin int, food_mana_amount_paladin_premmy int, food_mana_amount_sorcerer_druid int, food_mana_amount_sorcerer_druid_premmy int, potion_heal_amount_sorcerer_druid int, potion_heal_amount_sorcerer_druid_premmy int, potion_mana_amount_knight int, potion_mana_amount_knight_premmy int, potion_mana_amount_paladin int, potion_mana_amount_paladin_premmy int, potion_mana_amount_sorcerer_druid int, potion_mana_amount_sorcerer_druid_premmy int, equipment_movement_speed_to_travel int, potion_movement_speed_to_travel_amount int, updated_at timestamptz!, status bool!, game_key varchar(64), game_order int, rarity varchar(20), equipment_slot varchar(20), equipment_armor int, max_stack int, max_durability int, dust int
 ```
 
 ### home_spells
@@ -605,9 +620,10 @@ account_id bigint!, day date!
 Quando termina cada encantamento de cada personagem, e em qual item está
 (`item_key`, migração 020). Os tipos, custos e bônus ficam na API
 (ENCHANTMENT_RULES), 400 de ouro e materiais cada: Lâmina ardente na arma (+10% de
-dano; 5 brasa_eterna e 3 presa_afiada), Pele de pedra na armadura (+3 de defesa; 5
-fragmento_de_granito e 3 cristal_do_eco) e Sangue forte na armadura (+40 de vida
-máxima; 5 seiva_rubra e 3 po_de_osso_bento). O bônus só vale enquanto o item está
+dano; 5 cristal_flamejante e 3 marfim_afiado), Pele de pedra na armadura (+3 de defesa; 5
+cerne_petreo e 3 quitina_refrataria) e Sangue forte na armadura (+40 de vida
+máxima; 5 seiva_apodrecida e 3 calice_abencoado). Até a migração 025 eram os 6 materiais
+antigos. O bônus só vale enquanto o item está
 vestido. 6 horas cada, até 12 somando. Migração 018. API: enchantments.
 - PK(player_id, kind); player_id -> home_player (cascade)
 ```

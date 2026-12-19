@@ -1,0 +1,1898 @@
+{
+ "note": "Old item key -> the item that takes its place (migration 025).",
+ "map": {
+  "sword_rusty": "espada_basica",
+  "sword_short": "espada_basica",
+  "sword_steel": "espada_de_espinho",
+  "sword_crimson": "espada_de_madeira",
+  "sword_dusk": "espada_hyliana",
+  "sword_fire": "espada_hyliana",
+  "sword_runic": "espada_do_farao",
+  "sword_celestial": "espada_magica",
+  "axe_hatchet": "machado",
+  "axe": "machado",
+  "axe_executioner": "machado_duplo",
+  "axe_frost": "machado_de_ferro",
+  "axe_dwarven": "machado_real",
+  "club_wood": "maca",
+  "mace": "estrela_da_manha",
+  "hammer_war": "clava_com_espinhos",
+  "hammer_thunder": "clava_com_espinhos",
+  "club_titan": "martelo_do_trovao",
+  "spear": "lanca",
+  "bow": "arco_basico",
+  "crossbow_light": "besta_basica",
+  "spear_royal": "lanca",
+  "bow_elven": "arco_de_aco",
+  "crossbow_heavy": "besta_de_aco",
+  "bow_solar": "arco_do_trovao",
+  "arrow": "flecha_basica",
+  "arrow_sharp": "flecha_basica",
+  "arrow_fire": "flecha_energizada",
+  "bolt": "virote_basico",
+  "bolt_piercing": "virote_congelado",
+  "wand_spark": "varinha_basica",
+  "wand_vortex": "varinha_da_alma",
+  "wand_ember": "varinha_da_alma",
+  "wand_storm": "varinha_magica_nobre",
+  "wand_inferno": "varinha_magica_nobre",
+  "staff_arcane": "varinha_do_dragao",
+  "wand_abyss": "varinha_do_trovao",
+  "rod_moss": "cajado_basico",
+  "rod_frost": "cajado_da_alma",
+  "rod_roots": "cajado_da_alma",
+  "staff_wood": "cajado_magico_nobre",
+  "rod_glacier": "cajado_magico_nobre",
+  "rod_ancient": "cajado_necrotico",
+  "shield_wood": "escudo_basico",
+  "shield_bronze": "escudo_basico",
+  "shield_iron": "escudo_de_ossos",
+  "shield_guardian": "escudo_de_minotauro",
+  "shield_tower": "escudo_de_aco",
+  "shield_dragon": "escudo_de_dragao",
+  "shield_royal": "escudo_matador_de_dragoes",
+  "spellbook": "livro_magico_nobre",
+  "spellbook_tides": "livro_magico_nobre",
+  "spellbook_shadow": "livro_da_alma",
+  "helmet_leather": "capacete_basico",
+  "helmet_bronze": "capacete_de_caveira",
+  "helmet_steel": "capacete_de_minotauro",
+  "helmet_warrior": "capacete_de_aco",
+  "helmet_winged": "capacete_real",
+  "helmet_dragon": "capacete_de_dragao",
+  "hood_mage": "capacete_de_caveira",
+  "hat_wizard": "chapeu_central",
+  "crown_royal": "capacete_do_trovao",
+  "armor_leather": "camiseta_basica",
+  "armor_chain": "camiseta_basica",
+  "armor_bronze": "armadura_de_ossos",
+  "armor_plate": "armadura_de_aco",
+  "armor_elven": "armadura_real",
+  "armor_knight": "armadura_de_aco",
+  "armor_dragon_scale": "armadura_de_dragao",
+  "armor_dragon": "armadura_de_escamas_de_dragao",
+  "robe_mage": "armadura_de_ossos",
+  "robe_arcanist": "tunica_magica_de_minotauro",
+  "robe_ember": "manto_da_terra",
+  "robe_grove": "manto_da_terra",
+  "legs_leather": "calcas_basicas",
+  "legs_chain": "calcas_basicas",
+  "legs_bronze": "calcas_de_minotauro",
+  "legs_plate": "calcas_de_aco",
+  "legs_knight": "calcas_azuis",
+  "legs_rune": "calcas_magicas_nobres",
+  "legs_dragon": "calcas_matadoras_de_dragao",
+  "boots_leather": "botas_basicas",
+  "boots_steel": "botas_de_minotauro",
+  "boots_mage": "botas_de_minotauro",
+  "boots_hare": "botas_de_terra",
+  "boots_winged": "botas_de_relampago",
+  "necklace_silver": "amuleto_de_bronze",
+  "amulet_ruby": "colar_do_dragao",
+  "amulet_guard": "amuleto_azul",
+  "amulet_sapphire": "amuleto_azul",
+  "amulet_star": "colar_da_corrupcao",
+  "ring_silver": "anel_do_tempo",
+  "ring_life": "anel_do_tempo",
+  "ring_energy": "anel_do_dragao",
+  "ring_sword": "anel_do_dragao",
+  "ring_axe": "anel_do_dragao",
+  "ring_club": "anel_do_dragao",
+  "ring_power": "anel_da_natureza",
+  "backpack": "mochila_da_sustentacao",
+  "potion_health": "potion_health",
+  "potion_mana": "potion_mana",
+  "potion_strong_health": "potion_strong_health",
+  "potion_strong_mana": "potion_strong_mana",
+  "potion_antidote": "potion_antidote",
+  "scroll_xp": "scroll_xp",
+  "rope": "rope",
+  "torch": "torch",
+  "brasa_eterna": "cristal_flamejante",
+  "presa_afiada": "marfim_afiado",
+  "fragmento_de_granito": "cerne_petreo",
+  "cristal_do_eco": "quitina_refrataria",
+  "seiva_rubra": "seiva_apodrecida",
+  "po_de_osso_bento": "calice_abencoado"
+ },
+ "old_items": {
+  "sword_rusty": {
+   "name": "Lâmina Enferrujada",
+   "type": "sword",
+   "slot": "weapon",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [
+    "knight"
+   ],
+   "price": 25,
+   "sell": 6,
+   "desc": "Já viu dias melhores, mas ainda corta.",
+   "attack": 7,
+   "defense": 5,
+   "durability": 100
+  },
+  "sword_short": {
+   "name": "Espada Curta",
+   "type": "sword",
+   "slot": "weapon",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [
+    "knight",
+    "paladin"
+   ],
+   "price": 60,
+   "sell": 15,
+   "desc": "Lâmina simples de ferro, boa para quem está começando.",
+   "attack": 10,
+   "defense": 8,
+   "durability": 100
+  },
+  "sword_steel": {
+   "name": "Espada de Aço",
+   "type": "sword",
+   "slot": "weapon",
+   "rarity": "uncommon",
+   "level": 8,
+   "vocations": [
+    "knight"
+   ],
+   "price": 420,
+   "sell": 105,
+   "desc": "Forjada nas oficinas da cidade, equilibrada e resistente.",
+   "attack": 16,
+   "defense": 12,
+   "durability": 150
+  },
+  "sword_crimson": {
+   "name": "Sabre Rubro",
+   "type": "sword",
+   "slot": "weapon",
+   "rarity": "uncommon",
+   "level": 20,
+   "vocations": [
+    "knight"
+   ],
+   "price": 1500,
+   "sell": 375,
+   "desc": "Curvo e rápido, pintado com o sangue de batalhas antigas.",
+   "attack": 24,
+   "defense": 16,
+   "durability": 150
+  },
+  "sword_dusk": {
+   "name": "Espada do Crepúsculo",
+   "type": "sword",
+   "slot": "weapon",
+   "rarity": "rare",
+   "level": 35,
+   "vocations": [
+    "knight"
+   ],
+   "price": 4200,
+   "sell": 1050,
+   "desc": "Brilha fraco quando o sol se põe.",
+   "attack": 32,
+   "defense": 20,
+   "bonus": "+1 espada",
+   "durability": 200
+  },
+  "sword_fire": {
+   "name": "Lâmina Flamejante",
+   "type": "sword",
+   "slot": "weapon",
+   "rarity": "epic",
+   "level": 45,
+   "vocations": [
+    "knight"
+   ],
+   "price": 9000,
+   "sell": 2250,
+   "desc": "O metal nunca esfria. Queima quem estiver no caminho.",
+   "attack": 38,
+   "defense": 22,
+   "element": "Fogo +8",
+   "durability": 300
+  },
+  "sword_runic": {
+   "name": "Montante Rúnico",
+   "type": "sword",
+   "slot": "weapon",
+   "rarity": "epic",
+   "level": 60,
+   "vocations": [
+    "knight"
+   ],
+   "price": 16000,
+   "sell": 4000,
+   "desc": "Runas antigas correm pela lâmina de duas mãos.",
+   "attack": 44,
+   "defense": 26,
+   "hands": 2,
+   "durability": 300
+  },
+  "sword_celestial": {
+   "name": "Espada Celestial",
+   "type": "sword",
+   "slot": "weapon",
+   "rarity": "legendary",
+   "level": 80,
+   "vocations": [
+    "knight"
+   ],
+   "price": 40000,
+   "sell": 10000,
+   "desc": "Dizem que caiu do céu numa noite sem lua.",
+   "attack": 50,
+   "defense": 32,
+   "bonus": "+3 espada",
+   "durability": 400
+  },
+  "axe_hatchet": {
+   "name": "Machadinha",
+   "type": "axe",
+   "slot": "weapon",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [
+    "knight"
+   ],
+   "price": 40,
+   "sell": 10,
+   "desc": "Corta lenha e, às vezes, goblins.",
+   "attack": 9,
+   "defense": 5,
+   "durability": 100
+  },
+  "axe": {
+   "name": "Machado de Batalha",
+   "type": "axe",
+   "slot": "weapon",
+   "rarity": "uncommon",
+   "level": 12,
+   "vocations": [
+    "knight"
+   ],
+   "price": 640,
+   "sell": 160,
+   "desc": "Pesado, mas abre caminho entre escudos.",
+   "attack": 20,
+   "defense": 10,
+   "durability": 150
+  },
+  "axe_executioner": {
+   "name": "Machado do Carrasco",
+   "type": "axe",
+   "slot": "weapon",
+   "rarity": "rare",
+   "level": 25,
+   "vocations": [
+    "knight"
+   ],
+   "price": 2400,
+   "sell": 600,
+   "desc": "Ninguém gosta de ver esse machado de perto.",
+   "attack": 28,
+   "defense": 12,
+   "hands": 2,
+   "durability": 200
+  },
+  "axe_frost": {
+   "name": "Machado Glacial",
+   "type": "axe",
+   "slot": "weapon",
+   "rarity": "rare",
+   "level": 40,
+   "vocations": [
+    "knight"
+   ],
+   "price": 6200,
+   "sell": 1550,
+   "desc": "Deixa uma trilha de gelo a cada golpe.",
+   "attack": 34,
+   "defense": 16,
+   "element": "Gelo +6",
+   "durability": 200
+  },
+  "axe_dwarven": {
+   "name": "Ceifador Anão",
+   "type": "axe",
+   "slot": "weapon",
+   "rarity": "legendary",
+   "level": 70,
+   "vocations": [
+    "knight"
+   ],
+   "price": 32000,
+   "sell": 8000,
+   "desc": "Obra-prima das forjas sob a montanha.",
+   "attack": 47,
+   "defense": 24,
+   "bonus": "+3 machado",
+   "durability": 400
+  },
+  "club_wood": {
+   "name": "Clava de Madeira",
+   "type": "club",
+   "slot": "weapon",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [
+    "knight"
+   ],
+   "price": 30,
+   "sell": 8,
+   "desc": "Um galho grosso e muita vontade.",
+   "attack": 8,
+   "defense": 6,
+   "durability": 100
+  },
+  "mace": {
+   "name": "Maça Cravejada",
+   "type": "club",
+   "slot": "weapon",
+   "rarity": "uncommon",
+   "level": 15,
+   "vocations": [
+    "knight"
+   ],
+   "price": 1100,
+   "sell": 275,
+   "desc": "Cravos de aço que amassam qualquer armadura.",
+   "attack": 22,
+   "defense": 14,
+   "durability": 150
+  },
+  "hammer_war": {
+   "name": "Martelo de Guerra",
+   "type": "club",
+   "slot": "weapon",
+   "rarity": "rare",
+   "level": 30,
+   "vocations": [
+    "knight"
+   ],
+   "price": 3600,
+   "sell": 900,
+   "desc": "Faz tremer o chão a cada golpe.",
+   "attack": 30,
+   "defense": 18,
+   "hands": 2,
+   "durability": 200
+  },
+  "hammer_thunder": {
+   "name": "Martelo Trovejante",
+   "type": "club",
+   "slot": "weapon",
+   "rarity": "epic",
+   "level": 50,
+   "vocations": [
+    "knight"
+   ],
+   "price": 12000,
+   "sell": 3000,
+   "desc": "Faíscas saltam da cabeça do martelo.",
+   "attack": 40,
+   "defense": 22,
+   "element": "Energia +8",
+   "durability": 300
+  },
+  "club_titan": {
+   "name": "Clava do Titã",
+   "type": "club",
+   "slot": "weapon",
+   "rarity": "legendary",
+   "level": 75,
+   "vocations": [
+    "knight"
+   ],
+   "price": 36000,
+   "sell": 9000,
+   "desc": "Só os mais fortes conseguem erguê-la.",
+   "attack": 48,
+   "defense": 28,
+   "bonus": "+3 clava",
+   "durability": 400
+  },
+  "spear": {
+   "name": "Lança",
+   "type": "distance",
+   "slot": "weapon",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [
+    "paladin"
+   ],
+   "price": 20,
+   "sell": 5,
+   "desc": "Pode ser arremessada e recolhida depois.",
+   "attack": 12,
+   "range": 4,
+   "durability": 100
+  },
+  "bow": {
+   "name": "Arco de Caça",
+   "type": "distance",
+   "slot": "weapon",
+   "rarity": "common",
+   "level": 5,
+   "vocations": [
+    "paladin"
+   ],
+   "price": 300,
+   "sell": 75,
+   "desc": "Madeira flexível e corda trançada. Usa flechas.",
+   "attack": 14,
+   "range": 6,
+   "hands": 2,
+   "durability": 100
+  },
+  "crossbow_light": {
+   "name": "Besta Leve",
+   "type": "distance",
+   "slot": "weapon",
+   "rarity": "uncommon",
+   "level": 15,
+   "vocations": [
+    "paladin"
+   ],
+   "price": 900,
+   "sell": 225,
+   "desc": "Dispara virotes com força e precisão.",
+   "attack": 18,
+   "range": 6,
+   "hands": 2,
+   "durability": 150
+  },
+  "spear_royal": {
+   "name": "Lança Real",
+   "type": "distance",
+   "slot": "weapon",
+   "rarity": "uncommon",
+   "level": 25,
+   "vocations": [
+    "paladin"
+   ],
+   "price": 1800,
+   "sell": 450,
+   "desc": "A lança da guarda do rei.",
+   "attack": 30,
+   "range": 4,
+   "durability": 150
+  },
+  "bow_elven": {
+   "name": "Arco Élfico",
+   "type": "distance",
+   "slot": "weapon",
+   "rarity": "rare",
+   "level": 30,
+   "vocations": [
+    "paladin"
+   ],
+   "price": 5200,
+   "sell": 1300,
+   "desc": "Leve como uma pena, preciso como um falcão.",
+   "attack": 24,
+   "range": 7,
+   "hands": 2,
+   "bonus": "+2 distância",
+   "durability": 200
+  },
+  "crossbow_heavy": {
+   "name": "Besta Pesada",
+   "type": "distance",
+   "slot": "weapon",
+   "rarity": "rare",
+   "level": 45,
+   "vocations": [
+    "paladin"
+   ],
+   "price": 9800,
+   "sell": 2450,
+   "desc": "Atravessa armaduras de placas.",
+   "attack": 30,
+   "range": 6,
+   "hands": 2,
+   "durability": 200
+  },
+  "bow_solar": {
+   "name": "Arco Solar",
+   "type": "distance",
+   "slot": "weapon",
+   "rarity": "legendary",
+   "level": 70,
+   "vocations": [
+    "paladin"
+   ],
+   "price": 34000,
+   "sell": 8500,
+   "desc": "Feito para caçar criaturas das trevas.",
+   "attack": 38,
+   "range": 7,
+   "hands": 2,
+   "element": "Sagrado +8",
+   "durability": 400
+  },
+  "arrow": {
+   "name": "Flecha",
+   "type": "ammo",
+   "slot": "ammo",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [
+    "paladin"
+   ],
+   "price": 3,
+   "sell": 1,
+   "desc": "Ponta de ferro e penas vermelhas.",
+   "attack": 25,
+   "stack": 100
+  },
+  "arrow_sharp": {
+   "name": "Flecha Afiada",
+   "type": "ammo",
+   "slot": "ammo",
+   "rarity": "uncommon",
+   "level": 20,
+   "vocations": [
+    "paladin"
+   ],
+   "price": 8,
+   "sell": 2,
+   "desc": "Ponta afiada que fura escudos de couro.",
+   "attack": 35,
+   "stack": 100
+  },
+  "arrow_fire": {
+   "name": "Flecha Flamejante",
+   "type": "ammo",
+   "slot": "ammo",
+   "rarity": "rare",
+   "level": 40,
+   "vocations": [
+    "paladin"
+   ],
+   "price": 14,
+   "sell": 4,
+   "desc": "Acende ao sair do arco.",
+   "attack": 30,
+   "stack": 100,
+   "element": "Fogo +12"
+  },
+  "bolt": {
+   "name": "Virote",
+   "type": "ammo",
+   "slot": "ammo",
+   "rarity": "common",
+   "level": 15,
+   "vocations": [
+    "paladin"
+   ],
+   "price": 4,
+   "sell": 1,
+   "desc": "Curto e pesado, feito para bestas.",
+   "attack": 30,
+   "stack": 100
+  },
+  "bolt_piercing": {
+   "name": "Virote Perfurante",
+   "type": "ammo",
+   "slot": "ammo",
+   "rarity": "rare",
+   "level": 40,
+   "vocations": [
+    "paladin"
+   ],
+   "price": 12,
+   "sell": 3,
+   "desc": "Atravessa até armadura de dragão.",
+   "attack": 42,
+   "stack": 100
+  },
+  "wand_spark": {
+   "name": "Varinha de Faíscas",
+   "type": "wand",
+   "slot": "weapon",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [
+    "sorcerer"
+   ],
+   "price": 200,
+   "sell": 50,
+   "desc": "Solta pequenas faíscas azuis.",
+   "damage": "8-18",
+   "element": "Energia",
+   "range": 3,
+   "durability": 100
+  },
+  "wand_vortex": {
+   "name": "Varinha do Vórtice",
+   "type": "wand",
+   "slot": "weapon",
+   "rarity": "uncommon",
+   "level": 13,
+   "vocations": [
+    "sorcerer"
+   ],
+   "price": 900,
+   "sell": 225,
+   "desc": "Gira o ar em pequenos redemoinhos.",
+   "damage": "13-25",
+   "element": "Energia",
+   "range": 3,
+   "durability": 150
+  },
+  "wand_ember": {
+   "name": "Varinha das Brasas",
+   "type": "wand",
+   "slot": "weapon",
+   "rarity": "uncommon",
+   "level": 19,
+   "vocations": [
+    "sorcerer"
+   ],
+   "price": 1900,
+   "sell": 475,
+   "desc": "A ponta brilha como carvão aceso.",
+   "damage": "18-34",
+   "element": "Fogo",
+   "range": 3,
+   "durability": 150
+  },
+  "wand_storm": {
+   "name": "Varinha da Tempestade",
+   "type": "wand",
+   "slot": "weapon",
+   "rarity": "rare",
+   "level": 26,
+   "vocations": [
+    "sorcerer"
+   ],
+   "price": 4200,
+   "sell": 1050,
+   "desc": "Raios presos em cristal violeta.",
+   "damage": "24-42",
+   "element": "Energia",
+   "range": 3,
+   "durability": 200
+  },
+  "wand_inferno": {
+   "name": "Varinha do Inferno",
+   "type": "wand",
+   "slot": "weapon",
+   "rarity": "rare",
+   "level": 33,
+   "vocations": [
+    "sorcerer"
+   ],
+   "price": 7200,
+   "sell": 1800,
+   "desc": "Quente demais para segurar sem luvas.",
+   "damage": "30-50",
+   "element": "Fogo",
+   "range": 3,
+   "durability": 200
+  },
+  "staff_arcane": {
+   "name": "Cajado Arcano",
+   "type": "wand",
+   "slot": "weapon",
+   "rarity": "epic",
+   "level": 45,
+   "vocations": [
+    "sorcerer"
+   ],
+   "price": 15000,
+   "sell": 3750,
+   "desc": "Concentra energia arcana em um cristal violeta.",
+   "damage": "38-62",
+   "element": "Morte",
+   "range": 3,
+   "hands": 2,
+   "durability": 300
+  },
+  "wand_abyss": {
+   "name": "Varinha Abissal",
+   "type": "wand",
+   "slot": "weapon",
+   "rarity": "legendary",
+   "level": 65,
+   "vocations": [
+    "sorcerer"
+   ],
+   "price": 38000,
+   "sell": 9500,
+   "desc": "Sussurra em línguas esquecidas.",
+   "damage": "48-78",
+   "element": "Morte",
+   "range": 4,
+   "durability": 400
+  },
+  "rod_moss": {
+   "name": "Bastão de Musgo",
+   "type": "rod",
+   "slot": "weapon",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [
+    "druid"
+   ],
+   "price": 200,
+   "sell": 50,
+   "desc": "Ainda cresce musgo nele.",
+   "damage": "8-18",
+   "element": "Terra",
+   "range": 3,
+   "durability": 100
+  },
+  "rod_frost": {
+   "name": "Bastão Gélido",
+   "type": "rod",
+   "slot": "weapon",
+   "rarity": "uncommon",
+   "level": 13,
+   "vocations": [
+    "druid"
+   ],
+   "price": 900,
+   "sell": 225,
+   "desc": "Frio ao toque, mesmo no verão.",
+   "damage": "13-25",
+   "element": "Gelo",
+   "range": 3,
+   "durability": 150
+  },
+  "rod_roots": {
+   "name": "Bastão das Raízes",
+   "type": "rod",
+   "slot": "weapon",
+   "rarity": "uncommon",
+   "level": 19,
+   "vocations": [
+    "druid"
+   ],
+   "price": 1900,
+   "sell": 475,
+   "desc": "Raízes se enrolam no cabo.",
+   "damage": "18-34",
+   "element": "Terra",
+   "range": 3,
+   "durability": 150
+  },
+  "staff_wood": {
+   "name": "Cajado da Floresta",
+   "type": "rod",
+   "slot": "weapon",
+   "rarity": "rare",
+   "level": 26,
+   "vocations": [
+    "druid"
+   ],
+   "price": 4200,
+   "sell": 1050,
+   "desc": "Uma esmeralda viva pulsa no topo do cajado.",
+   "damage": "24-42",
+   "element": "Terra",
+   "range": 3,
+   "bonus": "+8% cura",
+   "durability": 200
+  },
+  "rod_glacier": {
+   "name": "Bastão Glacial",
+   "type": "rod",
+   "slot": "weapon",
+   "rarity": "rare",
+   "level": 33,
+   "vocations": [
+    "druid"
+   ],
+   "price": 7200,
+   "sell": 1800,
+   "desc": "Congela o ar ao redor do alvo.",
+   "damage": "30-50",
+   "element": "Gelo",
+   "range": 3,
+   "durability": 200
+  },
+  "rod_ancient": {
+   "name": "Bastão Ancestral",
+   "type": "rod",
+   "slot": "weapon",
+   "rarity": "legendary",
+   "level": 65,
+   "vocations": [
+    "druid"
+   ],
+   "price": 38000,
+   "sell": 9500,
+   "desc": "Passado de druida em druida por mil anos.",
+   "damage": "48-78",
+   "element": "Terra",
+   "range": 4,
+   "durability": 400
+  },
+  "shield_wood": {
+   "name": "Escudo de Madeira",
+   "type": "shield",
+   "slot": "shield",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [
+    "knight",
+    "paladin"
+   ],
+   "price": 40,
+   "sell": 10,
+   "desc": "Tábuas reforçadas com um disco de ferro.",
+   "defense": 10,
+   "durability": 100
+  },
+  "shield_bronze": {
+   "name": "Escudo de Bronze",
+   "type": "shield",
+   "slot": "shield",
+   "rarity": "common",
+   "level": 5,
+   "vocations": [
+    "knight",
+    "paladin"
+   ],
+   "price": 180,
+   "sell": 45,
+   "desc": "Redondo e brilhante.",
+   "defense": 14,
+   "durability": 100
+  },
+  "shield_iron": {
+   "name": "Escudo de Ferro",
+   "type": "shield",
+   "slot": "shield",
+   "rarity": "uncommon",
+   "level": 10,
+   "vocations": [
+    "knight",
+    "paladin"
+   ],
+   "price": 520,
+   "sell": 130,
+   "desc": "Chapa grossa que segura golpes pesados.",
+   "defense": 18,
+   "durability": 150
+  },
+  "shield_guardian": {
+   "name": "Escudo do Guardião",
+   "type": "shield",
+   "slot": "shield",
+   "rarity": "uncommon",
+   "level": 20,
+   "vocations": [
+    "knight",
+    "paladin"
+   ],
+   "price": 1600,
+   "sell": 400,
+   "desc": "Usado pelos guardas dos portões.",
+   "defense": 23,
+   "durability": 150
+  },
+  "shield_tower": {
+   "name": "Escudo de Torre",
+   "type": "shield",
+   "slot": "shield",
+   "rarity": "rare",
+   "level": 30,
+   "vocations": [
+    "knight"
+   ],
+   "price": 4200,
+   "sell": 1050,
+   "desc": "Grande como uma porta.",
+   "defense": 28,
+   "durability": 200
+  },
+  "shield_dragon": {
+   "name": "Escudo do Dragão",
+   "type": "shield",
+   "slot": "shield",
+   "rarity": "epic",
+   "level": 45,
+   "vocations": [
+    "knight",
+    "paladin"
+   ],
+   "price": 11000,
+   "sell": 2750,
+   "desc": "Feito com escamas de um dragão verde.",
+   "defense": 33,
+   "bonus": "+5% resistência a fogo",
+   "durability": 300
+  },
+  "shield_royal": {
+   "name": "Escudo Real",
+   "type": "shield",
+   "slot": "shield",
+   "rarity": "legendary",
+   "level": 70,
+   "vocations": [
+    "knight",
+    "paladin"
+   ],
+   "price": 32000,
+   "sell": 8000,
+   "desc": "Carrega o brasão da antiga guarda do reino.",
+   "defense": 38,
+   "bonus": "+5% resistência a tudo",
+   "durability": 400
+  },
+  "spellbook": {
+   "name": "Grimório",
+   "type": "spellbook",
+   "slot": "shield",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [
+    "sorcerer",
+    "druid"
+   ],
+   "price": 150,
+   "sell": 38,
+   "desc": "Feitiços básicos anotados à mão.",
+   "defense": 8,
+   "bonus": "+5 mana",
+   "durability": 100
+  },
+  "spellbook_tides": {
+   "name": "Grimório das Marés",
+   "type": "spellbook",
+   "slot": "shield",
+   "rarity": "rare",
+   "level": 30,
+   "vocations": [
+    "sorcerer",
+    "druid"
+   ],
+   "price": 6000,
+   "sell": 1500,
+   "desc": "As páginas nunca secam.",
+   "defense": 16,
+   "bonus": "+3 nível mágico",
+   "durability": 200
+  },
+  "spellbook_shadow": {
+   "name": "Tomo das Sombras",
+   "type": "spellbook",
+   "slot": "shield",
+   "rarity": "epic",
+   "level": 55,
+   "vocations": [
+    "sorcerer",
+    "druid"
+   ],
+   "price": 18000,
+   "sell": 4500,
+   "desc": "Escrito com tinta que não reflete luz.",
+   "defense": 20,
+   "bonus": "+5 nível mágico",
+   "durability": 300
+  },
+  "helmet_leather": {
+   "name": "Capacete de Couro",
+   "type": "head",
+   "slot": "head",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [],
+   "price": 25,
+   "sell": 6,
+   "desc": "Couro curtido que protege de arranhões.",
+   "armor": 1,
+   "durability": 100
+  },
+  "helmet_bronze": {
+   "name": "Capacete de Bronze",
+   "type": "head",
+   "slot": "head",
+   "rarity": "common",
+   "level": 5,
+   "vocations": [
+    "knight",
+    "paladin"
+   ],
+   "price": 160,
+   "sell": 40,
+   "desc": "Simples, mas segura uma pancada.",
+   "armor": 3,
+   "durability": 100
+  },
+  "helmet_steel": {
+   "name": "Elmo de Aço",
+   "type": "head",
+   "slot": "head",
+   "rarity": "uncommon",
+   "level": 15,
+   "vocations": [
+    "knight",
+    "paladin"
+   ],
+   "price": 1100,
+   "sell": 275,
+   "desc": "Elmo com viseira e uma pluma vermelha.",
+   "armor": 6,
+   "durability": 150
+  },
+  "helmet_warrior": {
+   "name": "Elmo do Guerreiro",
+   "type": "head",
+   "slot": "head",
+   "rarity": "rare",
+   "level": 30,
+   "vocations": [
+    "knight"
+   ],
+   "price": 5000,
+   "sell": 1250,
+   "desc": "Chifres de touro sobre aço escurecido.",
+   "armor": 8,
+   "bonus": "+1 espada, machado e clava",
+   "durability": 200
+  },
+  "helmet_winged": {
+   "name": "Elmo Alado",
+   "type": "head",
+   "slot": "head",
+   "rarity": "rare",
+   "level": 35,
+   "vocations": [
+    "paladin"
+   ],
+   "price": 6200,
+   "sell": 1550,
+   "desc": "Asas prateadas que cortam o vento.",
+   "armor": 7,
+   "bonus": "+2 distância",
+   "durability": 200
+  },
+  "helmet_dragon": {
+   "name": "Elmo do Dragão",
+   "type": "head",
+   "slot": "head",
+   "rarity": "epic",
+   "level": 50,
+   "vocations": [
+    "knight",
+    "paladin"
+   ],
+   "price": 14000,
+   "sell": 3500,
+   "desc": "Moldado no crânio de um dragão jovem.",
+   "armor": 10,
+   "durability": 300
+  },
+  "hood_mage": {
+   "name": "Capuz Místico",
+   "type": "head",
+   "slot": "head",
+   "rarity": "common",
+   "level": 8,
+   "vocations": [
+    "sorcerer",
+    "druid"
+   ],
+   "price": 380,
+   "sell": 95,
+   "desc": "Tecido encantado que guarda energia mágica.",
+   "armor": 2,
+   "bonus": "+5 mana",
+   "durability": 100
+  },
+  "hat_wizard": {
+   "name": "Chapéu do Mago",
+   "type": "head",
+   "slot": "head",
+   "rarity": "uncommon",
+   "level": 15,
+   "vocations": [
+    "sorcerer",
+    "druid"
+   ],
+   "price": 1400,
+   "sell": 350,
+   "desc": "Pontudo e cheio de estrelas bordadas.",
+   "armor": 2,
+   "bonus": "+1 nível mágico",
+   "durability": 150
+  },
+  "crown_royal": {
+   "name": "Coroa Real",
+   "type": "head",
+   "slot": "head",
+   "rarity": "legendary",
+   "level": 60,
+   "vocations": [],
+   "price": 30000,
+   "sell": 7500,
+   "desc": "Já repousou sobre a cabeça de três reis.",
+   "armor": 8,
+   "bonus": "+10% vida",
+   "durability": 400
+  },
+  "armor_leather": {
+   "name": "Armadura de Couro",
+   "type": "body",
+   "slot": "body",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [],
+   "price": 70,
+   "sell": 18,
+   "desc": "Leve e confortável para longas caçadas.",
+   "armor": 4,
+   "durability": 100
+  },
+  "armor_chain": {
+   "name": "Cota de Malha",
+   "type": "body",
+   "slot": "body",
+   "rarity": "common",
+   "level": 5,
+   "vocations": [
+    "knight",
+    "paladin"
+   ],
+   "price": 300,
+   "sell": 75,
+   "desc": "Milhares de anéis de ferro entrelaçados.",
+   "armor": 6,
+   "durability": 100
+  },
+  "armor_bronze": {
+   "name": "Armadura de Bronze",
+   "type": "body",
+   "slot": "body",
+   "rarity": "uncommon",
+   "level": 12,
+   "vocations": [
+    "knight",
+    "paladin"
+   ],
+   "price": 900,
+   "sell": 225,
+   "desc": "Brilha ao sol e assusta lobos.",
+   "armor": 8,
+   "durability": 150
+  },
+  "armor_plate": {
+   "name": "Armadura de Placas",
+   "type": "body",
+   "slot": "body",
+   "rarity": "uncommon",
+   "level": 20,
+   "vocations": [
+    "knight"
+   ],
+   "price": 2200,
+   "sell": 550,
+   "desc": "Placas de aço sobrepostas. Pesada e muito segura.",
+   "armor": 10,
+   "durability": 150
+  },
+  "armor_elven": {
+   "name": "Armadura Élfica",
+   "type": "body",
+   "slot": "body",
+   "rarity": "rare",
+   "level": 25,
+   "vocations": [
+    "paladin"
+   ],
+   "price": 3600,
+   "sell": 900,
+   "desc": "Folhas de prata costuradas em couro fino.",
+   "armor": 9,
+   "bonus": "+1 distância",
+   "durability": 200
+  },
+  "armor_knight": {
+   "name": "Armadura do Cavaleiro",
+   "type": "body",
+   "slot": "body",
+   "rarity": "rare",
+   "level": 35,
+   "vocations": [
+    "knight"
+   ],
+   "price": 7200,
+   "sell": 1800,
+   "desc": "Usada pela ordem dos cavaleiros do norte.",
+   "armor": 12,
+   "bonus": "+1 espada",
+   "durability": 200
+  },
+  "armor_dragon_scale": {
+   "name": "Armadura de Escamas",
+   "type": "body",
+   "slot": "body",
+   "rarity": "epic",
+   "level": 50,
+   "vocations": [
+    "knight",
+    "paladin"
+   ],
+   "price": 16000,
+   "sell": 4000,
+   "desc": "Escamas verdes que resistem ao fogo.",
+   "armor": 14,
+   "durability": 300
+  },
+  "armor_dragon": {
+   "name": "Armadura do Dragão",
+   "type": "body",
+   "slot": "body",
+   "rarity": "legendary",
+   "level": 70,
+   "vocations": [
+    "knight"
+   ],
+   "price": 40000,
+   "sell": 10000,
+   "desc": "Forjada no fôlego de um dragão ancião.",
+   "armor": 16,
+   "bonus": "+5% resistência a tudo",
+   "durability": 400
+  },
+  "robe_mage": {
+   "name": "Manto Azul",
+   "type": "body",
+   "slot": "body",
+   "rarity": "uncommon",
+   "level": 10,
+   "vocations": [
+    "sorcerer",
+    "druid"
+   ],
+   "price": 640,
+   "sell": 160,
+   "desc": "Bordado com fios de ouro e runas de proteção.",
+   "armor": 5,
+   "bonus": "+10 mana",
+   "durability": 150
+  },
+  "robe_arcanist": {
+   "name": "Túnica do Arcanista",
+   "type": "body",
+   "slot": "body",
+   "rarity": "rare",
+   "level": 30,
+   "vocations": [
+    "sorcerer",
+    "druid"
+   ],
+   "price": 6400,
+   "sell": 1600,
+   "desc": "Tecida com fios de luz da lua.",
+   "armor": 8,
+   "bonus": "+2 nível mágico",
+   "durability": 200
+  },
+  "robe_ember": {
+   "name": "Manto das Brasas",
+   "type": "body",
+   "slot": "body",
+   "rarity": "epic",
+   "level": 50,
+   "vocations": [
+    "sorcerer"
+   ],
+   "price": 15000,
+   "sell": 3750,
+   "desc": "Está sempre morno ao toque.",
+   "armor": 10,
+   "bonus": "+8% dano de fogo",
+   "durability": 300
+  },
+  "robe_grove": {
+   "name": "Manto do Bosque",
+   "type": "body",
+   "slot": "body",
+   "rarity": "epic",
+   "level": 50,
+   "vocations": [
+    "druid"
+   ],
+   "price": 15000,
+   "sell": 3750,
+   "desc": "Pequenas flores nascem na barra.",
+   "armor": 10,
+   "bonus": "+8% cura",
+   "durability": 300
+  },
+  "legs_leather": {
+   "name": "Calça de Couro",
+   "type": "legs",
+   "slot": "legs",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [],
+   "price": 30,
+   "sell": 8,
+   "desc": "Proteção básica para as pernas.",
+   "armor": 1,
+   "durability": 100
+  },
+  "legs_chain": {
+   "name": "Calça de Malha",
+   "type": "legs",
+   "slot": "legs",
+   "rarity": "common",
+   "level": 5,
+   "vocations": [
+    "knight",
+    "paladin"
+   ],
+   "price": 220,
+   "sell": 55,
+   "desc": "Anéis de ferro do joelho para baixo.",
+   "armor": 3,
+   "durability": 100
+  },
+  "legs_bronze": {
+   "name": "Calça de Bronze",
+   "type": "legs",
+   "slot": "legs",
+   "rarity": "uncommon",
+   "level": 12,
+   "vocations": [
+    "knight",
+    "paladin"
+   ],
+   "price": 700,
+   "sell": 175,
+   "desc": "Combina com a armadura de bronze.",
+   "armor": 5,
+   "durability": 150
+  },
+  "legs_plate": {
+   "name": "Calça de Placas",
+   "type": "legs",
+   "slot": "legs",
+   "rarity": "uncommon",
+   "level": 20,
+   "vocations": [
+    "knight"
+   ],
+   "price": 1600,
+   "sell": 400,
+   "desc": "Combina com a armadura de placas.",
+   "armor": 7,
+   "durability": 150
+  },
+  "legs_knight": {
+   "name": "Calça do Cavaleiro",
+   "type": "legs",
+   "slot": "legs",
+   "rarity": "rare",
+   "level": 35,
+   "vocations": [
+    "knight"
+   ],
+   "price": 5200,
+   "sell": 1300,
+   "desc": "Parte do traje da ordem do norte.",
+   "armor": 8,
+   "durability": 200
+  },
+  "legs_rune": {
+   "name": "Calça Rúnica",
+   "type": "legs",
+   "slot": "legs",
+   "rarity": "rare",
+   "level": 30,
+   "vocations": [
+    "sorcerer",
+    "druid"
+   ],
+   "price": 5000,
+   "sell": 1250,
+   "desc": "Runas que brilham ao andar.",
+   "armor": 6,
+   "bonus": "+1 nível mágico",
+   "durability": 200
+  },
+  "legs_dragon": {
+   "name": "Calça do Dragão",
+   "type": "legs",
+   "slot": "legs",
+   "rarity": "legendary",
+   "level": 70,
+   "vocations": [
+    "knight",
+    "paladin"
+   ],
+   "price": 34000,
+   "sell": 8500,
+   "desc": "Escamas que nunca arranham.",
+   "armor": 10,
+   "durability": 400
+  },
+  "boots_leather": {
+   "name": "Botas de Couro",
+   "type": "boots",
+   "slot": "boots",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [],
+   "price": 20,
+   "sell": 5,
+   "desc": "Solado firme para andar longe.",
+   "armor": 1,
+   "durability": 100
+  },
+  "boots_steel": {
+   "name": "Botas de Aço",
+   "type": "boots",
+   "slot": "boots",
+   "rarity": "uncommon",
+   "level": 12,
+   "vocations": [
+    "knight",
+    "paladin"
+   ],
+   "price": 700,
+   "sell": 175,
+   "desc": "Biqueira de aço e passos firmes.",
+   "armor": 3,
+   "durability": 150
+  },
+  "boots_mage": {
+   "name": "Botas do Mago",
+   "type": "boots",
+   "slot": "boots",
+   "rarity": "uncommon",
+   "level": 15,
+   "vocations": [
+    "sorcerer",
+    "druid"
+   ],
+   "price": 1200,
+   "sell": 300,
+   "desc": "Macias e encantadas.",
+   "armor": 2,
+   "bonus": "Regenera 2 mana/s",
+   "durability": 150
+  },
+  "boots_hare": {
+   "name": "Botas da Lebre",
+   "type": "boots",
+   "slot": "boots",
+   "rarity": "rare",
+   "level": 30,
+   "vocations": [],
+   "price": 6000,
+   "sell": 1500,
+   "desc": "Quem usa nunca chega atrasado.",
+   "armor": 1,
+   "bonus": "+20 velocidade",
+   "durability": 200
+  },
+  "boots_winged": {
+   "name": "Botas Aladas",
+   "type": "boots",
+   "slot": "boots",
+   "rarity": "legendary",
+   "level": 60,
+   "vocations": [],
+   "price": 28000,
+   "sell": 7000,
+   "desc": "Parecem flutuar acima do chão.",
+   "armor": 3,
+   "bonus": "+30 velocidade",
+   "durability": 400
+  },
+  "necklace_silver": {
+   "name": "Colar de Prata",
+   "type": "amulet",
+   "slot": "amulet",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [],
+   "price": 120,
+   "sell": 30,
+   "desc": "Um presente de alguém que ficou para trás.",
+   "armor": 1
+  },
+  "amulet_ruby": {
+   "name": "Amuleto de Rubi",
+   "type": "amulet",
+   "slot": "amulet",
+   "rarity": "uncommon",
+   "level": 15,
+   "vocations": [],
+   "price": 1300,
+   "sell": 325,
+   "desc": "A pedra aquece quando o perigo se aproxima.",
+   "armor": 1,
+   "bonus": "+20 vida"
+  },
+  "amulet_guard": {
+   "name": "Amuleto da Proteção",
+   "type": "amulet",
+   "slot": "amulet",
+   "rarity": "rare",
+   "level": 25,
+   "vocations": [],
+   "price": 4000,
+   "sell": 1000,
+   "desc": "Absorve parte de cada golpe.",
+   "armor": 2,
+   "bonus": "-5% dano físico"
+  },
+  "amulet_sapphire": {
+   "name": "Amuleto de Safira",
+   "type": "amulet",
+   "slot": "amulet",
+   "rarity": "rare",
+   "level": 25,
+   "vocations": [
+    "sorcerer",
+    "druid"
+   ],
+   "price": 3600,
+   "sell": 900,
+   "desc": "Guarda o brilho de um lago congelado.",
+   "armor": 2,
+   "bonus": "+40 mana"
+  },
+  "amulet_star": {
+   "name": "Amuleto Estelar",
+   "type": "amulet",
+   "slot": "amulet",
+   "rarity": "legendary",
+   "level": 60,
+   "vocations": [],
+   "price": 30000,
+   "sell": 7500,
+   "desc": "Uma estrela presa em ouro.",
+   "armor": 3,
+   "bonus": "-8% dano de todos os tipos"
+  },
+  "ring_silver": {
+   "name": "Anel de Prata",
+   "type": "ring",
+   "slot": "ring",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [],
+   "price": 80,
+   "sell": 20,
+   "desc": "Simples e bonito.",
+   "bonus": "+5 vida"
+  },
+  "ring_life": {
+   "name": "Anel da Vida",
+   "type": "ring",
+   "slot": "ring",
+   "rarity": "uncommon",
+   "level": 5,
+   "vocations": [],
+   "price": 450,
+   "sell": 112,
+   "desc": "Uma pequena esmeralda que acelera a cura.",
+   "bonus": "Regenera 2 vida/s"
+  },
+  "ring_energy": {
+   "name": "Anel de Energia",
+   "type": "ring",
+   "slot": "ring",
+   "rarity": "uncommon",
+   "level": 10,
+   "vocations": [
+    "sorcerer",
+    "druid"
+   ],
+   "price": 900,
+   "sell": 225,
+   "desc": "Formiga na ponta dos dedos.",
+   "bonus": "Regenera 3 mana/s"
+  },
+  "ring_sword": {
+   "name": "Anel da Espada",
+   "type": "ring",
+   "slot": "ring",
+   "rarity": "uncommon",
+   "level": 15,
+   "vocations": [
+    "knight"
+   ],
+   "price": 1500,
+   "sell": 375,
+   "desc": "Gravado com uma lâmina minúscula.",
+   "bonus": "+4 espada"
+  },
+  "ring_axe": {
+   "name": "Anel do Machado",
+   "type": "ring",
+   "slot": "ring",
+   "rarity": "uncommon",
+   "level": 15,
+   "vocations": [
+    "knight"
+   ],
+   "price": 1500,
+   "sell": 375,
+   "desc": "Gravado com um machado minúsculo.",
+   "bonus": "+4 machado"
+  },
+  "ring_club": {
+   "name": "Anel da Clava",
+   "type": "ring",
+   "slot": "ring",
+   "rarity": "uncommon",
+   "level": 15,
+   "vocations": [
+    "knight"
+   ],
+   "price": 1500,
+   "sell": 375,
+   "desc": "Gravado com uma clava minúscula.",
+   "bonus": "+4 clava"
+  },
+  "ring_power": {
+   "name": "Anel do Poder",
+   "type": "ring",
+   "slot": "ring",
+   "rarity": "legendary",
+   "level": 50,
+   "vocations": [],
+   "price": 24000,
+   "sell": 6000,
+   "desc": "Dizem que pertenceu a um rei esquecido.",
+   "bonus": "+8% dano"
+  },
+  "backpack": {
+   "name": "Mochila de Couro",
+   "type": "backpack",
+   "slot": "backpack",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [],
+   "price": 20,
+   "sell": 5,
+   "desc": "Guarda tudo o que você encontra pelo caminho.",
+   "bonus": "20 espaços"
+  },
+  "potion_health": {
+   "name": "Poção de Vida",
+   "type": "consumable",
+   "slot": "",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [],
+   "price": 45,
+   "sell": 11,
+   "desc": "Líquido vermelho de gosto amargo.",
+   "effect": "Recupera 150 de vida",
+   "stack": 100
+  },
+  "potion_mana": {
+   "name": "Poção de Mana",
+   "type": "consumable",
+   "slot": "",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [],
+   "price": 50,
+   "sell": 12,
+   "desc": "Brilha em azul mesmo no escuro.",
+   "effect": "Recupera 80 de mana",
+   "stack": 100
+  },
+  "potion_strong_health": {
+   "name": "Poção Forte de Vida",
+   "type": "consumable",
+   "slot": "",
+   "rarity": "uncommon",
+   "level": 50,
+   "vocations": [
+    "knight",
+    "paladin"
+   ],
+   "price": 115,
+   "sell": 29,
+   "desc": "Para quem enfrenta o que não deveria.",
+   "effect": "Recupera 400 de vida",
+   "stack": 100
+  },
+  "potion_strong_mana": {
+   "name": "Poção Forte de Mana",
+   "type": "consumable",
+   "slot": "",
+   "rarity": "uncommon",
+   "level": 50,
+   "vocations": [
+    "sorcerer",
+    "druid"
+   ],
+   "price": 95,
+   "sell": 24,
+   "desc": "Concentrada e muito forte.",
+   "effect": "Recupera 200 de mana",
+   "stack": 100
+  },
+  "potion_antidote": {
+   "name": "Antídoto",
+   "type": "consumable",
+   "slot": "",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [],
+   "price": 30,
+   "sell": 8,
+   "desc": "Feito com ervas do pântano.",
+   "effect": "Cura envenenamento",
+   "stack": 100
+  },
+  "scroll_xp": {
+   "name": "Pergaminho da Sabedoria",
+   "type": "consumable",
+   "slot": "",
+   "rarity": "rare",
+   "level": 1,
+   "vocations": [],
+   "price": 150,
+   "sell": 38,
+   "desc": "Palavras antigas que aguçam a mente.",
+   "effect": "+25% de experiência na próxima caçada",
+   "stack": 20
+  },
+  "rope": {
+   "name": "Corda",
+   "type": "tool",
+   "slot": "",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [],
+   "price": 50,
+   "sell": 12,
+   "desc": "Útil para escapar de armadilhas.",
+   "effect": "Sobe por buracos"
+  },
+  "torch": {
+   "name": "Tocha",
+   "type": "tool",
+   "slot": "",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [],
+   "price": 4,
+   "sell": 1,
+   "desc": "Ilumina áreas escuras.",
+   "effect": "Ilumina por 60s",
+   "stack": 20
+  },
+  "brasa_eterna": {
+   "name": "Brasa Eterna",
+   "type": "material",
+   "slot": "",
+   "rarity": "uncommon",
+   "level": 1,
+   "vocations": [],
+   "price": 0,
+   "sell": 12,
+   "desc": "Um carvão que nunca apaga. A maga Selene usa para encantar armas.",
+   "stack": 50,
+   "drops_in": [
+    "lich_inferno",
+    "forja_vulcanica",
+    "campo_de_cinzas"
+   ]
+  },
+  "presa_afiada": {
+   "name": "Presa Afiada",
+   "type": "material",
+   "slot": "",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [],
+   "price": 0,
+   "sell": 8,
+   "desc": "Dente de fera, ainda cortante. Serve para encantar armas.",
+   "stack": 50,
+   "drops_in": [
+    "dark_forest",
+    "bosque_dos_cogumelos",
+    "oasis_das_dunas"
+   ]
+  },
+  "fragmento_de_granito": {
+   "name": "Fragmento de Granito",
+   "type": "material",
+   "slot": "",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [],
+   "price": 0,
+   "sell": 10,
+   "desc": "Pedra dura das minas e ruínas. Serve para encantar armaduras.",
+   "stack": 50,
+   "drops_in": [
+    "ancient_ruins",
+    "mina_abandonada",
+    "salao_das_estatuas"
+   ]
+  },
+  "cristal_do_eco": {
+   "name": "Cristal do Eco",
+   "type": "material",
+   "slot": "",
+   "rarity": "uncommon",
+   "level": 1,
+   "vocations": [],
+   "price": 0,
+   "sell": 14,
+   "desc": "Cristal que repete qualquer som. Serve para encantar armaduras.",
+   "stack": 50,
+   "drops_in": [
+    "ice_caverns",
+    "caverna_de_cristal",
+    "cidadela_celeste"
+   ]
+  },
+  "seiva_rubra": {
+   "name": "Seiva Rubra",
+   "type": "material",
+   "slot": "",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [],
+   "price": 0,
+   "sell": 10,
+   "desc": "Seiva grossa e vermelha de plantas do pântano. Serve para encantar armaduras.",
+   "stack": 50,
+   "drops_in": [
+    "poison_swamp",
+    "porto_naufragado"
+   ]
+  },
+  "po_de_osso_bento": {
+   "name": "Pó de Osso Bento",
+   "type": "material",
+   "slot": "",
+   "rarity": "uncommon",
+   "level": 1,
+   "vocations": [],
+   "price": 0,
+   "sell": 14,
+   "desc": "Ossos antigos moídos com água benta. Serve para encantar armaduras.",
+   "stack": 50,
+   "drops_in": [
+    "forgotten_crypt",
+    "praca_da_capela",
+    "nave_da_catedral",
+    "claustro_dos_monges",
+    "catedral_profanada"
+   ]
+  }
+ }
+}

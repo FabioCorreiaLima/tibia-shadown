@@ -27,6 +27,14 @@ export interface ContentItem {
   durability?: number;
   /** Stage keys where this item drops after a won hunt (materials). */
   drops_in?: string[];
+  /** How many enchantments the item can take (home_item.imbuing_slots). */
+  imbuement_slots?: number;
+  /** Protection text of the item sheet, such as "5 %" (home_item.protecao). */
+  protection?: string;
+  /** Movement speed the item adds (home_item.equipment_movement_speed_to_travel). */
+  speed?: number;
+  /** The item sheet's "dust" value (home_item.dust, migration 025). */
+  dust?: number;
 }
 
 export interface ContentMerchant {
