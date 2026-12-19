@@ -168,6 +168,17 @@ loot opcional. Para manter compatibilidade, quando o `EnemyBase` é herdado pelo
 `AnimatedEnemy` sem `EnemyData`, o dano é encaminhado ao `HealthComponent`
 legado.
 
+Os monstros importados (`AnimatedEnemy`) tiram as regras de ataque de
+`EnemyAttackProfile` (`entities/enemies/components/enemy_attack_profile.gd`),
+um perfil por família (`bushmage`, `skeleton`, `bossenemy`...): alcance,
+intervalo, golpe/cipó/projétil conforme a distância, quadro da animação em que
+o golpe acontece, animação de ataque, tiros extras, aparência e velocidade do
+projétil e altura do sprite. O `AnimatedEnemy` fica só com o ciclo do monstro:
+escolher o alvo (`_target`), andar e virar (`_face_movement`), decidir atacar
+(`wants_to_attack`) e tocar a animação. Para mudar como uma família ataca,
+altere só o perfil; `tests/enemy_attack_profile_test.gd` guarda os números de
+cada família.
+
 ### `BossBase`, `BossData` e fases
 
 `BossBase` herda de `EnemyBase`. Escolhe fases conforme a fração de vida,
