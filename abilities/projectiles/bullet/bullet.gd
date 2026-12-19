@@ -9,6 +9,8 @@ const MAX_LIFETIME := 2.0
 var _direction := Vector2.UP
 var _lifetime := 0.0
 var speed := SPEED
+## Sound played where the bullet hits an enemy (CombatSfx), or none.
+var hit_sound := ""
 
 func _ready() -> void:
 	hitbox_component.collision_mask = 8
@@ -27,4 +29,6 @@ func _physics_process(delta: float) -> void:
 
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group(Groups.ENEMY):
+		if not hit_sound.is_empty():
+			CombatSfx.play(self, hit_sound, global_position)
 		queue_free()

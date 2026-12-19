@@ -75,6 +75,8 @@ func _on_impact_frame_changed(offset: Vector2, impact_visual: AnimatedSprite2D) 
 		return
 	if impact_visual.frame != IMPACT_FRAME:
 		return
+	if _impacted_cells.is_empty():
+		CombatSfx.play(self, "impact_fire" if _sheet == FIRE_SHEET else "impact_ice", global_position + offset)
 	_impacted_cells[impact_id] = true
 
 	if _ring_radius > 0.0 and not _ring_damage_applied:
