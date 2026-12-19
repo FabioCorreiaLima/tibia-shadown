@@ -1,6 +1,7 @@
 extends PanelContainer
 
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
+const StarRow = preload("res://ui/scenes/spell_star_row.gd")
 
 signal selected
 
@@ -39,6 +40,20 @@ func set_ability_upgrade(upgrade: AbilityUpgrade):
 	name_label.text = upgrade.name
 	description_label.text = upgrade.description
 	_show_icon(upgrade.icon)
+	_show_stars(upgrade)
+
+
+## Star flow of a spell with stars, under the name: had, new and to come.
+func _show_stars(upgrade: AbilityUpgrade) -> void:
+	var most := int(upgrade.get("stars_max")) if upgrade.get("stars_max") != null else 0
+	if most <= 0:
+		return
+	var row := StarRow.new()
+	row.name = "Stars"
+	row.setup(int(upgrade.get("stars_now")), int(upgrade.get("stars_next")), most)
+	var box: VBoxContainer = $MarginContainer/VBoxContainer
+	box.add_child(row)
+	box.move_child(row, description_label.get_index())
 
 
 func _show_icon(texture: Texture2D) -> void:
@@ -48,7 +63,7 @@ func _show_icon(texture: Texture2D) -> void:
 		old.queue_free()
 	if texture == null:
 		return
-	var icon: TextureRect = PixelUI.make_icon(texture, 56)
+	var icon: TextureRect = PixelUI.make_icon(texture, 36)
 	box.add_child(icon)
 	box.move_child(icon, 0)
 

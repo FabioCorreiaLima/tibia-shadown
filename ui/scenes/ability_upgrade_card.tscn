@@ -202,8 +202,8 @@ _data = {
 }
 
 [node name="AbilityUpgradeCard" type="PanelContainer" groups=["upgrade_card"]]
-custom_minimum_size = Vector2(150, 150)
-pivot_offset = Vector2(75, 75)
+custom_minimum_size = Vector2(120, 0)
+pivot_offset = Vector2(60, 75)
 script = ExtResource("1_stqsh")
 
 [node name="HoverPlayerComponent" parent="." instance=ExtResource("2_vm6qv")]
@@ -234,7 +234,7 @@ theme_override_constants/margin_bottom = 8
 [node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 6
 
 [node name="PanelContainer" type="PanelContainer" parent="MarginContainer/VBoxContainer"]
 layout_mode = 2
@@ -245,7 +245,7 @@ theme_type_variation = &"AlternatePanelContainer"
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"BlueOutlineLabel"
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 18
 text = "Name"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -255,5 +255,6 @@ autowrap_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"BlueOutlineLabel"
+theme_override_font_sizes/font_size = 13
 text = "Write some description here"
 autowrap_mode = 2
