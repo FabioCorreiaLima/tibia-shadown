@@ -25,8 +25,8 @@ experience_manager = NodePath("../ExperienceManager")
 arena_time_manager = NodePath("../ArenaTimeManager")
 
 [node name="GameCamera" parent="." instance=ExtResource("1_v5cwt")]
-zoom_vector = Vector2(1.8, 1.8)
-landscape_zoom_vector = Vector2(2, 2)
+zoom_vector = Vector2(2.4, 2.4)
+landscape_zoom_vector = Vector2(3, 3)
 
 [node name="ArenaTimeManager" parent="." instance=ExtResource("1_wq8vl")]
 
