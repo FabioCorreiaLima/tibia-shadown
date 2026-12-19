@@ -57,7 +57,7 @@ var _start_button: Button
 var _signup_columns: BoxContainer
 var _two_columns := false
 ## Smallest window width (in the game's units) for the two columns.
-const TWO_COLUMN_MIN_WIDTH := 880.0
+const TWO_COLUMN_MIN_WIDTH := 760.0
 const TWO_COLUMN_CARD_WIDTH := 860.0
 var _enter_button: Button
 
