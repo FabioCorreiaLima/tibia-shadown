@@ -13,6 +13,15 @@ const FIRST_CHARGE := 2
 const CHARGE_GROWTH_EVERY := 5
 ## How many times per stage the choice can be drawn again.
 const REROLLS_PER_STAGE := 4
+## Choices that complete the three cards when there aren't enough spells to
+## offer (the heal and support spells will join later). max_quantity 0 = no
+## limit, so three cards can always be shown.
+const FILLERS: Array[AbilityUpgrade] = [
+	preload("res://abilities/upgrades/stage_heal.tres"),
+	preload("res://abilities/upgrades/stage_full_heal.tres"),
+	preload("res://abilities/upgrades/stage_vigor.tres"),
+	preload("res://abilities/upgrades/player_speed.tres"),
+]
 
 signal charge_updated(current: float, target: float, charges: int, max_charges: int)
 ## The stage HUD listens for this to show the spells at the top.
@@ -69,12 +78,32 @@ func apply_upgrade(upgrade: AbilityUpgrade) -> void:
 	else:
 		current_upgrades[upgrade.id]['quantity'] += 1
 	
+	_apply_filler(upgrade.id)
 	GameEvents.emit_ability_upgrade_added(upgrade, current_upgrades)
 
 
-## Three choices per level, all spells of the list (tibia_spells_completo.zip):
-## new ones, or the next star of one already learned. The old upgrades (axe,
-## anvil, speed) and the heals and buffs are not offered in a stage.
+## Potions and vigor act on the player's life right away (speed is the
+## player's own, through GameEvents).
+func _apply_filler(id: String) -> void:
+	var scene := get_tree().current_scene
+	var player := scene.find_child("Player", true, false) if scene != null else null
+	var health: HealthComponent = player.get("health_component") if player != null else null
+	if health == null:
+		return
+	match id:
+		"stage_heal":
+			health.heal(health.max_health * 0.3)
+		"stage_full_heal":
+			health.heal(health.max_health)
+		"stage_vigor":
+			var extra := health.max_health * 0.1
+			health.max_health += extra
+			health.heal(extra)
+
+
+## Always three choices per level: spells of the list (tibia_spells_completo.zip),
+## new ones or the next star of one already learned, and, when there aren't
+## three spells to offer, the FILLERS (potions, vigor, speed).
 func pick_upgrades() -> Array[AbilityUpgrade]:
 	var chosen_upgrades: Array[AbilityUpgrade] = []
 	var spells: Array[SpellUpgrade] = []
@@ -85,7 +114,19 @@ func pick_upgrades() -> Array[AbilityUpgrade]:
 		if chosen_upgrades.size() >= CHOICES:
 			break
 		chosen_upgrades.append(offer)
+	var fillers := FILLERS.filter(_filler_allowed)
+	fillers.shuffle()
+	for filler in fillers:
+		if chosen_upgrades.size() >= CHOICES:
+			break
+		chosen_upgrades.append(filler)
 	return chosen_upgrades
+
+
+func _filler_allowed(upgrade: AbilityUpgrade) -> bool:
+	if upgrade.max_quantity <= 0 or not current_upgrades.has(upgrade.id):
+		return true
+	return int(current_upgrades[upgrade.id]["quantity"]) < upgrade.max_quantity
 
 
 func on_upgrade_selected(upgrade: AbilityUpgrade) -> void:

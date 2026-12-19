@@ -8,7 +8,7 @@ const DIRS := [
 	"res://abilities/spells/sorcerer/", "res://abilities/spells/druid/",
 	"res://abilities/upgrades/", "res://abilities/meta_upgrades/",
 ]
-const EXPECTED := 56  # 50 spell files (39 in use, 11 kept unused), 4 level-up cards, 2 permanent upgrades
+const EXPECTED := 59  # 50 spell files (39 in use, 11 kept unused), 7 level-up cards, 2 permanent upgrades
 
 func _init() -> void:
 	var checked := 0
