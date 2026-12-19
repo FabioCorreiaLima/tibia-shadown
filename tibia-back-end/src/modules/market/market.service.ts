@@ -1,3 +1,4 @@
+import { NoopUnitOfWork, type Transaction, type UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
 import type { ContentService } from "../content/content.service.js";
 import type { GemService } from "../gems/gem.service.js";
@@ -32,6 +33,8 @@ export class MarketService {
     private readonly clock: () => number = Date.now,
     private readonly gold?: GoldService,
     private readonly items?: PlayerItemsService,
+    /** Each sale, purchase and cancel is one transaction: all of it happens or none. */
+    private readonly uow: UnitOfWork = new NoopUnitOfWork(),
   ) {}
 
   private requireItems() {
@@ -55,7 +58,10 @@ export class MarketService {
     return { rules: MARKET_RULES, listings: listings.map((l) => ({ ...l, expired: this.expired(l) })) };
   }
 
-  /** Puts an item on sale: it leaves the seller's bag on the server while the offer stands. */
+  /**
+   * Puts an item on sale: it leaves the seller's bag on the server while the
+   * offer stands. Taking the item and making the offer are one transaction.
+   */
   async sell(accountId: number, playerId: number, offer: { item: string; quantity: number; price: number; currency?: MarketCurrency }) {
     await this.players.getOwned(accountId, playerId);
     const currency = offer.currency ?? "gems";
@@ -66,24 +72,27 @@ export class MarketService {
     if (offer.quantity > (stackable ? Math.min(item.stack!, MARKET_RULES.maxQuantity) : 1)) {
       throw new AppError("Too many of this item in one offer", 422, "INVALID_QUANTITY");
     }
-    if ((await this.market.bySeller(playerId)).length >= MARKET_RULES.maxListings) {
-      throw new AppError(`At most ${MARKET_RULES.maxListings} offers at a time`, 422, "TOO_MANY_LISTINGS");
-    }
+    const items = this.requireItems();
     const wanted = [{ id: offer.item, qty: offer.quantity }];
-    let items = await this.requireItems().take(playerId, wanted);
-    const listing = await this.market.create({ sellerId: playerId, itemKey: offer.item, quantity: offer.quantity, price: offer.price, currency, stackable })
-      .catch(async (error: unknown) => {
-        items = await this.requireItems().give(playerId, wanted);
-        throw error;
-      });
-    if (!listing) {
-      await this.requireItems().give(playerId, wanted);
-      throw new AppError("Unknown item", 404, "ITEM_NOT_FOUND");
-    }
-    return { listing, fee: marketFee(offer.price), items };
+    return this.uow.run(async (tx) => {
+      // Taking the item first locks the seller's bag, so two offers at once
+      // from the same seller are counted one after the other.
+      const bag = await items.take(playerId, wanted, tx);
+      if ((await this.market.bySeller(playerId, tx)).length >= MARKET_RULES.maxListings) {
+        throw new AppError(`At most ${MARKET_RULES.maxListings} offers at a time`, 422, "TOO_MANY_LISTINGS");
+      }
+      const listing = await this.market.create({ sellerId: playerId, itemKey: offer.item, quantity: offer.quantity, price: offer.price, currency, stackable }, tx);
+      if (!listing) throw new AppError("Unknown item", 404, "ITEM_NOT_FOUND");
+      return { listing, fee: marketFee(offer.price), items: bag };
+    });
   }
 
-  /** Buys a whole offer: the buyer pays, the seller gets the price minus the fee. */
+  /**
+   * Buys a whole offer: the buyer pays, the seller gets the price minus the
+   * fee, the sale is logged and the item goes into the buyer's bag, all in one
+   * transaction. Only one buyer can take an offer; a repeated request finds it
+   * gone and changes nothing.
+   */
   async buy(accountId: number, playerId: number, listingId: number) {
     await this.players.getOwned(accountId, playerId);
     const listing = await this.market.find(listingId);
@@ -92,33 +101,52 @@ export class MarketService {
     const ref = String(listingId);
     const inGold = listing.currency === "gold";
     if (inGold && !this.gold) throw new AppError("Gold offers are not available", 503, "GOLD_UNAVAILABLE");
-    await this.requireItems().assertFits(playerId, [{ id: listing.itemKey, qty: listing.quantity }]);
-    const balance = inGold
-      ? await this.gold!.spend(playerId, listing.price, "market_buy", ref, "This offer")
-      : await this.gems.spendMarket(playerId, listing.price, ref);
-    const taken = await this.market.take(listingId);
-    if (!taken) {
-      // Someone else bought it between the look and the payment.
-      if (inGold) await this.gold!.grant(playerId, listing.price, "market_refund", ref);
-      else await this.gems.refundMarket(playerId, listing.price, ref);
-      throw new AppError("This offer is no longer on sale", 409, "LISTING_GONE");
+    const items = this.requireItems();
+    // Early answer for a full bag; the transaction checks it again.
+    await items.assertFits(playerId, [{ id: listing.itemKey, qty: listing.quantity }]);
+    if (!inGold) {
+      await this.gems.ensureWelcome(playerId);
+      await this.gems.ensureWelcome(listing.sellerId);
     }
-    const earned = taken.price - marketFee(taken.price);
-    if (inGold) await this.gold!.grant(taken.sellerId, earned, "market_sale", ref);
-    else await this.gems.payMarketSale(taken.sellerId, earned, ref);
-    await this.market.logSale({ itemId: taken.itemId, quantity: taken.quantity, price: taken.price, currency: taken.currency, buyerId: playerId, sellerId: taken.sellerId });
-    const items = await this.requireItems().give(playerId, [{ id: taken.itemKey!, qty: taken.quantity }]);
-    return { itemKey: taken.itemKey, quantity: taken.quantity, spent: taken.price, currency: taken.currency, ...(inGold ? { gold: balance } : { gems: balance }), items };
+    return this.uow.run(async (tx) => {
+      const taken = await this.market.take(listingId, tx);
+      if (!taken) throw new AppError("This offer is no longer on sale", 409, "LISTING_GONE");
+      const earned = taken.price - marketFee(taken.price);
+      // Both wallets are locked in the order of the characters' ids, so two
+      // players buying from each other at once never wait on each other.
+      let balance = 0;
+      const pay = async () => {
+        balance = inGold
+          ? await this.gold!.spend(playerId, taken.price, "market_buy", ref, "This offer", tx)
+          : await this.gems.spendMarket(playerId, taken.price, ref, tx);
+      };
+      const earn = async () => {
+        if (inGold) await this.gold!.grant(taken.sellerId, earned, "market_sale", ref, tx);
+        else await this.gems.payMarketSale(taken.sellerId, earned, ref, tx);
+      };
+      if (playerId < taken.sellerId) {
+        await pay();
+        await earn();
+      } else {
+        await earn();
+        await pay();
+      }
+      await this.market.logSale({ itemId: taken.itemId, quantity: taken.quantity, price: taken.price, currency: taken.currency, buyerId: playerId, sellerId: taken.sellerId }, tx);
+      const bag = await items.give(playerId, [{ id: taken.itemKey!, qty: taken.quantity }], tx);
+      return { itemKey: taken.itemKey, quantity: taken.quantity, spent: taken.price, currency: taken.currency, ...(inGold ? { gold: balance } : { gems: balance }), items: bag };
+    });
   }
 
-  /** Takes the seller's offer off the market; the item goes back into the bag on the server. */
+  /** Takes the seller's offer off the market; the item goes back into the bag in the same transaction. */
   async cancel(accountId: number, playerId: number, listingId: number) {
     await this.players.getOwned(accountId, playerId);
-    const mine = (await this.market.bySeller(playerId)).find((l) => l.id === listingId);
-    if (mine?.itemKey) await this.requireItems().assertFits(playerId, [{ id: mine.itemKey, qty: mine.quantity }]);
-    const taken = await this.market.takeBack(listingId, playerId);
-    if (!taken) throw new AppError("This offer is no longer on sale", 404, "LISTING_GONE");
-    const items = taken.itemKey ? await this.requireItems().give(playerId, [{ id: taken.itemKey, qty: taken.quantity }]) : undefined;
-    return { itemKey: taken.itemKey, quantity: taken.quantity, items };
+    const items = this.requireItems();
+    return this.uow.run(async (tx: Transaction) => {
+      const taken = await this.market.takeBack(listingId, playerId, tx);
+      if (!taken) throw new AppError("This offer is no longer on sale", 404, "LISTING_GONE");
+      // A full bag throws here and the offer stays on the market.
+      const bag = taken.itemKey ? await items.give(playerId, [{ id: taken.itemKey, qty: taken.quantity }], tx) : undefined;
+      return { itemKey: taken.itemKey, quantity: taken.quantity, items: bag };
+    });
   }
 }

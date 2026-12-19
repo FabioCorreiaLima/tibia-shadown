@@ -1,3 +1,5 @@
+import type { Transaction } from "../../database/unit-of-work.js";
+
 /** Why gold was added or taken; kept with every change in home_gold_ledger. */
 export type GoldReason =
   | "from_save" | "stage_run" | "daily" | "npc_buy" | "npc_sale"
@@ -15,10 +17,10 @@ export interface GoldChange {
 /** A character's gold (home_player.balance, home_gold_ledger). */
 export interface GoldRepository {
   balance(playerId: number): Promise<number>;
-  /** Adds gold. With a `ref`, the same reason and ref add only once. */
-  grant(playerId: number, amount: number, reason: GoldReason, ref: string | null): Promise<GoldChange>;
-  /** Takes gold if there is enough. With a `ref`, the same reason and ref take only once. */
-  spend(playerId: number, amount: number, reason: GoldReason, ref: string | null): Promise<GoldChange>;
+  /** Adds gold. With a `ref`, the same reason and ref add only once. With `tx`, as part of that transaction. */
+  grant(playerId: number, amount: number, reason: GoldReason, ref: string | null, tx?: Transaction): Promise<GoldChange>;
+  /** Takes gold if there is enough. With a `ref`, the same reason and ref take only once. With `tx`, as part of that transaction. */
+  spend(playerId: number, amount: number, reason: GoldReason, ref: string | null, tx?: Transaction): Promise<GoldChange>;
   /** Whether a change with this reason and ref already happened. */
   has(playerId: number, reason: GoldReason, ref: string): Promise<boolean>;
   /** Gold added for this reason since the given moment. */

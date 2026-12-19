@@ -1,6 +1,6 @@
 import type pg from "pg";
 import type { Db } from "../../database/pool.js";
-import { withTransaction } from "../../database/pool.js";
+import { inTransaction, type Transaction } from "../../database/unit-of-work.js";
 import type { GoldChange, GoldReason, GoldRepository } from "./gold.repository.js";
 
 export class PgGoldRepository implements GoldRepository {
@@ -13,12 +13,12 @@ export class PgGoldRepository implements GoldRepository {
     return Number(rows[0]?.balance ?? 0);
   }
 
-  grant(playerId: number, amount: number, reason: GoldReason, ref: string | null): Promise<GoldChange> {
-    return this.change(playerId, Math.abs(amount), reason, ref);
+  grant(playerId: number, amount: number, reason: GoldReason, ref: string | null, tx?: Transaction): Promise<GoldChange> {
+    return this.change(playerId, Math.abs(amount), reason, ref, tx);
   }
 
-  spend(playerId: number, amount: number, reason: GoldReason, ref: string | null): Promise<GoldChange> {
-    return this.change(playerId, -Math.abs(amount), reason, ref);
+  spend(playerId: number, amount: number, reason: GoldReason, ref: string | null, tx?: Transaction): Promise<GoldChange> {
+    return this.change(playerId, -Math.abs(amount), reason, ref, tx);
   }
 
   async has(playerId: number, reason: GoldReason, ref: string): Promise<boolean> {
@@ -37,8 +37,8 @@ export class PgGoldRepository implements GoldRepository {
   }
 
   /** One locked read-check-write on the character's row, so two requests can't spend the same gold. */
-  private change(playerId: number, amount: number, reason: GoldReason, ref: string | null): Promise<GoldChange> {
-    return withTransaction(this.db, async (client: pg.PoolClient) => {
+  private change(playerId: number, amount: number, reason: GoldReason, ref: string | null, tx?: Transaction): Promise<GoldChange> {
+    return inTransaction(this.db, tx, async (client: pg.PoolClient) => {
       const { rows } = await client.query<{ balance: string | number }>(
         "select balance from home_player where id = $1 for update", [playerId],
       );

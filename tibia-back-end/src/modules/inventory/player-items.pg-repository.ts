@@ -1,5 +1,5 @@
 import type { Db, Queryable } from "../../database/pool.js";
-import { withTransaction } from "../../database/pool.js";
+import { inTransaction, type Transaction } from "../../database/unit-of-work.js";
 import { BAG_SLOTS, cloneItems, EQUIPMENT_COLUMNS, type PlayerItems } from "./bag.js";
 import type { PlayerItemsRepository } from "./player-items.repository.js";
 
@@ -100,8 +100,8 @@ export class PgPlayerItemsRepository implements PlayerItemsRepository {
     return read(this.db, await holders(this.db, playerId, false));
   }
 
-  update<T>(playerId: number, change: (items: PlayerItems) => T) {
-    return withTransaction(this.db, async (client) => {
+  update<T>(playerId: number, change: (items: PlayerItems) => T, tx?: Transaction) {
+    return inTransaction(this.db, tx, async (client) => {
       const h = await holders(client, playerId, true);
       const items = await read(client, h);
       const result = change(items);
