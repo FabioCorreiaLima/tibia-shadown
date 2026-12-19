@@ -1,4 +1,5 @@
 import type { Queryable } from "../../database/pool.js";
+import type { Transaction } from "../../database/unit-of-work.js";
 import { offsetOf, type Page } from "../../shared/http/pagination.js";
 import type { MarketCurrency, MarketFilter, MarketListing, MarketRepository, MarketSale, NewListing, TakenListing } from "./market.repository.js";
 
@@ -67,22 +68,27 @@ export class PgMarketRepository implements MarketRepository {
     return { items: rows.map(toListing), page: filter.page, pageSize: filter.pageSize, total: total.rows[0]!.n };
   }
 
-  async find(listingId: number) {
-    const { rows } = await this.db.query<ListingRow>(`select ${COLUMNS} ${FROM} where m.id = $1`, [listingId]);
+  /** The caller's transaction when there is one, so its steps see each other. */
+  private q(tx?: Transaction): Queryable {
+    return tx ?? this.db;
+  }
+
+  async find(listingId: number, tx?: Transaction) {
+    const { rows } = await this.q(tx).query<ListingRow>(`select ${COLUMNS} ${FROM} where m.id = $1`, [listingId]);
     return rows[0] ? toListing(rows[0]) : null;
   }
 
-  async bySeller(sellerId: number) {
-    const { rows } = await this.db.query<ListingRow>(
+  async bySeller(sellerId: number, tx?: Transaction) {
+    const { rows } = await this.q(tx).query<ListingRow>(
       `select ${COLUMNS} ${FROM} where m.seller_id = $1 order by m.created_at desc`,
       [sellerId],
     );
     return rows.map(toListing);
   }
 
-  async create(l: NewListing) {
+  async create(l: NewListing, tx?: Transaction) {
     // An offer from the game never carries rolled bonuses, so they are all 0.
-    const { rows } = await this.db.query<{ id: number }>(
+    const { rows } = await this.q(tx).query<{ id: number }>(
       `insert into home_marketitem (quantity, price, stackable, created_at, item_id, seller_id,
          bonus_equipment_attack, bonus_equipment_defense, bonus_equipment_magic, bonus_equipment_slots,
          bonus_food_heal_amount, bonus_food_mana_amount, bonus_potion_attack_amount, bonus_potion_defense_amount,
@@ -93,24 +99,24 @@ export class PgMarketRepository implements MarketRepository {
        returning id`,
       [l.quantity, l.price, l.stackable, l.sellerId, l.itemKey, l.currency],
     );
-    return rows[0] ? this.find(Number(rows[0].id)) : null;
+    return rows[0] ? this.find(Number(rows[0].id), tx) : null;
   }
 
-  async take(listingId: number) {
-    const { rows } = await this.db.query<TakenRow>(`delete from home_marketitem where id = $1 ${TAKEN}`, [listingId]);
+  async take(listingId: number, tx?: Transaction) {
+    const { rows } = await this.q(tx).query<TakenRow>(`delete from home_marketitem where id = $1 ${TAKEN}`, [listingId]);
     return rows[0] ? toTaken(rows[0]) : null;
   }
 
-  async takeBack(listingId: number, sellerId: number) {
-    const { rows } = await this.db.query<TakenRow>(
+  async takeBack(listingId: number, sellerId: number, tx?: Transaction) {
+    const { rows } = await this.q(tx).query<TakenRow>(
       `delete from home_marketitem where id = $1 and seller_id = $2 ${TAKEN}`,
       [listingId, sellerId],
     );
     return rows[0] ? toTaken(rows[0]) : null;
   }
 
-  async logSale(s: MarketSale) {
-    await this.db.query(
+  async logSale(s: MarketSale, tx?: Transaction) {
+    await this.q(tx).query(
       `insert into home_markettransactionlog (quantity, price, date, item_id, buyer_id, seller_id, currency) values ($1, $2, now(), $3, $4, $5, $6)`,
       [s.quantity, s.price, s.itemId, s.buyerId, s.sellerId, s.currency],
     );

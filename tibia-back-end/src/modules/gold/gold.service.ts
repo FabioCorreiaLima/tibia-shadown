@@ -1,3 +1,4 @@
+import type { Transaction } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
 import { gameDay, nextGameDay } from "../../shared/game-day.js";
 import type { ContentService } from "../content/content.service.js";
@@ -102,15 +103,15 @@ export class GoldService {
   }
 
   /** Takes gold for something the server sells (forge, enchantment, guild); throws when there isn't enough. */
-  async spend(playerId: number, amount: number, reason: GoldReason, ref: string | null, what = "This") {
-    const change = await this.gold.spend(playerId, amount, reason, ref);
+  async spend(playerId: number, amount: number, reason: GoldReason, ref: string | null, what = "This", tx?: Transaction) {
+    const change = await this.gold.spend(playerId, amount, reason, ref, tx);
     if (!change.done) throw new AppError(`${what} costs ${amount} gold`, 422, "NOT_ENOUGH_GOLD");
     return change.balance;
   }
 
   /** Gives gold back or pays a seller; `ref` keeps it to once. */
-  async grant(playerId: number, amount: number, reason: GoldReason, ref: string | null) {
-    return (await this.gold.grant(playerId, amount, reason, ref)).balance;
+  async grant(playerId: number, amount: number, reason: GoldReason, ref: string | null, tx?: Transaction) {
+    return (await this.gold.grant(playerId, amount, reason, ref, tx)).balance;
   }
 
   private checkQuantity(quantity: number) {

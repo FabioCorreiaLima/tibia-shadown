@@ -4,7 +4,7 @@ import { InMemoryPlayerItemsRepository } from "../src/modules/inventory/player-i
 import { PlayerItemsService } from "../src/modules/inventory/player-items.service.js";
 import { GoldService } from "../src/modules/gold/gold.service.js";
 import type { AppServices } from "../src/container.js";
-import { NoopUnitOfWork } from "../src/database/unit-of-work.js";
+import { MemoryUnitOfWork, NoopUnitOfWork } from "../src/database/unit-of-work.js";
 import { AuthService } from "../src/modules/auth/auth.service.js";
 import { InMemoryUserRepository } from "../src/modules/auth/user.memory-repository.js";
 import { InMemoryGameStateRepository } from "../src/modules/game-state/game-state.memory-repository.js";
@@ -102,6 +102,9 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const loyaltyRepo = new InMemoryLoyaltyRepository();
   const loyalty = new LoyaltyService(loyaltyRepo, players, options.clock);
   const outfits = new OutfitService(new InMemoryOutfitRepository(playerRepo.players), players, gems);
+  const marketRepo = new InMemoryMarketRepository(async (id) => (await playerRepo.findById(id))?.name ?? `#${id}`, options.clock);
+  // Market steps undo together on failure, as in one database transaction.
+  const marketUow = new MemoryUnitOfWork([marketRepo, goldRepo, gemRepo, itemsRepo]);
   const services: AppServices = {
     auth: new AuthService(users, hasher, uow),
     resets: new PasswordResetService(users, resetCodes, hasher, mailer, uow, options.clock),
@@ -119,7 +122,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     forge,
     clock: options.clock,
     ranking: new RankingService(new InMemoryRankingRepository(() => playerRepo.players), players),
-    market: new MarketService(new InMemoryMarketRepository(async (id) => (await playerRepo.findById(id))?.name ?? `#${id}`, options.clock), players, gems, content, options.clock, gold, playerItems),
+    market: new MarketService(marketRepo, players, gems, content, options.clock, gold, playerItems, marketUow),
     enchantments,
     duels,
     outfits,
@@ -137,5 +140,5 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     services,
     clock: options.clock,
   });
-  return { app, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, duelRepo, duels, loyaltyRepo };
+  return { app, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, duelRepo, duels, loyaltyRepo, marketRepo };
 }

@@ -1,6 +1,6 @@
 import type pg from "pg";
 import type { Db } from "../../database/pool.js";
-import { withTransaction } from "../../database/pool.js";
+import { inTransaction, type Transaction } from "../../database/unit-of-work.js";
 import type { GemChange, GemReason, GemRepository } from "./gem.repository.js";
 
 export class PgGemRepository implements GemRepository {
@@ -13,12 +13,12 @@ export class PgGemRepository implements GemRepository {
     return rows[0]?.balance ?? 0;
   }
 
-  grant(playerId: number, amount: number, reason: GemReason, ref: string | null): Promise<GemChange> {
-    return this.change(playerId, Math.abs(amount), reason, ref);
+  grant(playerId: number, amount: number, reason: GemReason, ref: string | null, tx?: Transaction): Promise<GemChange> {
+    return this.change(playerId, Math.abs(amount), reason, ref, tx);
   }
 
-  spend(playerId: number, amount: number, reason: GemReason, ref: string | null): Promise<GemChange> {
-    return this.change(playerId, -Math.abs(amount), reason, ref);
+  spend(playerId: number, amount: number, reason: GemReason, ref: string | null, tx?: Transaction): Promise<GemChange> {
+    return this.change(playerId, -Math.abs(amount), reason, ref, tx);
   }
 
   /** One locked read-check-write, so two requests at once can't both spend the same gems. */
@@ -28,8 +28,8 @@ export class PgGemRepository implements GemRepository {
     return (rowCount ?? 0) > 0;
   }
 
-  private change(playerId: number, amount: number, reason: GemReason, ref: string | null): Promise<GemChange> {
-    return withTransaction(this.db, async (client: pg.PoolClient) => {
+  private change(playerId: number, amount: number, reason: GemReason, ref: string | null, tx?: Transaction): Promise<GemChange> {
+    return inTransaction(this.db, tx, async (client: pg.PoolClient) => {
       await client.query(
         "insert into game_gem_wallet (player_id) values ($1) on conflict (player_id) do nothing", [playerId],
       );

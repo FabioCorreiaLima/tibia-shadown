@@ -143,7 +143,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     npcs: new NpcService(new PgNpcRepository(db)),
     monsters: new MonsterService(new PgMonsterRepository(db)),
     spells,
-    market: new MarketService(new PgMarketRepository(db), players, gems, content, Date.now, gold, playerItems),
+    market: new MarketService(new PgMarketRepository(db), players, gems, content, Date.now, gold, playerItems, uow),
     ranking: new RankingService(new PgRankingRepository(db), players),
     content,
     guilds: guildRepo,

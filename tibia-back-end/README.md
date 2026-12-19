@@ -57,6 +57,25 @@ As camadas só conversam para baixo: rota → serviço → repositório. Os serv
 recebem os repositórios pelo construtor, então os testes trocam o banco por
 memória sem mudar nenhuma regra.
 
+### Mudanças que mexem em várias coisas de uma vez
+
+Quando uma ação move dinheiro e itens juntos (vender, comprar ou cancelar no
+mercado), o serviço roda todos os passos dentro de `uow.run(tx => ...)` e passa
+o `tx` para cada repositório. Os métodos que mudam carteira (`grant`, `spend`),
+bolsa (`update`, e `give`/`take` no serviço) e mercado aceitam esse `tx`
+opcional: sem ele, cada um abre a própria transação, como antes; com ele, tudo
+confirma ou volta junto (`inTransaction` em `database/unit-of-work.ts`).
+
+- As carteiras dos dois lados são travadas na ordem do id do personagem, para
+  duas compras cruzadas não ficarem esperando uma pela outra. Se o Postgres
+  ainda assim desfizer uma transação por espera mútua, o `PgUnitOfWork` tenta
+  de novo (até 3 vezes).
+- Nos testes, `MemoryUnitOfWork` faz o mesmo papel: roda uma mudança por vez e,
+  se algo falhar no meio, volta os repositórios em memória como estavam
+  (`tests/market-transactions.test.ts` simula falhas em cada passo).
+- Forja, encantamento, guilda e compra/venda com NPC ainda usam passos
+  separados com estorno; o próximo passo é levá-los para o mesmo modelo.
+
 ## Rotas
 
 | Método | Rota | Login | O que faz |

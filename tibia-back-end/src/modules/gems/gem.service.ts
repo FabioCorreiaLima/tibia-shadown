@@ -1,3 +1,4 @@
+import type { Transaction } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
 import type { PlayerService } from "../players/player.service.js";
 import type { GemRepository } from "./gem.repository.js";
@@ -119,24 +120,27 @@ export class GemService {
   }
 
   /** Takes the price of a market offer; `ref` is the offer, so it is paid only once. Returns the new balance. */
-  async spendMarket(playerId: number, amount: number, ref: string) {
+  /**
+   * Gives the welcome gems if they were never given. Call it before a market
+   * transaction for both sides, so the transaction itself only moves the price.
+   */
+  async ensureWelcome(playerId: number) {
     await this.balanceWithWelcome(playerId);
-    const change = await this.gems.spend(playerId, amount, "market_buy", ref);
+  }
+
+  async spendMarket(playerId: number, amount: number, ref: string, tx?: Transaction) {
+    if (!tx) await this.balanceWithWelcome(playerId);
+    const change = await this.gems.spend(playerId, amount, "market_buy", ref, tx);
     if (change.repeated) throw new AppError("This offer is no longer on sale", 409, "LISTING_GONE");
     if (!change.done) throw new AppError(`This offer costs ${amount} gems`, 422, "NOT_ENOUGH_GEMS");
     return change.balance;
   }
 
-  /** Gives back the price of an offer that someone else bought first. */
-  async refundMarket(playerId: number, amount: number, ref: string) {
-    return (await this.gems.grant(playerId, amount, "market_refund", ref)).balance;
-  }
-
   /** Pays the seller of a market offer. */
-  async payMarketSale(playerId: number, amount: number, ref: string) {
+  async payMarketSale(playerId: number, amount: number, ref: string, tx?: Transaction) {
     if (amount <= 0) return;
-    await this.balanceWithWelcome(playerId);
-    await this.gems.grant(playerId, amount, "market_sale", ref);
+    if (!tx) await this.balanceWithWelcome(playerId);
+    await this.gems.grant(playerId, amount, "market_sale", ref, tx);
   }
 
   /** Gives back the gems of a forge try that could not be saved. */

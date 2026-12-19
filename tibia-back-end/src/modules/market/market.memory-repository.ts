@@ -1,14 +1,27 @@
+import type { Snapshottable } from "../../database/unit-of-work.js";
 import type { Page } from "../../shared/http/pagination.js";
 import type { MarketFilter, MarketListing, MarketRepository, MarketSale, NewListing, TakenListing } from "./market.repository.js";
 
 /** In-memory version for tests. Item ids are made up per game key; seller names come from `names`. */
-export class InMemoryMarketRepository implements MarketRepository {
+export class InMemoryMarketRepository implements MarketRepository, Snapshottable {
   private readonly listings = new Map<number, MarketListing>();
   private readonly itemIds = new Map<string, number>();
   readonly sales: MarketSale[] = [];
   private nextId = 1;
 
   constructor(private readonly names: (playerId: number) => Promise<string> = async (id) => `#${id}`, private readonly clock: () => number = Date.now) {}
+
+  snapshot() {
+    const listings = new Map([...this.listings].map(([id, l]) => [id, { ...l }]));
+    const sales = this.sales.length;
+    const nextId = this.nextId;
+    return () => {
+      this.listings.clear();
+      for (const [id, l] of listings) this.listings.set(id, l);
+      this.sales.length = sales;
+      this.nextId = nextId;
+    };
+  }
 
   async list(filter: MarketFilter): Promise<Page<MarketListing>> {
     let items = [...this.listings.values()].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || b.id - a.id);
