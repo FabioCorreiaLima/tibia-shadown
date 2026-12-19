@@ -126,6 +126,12 @@ func _notification(what: int) -> void:
 		_pressed_card = ""
 
 
+## 2 cards per row on a phone, 4 in a row on a wide sign-up form.
+func set_columns(columns: int) -> void:
+	if _grid != null:
+		_grid.columns = columns
+
+
 func select_vocation(class_id: String) -> void:
 	if not _cards.has(class_id):
 		return
