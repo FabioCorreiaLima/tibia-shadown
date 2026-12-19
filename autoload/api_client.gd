@@ -395,164 +395,98 @@ func forge_bonus(item_key: String, base: int) -> int:
 	return maxi(tier, int(floor(float(base) * float(forge_rules.get("bonusPerTier", 0.1)) * tier)))
 
 
-# --- Guilds ------------------------------------------------------------------
-# Every answer about the character's guild comes back as the same view:
-# {rules, guild, role, members, requests, pendingRequest}.
+# --- Guilds, ranking and market --------------------------------------------
+# The calls live in autoload/api/; these keep the names the game uses.
+## The market's numbers; replaced by what the server sends.
+var market_rules := {"maxListings": 10, "minPrice": 2, "maxPrice": 100000, "maxQuantity": 100, "feePercent": 5, "days": 7}
+var _guild_api := GuildApi.new(self)
+var _ranking_api := RankingApi.new(self)
+var _market_api := MarketApi.new(self)
+
 
 func guild_info() -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Entre com sua conta para ver as guildas.")
-	return await request("GET", "/players/%d/guild" % int(active_player.id))
+	return await _guild_api.guild_info()
 
 
 func list_guilds(search: String = "") -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Entre com sua conta para ver as guildas.")
-	return await request("GET", "/guilds?search=%s" % search.uri_encode())
+	return await _guild_api.list_guilds(search)
 
 
 func create_guild(guild_name: String, description: String) -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Entre com sua conta para fundar uma guilda.")
-	var result := await request("POST", "/players/%d/guild" % int(active_player.id), {"name": guild_name, "description": description})
-	if result.ok:
-		refresh_gems()
-	return result
+	return await _guild_api.create_guild(guild_name, description)
 
 
-# --- Ranking ----------------------------------------------------------------
+func request_guild(guild_id: int) -> Dictionary:
+	return await _guild_api.request_guild(guild_id)
+
+
+func cancel_guild_request() -> Dictionary:
+	return await _guild_api.cancel_guild_request()
+
+
+func answer_guild_request(request_id: int, accept: bool) -> Dictionary:
+	return await _guild_api.answer_guild_request(request_id, accept)
+
+
+func leave_guild() -> Dictionary:
+	return await _guild_api.leave_guild()
+
+
+func remove_guild_member(member_id: int) -> Dictionary:
+	return await _guild_api.remove_guild_member(member_id)
+
 
 ## Characters by level in one level range ("todos", "1-9", "10-29", "30-59", "60+").
 func ranking(bracket: String = "todos", page_size: int = 30) -> Dictionary:
-	return await request("GET", "/ranking?bracket=%s&pageSize=%d" % [bracket.uri_encode(), page_size], null, false)
+	return await _ranking_api.ranking(bracket, page_size)
 
 
 ## The account's loyalty: days played, level, title and stage experience bonus.
 func loyalty() -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	return await request("GET", "/players/%d/loyalty" % int(active_player.id))
+	return await _ranking_api.loyalty()
 
 
 ## The ranked duel table of this season (the game's calendar month).
 func duel_table() -> Dictionary:
-	return await request("GET", "/duels", null, false)
+	return await _ranking_api.duel_table()
 
 
 ## The active character's place this season, duels left today and latest duels.
 func my_duels() -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	return await request("GET", "/players/%d/duels" % int(active_player.id))
+	return await _ranking_api.my_duels()
 
 
 ## Where the active character stands in their own level range and overall.
 func my_ranking() -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	return await request("GET", "/players/%d/ranking" % int(active_player.id))
-
-
-# --- Player market --------------------------------------------------------
-# Offers are paid in gems, which only the server moves. The bag stays in the
-# game: it gives up an item once the server takes the offer, and receives one
-# once a purchase or a take-back is confirmed.
-
-## The market's numbers; replaced by what the server sends.
-var market_rules := {"maxListings": 10, "minPrice": 2, "maxPrice": 100000, "maxQuantity": 100, "feePercent": 5, "days": 7}
+	return await _ranking_api.my_ranking()
 
 
 ## Offers on sale by everyone, newest first.
 func market_offers(search: String = "") -> Dictionary:
-	var path := "/market?pageSize=40"
-	if not search.strip_edges().is_empty():
-		path += "&search=%s" % search.strip_edges().uri_encode()
-	var result := await request("GET", path, null, false)
-	if result.ok and result.data is Dictionary and result.data.get("rules") is Dictionary:
-		market_rules = (result.data["rules"] as Dictionary).duplicate()
-	return result
+	return await _market_api.market_offers(search)
 
 
 ## The active character's own offers, including the ones that are no longer on sale.
 func my_market() -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	var result := await request("GET", "/players/%d/market" % int(active_player.id))
-	if result.ok and result.data is Dictionary and result.data.get("rules") is Dictionary:
-		market_rules = (result.data["rules"] as Dictionary).duplicate()
-	return result
+	return await _market_api.my_market()
 
 
 ## Puts an offer on the market, priced in "gold" or "gems" as the seller picks.
 func market_sell(item_key: String, quantity: int, price: int, currency: String = "gold") -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	var body := {"item": item_key, "quantity": quantity, "price": price, "currency": currency if currency in ["gold", "gems"] else "gold"}
-	await _items_idle()
-	var result := await request("POST", "/players/%d/market" % int(active_player.id), body)
-	if result.ok and result.data is Dictionary:
-		apply_items(result.data.get("items"))
-	return result
+	return await _market_api.market_sell(item_key, quantity, price, currency)
 
 
 func market_buy(listing_id: int) -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	await _items_idle()
-	var result := await request("POST", "/players/%d/market/%d/buy" % [int(active_player.id), listing_id])
-	if result.ok and result.data is Dictionary:
-		apply_items(result.data.get("items"))
-		if result.data.has("gold"):
-			_set_gold(int(result.data.gold))
-		if result.data.has("gems"):
-			_set_gems(int(result.data.gems))
-	return result
+	return await _market_api.market_buy(listing_id)
 
 
 func market_cancel(listing_id: int) -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	await _items_idle()
-	var result := await request("POST", "/players/%d/market/%d/cancel" % [int(active_player.id), listing_id])
-	if result.ok and result.data is Dictionary:
-		apply_items(result.data.get("items"))
-	return result
+	return await _market_api.market_cancel(listing_id)
 
 
 ## What the seller receives for an offer at this price.
 func market_payout(price: int) -> int:
-	var fee := maxi(1, int(ceil(float(price) * float(market_rules.get("feePercent", 5)) / 100.0)))
-	return maxi(price - fee, 0)
-
-
-func request_guild(guild_id: int) -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	return await request("POST", "/players/%d/guild/requests" % int(active_player.id), {"guildId": guild_id})
-
-
-func cancel_guild_request() -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	return await request("DELETE", "/players/%d/guild/requests" % int(active_player.id))
-
-
-func answer_guild_request(request_id: int, accept: bool) -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	return await request("POST", "/players/%d/guild/requests/%d/%s" % [int(active_player.id), request_id, "accept" if accept else "reject"], {})
-
-
-func leave_guild() -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	return await request("POST", "/players/%d/guild/leave" % int(active_player.id), {})
-
-
-func remove_guild_member(member_id: int) -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	return await request("POST", "/players/%d/guild/members/%d/remove" % [int(active_player.id), member_id], {})
+	return _market_api.market_payout(price)
 
 
 # --- Outfits -----------------------------------------------------------------
@@ -999,46 +933,10 @@ func _items_idle() -> void:
 # --- Low level --------------------------------------------------------------
 
 func request(method: String, path: String, body: Variant = null, with_auth: bool = true) -> Dictionary:
-	var http := HTTPRequest.new()
-	http.timeout = TIMEOUT_SECONDS
-	add_child(http)
-	var headers := PackedStringArray(["Accept: application/json"])
-	var payload := ""
-	if body != null:
-		headers.append("Content-Type: application/json")
-		payload = JSON.stringify(body)
-	if with_auth and is_logged_in():
-		headers.append("Authorization: Bearer %s" % token)
-	var methods := {
-		"GET": HTTPClient.METHOD_GET, "POST": HTTPClient.METHOD_POST, "PUT": HTTPClient.METHOD_PUT,
-		"PATCH": HTTPClient.METHOD_PATCH, "DELETE": HTTPClient.METHOD_DELETE,
-	}
-	var err := http.request(base_url.trim_suffix("/") + path, headers, methods.get(method, HTTPClient.METHOD_GET), payload)
-	if err != OK:
-		http.queue_free()
-		offline = true
-		return _fail(0, "Não foi possível conectar ao servidor.")
-	var response: Array = await http.request_completed
-	http.queue_free()
-	var result_code: int = response[0]
-	var status: int = response[1]
-	var raw: PackedByteArray = response[3]
-	if result_code != HTTPRequest.RESULT_SUCCESS:
-		offline = true
-		return _fail(0, "Servidor fora do ar.")
-	offline = false
-	var data: Variant = null
-	if raw.size() > 0:
-		data = JSON.parse_string(raw.get_string_from_utf8())
-	if status >= 200 and status < 300:
-		return {"ok": true, "status": status, "data": data, "error": ""}
-	var message := "Erro %d" % status
-	if data is Dictionary and data.has("message"):
-		message = str(data.message)
-	var failed := _fail(status, message)
-	if data is Dictionary and data.has("error"):
-		failed["code"] = str(data.error)
-	return failed
+	var auth := token if with_auth and is_logged_in() else ""
+	var result: Dictionary = await ApiHttp.send(self, base_url.trim_suffix("/") + path, method, body, auth, TIMEOUT_SECONDS)
+	offline = int(result.get("status", 0)) == 0
+	return result
 
 
 func _apply_session(result: Dictionary) -> void:
@@ -1075,7 +973,7 @@ func _vocation_id_for(class_id: String) -> int:
 
 
 func _fail(status: int, message: String) -> Dictionary:
-	return {"ok": false, "status": status, "data": null, "error": message}
+	return ApiHttp.fail(status, message)
 
 
 func _load_config() -> void:
