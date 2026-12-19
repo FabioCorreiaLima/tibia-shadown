@@ -63,7 +63,7 @@ func _show_icon(texture: Texture2D) -> void:
 		old.queue_free()
 	if texture == null:
 		return
-	var icon: TextureRect = PixelUI.make_icon(texture, 36)
+	var icon: TextureRect = PixelUI.make_icon(texture, 28)
 	box.add_child(icon)
 	box.move_child(icon, 0)
 
