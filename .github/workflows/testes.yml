@@ -23,8 +23,6 @@ jobs:
           cache: npm
           cache-dependency-path: tibia-back-end/package-lock.json
       - run: npm ci --include=dev
-      # O package-lock foi gerado no Windows e não lista o binário do vitest para Linux.
-      - run: npm install --no-save @rolldown/binding-linux-x64-gnu@1.4.0
       - run: npm run typecheck
       - run: npm test
 

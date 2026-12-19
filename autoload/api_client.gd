@@ -117,66 +117,47 @@ func has_active_player() -> bool:
 
 # --- Account ---------------------------------------------------------------
 
+var _account_api := AccountApi.new(self)
+
+
 func login(email: String, password: String) -> Dictionary:
-	var result := await request("POST", "/auth/login", {"email": email, "password": password}, false)
-	_apply_session(result)
-	return result
+	return await _account_api.login(email, password)
 
 
 ## Creates the account and its first character in one step.  Nothing is
 ## saved on the server if any part fails (for example a taken name).
 func register(email: String, password: String, character_name: String, class_id: String = "knight", server_id: int = 0) -> Dictionary:
-	var character := {
-		"name": character_name.strip_edges(),
-		"vocation": str(CLASS_TO_VOCATION.get(class_id, class_id.capitalize())),
-	}
-	if server_id > 0:
-		character["serverId"] = server_id
-	var body := {"email": email.strip_edges(), "password": password, "character": character}
-	var result := await request("POST", "/auth/register", body, false)
-	_apply_session(result)
-	if result.ok and result.data is Dictionary and result.data.get("player") is Dictionary:
-		active_player = result.data.player
-	return result
+	return await _account_api.register(email, password, character_name, class_id, server_id)
 
 
 ## Asks the server to e-mail a 6-digit code.  The answer is the same
 ## whether or not the address has an account.
 func forgot_password(email: String) -> Dictionary:
-	return await request("POST", "/auth/forgot-password", {"email": email.strip_edges()}, false)
+	return await _account_api.forgot_password(email)
 
 
 ## Sets a new password with the code from the e-mail.
 func reset_password(email: String, code: String, new_password: String) -> Dictionary:
-	var body := {"email": email.strip_edges(), "code": code.strip_edges(), "password": new_password}
-	return await request("POST", "/auth/reset-password", body, false)
+	return await _account_api.reset_password(email, code, new_password)
 
 
 ## Worlds the player can pick when creating a character.
 func list_servers() -> Dictionary:
-	return await request("GET", "/servers", null, false)
+	return await _account_api.list_servers()
 
 
 ## Creates another character on the logged-in account.
 func create_player(character_name: String, class_id: String, server_id: int = 0) -> Dictionary:
-	var vocation_id := await _vocation_id_for(class_id)
-	if vocation_id <= 0:
-		return _fail(404, "Essa vocação não existe no servidor.")
-	var body := {"name": character_name.strip_edges(), "vocationId": vocation_id}
-	if server_id > 0:
-		body["serverId"] = server_id
-	return await request("POST", "/players", body)
+	return await _account_api.create_player(character_name, class_id, server_id)
 
 
 ## The game class for a character from the server, by its vocation.
 func class_for_player(player: Dictionary) -> String:
-	await _vocation_id_for("knight")
-	var raw: Variant = player.get("vocationId")
-	var vocation_id := int(raw) if raw is int or raw is float else 0
-	for class_id in ["knight", "paladin", "sorcerer", "druid"]:
-		if int(_vocations_by_name.get(str(CLASS_TO_VOCATION[class_id]).to_lower(), -1)) == vocation_id:
-			return class_id
-	return "knight"
+	return await _account_api.class_for_player(player)
+
+
+func _vocation_id_for(class_id: String) -> int:
+	return await _account_api._vocation_id_for(class_id)
 
 
 func select_player(player: Dictionary) -> void:
@@ -204,149 +185,104 @@ func logout() -> void:
 
 # --- Characters -------------------------------------------------------------
 
+var _character_api := CharacterApi.new(self)
+
+
 func list_players() -> Dictionary:
-	return await request("GET", "/players")
+	return await _character_api.list_players()
 
 
 ## Loads the server save into the game, or uploads the local one if the
 ## server has none yet.
 func sync_active_player(class_id: String = "") -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Nenhum personagem conectado.")
-	var path := "/players/%d/state" % int(active_player.id)
-	var remote := await request("GET", path)
-	if not remote.ok:
-		return remote
-	var has_save: bool = remote.data is Dictionary \
-		and remote.data.get("state") is Dictionary \
-		and not (remote.data.get("state") as Dictionary).is_empty()
-	if not has_save:
-		# A new character starts from a fresh save, never from whatever
-		# another account or character left on this device.
-		DataPersistenceManager.replace_player_data({}, false)
-		_prepare_class(class_id)
-		return await _push_state_now()
-	DataPersistenceManager.replace_player_data(remote.data.state, false)
-	_prepare_class(class_id)
-	return remote
+	return await _character_api.sync_active_player(class_id)
 
 
 func _prepare_class(class_id: String) -> void:
-	if class_id.is_empty():
-		return
-	DataPersistenceManager.ensure_class(class_id)
-	DataPersistenceManager.set_class_stat(class_id, "unlocked", true)
-	DataPersistenceManager.set_current_class(class_id)
-	_adopt_server_level(class_id)
+	_character_api._prepare_class(class_id)
 
 
 ## The server is what grows a character's level. The save may show more (from
 ## before the server counted experience), but it never stays below the server.
 func apply_server_level(level: int, experience: int) -> void:
-	if not has_active_player() or level < 1:
-		return
-	active_player["level"] = level
-	active_player["experience"] = max(experience, 0)
-	_adopt_server_level(DataPersistenceManager.get_current_class())
+	_character_api.apply_server_level(level, experience)
 
 
 func _adopt_server_level(class_id: String) -> void:
-	if class_id.is_empty() or not has_active_player():
-		return
-	var server_level := int(active_player.get("level", 1))
-	var server_xp := int(active_player.get("experience", 0))
-	var saved_level := int(DataPersistenceManager.get_class_stat(class_id, "level", 1))
-	var saved_xp := int(DataPersistenceManager.get_class_stat(class_id, "xp", 0))
-	if server_level < saved_level or (server_level == saved_level and server_xp <= saved_xp):
-		return
-	DataPersistenceManager.set_class_stat(class_id, "level", server_level)
-	DataPersistenceManager.set_class_stat(class_id, "xp", server_xp)
-	DataPersistenceManager.set_player_stat("level", server_level)
-	DataPersistenceManager.set_player_stat("xp", server_xp)
+	_character_api._adopt_server_level(class_id)
 
 
 ## Asks the server to start timing a stage run. The server keeps the clock,
 ## so a run only counts if it was started here first.
 func start_stage_run(stage_id: String) -> Dictionary:
-	_run = {}
-	if not has_active_player() or stage_id.is_empty():
-		return _fail(0, "Offline")
-	var path := "/players/%d/stages/%s/start" % [int(active_player.id), stage_id]
-	var result := await request("POST", path, {"danger": current_danger})
-	if result.ok:
-		_run = {"stage_id": stage_id, "run_id": str(result.data.runId)}
-	return result
+	return await _character_api.start_stage_run(stage_id)
 
 
 ## Starts a run for the stage whose scene is open, if it is one.
 func start_stage_run_for_scene(scene_path: String) -> void:
-	for stage in StageRegistry.all():
-		if str(stage.get("scene", "")) == scene_path:
-			await start_stage_run(str(stage.get("id", "")))
-			return
+	await _character_api.start_stage_run_for_scene(scene_path)
+
+
+## Says how the run ended. Time, score, experience and gold are worked out by
+## the server, so the game only sends whether the stage was cleared and the kills.
+func report_stage_run(stage_id: String, cleared: bool, kills: int = 0) -> Dictionary:
+	return await _character_api.report_stage_run(stage_id, cleared, kills)
+
+
+func _push_state_now() -> Dictionary:
+	return await _character_api._push_state_now()
 
 
 # --- Creature of the day ---------------------------------------------------
 
+var _daily_content_api := DailyContentApi.new(self)
+
+
 ## Asks the server for today's creature; needs no login. Keeps the last answer
 ## when the server can't be reached.
 func refresh_daily_creature() -> Dictionary:
-	var result := await request("GET", "/daily-creature", null, false)
-	if result.ok and result.data is Dictionary:
-		set_daily_creature(result.data)
-	return result
+	return await _daily_content_api.refresh_daily_creature()
 
 
-# --- Timed events ----------------------------------------------------------
+## Stores the server's answer; public so tests can feed it.
+func set_daily_creature(data: Dictionary) -> void:
+	_daily_content_api.set_daily_creature(data)
+
+
+## How much more experience a monster of this family leaves today (1 = normal).
+func daily_experience_multiplier(family: String) -> float:
+	return _daily_content_api.daily_experience_multiplier(family)
+
 
 ## Asks the server which timed events run now and which come next; needs no
 ## login. Keeps the last answer when the server can't be reached.
 func refresh_timed_events() -> Dictionary:
-	var result := await request("GET", "/events", null, false)
-	if result.ok and result.data is Dictionary:
-		timed_events = result.data
-		timed_events_changed.emit(timed_events)
-	return result
+	return await _daily_content_api.refresh_timed_events()
 
 
 ## One line for the town banner: the running event, else the next one.
 func timed_event_text(events: Dictionary) -> String:
-	var active: Array = events.get("active", []) if events.get("active") is Array else []
-	if not active.is_empty() and active[0] is Dictionary:
-		var e: Dictionary = active[0]
-		return "%s agora: %s Vale %s." % [str(e.get("title", "")), str(e.get("description", "")), str(e.get("when", ""))]
-	var upcoming: Array = events.get("upcoming", []) if events.get("upcoming") is Array else []
-	if not upcoming.is_empty() and upcoming[0] is Dictionary:
-		var n: Dictionary = upcoming[0]
-		return "Próximo evento: %s, %s." % [str(n.get("title", "")), str(n.get("when", ""))]
-	return ""
+	return _daily_content_api.timed_event_text(events)
 
-
-# --- Daily boss --------------------------------------------------------------
 
 ## Reads which stage boss pays a bonus today for the active character.
 func refresh_daily_boss() -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	var result := await request("GET", "/players/%d/daily-boss" % int(active_player.id))
-	if result.ok and result.data is Dictionary:
-		set_daily_boss(result.data)
-	return result
+	return await _daily_content_api.refresh_daily_boss()
 
 
 ## Stores the server's answer; public so tests can feed it.
 func set_daily_boss(data: Dictionary) -> void:
-	daily_boss = data.duplicate()
-	daily_boss_changed.emit(daily_boss)
+	_daily_content_api.set_daily_boss(data)
 
 
 ## The id of today's boss stage, or "" when there is none or it was already paid.
 func daily_boss_stage_id() -> String:
-	var stage: Variant = daily_boss.get("stage")
-	if not stage is Dictionary or bool(daily_boss.get("claimed", false)):
-		return ""
-	return str((stage as Dictionary).get("id", ""))
+	return _daily_content_api.daily_boss_stage_id()
 
+
+# --- Timed events ----------------------------------------------------------
+
+# --- Daily boss --------------------------------------------------------------
 
 # --- Forge -------------------------------------------------------------------
 
@@ -570,23 +506,6 @@ func idle_training_experience_now() -> int:
 	return _idle_training_api.idle_training_experience_now()
 
 
-## Stores the server's answer; public so tests can feed it.
-func set_daily_creature(data: Dictionary) -> void:
-	var creature: Variant = data.get("creature")
-	daily_creature = creature if creature is Dictionary else {}
-	_daily_creature_day = str(data.get("day", ""))
-	daily_creature_changed.emit(daily_creature)
-
-
-## How much more experience a monster of this family leaves today (1 = normal).
-func daily_experience_multiplier(family: String) -> float:
-	if family.is_empty() or daily_creature.is_empty():
-		return 1.0
-	if str(daily_creature.get("family", "")) != family:
-		return 1.0
-	return maxf(1.0, float(daily_creature.get("experienceMultiplier", 1.0)))
-
-
 # --- Danger levels ---------------------------------------------------------
 
 var _danger_api := DangerApi.new(self)
@@ -690,82 +609,31 @@ func _set_gold(value: int) -> void:
 	gold_changed.emit(gold)
 
 
-## Says how the run ended. Time, score, experience and gold are worked out by
-## the server, so the game only sends whether the stage was cleared and the kills.
-func report_stage_run(stage_id: String, cleared: bool, kills: int = 0) -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	if _run.is_empty() or str(_run.get("stage_id", "")) != stage_id:
-		return _fail(0, "Esta partida não foi iniciada no servidor")
-	var body := {"runId": _run.run_id, "cleared": cleared, "kills": max(kills, 0)}
-	_run = {}
-	var result := await request("POST", "/players/%d/stages/%s/runs" % [int(active_player.id), stage_id], body)
-	if result.ok and result.data is Dictionary and result.data.get("gems") is Dictionary:
-		_set_gems(int(result.data.gems.get("balance", gems)))
-	if result.ok and result.data is Dictionary and result.data.get("gold") is Dictionary:
-		_set_gold(int(result.data.gold.get("balance", gold)))
-	if result.ok and result.data is Dictionary and result.data.get("experience") is Dictionary:
-		var xp: Dictionary = result.data.experience
-		apply_server_level(int(xp.get("level", 1)), int(xp.get("experience", 0)))
-	if result.ok and result.data is Dictionary:
-		apply_items(result.data.get("items"))
-	return result
-
-
 # --- Bag and gear (kept by the server) -------------------------------------
+
+var _items_api := ItemsApi.new(self)
+
 
 ## Reads the bag and the worn items the server keeps.
 func refresh_items() -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	await _items_idle()
-	var result := await request("GET", "/players/%d/items" % int(active_player.id))
-	if result.ok and result.data is Dictionary:
-		apply_items(result.data)
-	return result
+	return await _items_api.refresh_items()
 
 
 ## Hands the server's bag to the game. Ignored while changes made here are
 ## still on their way, so a late answer never undoes them; the last answer wins.
 func apply_items(view: Variant) -> void:
-	if not (view is Dictionary) or not (view as Dictionary).has("bag"):
-		return
-	if _items_busy or not _items_queue.is_empty():
-		return
-	items_changed.emit(view)
+	_items_api.apply_items(view)
 
 
 ## Sends one bag change ("equip", "unequip", "move", "use" or "discard"). Changes
 ## go out one at a time in order. When the server refuses one, the game takes
 ## the server's bag again.
 func items_action(action: String, body: Dictionary) -> void:
-	if not has_active_player():
-		return
-	_items_queue.append([action, body])
-	if _items_busy:
-		return
-	_items_busy = true
-	var last: Dictionary = {}
-	var refused := false
-	while not _items_queue.is_empty():
-		var next: Array = _items_queue.pop_front()
-		var result := await request("POST", "/players/%d/items/%s" % [int(active_player.id), str(next[0])], next[1])
-		if result.ok and result.data is Dictionary:
-			var data: Dictionary = result.data
-			last = data.get("items", data) if data.get("items") is Dictionary else data
-		else:
-			refused = true
-			sync_failed.emit(str(result.get("error", "")))
-	_items_busy = false
-	if refused or last.is_empty():
-		refresh_items()
-	else:
-		apply_items(last)
+	await _items_api.items_action(action, body)
 
 
 func _items_idle() -> void:
-	while _items_busy:
-		await get_tree().process_frame
+	await _items_api._items_idle()
 
 
 # --- Low level --------------------------------------------------------------
@@ -788,26 +656,6 @@ func _apply_session(result: Dictionary) -> void:
 func _on_local_save() -> void:
 	if has_active_player():
 		_save_timer.start()
-
-
-func _push_state_now() -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	var body := {"state": DataPersistenceManager.get_player_data()}
-	var result := await request("PUT", "/players/%d/state" % int(active_player.id), body)
-	if not result.ok:
-		sync_failed.emit(result.error)
-	return result
-
-
-func _vocation_id_for(class_id: String) -> int:
-	if _vocations_by_name.is_empty():
-		var listed := await request("GET", "/vocations", null, false)
-		if listed.ok:
-			for v in listed.data.get("items", []):
-				_vocations_by_name[str(v.get("name", "")).to_lower()] = int(v.get("id", 0))
-	var wanted := str(CLASS_TO_VOCATION.get(class_id, class_id)).to_lower()
-	return int(_vocations_by_name.get(wanted, 0))
 
 
 func _fail(status: int, message: String) -> Dictionary:
