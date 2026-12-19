@@ -35,7 +35,7 @@ func _frame_cards() -> void:
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 10)
 	panel.add_child(_box)
-	_box.add_child(PixelUI.make_label("Escolha uma magia", 20, PixelUI.GOLD, true))
+	_box.add_child(PixelUI.make_label("Escolha um poder", 20, PixelUI.GOLD, true))
 	card_container.reparent(_box, false)
 	var gap := float(card_container.get_theme_constant("h_separation"))
 	card_container.custom_minimum_size.x = CARD_WIDTH * 3.0 + gap * 2.0
