@@ -350,49 +350,31 @@ func daily_boss_stage_id() -> String:
 
 # --- Forge -------------------------------------------------------------------
 
+var _forge_api := ForgeApi.new(self)
+
+
 ## Reads how far the active character forged each item.
 func refresh_forge() -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	var result := await request("GET", "/players/%d/forge" % int(active_player.id))
-	if result.ok and result.data is Dictionary:
-		set_forge(result.data)
-	return result
+	return await _forge_api.refresh_forge()
 
 
 ## One try at the next tier; the server rolls and takes the gems.
 func forge_item(item_key: String) -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Entre com sua conta para usar a forja.")
-	var result := await request("POST", "/players/%d/forge" % int(active_player.id), {"item": item_key})
-	if result.ok and result.data is Dictionary:
-		_set_gold(int(result.data.get("gold", gold)))
-		forge_tiers[item_key] = int(result.data.get("tier", forge_tier(item_key)))
-		forge_changed.emit(forge_tiers)
-	return result
+	return await _forge_api.forge_item(item_key)
 
 
 ## Stores the server's answer; public so tests can feed it.
 func set_forge(data: Dictionary) -> void:
-	if data.get("rules") is Dictionary:
-		forge_rules = (data["rules"] as Dictionary).duplicate()
-	forge_tiers = {}
-	for entry in data.get("upgrades", []):
-		if entry is Dictionary:
-			forge_tiers[str(entry.get("itemKey", ""))] = int(entry.get("tier", 0))
-	forge_changed.emit(forge_tiers)
+	_forge_api.set_forge(data)
 
 
 func forge_tier(item_key: String) -> int:
-	return int(forge_tiers.get(item_key, 0))
+	return _forge_api.forge_tier(item_key)
 
 
 ## What the item's forged tier adds to one of its numbers (attack, defense, armor).
 func forge_bonus(item_key: String, base: int) -> int:
-	var tier := forge_tier(item_key)
-	if tier <= 0 or base <= 0:
-		return 0
-	return maxi(tier, int(floor(float(base) * float(forge_rules.get("bonusPerTier", 0.1)) * tier)))
+	return _forge_api.forge_bonus(item_key, base)
 
 
 # --- Guilds, ranking and market --------------------------------------------
@@ -491,185 +473,101 @@ func market_payout(price: int) -> int:
 
 # --- Outfits -----------------------------------------------------------------
 
+var _outfits_api := OutfitsApi.new(self)
+
+
 func refresh_outfits() -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	var result := await request("GET", "/players/%d/outfits" % int(active_player.id))
-	if result.ok and result.data is Dictionary:
-		set_outfits(result.data)
-	return result
+	return await _outfits_api.refresh_outfits()
 
 
 ## Buys an outfit with gems (once) and puts it on.
 func buy_outfit(key: String) -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Entre com sua conta para comprar trajes.")
-	var result := await request("POST", "/players/%d/outfits/buy" % int(active_player.id), {"outfit": key})
-	if result.ok and result.data is Dictionary:
-		set_outfits(result.data)
-	return result
+	return await _outfits_api.buy_outfit(key)
 
 
 ## Puts on an outfit the character owns.
 func wear_outfit(key: String) -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Entre com sua conta para vestir trajes.")
-	var result := await request("POST", "/players/%d/outfits/wear" % int(active_player.id), {"outfit": key})
-	if result.ok and result.data is Dictionary:
-		set_outfits(result.data)
-	return result
+	return await _outfits_api.wear_outfit(key)
 
 
 ## Stores the server's answer; public so tests can feed it.
 func set_outfits(data: Dictionary) -> void:
-	if data.get("catalog") is Array:
-		outfit_catalog = (data["catalog"] as Array).duplicate(true)
-	if data.get("owned") is Array:
-		owned_outfits = (data["owned"] as Array).duplicate()
-	if data.has("worn"):
-		var worn := str(data["worn"])
-		worn_outfit = "" if worn == "aventureiro" else worn
-		if not active_player.is_empty():
-			active_player["outfitName"] = worn_outfit
-	if data.has("gems"):
-		_set_gems(int(data["gems"]))
-	outfits_changed.emit()
+	_outfits_api.set_outfits(data)
 
 
 # --- Enchantments ------------------------------------------------------------
 
+var _enchantments_api := EnchantmentsApi.new(self)
+
+
 func refresh_enchantments() -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	var result := await request("GET", "/players/%d/enchantments" % int(active_player.id))
-	if result.ok and result.data is Dictionary:
-		set_enchantments(result.data)
-	return result
+	return await _enchantments_api.refresh_enchantments()
 
 
 ## Puts or renews an enchantment on the worn weapon or armor. The server reads
 ## the worn item and the materials from the bag it keeps, takes the gold and the
 ## materials, and sends the bag back.
 func enchant(kind: String) -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Entre com sua conta para usar encantamentos.")
-	await _items_idle()
-	var result := await request("POST", "/players/%d/enchantments" % int(active_player.id), {"kind": kind})
-	if result.ok and result.data is Dictionary:
-		_set_gold(int(result.data.get("gold", gold)))
-		apply_items(result.data.get("items"))
-		set_enchantments(result.data)
-	return result
+	return await _enchantments_api.enchant(kind)
 
 
 ## Stores the server's answer; public so tests can feed it. Times left are
 ## turned into the local clock, so they count down without asking again.
 func set_enchantments(data: Dictionary) -> void:
-	if data.get("rules") is Dictionary:
-		enchantment_rules = (data["rules"] as Dictionary).duplicate(true)
-	var now := Time.get_unix_time_from_system()
-	enchantments = {}
-	enchantment_items = {}
-	for entry in data.get("active", []):
-		if entry is Dictionary:
-			var kind := str(entry.get("kind", ""))
-			enchantments[kind] = now + float(entry.get("secondsLeft", 0))
-			enchantment_items[kind] = str(entry.get("itemKey", ""))
-	enchantments_changed.emit(enchantments)
+	_enchantments_api.set_enchantments(data)
 
 
 ## The item an enchantment is on; "" when none.
 func enchantment_item(kind: String) -> String:
-	return str(enchantment_items.get(kind, ""))
+	return _enchantments_api.enchantment_item(kind)
 
 
 ## Seconds left of one enchantment; 0 when it is not running.
 func enchantment_seconds_left(kind: String) -> int:
-	return maxi(0, int(float(enchantments.get(kind, 0.0)) - Time.get_unix_time_from_system()))
+	return _enchantments_api.enchantment_seconds_left(kind)
 
 
 ## What the running enchantments add: damage_percent, defense and max_health.
 func enchantment_bonuses() -> Dictionary:
-	var bonus := {"damage_percent": 0.0, "defense": 0.0, "max_health": 0.0}
-	var kinds: Dictionary = enchantment_rules.get("kinds", {}) if enchantment_rules.get("kinds") is Dictionary else {}
-	for kind in enchantments:
-		if enchantment_seconds_left(kind) <= 0 or not kinds.get(kind) is Dictionary:
-			continue
-		var rule: Dictionary = kinds[kind]
-		if not _enchanted_item_worn(kind, str(rule.get("slot", ""))):
-			continue
-		bonus["damage_percent"] += float(rule.get("damagePercent", 0))
-		bonus["defense"] += float(rule.get("defense", 0))
-		bonus["max_health"] += float(rule.get("maxHealth", 0))
-	return bonus
+	return _enchantments_api.enchantment_bonuses()
 
 
 func _enchanted_item_worn(kind: String, slot: String) -> bool:
-	var item_key := enchantment_item(kind)
-	var inventory := get_node_or_null("/root/PlayerInventory")
-	if item_key.is_empty() or slot.is_empty() or inventory == null:
-		return false
-	return inventory.equipped(slot) == item_key
+	return _enchantments_api._enchanted_item_worn(kind, slot)
 
 
 # --- Idle training -----------------------------------------------------------
 
+var _idle_training_api := IdleTrainingApi.new(self)
+
+
 ## Reads whether the active character is training at the camp and what it earned.
 func refresh_idle_training() -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	var result := await request("GET", "/players/%d/training" % int(active_player.id))
-	if result.ok and result.data is Dictionary:
-		set_idle_training(result.data)
-	return result
+	return await _idle_training_api.refresh_idle_training()
 
 
 func start_idle_training() -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	var result := await request("POST", "/players/%d/training/start" % int(active_player.id), {})
-	if result.ok and result.data is Dictionary:
-		set_idle_training(result.data)
-	return result
+	return await _idle_training_api.start_idle_training()
 
 
 ## Ends training; the server gives the experience it earned.
 func claim_idle_training() -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	var result := await request("POST", "/players/%d/training/claim" % int(active_player.id), {})
-	if result.ok and result.data is Dictionary:
-		var xp: Variant = result.data.get("experience")
-		if xp is Dictionary:
-			apply_server_level(int(xp.get("level", 1)), int(xp.get("experience", 0)))
-		set_idle_training({"training": false, "elapsedSeconds": 0, "experienceReady": 0, "rules": idle_training.get("rules", {})})
-	return result
+	return await _idle_training_api.claim_idle_training()
 
 
 ## Stores the server's answer; public so tests can feed it.
 func set_idle_training(data: Dictionary) -> void:
-	idle_training = data.duplicate()
-	_idle_training_read_at = Time.get_unix_time_from_system()
-	idle_training_changed.emit(idle_training)
+	_idle_training_api.set_idle_training(data)
 
 
 func is_idle_training() -> bool:
-	return bool(idle_training.get("training", false))
+	return _idle_training_api.is_idle_training()
 
 
 ## Experience the training has earned by now, counted on from the last read
 ## with the server's rules. The server still decides what is paid.
 func idle_training_experience_now() -> int:
-	if not is_idle_training():
-		return 0
-	var rules: Dictionary = idle_training.get("rules", {}) if idle_training.get("rules") is Dictionary else {}
-	var per_hour := float(rules.get("experiencePerHour", 6))
-	var max_hours := float(rules.get("maxHours", 12))
-	var min_minutes := float(rules.get("minMinutes", 10))
-	var seconds := float(idle_training.get("elapsedSeconds", 0)) + maxf(0.0, Time.get_unix_time_from_system() - _idle_training_read_at)
-	if seconds < min_minutes * 60.0:
-		return 0
-	return int(floor(minf(seconds, max_hours * 3600.0) / 3600.0 * per_hour))
+	return _idle_training_api.idle_training_experience_now()
 
 
 ## Stores the server's answer; public so tests can feed it.
@@ -691,89 +589,86 @@ func daily_experience_multiplier(family: String) -> float:
 
 # --- Danger levels ---------------------------------------------------------
 
+var _danger_api := DangerApi.new(self)
+
+
 ## Reads which danger level each stage is open to for the active character.
 func refresh_danger_levels() -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	var result := await request("GET", "/players/%d/stages/danger" % int(active_player.id))
-	if result.ok and result.data is Dictionary:
-		set_danger_levels(result.data)
-	return result
+	return await _danger_api.refresh_danger_levels()
 
 
 ## Stores the server's answer; public so tests can feed it.
 func set_danger_levels(data: Dictionary) -> void:
-	if data.get("rules") is Dictionary:
-		danger_rules.merge(data.rules, true)
-	danger_unlocked = {}
-	for item in data.get("items", []):
-		if item is Dictionary:
-			danger_unlocked[str(item.get("stageId", ""))] = int(item.get("unlocked", 0))
+	_danger_api.set_danger_levels(data)
 
 
 func danger_unlocked_for(stage_id: String) -> int:
-	return int(danger_unlocked.get(stage_id, 0))
+	return _danger_api.danger_unlocked_for(stage_id)
 
 
 func danger_health_multiplier() -> float:
-	return 1.0 + float(danger_rules.get("monsterHealthPerLevel", 0.0)) * current_danger
+	return _danger_api.danger_health_multiplier()
 
 
 func danger_damage_multiplier() -> float:
-	return 1.0 + float(danger_rules.get("monsterDamagePerLevel", 0.0)) * current_danger
+	return _danger_api.danger_damage_multiplier()
 
 
 func danger_experience_multiplier() -> float:
-	return 1.0 + float(danger_rules.get("experiencePerLevel", 0.0)) * current_danger
+	return _danger_api.danger_experience_multiplier()
 
 
 # --- Gems -------------------------------------------------------------------
 # Only the server adds or takes gems; the game just shows the count.
 
+var _wallet_api := WalletApi.new(self)
+
+
 func refresh_gems() -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	var result := await request("GET", "/players/%d/gems" % int(active_player.id))
-	if result.ok and result.data is Dictionary:
-		revive_cost = int(result.data.get("reviveCost", revive_cost))
-		_set_gems(int(result.data.get("gems", 0)))
-	return result
+	return await _wallet_api.refresh_gems()
 
 
 ## The active character's three tasks for today, drawn by the server.
 func daily_tasks() -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Entre com sua conta para ver as tarefas do dia.")
-	return await request("GET", "/players/%d/daily-tasks" % int(active_player.id))
+	return await _wallet_api.daily_tasks()
 
 
 ## Collects a finished task; the server pays the gems once.
 func claim_daily_task(task_key: String) -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Entre com sua conta para receber a recompensa.")
-	var path := "/players/%d/daily-tasks/%s/claim" % [int(active_player.id), task_key.uri_encode()]
-	var result := await request("POST", path)
-	if result.ok and result.data is Dictionary:
-		_set_gems(int(result.data.get("gems", gems)))
-	return result
+	return await _wallet_api.claim_daily_task(task_key)
 
 
 ## Pays the revive in the stage being played: online through the world
 ## server, solo through the run the server is timing.
 func revive_in_stage() -> Dictionary:
-	var network := get_node_or_null("/root/NetworkManager")
-	if network != null and not str(network.in_stage).is_empty():
-		var reply: Dictionary = await network.revive()
-		return {"ok": bool(reply.get("ok", false)), "error": str(reply.get("message", ""))}
-	if not has_active_player():
-		return _fail(0, "Entre com sua conta para usar gemas.")
-	if _run.is_empty():
-		return _fail(0, "Esta partida não foi iniciada no servidor.")
-	var path := "/players/%d/stages/%s/revive" % [int(active_player.id), str(_run.stage_id)]
-	var result := await request("POST", path, {"runId": _run.run_id})
-	if result.ok and result.data is Dictionary:
-		_set_gems(int(result.data.get("gems", 0)))
-	return result
+	return await _wallet_api.revive_in_stage()
+
+
+func refresh_gold() -> Dictionary:
+	return await _wallet_api.refresh_gold()
+
+
+## Stores the wallet answer; public so tests can feed it.
+func set_gold_wallet(data: Dictionary) -> void:
+	_wallet_api.set_gold_wallet(data)
+
+
+func daily_gold_available() -> bool:
+	return _wallet_api.daily_gold_available()
+
+
+func claim_daily_gold() -> Dictionary:
+	return await _wallet_api.claim_daily_gold()
+
+
+## Buys from a merchant ("" is the town market); the server takes the gold.
+func shop_buy(merchant: String, item_key: String, quantity: int = 1) -> Dictionary:
+	return await _wallet_api.shop_buy(merchant, item_key, quantity)
+
+
+## Sells to a merchant from the bag the server keeps; the server pays the gold.
+func shop_sell(item_key: String, quantity: int = 1) -> Dictionary:
+	return await _wallet_api.shop_sell(item_key, quantity)
 
 
 func _set_gems(value: int) -> void:
@@ -787,63 +682,6 @@ func _set_gems(value: int) -> void:
 # Gold lives on the server (home_player.balance). The game shows it and asks the
 # server for every change: merchant purchases and sales, the daily prize, the
 # forge, enchantments and guild founding.
-
-func refresh_gold() -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Offline")
-	var result := await request("GET", "/players/%d/gold" % int(active_player.id))
-	if result.ok and result.data is Dictionary:
-		set_gold_wallet(result.data)
-	return result
-
-
-## Stores the wallet answer; public so tests can feed it.
-func set_gold_wallet(data: Dictionary) -> void:
-	gold_wallet = data.duplicate(true)
-	_set_gold(int(data.get("gold", gold)))
-
-
-func daily_gold_available() -> bool:
-	var daily: Variant = gold_wallet.get("daily")
-	return daily is Dictionary and bool(daily.get("available", false))
-
-
-func claim_daily_gold() -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Entre com sua conta para receber a recompensa.")
-	var result := await request("POST", "/players/%d/gold/daily" % int(active_player.id))
-	if result.ok and result.data is Dictionary:
-		_set_gold(int(result.data.get("balance", gold)))
-		if gold_wallet.get("daily") is Dictionary:
-			gold_wallet.daily["available"] = false
-	return result
-
-
-## Buys from a merchant ("" is the town market); the server takes the gold.
-func shop_buy(merchant: String, item_key: String, quantity: int = 1) -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Entre com sua conta para comprar.")
-	var body := {"merchant": merchant, "item": item_key, "quantity": quantity}
-	await _items_idle()
-	var result := await request("POST", "/players/%d/shop/buy" % int(active_player.id), body)
-	if result.ok and result.data is Dictionary:
-		_set_gold(int(result.data.get("gold", gold)))
-		apply_items(result.data.get("items"))
-	return result
-
-
-## Sells to a merchant from the bag the server keeps; the server pays the gold.
-func shop_sell(item_key: String, quantity: int = 1) -> Dictionary:
-	if not has_active_player():
-		return _fail(0, "Entre com sua conta para vender.")
-	var body := {"item": item_key, "quantity": quantity}
-	await _items_idle()
-	var result := await request("POST", "/players/%d/shop/sell" % int(active_player.id), body)
-	if result.ok and result.data is Dictionary:
-		_set_gold(int(result.data.get("gold", gold)))
-		apply_items(result.data.get("items"))
-	return result
-
 
 func _set_gold(value: int) -> void:
 	if value == gold:
