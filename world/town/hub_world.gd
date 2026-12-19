@@ -425,16 +425,20 @@ func _build_hud() -> void:
 	buttons.add_theme_constant_override("v_separation", 6)
 	column.add_child(buttons)
 	for entry in [
-		["Mochila", "BagButton", _open_inventory, "gold"],
-		["Personagem", "CharacterButton", _open_profile, "red"],
-		["Talentos", "TalentsButton", _open_talents, "green"],
-		["Chat", "ChatButton", _open_chat, "navy"],
+		["Mochila", "BagButton", _open_inventory, "gold", "bag"],
+		["Personagem", "CharacterButton", _open_profile, "red", "person"],
+		["Talentos", "TalentsButton", _open_talents, "green", "talent"],
+		["Chat", "ChatButton", _open_chat, "navy", "chat"],
 	]:
 		var btn := Button.new()
 		btn.text = entry[0]
 		btn.name = entry[1]
 		btn.custom_minimum_size = Vector2(96, 40)
-		FantasySkin.apply_button(btn, entry[3], 15)
+		FantasySkin.apply_button(btn, entry[3], 16)
+		# a small drawn icon before the name (tools/ui_art/build_bar_icons.py)
+		btn.icon = load("res://ui/art/icons/bar_%s.png" % entry[4])
+		btn.add_theme_constant_override("icon_max_width", 20)
+		btn.add_theme_constant_override("h_separation", 6)
 		btn.pressed.connect(entry[2])
 		buttons.add_child(btn)
 
