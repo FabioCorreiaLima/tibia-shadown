@@ -53,6 +53,7 @@ func _run() -> void:
 	_check(learn.size() > 0, "offers a new spell")
 	# Exori Hur follows the list's stars: +1 shot, +10% speed, +20% speed and damage, +1 shot.
 	_check(first == "exori hur", "knight starts with Exori Hur")
+	_check(book.learned_spells().size() == 1 and book.learned_spells()[0].spell_name == first, "the choice shows the learned spell in a slot")
 	_check(stars.size() == 1 and offers.filter(func(o): return o.kind == SpellUpgrade.Kind.DAMAGE).is_empty(),
 		"a spell with stars offers only its next star")
 	_check(stars.size() == 1 and stars[0].description.begins_with("+1 disparo adicional") and stars[0].stars_now == 1 and stars[0].stars_next == 2, "star 2 shows the list's text and the star flow")

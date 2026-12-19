@@ -1,13 +1,24 @@
 extends CanvasLayer
+## The spell choice when the stage bar fills: a framed window with the spells
+## already learned (slots on top), three cards side by side and a button to
+## draw other choices, a few times per stage.
 
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const CARD_WIDTH := 116.0
+const SLOT_SIZE := 26.0
 
 signal upgrade_selected(upgrade: AbilityUpgrade)
 
 @export var upgrade_card_scene: PackedScene
 @onready var card_container: Container = %CardContainer
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
+
+var _box: VBoxContainer
+var _slots_row: HBoxContainer
+var _reroll_button: Button
+var _reroll: Callable
+var _choosing := false
+
 
 func _ready() -> void:
 	get_tree().paused = true
@@ -21,15 +32,73 @@ func _frame_cards() -> void:
 	margin.add_child(center)
 	var panel := PixelUI.make_panel()
 	center.add_child(panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	panel.add_child(box)
-	box.add_child(PixelUI.make_label("Escolha uma magia", 20, PixelUI.GOLD, true))
-	card_container.reparent(box, false)
+	_box = VBoxContainer.new()
+	_box.add_theme_constant_override("separation", 10)
+	panel.add_child(_box)
+	_box.add_child(PixelUI.make_label("Escolha uma magia", 20, PixelUI.GOLD, true))
+	card_container.reparent(_box, false)
 	var gap := float(card_container.get_theme_constant("h_separation"))
 	card_container.custom_minimum_size.x = CARD_WIDTH * 3.0 + gap * 2.0
-	
+
+
+## The spells already learned in this stage, one slot each, and the free
+## slots still to fill.
+func set_spell_slots(learned: Array[SpellData], slot_count: int) -> void:
+	if _slots_row != null:
+		_slots_row.get_parent().queue_free()
+	var block := VBoxContainer.new()
+	block.add_theme_constant_override("separation", 4)
+	block.add_child(PixelUI.make_label("Suas magias", 13, PixelUI.MUTED_TEXT, true))
+	_slots_row = HBoxContainer.new()
+	_slots_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_slots_row.add_theme_constant_override("separation", 5)
+	block.add_child(_slots_row)
+	for i in maxi(slot_count, learned.size()):
+		_slots_row.add_child(_make_slot(learned[i] if i < learned.size() else null))
+	_box.add_child(block)
+	_box.move_child(block, 1)
+
+
+func _make_slot(spell: SpellData) -> Control:
+	var slot := PanelContainer.new()
+	slot.custom_minimum_size = Vector2(SLOT_SIZE, SLOT_SIZE)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0, 0, 0, 0.35)
+	style.border_color = PixelUI.GOLD_LINE if spell != null else Color(0.45, 0.38, 0.28, 0.6)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(3)
+	style.set_content_margin_all(2)
+	slot.add_theme_stylebox_override("panel", style)
+	if spell != null and spell.icon != null:
+		var icon := PixelUI.make_icon(spell.icon, SLOT_SIZE - 4.0)
+		slot.add_child(icon)
+		slot.tooltip_text = spell.spell_name.capitalize()
+	return slot
+
+
+## Shows the "draw again" button; `reroll` gives three new choices.
+func set_reroll(left: int, reroll: Callable) -> void:
+	_reroll = reroll
+	if _reroll_button == null:
+		_reroll_button = PixelUI.make_button("", Vector2(0, 40))
+		_reroll_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		_reroll_button.custom_minimum_size.x = 190.0
+		_reroll_button.pressed.connect(_on_reroll_pressed)
+		_box.add_child(_reroll_button)
+	_reroll_button.text = "Sortear de novo (%d)" % left
+	_reroll_button.disabled = left <= 0
+
+
+func _on_reroll_pressed() -> void:
+	if _choosing or not _reroll.is_valid():
+		return
+	_reroll.call()
+
+
 func set_ability_upgrades(upgrades: Array[AbilityUpgrade]) -> void:
+	for old in card_container.get_children():
+		card_container.remove_child(old)
+		old.queue_free()
 	var delay = 0
 	for upgrade in upgrades:
 		var card_instance = upgrade_card_scene.instantiate()
@@ -39,7 +108,11 @@ func set_ability_upgrades(upgrades: Array[AbilityUpgrade]) -> void:
 		card_instance.selected.connect(on_upgrade_selected.bind(upgrade))
 		delay += 0.2
 
+
 func on_upgrade_selected(upgrade: AbilityUpgrade) -> void:
+	_choosing = true
+	if _reroll_button != null:
+		_reroll_button.disabled = true
 	upgrade_selected.emit(upgrade)
 	animation_player.play('out')
 	await animation_player.animation_finished

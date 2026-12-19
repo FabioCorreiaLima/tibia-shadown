@@ -63,6 +63,15 @@ func stop() -> void:
 		caster.configure(none, player as EntityBase, &"enemy", 420.0)
 
 
+## The spells learned in this stage, in the order they were learned.
+func learned_spells() -> Array[SpellData]:
+	var out: Array[SpellData] = []
+	for spell_name in learned:
+		if _source.has(spell_name):
+			out.append(_source[spell_name])
+	return out
+
+
 func slot_count() -> int:
 	return BASE_SLOTS + int(_talents.get("spell_slots", 0.0))
 
