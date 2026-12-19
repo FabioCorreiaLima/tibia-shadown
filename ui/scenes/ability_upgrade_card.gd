@@ -15,6 +15,24 @@ var disabled = false
 func _ready() -> void:
 	gui_input.connect(on_gui_input)
 	mouse_entered.connect(on_mouse_entered)
+	# Plain name on top (no box) and the text in a darker box, as on the
+	# power-up cards of the reference.
+	(name_label.get_parent() as PanelContainer).add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var text_box := PanelContainer.new()
+	text_box.name = "TextBox"
+	text_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0, 0, 0, 0.32)
+	style.set_corner_radius_all(3)
+	style.set_content_margin_all(4)
+	text_box.add_theme_stylebox_override("panel", style)
+	var box := description_label.get_parent()
+	var at := description_label.get_index()
+	box.remove_child(description_label)
+	text_box.add_child(description_label)
+	box.add_child(text_box)
+	box.move_child(text_box, at)
 
 func play_in(delay: float = 0) -> void:
 	modulate = Color.TRANSPARENT
@@ -53,7 +71,6 @@ func _show_stars(upgrade: AbilityUpgrade) -> void:
 	row.setup(int(upgrade.get("stars_now")), int(upgrade.get("stars_next")), most)
 	var box: VBoxContainer = $MarginContainer/VBoxContainer
 	box.add_child(row)
-	box.move_child(row, description_label.get_index())
 
 
 func _show_icon(texture: Texture2D) -> void:
@@ -63,9 +80,11 @@ func _show_icon(texture: Texture2D) -> void:
 		old.queue_free()
 	if texture == null:
 		return
-	var icon: TextureRect = PixelUI.make_icon(texture, 28)
+	var icon: TextureRect = PixelUI.make_icon(texture, 44)
+	icon.name = "Icon"
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(icon)
-	box.move_child(icon, 0)
+	box.move_child(icon, 1)
 
 func on_gui_input(event: InputEvent):
 	if disabled: return

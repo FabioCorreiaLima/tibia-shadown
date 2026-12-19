@@ -3,7 +3,7 @@ extends Control
 ## choice gives (glowing) and the ones still to come (dark). Drawn as shapes,
 ## so it doesn't depend on the font having a star sign.
 
-const STAR_SIZE := 10.0
+const STAR_SIZE := 13.0
 const GAP := 2.0
 const GOLD := Color("#F2C14E")
 const EMPTY := Color(0.16, 0.14, 0.12, 0.9)
