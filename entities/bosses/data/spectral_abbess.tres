@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://entities/bosses/base/boss_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://entities/bosses/base/boss_phase_data.gd" id="2_phase_script"]
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="3_spell_script"]
-[ext_resource type="SpriteFrames" path="res://entities/bosses/animations/spectral_abbess.tres" id="4_frames"]
+[ext_resource type="SpriteFrames" path="res://entities/enemies/animations/mage.tres" id="4_frames"]
 [ext_resource type="Texture2D" path="res://entities/bosses/portraits/spectral_abbess.png" id="5_portrait"]
 [ext_resource type="Resource" path="res://entities/bosses/data/phases/spectral_abbess_1.tres" id="p0"]
 [ext_resource type="Resource" path="res://entities/bosses/data/phases/spectral_abbess_2.tres" id="p1"]
@@ -14,7 +14,8 @@ script = ExtResource("1_script")
 title = "Senhora do Claustro dos Monges"
 lore = "A antiga abadessa nunca deixou o claustro. Flutua entre as colunas com uma lanterna de luz fria e cura a si mesma rezando."
 stage_id = "claustro_dos_monges"
-sprite_scale = 1.2
+sprite_scale = 2.1
+sprite_tint = Color(0.8471, 0.9647, 1, 0.8)
 portrait = ExtResource("5_portrait")
 phases = Array[ExtResource("2_phase_script")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2")])
 enemy_id = "spectral_abbess"

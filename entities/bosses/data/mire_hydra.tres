@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://entities/bosses/base/boss_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://entities/bosses/base/boss_phase_data.gd" id="2_phase_script"]
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="3_spell_script"]
-[ext_resource type="SpriteFrames" path="res://entities/bosses/animations/mire_hydra.tres" id="4_frames"]
+[ext_resource type="SpriteFrames" path="res://entities/enemies/animations/poisonslime.tres" id="4_frames"]
 [ext_resource type="Texture2D" path="res://entities/bosses/portraits/mire_hydra.png" id="5_portrait"]
 [ext_resource type="Resource" path="res://entities/bosses/data/phases/mire_hydra_1.tres" id="p0"]
 [ext_resource type="Resource" path="res://entities/bosses/data/phases/mire_hydra_2.tres" id="p1"]
@@ -14,7 +14,8 @@ script = ExtResource("1_script")
 title = "Rainha do Pântano Venenoso"
 lore = "Três cabeças, um só corpo afundado no lodo. Cospe veneno de longe, morde de perto e faz crescer de novo o que você cortou."
 stage_id = "poison_swamp"
-sprite_scale = 1.35
+sprite_scale = 3.25
+sprite_tint = Color(0.498, 0.6902, 0.2902, 1)
 portrait = ExtResource("5_portrait")
 phases = Array[ExtResource("2_phase_script")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2")])
 enemy_id = "mire_hydra"

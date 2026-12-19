@@ -11,6 +11,8 @@ var _bar_layer: CanvasLayer
 var _bar: ProgressBar
 var _phase_label: Label
 var _facing := "down"
+## Size of the drawn figure on screen (sprite_scale included), set in _apply_size.
+var figure_size := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -103,19 +105,33 @@ func _apply_size() -> void:
 	var visuals := get_node_or_null("Visuals") as Node2D
 	if visuals != null:
 		visuals.scale = Vector2.ONE * boss_data.sprite_scale
+	if character_sprite != null:
+		character_sprite.modulate = boss_data.sprite_tint
 	if character_sprite != null and character_sprite.sprite_frames != null:
 		var idle := _anim_name("idle")
 		var frame := character_sprite.sprite_frames.get_frame_texture(idle, 0) if idle != "" else null
 		if frame != null:
-			var half_height := frame.get_height() * 0.5 * boss_data.sprite_scale
-			character_sprite.position.y = -half_height * 0.35
+			# Measure the drawn figure, not the frame: monster sheets leave a
+			# lot of empty space around it (a Tiny RPG orc is 20 px in a
+			# 100 px frame), and the boss is that sheet drawn bigger.
+			var frame_size := frame.get_size()
+			var used := Rect2(Vector2.ZERO, frame_size)
+			var image := frame.get_image()
+			if image != null and image.get_used_rect().size != Vector2i.ZERO:
+				used = Rect2(image.get_used_rect())
+			figure_size = used.size * boss_data.sprite_scale
+			# Feet on the boss's position, health bar just over the head.
+			character_sprite.position.y = -(used.end.y - frame_size.y * 0.5) + 2.0
 			if health_bar != null:
-				health_bar.offset_top = -half_height - 10.0
-				health_bar.offset_bottom = -half_height - 4.0
+				health_bar.offset_top = -figure_size.y - 10.0
+				health_bar.offset_bottom = -figure_size.y - 4.0
 	var shape := get_node_or_null("Collision") as CollisionShape2D
 	if shape != null and shape.shape is CircleShape2D:
 		var circle := (shape.shape as CircleShape2D).duplicate() as CircleShape2D
-		circle.radius = 18.0 * maxf(boss_data.sprite_scale, 1.0)
+		var radius := 18.0 * maxf(boss_data.sprite_scale, 1.0)
+		if figure_size.x > 0.0:
+			radius = clampf(figure_size.x * 0.35, 14.0, 40.0)
+		circle.radius = radius
 		shape.shape = circle
 
 
@@ -187,6 +203,7 @@ func _leave_corpse() -> void:
 	var corpse := AnimatedSprite2D.new()
 	corpse.sprite_frames = character_sprite.sprite_frames
 	corpse.flip_h = character_sprite.flip_h
+	corpse.modulate = character_sprite.modulate
 	corpse.scale = Vector2.ONE * (boss_data.sprite_scale if boss_data != null else 1.0)
 	corpse.position = character_sprite.position * corpse.scale
 	corpse.global_position = global_position + corpse.position

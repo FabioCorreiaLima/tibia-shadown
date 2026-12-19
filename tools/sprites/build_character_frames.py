@@ -2,11 +2,11 @@
 """Builds 4-direction SpriteFrames for every vocation and town NPC.
 
 Source sheets are 64x64 character sheets in entities/player/sprites/.
-The knight and the town NPCs use warrior.png / mage.png (see
-licenses/elusion/assetlicense.md); the NPCs are palette swaps of them.
-Paladin, sorcerer and druid have their own original sheets, drawn by
-tools/sprites/vocations/build.py in the knight's frame layout (run that
-first when their art changes).
+Every vocation uses a sheet that came with the project (see
+licenses/elusion/assetlicense.md): the knight is warrior.png, the paladin
+the green archer (entities/enemies/sprites/busharcher.png), the sorcerer
+mage.png and the druid the haloed healer 2.png. The town NPCs are palette
+swaps of warrior.png and mage.png.
 
 Run:  python3 tools/sprites/build_character_frames.py
 """
@@ -43,6 +43,13 @@ HEALER = {
     "walk": ("main", {"down": 1, "right": 6, "left": 11, "up": 16}, 6),
     "hitflash": ("main", {"down": 2, "right": 7, "left": 12, "up": 17}, 3),
     "death": ("main", {"down": 3, "right": 8, "left": 13, "up": 18}, 7),
+    # The sheet has no attack rows: the druid casts holding the staff pose.
+    "attack": ("main", {"down": 0, "right": 5, "left": 10, "up": 15}, 8),
+}
+BUSHARCHER = {  # entities/enemies/sprites/busharcher.png (no hit or death rows)
+    "idle": ("main", {"down": 0, "right": 1, "left": 2, "up": 3}, 6),
+    "walk": ("main", {"down": 5, "right": 6, "left": 7, "up": 8}, 6),
+    "attack": ("main", {"down": 10, "right": 11, "left": 12, "up": 13}, 9),
 }
 SPEED = {"idle": 6.0, "walk": 10.0, "attack": 14.0, "hitflash": 14.0, "death": 10.0}
 LOOP = {"idle": True, "walk": True, "attack": False, "hitflash": False, "death": False}
@@ -186,13 +193,13 @@ def main():
     mage = "res://entities/player/sprites/mage.png"
     healer = "res://entities/player/sprites/2.png"
 
-    vocations = {"knight": ({"main": warrior, "fx": warrior_fx}, WARRIOR)}
-    for name in ("paladin", "sorcerer", "druid"):
-        vocations[name] = (
-            {"main": f"res://entities/player/sprites/{name}.png",
-             "fx": f"res://entities/player/sprites/{name}_fx.png"},
-            WARRIOR,
-        )
+    archer = "res://entities/enemies/sprites/busharcher.png"
+    vocations = {
+        "knight": ({"main": warrior, "fx": warrior_fx}, WARRIOR),
+        "paladin": ({"main": archer}, BUSHARCHER),
+        "sorcerer": ({"main": mage}, MAGE),
+        "druid": ({"main": healer}, HEALER),
+    }
     for name, (tex, layout) in vocations.items():
         write_frames(os.path.join(OUT_FRAMES, f"{name}.tres"), tex, layout)
 

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://entities/bosses/base/boss_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://entities/bosses/base/boss_phase_data.gd" id="2_phase_script"]
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="3_spell_script"]
-[ext_resource type="SpriteFrames" path="res://entities/bosses/animations/stained_glass_knight.tres" id="4_frames"]
+[ext_resource type="SpriteFrames" path="res://entities/bosses/animations/orc.tres" id="4_frames"]
 [ext_resource type="Texture2D" path="res://entities/bosses/portraits/stained_glass_knight.png" id="5_portrait"]
 [ext_resource type="Resource" path="res://entities/bosses/data/phases/stained_glass_knight_1.tres" id="p0"]
 [ext_resource type="Resource" path="res://entities/bosses/data/phases/stained_glass_knight_2.tres" id="p1"]
@@ -14,7 +14,8 @@ script = ExtResource("1_script")
 title = "Guardião da Nave da Catedral"
 lore = "Um cavaleiro feito dos vitrais quebrados da catedral. A luz sagrada não o fere, e cada pedaço que cai vira uma lâmina."
 stage_id = "nave_da_catedral"
-sprite_scale = 1.25
+sprite_scale = 4
+sprite_tint = Color(0.6235, 0.698, 1, 1)
 portrait = ExtResource("5_portrait")
 phases = Array[ExtResource("2_phase_script")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2")])
 enemy_id = "stained_glass_knight"

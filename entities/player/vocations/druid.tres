@@ -13,7 +13,7 @@
 [ext_resource type="Resource" path="res://abilities/spells/druid/utito_dru.tres" id="11_utito_dru"]
 [ext_resource type="Resource" path="res://abilities/spells/druid/utura_sio.tres" id="12_utura_sio"]
 [ext_resource type="SpriteFrames" path="res://entities/player/animations/druid.tres" id="91_frames"]
-[ext_resource type="Texture2D" path="res://entities/player/sprites/druid.png" id="90_texture"]
+[ext_resource type="Texture2D" path="res://entities/player/sprites/2.png" id="90_texture"]
 
 [resource]
 script = ExtResource("1_script")

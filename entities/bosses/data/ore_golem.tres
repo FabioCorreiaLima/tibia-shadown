@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://entities/bosses/base/boss_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://entities/bosses/base/boss_phase_data.gd" id="2_phase_script"]
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="3_spell_script"]
-[ext_resource type="SpriteFrames" path="res://entities/bosses/animations/ore_golem.tres" id="4_frames"]
+[ext_resource type="SpriteFrames" path="res://entities/bosses/animations/golem.tres" id="4_frames"]
 [ext_resource type="Texture2D" path="res://entities/bosses/portraits/ore_golem.png" id="5_portrait"]
 [ext_resource type="Resource" path="res://entities/bosses/data/phases/ore_golem_1.tres" id="p0"]
 [ext_resource type="Resource" path="res://entities/bosses/data/phases/ore_golem_2.tres" id="p1"]
@@ -14,7 +14,8 @@ script = ExtResource("1_script")
 title = "Guardião da Mina Abandonada"
 lore = "Os mineiros foram embora, mas a mina continuou de pé. As pedras com veios de ouro se juntaram em volta de uma lanterna esquecida e passaram a vigiar as galerias."
 stage_id = "mina_abandonada"
-sprite_scale = 1.35
+sprite_scale = 2.1
+sprite_tint = Color(0.7882, 0.5765, 0.3686, 1)
 portrait = ExtResource("5_portrait")
 phases = Array[ExtResource("2_phase_script")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2")])
 enemy_id = "ore_golem"
