@@ -68,14 +68,14 @@ export class EnchantmentService {
     if (!itemKey) {
       throw new AppError(rule.slot === "weapon" ? "Wear a weapon first" : "Wear a body armor first", 422, "NO_ITEM_IN_SLOT");
     }
+    // Looked at once without locking so the player gets the clearest error; the
+    // time left is read again below, after the gold is taken (which locks the wallet).
+    await this.timeLeft(playerId, kind, itemKey, null);
     const counts = await this.items.counts(playerId, Object.keys(rule.materials));
     const missing = Object.entries(rule.materials).filter(([key, qty]) => (counts[key] ?? 0) < qty);
     if (missing.length > 0) {
       throw new AppError(`Missing materials: ${missing.map(([key]) => key).join(", ")}`, 422, "MISSING_MATERIALS");
     }
-    // Looked at once without locking so the player gets the clearest error; the
-    // time left is read again below, after the gold is taken (which locks the wallet).
-    await this.timeLeft(playerId, kind, itemKey, null);
 
     const now = this.now();
     const ref = `${kind}:${itemKey}:${now}`;
