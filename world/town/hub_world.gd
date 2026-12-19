@@ -770,1109 +770,183 @@ func _first_label(node: Node) -> Label:
 
 
 # ---------------------------------------------------------------- bestiary
+## Lives in world/town/bestiary_window/bestiary_window.gd; HubWorld only forwards to it.
+var _bestiary_win := BestiaryWindow.new(self)
+
+
 func _open_bestiary(shell: Dictionary) -> void:
-	shell["close"].call()
-	var book := _modal("Chefões", "O que o Caçador Davi já enfrentou", Vector2(620, 820))
-	var body: VBoxContainer = book["body"]
-	var scroll := ScrollContainer.new()
-	scroll.name = "BestiaryList"
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	body.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 10)
-	scroll.add_child(list)
-	for boss in BossRegistry.all():
-		list.add_child(_boss_card(boss))
-
-
-func _boss_card(boss: BossData) -> Control:
-	var panel := PanelContainer.new()
-	panel.name = "Boss_%s" % boss.enemy_id
-	panel.add_theme_stylebox_override("panel", FantasySkin.card_style(false))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	panel.add_child(row)
-	var face := TextureRect.new()
-	face.texture = boss.portrait
-	if face.texture == null and boss.sprite_frames != null:
-		for anim in ["idle", "idledown"]:
-			if boss.sprite_frames.has_animation(anim):
-				face.texture = boss.sprite_frames.get_frame_texture(anim, 0)
-				break
-	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	face.custom_minimum_size = Vector2(96, 96)
-	row.add_child(face)
-	var text := VBoxContainer.new()
-	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text.add_theme_constant_override("separation", 2)
-	row.add_child(text)
-	text.add_child(PixelUI.make_label(boss.display_name, 18, PixelUI.GOLD, true))
-	text.add_child(PixelUI.make_label(boss.title, 13, PixelUI.MUTED_TEXT, true))
-	var facts := "Onde: %s\nVida: %d   Fases: %d" % [BossRegistry.stage_title(boss.stage_id), int(boss.max_health), boss.phases.size()]
-	text.add_child(PixelUI.make_label(facts, 14, PixelUI.LIGHT_TEXT, true))
-	if not boss.lore.is_empty():
-		text.add_child(PixelUI.make_label(boss.lore, 13, PixelUI.MUTED_TEXT, true))
-	return panel
+	_bestiary_win.open_bestiary(shell)
 
 
 func _claim_daily(shell: Dictionary) -> void:
-	var gained: int = await PlayerInventory.claim_daily()
-	if not is_instance_valid(shell["layer"]):
-		return
-	if gained > 0:
-		PixelUI.show_toast(shell["layer"], "Você recebeu %d de ouro. Volte amanhã!" % gained, PixelUI.GREEN)
-	else:
-		PixelUI.show_toast(shell["layer"], "Você já pegou a recompensa de hoje.", PixelUI.MUTED_TEXT)
+	await _bestiary_win.claim_daily(shell)
 
 
 # ---------------------------------------------------------------- bank
+## Lives in world/town/bank_window/bank_window.gd; HubWorld only forwards to it.
+var _bank_win := BankWindow.new(self)
+
+
 func _open_bank(shell: Dictionary) -> void:
-	shell["close"].call()
-	var bank := _modal("Banco", "", Vector2(480, 560))
-	var body: VBoxContainer = bank["body"]
-	var info := PixelUI.make_label("", 17, PixelUI.LIGHT_TEXT, true)
-	info.name = "BankInfo"
-	body.add_child(info)
-	if PlayerInventory.bank_on_server():
-		info.text = "Seu ouro fica guardado no servidor: %d ouro" % PlayerInventory.gold()
-		body.add_child(PixelUI.make_label("Com a sua conta, nenhum ouro se perde, então não precisa depositar nem sacar.", 13, PixelUI.MUTED_TEXT, true))
-		return
-	var refresh := func() -> void:
-		info.text = "Com você: %d ouro\nNo banco: %d ouro" % [PlayerInventory.gold(), PlayerInventory.bank_gold]
-	refresh.call()
-	body.add_child(PixelUI.make_label("O ouro do banco fica guardado e pode ser sacado a qualquer hora.", 13, PixelUI.MUTED_TEXT, true))
-	for entry in [["Depositar 100", "Deposit100", func() -> void: PlayerInventory.deposit(100)],
-			["Depositar tudo", "DepositAll", func() -> void: PlayerInventory.deposit(PlayerInventory.gold())],
-			["Sacar 100", "Withdraw100", func() -> void: PlayerInventory.withdraw(100)],
-			["Sacar tudo", "WithdrawAll", func() -> void: PlayerInventory.withdraw(PlayerInventory.bank_gold)]]:
-		var btn := PixelUI.make_button(entry[0], Vector2(0, 44), str(entry[1]).begins_with("Deposit"))
-		btn.name = entry[1]
-		var action: Callable = entry[2]
-		btn.pressed.connect(func() -> void:
-			action.call()
-			refresh.call()
-		)
-		body.add_child(btn)
+	_bank_win.open_bank(shell)
 
 
 # ---------------------------------------------------------------- forge
+## Lives in world/town/forge_window/forge_window.gd; HubWorld only forwards to it.
+var _forge_win := ForgeWindow.new(self)
+
+
 ## What the character wears that the forge can raise: weapons and armor.
 func forge_candidates() -> Array:
-	var list := []
-	for slot in ItemDatabase.SLOTS:
-		if slot == "ammo" or slot == "backpack":
-			continue
-		var item_id := PlayerInventory.equipped(slot)
-		if item_id.is_empty():
-			continue
-		var item := ItemDatabase.get_item(item_id)
-		if int(item.get("attack", 0)) <= 0 and int(item.get("defense", 0)) <= 0 and int(item.get("armor", 0)) <= 0:
-			continue
-		list.append({"slot": slot, "id": item_id, "name": str(item.get("name", item_id)), "tier": ApiClient.forge_tier(item_id)})
-	return list
+	return _forge_win.forge_candidates()
 
 
 ## Portuguese text for the forge's error codes from the server.
 static func forge_error_text(code: String) -> String:
-	match code:
-		"NOT_ENOUGH_GOLD":
-			return "Você não tem ouro suficiente para essa forja."
-		"MAX_TIER":
-			return "Esse item já está no nível máximo."
-		"NOT_FORGEABLE":
-			return "Só armas e armaduras podem ser forjadas."
-		"FORGE_CONFLICT":
-			return "O item mudou durante a forja. Tente de novo; o ouro voltou."
-	return "Não deu para forjar agora. Tente de novo em instantes."
+	return ForgeWindow.forge_error_text(code)
 
 
 func _open_forge(shell: Dictionary) -> void:
-	shell["close"].call()
-	var forge := _modal("Forja", "Ferreira Tália sobe o nível do que você veste", Vector2(540, 680))
-	var body: VBoxContainer = forge["body"]
-	var gems_label := PixelUI.make_label("", 15, PixelUI.GOLD, false)
-	gems_label.name = "ForgeGold"
-	body.add_child(gems_label)
-	body.add_child(PixelUI.make_label("Cada nível dá 10% a mais de ataque, defesa e armadura do item. Se a forja falhar, o item fica como estava e o ouro é gasto.", 13, PixelUI.MUTED_TEXT, true))
-	var list := VBoxContainer.new()
-	list.name = "ForgeList"
-	list.add_theme_constant_override("separation", 8)
-	body.add_child(list)
-	var result_label := PixelUI.make_label("", 15, PixelUI.LIGHT_TEXT, true)
-	result_label.name = "ForgeResult"
-	body.add_child(result_label)
-	var fill := func(_self: Callable) -> void:
-		gems_label.text = "Seu ouro: %d" % PlayerInventory.gold()
-		for child in list.get_children():
-			child.queue_free()
-		var candidates := forge_candidates()
-		if candidates.is_empty():
-			list.add_child(PixelUI.make_label("Vista uma arma ou armadura para forjar.", 14, PixelUI.MUTED_TEXT, true))
-			return
-		var rules: Dictionary = ApiClient.forge_rules
-		var max_tier := int(rules.get("maxTier", 5))
-		for entry in candidates:
-			var row := HBoxContainer.new()
-			row.add_theme_constant_override("separation", 8)
-			var tier := int(entry["tier"])
-			var name_label := PixelUI.make_label("%s +%d" % [entry["name"], tier], 15, PixelUI.LIGHT_TEXT, true)
-			name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			row.add_child(name_label)
-			var btn := PixelUI.make_button("Nível máximo", Vector2(200, 42), false)
-			btn.name = "Forge_%s" % entry["id"]
-			if tier < max_tier:
-				var cost := int((rules.get("costs", []) as Array)[tier])
-				var chance := int((rules.get("chances", []) as Array)[tier])
-				btn.text = "Forjar: %d ouro, %d%%" % [cost, chance]
-				btn.pressed.connect(func() -> void:
-					btn.disabled = true
-					var answer: Dictionary = await ApiClient.forge_item(str(entry["id"]))
-					if not is_instance_valid(result_label):
-						return
-					if answer.ok:
-						var data: Dictionary = answer.data
-						result_label.text = ("A forja deu certo: %s agora é +%d." if bool(data.get("success", false)) else "A forja falhou, e %s continua +%d.") % [entry["name"], int(data.get("tier", tier))]
-					else:
-						result_label.text = forge_error_text(str(answer.get("code", "")))
-					_self.call(_self)
-				)
-			else:
-				btn.disabled = true
-			row.add_child(btn)
-			list.add_child(row)
-	fill.call(fill)
+	await _forge_win.open_forge(shell)
 
 
 # ---------------------------------------------------------------- ranking
-var _ranking_body: VBoxContainer = null
-var _ranking_mine: Label = null
+## Lives in world/town/ranking_window/ranking_window.gd; HubWorld only forwards to it.
+var _ranking_win := RankingWindow.new(self)
 
-const RANKING_BRACKETS := [["todos", "Todos"], ["1-9", "1 a 9"], ["10-29", "10 a 29"], ["30-59", "30 a 59"], ["60+", "60+"]]
+
+static func loyalty_lines(data: Dictionary) -> PackedStringArray:
+	return RankingWindow.loyalty_lines(data)
 
 
 ## Opens the ranking on the active character's own level range when it is known.
 ## How long the account has stayed with the town, and what that gives (Mestra Iara).
 func open_loyalty() -> void:
-	var shell := _modal("Fidelidade", "Cada dia em que você joga conta para a sua conta toda", Vector2(520, 520))
-	var body: VBoxContainer = shell["body"]
-	var list := VBoxContainer.new()
-	list.name = "LoyaltyInfo"
-	list.add_theme_constant_override("separation", 8)
-	body.add_child(list)
-	var answer: Dictionary = await ApiClient.loyalty()
-	if not is_instance_valid(list):
-		return
-	if answer.ok and answer.data is Dictionary:
-		show_loyalty(list, answer.data)
-	else:
-		list.add_child(PixelUI.make_label("Não deu para ler a fidelidade agora.", 14, PixelUI.MUTED_TEXT, true))
-
-
-func show_loyalty(list: VBoxContainer, data: Dictionary) -> void:
-	for child in list.get_children():
-		child.queue_free()
-	var lines := loyalty_lines(data)
-	for i in lines.size():
-		var label := PixelUI.make_label(lines[i], 18 if i == 0 else 14, PixelUI.GOLD if i == 0 else PixelUI.MUTED_TEXT, true)
-		label.name = "LoyaltyLine_%d" % i
-		list.add_child(label)
-
-
-## The lines of the loyalty window, in order: title, days, bonus, next level, today.
-static func loyalty_lines(data: Dictionary) -> PackedStringArray:
-	var days := int(data.get("days", 0))
-	var lines := PackedStringArray()
-	lines.append("%s (nível %d)" % [str(data.get("title", "")), int(data.get("level", 0))])
-	lines.append("1 dia jogado" if days == 1 else "%d dias jogados" % days)
-	var bonus := int(data.get("experienceBonusPercent", 0))
-	lines.append("Ainda sem bônus de experiência nas fases." if bonus == 0 else "Você ganha %d%% a mais de experiência nas fases." % bonus)
-	var next_at = data.get("nextLevelAt")
-	if next_at == null:
-		lines.append("Você chegou ao nível mais alto de fidelidade.")
-	else:
-		var left := int(next_at) - days
-		lines.append("Faltam %s para virar %s." % ["1 dia" if left == 1 else "%d dias" % left, str(data.get("nextTitle", ""))])
-	lines.append("Hoje já contou." if bool(data.get("playedToday", false)) else "Entre na cidade ou termine uma caçada para o dia de hoje contar.")
-	return lines
+	await _ranking_win.open_loyalty()
 
 
 func open_ranking(bracket: String = "") -> void:
-	var shell := _modal("Classificação", "Quem chegou mais longe em cada faixa de nível", Vector2(560, 800))
-	var body: VBoxContainer = shell["body"]
-	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 4)
-	body.add_child(tabs)
-	for entry in RANKING_BRACKETS:
-		var btn := PixelUI.make_button(entry[1], Vector2(0, 40), false)
-		btn.name = "RankingBracket_%s" % entry[0]
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.pressed.connect(func() -> void: await _load_ranking(entry[0]))
-		tabs.add_child(btn)
-	_ranking_mine = PixelUI.make_label("", 14, PixelUI.GOLD, true)
-	_ranking_mine.name = "RankingMine"
-	body.add_child(_ranking_mine)
-	_ranking_body = VBoxContainer.new()
-	_ranking_body.name = "RankingList"
-	_ranking_body.add_theme_constant_override("separation", 4)
-	body.add_child(_ranking_body)
-	var first := bracket
-	if ApiClient.has_active_player():
-		var mine: Dictionary = await ApiClient.my_ranking()
-		if mine.ok and mine.data is Dictionary:
-			show_ranking_mine(mine.data)
-			if first.is_empty():
-				first = str(mine.data.get("bracket", "todos"))
-	await _load_ranking(first if not first.is_empty() else "todos")
-
-
-func _load_ranking(bracket: String) -> void:
-	var answer: Dictionary = await ApiClient.ranking(bracket)
-	if answer.ok and answer.data is Dictionary:
-		show_ranking(answer.data)
-	elif is_instance_valid(_ranking_body):
-		for child in _ranking_body.get_children():
-			child.queue_free()
-		_ranking_body.add_child(PixelUI.make_label("Não deu para ler a classificação agora.", 14, PixelUI.MUTED_TEXT, true))
-
-
-static func bracket_title(key: String) -> String:
-	for entry in RANKING_BRACKETS:
-		if entry[0] == key:
-			return "todos os níveis" if key == "todos" else "níveis %s" % entry[1]
-	return key
+	await _ranking_win.open_ranking(bracket)
 
 
 func show_ranking_mine(data: Dictionary) -> void:
-	if not is_instance_valid(_ranking_mine):
-		return
-	var position = data.get("position")
-	var overall = data.get("overall")
-	if position == null:
-		_ranking_mine.text = ""
-		return
-	_ranking_mine.text = "Você está em %dº lugar em %s e em %dº no geral." % [int(position), bracket_title(str(data.get("bracket", ""))), int(overall if overall != null else position)]
+	_ranking_win.show_ranking_mine(data)
 
 
 func show_ranking(data: Dictionary) -> void:
-	if not is_instance_valid(_ranking_body):
-		return
-	# Take the old rows out now, so new rows keep their names (RankingRow_1...).
-	for child in _ranking_body.get_children():
-		_ranking_body.remove_child(child)
-		child.queue_free()
-	var bracket := str(data.get("bracket", "todos"))
-	_ranking_body.add_child(PixelUI.make_label("Classificação de %s" % bracket_title(bracket), 15, PixelUI.LIGHT_TEXT, false))
-	var items: Array = data.get("items", [])
-	if items.is_empty():
-		_ranking_body.add_child(PixelUI.make_label("Ninguém nessa faixa de nível ainda.", 14, PixelUI.MUTED_TEXT, true))
-		return
-	var own_id := int(ApiClient.active_player.get("id", 0)) if ApiClient.has_active_player() else 0
-	for p in items:
-		var vocation := str(p.get("vocation", "")) if p.get("vocation") != null else ""
-		var text := "%dº  %s, nível %d%s" % [int(p.get("position", 0)), p.get("name", ""), int(p.get("level", 1)), (", " + vocation) if not vocation.is_empty() else ""]
-		var label := PixelUI.make_label(text, 14, PixelUI.GOLD if int(p.get("playerId", 0)) == own_id else PixelUI.LIGHT_TEXT, false)
-		label.name = "RankingRow_%d" % int(p.get("position", 0))
-		_ranking_body.add_child(label)
+	_ranking_win.show_ranking(data)
 
 
 # ---------------------------------------------------------------- ranked duels
-const DUEL_REASONS := {
-	"declined": "%s recusou o duelo.",
-	"expired": "%s não respondeu ao convite de duelo.",
-	"busy": "%s não pode duelar agora.",
-	"left": "O outro personagem saiu do jogo.",
-	"DUEL_LEVEL_RANGE": "Duelos ranqueados são entre personagens da mesma faixa de nível.",
-	"DUEL_DAILY_LIMIT": "Você já fez todos os duelos ranqueados de hoje.",
-	"DUEL_OPPONENT_LIMIT": "%s já fez todos os duelos ranqueados de hoje.",
-	"DUEL_PAIR_LIMIT": "Vocês dois já duelaram o bastante hoje.",
-}
-var _duel_invite_shell: Dictionary = {}
-var _duel_invite_from := 0
-var _duels_body: VBoxContainer = null
+## Lives in world/town/duels_window/duels_window.gd; HubWorld only forwards to it.
+var _duels_win := DuelsWindow.new(self)
 
 
 ## Asks before sending a ranked duel invite to a character nearby.
 func open_duel_invite(player_id: int) -> void:
-	var state: Dictionary = NetworkManager.remote_players.get(player_id, {})
-	if state.is_empty():
-		return
-	var shell := _modal("Duelo ranqueado", "", Vector2(480, 380))
-	var body: VBoxContainer = shell["body"]
-	body.add_child(PixelUI.make_label("Desafiar %s, nível %d, para um duelo ranqueado?" % [str(state.get("name", "")), int(state.get("level", 1))], 15, PixelUI.LIGHT_TEXT, true))
-	body.add_child(PixelUI.make_label("O servidor faz a luta com o nível e o que cada um veste. Quem vence ganha 3 pontos na temporada e 20 de ouro.", 13, PixelUI.MUTED_TEXT, true))
-	var send := PixelUI.make_button("Desafiar", Vector2(0, 46), true)
-	send.name = "SendDuelInvite"
-	send.pressed.connect(func() -> void:
-		NetworkManager.send_duel_invite(player_id)
-		shell["close"].call()
-	)
-	body.add_child(send)
+	_duels_win.open_duel_invite(player_id)
 
 
 func _on_duel_invited(from_id: int, from_name: String, level: int, seconds: float) -> void:
-	_close_duel_invite()
-	var shell := _modal("Convite de duelo", "", Vector2(480, 380))
-	_duel_invite_shell = shell
-	_duel_invite_from = from_id
-	var body: VBoxContainer = shell["body"]
-	body.add_child(PixelUI.make_label("%s, nível %d, desafia você para um duelo ranqueado." % [from_name, level], 15, PixelUI.LIGHT_TEXT, true))
-	body.add_child(PixelUI.make_label("O convite fica aberto por %d segundos." % int(seconds), 13, PixelUI.MUTED_TEXT, true))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	body.add_child(row)
-	for entry in [["Aceitar", "AcceptDuel", true], ["Recusar", "DeclineDuel", false]]:
-		var btn := PixelUI.make_button(entry[0], Vector2(0, 46), entry[2])
-		btn.name = entry[1]
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var accept: bool = entry[2]
-		btn.pressed.connect(func() -> void:
-			NetworkManager.send_duel_answer(from_id, accept)
-			_close_duel_invite()
-		)
-		row.add_child(btn)
-	get_tree().create_timer(seconds).timeout.connect(func() -> void:
-		if _duel_invite_from == from_id:
-			_close_duel_invite()
-	)
-
-
-func _close_duel_invite() -> void:
-	if not _duel_invite_shell.is_empty() and is_instance_valid(_duel_invite_shell["layer"]):
-		_duel_invite_shell["close"].call()
-	_duel_invite_shell = {}
-	_duel_invite_from = 0
+	_duels_win.on_duel_invited(from_id, from_name, level, seconds)
 
 
 func _on_duel_cancelled(from_id: int) -> void:
-	if from_id == _duel_invite_from:
-		_close_duel_invite()
+	_duels_win.on_duel_cancelled(from_id)
 
 
 func _on_duel_declined(_by_id: int, by_name: String, reason: String) -> void:
-	var text := str(DUEL_REASONS.get(reason, "O duelo não aconteceu."))
-	_notice(text % by_name if text.contains("%s") else text)
+	_duels_win.on_duel_declined(_by_id, by_name, reason)
 
 
 ## Plays back a duel the server fought and shows the result.
 func show_duel_result(duel: Dictionary) -> Node:
-	_close_duel_invite()
-	var shell := _modal("Duelo ranqueado", "", Vector2(520, 520))
-	var replay := DuelReplay.new()
-	replay.name = "DuelReplay"
-	replay.setup(duel, int(ApiClient.active_player.get("id", 0)) if ApiClient.has_active_player() else 0)
-	shell["body"].add_child(replay)
-	var skip := PixelUI.make_button("Pular", Vector2(0, 40), false)
-	skip.name = "SkipDuel"
-	skip.pressed.connect(replay.skip)
-	shell["body"].add_child(skip)
-	replay.finished.connect(func() -> void:
-		if is_instance_valid(skip):
-			skip.text = "Fechar"
-			skip.pressed.disconnect(replay.skip)
-			skip.pressed.connect(shell["close"])
-	)
-	return replay
+	return _duels_win.show_duel_result(duel)
 
 
 ## The season's duel table, the character's place and latest duels (Mestra Iara).
 func open_duels() -> void:
-	var shell := _modal("Duelos ranqueados", "Temporada do mês", Vector2(560, 800))
-	_duels_body = shell["body"]
-	_duels_body.add_child(PixelUI.make_label("Chegue perto de outro jogador na cidade e toque em Desafiar.", 13, PixelUI.MUTED_TEXT, true))
-	var mine_label := PixelUI.make_label("", 14, PixelUI.GOLD, true)
-	mine_label.name = "DuelsMine"
-	_duels_body.add_child(mine_label)
-	var list := VBoxContainer.new()
-	list.name = "DuelsList"
-	list.add_theme_constant_override("separation", 4)
-	_duels_body.add_child(list)
-	if ApiClient.has_active_player():
-		var mine: Dictionary = await ApiClient.my_duels()
-		if mine.ok and mine.data is Dictionary and is_instance_valid(mine_label):
-			mine_label.text = duels_mine_text(mine.data)
-	var table: Dictionary = await ApiClient.duel_table()
-	if is_instance_valid(list):
-		show_duel_table(list, table.data if table.ok and table.data is Dictionary else {})
+	await _duels_win.open_duels()
 
 
 static func duels_mine_text(data: Dictionary) -> String:
-	var left := int(data.get("duelsLeftToday", 0))
-	var position = data.get("position")
-	if position == null:
-		return "Você ainda não duelou nesta temporada. Restam %d duelos hoje." % left
-	var s: Dictionary = data.get("standing", {})
-	var wins := int(s.get("wins", 0))
-	var losses := int(s.get("losses", 0))
-	return "Você está em %dº, com %d pontos (%d %s, %d %s). Restam %d duelos hoje." % [int(position), int(s.get("points", 0)),
-		wins, "vitória" if wins == 1 else "vitórias", losses, "derrota" if losses == 1 else "derrotas", left]
-
-
-func show_duel_table(list: VBoxContainer, data: Dictionary) -> void:
-	for child in list.get_children():
-		list.remove_child(child)
-		child.queue_free()
-	var items: Array = data.get("items", [])
-	if items.is_empty():
-		list.add_child(PixelUI.make_label("Ninguém duelou nesta temporada ainda.", 14, PixelUI.MUTED_TEXT, true))
-		return
-	var own_id := int(ApiClient.active_player.get("id", 0)) if ApiClient.has_active_player() else 0
-	var position := 0
-	for line in items:
-		position += 1
-		var text := "%dº  %s, nível %d: %d pontos" % [position, str(line.get("name", "")), int(line.get("level", 1)), int(line.get("points", 0))]
-		var label := PixelUI.make_label(text, 14, PixelUI.GOLD if int(line.get("playerId", 0)) == own_id else PixelUI.LIGHT_TEXT, false)
-		label.name = "DuelRow_%d" % position
-		list.add_child(label)
+	return DuelsWindow.duels_mine_text(data)
 
 
 # ---------------------------------------------------------------- player market
-var _market_body: VBoxContainer = null
-var _market_status: Label = null
+## Lives in world/town/market_window/market_window.gd; HubWorld only forwards to it.
+var _market_win := MarketWindow.new(self)
 
 
 static func market_error_text(code: String) -> String:
-	match code:
-		"NOT_ENOUGH_GEMS":
-			return "Você não tem gemas suficientes para essa oferta."
-		"NOT_ENOUGH_GOLD":
-			return "Você não tem ouro suficiente para essa oferta."
-		"LISTING_GONE":
-			return "Essa oferta já saiu do mercado."
-		"OWN_LISTING":
-			return "Essa oferta é sua."
-		"TOO_MANY_LISTINGS":
-			return "Você já tem o máximo de ofertas. Retire uma antes de vender outra."
-		"INVALID_QUANTITY":
-			return "Essa quantidade não cabe numa oferta."
-		"ITEM_NOT_FOUND":
-			return "Esse item não pode ser vendido no mercado."
-	return "Não deu agora. Tente de novo em instantes."
+	return MarketWindow.market_error_text(code)
+
+
+static func market_offer_text(listing: Dictionary) -> String:
+	return MarketWindow.market_offer_text(listing)
+
+
+static func market_price_text(amount: int, currency: String) -> String:
+	return MarketWindow.market_price_text(amount, currency)
 
 
 ## Opens the market on "buy", "sell" or "mine".
 func open_market(view: String = "buy") -> void:
-	var shell := _modal("Mercado dos jogadores", "Compre e venda itens por ouro ou gemas", Vector2(580, 800))
-	var body: VBoxContainer = shell["body"]
-	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 6)
-	body.add_child(tabs)
-	for tab in [["Comprar", "MarketTabBuy", "buy"], ["Vender", "MarketTabSell", "sell"], ["Minhas ofertas", "MarketTabMine", "mine"]]:
-		var btn := PixelUI.make_button(tab[0], Vector2(0, 42), false)
-		btn.name = tab[1]
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.pressed.connect(show_market_view.bind(tab[2]))
-		tabs.add_child(btn)
-	_market_status = PixelUI.make_label("", 14, PixelUI.LIGHT_TEXT, true)
-	_market_status.name = "MarketStatus"
-	body.add_child(_market_status)
-	_market_body = VBoxContainer.new()
-	_market_body.name = "MarketList"
-	_market_body.add_theme_constant_override("separation", 8)
-	body.add_child(_market_body)
-	show_market_view(view)
-
-
-func _market_clear() -> bool:
-	if not is_instance_valid(_market_body):
-		return false
-	for child in _market_body.get_children():
-		child.queue_free()
-	return true
-
-
-func _market_say(text: String) -> void:
-	if is_instance_valid(_market_status):
-		_market_status.text = text
-
-
-func _market_row(text: String, button_text: String, button_name: String, action: Callable) -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	var label := PixelUI.make_label(text, 14, PixelUI.LIGHT_TEXT, true)
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(label)
-	if not button_text.is_empty():
-		var btn := PixelUI.make_button(button_text, Vector2(130, 40), false)
-		btn.name = button_name
-		btn.pressed.connect(func() -> void:
-			btn.disabled = true
-			action.call()
-		)
-		row.add_child(btn)
-	_market_body.add_child(row)
-
-
-static func market_offer_text(listing: Dictionary) -> String:
-	var key := str(listing.get("itemKey", ""))
-	var item_name := str(ItemDatabase.get_item(key).get("name", (listing.get("item", {}) as Dictionary).get("name", key)))
-	var qty := int(listing.get("quantity", 1))
-	return "%s%s por %s" % [item_name, (" x%d" % qty) if qty > 1 else "", market_price_text(int(listing.get("price", 0)), str(listing.get("currency", "gems")))]
-
-
-## "120 ouro" or "15 gemas".
-static func market_price_text(amount: int, currency: String) -> String:
-	return ("%d ouro" if currency == "gold" else "%d gemas") % amount
-
-
-func _market_balance_text() -> String:
-	return "Seu ouro: %d   Suas gemas: %d" % [PlayerInventory.gold(), maxi(ApiClient.gems, 0)]
+	_market_win.open_market(view)
 
 
 func show_market_view(view: String) -> void:
-	if not _market_clear():
-		return
-	_market_say(_market_balance_text())
-	match view:
-		"buy":
-			await _market_buy_view()
-		"sell":
-			_market_sell_view()
-		"mine":
-			await _market_mine_view()
-
-
-func _market_buy_view(search: String = "") -> void:
-	var search_row := HBoxContainer.new()
-	var input := LineEdit.new()
-	input.name = "MarketSearch"
-	input.placeholder_text = "Nome do item"
-	input.max_length = 40
-	input.text = search
-	input.custom_minimum_size = Vector2(0, 42)
-	input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	search_row.add_child(input)
-	var find := PixelUI.make_button("Buscar", Vector2(100, 42), false)
-	find.name = "MarketFind"
-	find.pressed.connect(func() -> void:
-		if _market_clear():
-			await _market_buy_view(input.text)
-	)
-	search_row.add_child(find)
-	_market_body.add_child(search_row)
-	var answer: Dictionary = await ApiClient.market_offers(search)
-	if not is_instance_valid(_market_body):
-		return
-	if not answer.ok:
-		_market_body.add_child(PixelUI.make_label(market_error_text(str(answer.get("code", ""))), 14, PixelUI.MUTED_TEXT, true))
-		return
-	var own_id := int(ApiClient.active_player.get("id", 0)) if ApiClient.has_active_player() else 0
-	var offers := []
-	for listing in (answer.data.get("items", []) as Array):
-		if listing is Dictionary and int(listing.get("sellerId", 0)) != own_id and ItemDatabase.has(str(listing.get("itemKey", ""))):
-			offers.append(listing)
-	if offers.is_empty():
-		_market_body.add_child(PixelUI.make_label("Nenhuma oferta de outros jogadores agora.", 14, PixelUI.MUTED_TEXT, true))
-		return
-	for listing in offers:
-		var id := int(listing.get("id", 0))
-		var text := "%s, de %s" % [market_offer_text(listing), listing.get("sellerName", "")]
-		_market_row(text, "Comprar", "MarketBuy_%d" % id, func() -> void:
-			var key := str(listing.get("itemKey", ""))
-			var qty := int(listing.get("quantity", 1))
-			if not PlayerInventory.can_fit(key, qty):
-				_market_say("Sua mochila não tem espaço para esse item.")
-				show_market_view("buy")
-				return
-			var bought: Dictionary = await ApiClient.market_buy(id)
-			if bought.ok:
-				_market_say("Você comprou %s. %s" % [market_offer_text(listing), _market_balance_text()])
-			else:
-				_market_say(market_error_text(str(bought.get("code", ""))))
-			if is_instance_valid(_market_body) and _market_clear():
-				await _market_buy_view(input.text if is_instance_valid(input) else "")
-		)
-
-
-func _market_sell_view() -> void:
-	var rules: Dictionary = ApiClient.market_rules
-	_market_body.add_child(PixelUI.make_label("O mercado fica com %d%% do preço. A oferta fica à venda por %d dias, e você pode retirá-la quando quiser." % [int(rules.get("feePercent", 5)), int(rules.get("days", 7))], 13, PixelUI.MUTED_TEXT, true))
-	var counts := {}
-	for entry in PlayerInventory.bag:
-		counts[str(entry["id"])] = int(counts.get(str(entry["id"]), 0)) + int(entry["qty"])
-	if counts.is_empty():
-		_market_body.add_child(PixelUI.make_label("Sua mochila está vazia.", 14, PixelUI.MUTED_TEXT, true))
-		return
-	for key in counts.keys():
-		var item_name := str(ItemDatabase.get_item(key).get("name", key))
-		var have := int(counts[key])
-		_market_row("%s%s" % [item_name, (" x%d" % have) if have > 1 else ""], "Vender", "MarketSellItem_%s" % key, _market_sell_form.bind(key, have))
-
-
-func _market_sell_form(item_key: String, have: int) -> void:
-	if not _market_clear():
-		return
-	var rules: Dictionary = ApiClient.market_rules
-	var item_name := str(ItemDatabase.get_item(item_key).get("name", item_key))
-	_market_body.add_child(PixelUI.make_label("Vender %s" % item_name, 16, PixelUI.GOLD, true))
-	var max_qty := mini(have, mini(ItemDatabase.max_stack(item_key), int(rules.get("maxQuantity", 100))))
-	var qty_input := SpinBox.new()
-	qty_input.name = "MarketQty"
-	qty_input.min_value = 1
-	qty_input.max_value = maxi(max_qty, 1)
-	qty_input.value = 1
-	qty_input.prefix = "Quantidade"
-	qty_input.editable = max_qty > 1
-	qty_input.custom_minimum_size = Vector2(0, 42)
-	_market_body.add_child(qty_input)
-	var currency_input := OptionButton.new()
-	currency_input.name = "MarketCurrency"
-	currency_input.add_item("Cobrar em ouro")
-	currency_input.add_item("Cobrar em gemas")
-	currency_input.custom_minimum_size = Vector2(0, 42)
-	_market_body.add_child(currency_input)
-	var currency := func() -> String:
-		return "gems" if currency_input.selected == 1 else "gold"
-	var price_input := SpinBox.new()
-	price_input.name = "MarketPrice"
-	price_input.min_value = int(rules.get("minPrice", 2))
-	price_input.max_value = int(rules.get("maxPrice", 100000))
-	price_input.value = maxi(int(rules.get("minPrice", 2)), 10)
-	price_input.prefix = "Preço"
-	price_input.custom_minimum_size = Vector2(0, 42)
-	_market_body.add_child(price_input)
-	var payout := PixelUI.make_label("", 14, PixelUI.MUTED_TEXT, true)
-	payout.name = "MarketPayout"
-	_market_body.add_child(payout)
-	var update_payout := func(_v: float = 0.0) -> void:
-		payout.text = "Você recebe %s quando alguém comprar." % market_price_text(ApiClient.market_payout(int(price_input.value)), currency.call())
-	price_input.value_changed.connect(update_payout)
-	currency_input.item_selected.connect(func(_i: int) -> void: update_payout.call())
-	update_payout.call()
-	var confirm := PixelUI.make_button("Pôr à venda", Vector2(0, 46), true)
-	confirm.name = "MarketConfirmSell"
-	_market_body.add_child(confirm)
-	var back := PixelUI.make_button("Voltar", Vector2(0, 40), false)
-	back.name = "MarketBack"
-	back.pressed.connect(show_market_view.bind("sell"))
-	_market_body.add_child(back)
-	confirm.pressed.connect(func() -> void:
-		var qty := int(qty_input.value)
-		if PlayerInventory.count_of(item_key) < qty:
-			_market_say("Você não tem mais esse item na mochila.")
-			show_market_view("sell")
-			return
-		confirm.disabled = true
-		var answer: Dictionary = await ApiClient.market_sell(item_key, qty, int(price_input.value), currency.call())
-		if answer.ok:
-			_market_say("%s está à venda por %s." % [item_name, market_price_text(int(price_input.value), currency.call())])
-			show_market_view("mine")
-		else:
-			_market_say(market_error_text(str(answer.get("code", ""))))
-			if is_instance_valid(confirm):
-				confirm.disabled = false
-	)
-
-
-func _market_mine_view() -> void:
-	var answer: Dictionary = await ApiClient.my_market()
-	if not is_instance_valid(_market_body):
-		return
-	if not answer.ok:
-		_market_body.add_child(PixelUI.make_label(market_error_text(str(answer.get("code", ""))), 14, PixelUI.MUTED_TEXT, true))
-		return
-	var listings: Array = answer.data.get("listings", [])
-	_market_body.add_child(PixelUI.make_label("%d de %d ofertas" % [listings.size(), int(ApiClient.market_rules.get("maxListings", 10))], 13, PixelUI.MUTED_TEXT, false))
-	if listings.is_empty():
-		_market_body.add_child(PixelUI.make_label("Você não tem ofertas no mercado.", 14, PixelUI.MUTED_TEXT, true))
-		return
-	for listing in listings:
-		var id := int(listing.get("id", 0))
-		var text := market_offer_text(listing) + (" (venceu)" if bool(listing.get("expired", false)) else "")
-		_market_row(text, "Retirar", "MarketCancel_%d" % id, func() -> void:
-			var key := str(listing.get("itemKey", ""))
-			var qty := int(listing.get("quantity", 1))
-			if not PlayerInventory.can_fit(key, qty):
-				_market_say("Libere espaço na mochila para retirar a oferta.")
-				show_market_view("mine")
-				return
-			var back: Dictionary = await ApiClient.market_cancel(id)
-			if back.ok:
-				_market_say("A oferta saiu do mercado e o item voltou para a mochila.")
-			else:
-				_market_say(market_error_text(str(back.get("code", ""))))
-			show_market_view("mine")
-		)
-
+	await _market_win.show_market_view(view)
 
 # ---------------------------------------------------------------- guilds
-var _guild_body: VBoxContainer = null
+## Lives in world/town/guild_window/guild_window.gd; HubWorld only forwards to it.
+var _guild_win := GuildWindow.new(self)
 
 
 static func guild_error_text(code: String) -> String:
-	match code:
-		"NOT_ENOUGH_GEMS":
-			return "Você não tem gemas suficientes para fundar uma guilda."
-		"GUILD_NAME_INVALID":
-			return "O nome precisa ter de 3 a 20 letras, números ou espaços."
-		"GUILD_NAME_TAKEN":
-			return "Já existe uma guilda com esse nome."
-		"ALREADY_IN_GUILD":
-			return "Esse personagem já está numa guilda."
-		"REQUEST_EXISTS":
-			return "Você já pediu para entrar numa guilda. Cancele o pedido antes de pedir outra."
-		"GUILD_FULL":
-			return "Essa guilda está cheia."
-		"NOT_GUILD_LEADER":
-			return "Só o líder da guilda pode fazer isso."
-	return "Não deu agora. Tente de novo em instantes."
+	return GuildWindow.guild_error_text(code)
 
 
 func open_guild() -> void:
-	var shell := _modal("Guilda", "", Vector2(560, 760))
-	_guild_body = shell["body"]
-	_guild_body.name = "GuildBody"
-	_guild_body.add_child(PixelUI.make_label("Carregando...", 15, PixelUI.MUTED_TEXT, false))
-	var answer: Dictionary = await ApiClient.guild_info()
-	if not is_instance_valid(_guild_body):
-		return
-	if answer.ok and answer.data is Dictionary:
-		show_guild_view(answer.data)
-	else:
-		_guild_message(str(answer.get("error", "Não deu para abrir as guildas agora.")))
-
-
-func _guild_message(text: String) -> void:
-	for child in _guild_body.get_children():
-		child.queue_free()
-	_guild_body.add_child(PixelUI.make_label(text, 15, PixelUI.LIGHT_TEXT, true))
-
-
-## Runs one guild action; the server answers with the new view, or an error code.
-func _guild_action(call: Callable, status: Label) -> void:
-	var answer: Dictionary = await call.call()
-	if not is_instance_valid(_guild_body):
-		return
-	if answer.ok and answer.data is Dictionary:
-		show_guild_view(answer.data)
-	elif is_instance_valid(status):
-		status.text = guild_error_text(str(answer.get("code", "")))
+	await _guild_win.open_guild()
 
 
 ## Fills the guild window from the server's view of the character's guild.
 func show_guild_view(view: Dictionary) -> void:
-	if _guild_body == null or not is_instance_valid(_guild_body):
-		return
-	for child in _guild_body.get_children():
-		child.queue_free()
-	var status := PixelUI.make_label("", 14, Color("#FFCF7A"), true)
-	status.name = "GuildStatus"
-	var rules: Dictionary = view.get("rules", {}) if view.get("rules") is Dictionary else {}
-	var guild: Variant = view.get("guild")
-	if guild is Dictionary:
-		var role := str(view.get("role", "member"))
-		_guild_body.add_child(PixelUI.make_label(str(guild.get("name", "")), 20, PixelUI.GOLD, false))
-		if not str(guild.get("description", "")).is_empty():
-			_guild_body.add_child(PixelUI.make_label(str(guild["description"]), 14, PixelUI.MUTED_TEXT, true))
-		_guild_body.add_child(PixelUI.make_label("Líder: %s. %d de %d membros." % [guild.get("leaderName", ""), int(guild.get("members", 0)), int(rules.get("maxMembers", 30))], 14, PixelUI.LIGHT_TEXT, true))
-		var members := VBoxContainer.new()
-		members.name = "GuildMembers"
-		_guild_body.add_child(members)
-		for m in view.get("members", []):
-			var row := HBoxContainer.new()
-			var text := "%s, nível %d%s" % [m.get("name", ""), int(m.get("level", 1)), " (líder)" if str(m.get("role", "")) == "leader" else ""]
-			var label := PixelUI.make_label(text, 14, PixelUI.LIGHT_TEXT, true)
-			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			row.add_child(label)
-			if role == "leader" and str(m.get("role", "")) != "leader":
-				var kick := PixelUI.make_button("Tirar", Vector2(90, 36), false)
-				kick.name = "GuildRemove_%d" % int(m.get("playerId", 0))
-				var member_id := int(m.get("playerId", 0))
-				kick.pressed.connect(func() -> void: _guild_action(func() -> Dictionary: return await ApiClient.remove_guild_member(member_id), status))
-				row.add_child(kick)
-			members.add_child(row)
-		var requests: Array = view.get("requests", [])
-		if role == "leader" and not requests.is_empty():
-			_guild_body.add_child(PixelUI.make_label("Pedidos para entrar", 15, PixelUI.GOLD, false))
-			for r in requests:
-				var row := HBoxContainer.new()
-				var label := PixelUI.make_label("%s, nível %d" % [r.get("name", ""), int(r.get("level", 1))], 14, PixelUI.LIGHT_TEXT, true)
-				label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				row.add_child(label)
-				var request_id := int(r.get("id", 0))
-				for pair in [["Aceitar", true], ["Recusar", false]]:
-					var btn := PixelUI.make_button(pair[0], Vector2(96, 36), pair[1])
-					btn.name = "Guild%s_%d" % ["Accept" if pair[1] else "Reject", request_id]
-					var accept: bool = pair[1]
-					btn.pressed.connect(func() -> void: _guild_action(func() -> Dictionary: return await ApiClient.answer_guild_request(request_id, accept), status))
-					row.add_child(btn)
-				_guild_body.add_child(row)
-		var leave := PixelUI.make_button("Sair da guilda", Vector2(0, 42), false)
-		leave.name = "GuildLeave"
-		leave.pressed.connect(func() -> void: _guild_action(func() -> Dictionary: return await ApiClient.leave_guild(), status))
-		_guild_body.add_child(leave)
-		_guild_body.add_child(status)
-		return
-
-	var pending: Variant = view.get("pendingRequest")
-	if pending is Dictionary:
-		_guild_body.add_child(PixelUI.make_label("Você pediu para entrar em %s. O líder ainda não respondeu." % pending.get("guildName", ""), 15, PixelUI.LIGHT_TEXT, true))
-		var cancel := PixelUI.make_button("Cancelar pedido", Vector2(0, 42), false)
-		cancel.name = "GuildCancelRequest"
-		cancel.pressed.connect(func() -> void: _guild_action(func() -> Dictionary: return await ApiClient.cancel_guild_request(), status))
-		_guild_body.add_child(cancel)
-	else:
-		_guild_body.add_child(PixelUI.make_label("Você não está numa guilda. Procure uma para pedir entrada ou funde a sua.", 14, PixelUI.MUTED_TEXT, true))
-		var search_row := HBoxContainer.new()
-		var search := LineEdit.new()
-		search.name = "GuildSearch"
-		search.placeholder_text = "Nome da guilda"
-		search.max_length = 20
-		search.custom_minimum_size = Vector2(0, 42)
-		search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		search_row.add_child(search)
-		var find := PixelUI.make_button("Buscar", Vector2(100, 42), false)
-		find.name = "GuildFind"
-		search_row.add_child(find)
-		_guild_body.add_child(search_row)
-		var results := VBoxContainer.new()
-		results.name = "GuildResults"
-		_guild_body.add_child(results)
-		var run_search := func() -> void:
-			var answer: Dictionary = await ApiClient.list_guilds(search.text.strip_edges())
-			if not is_instance_valid(results):
-				return
-			show_guild_results(results, answer.data.get("items", []) if answer.ok and answer.data is Dictionary else [], status)
-		find.pressed.connect(run_search)
-		run_search.call()
-
-		_guild_body.add_child(PixelUI.make_label("Fundar uma guilda (%d gemas)" % int(rules.get("createCost", 20)), 15, PixelUI.GOLD, false))
-		var name_input := LineEdit.new()
-		name_input.name = "GuildNewName"
-		name_input.placeholder_text = "Nome, de 3 a 20 letras"
-		name_input.max_length = int(rules.get("nameMax", 20))
-		name_input.custom_minimum_size = Vector2(0, 42)
-		_guild_body.add_child(name_input)
-		var desc_input := LineEdit.new()
-		desc_input.name = "GuildNewDescription"
-		desc_input.placeholder_text = "Uma frase sobre a guilda (opcional)"
-		desc_input.max_length = int(rules.get("descriptionMax", 200))
-		desc_input.custom_minimum_size = Vector2(0, 42)
-		_guild_body.add_child(desc_input)
-		var found := PixelUI.make_button("Fundar guilda", Vector2(0, 44), true)
-		found.name = "GuildCreate"
-		found.pressed.connect(func() -> void: _guild_action(func() -> Dictionary: return await ApiClient.create_guild(name_input.text, desc_input.text), status))
-		_guild_body.add_child(found)
-	_guild_body.add_child(status)
+	await _guild_win.show_guild_view(view)
 
 
 func show_guild_results(results: VBoxContainer, items: Array, status: Label) -> void:
-	for child in results.get_children():
-		child.queue_free()
-	if items.is_empty():
-		results.add_child(PixelUI.make_label("Nenhuma guilda encontrada.", 14, PixelUI.MUTED_TEXT, false))
-		return
-	for g in items:
-		var row := HBoxContainer.new()
-		var label := PixelUI.make_label("%s (%d membros)" % [g.get("name", ""), int(g.get("members", 0))], 14, PixelUI.LIGHT_TEXT, true)
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(label)
-		var guild_id := int(g.get("id", 0))
-		var ask := PixelUI.make_button("Pedir entrada", Vector2(150, 36), false)
-		ask.name = "GuildAsk_%d" % guild_id
-		ask.pressed.connect(func() -> void: _guild_action(func() -> Dictionary: return await ApiClient.request_guild(guild_id), status))
-		row.add_child(ask)
-		results.add_child(row)
+	await _guild_win.show_guild_results(results, items, status)
 
 
 # ---------------------------------------------------------------- enchantments
+## Lives in world/town/outfits_window/outfits_window.gd; HubWorld only forwards to it.
+var _outfits_win := OutfitsWindow.new(self)
+
+
 ## "2 h 05 min" for a time left in seconds.
 static func time_left_text(seconds: int) -> String:
-	var hours := seconds / 3600
-	var minutes := (seconds % 3600) / 60
-	return "%d h %02d min" % [hours, minutes] if hours > 0 else "%d min" % maxi(1, minutes)
+	return OutfitsWindow.time_left_text(seconds)
 
 
-static func enchantment_effect_text(rule: Dictionary) -> String:
-	if int(rule.get("damagePercent", 0)) > 0:
-		return "+%d%% de dano" % int(rule["damagePercent"])
-	if int(rule.get("defense", 0)) > 0:
-		return "+%d de defesa" % int(rule["defense"])
-	if int(rule.get("maxHealth", 0)) > 0:
-		return "+%d de vida máxima" % int(rule["maxHealth"])
-	return ""
-
-
-# ---------------------------------------------------------------- outfits
 ## Outfits from the traveler Caio: each one is bought once with gems and can be
 ## worn again at any time. They only change the colors of the clothes.
 func open_outfits() -> void:
-	var modal := _modal("Trajes", "Viajante Caio trouxe tecidos de todas as terras do portal", Vector2(560, 660))
-	var body: VBoxContainer = modal["body"]
-	var gems_label := PixelUI.make_label("", 15, PixelUI.GOLD, false)
-	gems_label.name = "OutfitGems"
-	body.add_child(gems_label)
-	body.add_child(PixelUI.make_label("Os trajes só mudam a cor da roupa, na cidade e nas fases. Todos os jogadores online veem.", 13, PixelUI.MUTED_TEXT, true))
-	var list := VBoxContainer.new()
-	list.name = "OutfitList"
-	list.add_theme_constant_override("separation", 8)
-	body.add_child(list)
-	var result_label := PixelUI.make_label("", 15, PixelUI.LIGHT_TEXT, true)
-	result_label.name = "OutfitResult"
-	body.add_child(result_label)
-	var fill := func(_self: Callable) -> void:
-		if not is_instance_valid(list):
-			return
-		gems_label.text = "Suas gemas: %d" % maxi(ApiClient.gems, 0)
-		for child in list.get_children():
-			child.queue_free()
-		if ApiClient.outfit_catalog.is_empty():
-			list.add_child(PixelUI.make_label("Entre com sua conta para ver os trajes.", 14, PixelUI.MUTED_TEXT, true))
-			return
-		var worn := Outfits.DEFAULT if ApiClient.worn_outfit.is_empty() else ApiClient.worn_outfit
-		for entry in ApiClient.outfit_catalog:
-			var key := str(entry.get("key", ""))
-			var row := HBoxContainer.new()
-			row.add_theme_constant_override("separation", 8)
-			var swatch := ColorRect.new()
-			swatch.custom_minimum_size = Vector2(28, 28)
-			swatch.color = Color.html(str(entry.get("tint", "#ffffff"))) if float(entry.get("strength", 0.0)) > 0.0 else Color(0.55, 0.45, 0.35)
-			swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			row.add_child(swatch)
-			var label := PixelUI.make_label(outfit_row_text(entry, worn), 14, PixelUI.LIGHT_TEXT, true)
-			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			row.add_child(label)
-			if key != worn:
-				var owned := ApiClient.owned_outfits.has(key)
-				var btn := PixelUI.make_button("Vestir" if owned else "Comprar: %d gemas" % int(entry.get("priceGems", 0)), Vector2(190, 42), false)
-				btn.name = "Outfit_%s" % key
-				btn.pressed.connect(func() -> void:
-					btn.disabled = true
-					var answer: Dictionary
-					if owned:
-						answer = await ApiClient.wear_outfit(key)
-					else:
-						answer = await ApiClient.buy_outfit(key)
-					if not is_instance_valid(result_label):
-						return
-					result_label.text = ("Você está com o %s." % str(entry.get("title", key))) if answer.ok else outfit_error_text(str(answer.get("code", "")))
-					_self.call(_self)
-				)
-				row.add_child(btn)
-			list.add_child(row)
-	fill.call(fill)
-	if ApiClient.has_active_player():
-		await ApiClient.refresh_outfits()
-		fill.call(fill)
+	await _outfits_win.open_outfits()
 
 
 ## "Traje rubi: 25 gemas", "Traje rubi: seu", "Traje rubi: você está usando".
 static func outfit_row_text(entry: Dictionary, worn: String) -> String:
-	var key := str(entry.get("key", ""))
-	var title := str(entry.get("title", key))
-	if key == worn:
-		return "%s: você está usando" % title
-	if ApiClient.owned_outfits.has(key):
-		return "%s: seu" % title
-	return "%s: %d gemas" % [title, int(entry.get("priceGems", 0))]
+	return OutfitsWindow.outfit_row_text(entry, worn)
 
 
 static func outfit_error_text(code: String) -> String:
-	match code:
-		"NOT_ENOUGH_GEMS":
-			return "Você não tem gemas suficientes para esse traje."
-		"OUTFIT_OWNED":
-			return "Esse traje já é seu."
-		"OUTFIT_NOT_OWNED":
-			return "Compre esse traje antes de vestir."
-	return "Não deu para trocar de traje agora. Tente de novo em instantes."
+	return OutfitsWindow.outfit_error_text(code)
 
 
 func _open_enchantments(shell: Dictionary) -> void:
-	shell["close"].call()
-	var modal := _modal("Encantamentos", "Maga Selene encanta a arma ou a armadura que você veste", Vector2(560, 660))
-	var body: VBoxContainer = modal["body"]
-	var gems_label := PixelUI.make_label("", 15, PixelUI.GOLD, false)
-	gems_label.name = "EnchantGold"
-	body.add_child(gems_label)
-	var hours := int(ApiClient.enchantment_rules.get("durationHours", 6))
-	body.add_child(PixelUI.make_label("Cada encantamento dura %d horas, contando mesmo com o jogo fechado. Renovar soma mais %d horas, até %d no total." % [hours, hours, int(ApiClient.enchantment_rules.get("maxHours", 12))], 13, PixelUI.MUTED_TEXT, true))
-	var list := VBoxContainer.new()
-	list.name = "EnchantList"
-	list.add_theme_constant_override("separation", 8)
-	body.add_child(list)
-	var result_label := PixelUI.make_label("", 15, PixelUI.LIGHT_TEXT, true)
-	result_label.name = "EnchantResult"
-	body.add_child(result_label)
-	var fill := func(_self: Callable) -> void:
-		gems_label.text = "Seu ouro: %d" % PlayerInventory.gold()
-		for child in list.get_children():
-			child.queue_free()
-		var kinds: Dictionary = ApiClient.enchantment_rules.get("kinds", {}) if ApiClient.enchantment_rules.get("kinds") is Dictionary else {}
-		if kinds.is_empty():
-			list.add_child(PixelUI.make_label("Entre com sua conta para ver os encantamentos.", 14, PixelUI.MUTED_TEXT, true))
-			return
-		for kind in kinds:
-			var rule: Dictionary = kinds[kind]
-			var row := HBoxContainer.new()
-			row.add_theme_constant_override("separation", 8)
-			var left := ApiClient.enchantment_seconds_left(str(kind))
-			var text := "%s: %s" % [str(rule.get("title", kind)), enchantment_effect_text(rule)]
-			if left > 0:
-				text += " (falta %s)" % time_left_text(left)
-			text += "\n" + enchantment_item_text(rule, ApiClient.enchantment_item(str(kind)) if left > 0 else "")
-			var needs := enchantment_materials_text(rule)
-			if not needs.is_empty():
-				text += "\n" + needs
-			var label := PixelUI.make_label(text, 14, PixelUI.LIGHT_TEXT, true)
-			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			row.add_child(label)
-			var btn := PixelUI.make_button("%s: %d ouro" % ["Renovar" if left > 0 else "Encantar", int(rule.get("cost", 0))], Vector2(190, 42), false)
-			btn.name = "Enchant_%s" % kind
-			btn.pressed.connect(func() -> void:
-				btn.disabled = true
-				var answer: Dictionary = await ApiClient.enchant(str(kind))
-				if not is_instance_valid(result_label):
-					return
-				if answer.ok:
-					result_label.text = "%s está ativo." % str(rule.get("title", kind))
-				else:
-					result_label.text = enchantment_error_text(str(answer.get("code", "")))
-				_self.call(_self)
-			)
-			row.add_child(btn)
-			list.add_child(row)
-	fill.call(fill)
-
-
-## Which item the enchantment goes on: the one worn in its slot.
-static func enchantment_item_text(rule: Dictionary, enchanted: String) -> String:
-	var slot := str(rule.get("slot", ""))
-	var worn := PlayerInventory.equipped(slot)
-	var place := "na arma" if slot == "weapon" else "na armadura"
-	if worn.is_empty():
-		return "Vai %s: vista uma primeiro." % place
-	var worn_name := str(ItemDatabase.get_item(worn).get("name", worn))
-	if not enchanted.is_empty() and enchanted != worn:
-		return "Está em %s, que você não veste agora. Encantar passa para %s." % [str(ItemDatabase.get_item(enchanted).get("name", enchanted)), worn_name]
-	return "Vai %s: %s." % [place, worn_name]
-
-
-## "Materiais: Cristal Flamejante 3/5, Marfim Afiado 4/3", counting what is in the bag.
-static func enchantment_materials_text(rule: Dictionary) -> String:
-	var needs: Variant = rule.get("materials", {})
-	if not (needs is Dictionary) or (needs as Dictionary).is_empty():
-		return ""
-	var parts: Array[String] = []
-	for key in needs:
-		parts.append("%s %d/%d" % [str(ItemDatabase.get_item(str(key)).get("name", key)), PlayerInventory.count_of(str(key)), int(needs[key])])
-	return "Materiais: " + ", ".join(parts)
-
-
-static func enchantment_error_text(code: String) -> String:
-	match code:
-		"NOT_ENOUGH_GOLD":
-			return "Você não tem ouro suficiente para esse encantamento."
-		"NO_ITEM_IN_SLOT":
-			return "Vista a arma ou a armadura que vai receber o encantamento."
-		"MISSING_MATERIALS":
-			return "Faltam materiais. Eles caem nas caçadas de cada fase."
-		"ENCHANTMENT_FULL":
-			return "Esse encantamento já está com o tempo máximo."
-	return "Não deu para encantar agora. Tente de novo em instantes."
+	await _outfits_win.open_enchantments(shell)
 
 
 # ---------------------------------------------------------------- portal
@@ -2092,93 +1166,12 @@ func _toast(message: String) -> void:
 
 
 # ---------------------------------------------------------------- chat
-const CHAT_CHANNELS := [["global", "Global"], ["guild", "Guilda"]]
+## Lives in world/town/chat_window/chat_window.gd; HubWorld only forwards to it.
+var _chat_win := ChatWindow.new(self)
 
 
 func _open_chat(channel: String = "global") -> void:
-	var shell := _modal("Chat", "", Vector2(520, 720))
-	var body: VBoxContainer = shell["body"]
-	var tabs := HBoxContainer.new()
-	tabs.name = "ChatTabs"
-	tabs.add_theme_constant_override("separation", 6)
-	body.add_child(tabs)
-	for entry in CHAT_CHANNELS:
-		var tab := Button.new()
-		tab.name = "Tab_%s" % entry[0]
-		tab.text = entry[1]
-		tab.custom_minimum_size = Vector2(120, 40)
-		FantasySkin.apply_button(tab, "gold" if entry[0] == channel else "navy", 15)
-		tab.pressed.connect(func() -> void:
-			if entry[0] == channel:
-				return
-			shell["close"].call()
-			_open_chat(entry[0])
-		)
-		tabs.add_child(tab)
-
-	var info := PixelUI.make_label("", 13, PixelUI.MUTED_TEXT, false)
-	info.name = "ChatInfo"
-	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.add_child(info)
-	if channel == "guild":
-		var manage := PixelUI.make_button("Ver guildas e membros", Vector2(0, 40), false)
-		manage.name = "GuildManageButton"
-		manage.pressed.connect(func() -> void:
-			shell["close"].call()
-			open_guild()
-		)
-		body.add_child(manage)
-	var history := PixelUI.make_label("", 14, PixelUI.LIGHT_TEXT, false)
-	history.name = "ChatHistory"
-	history.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	history.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_child(history)
-
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
-	body.add_child(row)
-	var input := LineEdit.new()
-	input.name = "ChatInput"
-	input.max_length = 120
-	input.custom_minimum_size = Vector2(0, 44)
-	input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(input)
-	var send_btn := PixelUI.make_button("Enviar", Vector2(96, 44), true)
-	send_btn.name = "SendButton"
-	row.add_child(send_btn)
-
-	var refresh := func(_a = null, _b = null, _c = null) -> void:
-		if not is_instance_valid(history):
-			return
-		var lines: Array = []
-		for entry in NetworkManager.chat_lines(channel).slice(-12):
-			lines.append("%s: %s" % [entry["name"], entry["text"]])
-		var can_send := NetworkManager.is_online() and (channel == "global" or not NetworkManager.guild_name.is_empty())
-		if not NetworkManager.is_online():
-			info.text = "Reconectando ao mundo..." if ApiClient.has_active_player() else "Entre com sua conta para conversar."
-		elif channel == "guild":
-			info.text = "Guilda %s: só os membros online veem." % NetworkManager.guild_name if not NetworkManager.guild_name.is_empty() else "Você ainda não está numa guilda."
-		else:
-			info.text = "%d na cidade veem o que você escreve." % (NetworkManager.player_count())
-		history.text = "\n".join(lines) if not lines.is_empty() else "Ninguém falou ainda."
-		input.editable = can_send
-		send_btn.disabled = not can_send
-		input.placeholder_text = "Escreva para a guilda" if channel == "guild" else "Escreva para a cidade"
-	refresh.call()
-	for sig in [NetworkManager.chat_received, NetworkManager.guild_changed, NetworkManager.status_changed, NetworkManager.players_changed]:
-		sig.connect(refresh)
-	shell["layer"].tree_exiting.connect(func() -> void:
-		for sig in [NetworkManager.chat_received, NetworkManager.guild_changed, NetworkManager.status_changed, NetworkManager.players_changed]:
-			if sig.is_connected(refresh):
-				sig.disconnect(refresh)
-	)
-	var send := func(_text: String = "") -> void:
-		if input.text.strip_edges().is_empty() or send_btn.disabled:
-			return
-		NetworkManager.send_chat(input.text, channel)
-		input.text = ""
-	input.text_submitted.connect(send)
-	send_btn.pressed.connect(send)
+	_chat_win.open_chat(channel)
 
 
 # ---------------------------------------------------------------- other players
