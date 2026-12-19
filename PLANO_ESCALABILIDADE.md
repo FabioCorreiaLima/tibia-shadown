@@ -10,7 +10,7 @@ banco em `tibia-back-end/docs/ESQUEMA_BANCO.md`.
 
 | Parte | Onde roda | Observação |
 |---|---|---|
-| Jogo (Godot 4.7, exportado para a web) | Render, site da branch `web-build` | Exportado a mão a partir da `main` |
+| Jogo (Godot 4.7, exportado para a web) | Render, site da branch `web-build` | Exportado e publicado pelo CI (`.github/workflows/site.yml`) depois que os testes passam na `main` |
 | API e mundo online (Fastify + WebSocket `/ws`) | Render, um único serviço Node no plano grátis | O plano grátis dorme depois de um tempo parado e demora para acordar |
 | Banco | Neon Postgres, branch de produção | Backup por branch do Neon antes de cada migração |
 | Conteúdo (itens, magias, vocações, talentos) | Tabelas `home_*` | O jogo baixa `/content` só quando `home_content_version` muda |
@@ -32,9 +32,16 @@ O que já aguenta: um processo Node segura algumas centenas de WebSockets
 2. **Testes automáticos em todo PR** (`.github/workflows/testes.yml`): roda os
    testes da API e todos os testes do Godot. Nada entra na `main` com teste
    vermelho.
-3. **Publicação automática**: ligar o deploy automático da API no Render (o
-   `render.yaml` já pede `autoDeploy: true`) e criar um passo que exporta o
-   jogo e atualiza a `web-build` depois que os testes passam na `main`.
+3. **Publicação automática**: o jogo já é publicado pelo CI. Depois que os
+   testes passam na `main`, `.github/workflows/site.yml` exporta o jogo,
+   confere a página e o pacote, guarda a exportação por 30 dias (artefato
+   `site-<commit>`) e troca os arquivos da `web-build`. Para o Render publicar
+   na hora, salve o deploy hook do site como segredo `RENDER_SITE_DEPLOY_HOOK`
+   no GitHub (Settings > Secrets and variables > Actions) ou ligue o deploy
+   automático da `web-build` no Render. Para voltar a uma versão anterior, rode
+   o workflow "Site" à mão (Actions > Site > Run workflow) com o commit
+   desejado. Falta ainda ligar o deploy automático da API no Render (o
+   `render.yaml` já pede `autoDeploy: true`).
 4. **Senha do banco**: a senha do Neon que ficou no commit `43f35f1` precisa ser
    trocada no Neon e atualizada no Render (`DATABASE_URL`). Enquanto isso não
    for feito, quem viu o repositório pode ter o endereço do banco.

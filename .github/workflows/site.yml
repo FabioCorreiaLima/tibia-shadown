@@ -1,0 +1,141 @@
+# Publishes the web game after the tests pass on main.
+#
+# 1. Exports the game for the web from the commit the tests checked.
+# 2. Checks the export (page, engine, pack) and keeps it as an artifact
+#    for 30 days, so an older build can be put back.
+# 3. Replaces the files on the web-build branch, which the Render site serves.
+# 4. Asks Render to deploy, if the RENDER_SITE_DEPLOY_HOOK secret exists
+#    (Settings > Secrets and variables > Actions). Without it, Render's own
+#    auto-deploy of web-build does the job, if it is on.
+#
+# To publish another commit (for example to roll back), run this workflow by
+# hand (Actions > Site > Run workflow) and give the commit or branch.
+name: Site
+
+on:
+  workflow_run:
+    workflows: [Testes]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit ou branch para publicar (vazio = main)
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    # Only after a green test run of a push to main, or when started by hand.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: 4.7.1
+    steps:
+      - name: Qual commit publicar
+        id: alvo
+        env:
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          INPUT_REF: ${{ github.event.inputs.ref }}
+        run: |
+          ref="${RUN_SHA:-${INPUT_REF:-main}}"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.alvo.outputs.ref }}
+          path: jogo
+
+      - name: Commit curto
+        id: commit
+        run: echo "sha=$(git -C jogo rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Godot e modelo de exportação web (em cache)
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-web-${{ env.GODOT_VERSION }}
+
+      - name: Baixar Godot e o modelo web
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          mkdir -p ~/godot
+          curl -fsSL -o godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d ~/godot && rm godot.zip
+          curl -fsSL -o templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          dest=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p "$dest"
+          # Only the web template this project uses (no threads) and the version file.
+          unzip -q -j templates.tpz templates/web_nothreads_release.zip templates/version.txt -d "$dest"
+          rm templates.tpz
+
+      - name: Exportar para a web
+        working-directory: jogo
+        run: |
+          godot=~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64
+          timeout 600 "$godot" --headless --import || true
+          mkdir -p "$RUNNER_TEMP/site"
+          timeout 600 "$godot" --headless --export-release "Web" "$RUNNER_TEMP/site/index.html"
+          python3 tools/web/cache_bust.py "$RUNNER_TEMP/site"
+
+      - name: Conferir a exportação
+        working-directory: ${{ runner.temp }}/site
+        run: |
+          ls -la
+          for f in index.html index.js index.wasm; do
+            test -s "$f" || { echo "Faltou $f"; exit 1; }
+          done
+          pack=$(ls index-*.pck 2>/dev/null | head -n1)
+          test -n "$pack" && test -s "$pack" || { echo "Faltou o pacote do jogo"; exit 1; }
+          grep -q "$pack" index.html || { echo "index.html não aponta para $pack"; exit 1; }
+          # The pack is the whole game; a tiny one means the export broke.
+          test "$(stat -c %s "$pack")" -gt 1000000 || { echo "Pacote pequeno demais"; exit 1; }
+
+      - name: Guardar a exportação
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-${{ steps.commit.outputs.sha }}
+          path: ${{ runner.temp }}/site
+          retention-days: 30
+
+      - name: Atualizar a branch web-build
+        env:
+          SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          git clone --quiet --depth 1 --branch web-build \
+            "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" publicado
+          cd publicado
+          git rm -q --ignore-unmatch 'index-*.pck'
+          cp -r "$RUNNER_TEMP/site/." .
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nada mudou no site."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Site do jogo: main $SHA (publicado pelo CI)"
+          git push -q origin web-build
+
+      - name: Pedir o deploy ao Render
+        env:
+          HOOK: ${{ secrets.RENDER_SITE_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "Sem o segredo RENDER_SITE_DEPLOY_HOOK: o Render publica sozinho se o deploy automático da web-build estiver ligado."
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK" > /dev/null
+          echo "Deploy pedido ao Render."
