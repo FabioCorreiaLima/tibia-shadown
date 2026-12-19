@@ -31,6 +31,13 @@ func _gui_input(event: InputEvent) -> void:
 		_update_direction(event.position)
 		accept_event()
 
+## Lets go of the stick, as if the finger left it.
+func release() -> void:
+	_touch_index = -1
+	_mouse_pressed = false
+	_update_direction(size * 0.5)
+
+
 func get_direction() -> Vector2:
 	return _direction
 
