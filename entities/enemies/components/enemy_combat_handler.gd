@@ -47,10 +47,6 @@ func _on_body_entered(body: Node2D) -> void:
 	var owner_node := get_owner()
 	if owner_node == null:
 		return
-	var dash_component := owner_node.get_node_or_null("DashComponent")
-	if dash_component != null and dash_component.get("dashing") == true:
-		return
-
 	number_colliding_bodies += 1
 	body_entered.emit(body)
 	check_deal_damage()
