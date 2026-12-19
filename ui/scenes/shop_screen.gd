@@ -25,7 +25,7 @@ var _only_level: CheckBox
 
 
 func _ready() -> void:
-	var shell := PixelUI.create_modal_shell(self, ItemDatabase.merchant_name(merchant) if not merchant.is_empty() else "Mercado", _on_back, Vector2(900.0, 940.0), " ")
+	var shell := PixelUI.create_modal_shell(self, ItemDatabase.merchant_name(merchant) if not merchant.is_empty() else "Mercado", _on_back, Vector2.INF, " ")
 	_currency_label = shell["subtitle"]
 	_panel = shell["panel"]
 	var body: VBoxContainer = shell["body"]

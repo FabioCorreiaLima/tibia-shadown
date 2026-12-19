@@ -14,7 +14,7 @@ func _ready() -> void:
 		self,
 		"Perfil do Personagem",
 		_on_back,
-		Vector2(520.0, 720.0)
+		Vector2.INF
 	)
 	var body: VBoxContainer = shell["body"]
 

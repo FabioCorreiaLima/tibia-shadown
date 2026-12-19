@@ -23,7 +23,7 @@ var _selection := {}
 
 
 func _ready() -> void:
-	var shell := PixelUI.create_modal_shell(self, "Mochila", _on_back, Vector2(900.0, 940.0), " ")
+	var shell := PixelUI.create_modal_shell(self, "Mochila", _on_back, Vector2.INF, " ")
 	_subtitle = shell["subtitle"]
 	var body: VBoxContainer = shell["body"]
 
