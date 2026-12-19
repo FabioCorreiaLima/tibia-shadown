@@ -117,6 +117,66 @@
   "fire_fissure": {
    "row": 28,
    "solid": true
+  },
+  "forest_floor": {
+   "row": 29,
+   "solid": false
+  },
+  "puddle_forest": {
+   "row": 30,
+   "solid": false
+  },
+  "bog": {
+   "row": 31,
+   "solid": false
+  },
+  "puddle_bog": {
+   "row": 32,
+   "solid": false
+  },
+  "swamp_water": {
+   "row": 33,
+   "solid": true
+  },
+  "snow": {
+   "row": 34,
+   "solid": false
+  },
+  "ice": {
+   "row": 35,
+   "solid": false
+  },
+  "frozen_water": {
+   "row": 36,
+   "solid": true
+  },
+  "ice_wall": {
+   "row": 37,
+   "solid": true
+  },
+  "ruin_floor": {
+   "row": 38,
+   "solid": false
+  },
+  "ruin_wall": {
+   "row": 39,
+   "solid": true
+  },
+  "crypt_floor": {
+   "row": 40,
+   "solid": false
+  },
+  "necro_floor": {
+   "row": 41,
+   "solid": false
+  },
+  "soul_fire": {
+   "row": 42,
+   "solid": true
+  },
+  "puddle_sand": {
+   "row": 43,
+   "solid": false
   }
  }
 }

@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://world/arena/main.tscn" id="1_main"]
+[ext_resource type="Script" path="res://world/stages/church/church_stage.gd" id="2_map"]
+
+[node name="LichInferno" instance=ExtResource("1_main")]
+
+[node name="ChurchStage" type="Node2D" parent="."]
+script = ExtResource("2_map")
+layout_path = "res://world/stages/wild/layouts/lich_inferno.json"

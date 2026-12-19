@@ -1,0 +1,580 @@
+{
+ "id": "dark_forest",
+ "size": [
+  1536,
+  768
+ ],
+ "origin": [
+  -320,
+  -176
+ ],
+ "tiles": {
+  "terrains": [
+   "dirt_path",
+   "forest_floor",
+   "mud_bank",
+   "pond_water",
+   "puddle_forest"
+  ],
+  "rows": [
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccddddddcbbbbbbbbbbbbbbbb",
+   "bbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcdddddddddccccccbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbcdddddddddddddddccbbbbbbbb",
+   "bbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcddddddddddddddddddcbbbebbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcdddddddddddddddddddcbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcdddddddddddddddddddcbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbcdddddddddddddddddddcbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbcddddddddddddddddddcbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcddddddddddddddddccbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcdddddddddddcccccbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbcddddccccccbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbccccbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbebbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbebbbeaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbebbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbbbbbaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbbbbaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbaaaaaaaaabbbbbbbbaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbaabaaaaeaabbbbbbbbbbbbbbbbaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaabbbbbbbbbbbbbbbbbbbbbbaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaebbbbbbbbbbbbbbbbbbbbbbbbb",
+   "aaaaaabbbbbbbbbbbbbbbbbbbbbaaaaaaabbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaabbbbbbbbbbbbbbbbbbbbbaa",
+   "bbaaaaeaabbebbebbbbbbbbbaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaabbbbbebbbbbbbbbaaaaa",
+   "bbbbbaaaaaaeaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaab",
+   "bbbbbbbbaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaabbb",
+   "bbbbbbbbbbbbaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaabbbbbbb",
+   "bbbbbbbbbbccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbccddddcccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbcdddddddddddddcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbcdddddddddddddddcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbcdddddddddddddddcbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbcdddddddddddddddcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbccdddddddddddccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbcdddddddddcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbcddddcccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbcddcbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbccbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  ]
+ },
+ "props": [
+  {
+   "name": "dark_tree",
+   "x": 1256,
+   "y": 264
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 638,
+   "y": 330
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 1499,
+   "y": 675
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 93,
+   "y": 650
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 1162,
+   "y": 381
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 1478,
+   "y": 186
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 629,
+   "y": 204
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 763,
+   "y": 210
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 1001,
+   "y": 208
+  },
+  {
+   "name": "dark_tree",
+   "x": 291,
+   "y": 693
+  },
+  {
+   "name": "dark_tree",
+   "x": 816,
+   "y": 706
+  },
+  {
+   "name": "dark_tree",
+   "x": 1400,
+   "y": 658
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 305,
+   "y": 68
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 1129,
+   "y": 288
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 842,
+   "y": 267
+  },
+  {
+   "name": "dark_tree",
+   "x": 1109,
+   "y": 692
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 1013,
+   "y": 401
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 224,
+   "y": 566
+  },
+  {
+   "name": "dark_tree",
+   "x": 877,
+   "y": 93
+  },
+  {
+   "name": "dark_tree",
+   "x": 600,
+   "y": 664
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 104,
+   "y": 279
+  },
+  {
+   "name": "dark_tree",
+   "x": 850,
+   "y": 391
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 414,
+   "y": 249
+  },
+  {
+   "name": "dark_tree",
+   "x": 310,
+   "y": 383
+  },
+  {
+   "name": "dark_tree",
+   "x": 110,
+   "y": 355
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 542,
+   "y": 279
+  },
+  {
+   "name": "dark_tree",
+   "x": 392,
+   "y": 99
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 1007,
+   "y": 90
+  },
+  {
+   "name": "dark_tree",
+   "x": 660,
+   "y": 529
+  },
+  {
+   "name": "dark_tree",
+   "x": 1295,
+   "y": 620
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 84,
+   "y": 154
+  },
+  {
+   "name": "dark_tree",
+   "x": 1284,
+   "y": 336
+  },
+  {
+   "name": "dark_tree",
+   "x": 1251,
+   "y": 537
+  },
+  {
+   "name": "dark_tree",
+   "x": 1496,
+   "y": 92
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 1120,
+   "y": 474
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 456,
+   "y": 673
+  },
+  {
+   "name": "dark_tree",
+   "x": 1126,
+   "y": 601
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 283,
+   "y": 145
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 235,
+   "y": 415
+  },
+  {
+   "name": "dark_tree",
+   "x": 763,
+   "y": 339
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 1400,
+   "y": 426
+  },
+  {
+   "name": "dark_tree",
+   "x": 156,
+   "y": 169
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 1485,
+   "y": 444
+  },
+  {
+   "name": "dark_tree",
+   "x": 146,
+   "y": 56
+  },
+  {
+   "name": "dark_tree",
+   "x": 290,
+   "y": 228
+  },
+  {
+   "name": "dark_tree_b",
+   "x": 1295,
+   "y": 711
+  },
+  {
+   "name": "fern",
+   "x": 885,
+   "y": 679
+  },
+  {
+   "name": "fern",
+   "x": 1061,
+   "y": 253
+  },
+  {
+   "name": "bush",
+   "x": 515,
+   "y": 532
+  },
+  {
+   "name": "bush_b",
+   "x": 983,
+   "y": 352
+  },
+  {
+   "name": "fern",
+   "x": 1053,
+   "y": 664
+  },
+  {
+   "name": "fern",
+   "x": 1503,
+   "y": 44
+  },
+  {
+   "name": "bush_b",
+   "x": 553,
+   "y": 131
+  },
+  {
+   "name": "bush",
+   "x": 1310,
+   "y": 256
+  },
+  {
+   "name": "bush_b",
+   "x": 1447,
+   "y": 645
+  },
+  {
+   "name": "bush",
+   "x": 726,
+   "y": 71
+  },
+  {
+   "name": "fern",
+   "x": 646,
+   "y": 92
+  },
+  {
+   "name": "fern",
+   "x": 591,
+   "y": 384
+  },
+  {
+   "name": "bush",
+   "x": 1427,
+   "y": 64
+  },
+  {
+   "name": "fern",
+   "x": 793,
+   "y": 124
+  },
+  {
+   "name": "bush",
+   "x": 1314,
+   "y": 433
+  },
+  {
+   "name": "bush",
+   "x": 479,
+   "y": 249
+  },
+  {
+   "name": "bush",
+   "x": 61,
+   "y": 436
+  },
+  {
+   "name": "bush",
+   "x": 51,
+   "y": 703
+  },
+  {
+   "name": "bush",
+   "x": 1467,
+   "y": 547
+  },
+  {
+   "name": "fern",
+   "x": 875,
+   "y": 744
+  },
+  {
+   "name": "bush_b",
+   "x": 423,
+   "y": 731
+  },
+  {
+   "name": "bush_b",
+   "x": 1050,
+   "y": 333
+  },
+  {
+   "name": "fern",
+   "x": 451,
+   "y": 603
+  },
+  {
+   "name": "bush",
+   "x": 1067,
+   "y": 116
+  },
+  {
+   "name": "fern",
+   "x": 493,
+   "y": 721
+  },
+  {
+   "name": "fern",
+   "x": 119,
+   "y": 721
+  },
+  {
+   "name": "fern",
+   "x": 918,
+   "y": 360
+  },
+  {
+   "name": "bush_b",
+   "x": 112,
+   "y": 473
+  },
+  {
+   "name": "bush_b",
+   "x": 959,
+   "y": 275
+  },
+  {
+   "name": "bush_b",
+   "x": 389,
+   "y": 677
+  },
+  {
+   "name": "fern",
+   "x": 716,
+   "y": 575
+  },
+  {
+   "name": "fern",
+   "x": 218,
+   "y": 358
+  },
+  {
+   "name": "bush",
+   "x": 577,
+   "y": 478
+  },
+  {
+   "name": "fern",
+   "x": 1347,
+   "y": 558
+  },
+  {
+   "name": "bush",
+   "x": 603,
+   "y": 149
+  },
+  {
+   "name": "bush",
+   "x": 567,
+   "y": 571
+  },
+  {
+   "name": "bush",
+   "x": 487,
+   "y": 307
+  },
+  {
+   "name": "fern",
+   "x": 871,
+   "y": 606
+  },
+  {
+   "name": "bush_b",
+   "x": 676,
+   "y": 415
+  },
+  {
+   "name": "bush",
+   "x": 1173,
+   "y": 570
+  },
+  {
+   "name": "log",
+   "x": 1176,
+   "y": 72
+  },
+  {
+   "name": "glowcaps",
+   "x": 319,
+   "y": 573
+  },
+  {
+   "name": "glowcaps",
+   "x": 1302,
+   "y": 102
+  },
+  {
+   "name": "mossy_rock",
+   "x": 1032,
+   "y": 573
+  },
+  {
+   "name": "glowcaps",
+   "x": 1424,
+   "y": 325
+  },
+  {
+   "name": "log",
+   "x": 460,
+   "y": 434
+  },
+  {
+   "name": "glowcaps",
+   "x": 825,
+   "y": 492
+  },
+  {
+   "name": "glowcaps",
+   "x": 342,
+   "y": 479
+  },
+  {
+   "name": "log",
+   "x": 695,
+   "y": 675
+  }
+ ],
+ "walls": [
+  [
+   0,
+   0,
+   1536,
+   16
+  ],
+  [
+   0,
+   752,
+   1536,
+   16
+  ],
+  [
+   0,
+   0,
+   16,
+   768
+  ],
+  [
+   1520,
+   0,
+   16,
+   768
+  ]
+ ],
+ "tint": [
+  0.76,
+  0.84,
+  0.82
+ ],
+ "weather": "rain",
+ "particles": "fireflies"
+}

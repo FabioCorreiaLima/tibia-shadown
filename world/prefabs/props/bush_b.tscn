@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://world/prefabs/prefab_prop.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://world/prefabs/props/art/bush_b.png" id="2_art"]
+
+[node name="BushB" type="Node2D"]
+script = ExtResource("1_script")
+sway = 0.03
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2_art")
+centered = false
+offset = Vector2(-16, -22)

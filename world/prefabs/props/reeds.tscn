@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://world/prefabs/prefab_prop.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://world/prefabs/props/art/reeds.png" id="2_art"]
+
+[node name="Reeds" type="Node2D"]
+script = ExtResource("1_script")
+sway = 0.09
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2_art")
+centered = false
+offset = Vector2(-13, -30)

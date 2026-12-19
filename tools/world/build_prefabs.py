@@ -21,6 +21,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 import build_church_stages as church  # noqa: E402
 import build_wild_stages as wild  # noqa: E402
+import build_theme_stages as theme  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "world", "prefabs", "props")
@@ -53,11 +54,18 @@ LIGHTS = {
     "crystal_gold": ((1.0, 0.85, 0.45), 0.55, False),
     "obelisk": ((0.55, 0.85, 1.0), 0.75, False),
     "wind_shrine": ((0.6, 0.9, 1.0), 0.55, False),
+    "toxic_bubbles": ((0.6, 1.0, 0.35), 0.5, False),
+    "ice_block": ((0.7, 0.9, 1.0), 0.5, False),
+    "ice_spike": ((0.75, 0.95, 1.0), 0.55, False),
+    "candles": ((1.0, 0.78, 0.4), None, True),
+    "soul_brazier": ((0.4, 1.0, 0.7), None, True),
+    "necro_obelisk": ((0.5, 1.0, 0.7), 0.5, False),
 }
 SWAY = {
     "banner": 0.07, "tree": 0.025, "plant": 0.05, "flowers": 0.06, "hedge": 0.015,
     "hedge_long": 0.01, "palm": 0.035, "palm_b": 0.035, "fern": 0.08,
-    "sky_banner": 0.08, "broken_mast": 0.012,
+    "sky_banner": 0.08, "broken_mast": 0.012, "dark_tree": 0.015, "dark_tree_b": 0.015,
+    "bush": 0.03, "bush_b": 0.03, "reeds": 0.09, "snow_pine": 0.012,
 }
 
 
@@ -103,7 +111,7 @@ def write_scene(name, w, h, foot):
 def main():
     os.makedirs(ART, exist_ok=True)
     catalog = {}
-    for table in (church.PROP_ART, wild.PROP_ART):
+    for table in (church.PROP_ART, wild.PROP_ART, theme.PROP_ART):
         for name, (draw, foot) in table.items():
             assert name not in catalog, f"two props named {name}"
             img = draw()
