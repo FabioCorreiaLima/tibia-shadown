@@ -169,7 +169,7 @@ func _build_login_form() -> VBoxContainer:
 	form.add_child(PixelUI.make_label("Entre para continuar sua aventura", 18, PixelUI.MUTED_TEXT, true))
 
 	_email_field = _add_field(form, "E-mail", "seu@email.com")
-	_email_field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
+	_email_field.virtual_keyboard_type = _web_safe_keyboard(LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS)
 	_remember_me = SaveManager.get_remember_me()
 	if _remember_me and not SaveManager.get_last_email().is_empty():
 		_email_field.text = SaveManager.get_last_email()
@@ -250,7 +250,7 @@ func _build_signup_form() -> VBoxContainer:
 	_signup_columns.add_child(character_col)
 
 	_signup_email = _add_field(account_col, "E-mail", "seu@email.com")
-	_signup_email.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
+	_signup_email.virtual_keyboard_type = _web_safe_keyboard(LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS)
 	_signup_password = _add_password(account_col, "Senha", "6 letras ou mais")
 	_signup_repeat = _add_password(account_col, "Repita a senha", "Digite a senha de novo")
 	_signup_email.text_submitted.connect(func(_txt: String) -> void: _signup_password.grab_focus())
@@ -303,7 +303,7 @@ func _build_forgot_form() -> VBoxContainer:
 	_forgot_ask_box.add_theme_constant_override("separation", 10)
 	form.add_child(_forgot_ask_box)
 	_forgot_email = _add_field(_forgot_ask_box, "E-mail da conta", "seu@email.com")
-	_forgot_email.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
+	_forgot_email.virtual_keyboard_type = _web_safe_keyboard(LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS)
 	_forgot_email.text_submitted.connect(func(_txt: String) -> void: _submit_forgot())
 	_send_code_button = PixelUI.make_button("Enviar código", Vector2(0, 48), true)
 	_send_code_button.pressed.connect(_submit_forgot)
@@ -314,7 +314,7 @@ func _build_forgot_form() -> VBoxContainer:
 	form.add_child(_forgot_code_box)
 	_forgot_code = _add_field(_forgot_code_box, "Código", "6 números")
 	_forgot_code.max_length = 6
-	_forgot_code.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+	_forgot_code.virtual_keyboard_type = _web_safe_keyboard(LineEdit.KEYBOARD_TYPE_NUMBER)
 	_forgot_password = _add_password(_forgot_code_box, "Nova senha", "6 letras ou mais")
 	_forgot_repeat = _add_password(_forgot_code_box, "Repita a nova senha", "Digite a senha de novo")
 	_forgot_code.text_submitted.connect(func(_txt: String) -> void: _forgot_password.grab_focus())
@@ -668,3 +668,12 @@ func _remember_login(email: String) -> void:
 		SaveManager.set_remember_me(true)
 	else:
 		SaveManager.set_remember_me(false)
+
+
+## In the browser, e-mail and number keyboards turn the field into an
+## <input type="email"/"number">, which can't place the cursor; the engine then
+## stops with an error on every tap. The plain keyboard works everywhere.
+func _web_safe_keyboard(kind: LineEdit.VirtualKeyboardType) -> LineEdit.VirtualKeyboardType:
+	if OS.has_feature("web"):
+		return LineEdit.KEYBOARD_TYPE_DEFAULT
+	return kind

@@ -45,6 +45,7 @@ GUARD = """<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 	var key = "tibia_fresh_reload";
 	var lines = [];
 	var shown = false;
+	var lastError = null;
 	// Keeps the engine's last messages, so a failure on a phone can be read
 	// from a screenshot of the page.
 	["log", "warn", "error"].forEach(function (level) {
@@ -53,7 +54,12 @@ GUARD = """<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 			var text = Array.prototype.join.call(arguments, " ");
 			if (text.trim()) lines.push(text.slice(0, 160));
 			if (lines.length > 12) lines.shift();
-			return original.apply(console, arguments);
+			var result = original.apply(console, arguments);
+			if (level === "error") {
+				var failure = Array.prototype.find.call(arguments, function (a) { return a instanceof Error; });
+				if (failure) lastError = failure;
+			}
+			return result;
 		};
 	});
 	function gpu() {
@@ -99,10 +105,26 @@ GUARD = """<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 		if (text.indexOf("memory access out of bounds") >= 0 && reloadFresh()) return;
 		showDetails(text, stack);
 	}
-	window.addEventListener("error", function (e) { onFailure(e.message, e.error && e.error.stack); });
+	// The page's own failure handler catches the engine's error, logs it and
+	// writes it in #status-notice; no window event fires. Watch that box.
+	document.addEventListener("DOMContentLoaded", function () {
+		var notice = document.getElementById("status-notice");
+		if (!notice) return;
+		new MutationObserver(function () {
+			if (!notice.textContent.trim()) return;
+			onFailure(lastError ? lastError.message : notice.textContent, lastError && lastError.stack);
+		}).observe(notice, { childList: true, subtree: true, characterData: true });
+	});
+	// Only a crash of the engine itself counts; other page errors are harmless.
+	function isCrash(message) {
+		return /memory access out of bounds|RuntimeError|unreachable/.test(String(message || ""));
+	}
+	window.addEventListener("error", function (e) {
+		if (isCrash(e.message)) onFailure(e.message, e.error && e.error.stack);
+	});
 	window.addEventListener("unhandledrejection", function (e) {
 		var r = e.reason || {};
-		onFailure(r.message || r, r.stack);
+		if (isCrash(r.message || r)) onFailure(r.message || r, r.stack);
 	});
 })();
 </script>
