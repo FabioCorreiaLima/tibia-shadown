@@ -52,6 +52,13 @@ var _signup_password: LineEdit
 var _signup_repeat: LineEdit
 var _character_form
 var _start_button: Button
+## Sign-up: account fields and character side by side on a wide landscape
+## window, one above the other on a phone.
+var _signup_columns: BoxContainer
+var _two_columns := false
+## Smallest window width (in the game's units) for the two columns.
+const TWO_COLUMN_MIN_WIDTH := 880.0
+const TWO_COLUMN_CARD_WIDTH := 860.0
 var _enter_button: Button
 
 
@@ -228,10 +235,24 @@ func _build_signup_form() -> VBoxContainer:
 	form.add_child(PixelUI.make_label("Comece sua jornada", 32, PixelUI.GOLD, true))
 	form.add_child(PixelUI.make_label("Crie sua conta e seu primeiro personagem", 18, PixelUI.MUTED_TEXT, true))
 
-	_signup_email = _add_field(form, "E-mail", "seu@email.com")
+	_signup_columns = BoxContainer.new()
+	_signup_columns.vertical = true
+	_signup_columns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_signup_columns.add_theme_constant_override("separation", 10)
+	form.add_child(_signup_columns)
+	var account_col := VBoxContainer.new()
+	account_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	account_col.add_theme_constant_override("separation", 10)
+	_signup_columns.add_child(account_col)
+	var character_col := VBoxContainer.new()
+	character_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	character_col.add_theme_constant_override("separation", 10)
+	_signup_columns.add_child(character_col)
+
+	_signup_email = _add_field(account_col, "E-mail", "seu@email.com")
 	_signup_email.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
-	_signup_password = _add_password(form, "Senha", "6 letras ou mais")
-	_signup_repeat = _add_password(form, "Repita a senha", "Digite a senha de novo")
+	_signup_password = _add_password(account_col, "Senha", "6 letras ou mais")
+	_signup_repeat = _add_password(account_col, "Repita a senha", "Digite a senha de novo")
 	_signup_email.text_submitted.connect(func(_txt: String) -> void: _signup_password.grab_focus())
 	_signup_password.text_submitted.connect(func(_txt: String) -> void: _signup_repeat.grab_focus())
 	_signup_repeat.text_submitted.connect(func(_txt: String) -> void: _character_form.name_field.grab_focus())
@@ -239,7 +260,7 @@ func _build_signup_form() -> VBoxContainer:
 	# Divisor "Crie seu personagem"
 	var divider := HBoxContainer.new()
 	divider.add_theme_constant_override("separation", 8)
-	form.add_child(divider)
+	character_col.add_child(divider)
 	for i in 2:
 		var line := ColorRect.new()
 		line.color = COLOR_LINE
@@ -254,7 +275,7 @@ func _build_signup_form() -> VBoxContainer:
 			divider.add_child(divider_label)
 
 	_character_form = CharacterForm.new()
-	form.add_child(_character_form)
+	character_col.add_child(_character_form)
 
 	_start_button = PixelUI.make_button("Iniciar jogo", Vector2(0, 48), true)
 	_start_button.pressed.connect(_submit_register)
@@ -511,10 +532,23 @@ func _update_responsive_layout() -> void:
 		# following it here would resize the scroll again without end.
 		_center_holder.custom_minimum_size = Vector2(0.0, _scroll.size.y)
 
+	# Two columns on the sign-up form when the window is landscape and wide.
+	var landscape := viewport_size.x > viewport_size.y
+	_two_columns = _signup_mode and landscape and viewport_size.x >= TWO_COLUMN_MIN_WIDTH
+	if _signup_columns != null:
+		_signup_columns.vertical = not _two_columns
+		_signup_columns.add_theme_constant_override("separation", 28 if _two_columns else 10)
+	if _character_form != null:
+		_character_form.set_columns(4 if _two_columns else 2)
 	if _card != null:
 		var widest := max_card_width + (40.0 if _signup_mode else 0.0)
+		if _two_columns:
+			widest = TWO_COLUMN_CARD_WIDTH
 		var target_w := clampf(viewport_size.x - 44.0, 260.0, widest)
 		_card.custom_minimum_size.x = target_w
+		if not _two_columns and _card.size.x > target_w + 1.0:
+			# Back from two columns: let the card shrink to its new width.
+			_card.reset_size()
 
 	if _logo != null:
 		var is_short := viewport_size.y < 600.0
