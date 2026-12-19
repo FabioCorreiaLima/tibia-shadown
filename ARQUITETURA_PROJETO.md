@@ -214,7 +214,15 @@ a 5. O texto das estrelas fica em `SpellData.power_ups` e o efeito das estrelas
 2 a 5 em `SpellData.star_effects` (`damage`, `cooldown`, `projectiles`, `speed`,
 `chain_hits`), somados sobre o valor base. O `spells_from_zip.py` lê esses
 textos e para se encontrar uma frase que não conhece. Magias sem estrelas
-(curas e buffs) continuam com as melhorias genéricas (+25% de dano, área, -1 s).
+(curas e buffs) continuam com as melhorias genéricas (+25% de dano, área, -1 s),
+mas por enquanto não entram nas fases: lá só aparecem as magias da lista (com
+estrelas), e as melhorias antigas (machado, bigorna, velocidade) saíram das
+escolhas. As curas e buffs continuam nas listas das vocações para uso futuro.
+
+Câmera das fases (`world/arena/main.tscn`, `GameCamera`): zoom 2 em tela
+deitada (`landscape_zoom_vector`) e 1,8 com o celular em pé (`zoom_vector`).
+Nos controles de toque das fases fica só o joystick: o pause é o do HUD e o
+dash só aparece na cidade.
 
 ### Knight — `entities/player/vocations/knight.tres`
 

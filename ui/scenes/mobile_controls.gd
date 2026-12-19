@@ -21,6 +21,9 @@ func get_movement_vector() -> Vector2:
 func set_pause_button_visible(value: bool) -> void:
 	pause_button.visible = value
 
+func set_dash_button_visible(value: bool) -> void:
+	dash_button.visible = value
+
 func _send_action(action_name: StringName, pressed: bool) -> void:
 	var event := InputEventAction.new()
 	event.action = action_name

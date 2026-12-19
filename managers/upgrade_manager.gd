@@ -4,12 +4,6 @@ extends Node
 @export var upgrade_screen_scene: PackedScene
 
 var current_upgrades = {}
-var upgrade_pool: WeightedTable = WeightedTable.new()
-
-var upgrade_anvil = preload('res://abilities/upgrades/anvil.tres')
-var upgrade_axe = preload('res://abilities/upgrades/axe.tres')
-var upgrade_axe_damage = preload('res://abilities/upgrades/axe_damage.tres')
-var upgrade_player_speed = preload('res://abilities/upgrades/player_speed.tres')
 
 const CHOICES := 3
 ## The stage bar fills from the experience the monsters drop. Each time it
@@ -28,10 +22,6 @@ var charges_used := 0
 var spell_book: StageSpellBook
 
 func _ready():
-	upgrade_pool.add_item(upgrade_axe, 10)
-	upgrade_pool.add_item(upgrade_anvil, 10)
-	upgrade_pool.add_item(upgrade_player_speed, 5)
-	
 	add_to_group(Groups.STAGE_CHARGE)
 	GameEvents.experience_vial_collected.connect(_on_experience_collected)
 	_setup_spell_book.call_deferred()
@@ -76,21 +66,12 @@ func apply_upgrade(upgrade: AbilityUpgrade) -> void:
 	else:
 		current_upgrades[upgrade.id]['quantity'] += 1
 	
-	if upgrade.max_quantity > 0:
-		var current_quantity = current_upgrades[upgrade.id]['quantity']
-		if current_quantity == upgrade.max_quantity:
-			upgrade_pool.remove_item(upgrade)
-	
-	update_upgrade_pool(upgrade)
 	GameEvents.emit_ability_upgrade_added(upgrade, current_upgrades)
 
-func update_upgrade_pool(chosen_upgrade: AbilityUpgrade) -> void:
-	if chosen_upgrade.id == upgrade_axe.id:
-		upgrade_pool.add_item(upgrade_axe_damage, 10)
-	
-	
-## Three choices per level: up to two spells (new ones or a higher rank of
-## one already learned) and one of the other upgrades.
+
+## Three choices per level, all spells of the list (tibia_spells_completo.zip):
+## new ones, or the next star of one already learned. The old upgrades (axe,
+## anvil, speed) and the heals and buffs are not offered in a stage.
 func pick_upgrades() -> Array[AbilityUpgrade]:
 	var chosen_upgrades: Array[AbilityUpgrade] = []
 	var spells: Array[SpellUpgrade] = []
@@ -98,23 +79,9 @@ func pick_upgrades() -> Array[AbilityUpgrade]:
 		spells = spell_book.spell_offers()
 	spells.shuffle()
 	for offer in spells:
-		if chosen_upgrades.size() >= 2:
+		if chosen_upgrades.size() >= CHOICES:
 			break
 		chosen_upgrades.append(offer)
-	var generic: Array[AbilityUpgrade] = []
-	for i in CHOICES:
-		if upgrade_pool.items.size() == generic.size():
-			break
-		generic.append(upgrade_pool.pick_item(generic))
-	for g in generic:
-		if chosen_upgrades.size() >= CHOICES:
-			break
-		chosen_upgrades.append(g)
-	for offer in spells:
-		if chosen_upgrades.size() >= CHOICES:
-			break
-		if not chosen_upgrades.has(offer):
-			chosen_upgrades.append(offer)
 	return chosen_upgrades
 
 

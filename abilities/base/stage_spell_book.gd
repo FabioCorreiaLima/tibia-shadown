@@ -73,7 +73,9 @@ func character_level() -> int:
 	return int(SaveManager.get_class_stat(ClassManager.current_class.id, "level", 1))
 
 
-## The vocation spells the character's level allows.
+## The vocation spells the character's level allows. Only the spells of the
+## list (the ones with stars) go into a stage: heals and buffs are left for
+## another time.
 func vocation_spells() -> Array[SpellData]:
 	var out: Array[SpellData] = []
 	var vocation: VocationData = ClassManager.current_vocation_data
@@ -81,7 +83,7 @@ func vocation_spells() -> Array[SpellData]:
 		return out
 	var level := character_level()
 	for spell in vocation.spells:
-		if spell != null and spell.level_required <= level:
+		if spell != null and spell.has_stars() and spell.level_required <= level:
 			out.append(spell)
 	return out
 
