@@ -7,7 +7,9 @@ Run from the repository root:
 For every attack spell of the list it writes, for each vocation that has it:
 
 - abilities/spells/<vocation>/<stem>.tres      the SpellData
-- abilities/spells/<vocation>/icons/<stem>.png the icon (32x32 of the zip, scaled to 64x64)
+- abilities/spells/<vocation>/icons/<stem>.png the icon, drawn by
+  tools/ui_art/generate_spell_icons.py (the project's own art; the list's
+  icons are not used)
 - the vocation's spells list in entities/player/vocations/<vocation>.tres
 - its look in abilities/base/spell_visuals.gd
 
@@ -31,14 +33,13 @@ know stops the script, so nothing of the list is lost silently.
 """
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "tools/content/data/tibia_spells.json"
-ICONS = ROOT / "tools/content/data"
 VOCATIONS = ["knight", "paladin", "sorcerer", "druid"]
 
 DAMAGE_SCALE = 4.0
@@ -213,10 +214,6 @@ icon = ExtResource("icon_tex")
 ''' + star_lines(s)
 
 
-def write_icon(vocation, s, entry):
-    src = ICONS / entry["image_path"].replace("images/", "spell_icons/")
-    dst = ROOT / f"abilities/spells/{vocation}/icons/{s['stem']}.png"
-    Image.open(src).convert("RGBA").resize((64, 64), Image.NEAREST).save(dst)
 
 
 def read_support(vocation):
@@ -299,7 +296,6 @@ def main():
             s = spec(e, vocation)
             specs.append(s)
             (ROOT / f"abilities/spells/{vocation}/{s['stem']}.tres").write_text(tres_text(vocation, s), encoding="utf-8")
-            write_icon(vocation, s, e)
         support = read_support(vocation)
         write_vocation(vocation, [s["stem"] for s in specs], support)
         per_vocation[vocation] = [(s["words"], s["look"]) for s in specs]
@@ -308,6 +304,8 @@ def main():
             for st in support}
         summary[vocation] = (len(specs), len(support))
     write_looks(per_vocation)
+    # The icons are the project's own drawings (one per spell stem).
+    subprocess.run([sys.executable, str(ROOT / "tools/ui_art/generate_spell_icons.py")], cwd=ROOT, check=True)
     for vocation, (a, b) in summary.items():
         print(f"{vocation}: {a} attacks, {b} support")
 

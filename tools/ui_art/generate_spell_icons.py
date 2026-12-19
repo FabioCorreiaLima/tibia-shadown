@@ -908,6 +908,133 @@ def _(d):
     sparkle(d, 6, 6); sparkle(d, 26, 6)
 
 
+# ---------- attack spells of the Tibia Chronicles list (tibia_spells.json) ----------
+# Drawn here so every spell of the game has the project's own icon.
+DEATHC = [(250, 220, 245), (206, 120, 196), (140, 60, 130), (80, 26, 74)]
+
+
+def speed_lines(d, pts, c, alpha=170):
+    for x0, y0, x1, y1 in pts:
+        d.line([(x0, y0), (x1, y1)], fill=c + (alpha,), width=1)
+
+
+@icon("exori_hur", "Exori Hur", K, "physical")
+def _(d):
+    # a blade thrown spinning at the enemy
+    arc(d, [9, 9, 23, 23], 120, 300, STEEL[2], 1)
+    arc(d, [6, 6, 26, 26], 140, 230, STEEL[3], 1)
+    sword(d, 8, 24, 25, 7)
+    speed_lines(d, [(3, 18, 9, 18), (4, 22, 8, 22), (6, 26, 10, 26)], STEEL[0])
+
+
+@icon("exori_amp_kor", "Exori Amp Kor", K, "physical")
+def _(d):
+    # strike that jumps from one enemy to the next
+    hits = [(7, 22), (16, 12), (25, 20)]
+    d.line(hits, fill=GOLD[1] + (255,), width=1)
+    for x, y in hits:
+        d.line([(x - 3, y - 3), (x + 3, y + 3)], fill=STEEL[0] + (255,), width=1)
+        d.line([(x - 3, y + 3), (x + 3, y - 3)], fill=STEEL[0] + (255,), width=1)
+        d.point((x, y), fill=RED[1] + (255,))
+    sword(d, 9, 9, 22, 26)
+
+
+@icon("exori_min", "Exori Min", K, "physical")
+def _(d):
+    # wide half-moon slash in front of the knight
+    arc(d, [3, 6, 28, 30], 190, 350, STEEL[0], 2)
+    arc(d, [6, 10, 25, 28], 200, 340, STEEL[2], 1)
+    sword(d, 16, 27, 16, 10)
+    px(d, [(4, 15), (27, 15), (16, 5)], WHITE[:3])
+
+
+@icon("exori_min_paladin", "Exori Min (Paladin)", P, "physical")
+def _(d):
+    # a fan of arrows in front of the paladin
+    for ang in (-50, -90, -130):
+        r = math.radians(ang)
+        x1, y1 = 16 + math.cos(r) * 12, 25 + math.sin(r) * 12
+        d.line([(16, 25), (x1, y1)], fill=WOOD[0] + (255,), width=1)
+        nx, ny = -math.sin(r), math.cos(r)
+        poly(d, [(16 + math.cos(r) * 15, 25 + math.sin(r) * 15),
+                 (x1 + nx * 2, y1 + ny * 2), (x1 - nx * 2, y1 - ny * 2)], STEEL[0])
+    arc(d, [5, 14, 27, 36], 200, 340, GOLD[1], 1)
+    d.ellipse([14, 23, 18, 27], fill=GOLD[1] + (255,))
+
+
+@icon("exori_mas_san", "Exori Mas San", P, "holy")
+def _(d):
+    # holy stars all around the paladin
+    for a in range(0, 360, 60):
+        r = math.radians(a)
+        star(d, 16 + math.cos(r) * 10, 16 + math.sin(r) * 10, 3.5)
+    cross(d, 16, 16, 5, GOLD[1], GOLD[0])
+
+
+@icon("exevo_tempo_mas_san", "Exevo Tempo Mas San", P, "holy")
+def _(d):
+    # holy charge that lands, waits and bursts
+    rings(d, 16, 19, (10,), GOLD[2], 1)
+    rings(d, 16, 19, (6,), GOLD[1], 1)
+    d.ellipse([11, 14, 21, 24], fill=GOLD[1] + (255,))
+    d.ellipse([12, 15, 16, 19], fill=GOLD[0] + (255,))
+    cross(d, 16, 19, 3, WHITE[:3], WHITE[:3])
+    d.line([(19, 14), (22, 9)], fill=WOOD[1] + (255,), width=1)
+    sparkle(d, 23, 7); sparkle(d, 25, 10, c=GOLD[0])
+
+
+@icon("exori_vis", "Exori Vis", S, "energy")
+def _(d):
+    # a single bolt of energy flying at the enemy
+    d.ellipse([15, 5, 27, 17], fill=VIOLET[2] + (200,))
+    bolt(d, [(22, 4), (16, 13), (20, 13), (14, 24), (25, 10), (21, 10), (25, 4)])
+    speed_lines(d, [(4, 26, 11, 19), (7, 28, 13, 22), (3, 22, 9, 16)], VIOLET[1])
+
+
+@icon("exori_mort", "Exori Mort", S, "death")
+def _(d):
+    # a wisp of death that seeks the enemy
+    flame(d, 18, 25, 18, 7, cols=DEATHC)
+    skull(d, 18, 16, 4)
+    speed_lines(d, [(3, 27, 9, 23), (5, 30, 11, 26)], DEATHC[1])
+
+
+@icon("exevo_vis_lux", "Exevo Vis Lux", S, "energy")
+def _(d):
+    # a wave of energy growing out of the sorcerer
+    for i, r in enumerate((6, 10, 14)):
+        arc(d, [4 - r, 16 - r, 4 + r, 16 + r], 300, 60, VIOLET[i % 2], 2)
+    bolt(d, [(20, 5), (15, 15), (19, 15), (16, 27), (26, 12), (22, 12), (24, 5)])
+
+
+@icon("exori_tera", "Exori Tera", D, "earth")
+def _(d):
+    # a lump of earth thrown at the enemy
+    rock(d, 19, 13, 7)
+    leaf(d, 24, 21, 4, ang=-0.3)
+    speed_lines(d, [(3, 25, 11, 19), (5, 28, 12, 23), (3, 21, 9, 16)], ROCK[0])
+
+
+@icon("exori_moe_ico", "Exori Moe Ico", D, "ice")
+def _(d):
+    # a long icicle shot at the enemy
+    poly(d, [(26, 5), (9, 20), (12, 23)], CYAN[2])
+    poly(d, [(26, 5), (9, 20), (10, 21)], CYAN[1])
+    d.line([(25, 6), (11, 20)], fill=CYAN[0] + (255,), width=1)
+    shard(d, 8, 26, 4, 2); shard(d, 14, 27, 3, 2)
+    sparkle(d, 22, 15); sparkle(d, 6, 12, c=CYAN[0])
+
+
+@icon("exevo_ulus_tera", "Exevo Ulus Tera", D, "earth")
+def _(d):
+    # vines bursting out of the ground all around
+    arc(d, [5, 5, 26, 26], 0, 360, GREEN[2], 2)
+    for a in range(0, 360, 72):
+        r = math.radians(a)
+        leaf(d, 16 + math.cos(r) * 10, 16 + math.sin(r) * 10, 4, ang=r + 1.2)
+    rock(d, 16, 17, 4)
+
+
 def icon_path(key):
     if key.startswith("upgrade_"):
         return f"{ICON_ROOT}/upgrades/{key[len('upgrade_'):]}.png"

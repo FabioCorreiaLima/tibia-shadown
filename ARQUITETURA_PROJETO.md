@@ -199,7 +199,7 @@ Chronicles). Para mudar uma delas, edite o JSON ou as tabelas de
 `tools/content/spells_from_zip.py` e rode, na raiz:
 
 ```
-python3 tools/content/spells_from_zip.py              # .tres, ícones, listas e visuais
+python3 tools/content/spells_from_zip.py              # .tres, listas, visuais e ícones próprios (generate_spell_icons.py)
 python3 tools/content/build_spells_zip_migration.py   # migração 024, desfazer e fixture
 ```
 
