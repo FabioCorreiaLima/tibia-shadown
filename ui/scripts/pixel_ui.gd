@@ -1,5 +1,8 @@
 extends RefCounted
 
+## Group of the backdrop of every open window (see create_modal_shell).
+const MODAL_GROUP := &"modal_backdrop"
+
 const PIXEL_THEME: Theme = preload("res://ui/theme/mobile_pixel_theme.tres")
 const SAFE_AREA_SCRIPT: Script = preload("res://ui/scripts/safe_area_container.gd")
 const PIXEL_ICON_SCRIPT: Script = preload("res://ui/scripts/pixel_icon.gd")
@@ -237,6 +240,8 @@ static func create_modal_shell(
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	backdrop.color = Color(0.04, 0.05, 0.08, 0.72)
 	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	# MobileControls hides the joystick and buttons while one of these is open.
+	backdrop.add_to_group(MODAL_GROUP)
 	layer.add_child(backdrop)
 
 	var safe_margin := MarginContainer.new()
