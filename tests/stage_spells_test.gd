@@ -55,7 +55,7 @@ func _run() -> void:
 	_check(first == "exori hur", "knight starts with Exori Hur")
 	_check(stars.size() == 1 and offers.filter(func(o): return o.kind == SpellUpgrade.Kind.DAMAGE).is_empty(),
 		"a spell with stars offers only its next star")
-	_check(stars.size() == 1 and stars[0].description.begins_with("⭐ 2: +1 disparo adicional"), "star 2 shows the list's text")
+	_check(stars.size() == 1 and stars[0].description.begins_with("+1 disparo adicional") and stars[0].stars_now == 1 and stars[0].stars_next == 2, "star 2 shows the list's text and the star flow")
 	var base: SpellData = book._source[first]
 	book.apply_upgrade(stars[0])
 	_check(book.rank(first) == 2, "rank goes up")

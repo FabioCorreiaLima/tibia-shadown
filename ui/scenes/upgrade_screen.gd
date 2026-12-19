@@ -1,5 +1,8 @@
 extends CanvasLayer
 
+const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
+const CARD_WIDTH := 116.0
+
 signal upgrade_selected(upgrade: AbilityUpgrade)
 
 @export var upgrade_card_scene: PackedScene
@@ -8,6 +11,23 @@ signal upgrade_selected(upgrade: AbilityUpgrade)
 
 func _ready() -> void:
 	get_tree().paused = true
+	_frame_cards()
+
+
+## Puts the cards in a framed window with a title, three side by side.
+func _frame_cards() -> void:
+	var margin: MarginContainer = $MarginContainer
+	var center := CenterContainer.new()
+	margin.add_child(center)
+	var panel := PixelUI.make_panel()
+	center.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	panel.add_child(box)
+	box.add_child(PixelUI.make_label("Escolha uma magia", 20, PixelUI.GOLD, true))
+	card_container.reparent(box, false)
+	var gap := float(card_container.get_theme_constant("h_separation"))
+	card_container.custom_minimum_size.x = CARD_WIDTH * 3.0 + gap * 2.0
 	
 func set_ability_upgrades(upgrades: Array[AbilityUpgrade]) -> void:
 	var delay = 0

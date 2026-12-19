@@ -279,6 +279,10 @@ func _make_offer(spell: SpellData, kind: SpellUpgrade.Kind) -> SpellUpgrade:
 	up.icon = spell.icon
 	up.name = spell_title(spell)
 	up.description = _describe(spell, kind)
+	if spell.has_stars():
+		up.stars_max = spell.max_stars()
+		up.stars_now = int(learned[spell.spell_name]["stars"]) if learned.has(spell.spell_name) else 0
+		up.stars_next = up.stars_now + 1 if kind in [SpellUpgrade.Kind.STAR, SpellUpgrade.Kind.LEARN] else up.stars_now
 	return up
 
 
@@ -298,7 +302,7 @@ func _describe(spell: SpellData, kind: SpellUpgrade.Kind) -> String:
 		if s.projectile_count > 1:
 			parts.append("Disparos %d" % s.projectile_count)
 		if spell.has_stars() and not spell.power_ups.is_empty():
-			parts.push_front("⭐ 1: " + spell.power_ups[0])
+			parts.push_front(spell.power_ups[0])
 		return "Nova magia\n" + "\n".join(parts)
 	var ups: Dictionary = learned[spell.spell_name]
 	var now := improved_copy(spell, ups)
@@ -326,11 +330,12 @@ func _describe(spell: SpellData, kind: SpellUpgrade.Kind) -> String:
 			return "-1 s de recarga\nRecarga %s para %s" % [_secs(now.cooldown), _secs(nxt.cooldown)]
 
 
-## "⭐ 3: Aumenta o dano em 10%" and what changes, number by number.
+## "Aumenta o dano em 10%" (the star itself is drawn on the card) and what
+## changes, number by number.
 func _describe_star(spell: SpellData, star: int, now: SpellData, nxt: SpellData) -> String:
 	var lines: Array[String] = []
 	var text := spell.power_ups[star - 1] if star - 1 < spell.power_ups.size() else ""
-	lines.append("⭐ %d: %s" % [star, text])
+	lines.append(text)
 	if roundi(nxt.damage) != roundi(now.damage):
 		lines.append("Dano %d para %d" % [roundi(now.damage), roundi(nxt.damage)])
 	if not is_equal_approx(nxt.cooldown, now.cooldown):

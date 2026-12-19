@@ -9,3 +9,8 @@ enum Kind { LEARN, DAMAGE, AREA, COOLDOWN, STAR }
 
 var spell: SpellData
 var kind: Kind = Kind.LEARN
+## Star flow shown on the card for spells with stars: stars the spell has now,
+## the star this choice gives, and the most it can reach (0 = no stars).
+var stars_now := 0
+var stars_next := 0
+var stars_max := 0
