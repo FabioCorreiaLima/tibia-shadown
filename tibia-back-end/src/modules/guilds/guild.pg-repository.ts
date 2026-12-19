@@ -1,6 +1,7 @@
 import type pg from "pg";
 import type { Db } from "../../database/pool.js";
 import { withTransaction } from "../../database/pool.js";
+import { inTransaction, type Transaction } from "../../database/unit-of-work.js";
 import type {
   GuildMemberRow, GuildMembership, GuildPlayer, GuildRepository, GuildRequestRow, GuildRole, GuildSummary,
 } from "./guild.repository.js";
@@ -83,8 +84,8 @@ export class PgGuildRepository implements GuildRepository {
     return (rowCount ?? 0) > 0;
   }
 
-  create(leader: GuildPlayer, name: string, description: string, serverId: number) {
-    return withTransaction(this.db, async (c: pg.PoolClient) => {
+  create(leader: GuildPlayer, name: string, description: string, serverId: number, tx?: Transaction) {
+    return inTransaction(this.db, tx, async (c: pg.PoolClient) => {
       const taken = await c.query("select 1 from home_guild where lower(name) = lower($1)", [name]);
       const member = await c.query("select 1 from home_guildmember where player_id = $1", [leader.id]);
       if (taken.rowCount || member.rowCount) return null;

@@ -1,4 +1,5 @@
 import { randomInt } from "node:crypto";
+import { NoopUnitOfWork, type UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
 import type { ContentService } from "../content/content.service.js";
 import type { GoldService } from "../gold/gold.service.js";
@@ -26,6 +27,8 @@ export class ForgeService {
     /** Returns 0..99; replaced in tests. */
     private readonly roll: () => number = () => randomInt(100),
     private readonly items?: PlayerItemsService,
+    /** Paying and raising the tier are one transaction: both happen or neither. */
+    private readonly uow: UnitOfWork = new NoopUnitOfWork(),
   ) {}
 
   async status(accountId: number, playerId: number) {
@@ -55,18 +58,14 @@ export class ForgeService {
     const cost = FORGE_RULES.costs[tier];
     // The gold ledger keeps one entry per try; the ref names the item and the tier tried.
     const ref = `${itemKey}:${tier + 1}:${Date.now()}:${randomInt(1_000_000)}`;
-    const balance = await this.gold.spend(playerId, cost, "forge", ref, "This try");
-    const success = this.roll() < FORGE_RULES.chances[tier];
-    let newTier = tier;
-    if (success) {
-      const raised = await this.forge.raise(playerId, itemKey, tier);
-      if (!raised) {
-        // Another try changed the item at the same moment: give the gold back.
-        await this.gold.grant(playerId, cost, "forge_refund", ref);
+    return this.uow.run(async (tx) => {
+      const balance = await this.gold.spend(playerId, cost, "forge", ref, "This try", tx);
+      const success = this.roll() < FORGE_RULES.chances[tier];
+      if (success && !(await this.forge.raise(playerId, itemKey, tier, tx))) {
+        // Another try changed the item at the same moment: nothing is kept, so the gold stays.
         throw new AppError("The item changed while forging; try again", 409, "FORGE_CONFLICT");
       }
-      newTier = tier + 1;
-    }
-    return { itemKey, success, tier: newTier, spent: cost, gold: balance };
+      return { itemKey, success, tier: success ? tier + 1 : tier, spent: cost, gold: balance };
+    });
   }
 }

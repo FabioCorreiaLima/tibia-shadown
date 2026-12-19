@@ -80,15 +80,16 @@ As respostas ainda circulam como `Dictionary`. Comece pelas mais usadas, como a
 mochila (`items_api.gd`) e a carteira (`wallet_api.gd`): crie classes pequenas
 que leem e validam a resposta.
 
-### 3.5 Outras operações compostas no servidor (Fase 1)
+### 3.5 Outras operações compostas no servidor (Fase 1) — feito
 
-Revise com a mesma unidade de trabalho do mercado:
-- forja e encantamento (cobram e aplicam);
-- fundar guilda (cobra e cria);
-- compra e venda com NPC (ouro e mochila).
+Forja, encantamento, compra e venda com NPC e fundar guilda agora usam a mesma
+unidade de trabalho do mercado: cobrar e aplicar são uma transação só. Se um
+passo do meio falha, ouro, gemas, mochila e níveis voltam como estavam, sem
+estorno manual. Os testes de falha no meio estão em
+`tibia-back-end/tests/composite-operations.test.ts`.
 
-Primeiro escreva o teste de falha no meio da operação, como em
-`tests/market-transactions.test.ts`. Só depois mude.
+Fica de fora, de propósito: coisas que só mexem em uma tabela, que já são
+atômicas.
 
 ### 3.6 Mundo online (Fase 4, só quando houver muitos jogadores)
 

@@ -1,3 +1,4 @@
+import { NoopUnitOfWork, type Transaction, type UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
 import type { GoldService } from "../gold/gold.service.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
@@ -43,6 +44,8 @@ export class EnchantmentService {
     private readonly gold: GoldService,
     private readonly items: PlayerItemsService,
     private readonly now: () => number = Date.now,
+    /** Paying, taking the materials and setting the enchantment are one transaction. */
+    private readonly uow: UnitOfWork = new NoopUnitOfWork(),
   ) {}
 
   async status(accountId: number, playerId: number) {
@@ -65,41 +68,45 @@ export class EnchantmentService {
     if (!itemKey) {
       throw new AppError(rule.slot === "weapon" ? "Wear a weapon first" : "Wear a body armor first", 422, "NO_ITEM_IN_SLOT");
     }
-    const now = this.now();
-    const all = await this.enchantments.list(playerId);
-    const current = all.find((e) => e.kind === kind);
-    // Renewing only adds time when it stays on the same item.
-    const left = current && current.itemKey === itemKey ? Math.max(0, current.expiresAt.getTime() - now) : 0;
-    if (left + ENCHANTMENT_RULES.durationHours * HOUR > ENCHANTMENT_RULES.maxHours * HOUR) {
-      throw new AppError("This enchantment already lasts as long as it can", 422, "ENCHANTMENT_FULL");
-    }
     const counts = await this.items.counts(playerId, Object.keys(rule.materials));
     const missing = Object.entries(rule.materials).filter(([key, qty]) => (counts[key] ?? 0) < qty);
     if (missing.length > 0) {
       throw new AppError(`Missing materials: ${missing.map(([key]) => key).join(", ")}`, 422, "MISSING_MATERIALS");
     }
+    // Looked at once without locking so the player gets the clearest error; the
+    // time left is read again below, after the gold is taken (which locks the wallet).
+    await this.timeLeft(playerId, kind, itemKey, null);
 
+    const now = this.now();
     const ref = `${kind}:${itemKey}:${now}`;
-    let paid = await this.gold.spend(playerId, rule.cost, "enchantment", ref, "This enchantment");
-    let items;
-    try {
-      items = await this.items.take(playerId, Object.entries(rule.materials).map(([id, qty]) => ({ id, qty })));
-    } catch (error) {
-      // The materials were used elsewhere between the look and the payment.
-      paid = await this.gold.grant(playerId, rule.cost, "enchantment_refund", ref);
-      throw error;
-    }
+    return this.uow.run(async (tx) => {
+      const paid = await this.gold.spend(playerId, rule.cost, "enchantment", ref, "This enchantment", tx);
+      // Two applies at once for one character wait here for each other, so the
+      // second sees the time the first added.
+      const { left, all } = await this.timeLeft(playerId, kind, itemKey, tx);
+      const items = await this.items.take(playerId, Object.entries(rule.materials).map(([id, qty]) => ({ id, qty })), tx);
+      // One enchantment per item: another kind on the same item comes off.
+      for (const other of all) {
+        if (other.kind !== kind && other.itemKey === itemKey) await this.enchantments.remove(playerId, other.kind, tx);
+      }
+      const expiresAt = new Date(now + left + ENCHANTMENT_RULES.durationHours * HOUR);
+      await this.enchantments.set(playerId, kind, expiresAt, itemKey, tx);
+      return {
+        kind, itemKey, expiresAt: expiresAt.toISOString(), spent: rule.cost, gold: paid,
+        materials: rule.materials, active: await this.active(playerId, tx), items,
+      };
+    });
+  }
 
-    // One enchantment per item: another kind on the same item comes off.
-    for (const other of all) {
-      if (other.kind !== kind && other.itemKey === itemKey) await this.enchantments.remove(playerId, other.kind);
+  /** Milliseconds left on this kind when it is on the same item (renewing only adds time then); throws when full. */
+  private async timeLeft(playerId: number, kind: string, itemKey: string, tx: Transaction | null) {
+    const all = await this.enchantments.list(playerId, tx ?? undefined);
+    const current = all.find((e) => e.kind === kind);
+    const left = current && current.itemKey === itemKey ? Math.max(0, current.expiresAt.getTime() - this.now()) : 0;
+    if (left + ENCHANTMENT_RULES.durationHours * HOUR > ENCHANTMENT_RULES.maxHours * HOUR) {
+      throw new AppError("This enchantment already lasts as long as it can", 422, "ENCHANTMENT_FULL");
     }
-    const expiresAt = new Date(now + left + ENCHANTMENT_RULES.durationHours * HOUR);
-    await this.enchantments.set(playerId, kind, expiresAt, itemKey);
-    return {
-      kind, itemKey, expiresAt: expiresAt.toISOString(), spent: rule.cost, gold: paid,
-      materials: rule.materials, active: await this.active(playerId), items,
-    };
+    return { left, all };
   }
 
   /** Only the ones still running, with the item they are on and the seconds left. */
@@ -108,9 +115,9 @@ export class EnchantmentService {
     return this.active(playerId);
   }
 
-  private async active(playerId: number) {
+  private async active(playerId: number, tx?: Transaction) {
     const now = this.now();
-    return (await this.enchantments.list(playerId))
+    return (await this.enchantments.list(playerId, tx))
       .filter((e) => e.expiresAt.getTime() > now && e.itemKey)
       .map((e) => ({
         kind: e.kind, itemKey: e.itemKey, expiresAt: e.expiresAt.toISOString(),

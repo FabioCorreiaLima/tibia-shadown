@@ -81,10 +81,15 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const content = new ContentService(options.content ?? new InMemoryContentRepository());
   const goldRepo = new InMemoryGoldRepository(options.clock);
   const itemsRepo = new InMemoryPlayerItemsRepository();
+  const forgeRepo = new InMemoryForgeRepository();
+  const enchantmentRepo = new InMemoryEnchantmentRepository();
+  const marketRepo = new InMemoryMarketRepository(async (id) => (await playerRepo.findById(id))?.name ?? `#${id}`, options.clock);
+  // Each composite change (market, shop, forge, enchantment, guild) undoes all its steps on failure, as one database transaction would.
+  const marketUow = new MemoryUnitOfWork([marketRepo, goldRepo, gemRepo, itemsRepo, forgeRepo, enchantmentRepo, guildRepo]);
   const playerItems = new PlayerItemsService(itemsRepo, players, content, options.lootRoll);
-  const gold = new GoldService(goldRepo, players, content, options.clock, playerItems);
+  const gold = new GoldService(goldRepo, players, content, options.clock, playerItems, marketUow);
   const gameStates = new InMemoryGameStateRepository();
-  const forge = new ForgeService(new InMemoryForgeRepository(), players, gold, content, options.forgeRoll, playerItems);
+  const forge = new ForgeService(forgeRepo, players, gold, content, options.forgeRoll, playerItems, marketUow);
   // One world and no cities, enough for the game's world list.
   const worldRepo: WorldRepository = {
     listServers: async () => [{ id: 1, name: "Shadown", status: "online", createdAt: new Date(0), recordPlayersOnline: 0 }],
@@ -93,7 +98,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     findLocation: async () => null,
     listLocationMonsters: async () => [],
   };
-  const enchantments = new EnchantmentService(new InMemoryEnchantmentRepository(), players, gold, playerItems, options.clock);
+  const enchantments = new EnchantmentService(enchantmentRepo, players, gold, playerItems, options.clock, marketUow);
   const duelRepo = new InMemoryDuelRepository((id) => {
     const p = playerRepo.players.find((x) => x.id === id);
     return { name: p?.name ?? `#${id}`, level: p?.level ?? 1, vocation: p?.vocationName ?? null };
@@ -102,9 +107,6 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const loyaltyRepo = new InMemoryLoyaltyRepository();
   const loyalty = new LoyaltyService(loyaltyRepo, players, options.clock);
   const outfits = new OutfitService(new InMemoryOutfitRepository(playerRepo.players), players, gems);
-  const marketRepo = new InMemoryMarketRepository(async (id) => (await playerRepo.findById(id))?.name ?? `#${id}`, options.clock);
-  // Market steps undo together on failure, as in one database transaction.
-  const marketUow = new MemoryUnitOfWork([marketRepo, goldRepo, gemRepo, itemsRepo]);
   const services: AppServices = {
     auth: new AuthService(users, hasher, uow),
     resets: new PasswordResetService(users, resetCodes, hasher, mailer, uow, options.clock),
@@ -129,7 +131,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     loyalty,
     playerItems,
     guilds: guildRepo,
-    guildService: new GuildService(guildRepo, players, gems),
+    guildService: new GuildService(guildRepo, players, gems, marketUow),
     world: new WorldService(worldRepo),
   };
   const app = await buildApp({
@@ -140,5 +142,5 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     services,
     clock: options.clock,
   });
-  return { app, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, duelRepo, duels, loyaltyRepo, marketRepo };
+  return { app, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, forgeRepo, enchantmentRepo, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, duelRepo, duels, loyaltyRepo, marketRepo };
 }

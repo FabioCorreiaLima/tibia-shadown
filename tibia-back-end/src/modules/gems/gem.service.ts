@@ -107,9 +107,9 @@ export class GemService {
   }
 
   /** Takes the gems to found a guild; `ref` is unique for each try. */
-  async spendGuild(playerId: number, amount: number, ref: string) {
-    await this.balanceWithWelcome(playerId);
-    const change = await this.gems.spend(playerId, amount, "guild_create", ref);
+  async spendGuild(playerId: number, amount: number, ref: string, tx?: Transaction) {
+    if (!tx) await this.balanceWithWelcome(playerId);
+    const change = await this.gems.spend(playerId, amount, "guild_create", ref, tx);
     if (!change.done) throw new AppError(`Founding a guild costs ${amount} gems`, 422, "NOT_ENOUGH_GEMS");
     return change.balance;
   }

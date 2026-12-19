@@ -1,4 +1,4 @@
-import type { Transaction } from "../../database/unit-of-work.js";
+import { NoopUnitOfWork, type Transaction, type UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
 import { gameDay, nextGameDay } from "../../shared/game-day.js";
 import type { ContentService } from "../content/content.service.js";
@@ -32,6 +32,8 @@ export class GoldService {
     private readonly content?: ContentService,
     private readonly clock: () => number = Date.now,
     private readonly items?: PlayerItemsService,
+    /** Buying and selling with a merchant move gold and the bag in one transaction. */
+    private readonly uow: UnitOfWork = new NoopUnitOfWork(),
   ) {}
 
   balance(playerId: number) {
@@ -77,17 +79,13 @@ export class GoldService {
     const wanted = [{ id: itemKey, qty: quantity }];
     await this.requireItems().assertFits(playerId, wanted);
     const cost = item.price * quantity;
-    const change = await this.gold.spend(playerId, cost, "npc_buy", null);
-    if (!change.done) throw new AppError(`This costs ${cost} gold`, 422, "NOT_ENOUGH_GOLD");
-    let items;
-    try {
-      items = await this.requireItems().give(playerId, wanted);
-    } catch (error) {
-      // The bag filled up between the look and the payment: the gold goes back.
-      await this.gold.grant(playerId, cost, "npc_refund", null);
-      throw error;
-    }
-    return { itemKey, quantity, spent: cost, gold: change.balance, items };
+    // Paying and delivering are one transaction: if the bag fails, the gold stays.
+    return this.uow.run(async (tx) => {
+      const change = await this.gold.spend(playerId, cost, "npc_buy", null, tx);
+      if (!change.done) throw new AppError(`This costs ${cost} gold`, 422, "NOT_ENOUGH_GOLD");
+      const items = await this.requireItems().give(playerId, wanted, tx);
+      return { itemKey, quantity, spent: cost, gold: change.balance, items };
+    });
   }
 
   /** Sells to a merchant at the item's sell price; the item leaves the bag kept on the server first. */
@@ -97,9 +95,12 @@ export class GoldService {
     if (!item || item.sell <= 0) throw new AppError("Merchants don't buy this", 404, "NOT_BOUGHT");
     this.checkQuantity(quantity);
     const value = item.sell * quantity;
-    const items = await this.requireItems().take(playerId, [{ id: itemKey, qty: quantity }]);
-    const change = await this.gold.grant(playerId, value, "npc_sale", null);
-    return { itemKey, quantity, earned: value, gold: change.balance, items };
+    // Taking the item and paying are one transaction: if the payment fails, the item stays in the bag.
+    return this.uow.run(async (tx) => {
+      const items = await this.requireItems().take(playerId, [{ id: itemKey, qty: quantity }], tx);
+      const change = await this.gold.grant(playerId, value, "npc_sale", null, tx);
+      return { itemKey, quantity, earned: value, gold: change.balance, items };
+    });
   }
 
   /** Takes gold for something the server sells (forge, enchantment, guild); throws when there isn't enough. */

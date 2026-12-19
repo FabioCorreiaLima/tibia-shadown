@@ -1,4 +1,5 @@
 import type { Db } from "../../database/pool.js";
+import type { Transaction } from "../../database/unit-of-work.js";
 import type { ForgeRepository } from "./forge.repository.js";
 
 export class PgForgeRepository implements ForgeRepository {
@@ -10,15 +11,16 @@ export class PgForgeRepository implements ForgeRepository {
     return rows.map((r) => ({ itemKey: r.item_key, tier: r.tier }));
   }
 
-  async raise(playerId: number, itemKey: string, from: number) {
+  async raise(playerId: number, itemKey: string, from: number, tx?: Transaction) {
+    const q = tx ?? this.db;
     // The first forge of an item inserts it; later ones move it only from the tier read before.
     if (from === 0) {
-      const { rowCount } = await this.db.query(
+      const { rowCount } = await q.query(
         `insert into home_forge_upgrade (player_id, item_key, tier) values ($1, $2, 1)
          on conflict (player_id, item_key) do nothing`, [playerId, itemKey]);
       return (rowCount ?? 0) > 0;
     }
-    const { rowCount } = await this.db.query(
+    const { rowCount } = await q.query(
       `update home_forge_upgrade set tier = tier + 1, updated_at = now()
        where player_id = $1 and item_key = $2 and tier = $3`, [playerId, itemKey, from]);
     return (rowCount ?? 0) > 0;

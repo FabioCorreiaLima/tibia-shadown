@@ -112,12 +112,12 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const dailyBoss = new DailyBossService(stageRepo, players, gems);
   const content = new ContentService(new PgContentRepository(db));
   const playerItems = new PlayerItemsService(new PgPlayerItemsRepository(db), players, content);
-  const gold = new GoldService(new PgGoldRepository(db), players, content, Date.now, playerItems);
+  const gold = new GoldService(new PgGoldRepository(db), players, content, Date.now, playerItems, uow);
   const gameStates = new PgGameStateRepository(db);
   const guildRepo = new PgGuildRepository(db);
-  const enchantments = new EnchantmentService(new PgEnchantmentRepository(db), players, gold, playerItems);
+  const enchantments = new EnchantmentService(new PgEnchantmentRepository(db), players, gold, playerItems, Date.now, uow);
   const loyalty = new LoyaltyService(new PgLoyaltyRepository(db), players);
-  const forge = new ForgeService(new PgForgeRepository(db), players, gold, content, undefined, playerItems);
+  const forge = new ForgeService(new PgForgeRepository(db), players, gold, content, undefined, playerItems, uow);
   return {
     auth: new AuthService(users, hasher, uow),
     resets: new PasswordResetService(users, new PgPasswordResetRepository(db), hasher, mailer, uow),
@@ -147,6 +147,6 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     ranking: new RankingService(new PgRankingRepository(db), players),
     content,
     guilds: guildRepo,
-    guildService: new GuildService(guildRepo, players, gems),
+    guildService: new GuildService(guildRepo, players, gems, uow),
   };
 }

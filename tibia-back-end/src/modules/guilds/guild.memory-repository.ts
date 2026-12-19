@@ -1,3 +1,4 @@
+import type { Snapshottable } from "../../database/unit-of-work.js";
 import type {
   GuildMemberRow, GuildMembership, GuildPlayer, GuildRepository, GuildRequestRow, GuildSummary,
 } from "./guild.repository.js";
@@ -7,12 +8,27 @@ interface Member { playerId: number; guildId: number; name: string; level: numbe
 interface Request { id: number; guildId: number; playerId: number; name: string; level: number }
 
 /** Guilds kept in memory, for the tests. */
-export class InMemoryGuildRepository implements GuildRepository {
+export class InMemoryGuildRepository implements GuildRepository, Snapshottable {
   private readonly guilds = new Map<number, Guild>();
   private readonly memberRows = new Map<number, Member>();
   private readonly requestRows = new Map<number, Request>();
   private nextId = 1;
   readonly log: Array<{ guildId: number; action: string; by: number }> = [];
+
+  snapshot() {
+    const guilds = new Map([...this.guilds].map(([k, v]) => [k, { ...v }] as const));
+    const members = new Map([...this.memberRows].map(([k, v]) => [k, { ...v }] as const));
+    const requests = new Map([...this.requestRows].map(([k, v]) => [k, { ...v }] as const));
+    const nextId = this.nextId;
+    const logSize = this.log.length;
+    return () => {
+      this.guilds.clear(); for (const [k, v] of guilds) this.guilds.set(k, v);
+      this.memberRows.clear(); for (const [k, v] of members) this.memberRows.set(k, v);
+      this.requestRows.clear(); for (const [k, v] of requests) this.requestRows.set(k, v);
+      this.nextId = nextId;
+      this.log.length = logSize;
+    };
+  }
 
   /** Puts a player straight into a guild, creating it if needed (for chat tests). */
   add(playerId: number, guildId: number, name: string) {

@@ -1,3 +1,4 @@
+import { NoopUnitOfWork, type UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
 import type { GemService } from "../gems/gem.service.js";
 import type { PlayerService } from "../players/player.service.js";
@@ -24,6 +25,8 @@ export class GuildService {
     private readonly guilds: GuildRepository,
     private readonly players: PlayerService,
     private readonly gems: GemService,
+    /** Founding a guild takes the gems and creates it in one transaction. */
+    private readonly uow: UnitOfWork = new NoopUnitOfWork(),
   ) {}
 
   list(search: string) {
@@ -54,12 +57,14 @@ export class GuildService {
     if (await this.guilds.membershipOf(playerId)) throw new AppError("Leave your guild first", 409, "ALREADY_IN_GUILD");
     if (await this.guilds.nameTaken(name)) throw new AppError("This guild name is taken", 409, "GUILD_NAME_TAKEN");
     const ref = `guild:${playerId}:${Date.now()}`;
-    await this.gems.spendGuild(playerId, GUILD_RULES.createCost, ref);
-    const id = await this.guilds.create(this.asGuildPlayer(player), name, description, player.serverId ?? 1);
-    if (id === null) {
-      await this.gems.refundGuild(playerId, GUILD_RULES.createCost, ref);
-      throw new AppError("This guild name is taken", 409, "GUILD_NAME_TAKEN");
-    }
+    // The welcome gems come before the transaction, so it only moves the price.
+    await this.gems.ensureWelcome(playerId);
+    // Taking the gems and creating the guild are one transaction: a taken name or a failure gives the gems back by itself.
+    await this.uow.run(async (tx) => {
+      await this.gems.spendGuild(playerId, GUILD_RULES.createCost, ref, tx);
+      const id = await this.guilds.create(this.asGuildPlayer(player), name, description, player.serverId ?? 1, tx);
+      if (id === null) throw new AppError("This guild name is taken", 409, "GUILD_NAME_TAKEN");
+    });
     this.onMembershipChange(playerId);
     return this.mine(accountId, playerId);
   }
