@@ -41,20 +41,20 @@ Em ordem de importância:
 
 ## 3. Próximos passos técnicos
 
-### 3.1 Jogador: um caminho só para movimento e vida (Fase 2, prioridade alta)
+### 3.1 Jogador: um caminho só para movimento e vida — conferido
 
-Hoje há dois caminhos ativos:
-- o novo: `PlayerBase`, com `InputComponent` e `MovementComponent` em `core/components/`;
-- os componentes antigos (`VelocityComponent`, `DashComponent`, o `HealthComponent` legado).
+Conferido no código: o jogador já usa só o caminho novo (`PlayerBase` com
+`InputComponent` e `MovementComponent`). `player.tscn` não tem mais
+`VelocityComponent` nem `DashComponent`, e `tests/player_components_test.gd`
+confere isso.
 
-Passos:
-1. Listar quais cenas e scripts do jogador realmente rodam. Comece por
-   `entities/player/` e pelas cenas das fases. Não remova nada antes disso.
-2. Escrever um teste que guarde o comportamento atual: velocidade, dash (0,4 s
-   mais 0,2 s de recarga), dano recebido e morte.
-3. Migrar uma peça por vez para o caminho novo. Rode o teste e jogue uma fase a
-   cada passo.
-4. Só depois apagar o código antigo, num PR separado.
+- `VelocityComponent` fica: só os inimigos o usam.
+- `DashComponent` não existe mais; a consulta morta a ele em
+  `enemy_combat_handler.gd` foi removida.
+- `HealthComponent` não é legado: jogador e inimigos o usam, dentro do
+  `EntityBase`.
+
+Nada mais a unificar aqui.
 
 ### 3.2 Inimigos: alvo com provocação (Fase 2)
 
