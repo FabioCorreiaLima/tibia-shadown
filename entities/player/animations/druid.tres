@@ -1,7 +1,6 @@
-[gd_resource type="SpriteFrames" load_steps=127 format=3]
+[gd_resource type="SpriteFrames" load_steps=130 format=3]
 
-[ext_resource type="Texture2D" path="res://entities/player/sprites/druid.png" id="1_tex"]
-[ext_resource type="Texture2D" path="res://entities/player/sprites/druid_fx.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://entities/player/sprites/2.png" id="1_tex"]
 
 [sub_resource type="AtlasTexture" id="Atlas_1"]
 atlas = ExtResource("1_tex")
@@ -29,475 +28,491 @@ region = Rect2(320, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_7"]
 atlas = ExtResource("1_tex")
-region = Rect2(0, 64, 64, 64)
+region = Rect2(384, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_8"]
 atlas = ExtResource("1_tex")
-region = Rect2(64, 64, 64, 64)
+region = Rect2(448, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_9"]
 atlas = ExtResource("1_tex")
-region = Rect2(128, 64, 64, 64)
+region = Rect2(0, 640, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_10"]
 atlas = ExtResource("1_tex")
-region = Rect2(192, 64, 64, 64)
+region = Rect2(64, 640, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_11"]
 atlas = ExtResource("1_tex")
-region = Rect2(256, 64, 64, 64)
+region = Rect2(128, 640, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_12"]
 atlas = ExtResource("1_tex")
-region = Rect2(320, 64, 64, 64)
+region = Rect2(192, 640, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_13"]
 atlas = ExtResource("1_tex")
-region = Rect2(0, 128, 64, 64)
+region = Rect2(256, 640, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_14"]
 atlas = ExtResource("1_tex")
-region = Rect2(64, 128, 64, 64)
+region = Rect2(320, 640, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_15"]
 atlas = ExtResource("1_tex")
-region = Rect2(128, 128, 64, 64)
+region = Rect2(384, 640, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_16"]
 atlas = ExtResource("1_tex")
-region = Rect2(192, 128, 64, 64)
+region = Rect2(448, 640, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_17"]
 atlas = ExtResource("1_tex")
-region = Rect2(256, 128, 64, 64)
+region = Rect2(0, 320, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_18"]
 atlas = ExtResource("1_tex")
-region = Rect2(320, 128, 64, 64)
+region = Rect2(64, 320, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_19"]
 atlas = ExtResource("1_tex")
-region = Rect2(0, 192, 64, 64)
+region = Rect2(128, 320, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_20"]
 atlas = ExtResource("1_tex")
-region = Rect2(64, 192, 64, 64)
+region = Rect2(192, 320, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_21"]
 atlas = ExtResource("1_tex")
-region = Rect2(128, 192, 64, 64)
+region = Rect2(256, 320, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_22"]
 atlas = ExtResource("1_tex")
-region = Rect2(192, 192, 64, 64)
+region = Rect2(320, 320, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_23"]
 atlas = ExtResource("1_tex")
-region = Rect2(256, 192, 64, 64)
+region = Rect2(384, 320, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_24"]
 atlas = ExtResource("1_tex")
-region = Rect2(320, 192, 64, 64)
+region = Rect2(448, 320, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_25"]
 atlas = ExtResource("1_tex")
-region = Rect2(0, 640, 64, 64)
+region = Rect2(0, 960, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_26"]
 atlas = ExtResource("1_tex")
-region = Rect2(64, 640, 64, 64)
+region = Rect2(64, 960, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_27"]
 atlas = ExtResource("1_tex")
-region = Rect2(128, 640, 64, 64)
+region = Rect2(128, 960, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_28"]
 atlas = ExtResource("1_tex")
-region = Rect2(192, 640, 64, 64)
+region = Rect2(192, 960, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_29"]
 atlas = ExtResource("1_tex")
-region = Rect2(256, 640, 64, 64)
+region = Rect2(256, 960, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_30"]
 atlas = ExtResource("1_tex")
-region = Rect2(320, 640, 64, 64)
+region = Rect2(320, 960, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_31"]
 atlas = ExtResource("1_tex")
-region = Rect2(0, 704, 64, 64)
+region = Rect2(384, 960, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_32"]
 atlas = ExtResource("1_tex")
-region = Rect2(64, 704, 64, 64)
+region = Rect2(448, 960, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_33"]
 atlas = ExtResource("1_tex")
-region = Rect2(128, 704, 64, 64)
+region = Rect2(0, 64, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_34"]
 atlas = ExtResource("1_tex")
-region = Rect2(192, 704, 64, 64)
+region = Rect2(64, 64, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_35"]
 atlas = ExtResource("1_tex")
-region = Rect2(256, 704, 64, 64)
+region = Rect2(128, 64, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_36"]
 atlas = ExtResource("1_tex")
-region = Rect2(320, 704, 64, 64)
+region = Rect2(192, 64, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_37"]
 atlas = ExtResource("1_tex")
-region = Rect2(0, 768, 64, 64)
+region = Rect2(256, 64, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_38"]
 atlas = ExtResource("1_tex")
-region = Rect2(64, 768, 64, 64)
+region = Rect2(320, 64, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_39"]
 atlas = ExtResource("1_tex")
-region = Rect2(128, 768, 64, 64)
+region = Rect2(0, 704, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_40"]
 atlas = ExtResource("1_tex")
-region = Rect2(192, 768, 64, 64)
+region = Rect2(64, 704, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_41"]
 atlas = ExtResource("1_tex")
-region = Rect2(256, 768, 64, 64)
+region = Rect2(128, 704, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_42"]
 atlas = ExtResource("1_tex")
-region = Rect2(320, 768, 64, 64)
+region = Rect2(192, 704, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_43"]
 atlas = ExtResource("1_tex")
-region = Rect2(0, 832, 64, 64)
+region = Rect2(256, 704, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_44"]
 atlas = ExtResource("1_tex")
-region = Rect2(64, 832, 64, 64)
+region = Rect2(320, 704, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_45"]
 atlas = ExtResource("1_tex")
-region = Rect2(128, 832, 64, 64)
+region = Rect2(0, 384, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_46"]
 atlas = ExtResource("1_tex")
-region = Rect2(192, 832, 64, 64)
+region = Rect2(64, 384, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_47"]
 atlas = ExtResource("1_tex")
-region = Rect2(256, 832, 64, 64)
+region = Rect2(128, 384, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_48"]
 atlas = ExtResource("1_tex")
-region = Rect2(320, 832, 64, 64)
+region = Rect2(192, 384, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_49"]
 atlas = ExtResource("1_tex")
-region = Rect2(0, 320, 64, 64)
+region = Rect2(256, 384, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_50"]
 atlas = ExtResource("1_tex")
-region = Rect2(64, 320, 64, 64)
+region = Rect2(320, 384, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_51"]
 atlas = ExtResource("1_tex")
-region = Rect2(128, 320, 64, 64)
+region = Rect2(0, 1024, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_52"]
 atlas = ExtResource("1_tex")
-region = Rect2(192, 320, 64, 64)
+region = Rect2(64, 1024, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_53"]
 atlas = ExtResource("1_tex")
-region = Rect2(256, 320, 64, 64)
+region = Rect2(128, 1024, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_54"]
 atlas = ExtResource("1_tex")
-region = Rect2(320, 320, 64, 64)
+region = Rect2(192, 1024, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_55"]
 atlas = ExtResource("1_tex")
-region = Rect2(384, 320, 64, 64)
+region = Rect2(256, 1024, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_56"]
 atlas = ExtResource("1_tex")
-region = Rect2(0, 384, 64, 64)
+region = Rect2(320, 1024, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_57"]
 atlas = ExtResource("1_tex")
-region = Rect2(64, 384, 64, 64)
+region = Rect2(0, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_58"]
 atlas = ExtResource("1_tex")
-region = Rect2(128, 384, 64, 64)
+region = Rect2(64, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_59"]
 atlas = ExtResource("1_tex")
-region = Rect2(192, 384, 64, 64)
+region = Rect2(128, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_60"]
 atlas = ExtResource("1_tex")
-region = Rect2(256, 384, 64, 64)
+region = Rect2(192, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_61"]
 atlas = ExtResource("1_tex")
-region = Rect2(320, 384, 64, 64)
+region = Rect2(256, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_62"]
 atlas = ExtResource("1_tex")
-region = Rect2(384, 384, 64, 64)
+region = Rect2(320, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_63"]
 atlas = ExtResource("1_tex")
-region = Rect2(0, 448, 64, 64)
+region = Rect2(384, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_64"]
 atlas = ExtResource("1_tex")
-region = Rect2(64, 448, 64, 64)
+region = Rect2(448, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_65"]
 atlas = ExtResource("1_tex")
-region = Rect2(128, 448, 64, 64)
+region = Rect2(0, 640, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_66"]
 atlas = ExtResource("1_tex")
-region = Rect2(192, 448, 64, 64)
+region = Rect2(64, 640, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_67"]
 atlas = ExtResource("1_tex")
-region = Rect2(256, 448, 64, 64)
+region = Rect2(128, 640, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_68"]
 atlas = ExtResource("1_tex")
-region = Rect2(320, 448, 64, 64)
+region = Rect2(192, 640, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_69"]
 atlas = ExtResource("1_tex")
-region = Rect2(384, 448, 64, 64)
+region = Rect2(256, 640, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_70"]
 atlas = ExtResource("1_tex")
-region = Rect2(0, 512, 64, 64)
+region = Rect2(320, 640, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_71"]
 atlas = ExtResource("1_tex")
-region = Rect2(64, 512, 64, 64)
+region = Rect2(384, 640, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_72"]
 atlas = ExtResource("1_tex")
-region = Rect2(128, 512, 64, 64)
+region = Rect2(448, 640, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_73"]
 atlas = ExtResource("1_tex")
-region = Rect2(192, 512, 64, 64)
+region = Rect2(0, 320, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_74"]
 atlas = ExtResource("1_tex")
-region = Rect2(256, 512, 64, 64)
+region = Rect2(64, 320, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_75"]
 atlas = ExtResource("1_tex")
-region = Rect2(320, 512, 64, 64)
+region = Rect2(128, 320, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_76"]
 atlas = ExtResource("1_tex")
-region = Rect2(384, 512, 64, 64)
+region = Rect2(192, 320, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_77"]
-atlas = ExtResource("2_tex")
-region = Rect2(0, 320, 64, 64)
+atlas = ExtResource("1_tex")
+region = Rect2(256, 320, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_78"]
-atlas = ExtResource("2_tex")
-region = Rect2(64, 320, 64, 64)
+atlas = ExtResource("1_tex")
+region = Rect2(320, 320, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_79"]
-atlas = ExtResource("2_tex")
-region = Rect2(128, 320, 64, 64)
+atlas = ExtResource("1_tex")
+region = Rect2(384, 320, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_80"]
-atlas = ExtResource("2_tex")
-region = Rect2(0, 384, 64, 64)
+atlas = ExtResource("1_tex")
+region = Rect2(448, 320, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_81"]
-atlas = ExtResource("2_tex")
-region = Rect2(64, 384, 64, 64)
+atlas = ExtResource("1_tex")
+region = Rect2(0, 960, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_82"]
-atlas = ExtResource("2_tex")
-region = Rect2(128, 384, 64, 64)
+atlas = ExtResource("1_tex")
+region = Rect2(64, 960, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_83"]
-atlas = ExtResource("2_tex")
-region = Rect2(0, 448, 64, 64)
+atlas = ExtResource("1_tex")
+region = Rect2(128, 960, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_84"]
-atlas = ExtResource("2_tex")
-region = Rect2(64, 448, 64, 64)
+atlas = ExtResource("1_tex")
+region = Rect2(192, 960, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_85"]
-atlas = ExtResource("2_tex")
-region = Rect2(128, 448, 64, 64)
+atlas = ExtResource("1_tex")
+region = Rect2(256, 960, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_86"]
-atlas = ExtResource("2_tex")
-region = Rect2(0, 512, 64, 64)
+atlas = ExtResource("1_tex")
+region = Rect2(320, 960, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_87"]
-atlas = ExtResource("2_tex")
-region = Rect2(64, 512, 64, 64)
+atlas = ExtResource("1_tex")
+region = Rect2(384, 960, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_88"]
-atlas = ExtResource("2_tex")
-region = Rect2(128, 512, 64, 64)
+atlas = ExtResource("1_tex")
+region = Rect2(448, 960, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_89"]
-atlas = ExtResource("2_tex")
-region = Rect2(0, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="Atlas_90"]
-atlas = ExtResource("2_tex")
-region = Rect2(64, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="Atlas_91"]
-atlas = ExtResource("2_tex")
-region = Rect2(128, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="Atlas_92"]
-atlas = ExtResource("2_tex")
-region = Rect2(192, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="Atlas_93"]
-atlas = ExtResource("2_tex")
-region = Rect2(256, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="Atlas_94"]
-atlas = ExtResource("2_tex")
-region = Rect2(320, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="Atlas_95"]
-atlas = ExtResource("2_tex")
-region = Rect2(384, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="Atlas_96"]
-atlas = ExtResource("2_tex")
-region = Rect2(448, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="Atlas_97"]
-atlas = ExtResource("2_tex")
-region = Rect2(512, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="Atlas_98"]
-atlas = ExtResource("2_tex")
-region = Rect2(0, 64, 64, 64)
-
-[sub_resource type="AtlasTexture" id="Atlas_99"]
-atlas = ExtResource("2_tex")
-region = Rect2(64, 64, 64, 64)
-
-[sub_resource type="AtlasTexture" id="Atlas_100"]
-atlas = ExtResource("2_tex")
-region = Rect2(128, 64, 64, 64)
-
-[sub_resource type="AtlasTexture" id="Atlas_101"]
-atlas = ExtResource("2_tex")
-region = Rect2(192, 64, 64, 64)
-
-[sub_resource type="AtlasTexture" id="Atlas_102"]
-atlas = ExtResource("2_tex")
-region = Rect2(256, 64, 64, 64)
-
-[sub_resource type="AtlasTexture" id="Atlas_103"]
-atlas = ExtResource("2_tex")
-region = Rect2(320, 64, 64, 64)
-
-[sub_resource type="AtlasTexture" id="Atlas_104"]
-atlas = ExtResource("2_tex")
-region = Rect2(384, 64, 64, 64)
-
-[sub_resource type="AtlasTexture" id="Atlas_105"]
-atlas = ExtResource("2_tex")
-region = Rect2(448, 64, 64, 64)
-
-[sub_resource type="AtlasTexture" id="Atlas_106"]
-atlas = ExtResource("2_tex")
-region = Rect2(512, 64, 64, 64)
-
-[sub_resource type="AtlasTexture" id="Atlas_107"]
-atlas = ExtResource("2_tex")
+atlas = ExtResource("1_tex")
 region = Rect2(0, 128, 64, 64)
 
-[sub_resource type="AtlasTexture" id="Atlas_108"]
-atlas = ExtResource("2_tex")
+[sub_resource type="AtlasTexture" id="Atlas_90"]
+atlas = ExtResource("1_tex")
 region = Rect2(64, 128, 64, 64)
 
-[sub_resource type="AtlasTexture" id="Atlas_109"]
-atlas = ExtResource("2_tex")
+[sub_resource type="AtlasTexture" id="Atlas_91"]
+atlas = ExtResource("1_tex")
 region = Rect2(128, 128, 64, 64)
 
-[sub_resource type="AtlasTexture" id="Atlas_110"]
-atlas = ExtResource("2_tex")
-region = Rect2(192, 128, 64, 64)
+[sub_resource type="AtlasTexture" id="Atlas_92"]
+atlas = ExtResource("1_tex")
+region = Rect2(0, 768, 64, 64)
 
-[sub_resource type="AtlasTexture" id="Atlas_111"]
-atlas = ExtResource("2_tex")
-region = Rect2(256, 128, 64, 64)
+[sub_resource type="AtlasTexture" id="Atlas_93"]
+atlas = ExtResource("1_tex")
+region = Rect2(64, 768, 64, 64)
 
-[sub_resource type="AtlasTexture" id="Atlas_112"]
-atlas = ExtResource("2_tex")
-region = Rect2(320, 128, 64, 64)
+[sub_resource type="AtlasTexture" id="Atlas_94"]
+atlas = ExtResource("1_tex")
+region = Rect2(128, 768, 64, 64)
 
-[sub_resource type="AtlasTexture" id="Atlas_113"]
-atlas = ExtResource("2_tex")
-region = Rect2(384, 128, 64, 64)
+[sub_resource type="AtlasTexture" id="Atlas_95"]
+atlas = ExtResource("1_tex")
+region = Rect2(0, 448, 64, 64)
 
-[sub_resource type="AtlasTexture" id="Atlas_114"]
-atlas = ExtResource("2_tex")
-region = Rect2(448, 128, 64, 64)
+[sub_resource type="AtlasTexture" id="Atlas_96"]
+atlas = ExtResource("1_tex")
+region = Rect2(64, 448, 64, 64)
 
-[sub_resource type="AtlasTexture" id="Atlas_115"]
-atlas = ExtResource("2_tex")
-region = Rect2(512, 128, 64, 64)
+[sub_resource type="AtlasTexture" id="Atlas_97"]
+atlas = ExtResource("1_tex")
+region = Rect2(128, 448, 64, 64)
 
-[sub_resource type="AtlasTexture" id="Atlas_116"]
-atlas = ExtResource("2_tex")
+[sub_resource type="AtlasTexture" id="Atlas_98"]
+atlas = ExtResource("1_tex")
+region = Rect2(0, 1088, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_99"]
+atlas = ExtResource("1_tex")
+region = Rect2(64, 1088, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_100"]
+atlas = ExtResource("1_tex")
+region = Rect2(128, 1088, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_101"]
+atlas = ExtResource("1_tex")
 region = Rect2(0, 192, 64, 64)
 
-[sub_resource type="AtlasTexture" id="Atlas_117"]
-atlas = ExtResource("2_tex")
+[sub_resource type="AtlasTexture" id="Atlas_102"]
+atlas = ExtResource("1_tex")
 region = Rect2(64, 192, 64, 64)
 
-[sub_resource type="AtlasTexture" id="Atlas_118"]
-atlas = ExtResource("2_tex")
+[sub_resource type="AtlasTexture" id="Atlas_103"]
+atlas = ExtResource("1_tex")
 region = Rect2(128, 192, 64, 64)
 
-[sub_resource type="AtlasTexture" id="Atlas_119"]
-atlas = ExtResource("2_tex")
+[sub_resource type="AtlasTexture" id="Atlas_104"]
+atlas = ExtResource("1_tex")
 region = Rect2(192, 192, 64, 64)
 
-[sub_resource type="AtlasTexture" id="Atlas_120"]
-atlas = ExtResource("2_tex")
+[sub_resource type="AtlasTexture" id="Atlas_105"]
+atlas = ExtResource("1_tex")
 region = Rect2(256, 192, 64, 64)
 
-[sub_resource type="AtlasTexture" id="Atlas_121"]
-atlas = ExtResource("2_tex")
+[sub_resource type="AtlasTexture" id="Atlas_106"]
+atlas = ExtResource("1_tex")
 region = Rect2(320, 192, 64, 64)
 
-[sub_resource type="AtlasTexture" id="Atlas_122"]
-atlas = ExtResource("2_tex")
+[sub_resource type="AtlasTexture" id="Atlas_107"]
+atlas = ExtResource("1_tex")
 region = Rect2(384, 192, 64, 64)
 
+[sub_resource type="AtlasTexture" id="Atlas_108"]
+atlas = ExtResource("1_tex")
+region = Rect2(0, 832, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_109"]
+atlas = ExtResource("1_tex")
+region = Rect2(64, 832, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_110"]
+atlas = ExtResource("1_tex")
+region = Rect2(128, 832, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_111"]
+atlas = ExtResource("1_tex")
+region = Rect2(192, 832, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_112"]
+atlas = ExtResource("1_tex")
+region = Rect2(256, 832, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_113"]
+atlas = ExtResource("1_tex")
+region = Rect2(320, 832, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_114"]
+atlas = ExtResource("1_tex")
+region = Rect2(384, 832, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_115"]
+atlas = ExtResource("1_tex")
+region = Rect2(0, 512, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_116"]
+atlas = ExtResource("1_tex")
+region = Rect2(64, 512, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_117"]
+atlas = ExtResource("1_tex")
+region = Rect2(128, 512, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_118"]
+atlas = ExtResource("1_tex")
+region = Rect2(192, 512, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_119"]
+atlas = ExtResource("1_tex")
+region = Rect2(256, 512, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_120"]
+atlas = ExtResource("1_tex")
+region = Rect2(320, 512, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_121"]
+atlas = ExtResource("1_tex")
+region = Rect2(384, 512, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_122"]
+atlas = ExtResource("1_tex")
+region = Rect2(0, 1152, 64, 64)
+
 [sub_resource type="AtlasTexture" id="Atlas_123"]
-atlas = ExtResource("2_tex")
-region = Rect2(448, 192, 64, 64)
+atlas = ExtResource("1_tex")
+region = Rect2(64, 1152, 64, 64)
 
 [sub_resource type="AtlasTexture" id="Atlas_124"]
-atlas = ExtResource("2_tex")
-region = Rect2(512, 192, 64, 64)
+atlas = ExtResource("1_tex")
+region = Rect2(128, 1152, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_125"]
+atlas = ExtResource("1_tex")
+region = Rect2(192, 1152, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_126"]
+atlas = ExtResource("1_tex")
+region = Rect2(256, 1152, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_127"]
+atlas = ExtResource("1_tex")
+region = Rect2(320, 1152, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_128"]
+atlas = ExtResource("1_tex")
+region = Rect2(384, 1152, 64, 64)
 
 [resource]
 animations = [{
@@ -519,18 +534,18 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_8")
 }],
 "loop": true,
 "name": &"idledown",
 "speed": 6.0
 }, {
 "frames": [{
-"duration": 1.0,
-"texture": SubResource("Atlas_7")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_8")
-}, {
 "duration": 1.0,
 "texture": SubResource("Atlas_9")
 }, {
@@ -542,12 +557,7 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_12")
-}],
-"loop": true,
-"name": &"idleleft",
-"speed": 6.0
 }, {
-"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_13")
 }, {
@@ -559,18 +569,18 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_16")
+}],
+"loop": true,
+"name": &"idleleft",
+"speed": 6.0
 }, {
+"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_17")
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_18")
-}],
-"loop": true,
-"name": &"idleright",
-"speed": 6.0
 }, {
-"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_19")
 }, {
@@ -590,7 +600,7 @@ animations = [{
 "texture": SubResource("Atlas_24")
 }],
 "loop": true,
-"name": &"idleup",
+"name": &"idleright",
 "speed": 6.0
 }, {
 "frames": [{
@@ -611,18 +621,18 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_30")
-}],
-"loop": true,
-"name": &"walkdown",
-"speed": 10.0
 }, {
-"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_31")
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_32")
+}],
+"loop": true,
+"name": &"idleup",
+"speed": 6.0
 }, {
+"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_33")
 }, {
@@ -634,18 +644,18 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_36")
-}],
-"loop": true,
-"name": &"walkleft",
-"speed": 10.0
 }, {
-"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_37")
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_38")
+}],
+"loop": true,
+"name": &"walkdown",
+"speed": 10.0
 }, {
+"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_39")
 }, {
@@ -657,18 +667,18 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_42")
-}],
-"loop": true,
-"name": &"walkright",
-"speed": 10.0
 }, {
-"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_43")
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_44")
+}],
+"loop": true,
+"name": &"walkleft",
+"speed": 10.0
 }, {
+"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_45")
 }, {
@@ -680,18 +690,18 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_48")
-}],
-"loop": true,
-"name": &"walkup",
-"speed": 10.0
 }, {
-"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_49")
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_50")
+}],
+"loop": true,
+"name": &"walkright",
+"speed": 10.0
 }, {
+"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_51")
 }, {
@@ -706,15 +716,15 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_55")
-}],
-"loop": false,
-"name": &"attackdown",
-"speed": 14.0
 }, {
-"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_56")
+}],
+"loop": true,
+"name": &"walkup",
+"speed": 10.0
 }, {
+"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_57")
 }, {
@@ -732,18 +742,18 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_62")
-}],
-"loop": false,
-"name": &"attackleft",
-"speed": 14.0
 }, {
-"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_63")
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_64")
+}],
+"loop": false,
+"name": &"attackdown",
+"speed": 14.0
 }, {
+"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_65")
 }, {
@@ -758,12 +768,7 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_69")
-}],
-"loop": false,
-"name": &"attackright",
-"speed": 14.0
 }, {
-"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_70")
 }, {
@@ -772,7 +777,12 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_72")
+}],
+"loop": false,
+"name": &"attackleft",
+"speed": 14.0
 }, {
+"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_73")
 }, {
@@ -784,12 +794,7 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_76")
-}],
-"loop": false,
-"name": &"attackup",
-"speed": 14.0
 }, {
-"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_77")
 }, {
@@ -798,26 +803,21 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_79")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_80")
 }],
 "loop": false,
-"name": &"hitflashdown",
+"name": &"attackright",
 "speed": 14.0
 }, {
 "frames": [{
-"duration": 1.0,
-"texture": SubResource("Atlas_80")
-}, {
 "duration": 1.0,
 "texture": SubResource("Atlas_81")
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_82")
-}],
-"loop": false,
-"name": &"hitflashleft",
-"speed": 14.0
 }, {
-"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_83")
 }, {
@@ -826,12 +826,7 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_85")
-}],
-"loop": false,
-"name": &"hitflashright",
-"speed": 14.0
 }, {
-"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_86")
 }, {
@@ -842,7 +837,7 @@ animations = [{
 "texture": SubResource("Atlas_88")
 }],
 "loop": false,
-"name": &"hitflashup",
+"name": &"attackup",
 "speed": 14.0
 }, {
 "frames": [{
@@ -854,7 +849,12 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_91")
+}],
+"loop": false,
+"name": &"hitflashdown",
+"speed": 14.0
 }, {
+"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_92")
 }, {
@@ -863,7 +863,12 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_94")
+}],
+"loop": false,
+"name": &"hitflashleft",
+"speed": 14.0
 }, {
+"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_95")
 }, {
@@ -874,8 +879,8 @@ animations = [{
 "texture": SubResource("Atlas_97")
 }],
 "loop": false,
-"name": &"deathdown",
-"speed": 10.0
+"name": &"hitflashright",
+"speed": 14.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -886,7 +891,12 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_100")
+}],
+"loop": false,
+"name": &"hitflashup",
+"speed": 14.0
 }, {
+"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_101")
 }, {
@@ -904,15 +914,15 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_106")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_107")
 }],
 "loop": false,
-"name": &"deathleft",
+"name": &"deathdown",
 "speed": 10.0
 }, {
 "frames": [{
-"duration": 1.0,
-"texture": SubResource("Atlas_107")
-}, {
 "duration": 1.0,
 "texture": SubResource("Atlas_108")
 }, {
@@ -933,15 +943,15 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_114")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_115")
 }],
 "loop": false,
-"name": &"deathright",
+"name": &"deathleft",
 "speed": 10.0
 }, {
 "frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_115")
+}, {
 "duration": 1.0,
 "texture": SubResource("Atlas_116")
 }, {
@@ -959,7 +969,12 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_121")
+}],
+"loop": false,
+"name": &"deathright",
+"speed": 10.0
 }, {
+"frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_122")
 }, {
@@ -968,6 +983,18 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_124")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_125")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_126")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_127")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_128")
 }],
 "loop": false,
 "name": &"deathup",

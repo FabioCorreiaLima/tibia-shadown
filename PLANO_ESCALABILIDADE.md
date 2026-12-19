@@ -77,7 +77,7 @@ vezes por segundo para todos da cidade.
   `backup-antes-migracao-NNN-AAAA-MM-DD`. Para voltar, restaure a produção a
   partir dela ou rode o `undo` da migração.
 - **Conteúdo gerado por script**: fases (`tools/world/build_wild_stages.py`),
-  chefes (`tools/sprites/build_wild_bosses.py`), magias e talentos
+  chefes (`tools/sprites/build_wild_boss_data.py` e `build_boss_frames.py`), magias e talentos
   (`tools/content/build_vocations_spells_migration.py`). Mude o script e rode de
   novo; não edite à mão o arquivo gerado.
 - **Servidor decide**: tempo de fase, gemas, nível, talentos e chat são
@@ -91,7 +91,7 @@ vezes por segundo para todos da cidade.
 
 Fases novas seguem o mesmo caminho das fases selvagens: terreno e objetos em
 `build_tileset.py`/`build_prefabs.py`, mapa em `build_wild_stages.py`, chefe em
-`build_wild_bosses.py` e `build_wild_boss_data.py`, linha em `StageRegistry` e
+`build_wild_boss_data.py` e a aparência em `build_boss_frames.py` (um monstro do projeto, maior e com a cor da fase), linha em `StageRegistry` e
 migração com a linha de `game_stage`.
 
 1. **Mina Abandonada**: trilhos, vagonetes e veios de minério.

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://entities/bosses/base/boss_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://entities/bosses/base/boss_phase_data.gd" id="2_phase_script"]
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="3_spell_script"]
-[ext_resource type="SpriteFrames" path="res://entities/bosses/animations/dune_scarab.tres" id="4_frames"]
+[ext_resource type="SpriteFrames" path="res://entities/bosses/animations/blood_monster.tres" id="4_frames"]
 [ext_resource type="Texture2D" path="res://entities/bosses/portraits/dune_scarab.png" id="5_portrait"]
 [ext_resource type="Resource" path="res://entities/bosses/data/phases/dune_scarab_1.tres" id="p0"]
 [ext_resource type="Resource" path="res://entities/bosses/data/phases/dune_scarab_2.tres" id="p1"]
@@ -14,7 +14,8 @@ script = ExtResource("1_script")
 title = "Senhor do Oásis das Dunas"
 lore = "Um besouro do tamanho de uma carroça que dorme enterrado perto da água. Abre o casco para investir com o chifre e levanta areia quando se irrita."
 stage_id = "oasis_das_dunas"
-sprite_scale = 1.2
+sprite_scale = 4
+sprite_tint = Color(0.949, 0.8118, 0.4784, 1)
 portrait = ExtResource("5_portrait")
 phases = Array[ExtResource("2_phase_script")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2")])
 enemy_id = "dune_scarab"

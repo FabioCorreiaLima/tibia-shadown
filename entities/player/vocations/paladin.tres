@@ -13,7 +13,7 @@
 [ext_resource type="Resource" path="res://abilities/spells/paladin/utori_con.tres" id="11_utori_con"]
 [ext_resource type="Resource" path="res://abilities/spells/paladin/utori_hur.tres" id="12_utori_hur"]
 [ext_resource type="SpriteFrames" path="res://entities/player/animations/paladin.tres" id="91_frames"]
-[ext_resource type="Texture2D" path="res://entities/player/sprites/paladin.png" id="90_texture"]
+[ext_resource type="Texture2D" path="res://entities/enemies/sprites/busharcher.png" id="90_texture"]
 
 [resource]
 script = ExtResource("1_script")

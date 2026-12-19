@@ -60,8 +60,8 @@ as cenas, scripts, dados, sprites e animações do mesmo assunto.
 Para gerar a arte de novo, rode na raiz do projeto:
 
 - `python3 tools/sprites/build_character_frames.py` (vocações e moradores)
-- `python3 tools/sprites/build_bosses.py` (desenho e animações dos chefões)
 - `python3 tools/sprites/build_boss_data.py` (magias, fases e dados dos chefões)
+- `python3 tools/sprites/build_boss_frames.py` (aparência dos chefões; rode depois dos scripts de dados)
 - `python3 tools/items/build_items.py` (itens e lojas)
 - `python3 tools/world/build_hub_map.py` (mapa da cidade e moradores)
 
@@ -591,6 +591,18 @@ chega ao valor de `data_boss_spawn_difficulty` (a dificuldade sobe a cada 5 s).
 | Cavernas Geladas | Colosso Glacial (imune a gelo) | 3600 | punho, queda da geleira, armadura de gelo, nevasca |
 | Cripta Esquecida (nível 20) | Rei Ossário (imune a morte) | 4800 | raio de alma, tempestade de ossos, proteção real, onda da sepultura |
 | Pântano Venenoso (nível 35) | Hidra do Lodo (imune a terra) | 6200 | cuspe, mordida tripla, poça tóxica, cabeças renascem, miasma |
+
+Nenhum chefão tem desenho próprio: cada um usa um monstro que já veio com o
+projeto (golem de armadura `tank.png`, orc, demônio e blood monster do pacote
+Tiny RPG, esqueleto, slime, espíritos, mago do mato, mago encapuzado e o
+monstro coroado), desenhado maior (`sprite_scale`) e com a cor da fase
+(`sprite_tint`). O monstro comum continua do tamanho dele. A tabela de qual
+monstro cada chefão usa fica em `tools/sprites/build_boss_frames.py`.
+
+As vocações também usam folhas que vieram com o projeto: Knight
+`warrior.png`, Paladin o arqueiro `entities/enemies/sprites/busharcher.png`,
+Sorcerer `mage.png` e Druid a curandeira `2.png`
+(`tools/sprites/build_character_frames.py`).
 
 `BossBase` desenha o chefão maior (`sprite_scale`), vira para o jogador, usa a
 animação de ataque, mostra uma barra com nome e fase no alto da tela e deixa o

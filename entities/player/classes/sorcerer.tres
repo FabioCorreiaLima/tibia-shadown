@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = "sorcerer"
-texture_path = "res://entities/player/sprites/sorcerer.png"
-texture_region = Rect2(10, 14, 36, 36)
+texture_path = "res://entities/player/sprites/mage.png"
+texture_region = Rect2(5, 9, 46, 46)
 sprite_frames_path = "res://entities/player/animations/sorcerer.tres"
 max_level = 10
 experience_cost = 10

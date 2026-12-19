@@ -53,8 +53,11 @@ func _run() -> void:
 		_check(StageRegistry.is_available(_stage(boss.stage_id)), "%s stage %s is open" % [boss.enemy_id, boss.stage_id])
 	for boss_id in ["thorn_matriarch", "glacial_colossus", "ossuary_king", "mire_hydra", "bell_gargoyle", "stained_glass_knight", "spectral_abbess", "awakened_statue", "profane_archbishop", "dune_scarab", "armored_crab", "magma_smith", "spore_queen", "storm_griffin", "ore_golem", "crystal_spider", "ash_phoenix"]:
 		var data := load("res://entities/bosses/data/%s.tres" % boss_id) as BossData
-		for anim in ["idle", "walk", "attack", "death"]:
-			_check(data.sprite_frames.has_animation(anim), "%s has %s" % [boss_id, anim])
+		# Bosses reuse monster sheets from the project: plain or one per
+		# direction, and not every sheet has attack or death rows.
+		for anim in ["idle", "walk"]:
+			_check(data.sprite_frames.has_animation(anim) or data.sprite_frames.has_animation(anim + "down"), "%s has %s" % [boss_id, anim])
+		_check(data.sprite_scale > 1.0, "%s is drawn bigger than the monster" % boss_id)
 		_check(data.portrait != null, "%s has a portrait" % boss_id)
 
 	# Every stage scene spawns its own boss.
@@ -76,10 +79,10 @@ func _run() -> void:
 	var holder := Node2D.new()
 	root.add_child(holder)
 	var boss := load("res://entities/bosses/base/boss_base.tscn").instantiate() as BossBase
-	boss.boss_data = load("res://entities/bosses/data/mire_hydra.tres") as BossData
+	boss.boss_data = load("res://entities/bosses/data/glacial_colossus.tres") as BossData
 	holder.add_child(boss)
 	await process_frame
-	_check(is_equal_approx((boss.get_node("Visuals") as Node2D).scale.x, 1.35), "boss drawn bigger")
+	_check(boss.boss_data.sprite_scale > 1.0 and is_equal_approx((boss.get_node("Visuals") as Node2D).scale.x, boss.boss_data.sprite_scale), "boss drawn bigger")
 	_check(boss.get_node_or_null("BossBar") != null, "boss bar shown")
 	_check(boss.current_phase_index == 0, "starts in first phase")
 	boss.take_damage(boss.base_max_health * 0.5)
