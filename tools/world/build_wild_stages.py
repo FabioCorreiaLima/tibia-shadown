@@ -95,6 +95,8 @@ class Stage:
         self.grid = [[base] * COLS for _ in range(ROWS)]
         self.props = []
         self.tint = None
+        self.weather = None    # "rain": rain over the screen with its sound
+        self.particles = None  # floating specks: dust, embers, fireflies, snow...
 
     def fill(self, terrain, x0, y0, x1, y1):
         """Sets every tile whose centre is inside the rectangle (pixels)."""
@@ -159,6 +161,10 @@ class Stage:
         }
         if self.tint:
             layout["tint"] = self.tint
+        if self.weather:
+            layout["weather"] = self.weather
+        if self.particles:
+            layout["particles"] = self.particles
         with open(os.path.join(LAYOUTS, f"{self.id}.json"), "w", encoding="utf-8") as fh:
             json.dump(layout, fh, indent=1)
 
@@ -228,6 +234,12 @@ def porto_naufragado():
     s.prop("broken_mast", 240, 730)
     s.prop("broken_mast", 1380, 720)
     s.scatter(["crate", "barrel", "nets"], 8, (60, beach_top + 30, W - 60, H - 30), 70)
+    for _ in range(26):  # rain puddles on the beach
+        x, y = s.rng.randint(40, W - 40), s.rng.randint(beach_top + 32, H - 40)
+        if s.grid[y // T][x // T] == "sand":
+            s.grid[y // T][x // T] = "puddle_sand"
+    s.tint = [0.74, 0.80, 0.90]
+    s.weather = "rain"
     return s
 
 
@@ -245,6 +257,7 @@ def forja_vulcanica():
     s.scatter(["obsidian", "obsidian_b", "basalt_rock"], 22, (40, 40, W - 40, H - 40), 70)
     s.scatter(["lava_vent"], 10, (40, 40, W - 40, H - 40), 80)
     s.tint = [0.95, 0.86, 0.82]
+    s.particles = "embers"
     return s
 
 
@@ -259,6 +272,7 @@ def bosque_dos_cogumelos():
     s.scatter(["glowcaps", "glowcaps_pink", "fern"], 40, (40, 40, W - 40, H - 30), 44)
     s.scatter(["log", "mossy_rock"], 12, (60, 60, W - 60, H - 40), 90)
     s.tint = [0.78, 0.84, 0.92]
+    s.particles = "fireflies"
     return s
 
 
@@ -288,6 +302,7 @@ def cidadela_celeste():
     for x, y in ((640, 440), (1300, 440), (640, 680), (1300, 680)):
         s.prop("obelisk", x, y)
     s.scatter(["crystal", "crystal_gold"], 10, (100, 200, W - 100, H - 80), 90)
+    s.particles = "sparkles"
     return s
 
 
@@ -316,6 +331,7 @@ def mina_abandonada():
     s.scatter(["ore_gold", "ore_copper", "basalt_rock"], 22, (110, 130, W - 110, H - 110), 70)
     s.scatter(["crate", "barrel", "bones"], 12, (110, 130, W - 110, H - 110), 70)
     s.tint = [0.82, 0.78, 0.74]
+    s.particles = "dust"
     return s
 
 
@@ -336,6 +352,7 @@ def caverna_de_cristal():
     s.scatter(["stalagmite", "stalagmite_b"], 24, (80, 100, W - 80, H - 80), 64)
     s.scatter(["crystal_violet", "crystal", "glowcaps"], 26, (80, 100, W - 80, H - 80), 56)
     s.tint = [0.72, 0.74, 0.92]
+    s.particles = "sparkles"
     return s
 
 
@@ -350,6 +367,7 @@ def campo_de_cinzas():
     s.scatter(["ember_rock", "basalt_rock", "bones"], 22, (40, 40, W - 40, H - 30), 64)
     s.scatter(["fire_pillar"], 12, (60, 60, W - 60, H - 40), 110)
     s.tint = [0.96, 0.84, 0.78]
+    s.particles = "embers"
     return s
 
 

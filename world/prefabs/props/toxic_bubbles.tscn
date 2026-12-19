@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://world/prefabs/prefab_prop.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://world/prefabs/props/art/toxic_bubbles.png" id="2_art"]
+
+[node name="ToxicBubbles" type="Node2D"]
+script = ExtResource("1_script")
+light_color = Color(0.6, 1.0, 0.35, 1)
+light_height = 7.0
+light_size = 0.88
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2_art")
+centered = false
+offset = Vector2(-14, -14)

@@ -8,6 +8,7 @@ class_name ChurchStage
 ##   props   prefab scenes from world/prefabs/props/<name>.tscn, placed in
 ##           the Entities layer so the player walks behind and in front
 ##   walls   invisible rectangles
+##   weather, particles  rain and floating specks (StageAtmosphere)
 ## The arena's old tile map is removed, so only this map blocks movement and
 ## monster spawns.
 
@@ -47,6 +48,10 @@ func _ready() -> void:
 		var c: Array = layout["tint"]
 		tint.color = Color(float(c[0]), float(c[1]), float(c[2]))
 		arena.add_child.call_deferred(tint)
+	if layout.has("weather") or layout.has("particles"):
+		var atmosphere := StageAtmosphere.new()
+		atmosphere.setup(str(layout.get("weather", "")), str(layout.get("particles", "")))
+		arena.add_child.call_deferred(atmosphere)
 
 
 func _build_ground(path: String, origin: Vector2) -> void:

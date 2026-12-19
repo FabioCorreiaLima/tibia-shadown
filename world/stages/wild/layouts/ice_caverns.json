@@ -1,0 +1,343 @@
+{
+ "id": "ice_caverns",
+ "size": [
+  1536,
+  768
+ ],
+ "origin": [
+  -320,
+  -176
+ ],
+ "tiles": {
+  "terrains": [
+   "frozen_water",
+   "ice",
+   "ice_wall",
+   "snow"
+  ],
+  "rows": [
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "ccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcccc",
+   "ccccdddddddddddddddddddddddcccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcccc",
+   "ccccddddddddddddddddddddcccccccddddddddddddddddddddddddddddddddddcccddcccdddddddddddddddddddcccc",
+   "ccccdddddddddddddddddddccccccccddddddddddddddddddddddddddddddddddccccccccdddddddddddddddddddcccc",
+   "ccccdddddddddddddddddddccccccccccccccdddddddddddddddddddddddddddcccccccccdddddddddddddddddddcccc",
+   "ccccdddddddddddddddddddcccccccccccccccddddddddddddddddddddddddddcccccccccdddddddddddddddddddcccc",
+   "ccccdddddddddddddddddddcccccccccccccccddddddddddddddddddddddddddddccccccddddddddddddddddddddcccc",
+   "ccccdddddddddddddddddddcccccccccccccccdddddddddddddddddddddddddddddcccddddbbbbbbddddddddddddcccc",
+   "ccccdddddddddddddddddddccccccccccccccdddddddddddddddddddddddddddddddccddbbbbbbbbbbbbbdddddddcccc",
+   "ccccddddddddddddddddddcccccccccccdddddddddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbbbdddddcccc",
+   "ccccdddddddddddddddddddccccdddddddddddddddddddddddddddddddddddddbbbbbbbbbbaaaaaaaabbbbbbddddcccc",
+   "ccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbbbbbbbaaaaaaaaaaaaaaabbbbbdddcccc",
+   "ccccdddddddddddddddddddddddddddddddddddddddddddddddddddddddddbbbbbaaaaaaaaaaaaaaaaaaabbbbbddcccc",
+   "ccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddbbbbbaaaaaaaaaaaaaaaaaaaaabbbbddcccc",
+   "ccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddbbbbaaaaaaaaaaaaaaaaaaaaaabbbbddcccc",
+   "ccccdddddddddddddddddddddddddddddddddddddddddddddddddddddddbbbbbaaaaaaaaaaaaaaaaaaaaaabbbbddcccc",
+   "ccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddbbbbaaaaaaaaaaaaaaaaaaaaaabbbbddcccc",
+   "ccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddbbbbbaaaaaaaaaaaaaaaaaaaaabbbdddcccc",
+   "ccccdddddddddddddddddddddddddddddddddddddddddddddddddddddddddbbbbbaaaaaaaaaaaaaaaaaaabbbbdddcccc",
+   "ccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbbbbbbaaaaaaaaaaaaaaaabbbbddddcccc",
+   "ccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddbbbbbbbaaaaaaaaaaaabbbbbddddcccc",
+   "ccccdddddddddddddddddbbdddddddddddddddddddddddddddddddddddddddddddbbbbbbbbbbbbbaabbbbbbdddddcccc",
+   "ccccddddddddddddddbbbbbbbbdddddddddddddddddddddddddddddddddddddddddddbbbbbbbbbbbbbbbbbddddddcccc",
+   "ccccddddbbbbbbbbbbbbbbbbbbbbddddddddddddddddddddddddddddddddddddddddddddddddddbbbbbbbdddddddcccc",
+   "ccccddbbbbbbbbbbbbbaaaabbbbbbbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcccc",
+   "ccccdbbbbbbaaaaaaaaaaaaaabbbbbbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcccc",
+   "ccccdbbbbaaaaaaaaaaaaaaaaaabbbbbddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcccc",
+   "ccccbbbbaaaaaaaaaaaaaaaaaaaabbbbbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcccc",
+   "ccccbbbbaaaaaaaaaaaaaaaaaaaaabbbbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcccc",
+   "ccccbbbbaaaaaaaaaaaaaaaaaaaaabbbbdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcccc",
+   "ccccbbbbaaaaaaaaaaaaaaaaaaaaabbbbdddddddddddddbbbbbbddddddddddddddddddddddddddddddddddddddddcccc",
+   "ccccdbbbbaaaaaaaaaaaaaaaaaaabbbbddddddddddddbbbbbbbbbbdddddddddddddddddddddddddccdddddddddddcccc",
+   "ccccdbbbbaaaaaaaaaaaaaaaaaabbbbbddddddddddbbbbaaaaaabbbddddddddddddddddddddddcccccdcccccddddcccc",
+   "ccccddbbbbbaaaaaaaaaaaaaaabbbbddddddddddbbbaaaaaaaaaaabbdddddddddddddddddddccccccccccccccdddcccc",
+   "ccccdddbbbbbbaaaaaaaaaaabbbbbddddddddddbbbaaaaaaaaaaaaabbddddddddddddddddddccccccccccccccdddcccc",
+   "ccccddddbbbbbbbbbbaaaaabbbbddddddddddddbbaaaaaaaaaaaaaabbbdddddddddddddddddcccccccccccccddddcccc",
+   "ccccdddddddbbbbbbbbbbbbbbbdddddddddddddbbbaaaaaaaaaaaaabbbdddddddddddddddddddccccccccccdddddcccc",
+   "ccccddddddddddddbbbbbbbbbdddddddddddddddbbbbaaaaaaaaaabbbdddddddddddddddddddddcccccccdddddddcccc",
+   "ccccdddddddddddddddbbbbbddddddddddddddddddbbbbbbbbbbbbbbddddddddddddddddddddddcccdddddddddddcccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  ]
+ },
+ "props": [
+  {
+   "name": "ice_spike",
+   "x": 144,
+   "y": 345
+  },
+  {
+   "name": "ice_block",
+   "x": 268,
+   "y": 679
+  },
+  {
+   "name": "ice_block",
+   "x": 895,
+   "y": 261
+  },
+  {
+   "name": "ice_spike",
+   "x": 605,
+   "y": 641
+  },
+  {
+   "name": "ice_block",
+   "x": 1296,
+   "y": 224
+  },
+  {
+   "name": "ice_block",
+   "x": 673,
+   "y": 104
+  },
+  {
+   "name": "ice_block",
+   "x": 549,
+   "y": 320
+  },
+  {
+   "name": "ice_spike",
+   "x": 384,
+   "y": 260
+  },
+  {
+   "name": "ice_block",
+   "x": 300,
+   "y": 354
+  },
+  {
+   "name": "ice_block",
+   "x": 643,
+   "y": 230
+  },
+  {
+   "name": "ice_spike",
+   "x": 425,
+   "y": 376
+  },
+  {
+   "name": "ice_spike",
+   "x": 454,
+   "y": 484
+  },
+  {
+   "name": "ice_spike",
+   "x": 740,
+   "y": 341
+  },
+  {
+   "name": "ice_spike",
+   "x": 962,
+   "y": 102
+  },
+  {
+   "name": "ice_spike",
+   "x": 743,
+   "y": 238
+  },
+  {
+   "name": "ice_spike",
+   "x": 1416,
+   "y": 127
+  },
+  {
+   "name": "ice_block",
+   "x": 136,
+   "y": 164
+  },
+  {
+   "name": "ice_spike",
+   "x": 475,
+   "y": 615
+  },
+  {
+   "name": "ice_block",
+   "x": 851,
+   "y": 140
+  },
+  {
+   "name": "ice_spike",
+   "x": 1104,
+   "y": 257
+  },
+  {
+   "name": "ice_block",
+   "x": 1002,
+   "y": 457
+  },
+  {
+   "name": "ice_block",
+   "x": 776,
+   "y": 139
+  },
+  {
+   "name": "ice_block",
+   "x": 1426,
+   "y": 578
+  },
+  {
+   "name": "ice_block",
+   "x": 132,
+   "y": 641
+  },
+  {
+   "name": "ice_spike",
+   "x": 893,
+   "y": 543
+  },
+  {
+   "name": "ice_spike",
+   "x": 1219,
+   "y": 597
+  },
+  {
+   "name": "snow_rock",
+   "x": 384,
+   "y": 448
+  },
+  {
+   "name": "stalagmite",
+   "x": 1398,
+   "y": 443
+  },
+  {
+   "name": "snow_rock",
+   "x": 561,
+   "y": 468
+  },
+  {
+   "name": "snow_rock",
+   "x": 1209,
+   "y": 428
+  },
+  {
+   "name": "snow_pine",
+   "x": 133,
+   "y": 259
+  },
+  {
+   "name": "snow_rock",
+   "x": 1310,
+   "y": 126
+  },
+  {
+   "name": "snow_pine",
+   "x": 904,
+   "y": 425
+  },
+  {
+   "name": "stalagmite",
+   "x": 1112,
+   "y": 471
+  },
+  {
+   "name": "snow_rock",
+   "x": 458,
+   "y": 685
+  },
+  {
+   "name": "snow_pine",
+   "x": 225,
+   "y": 120
+  },
+  {
+   "name": "stalagmite",
+   "x": 753,
+   "y": 486
+  },
+  {
+   "name": "snow_rock",
+   "x": 1000,
+   "y": 177
+  },
+  {
+   "name": "stalagmite",
+   "x": 1032,
+   "y": 565
+  },
+  {
+   "name": "snow_rock",
+   "x": 313,
+   "y": 214
+  },
+  {
+   "name": "snow_rock",
+   "x": 234,
+   "y": 223
+  },
+  {
+   "name": "snow_pine",
+   "x": 1445,
+   "y": 369
+  },
+  {
+   "name": "snow_pine",
+   "x": 1296,
+   "y": 532
+  },
+  {
+   "name": "snow_rock",
+   "x": 1383,
+   "y": 241
+  },
+  {
+   "name": "snow_rock",
+   "x": 676,
+   "y": 460
+  },
+  {
+   "name": "snow_rock",
+   "x": 154,
+   "y": 454
+  },
+  {
+   "name": "snow_pine",
+   "x": 639,
+   "y": 323
+  },
+  {
+   "name": "stalagmite",
+   "x": 325,
+   "y": 111
+  }
+ ],
+ "walls": [
+  [
+   0,
+   0,
+   1536,
+   16
+  ],
+  [
+   0,
+   752,
+   1536,
+   16
+  ],
+  [
+   0,
+   0,
+   16,
+   768
+  ],
+  [
+   1520,
+   0,
+   16,
+   768
+  ]
+ ],
+ "tint": [
+  0.86,
+  0.92,
+  1.0
+ ],
+ "particles": "snow"
+}

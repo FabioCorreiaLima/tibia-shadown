@@ -1,0 +1,461 @@
+{
+ "id": "forgotten_crypt",
+ "size": [
+  1536,
+  768
+ ],
+ "origin": [
+  -320,
+  -176
+ ],
+ "tiles": {
+  "terrains": [
+   "crypt_floor",
+   "dark_wall"
+  ],
+  "rows": [
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbb",
+   "bbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbb",
+   "bbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbb",
+   "bbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbb",
+   "bbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbb",
+   "bbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbb",
+   "bbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbb",
+   "bbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbb",
+   "bbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbb",
+   "bbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbb",
+   "bbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbb",
+   "bbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbb",
+   "bbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbb",
+   "bbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaaaaabbaaaabbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  ]
+ },
+ "props": [
+  {
+   "name": "tomb",
+   "x": 160,
+   "y": 150
+  },
+  {
+   "name": "tomb",
+   "x": 160,
+   "y": 210
+  },
+  {
+   "name": "gravestone_cross",
+   "x": 130,
+   "y": 560
+  },
+  {
+   "name": "gravestone",
+   "x": 190,
+   "y": 560
+  },
+  {
+   "name": "gravestone_cross",
+   "x": 130,
+   "y": 640
+  },
+  {
+   "name": "gravestone",
+   "x": 190,
+   "y": 640
+  },
+  {
+   "name": "tomb",
+   "x": 400,
+   "y": 150
+  },
+  {
+   "name": "tomb",
+   "x": 400,
+   "y": 210
+  },
+  {
+   "name": "gravestone",
+   "x": 370,
+   "y": 560
+  },
+  {
+   "name": "gravestone_cross",
+   "x": 430,
+   "y": 560
+  },
+  {
+   "name": "gravestone",
+   "x": 370,
+   "y": 640
+  },
+  {
+   "name": "gravestone_cross",
+   "x": 430,
+   "y": 640
+  },
+  {
+   "name": "tomb",
+   "x": 720,
+   "y": 150
+  },
+  {
+   "name": "tomb",
+   "x": 720,
+   "y": 210
+  },
+  {
+   "name": "gravestone",
+   "x": 690,
+   "y": 560
+  },
+  {
+   "name": "gravestone_cross",
+   "x": 750,
+   "y": 560
+  },
+  {
+   "name": "gravestone",
+   "x": 690,
+   "y": 640
+  },
+  {
+   "name": "gravestone_cross",
+   "x": 750,
+   "y": 640
+  },
+  {
+   "name": "tomb",
+   "x": 1200,
+   "y": 150
+  },
+  {
+   "name": "tomb",
+   "x": 1200,
+   "y": 210
+  },
+  {
+   "name": "gravestone",
+   "x": 1170,
+   "y": 560
+  },
+  {
+   "name": "gravestone_cross",
+   "x": 1230,
+   "y": 560
+  },
+  {
+   "name": "gravestone",
+   "x": 1170,
+   "y": 640
+  },
+  {
+   "name": "gravestone_cross",
+   "x": 1230,
+   "y": 640
+  },
+  {
+   "name": "gravestone_cross",
+   "x": 1430,
+   "y": 560
+  },
+  {
+   "name": "gravestone_cross",
+   "x": 1430,
+   "y": 640
+  },
+  {
+   "name": "candelabra_night",
+   "x": 160,
+   "y": 330
+  },
+  {
+   "name": "candelabra_night",
+   "x": 240,
+   "y": 450
+  },
+  {
+   "name": "candelabra_night",
+   "x": 320,
+   "y": 330
+  },
+  {
+   "name": "candelabra_night",
+   "x": 400,
+   "y": 450
+  },
+  {
+   "name": "candelabra_night",
+   "x": 480,
+   "y": 330
+  },
+  {
+   "name": "candelabra_night",
+   "x": 560,
+   "y": 450
+  },
+  {
+   "name": "candelabra_night",
+   "x": 640,
+   "y": 330
+  },
+  {
+   "name": "candelabra_night",
+   "x": 720,
+   "y": 450
+  },
+  {
+   "name": "candelabra_night",
+   "x": 800,
+   "y": 330
+  },
+  {
+   "name": "candelabra_night",
+   "x": 880,
+   "y": 450
+  },
+  {
+   "name": "candelabra_night",
+   "x": 960,
+   "y": 330
+  },
+  {
+   "name": "candelabra_night",
+   "x": 1040,
+   "y": 450
+  },
+  {
+   "name": "candelabra_night",
+   "x": 1120,
+   "y": 330
+  },
+  {
+   "name": "candelabra_night",
+   "x": 1200,
+   "y": 450
+  },
+  {
+   "name": "candelabra_night",
+   "x": 1280,
+   "y": 330
+  },
+  {
+   "name": "candelabra_night",
+   "x": 1360,
+   "y": 450
+  },
+  {
+   "name": "skull_pile",
+   "x": 1362,
+   "y": 282
+  },
+  {
+   "name": "candles",
+   "x": 548,
+   "y": 376
+  },
+  {
+   "name": "skull_pile",
+   "x": 1104,
+   "y": 397
+  },
+  {
+   "name": "bones",
+   "x": 1112,
+   "y": 652
+  },
+  {
+   "name": "skull_pile",
+   "x": 1266,
+   "y": 220
+  },
+  {
+   "name": "bones",
+   "x": 522,
+   "y": 257
+  },
+  {
+   "name": "candles",
+   "x": 662,
+   "y": 239
+  },
+  {
+   "name": "bones",
+   "x": 1004,
+   "y": 215
+  },
+  {
+   "name": "skull_pile",
+   "x": 823,
+   "y": 118
+  },
+  {
+   "name": "bones",
+   "x": 1340,
+   "y": 654
+  },
+  {
+   "name": "skull_pile",
+   "x": 914,
+   "y": 622
+  },
+  {
+   "name": "bones",
+   "x": 1021,
+   "y": 607
+  },
+  {
+   "name": "candles",
+   "x": 921,
+   "y": 226
+  },
+  {
+   "name": "bones",
+   "x": 618,
+   "y": 141
+  },
+  {
+   "name": "candles",
+   "x": 807,
+   "y": 196
+  },
+  {
+   "name": "bones",
+   "x": 1296,
+   "y": 138
+  },
+  {
+   "name": "bones",
+   "x": 514,
+   "y": 568
+  },
+  {
+   "name": "bones",
+   "x": 969,
+   "y": 403
+  },
+  {
+   "name": "skull_pile",
+   "x": 1316,
+   "y": 573
+  },
+  {
+   "name": "candles",
+   "x": 942,
+   "y": 154
+  },
+  {
+   "name": "skull_pile",
+   "x": 837,
+   "y": 540
+  },
+  {
+   "name": "candles",
+   "x": 240,
+   "y": 359
+  },
+  {
+   "name": "candles",
+   "x": 145,
+   "y": 271
+  },
+  {
+   "name": "bones",
+   "x": 464,
+   "y": 427
+  },
+  {
+   "name": "bones",
+   "x": 1216,
+   "y": 310
+  },
+  {
+   "name": "bones",
+   "x": 859,
+   "y": 376
+  },
+  {
+   "name": "bones",
+   "x": 832,
+   "y": 265
+  },
+  {
+   "name": "candles",
+   "x": 1136,
+   "y": 207
+  },
+  {
+   "name": "bones",
+   "x": 1114,
+   "y": 506
+  },
+  {
+   "name": "skull_pile",
+   "x": 855,
+   "y": 628
+  }
+ ],
+ "walls": [
+  [
+   0,
+   0,
+   1536,
+   16
+  ],
+  [
+   0,
+   752,
+   1536,
+   16
+  ],
+  [
+   0,
+   0,
+   16,
+   768
+  ],
+  [
+   1520,
+   0,
+   16,
+   768
+  ]
+ ],
+ "tint": [
+  0.76,
+  0.74,
+  0.88
+ ],
+ "particles": "dust"
+}

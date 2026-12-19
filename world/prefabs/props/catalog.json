@@ -87,6 +87,17 @@
    0
   ]
  },
+ "bone_spikes": {
+  "size": [
+   34,
+   30
+  ],
+  "solid": [
+   26,
+   8,
+   0
+  ]
+ },
  "bones": {
   "size": [
    30,
@@ -121,6 +132,22 @@
    0
   ],
   "sway": 0.012
+ },
+ "bush": {
+  "size": [
+   32,
+   22
+  ],
+  "solid": null,
+  "sway": 0.03
+ },
+ "bush_b": {
+  "size": [
+   32,
+   22
+  ],
+  "solid": null,
+  "sway": 0.03
  },
  "cactus": {
   "size": [
@@ -175,6 +202,18 @@
    6,
    0
   ]
+ },
+ "candles": {
+  "light": [
+   1.0,
+   0.78,
+   0.4
+  ],
+  "size": [
+   22,
+   22
+  ],
+  "solid": null
  },
  "charred_tree": {
   "size": [
@@ -311,6 +350,30 @@
    0
   ]
  },
+ "dark_tree": {
+  "size": [
+   56,
+   84
+  ],
+  "solid": [
+   12,
+   8,
+   0
+  ],
+  "sway": 0.015
+ },
+ "dark_tree_b": {
+  "size": [
+   56,
+   84
+  ],
+  "solid": [
+   12,
+   8,
+   0
+  ],
+  "sway": 0.015
+ },
  "dock_lamp": {
   "light": [
    1.0,
@@ -426,6 +489,28 @@
   ],
   "solid": null
  },
+ "gravestone": {
+  "size": [
+   22,
+   32
+  ],
+  "solid": [
+   16,
+   6,
+   0
+  ]
+ },
+ "gravestone_cross": {
+  "size": [
+   22,
+   32
+  ],
+  "solid": [
+   14,
+   6,
+   0
+  ]
+ },
  "hedge": {
   "size": [
    48,
@@ -449,6 +534,38 @@
    0
   ],
   "sway": 0.01
+ },
+ "ice_block": {
+  "light": [
+   0.7,
+   0.9,
+   1.0
+  ],
+  "size": [
+   34,
+   34
+  ],
+  "solid": [
+   28,
+   10,
+   0
+  ]
+ },
+ "ice_spike": {
+  "light": [
+   0.75,
+   0.95,
+   1.0
+  ],
+  "size": [
+   28,
+   44
+  ],
+  "solid": [
+   18,
+   8,
+   0
+  ]
  },
  "lamp": {
   "light": [
@@ -597,6 +714,22 @@
    0
   ]
  },
+ "necro_obelisk": {
+  "light": [
+   0.5,
+   1.0,
+   0.7
+  ],
+  "size": [
+   26,
+   66
+  ],
+  "solid": [
+   16,
+   8,
+   0
+  ]
+ },
  "nets": {
   "size": [
    36,
@@ -722,12 +855,42 @@
   ],
   "sway": 0.05
  },
+ "reeds": {
+  "size": [
+   26,
+   30
+  ],
+  "solid": null,
+  "sway": 0.09
+ },
  "rubble": {
   "size": [
    34,
    20
   ],
   "solid": null
+ },
+ "ruin_column": {
+  "size": [
+   30,
+   68
+  ],
+  "solid": [
+   16,
+   8,
+   0
+  ]
+ },
+ "ruin_column_b": {
+  "size": [
+   30,
+   52
+  ],
+  "solid": [
+   16,
+   8,
+   0
+  ]
  },
  "sandstone": {
   "size": [
@@ -740,6 +903,13 @@
    0
   ]
  },
+ "skull_pile": {
+  "size": [
+   30,
+   20
+  ],
+  "solid": null
+ },
  "sky_banner": {
   "size": [
    20,
@@ -751,6 +921,45 @@
    0
   ],
   "sway": 0.08
+ },
+ "snow_pine": {
+  "size": [
+   44,
+   70
+  ],
+  "solid": [
+   12,
+   8,
+   0
+  ],
+  "sway": 0.012
+ },
+ "snow_rock": {
+  "size": [
+   36,
+   26
+  ],
+  "solid": [
+   28,
+   10,
+   0
+  ]
+ },
+ "soul_brazier": {
+  "light": [
+   0.4,
+   1.0,
+   0.7
+  ],
+  "size": [
+   24,
+   34
+  ],
+  "solid": [
+   12,
+   8,
+   0
+  ]
  },
  "stalagmite": {
   "size": [
@@ -858,6 +1067,28 @@
   ],
   "solid": null
  },
+ "swamp_tree": {
+  "size": [
+   50,
+   70
+  ],
+  "solid": [
+   12,
+   8,
+   0
+  ]
+ },
+ "swamp_tree_b": {
+  "size": [
+   50,
+   70
+  ],
+  "solid": [
+   12,
+   8,
+   0
+  ]
+ },
  "tent": {
   "size": [
    72,
@@ -891,6 +1122,18 @@
    0
   ]
  },
+ "toxic_bubbles": {
+  "light": [
+   0.6,
+   1.0,
+   0.35
+  ],
+  "size": [
+   28,
+   14
+  ],
+  "solid": null
+ },
  "tree": {
   "size": [
    72,
@@ -902,6 +1145,17 @@
    2
   ],
   "sway": 0.025
+ },
+ "vine_rock": {
+  "size": [
+   36,
+   26
+  ],
+  "solid": [
+   28,
+   10,
+   0
+  ]
  },
  "wind_shrine": {
   "light": [

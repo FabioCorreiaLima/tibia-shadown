@@ -1,0 +1,460 @@
+{
+ "id": "poison_swamp",
+ "size": [
+  1536,
+  768
+ ],
+ "origin": [
+  -320,
+  -176
+ ],
+ "tiles": {
+  "terrains": [
+   "bog",
+   "planks_h",
+   "planks_v",
+   "puddle_bog",
+   "swamp_water"
+  ],
+  "rows": [
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaadaaaaaaaaaaaaaaaaaaaaeeeeeaaaaeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaeeeaaaaaaaaaaaaaaaaaaaaaaeeeeeeeaeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaadaaeeeeeeeeeaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeaaaa",
+   "aaaaaaaaeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeaa",
+   "aaaaaaaaeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeee",
+   "aaaaaaaaeeeeeeeeeeeeeeeeeeeeeaaaaaaaaaeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaeeaeeeeeeeee",
+   "aaaaaaaaeeeeeeeeeeeeeeeeeeeeeeeaaaaaaaaeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeeee",
+   "aaaaaaaaeeeeeeeeeeeeeeeeeeeeeeeaaaaaaaadaaeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeeeee",
+   "aaaaaaaaeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbaaaaaeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeeeea",
+   "aaaaaaaaeeeeeeeeeeeeeeeeebbbbbbbbbbbbbbbaaaaaaeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeeea",
+   "aaaaaaaeeeeeeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaeaaaaaaaaaaaaaaadaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeea",
+   "aaaaaaaeeeeeeeeeeeeeeeeeeeeeeeaaaaaaaaaaadaaaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeee",
+   "aaaaaaaeeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeee",
+   "aaaaaaaeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeee",
+   "aaaaaaaeeeeeeeaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadaaaaaaaaeeee",
+   "aaaaaaaaeeeeaaaaaaaaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaadaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaadaaaadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadaaeeeeaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeccaaaaaaaaeeaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeccaaaaeeeeeeeeeaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeccaeeeeeeeeeeeeeaaadaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeecceeeeeeeeeeeeeeeaaaaaa",
+   "aaadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadaaaaaaaaaeeeeeeeeeeeeecceeeeeeeeeeeeeeeaaaaaa",
+   "aaaaaaaaaadaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeeecceeeeeeeeeeeeeeeaaaaaa",
+   "aaaaaaaaaaaaaaaaaadaeaaaaaaeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeeecceeeeeeeeeeeeeeeaaaaaa",
+   "aaaaaaaaaaaaaaaaaaeeeeeeaaeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeecceeeeeeeeeeeeeeaaaaaaa",
+   "aaaaaaaaaaaaaaaaaeeeeeeeeeeeeeeeeeaaaaadaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeecceeeeeeeeeeeeeadaaaaaa",
+   "aaaaaaaaadaaaaaaaeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeecceeeeeeeeeeeeaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeecceeeeeeeeeeaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeecceeeeeeeeeaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeccaaeeeeaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaeeeeeeeeeeadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeccaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaadaaaaaaaaaaaaaaaaaaaeeeeaaaaaaaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaeeeeaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ]
+ },
+ "props": [
+  {
+   "name": "swamp_tree",
+   "x": 851,
+   "y": 527
+  },
+  {
+   "name": "swamp_tree_b",
+   "x": 600,
+   "y": 428
+  },
+  {
+   "name": "swamp_tree_b",
+   "x": 998,
+   "y": 178
+  },
+  {
+   "name": "swamp_tree",
+   "x": 953,
+   "y": 411
+  },
+  {
+   "name": "swamp_tree",
+   "x": 301,
+   "y": 523
+  },
+  {
+   "name": "swamp_tree_b",
+   "x": 1420,
+   "y": 620
+  },
+  {
+   "name": "swamp_tree_b",
+   "x": 539,
+   "y": 657
+  },
+  {
+   "name": "swamp_tree_b",
+   "x": 1015,
+   "y": 275
+  },
+  {
+   "name": "swamp_tree_b",
+   "x": 1448,
+   "y": 738
+  },
+  {
+   "name": "swamp_tree_b",
+   "x": 46,
+   "y": 97
+  },
+  {
+   "name": "swamp_tree",
+   "x": 679,
+   "y": 600
+  },
+  {
+   "name": "swamp_tree_b",
+   "x": 67,
+   "y": 278
+  },
+  {
+   "name": "swamp_tree",
+   "x": 1189,
+   "y": 670
+  },
+  {
+   "name": "swamp_tree_b",
+   "x": 317,
+   "y": 369
+  },
+  {
+   "name": "swamp_tree_b",
+   "x": 417,
+   "y": 329
+  },
+  {
+   "name": "swamp_tree_b",
+   "x": 1208,
+   "y": 337
+  },
+  {
+   "name": "swamp_tree_b",
+   "x": 1314,
+   "y": 89
+  },
+  {
+   "name": "swamp_tree_b",
+   "x": 174,
+   "y": 40
+  },
+  {
+   "name": "swamp_tree_b",
+   "x": 1491,
+   "y": 40
+  },
+  {
+   "name": "swamp_tree_b",
+   "x": 865,
+   "y": 217
+  },
+  {
+   "name": "swamp_tree",
+   "x": 194,
+   "y": 713
+  },
+  {
+   "name": "swamp_tree_b",
+   "x": 1365,
+   "y": 423
+  },
+  {
+   "name": "toxic_bubbles",
+   "x": 378,
+   "y": 442
+  },
+  {
+   "name": "reeds",
+   "x": 1098,
+   "y": 307
+  },
+  {
+   "name": "reeds",
+   "x": 909,
+   "y": 399
+  },
+  {
+   "name": "toxic_bubbles",
+   "x": 1408,
+   "y": 357
+  },
+  {
+   "name": "toxic_bubbles",
+   "x": 273,
+   "y": 384
+  },
+  {
+   "name": "toxic_bubbles",
+   "x": 832,
+   "y": 326
+  },
+  {
+   "name": "toxic_bubbles",
+   "x": 169,
+   "y": 329
+  },
+  {
+   "name": "reeds",
+   "x": 1224,
+   "y": 264
+  },
+  {
+   "name": "toxic_bubbles",
+   "x": 1428,
+   "y": 279
+  },
+  {
+   "name": "reeds",
+   "x": 555,
+   "y": 735
+  },
+  {
+   "name": "reeds",
+   "x": 116,
+   "y": 743
+  },
+  {
+   "name": "reeds",
+   "x": 1416,
+   "y": 414
+  },
+  {
+   "name": "reeds",
+   "x": 253,
+   "y": 457
+  },
+  {
+   "name": "toxic_bubbles",
+   "x": 906,
+   "y": 264
+  },
+  {
+   "name": "toxic_bubbles",
+   "x": 394,
+   "y": 103
+  },
+  {
+   "name": "reeds",
+   "x": 1311,
+   "y": 135
+  },
+  {
+   "name": "toxic_bubbles",
+   "x": 229,
+   "y": 565
+  },
+  {
+   "name": "toxic_bubbles",
+   "x": 669,
+   "y": 218
+  },
+  {
+   "name": "reeds",
+   "x": 547,
+   "y": 47
+  },
+  {
+   "name": "reeds",
+   "x": 1019,
+   "y": 710
+  },
+  {
+   "name": "toxic_bubbles",
+   "x": 627,
+   "y": 639
+  },
+  {
+   "name": "toxic_bubbles",
+   "x": 666,
+   "y": 502
+  },
+  {
+   "name": "toxic_bubbles",
+   "x": 1269,
+   "y": 679
+  },
+  {
+   "name": "reeds",
+   "x": 667,
+   "y": 271
+  },
+  {
+   "name": "reeds",
+   "x": 1291,
+   "y": 259
+  },
+  {
+   "name": "reeds",
+   "x": 551,
+   "y": 217
+  },
+  {
+   "name": "toxic_bubbles",
+   "x": 174,
+   "y": 393
+  },
+  {
+   "name": "reeds",
+   "x": 1482,
+   "y": 498
+  },
+  {
+   "name": "reeds",
+   "x": 827,
+   "y": 380
+  },
+  {
+   "name": "reeds",
+   "x": 1083,
+   "y": 446
+  },
+  {
+   "name": "toxic_bubbles",
+   "x": 153,
+   "y": 678
+  },
+  {
+   "name": "reeds",
+   "x": 1191,
+   "y": 471
+  },
+  {
+   "name": "reeds",
+   "x": 947,
+   "y": 341
+  },
+  {
+   "name": "toxic_bubbles",
+   "x": 232,
+   "y": 417
+  },
+  {
+   "name": "reeds",
+   "x": 1045,
+   "y": 172
+  },
+  {
+   "name": "reeds",
+   "x": 1142,
+   "y": 285
+  },
+  {
+   "name": "reeds",
+   "x": 1137,
+   "y": 49
+  },
+  {
+   "name": "reeds",
+   "x": 738,
+   "y": 639
+  },
+  {
+   "name": "toxic_bubbles",
+   "x": 496,
+   "y": 535
+  },
+  {
+   "name": "reeds",
+   "x": 237,
+   "y": 81
+  },
+  {
+   "name": "toxic_bubbles",
+   "x": 790,
+   "y": 656
+  },
+  {
+   "name": "toxic_bubbles",
+   "x": 722,
+   "y": 449
+  },
+  {
+   "name": "reeds",
+   "x": 617,
+   "y": 55
+  },
+  {
+   "name": "reeds",
+   "x": 721,
+   "y": 739
+  },
+  {
+   "name": "bones",
+   "x": 910,
+   "y": 664
+  },
+  {
+   "name": "mossy_rock",
+   "x": 858,
+   "y": 63
+  },
+  {
+   "name": "mossy_rock",
+   "x": 129,
+   "y": 499
+  },
+  {
+   "name": "log",
+   "x": 350,
+   "y": 707
+  },
+  {
+   "name": "log",
+   "x": 1045,
+   "y": 77
+  }
+ ],
+ "walls": [
+  [
+   0,
+   0,
+   1536,
+   16
+  ],
+  [
+   0,
+   752,
+   1536,
+   16
+  ],
+  [
+   0,
+   0,
+   16,
+   768
+  ],
+  [
+   1520,
+   0,
+   16,
+   768
+  ]
+ ],
+ "tint": [
+  0.84,
+  0.92,
+  0.78
+ ],
+ "weather": "rain",
+ "particles": "spores"
+}

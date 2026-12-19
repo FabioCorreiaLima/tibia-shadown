@@ -71,6 +71,8 @@ class Stage:
         self.props = []
         self.walls = []
         self.tint = None
+        self.weather = None    # "rain": rain over the screen with its sound
+        self.particles = None  # floating specks: dust, embers, fireflies, snow...
 
     def prop(self, name, x, y):
         # never put a prop on the player's start
@@ -103,6 +105,10 @@ class Stage:
         }
         if self.tint:
             layout["tint"] = self.tint
+        if self.weather:
+            layout["weather"] = self.weather
+        if self.particles:
+            layout["particles"] = self.particles
         with open(os.path.join(LAYOUTS, f"{self.id}.json"), "w", encoding="utf-8") as fh:
             json.dump(layout, fh, indent=1)
 
@@ -145,6 +151,7 @@ def praca_da_capela():
         s.prop("flowers", x, 600)
     for x, y in ((180, 420), (W - 180, 420), (420, 660), (W - 420, 660)):
         s.prop("flowers", x, y)
+    s.particles = "petals"
     return s
 
 
@@ -179,6 +186,8 @@ def nave_da_catedral():
         s.prop("plant", W - 40, y)
     for x in (128, 384, W - 384, W - 128):
         s.prop("column", x, 112)
+    s.tint = [1.0, 0.90, 0.78]
+    s.particles = "dust"
     return s
 
 
@@ -215,6 +224,8 @@ def claustro_dos_monges():
     for y in range(160, H - 60, 160):
         s.prop("statue_book", 48, y)
         s.prop("statue_staff", W - 48, y)
+    s.tint = [0.80, 0.86, 0.86]
+    s.weather = "rain"
     return s
 
 
@@ -240,6 +251,8 @@ def salao_das_estatuas():
         s.prop("column", x, 112)
     for x in (cx - 90, cx + 90):
         s.prop("altar", x, 150)
+    s.tint = [0.80, 0.86, 1.0]
+    s.particles = "dust"
     return s
 
 
@@ -269,6 +282,7 @@ def catedral_profanada():
         s.prop("candelabra_night", W - 108, y + 30)
     for _ in range(14):
         s.prop("rubble", s.rng.randint(120, W - 120), s.rng.randint(200, H - 40))
+    s.particles = "souls"
     return s
 
 

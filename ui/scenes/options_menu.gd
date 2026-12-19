@@ -8,6 +8,8 @@ signal back_pressed
 @onready var sfx_slider: HSlider = %SfxSlider
 @onready var music_slider: HSlider = %MusicSlider
 @onready var back_button: Button = %BackButton
+## Rain and other stage sounds; made from the effects row so it looks the same.
+var ambient_slider: HSlider
 
 func _ready() -> void:
 	LegacyMenuLayout.install(self, $MarginContainer/PanelContainer, true, 280.0, 400.0)
@@ -15,6 +17,7 @@ func _ready() -> void:
 	window_button.pressed.connect(on_window_button_pressed)
 	sfx_slider.value_changed.connect(on_audio_slider_changed.bind("SFX"))
 	music_slider.value_changed.connect(on_audio_slider_changed.bind("MUSIC"))
+	_add_ambient_row()
 	update_display()
 
 func update_display():
@@ -25,6 +28,8 @@ func update_display():
 		
 	sfx_slider.value = get_bus_volume_percent('SFX')
 	music_slider.value = get_bus_volume_percent('MUSIC')
+	if ambient_slider != null:
+		ambient_slider.value = get_bus_volume_percent('AMBIENT')
 
 func get_bus_volume_percent(bus_name: String):
 	var bus_index = AudioServer.get_bus_index(bus_name)
@@ -51,3 +56,22 @@ func on_audio_slider_changed(value: float, bus_name: String) -> void:
 
 func on_back_pressed():
 	back_pressed.emit()
+
+
+func _add_ambient_row() -> void:
+	if AudioServer.get_bus_index("AMBIENT") < 0:
+		return
+	var sfx_row := sfx_slider.get_parent()
+	var row := sfx_row.duplicate() as Control
+	row.name = "AmbientOptionContainer"
+	sfx_row.get_parent().add_child(row)
+	sfx_row.get_parent().move_child(row, sfx_row.get_index() + 1)
+	for child in row.get_children():
+		if child is Label:
+			(child as Label).text = "Volume do ambiente (chuva)"
+		elif child is HSlider:
+			ambient_slider = child as HSlider
+			ambient_slider.name = "AmbientSlider"
+			ambient_slider.unique_name_in_owner = false
+	if ambient_slider != null:
+		ambient_slider.value_changed.connect(on_audio_slider_changed.bind("AMBIENT"))

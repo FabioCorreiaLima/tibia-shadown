@@ -22,6 +22,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
 import church_art as church  # noqa: E402
 import wild_art as art  # noqa: E402
+import theme_art as theme  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "world", "tiles")
@@ -218,6 +219,22 @@ TERRAINS = [
     ("crystal_pool", _crystal_pool_tile, True),
     ("ash", _ash_tile, False),
     ("fire_fissure", _fire_fissure_tile, True),
+    # the six stages that used to share the sand arena (theme_art.py)
+    ("forest_floor", theme.paint_forest_floor, False),
+    ("puddle_forest", lambda i, r, g: theme.paint_puddle(i, r, g, theme.paint_forest_floor), False),
+    ("bog", theme.paint_bog, False),
+    ("puddle_bog", lambda i, r, g: theme.paint_puddle(i, r, g, theme.paint_bog, (60, 84, 52)), False),
+    ("swamp_water", theme.paint_swamp_water, True),
+    ("snow", theme.paint_snow, False),
+    ("ice", theme.paint_ice, False),
+    ("frozen_water", theme.paint_frozen_water, True),
+    ("ice_wall", theme.paint_ice_wall, True),
+    ("ruin_floor", theme.paint_ruin_floor, False),
+    ("ruin_wall", theme.paint_ruin_wall, True),
+    ("crypt_floor", theme.paint_crypt_floor, False),
+    ("necro_floor", theme.paint_necro_floor, False),
+    ("soul_fire", theme.paint_soul_fire, True),
+    ("puddle_sand", lambda i, r, g: theme.paint_puddle(i, r, g, art.paint_sand, (96, 120, 140)), False),
 ]
 
 

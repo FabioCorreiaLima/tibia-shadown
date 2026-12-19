@@ -1,0 +1,452 @@
+{
+ "id": "ancient_ruins",
+ "size": [
+  1536,
+  768
+ ],
+ "origin": [
+  -320,
+  -176
+ ],
+ "tiles": {
+  "terrains": [
+   "grass",
+   "ruin_floor",
+   "ruin_wall"
+  ],
+  "rows": [
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacbbcccbccbbcbbbbbbbcbbcccbccccaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa",
+   "aaaaaaaaaacbccccbccbbbbbbbbcbcccbcbaaaaaaaaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbcaaaaaaaaaaa",
+   "aaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbcaaaaaaaaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa",
+   "aaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbcaaaaaaaaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbcaaaaaaaaaaa",
+   "aaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbcaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa",
+   "aaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbcaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa",
+   "aaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa",
+   "aaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa",
+   "aaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa",
+   "aaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa",
+   "aaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa",
+   "aaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa",
+   "aaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa",
+   "aaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbcaaaaaaaaaaaaaaaaaaaabbccbccccbcbbbbbbbbbccbcbcccccaaaaaaaaaaa",
+   "aaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbcaaaaaaaaaaaaaaaaaaaaaaaabbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaabbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaabbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaabbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaccbbbcccbbbbbbbbbbcbcbbccaaaaaaaaaaaaaaaaaaaaaaaabbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacbcccbcccbcbbbbbbbbbbcbcbbccccaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbcaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaccbcccbbbbbbbbcbcbbbaaaaaaaaaaaaaaacbbbbbbbbbbbbbbbbbbbbbbbbbbbbcaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaacbbbbbbbbbbbbbbbbbbcaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaabbbbbbbbbbbbbbbbbbbcaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaabbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaabbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaabbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaabbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaabbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaabbbbbbbbbbbbbbbbbbbcaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbcaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaacbbcbccbbbbbbbbcbcccaaaaaaaaaaaaaaaccccbcccbbccbbbbbbbccccbbccbcbaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ]
+ },
+ "props": [
+  {
+   "name": "ruin_column_b",
+   "x": 208,
+   "y": 176
+  },
+  {
+   "name": "ruin_column",
+   "x": 208,
+   "y": 360
+  },
+  {
+   "name": "ruin_column",
+   "x": 304,
+   "y": 176
+  },
+  {
+   "name": "ruin_column_b",
+   "x": 304,
+   "y": 360
+  },
+  {
+   "name": "ruin_column_b",
+   "x": 400,
+   "y": 176
+  },
+  {
+   "name": "ruin_column",
+   "x": 400,
+   "y": 360
+  },
+  {
+   "name": "ruin_column",
+   "x": 496,
+   "y": 176
+  },
+  {
+   "name": "ruin_column_b",
+   "x": 496,
+   "y": 360
+  },
+  {
+   "name": "ruin_column",
+   "x": 928,
+   "y": 136
+  },
+  {
+   "name": "ruin_column_b",
+   "x": 928,
+   "y": 280
+  },
+  {
+   "name": "ruin_column_b",
+   "x": 1024,
+   "y": 136
+  },
+  {
+   "name": "ruin_column",
+   "x": 1024,
+   "y": 280
+  },
+  {
+   "name": "ruin_column",
+   "x": 1120,
+   "y": 136
+  },
+  {
+   "name": "ruin_column_b",
+   "x": 1120,
+   "y": 280
+  },
+  {
+   "name": "ruin_column_b",
+   "x": 1216,
+   "y": 136
+  },
+  {
+   "name": "ruin_column",
+   "x": 1216,
+   "y": 280
+  },
+  {
+   "name": "ruin_column",
+   "x": 1312,
+   "y": 136
+  },
+  {
+   "name": "ruin_column_b",
+   "x": 1312,
+   "y": 280
+  },
+  {
+   "name": "ruin_column_b",
+   "x": 768,
+   "y": 536
+  },
+  {
+   "name": "ruin_column",
+   "x": 768,
+   "y": 680
+  },
+  {
+   "name": "ruin_column",
+   "x": 864,
+   "y": 536
+  },
+  {
+   "name": "ruin_column_b",
+   "x": 864,
+   "y": 680
+  },
+  {
+   "name": "ruin_column",
+   "x": 960,
+   "y": 680
+  },
+  {
+   "name": "ruin_column",
+   "x": 1056,
+   "y": 536
+  },
+  {
+   "name": "ruin_column_b",
+   "x": 1056,
+   "y": 680
+  },
+  {
+   "name": "ruin_column_b",
+   "x": 1152,
+   "y": 536
+  },
+  {
+   "name": "ruin_column",
+   "x": 1152,
+   "y": 680
+  },
+  {
+   "name": "ruin_column_b",
+   "x": 208,
+   "y": 576
+  },
+  {
+   "name": "ruin_column",
+   "x": 208,
+   "y": 680
+  },
+  {
+   "name": "ruin_column",
+   "x": 304,
+   "y": 576
+  },
+  {
+   "name": "ruin_column_b",
+   "x": 304,
+   "y": 680
+  },
+  {
+   "name": "ruin_column_b",
+   "x": 400,
+   "y": 576
+  },
+  {
+   "name": "ruin_column",
+   "x": 400,
+   "y": 680
+  },
+  {
+   "name": "obelisk",
+   "x": 1120,
+   "y": 200
+  },
+  {
+   "name": "statue_broken",
+   "x": 960,
+   "y": 600
+  },
+  {
+   "name": "statue_broken",
+   "x": 360,
+   "y": 260
+  },
+  {
+   "name": "rubble",
+   "x": 179,
+   "y": 79
+  },
+  {
+   "name": "vine_rock",
+   "x": 1241,
+   "y": 548
+  },
+  {
+   "name": "vine_rock",
+   "x": 973,
+   "y": 52
+  },
+  {
+   "name": "vine_rock",
+   "x": 125,
+   "y": 668
+  },
+  {
+   "name": "fern",
+   "x": 1299,
+   "y": 462
+  },
+  {
+   "name": "vine_rock",
+   "x": 952,
+   "y": 478
+  },
+  {
+   "name": "fern",
+   "x": 1433,
+   "y": 581
+  },
+  {
+   "name": "fern",
+   "x": 1342,
+   "y": 357
+  },
+  {
+   "name": "fern",
+   "x": 880,
+   "y": 427
+  },
+  {
+   "name": "vine_rock",
+   "x": 342,
+   "y": 447
+  },
+  {
+   "name": "rubble",
+   "x": 671,
+   "y": 344
+  },
+  {
+   "name": "rubble",
+   "x": 1412,
+   "y": 218
+  },
+  {
+   "name": "vine_rock",
+   "x": 488,
+   "y": 483
+  },
+  {
+   "name": "fern",
+   "x": 102,
+   "y": 371
+  },
+  {
+   "name": "rubble",
+   "x": 1350,
+   "y": 530
+  },
+  {
+   "name": "rubble",
+   "x": 1457,
+   "y": 146
+  },
+  {
+   "name": "vine_rock",
+   "x": 217,
+   "y": 471
+  },
+  {
+   "name": "vine_rock",
+   "x": 726,
+   "y": 110
+  },
+  {
+   "name": "vine_rock",
+   "x": 780,
+   "y": 357
+  },
+  {
+   "name": "vine_rock",
+   "x": 152,
+   "y": 488
+  },
+  {
+   "name": "vine_rock",
+   "x": 1220,
+   "y": 369
+  },
+  {
+   "name": "fern",
+   "x": 82,
+   "y": 197
+  },
+  {
+   "name": "vine_rock",
+   "x": 549,
+   "y": 79
+  },
+  {
+   "name": "fern",
+   "x": 847,
+   "y": 137
+  },
+  {
+   "name": "rubble",
+   "x": 556,
+   "y": 627
+  },
+  {
+   "name": "vine_rock",
+   "x": 1413,
+   "y": 505
+  },
+  {
+   "name": "fern",
+   "x": 1453,
+   "y": 282
+  },
+  {
+   "name": "fern",
+   "x": 396,
+   "y": 62
+  },
+  {
+   "name": "fern",
+   "x": 61,
+   "y": 516
+  },
+  {
+   "name": "rubble",
+   "x": 675,
+   "y": 428
+  },
+  {
+   "name": "bush",
+   "x": 1314,
+   "y": 708
+  },
+  {
+   "name": "bush",
+   "x": 40,
+   "y": 76
+  },
+  {
+   "name": "tree",
+   "x": 1461,
+   "y": 708
+  },
+  {
+   "name": "bush",
+   "x": 633,
+   "y": 231
+  }
+ ],
+ "walls": [
+  [
+   0,
+   0,
+   1536,
+   16
+  ],
+  [
+   0,
+   752,
+   1536,
+   16
+  ],
+  [
+   0,
+   0,
+   16,
+   768
+  ],
+  [
+   1520,
+   0,
+   16,
+   768
+  ]
+ ],
+ "tint": [
+  1.0,
+  0.96,
+  0.86
+ ],
+ "particles": "dust"
+}

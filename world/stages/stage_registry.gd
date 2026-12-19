@@ -6,8 +6,8 @@ const STAGES := [
 	{
 		"id": "lich_inferno",
 		"title": "Inferno de Lich",
-		"description": "Arena clássica com ondas variadas de monstros.",
-		"scene": "res://world/arena/main.tscn",
+		"description": "O salão do lich, cercado de fogo das almas.",
+		"scene": "res://world/stages/lich_inferno.tscn",
 		"level": 1,
 	},
 	{
