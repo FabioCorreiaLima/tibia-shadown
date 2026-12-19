@@ -32,6 +32,10 @@ interface ItemRow {
   max_stack: number | null;
   max_durability: number | null;
   dropa_de?: string | null;
+  imbuing_slots?: number | null;
+  protecao?: string | null;
+  equipment_movement_speed_to_travel?: number | null;
+  dust?: number | null;
 }
 
 /** Turns a home_item row into the item the game reads. Empty fields are left out. */
@@ -60,6 +64,10 @@ export function toContentItem(r: ItemRow): ContentItem {
   if (r.max_durability !== null) item.durability = r.max_durability;
   const drops = (r.dropa_de ?? "").split(",").map((s) => s.trim()).filter((s) => /^[a-z0-9_]+$/.test(s));
   if (r.item_type === "material" && drops.length > 0) item.drops_in = drops;
+  if (r.imbuing_slots != null && r.imbuing_slots > 0) item.imbuement_slots = Number(r.imbuing_slots);
+  if (r.protecao != null && r.protecao.trim() !== "") item.protection = r.protecao;
+  if (r.equipment_movement_speed_to_travel != null && r.equipment_movement_speed_to_travel > 0) item.speed = Number(r.equipment_movement_speed_to_travel);
+  if (r.dust != null) item.dust = Number(r.dust);
   return item;
 }
 
@@ -193,7 +201,8 @@ export class PgContentRepository implements ContentRepository {
       `select game_key, name, item_type, equipment_slot, rarity, level_to_use, equipment_vocation,
               price_to_buy, price_to_sell, description, equipment_attack, equipment_defense,
               equipment_armor, dano_medio, dano_elemental, alcance, equipment_weapon_onehand,
-              bonus, efeito, max_stack, max_durability, dropa_de
+              bonus, efeito, max_stack, max_durability, dropa_de, imbuing_slots, protecao,
+              equipment_movement_speed_to_travel, dust
          from home_item
         where game_key is not null and status = true
         order by game_order nulls last, id`,

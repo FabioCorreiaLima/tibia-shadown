@@ -1847,7 +1847,7 @@ static func enchantment_item_text(rule: Dictionary, enchanted: String) -> String
 	return "Vai %s: %s." % [place, worn_name]
 
 
-## "Materiais: Brasa Eterna 3/5, Presa Afiada 4/3", counting what is in the bag.
+## "Materiais: Cristal Flamejante 3/5, Marfim Afiado 4/3", counting what is in the bag.
 static func enchantment_materials_text(rule: Dictionary) -> String:
 	var needs: Variant = rule.get("materials", {})
 	if not (needs is Dictionary) or (needs as Dictionary).is_empty():

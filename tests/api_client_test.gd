@@ -47,10 +47,10 @@ func _run() -> void:
 	var inv: Node = root.get_node("PlayerInventory")
 	var items: Dictionary = await api.refresh_items()
 	_check(items.ok and items.data.bag.size() == 12, "server bag holds the starter kit: %s" % items.error)
-	_check(inv.bag.size() == 12 and inv.equipped("weapon") == "sword_short", "the game shows the server bag")
+	_check(inv.bag.size() == 12 and inv.equipped("weapon") == "espada_basica", "the game shows the server bag")
 	var helmet := -1
 	for i in inv.bag.size():
-		if inv.bag[i]["id"] == "helmet_leather":
+		if inv.bag[i]["id"] == "capacete_basico":
 			helmet = i
 	_check(inv.equip_from_bag(helmet) == "", "equip the helmet")
 	inv.move_in_bag(0, 3)
@@ -58,7 +58,7 @@ func _run() -> void:
 	while api._items_busy:
 		await process_frame
 	var after: Dictionary = await api.request("GET", "/players/%d/items" % int(api.active_player.id))
-	_check(after.ok and str(after.data.equipment.get("head", "")) == "helmet_leather", "the server has the helmet on")
+	_check(after.ok and str(after.data.equipment.get("head", "")) == "capacete_basico", "the server has the helmet on")
 	_check(after.ok and after.data.bag.size() == inv.bag.size() and str(after.data.bag[3].id) == str(inv.bag[3]["id"]), "the server bag matches the game's")
 	var bought: String = await inv.buy("potion_health", "general")
 	_check(bought == "" and inv.count_of("potion_health") == 6, "buying puts the potion in the server bag: %s" % bought)

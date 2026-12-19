@@ -68,6 +68,10 @@ static func detail(item_id: String, quantity: int = 1, actions: Array = [], note
 		_stat(grid, "Bônus", str(item["bonus"]), Color("#8EE08A"))
 	if item.has("effect"):
 		_stat(grid, "Efeito", str(item["effect"]), Color("#8FD3F0"))
+	if item.has("protection"):
+		_stat(grid, "Proteção", str(item["protection"]), Color("#8FD3F0"))
+	if int(item.get("imbuement_slots", 0)) > 0:
+		_stat(grid, "Encantos", str(int(item["imbuement_slots"])), PixelUI.LIGHT_TEXT)
 	if ItemDatabase.is_equipment(item_id):
 		var needed := int(item.get("level", 1))
 		var problem := str(PlayerInventory.equip_problem(item_id))

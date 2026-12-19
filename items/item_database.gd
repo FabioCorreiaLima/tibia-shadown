@@ -25,16 +25,16 @@ const SLOT_NAMES := {
 
 ## Icon drawn faintly inside an empty equipment slot.
 const SLOT_PLACEHOLDER := {
-	"amulet": "amulet_ruby",
-	"head": "helmet_steel",
-	"backpack": "backpack",
-	"weapon": "sword_steel",
-	"body": "armor_plate",
-	"shield": "shield_iron",
-	"ring": "ring_life",
-	"legs": "legs_plate",
-	"ammo": "arrow",
-	"boots": "boots_steel",
+	"amulet": "colar_do_dragao",
+	"head": "capacete_de_minotauro",
+	"backpack": "mochila_da_sustentacao",
+	"weapon": "espada_de_espinho",
+	"body": "armadura_de_aco",
+	"shield": "escudo_de_ossos",
+	"ring": "anel_do_tempo",
+	"legs": "calcas_de_aco",
+	"ammo": "flecha_basica",
+	"boots": "botas_de_minotauro",
 }
 
 const RARITIES := {
@@ -74,6 +74,7 @@ const TYPE_NAMES := {
 	"backpack": "Mochila",
 	"consumable": "Consumível",
 	"tool": "Ferramenta",
+	"trinket": "Bibelô",
 }
 
 const WEAPON_TYPES := ["sword", "axe", "club", "distance", "wand", "rod"]
@@ -219,7 +220,7 @@ static func category(item_id: String) -> String:
 		return "weapon"
 	if ["shield", "spellbook", "head", "body", "legs", "boots"].has(kind):
 		return "armor"
-	if ["amulet", "ring", "backpack"].has(kind):
+	if ["amulet", "ring", "backpack", "trinket"].has(kind):
 		return "accessory"
 	if kind == "material":
 		return "material"

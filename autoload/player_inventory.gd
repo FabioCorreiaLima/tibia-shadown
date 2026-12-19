@@ -10,15 +10,15 @@ const BAG_SIZE := 20
 const STARTER_GOLD := 300
 const STARTER_BAG := [
 	["potion_health", 5], ["potion_mana", 3], ["potion_antidote", 1],
-	["rope", 1], ["torch", 6], ["shield_wood", 1], ["helmet_leather", 1],
-	["wand_spark", 1], ["bow", 1], ["arrow", 50], ["ring_life", 1], ["scroll_xp", 1],
+	["rope", 1], ["torch", 6], ["escudo_basico", 1], ["capacete_basico", 1],
+	["varinha_basica", 1], ["arco_basico", 1], ["flecha_basica", 50], ["anel_do_tempo", 1], ["scroll_xp", 1],
 ]
 const STARTER_EQUIPMENT := {
-	"weapon": "sword_short",
-	"body": "armor_leather",
-	"legs": "legs_leather",
-	"boots": "boots_leather",
-	"backpack": "backpack",
+	"weapon": "espada_basica",
+	"body": "camiseta_basica",
+	"legs": "calcas_basicas",
+	"boots": "botas_basicas",
+	"backpack": "mochila_da_sustentacao",
 }
 
 var bag: Array = []

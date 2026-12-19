@@ -19,15 +19,15 @@ export const ENCHANTMENT_RULES = {
   kinds: {
     lamina_ardente: {
       title: "Lâmina ardente", slot: "weapon", cost: 400, damagePercent: 10,
-      materials: { brasa_eterna: 5, presa_afiada: 3 },
+      materials: { cristal_flamejante: 5, marfim_afiado: 3 },
     },
     pele_de_pedra: {
       title: "Pele de pedra", slot: "body", cost: 400, defense: 3,
-      materials: { fragmento_de_granito: 5, cristal_do_eco: 3 },
+      materials: { cerne_petreo: 5, quitina_refrataria: 3 },
     },
     sangue_forte: {
       title: "Sangue forte", slot: "body", cost: 400, maxHealth: 40,
-      materials: { seiva_rubra: 5, po_de_osso_bento: 3 },
+      materials: { seiva_apodrecida: 5, calice_abencoado: 3 },
     },
   },
 } as const;
