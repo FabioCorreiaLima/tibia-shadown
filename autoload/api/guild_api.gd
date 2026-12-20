@@ -10,16 +10,24 @@ func _init(api: Node) -> void:
 	_api = api
 
 
-func guild_info() -> Dictionary:
+func guild_info() -> GuildView:
 	if not _api.has_active_player():
-		return _api._fail(0, "Entre com sua conta para ver as guildas.")
-	return await _api.request("GET", "/players/%d/guild" % int(_api.active_player.id))
+		_api._fail(0, "Entre com sua conta para ver as guildas.")
+		return GuildView.new()
+	var result: Dictionary = await _api.request("GET", "/players/%d/guild" % int(_api.active_player.id))
+	if result.ok and result.data is Dictionary:
+		return GuildView.from_dict(result.data)
+	return GuildView.new()
 
 
-func list_guilds(search: String = "") -> Dictionary:
+func list_guilds(search: String = "") -> GuildListResponse:
 	if not _api.has_active_player():
-		return _api._fail(0, "Entre com sua conta para ver as guildas.")
-	return await _api.request("GET", "/guilds?search=%s" % search.uri_encode())
+		_api._fail(0, "Entre com sua conta para ver as guildas.")
+		return GuildListResponse.new()
+	var result: Dictionary = await _api.request("GET", "/guilds?search=%s" % search.uri_encode())
+	if result.ok and result.data is Dictionary:
+		return GuildListResponse.from_dict(result.data)
+	return GuildListResponse.new()
 
 
 func create_guild(guild_name: String, description: String) -> Dictionary:

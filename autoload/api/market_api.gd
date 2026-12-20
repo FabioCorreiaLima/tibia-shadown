@@ -11,24 +11,27 @@ func _init(api: Node) -> void:
 
 
 ## Offers on sale by everyone, newest first.
-func market_offers(search: String = "") -> Dictionary:
+func market_offers(search: String = "") -> MarketOffersResponse:
 	var path := "/market?pageSize=40"
 	if not search.strip_edges().is_empty():
 		path += "&search=%s" % search.strip_edges().uri_encode()
 	var result: Dictionary = await _api.request("GET", path, null, false)
 	if result.ok and result.data is Dictionary and result.data.get("rules") is Dictionary:
 		_api.market_rules = (result.data["rules"] as Dictionary).duplicate()
-	return result
+		return MarketOffersResponse.from_dict(result.data)
+	return MarketOffersResponse.new()
 
 
 ## The active character's own offers, including the ones that are no longer on sale.
-func my_market() -> Dictionary:
+func my_market() -> MarketOffersResponse:
 	if not _api.has_active_player():
-		return _api._fail(0, "Offline")
+		_api._fail(0, "Offline")
+		return MarketOffersResponse.new()
 	var result: Dictionary = await _api.request("GET", "/players/%d/market" % int(_api.active_player.id))
 	if result.ok and result.data is Dictionary and result.data.get("rules") is Dictionary:
 		_api.market_rules = (result.data["rules"] as Dictionary).duplicate()
-	return result
+		return MarketOffersResponse.from_dict(result.data)
+	return MarketOffersResponse.new()
 
 
 ## Puts an offer on the market, priced in "gold" or "gems" as the seller picks.
