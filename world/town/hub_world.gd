@@ -42,6 +42,7 @@ var _departure: Dictionary = {}  # {scene, id, title} while the local countdown 
 var _training: TrainingGround
 var _raid: RaidLayer
 var _idle_busy := false
+var _entering := false          # waiting for the server to let us into a stage
 var _town_hud: TownHud
 var _remote_players: RemotePlayers
 
@@ -802,7 +803,7 @@ static func portal_modes() -> Array:
 # ---------------------------------------------------------------- departures
 ## Starts the countdown above the portal. Everyone online in town sees it.
 func begin_departure(stage: Dictionary, danger: int = 0) -> void:
-	if not _departure.is_empty():
+	if not _departure.is_empty() or _entering:
 		return
 	if ApiClient.is_idle_training():
 		_toast("Receba o treino parado antes de caçar.")
@@ -848,10 +849,14 @@ func _on_remote_departure_cancelled(player_id: int) -> void:
 
 
 func _enter_stage(scene_path: String, stage_id: String = "", danger: int = 0) -> void:
+	if _entering:
+		return
+	_entering = true
 	# Online, the server checks the level and starts the clock for this run.
 	if NetworkManager.is_online() and not stage_id.is_empty():
 		var reply: Dictionary = await NetworkManager.enter_stage(stage_id, danger)
 		if not bool(reply.get("ok", false)):
+			_entering = false
 			_toast(str(reply.get("message", "Não foi possível entrar na fase.")))
 			return
 	ApiClient.current_danger = danger
