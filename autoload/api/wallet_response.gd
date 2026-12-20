@@ -8,9 +8,6 @@ var gold: int = -1
 var revive_cost: int = 15
 var gold_wallet: Dictionary = {}
 
-func _init() -> void:
-	pass
-
 static func from_gems_dict(data: Dictionary) -> WalletResponse:
 	var resp := WalletResponse.new()
 	resp.gems = int(data.get("gems", -1))
@@ -24,5 +21,5 @@ static func from_gold_dict(data: Dictionary) -> WalletResponse:
 	return resp
 
 func daily_gold_available() -> bool:
-	var daily := gold_wallet.get("daily")
+	var daily: Variant = gold_wallet.get("daily")
 	return daily is Dictionary and bool(daily.get("available", false))

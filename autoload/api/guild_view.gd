@@ -10,12 +10,11 @@ var max_members: int
 var rank: String
 var is_member: bool
 var pending_request: bool
-
-func _init() -> void:
-	pass
+var raw: Dictionary = {}
 
 static func from_dict(data: Dictionary) -> GuildView:
 	var view := GuildView.new()
+	view.raw = data
 	view.guild_id = int(data.get("guildId", data.get("id", 0)))
 	view.name = str(data.get("name", ""))
 	view.description = str(data.get("description", ""))

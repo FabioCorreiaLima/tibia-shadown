@@ -1,18 +1,17 @@
 class_name GuildListResponse
 extends RefCounted
-## Resposta de GET /guilds com a lista de guildas disponíveis.
+## Dados de GET /guilds. Use com result.data; o envelope (ok, code, error)
+## continua no Dictionary.
 
-var guilds: Array[Dictionary]
-var raw: Dictionary
-
-func _init() -> void:
-	guilds = []
-	raw = {}
+var guilds: Array[Dictionary] = []
+var raw: Dictionary = {}
 
 static func from_dict(data: Dictionary) -> GuildListResponse:
 	var resp := GuildListResponse.new()
 	resp.raw = data
-	var list := data.get("guilds", data.get("list", []))
+	var list: Variant = data.get("items", data.get("guilds", []))
 	if list is Array:
-		resp.guilds = list.duplicate()
+		for entry in list:
+			if entry is Dictionary:
+				resp.guilds.append(entry)
 	return resp

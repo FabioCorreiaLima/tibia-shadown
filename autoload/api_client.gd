@@ -323,13 +323,11 @@ var _market_api := MarketApi.new(self)
 
 
 func guild_info() -> Dictionary:
-	var response := _guild_api.guild_info()
-	return response if response is Dictionary else (response as GuildView).raw
+	return await _guild_api.guild_info()
 
 
 func list_guilds(search: String = "") -> Dictionary:
-	var response := _guild_api.list_guilds(search)
-	return response if response is Dictionary else (response as GuildListResponse).raw
+	return await _guild_api.list_guilds(search)
 
 
 func create_guild(guild_name: String, description: String) -> Dictionary:
@@ -383,14 +381,12 @@ func my_ranking() -> Dictionary:
 
 ## Offers on sale by everyone, newest first.
 func market_offers(search: String = "") -> Dictionary:
-	var response := _market_api.market_offers(search)
-	return response if response is Dictionary else (response as MarketOffersResponse).raw
+	return await _market_api.market_offers(search)
 
 
 ## The active character's own offers, including the ones that are no longer on sale.
 func my_market() -> Dictionary:
-	var response := _market_api.my_market()
-	return response if response is Dictionary else (response as MarketOffersResponse).raw
+	return await _market_api.my_market()
 
 
 ## Puts an offer on the market, priced in "gold" or "gems" as the seller picks.
