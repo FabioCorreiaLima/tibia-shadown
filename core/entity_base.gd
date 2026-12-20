@@ -55,6 +55,7 @@ func _ready() -> void:
 	if _health_node != null:
 		_health_node.health_changed.connect(_on_health_node_changed)
 		_health_node.died.connect(_on_health_node_died)
+		_health_node.set_parent_entity(self)
 	else:
 		current_health = base_max_health
 	if health_bar == null:
