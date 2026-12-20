@@ -1,30 +1,24 @@
 class_name DailyTasksResponse
 extends RefCounted
-## Resposta de GET /players/:id/daily-tasks.
+## Dados de GET /players/:id/daily-tasks.
+## Use com result.data; o envelope (ok, code, error) continua no Dictionary.
 
-var tasks: Array[DailyTask]
-var raw: Dictionary
-
-func _init() -> void:
-	tasks = []
-	raw = {}
+var tasks: Array[DailyTask] = []
+var raw: Dictionary = {}
 
 static func from_dict(data: Dictionary) -> DailyTasksResponse:
 	var resp := DailyTasksResponse.new()
 	resp.raw = data
-	var tasks_data := data.get("tasks", data.get("daily_tasks", []))
+	var tasks_data: Variant = data.get("tasks", [])
 	if tasks_data is Array:
-		resp.tasks = tasks_data.map(func(t: Dictionary): DailyTask:
-			return DailyTask.from_dict(t)
-		)
+		for entry in tasks_data:
+			if entry is Dictionary:
+				resp.tasks.append(DailyTask.from_dict(entry))
 	return resp
 
 func get_pending() -> Array[DailyTask]:
 	var pending: Array[DailyTask] = []
-	for t in tasks:
-		if t.completed and not t.claimed:
-			pending.append(t)
+	for task in tasks:
+		if task.completed and not task.claimed:
+			pending.append(task)
 	return pending
-
-func get_completed_unclaimed() -> Array[DailyTask]:
-	return get_pending()

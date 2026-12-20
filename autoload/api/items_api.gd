@@ -12,34 +12,24 @@ func _init(api: Node) -> void:
 
 
 ## Reads the bag and the worn items the server keeps.
-func refresh_items() -> ItemBagResponse:
+func refresh_items() -> Dictionary:
 	if not _api.has_active_player():
-		_api._fail(0, "Offline")
-		return ItemBagResponse.new()
+		return _api._fail(0, "Offline")
 	await _items_idle()
 	var result: Dictionary = await _api.request("GET", "/players/%d/items" % int(_api.active_player.id))
 	if result.ok and result.data is Dictionary:
-		var response := ItemBagResponse.from_dict(result.data)
-		apply_items(response)
-		return response
-	return ItemBagResponse.new()
+		apply_items(result.data)
+	return result
 
 
 ## Hands the server's bag to the game. Ignored while changes made here are
 ## still on their way, so a late answer never undoes them; the last answer wins.
 func apply_items(view: Variant) -> void:
-	var bag_data: Dictionary = {}
-	if view is ItemBagResponse:
-		bag_data = view.raw
-	elif view is Dictionary:
-		bag_data = view
-	else:
-		return
-	if not bag_data.has("bag"):
+	if not (view is Dictionary) or not (view as Dictionary).has("bag"):
 		return
 	if _api._items_busy or not _api._items_queue.is_empty():
 		return
-	_api.items_changed.emit(bag_data)
+	_api.items_changed.emit(view)
 
 
 ## Sends one bag change ("equip", "unequip", "move", "use" or "discard"). Changes

@@ -1,35 +1,30 @@
 class_name ItemBagResponse
 extends RefCounted
-## Resposta de GET /players/:id/items.
-## Valida a estrutura do servidor e expõe a bolsa como lista de ItemSlot.
+## Dados de GET /players/:id/items.
+## Use com result.data; o envelope (ok, code, error) continua no Dictionary.
 
-var bag: Array[ItemSlot]
-var raw: Dictionary
-
-func _init() -> void:
-	bag = []
-	raw = {}
+var bag: Array[ItemBagSlot] = []
+var raw: Dictionary = {}
 
 static func from_dict(data: Dictionary) -> ItemBagResponse:
 	var resp := ItemBagResponse.new()
 	resp.raw = data
-	var bag_data := data.get("bag")
+	var bag_data: Variant = data.get("bag")
 	if bag_data is Array:
-		resp.bag = bag_data.map(func(item: Dictionary): ItemSlot:
-			return ItemSlot.from_dict(item)
-		)
+		for item in bag_data:
+			if item is Dictionary:
+				resp.bag.append(ItemBagSlot.from_dict(item))
 	elif bag_data is Dictionary:
 		# Às vezes o servidor envia { "item_key": {quantity, equipped} }
-		var slots: Array[ItemSlot] = []
 		for key in bag_data.keys():
-			var entry := bag_data[key]
-			var slot := ItemSlot.from_dict(entry)
-			slot.item_key = key
-			slots.append(slot)
-		resp.bag = slots
+			var entry: Variant = bag_data[key]
+			if entry is Dictionary:
+				var slot := ItemBagSlot.from_dict(entry)
+				slot.item_key = str(key)
+				resp.bag.append(slot)
 	return resp
 
-func get_slot(item_key: String) -> ItemSlot:
+func get_slot(item_key: String) -> ItemBagSlot:
 	for slot in bag:
 		if slot.item_key == item_key:
 			return slot
