@@ -278,9 +278,9 @@ func _spawn_imported_projectile(direction: Vector2) -> void:
 			+ direction.orthogonal() * side_offset
 		)
 
-## The one the monster chases and attacks: the player.
+## The one the monster chases and attacks: respects forced target (taunt).
 func _target() -> Node2D:
-	return get_tree().get_first_node_in_group(Groups.PLAYER) as Node2D
+	return _find_target()
 
 func _direction_suffix(direction: Vector2) -> String:
 	if absf(direction.x) > absf(direction.y):

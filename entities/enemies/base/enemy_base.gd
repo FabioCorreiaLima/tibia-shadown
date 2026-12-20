@@ -113,7 +113,7 @@ func _find_target() -> Node2D:
 	if is_instance_valid(_forced_target):
 		return _forced_target
 	var nearest: Node2D
-	var nearest_distance := enemy_data.aggro_range
+	var nearest_distance := enemy_data != null ? enemy_data.aggro_range : 400.0
 	for candidate in get_tree().get_nodes_in_group(_target_group):
 		if not candidate is Node2D or candidate == self:
 			continue
