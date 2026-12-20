@@ -37,8 +37,8 @@ var _departure: Dictionary = {}  # {scene, id, title} while the local countdown 
 var _training: TrainingGround
 var _raid: RaidLayer
 var _idle_busy := false
-var town_hud: Node
-var remote_players: Node
+var _town_hud: TownHud
+var _remote_players: RemotePlayers
 
 
 func _ready() -> void:
