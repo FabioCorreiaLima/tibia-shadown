@@ -15,44 +15,47 @@ var hold_death := false
 var _down := false
 var _parent_entity: Node = null
 
+## Registers the node that is removed (and reported) when this component dies.
+## Without it, the scene owner is used, so a standalone component still works.
 func set_parent_entity(entity: Node) -> void:
 	_parent_entity = entity
-	current_health = max_health
 
 func _ready() -> void:
 	current_health = max_health
 
 func damage(damage_amount: float) -> void:
-	var previous_health := current_health
 	current_health = clamp(current_health - damage_amount, 0, max_health)
 	health_changed.emit()
 	if damage_amount > 0:
 		health_decreased.emit()
 	Callable(check_death).call_deferred()
 
-func heal(heal_amount) -> float:
+func heal(heal_amount: float) -> void:
 	damage(-heal_amount)
 
 func get_health_percent() -> float:
 	if max_health <= 0: return 0
 	return min(current_health / max_health, 1)
 
+func _get_target() -> Node:
+	return _parent_entity if _parent_entity != null else owner
+
 func check_death() -> void:
 	if current_health != 0 or _down:
 		return
+	_down = true
 	if hold_death:
-		_down = true
 		downed.emit()
-		_down = true
-	if _parent_entity != null and _parent_entity.is_in_group("enemy"):
+		return
+	var target := _get_target()
+	if target != null and target.is_in_group(Groups.ENEMY):
 		var events := get_node_or_null("/root/GameEvents")
 		if events != null:
-			var data: Resource = _parent_entity.get_game_data() if _parent_entity.has_method("get_game_data") else null
-			if data != null:
-				events.emit_enemy_killed(_parent_entity as Node2D, data)
+			var data: Resource = target.get_game_data() if target.has_method("get_game_data") else null
+			events.emit_enemy_killed(target as Node2D, data)
 	died.emit()
-	if _parent_entity != null:
-		_parent_entity.queue_free()
+	if target != null:
+		target.queue_free()
 
 func revive(amount: float) -> void:
 	_down = false
