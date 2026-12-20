@@ -12,21 +12,27 @@ func _init(api: Node) -> void:
 	_api = api
 
 
-func refresh_gems() -> Dictionary:
+func refresh_gems() -> WalletResponse:
 	if not _api.has_active_player():
-		return _api._fail(0, "Offline")
+		_api._fail(0, "Offline")
+		return WalletResponse.new()
 	var result: Dictionary = await _api.request("GET", "/players/%d/gems" % int(_api.active_player.id))
 	if result.ok and result.data is Dictionary:
 		_api.revive_cost = int(result.data.get("reviveCost", _api.revive_cost))
 		_api._set_gems(int(result.data.get("gems", 0)))
-	return result
+		return WalletResponse.from_gems_dict(result.data)
+	return WalletResponse.new()
 
 
 ## The active character's three tasks for today, drawn by the server.
-func daily_tasks() -> Dictionary:
+func daily_tasks() -> DailyTasksResponse:
 	if not _api.has_active_player():
-		return _api._fail(0, "Entre com sua conta para ver as tarefas do dia.")
-	return await _api.request("GET", "/players/%d/daily-tasks" % int(_api.active_player.id))
+		_api._fail(0, "Entre com sua conta para ver as tarefas do dia.")
+		return DailyTasksResponse.new()
+	var result: Dictionary = await _api.request("GET", "/players/%d/daily-tasks" % int(_api.active_player.id))
+	if result.ok and result.data is Dictionary:
+		return DailyTasksResponse.from_dict(result.data)
+	return DailyTasksResponse.new()
 
 
 ## Collects a finished task; the server pays the gems once.
@@ -58,24 +64,27 @@ func revive_in_stage() -> Dictionary:
 	return result
 
 
-func refresh_gold() -> Dictionary:
+func refresh_gold() -> WalletResponse:
 	if not _api.has_active_player():
-		return _api._fail(0, "Offline")
+		_api._fail(0, "Offline")
+		return WalletResponse.new()
 	var result: Dictionary = await _api.request("GET", "/players/%d/gold" % int(_api.active_player.id))
 	if result.ok and result.data is Dictionary:
 		set_gold_wallet(result.data)
-	return result
+		return WalletResponse.from_gold_dict(result.data)
+	return WalletResponse.new()
 
 
 ## Stores the wallet answer; public so tests can feed it.
 func set_gold_wallet(data: Dictionary) -> void:
+	var resp := WalletResponse.from_gold_dict(data)
 	_api.gold_wallet = data.duplicate(true)
-	_api._set_gold(int(data.get("gold", _api.gold)))
+	_api._set_gold(resp.gold)
 
 
 func daily_gold_available() -> bool:
-	var daily: Variant = _api.gold_wallet.get("daily")
-	return daily is Dictionary and bool(daily.get("available", false))
+	var resp := WalletResponse.from_gold_dict(_api.gold_wallet)
+	return resp.daily_gold_available()
 
 
 func claim_daily_gold() -> Dictionary:

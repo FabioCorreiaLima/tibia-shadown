@@ -28,26 +28,17 @@ const VOCATION_COLORS := {
 var player: Node2D
 var _layout: Dictionary = {}
 var _npcs: Array = []           # {data, node}
-var _portal: Node2D
-var _hud_chat: Label
 var _nearby: Dictionary = {}    # what the player can talk to now
-var _talk_button: Button
-var _hud_status: Label
-var _hud_gold: Label
-var _hud_gems: Label
-var _hud_creature: Label
-var _hud_boss: Label
-var _hud_event: Label
-## Danger level picked for each stage in the portal, kept while in town.
-var _remote_nodes: Dictionary = {}
+var _portal: Node2D
 var _send_timer := 0.0
 var _modal_open := false
 var _departures: PortalDepartures
 var _departure: Dictionary = {}  # {scene, id, title} while the local countdown runs
 var _training: TrainingGround
 var _raid: RaidLayer
-var _idle_button: Button
 var _idle_busy := false
+var town_hud: Node
+var remote_players: Node
 
 
 func _ready() -> void:
@@ -58,11 +49,22 @@ func _ready() -> void:
 	_spawn_player()
 	_build_training()
 	_build_raid()
-	_build_hud()
+	_town_hud = TownHud.new()
+	_town_hud.hub = self
+	add_child(_town_hud)
+	_town_hud.build_hud()
+	_town_hud.talk_pressed.connect(_interact)
+	_town_hud.idle_pressed.connect(_on_idle_button)
+	_town_hud.inventory_pressed.connect(_open_inventory)
+	_town_hud.profile_pressed.connect(_open_profile)
+	_town_hud.talents_pressed.connect(_open_talents)
+	_town_hud.chat_pressed.connect(_open_chat)
+	_remote_players = RemotePlayers.new()
+	add_child(_remote_players)
 	NetworkManager.local_name = _player_name()
 	NetworkManager.local_vocation = PlayerInventory.vocation_id()
-	NetworkManager.status_changed.connect(_on_net_status)
-	NetworkManager.players_changed.connect(_sync_remote_nodes)
+	NetworkManager.status_changed.connect(_town_hud.on_net_status)
+	NetworkManager.players_changed.connect(_remote_players.sync_remote_nodes)
 	NetworkManager.position_corrected.connect(_on_server_position)
 	NetworkManager.server_error.connect(_on_server_error)
 	NetworkManager.chat_received.connect(_on_chat)
@@ -70,17 +72,29 @@ func _ready() -> void:
 	NetworkManager.portal_cancelled.connect(_on_remote_departure_cancelled)
 	NetworkManager.raid_changed.connect(_raid.sync)
 	NetworkManager.raid_started.connect(func(_count: int) -> void:
-		_notice("Invasão! Monstros cercam a praça. Quem lutar ganha ouro."))
+		_town_hud.notice("Invasão! Monstros cercam a praça. Quem lutar ganha ouro."))
 	NetworkManager.raid_ended.connect(func(won: bool) -> void:
-		_notice("A cidade venceu a invasão!" if won else "Os invasores foram embora antes de cair."))
+		_town_hud.notice("A cidade venceu a invasão!" if won else "Os invasores foram embora antes de cair."))
 	NetworkManager.raid_rewarded.connect(_on_raid_reward)
 	NetworkManager.duel_invited.connect(_on_duel_invited)
-	NetworkManager.duel_sent.connect(func(_id: int, to_name: String) -> void: _notice("Convite de duelo enviado para %s." % to_name))
+	NetworkManager.duel_sent.connect(func(_id: int, to_name: String) -> void: _town_hud.notice("Convite de duelo enviado para %s." % to_name))
 	NetworkManager.duel_declined.connect(_on_duel_declined)
 	NetworkManager.duel_cancelled.connect(_on_duel_cancelled)
 	NetworkManager.duel_finished.connect(show_duel_result)
 	NetworkManager.outfit_changed.connect(_on_outfit_changed)
 	ApiClient.outfits_changed.connect(apply_outfits)
+	ApiClient.outfits_changed.connect(_remote_players.apply_outfits)
+	ApiClient.daily_creature_changed.connect(_town_hud.on_daily_creature)
+	ApiClient.daily_boss_changed.connect(_town_hud.on_daily_boss)
+	ApiClient.timed_events_changed.connect(_town_hud.on_timed_events)
+	ApiClient.gems_changed.connect(_town_hud.on_gems_changed)
+	ApiClient.idle_training_changed.connect(func(_s: Dictionary) -> void:
+		_town_hud.refresh_idle_button(
+			ApiClient.is_idle_training(),
+			_training != null and _training.is_active(),
+			ApiClient.idle_training_experience_now(),
+			_idle_busy
+		))
 	_raid.sync(NetworkManager.raid_view)
 	# Back in town: the next trip starts at normal danger unless picked again.
 	ApiClient.current_danger = 0
@@ -91,14 +105,20 @@ func _ready() -> void:
 	# With an account the town is online by default; without one it stays solo.
 	if ApiClient.has_active_player() and not NetworkManager.is_online() and not NetworkManager.is_connecting():
 		NetworkManager.connect_online()
-	PlayerInventory.changed.connect(_refresh_hud)
+	PlayerInventory.changed.connect(_on_player_inventory_changed)
 	tree_exiting.connect(func() -> void:
-		if PlayerInventory.changed.is_connected(_refresh_hud):
-			PlayerInventory.changed.disconnect(_refresh_hud)
+		if PlayerInventory.changed.is_connected(_on_player_inventory_changed):
+			PlayerInventory.changed.disconnect(_on_player_inventory_changed)
 	)
-	_refresh_hud()
-	_refresh_chat()
-	_sync_remote_nodes()
+	_town_hud.refresh_hud(PlayerInventory.gold(), NetworkManager.status_text())
+	_town_hud.refresh_chat()
+	_remote_players.sync_remote_nodes()
+	ApiClient.refresh_daily_creature()
+	ApiClient.refresh_daily_boss()
+	ApiClient.refresh_timed_events()
+	ApiClient.refresh_gems()
+	ApiClient.refresh_gold()
+	ApiClient.refresh_idle_training()
 
 
 func _load_layout() -> Dictionary:
@@ -267,41 +287,6 @@ func _build_training() -> void:
 	)
 
 
-## Text and visibility of the idle training button: shown at the camp, and
-## anywhere while training so the experience can be collected.
-func _refresh_idle_button() -> void:
-	if _idle_button == null:
-		return
-	var training := ApiClient.is_idle_training()
-	var at_camp := _training != null and _training.is_active()
-	_idle_button.visible = ApiClient.has_active_player() and (training or at_camp)
-	if training:
-		var ready := ApiClient.idle_training_experience_now()
-		_idle_button.text = "Treino parado: %d de experiência (receber)" % ready
-	else:
-		_idle_button.text = "Começar treino parado"
-	_idle_button.disabled = _idle_busy
-
-
-func _on_idle_button() -> void:
-	if _idle_busy:
-		return
-	_idle_busy = true
-	_refresh_idle_button()
-	if ApiClient.is_idle_training():
-		var result := await ApiClient.claim_idle_training()
-		if result.ok:
-			var gained := int((result.data.get("experience", {}) as Dictionary).get("gained", 0)) if result.data.get("experience") is Dictionary else 0
-			_toast("Treino terminado: +%d de experiência." % gained if gained > 0 else "Treino terminado. Antes de 10 minutos ele não dá experiência.")
-		else:
-			_toast("Não deu para terminar o treino agora.")
-	else:
-		var result := await ApiClient.start_idle_training()
-		_toast("Treino parado começou: 6 de experiência por hora, até 12 horas. Para caçar, receba o treino antes." if result.ok else "Não deu para começar o treino agora.")
-	_idle_busy = false
-	_refresh_idle_button()
-
-
 func _name_tag(text: String, color: Color, y: float) -> Label:
 	var label := Label.new()
 	label.text = text
@@ -340,172 +325,32 @@ func _spawn_player() -> void:
 	camera.make_current()
 
 
-func _build_hud() -> void:
-	var hud := CanvasLayer.new()
-	hud.name = "TownHud"
-	hud.layer = 3
-	add_child(hud)
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 10)
-	hud.add_child(margin)
-	var column := VBoxContainer.new()
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	margin.add_child(column)
+func _on_player_inventory_changed() -> void:
+	_town_hud.refresh_hud(PlayerInventory.gold(), NetworkManager.status_text())
 
-	var top := PanelContainer.new()
-	top.add_theme_stylebox_override("panel", FantasySkin.card_style(false))
-	# Fills the screen width; the long lines below wrap instead of pushing the
-	# panel (and the gold and gems) past the right edge on narrow phones.
-	top.size_flags_horizontal = Control.SIZE_FILL
-	column.add_child(top)
-	var top_row := HBoxContainer.new()
-	top_row.add_theme_constant_override("separation", 8)
-	top.add_child(top_row)
-	var who := VBoxContainer.new()
-	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	who.add_theme_constant_override("separation", 0)
-	top_row.add_child(who)
-	var voc := PlayerInventory.vocation_id()
-	var who_label := PixelUI.make_label("%s  ·  %s nv %d" % [_player_name(), ItemDatabase.VOCATION_NAMES.get(voc, voc), PlayerInventory.player_level()], 15, PixelUI.LIGHT_TEXT, false)
-	who_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	who_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	who_label.clip_text = true
-	who.add_child(who_label)
-	_hud_status = PixelUI.make_label("", 13, PixelUI.MUTED_TEXT, false)
-	_hud_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	who.add_child(_hud_status)
-	_hud_creature = PixelUI.make_label("", 13, Color("#F4C95D"), false)
-	_hud_creature.name = "DailyCreatureLabel"
-	_hud_creature.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	who.add_child(_hud_creature)
-	ApiClient.daily_creature_changed.connect(_on_daily_creature)
-	_on_daily_creature(ApiClient.daily_creature)
-	ApiClient.refresh_daily_creature()
-	_hud_boss = PixelUI.make_label("", 13, Color("#FF9F7A"), false)
-	_hud_boss.name = "DailyBossLabel"
-	_hud_boss.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hud_boss.visible = false
-	who.add_child(_hud_boss)
-	ApiClient.daily_boss_changed.connect(_on_daily_boss)
-	_on_daily_boss(ApiClient.daily_boss)
-	ApiClient.refresh_daily_boss()
-	ApiClient.refresh_forge()
-	ApiClient.refresh_enchantments()
-	ApiClient.refresh_items()
-	_hud_event = PixelUI.make_label("", 13, Color("#C9A2FF"), false)
-	_hud_event.name = "EventBanner"
-	_hud_event.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hud_event.visible = false
-	who.add_child(_hud_event)
-	ApiClient.timed_events_changed.connect(_on_timed_events)
-	_on_timed_events(ApiClient.timed_events)
-	ApiClient.refresh_timed_events()
-	var event_timer := Timer.new()
-	event_timer.name = "EventRefreshTimer"
-	event_timer.wait_time = 120.0
-	event_timer.autostart = true
-	event_timer.timeout.connect(ApiClient.refresh_timed_events)
-	hud.add_child(event_timer)
-	_hud_gold = PixelUI.make_label("", 16, PixelUI.GOLD, false)
-	_hud_gold.autowrap_mode = TextServer.AUTOWRAP_OFF
-	top_row.add_child(_hud_gold)
-	_hud_gems = PixelUI.make_label("", 16, Color("#9FE3FF"), false)
-	_hud_gems.name = "GemsLabel"
-	_hud_gems.autowrap_mode = TextServer.AUTOWRAP_OFF
-	top_row.add_child(_hud_gems)
-	# Gems live on the server: show what we know now and ask for the latest count.
-	ApiClient.gems_changed.connect(_on_gems_changed)
-	_on_gems_changed(ApiClient.gems)
-	ApiClient.refresh_gems()
-	ApiClient.refresh_gold()
+func _refresh_idle_button() -> void:
+	var training := ApiClient.is_idle_training()
+	var at_camp := _training != null and _training.is_active()
+	var ready := ApiClient.idle_training_experience_now()
+	_town_hud.refresh_idle_button(training, at_camp, ready, _idle_busy)
 
-	# One row that shares the screen width, so the four buttons never wrap.
-	var buttons := HBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 4)
-	column.add_child(buttons)
-	for entry in [
-		["Mochila", "BagButton", _open_inventory, "gold", "bag"],
-		["Personagem", "CharacterButton", _open_profile, "red", "person"],
-		["Talentos", "TalentsButton", _open_talents, "green", "talent"],
-		["Chat", "ChatButton", _open_chat, "navy", "chat"],
-	]:
-		var btn := Button.new()
-		btn.text = entry[0]
-		btn.name = entry[1]
-		btn.custom_minimum_size = Vector2(0, 40)
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		FantasySkin.apply_button(btn, entry[3], 15)
-		# a small drawn icon before the name (tools/ui_art/build_bar_icons.py)
-		btn.icon = load("res://ui/art/icons/bar_%s.png" % entry[4])
-		btn.add_theme_constant_override("icon_max_width", 18)
-		btn.add_theme_constant_override("h_separation", 4)
-		btn.pressed.connect(entry[2])
-		buttons.add_child(btn)
-
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(spacer)
-
-	_hud_chat = PixelUI.make_label("", 13, PixelUI.LIGHT_TEXT, false)
-	_hud_chat.name = "ChatLog"
-	_hud_chat.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hud_chat.custom_minimum_size = Vector2(0, 0)
-	_hud_chat.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
-	_hud_chat.add_theme_constant_override("outline_size", 4)
-	column.add_child(_hud_chat)
-
-	_talk_button = Button.new()
-	_talk_button.name = "TalkButton"
-	_talk_button.custom_minimum_size = Vector2(0, 52)
-	_talk_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	FantasySkin.apply_button(_talk_button, "green", 18)
-	_talk_button.pressed.connect(_interact)
-	_talk_button.visible = false
-	column.add_child(_talk_button)
-
-	# Idle training: start it at the training camp, collect it anywhere.
-	_idle_button = Button.new()
-	_idle_button.name = "IdleTrainingButton"
-	_idle_button.custom_minimum_size = Vector2(0, 44)
-	_idle_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	FantasySkin.apply_button(_idle_button, "gold", 15)
-	_idle_button.pressed.connect(_on_idle_button)
-	_idle_button.visible = false
-	column.add_child(_idle_button)
-	ApiClient.idle_training_changed.connect(func(_s: Dictionary) -> void: _refresh_idle_button())
-	var idle_timer := Timer.new()
-	idle_timer.name = "IdleTrainingTimer"
-	idle_timer.wait_time = 20.0
-	idle_timer.autostart = true
-	idle_timer.timeout.connect(_refresh_idle_button)
-	add_child(idle_timer)
-	ApiClient.refresh_idle_training()
-	var bottom_pad := Control.new()
-	bottom_pad.custom_minimum_size = Vector2(0, 150)
-	bottom_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(bottom_pad)
-
-
-func _refresh_hud() -> void:
-	if _hud_gold != null:
-		_hud_gold.text = "%d ouro" % PlayerInventory.gold()
-	_on_net_status(NetworkManager.status_text())
-
-
-func _on_net_status(text: String) -> void:
-	if _hud_status == null:
+func _on_idle_button() -> void:
+	if _idle_busy:
 		return
-	if NetworkManager.is_online():
-		_hud_status.text = "Online  ·  %d na cidade" % NetworkManager.player_count()
-	elif NetworkManager.is_connecting() or text.begins_with("Reconectando"):
-		_hud_status.text = text
+	_idle_busy = true
+	_refresh_idle_button()
+	if ApiClient.is_idle_training():
+		var result := await ApiClient.claim_idle_training()
+		if result.ok:
+			var gained := int((result.data.get("experience", {}) as Dictionary).get("gained", 0)) if result.data.get("experience") is Dictionary else 0
+			_town_hud.toast("Treino terminado: +%d de experiência." % gained if gained > 0 else "Treino terminado. Antes de 10 minutos ele não dá experiência.")
+		else:
+			_town_hud.toast("Não deu para terminar o treino agora.")
 	else:
-		_hud_status.text = "Modo solo  ·  Online para jogar junto"
-
+		var result := await ApiClient.start_idle_training()
+		_town_hud.toast("Treino parado começou: 6 de experiência por hora, até 12 horas. Para caçar, receba o treino antes." if result.ok else "Não deu para começar o treino agora.")
+	_idle_busy = false
+	_refresh_idle_button()
 
 # ---------------------------------------------------------------- per frame
 func _process(delta: float) -> void:
@@ -519,7 +364,7 @@ func _process(delta: float) -> void:
 		_send_timer = 1.0 / NetworkManager.SEND_RATE
 		var texture := player.get_node_or_null("%PlayerTexture") as AnimatedSprite2D
 		NetworkManager.send_state(player.global_position, str(texture.animation) if texture != null else "")
-	_update_remote_nodes(delta)
+	_remote_players.update_remote_nodes(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -535,8 +380,8 @@ func _update_nearby() -> void:
 		best = {"kind": "departure"}
 		if best.hash() != _nearby.hash():
 			_nearby = best
-			_talk_button.text = "  Cancelar saída  "
-			_talk_button.visible = true
+			_town_hud.talk_button.text = "  Cancelar saída  "
+			_town_hud.talk_button.visible = true
 		return
 	var best_dist := TALK_DISTANCE
 	for entry in _npcs:
@@ -549,26 +394,27 @@ func _update_nearby() -> void:
 	if best.is_empty():
 		# Nobody else to talk to: offer a duel to the closest character in reach.
 		var near_dist := TALK_DISTANCE
-		for id in _remote_nodes.keys():
-			var node: Node2D = _remote_nodes[id]
-			var dist := player.global_position.distance_to(node.global_position)
-			if dist < near_dist and NetworkManager.remote_players.has(id):
+		for id in NetworkManager.remote_players.keys():
+			var state: Dictionary = NetworkManager.remote_players[id]
+			var pos: Vector2 = state.get("pos", Vector2.ZERO)
+			var dist := player.global_position.distance_to(pos)
+			if dist < near_dist:
 				near_dist = dist
-				best = {"kind": "player", "id": int(id), "name": str(NetworkManager.remote_players[id].get("name", ""))}
+				best = {"kind": "player", "id": int(id), "name": str(state.get("name", ""))}
 	if best.hash() == _nearby.hash():
 		return
 	_nearby = best
 	if _nearby.is_empty():
-		_talk_button.visible = false
+		_town_hud.talk_button.visible = false
 	elif _nearby["kind"] == "portal":
-		_talk_button.text = "  Entrar no portal  "
-		_talk_button.visible = true
+		_town_hud.talk_button.text = "  Entrar no portal  "
+		_town_hud.talk_button.visible = true
 	elif _nearby["kind"] == "player":
-		_talk_button.text = "  Desafiar %s  " % str(_nearby["name"])
-		_talk_button.visible = true
+		_town_hud.talk_button.text = "  Desafiar %s  " % str(_nearby["name"])
+		_town_hud.talk_button.visible = true
 	else:
-		_talk_button.text = "  Falar com %s  " % str(_nearby["data"]["name"])
-		_talk_button.visible = true
+		_town_hud.talk_button.text = "  Falar com %s  " % str(_nearby["data"]["name"])
+		_town_hud.talk_button.visible = true
 
 
 # ---------------------------------------------------------------- talking
@@ -703,35 +549,15 @@ func _open_talents() -> void:
 
 
 func _on_daily_creature(creature: Dictionary) -> void:
-	if _hud_creature == null or not is_instance_valid(_hud_creature):
-		return
-	_hud_creature.visible = not creature.is_empty()
-	_hud_creature.text = "Criatura do dia: %s, experiência x%s" % [
-		str(creature.get("name", "")), _multiplier_text(float(creature.get("experienceMultiplier", 1.0)))
-	] if not creature.is_empty() else ""
+	_town_hud.on_daily_creature(creature)
 
 
 func _on_timed_events(events: Dictionary) -> void:
-	if _hud_event == null or not is_instance_valid(_hud_event):
-		return
-	var text := ApiClient.timed_event_text(events)
-	_hud_event.text = text
-	_hud_event.visible = not text.is_empty()
+	_town_hud.on_timed_events(events)
 
 
 func _on_daily_boss(boss: Dictionary) -> void:
-	if _hud_boss == null or not is_instance_valid(_hud_boss):
-		return
-	var stage: Variant = boss.get("stage")
-	_hud_boss.visible = stage is Dictionary
-	if not stage is Dictionary:
-		_hud_boss.text = ""
-		return
-	var title := str((stage as Dictionary).get("title", ""))
-	if bool(boss.get("claimed", false)):
-		_hud_boss.text = "Chefe do dia: %s (bônus recebido)" % title
-	else:
-		_hud_boss.text = "Chefe do dia: %s, +%d gemas" % [title, int(boss.get("bonusGems", 0))]
+	_town_hud.on_daily_boss(boss)
 
 
 func _multiplier_text(value: float) -> String:
@@ -739,8 +565,7 @@ func _multiplier_text(value: float) -> String:
 
 
 func _on_gems_changed(gems: int) -> void:
-	if _hud_gems != null and is_instance_valid(_hud_gems):
-		_hud_gems.text = "%d gemas" % gems if gems >= 0 else ""
+	_town_hud.on_gems_changed(gems)
 
 
 func _open_missions(shell: Dictionary) -> void:
@@ -1042,19 +867,11 @@ func _on_chat(_channel: String, _player_name: String, _text: String) -> void:
 
 
 func _refresh_chat() -> void:
-	if _hud_chat == null:
-		return
-	var lines: Array = []
-	for entry in NetworkManager.chat_log.slice(-4):
-		var tag := "[Guilda] " if str(entry.get("channel", "global")) == "guild" else ""
-		lines.append("%s%s: %s" % [tag, entry["name"], entry["text"]])
-	_hud_chat.text = "\n".join(lines)
-	_hud_chat.visible = not lines.is_empty()
+	_town_hud.refresh_chat()
 
 
 func _notice(message: String) -> void:
-	var layer := get_node_or_null("TownHud")
-	PixelUI.show_toast(layer if layer != null else self, message, PixelUI.GOLD)
+	_town_hud.notice(message)
 
 
 func _on_raid_reward(gold: int, gems: int) -> void:
@@ -1065,8 +882,7 @@ func _on_raid_reward(gold: int, gems: int) -> void:
 
 
 func _toast(message: String) -> void:
-	var layer := get_node_or_null("TownHud")
-	PixelUI.show_toast(layer if layer != null else self, message, PixelUI.RED)
+	_town_hud.toast(message)
 
 
 # ---------------------------------------------------------------- chat
@@ -1078,44 +894,10 @@ func _open_chat(channel: String = "global") -> void:
 	_chat_win.open_chat(channel)
 
 
-# ---------------------------------------------------------------- other players
-func _sync_remote_nodes() -> void:
-	for id in _remote_nodes.keys():
-		if not NetworkManager.remote_players.has(id):
-			_remote_nodes[id].queue_free()
-			_remote_nodes.erase(id)
-	for id in NetworkManager.remote_players.keys():
-		if _remote_nodes.has(id):
-			continue
-		var state: Dictionary = NetworkManager.remote_players[id]
-		var avatar := Node2D.new()
-		avatar.name = "Remote_%d" % int(id)
-		avatar.position = state["pos"]
-		avatar.add_child(_shadow(10.0))
-		var sprite := AnimatedSprite2D.new()
-		sprite.name = "Sprite"
-		var frames_path := VOCATION_FRAMES % str(state["vocation"])
-		if not ResourceLoader.exists(frames_path):
-			frames_path = VOCATION_FRAMES % "knight"
-		sprite.sprite_frames = load(frames_path)
-		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		sprite.offset = Vector2(0, -14)
-		sprite.play("idledown")
-		Outfits.apply(sprite, ApiClient.outfit_catalog, str(state.get("outfit", "")))
-		avatar.add_child(sprite)
-		avatar.add_child(_name_tag(str(state["name"]), VOCATION_COLORS.get(str(state["vocation"]), Color.WHITE), -50))
-		add_child(avatar)
-		_remote_nodes[id] = avatar
-	_refresh_hud()
-
 
 ## Puts the outfits on again: this character's and everyone else's in town.
 func apply_outfits() -> void:
-	if player != null and is_instance_valid(player):
-		Outfits.apply(player.get_node_or_null("%PlayerTexture") as CanvasItem, ApiClient.outfit_catalog, ApiClient.worn_outfit)
-	for id in _remote_nodes.keys():
-		var state: Dictionary = NetworkManager.remote_players.get(id, {})
-		Outfits.apply(_remote_nodes[id].get_node_or_null("Sprite") as CanvasItem, ApiClient.outfit_catalog, str(state.get("outfit", "")))
+	_remote_players.apply_outfits()
 
 
 func _on_outfit_changed(player_id: int, outfit: String) -> void:
@@ -1124,14 +906,4 @@ func _on_outfit_changed(player_id: int, outfit: String) -> void:
 	apply_outfits()
 
 
-func _update_remote_nodes(delta: float) -> void:
-	for id in _remote_nodes.keys():
-		if not NetworkManager.remote_players.has(id):
-			continue
-		var target: Vector2 = NetworkManager.remote_players[id]["pos"]
-		var node: Node2D = _remote_nodes[id]
-		node.position = node.position.lerp(target, clampf(delta * 10.0, 0.0, 1.0))
-		var anim := str(NetworkManager.remote_players[id].get("anim", ""))
-		var sprite := node.get_node_or_null("Sprite") as AnimatedSprite2D
-		if sprite != null and not anim.is_empty() and sprite.sprite_frames.has_animation(anim) and sprite.animation != anim:
-			sprite.play(anim)
+
