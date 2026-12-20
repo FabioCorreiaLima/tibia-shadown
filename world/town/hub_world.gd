@@ -18,6 +18,11 @@ const TALK_DISTANCE := 62.0
 ## away from the portal or pressing Cancelar stops it.
 const DEPARTURE_SECONDS := 3.0
 const DEPARTURE_REACH := 140.0
+## What the player can talk to right now (the "kind" key of _nearby).
+const NEARBY_DEPARTURE := "departure"
+const NEARBY_NPC := "npc"
+const NEARBY_PORTAL := "portal"
+const NEARBY_PLAYER := "player"
 const VOCATION_FRAMES := "res://entities/player/animations/%s.tres"
 const NPC_FRAMES := "res://entities/npcs/animations/%s.tres"
 const VOCATION_COLORS := {
@@ -377,7 +382,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _update_nearby() -> void:
 	var best: Dictionary = {}
 	if not _departure.is_empty():
-		best = {"kind": "departure"}
+		best = {"kind": NEARBY_DEPARTURE}
 		if best.hash() != _nearby.hash():
 			_nearby = best
 			_town_hud.talk_button.text = "  Cancelar saída  "
@@ -388,9 +393,9 @@ func _update_nearby() -> void:
 		var dist := player.global_position.distance_to(entry["node"].global_position)
 		if dist < best_dist:
 			best_dist = dist
-			best = {"kind": "npc", "data": entry["data"]}
+			best = {"kind": NEARBY_NPC, "data": entry["data"]}
 	if _portal != null and player.global_position.distance_to(_portal.global_position) < TALK_DISTANCE + 10.0:
-		best = {"kind": "portal"}
+		best = {"kind": NEARBY_PORTAL}
 	if best.is_empty():
 		# Nobody else to talk to: offer a duel to the closest character in reach.
 		var near_dist := TALK_DISTANCE
@@ -400,16 +405,16 @@ func _update_nearby() -> void:
 			var dist := player.global_position.distance_to(pos)
 			if dist < near_dist:
 				near_dist = dist
-				best = {"kind": "player", "id": int(id), "name": str(state.get("name", ""))}
+				best = {"kind": NEARBY_PLAYER, "id": int(id), "name": str(state.get("name", ""))}
 	if best.hash() == _nearby.hash():
 		return
 	_nearby = best
 	if _nearby.is_empty():
 		_town_hud.talk_button.visible = false
-	elif _nearby["kind"] == "portal":
+	elif _nearby["kind"] == NEARBY_PORTAL:
 		_town_hud.talk_button.text = "  Entrar no portal  "
 		_town_hud.talk_button.visible = true
-	elif _nearby["kind"] == "player":
+	elif _nearby["kind"] == NEARBY_PLAYER:
 		_town_hud.talk_button.text = "  Desafiar %s  " % str(_nearby["name"])
 		_town_hud.talk_button.visible = true
 	else:
@@ -421,11 +426,11 @@ func _update_nearby() -> void:
 func _interact() -> void:
 	if _nearby.is_empty():
 		return
-	if _nearby["kind"] == "departure":
+	if _nearby["kind"] == NEARBY_DEPARTURE:
 		cancel_departure()
-	elif _nearby["kind"] == "portal":
+	elif _nearby["kind"] == NEARBY_PORTAL:
 		open_portal()
-	elif _nearby["kind"] == "player":
+	elif _nearby["kind"] == NEARBY_PLAYER:
 		open_duel_invite(int(_nearby["id"]))
 	else:
 		open_npc(str(_nearby["data"]["id"]))
