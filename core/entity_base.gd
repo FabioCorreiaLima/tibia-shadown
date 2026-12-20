@@ -9,53 +9,18 @@ class_name EntityBase
 signal health_changed(current_health: float, maximum_health: float)
 signal entity_died(entity: EntityBase)
 
-@export var base_max_health: float = 100.0:
-	get:
-		return _health_node.max_health if _health_node != null else _own_max_health
-	set(value):
-		if _health_node != null:
-			_health_node.max_health = value
-		else:
-			_own_max_health = value
-@export var base_max_mana: float = 100.0:
-	get:
-		return mana.max_mana
-	set(value):
-		mana.max_mana = value
-@export var base_movement_speed: float = 80.0:
-	get:
-		return stats.base_movement_speed
-	set(value):
-		stats.base_movement_speed = value
-@export var base_defense: float = 0.0:
-	get:
-		return stats.base_defense
-	set(value):
-		stats.base_defense = value
-@export var mana_regeneration: float = 0.0:
-	get:
-		return mana.regeneration_per_second
-	set(value):
-		mana.regeneration_per_second = value
-@export var faction: StringName = &"neutral"
-@export var immune_elements: PackedInt32Array = PackedInt32Array():
-	get:
-		return stats.immune_elements
-	set(value):
-		stats.immune_elements = value
-## A barra da cena. Quem desenha é o HealthBarComponent, criado no _ready.
-@export var health_bar: ProgressBar
-@export var visual_root: CanvasItem
-
 ## Components every entity has. Created here, so no scene needs to add them.
 var stats: StatsComponent = StatsComponent.new()
 ## Desenha a barra de vida. Fica null quando a entidade não tem barra.
-var health_bar_component: HealthBarComponent = null
+var health_bar: ProgressBar
+var visual_root: CanvasItem
+
 var mana: ManaComponent = ManaComponent.new()
 var state_machine: StateMachine = StateMachine.new()
 
 ## Life. With a HealthComponent child (the player and the animated monsters)
 ## it reads and writes that component, so there is one source.
+## If no HealthComponent exists, falls back to local storage (legacy path).
 var current_health: float:
 	get:
 		return _health_node.current_health if _health_node != null else _own_health
@@ -64,39 +29,16 @@ var current_health: float:
 			_health_node.current_health = value
 		else:
 			_own_health = value
-var current_mana: float:
+var base_max_health: float:
 	get:
-		return mana.current_mana
+		return _health_node.max_health if _health_node != null else _own_max_health
 	set(value):
-		mana.current_mana = value
-var state: StateMachine.State:
-	get:
-		return state_machine.current_state
-var base_damage_multiplier: float:
-	get:
-		return stats.base_damage_multiplier
-	set(value):
-		stats.base_damage_multiplier = value
-var base_movement_multiplier: float:
-	get:
-		return stats.base_movement_multiplier
-	set(value):
-		stats.base_movement_multiplier = value
-## Results after buffs, read only.
-var damage_multiplier: float:
-	get:
-		return stats.damage_multiplier
-var movement_multiplier: float:
-	get:
-		return stats.movement_multiplier
-var bonus_defense: float:
-	get:
-		return stats.bonus_defense
+		if _health_node != null:
+			_health_node.max_health = value
+		else:
+			_own_max_health = value
 
 var _is_dead: bool = false
-var _health_node: HealthComponent = null
-var _own_health: float = 0.0
-var _own_max_health: float = 100.0
 
 
 func _init() -> void:
@@ -128,7 +70,7 @@ func is_dead() -> bool:
 
 
 ## Damage before defense: the DamageCalculator takes off defense and
-## immunities, then apply_damage removes the rest from life.
+## immunities, then the HealthComponent (or local fallback) applies it.
 func take_damage(amount: float, element: int = -1) -> float:
 	if _is_dead or amount <= 0.0:
 		return 0.0
@@ -137,6 +79,7 @@ func take_damage(amount: float, element: int = -1) -> float:
 
 
 ## Removes damage that was already calculated (defense and immunities done).
+## Delegates to HealthComponent when present, otherwise uses local storage.
 func apply_damage(amount: float) -> float:
 	if _is_dead or amount <= 0.0:
 		return 0.0
@@ -144,6 +87,7 @@ func apply_damage(amount: float) -> float:
 		# The HealthComponent reports the change, handles death and the hit effect.
 		_health_node.damage(amount)
 		return amount
+	var previous := current_health
 	current_health = maxf(current_health - amount, 0.0)
 	_update_health_bar()
 	health_changed.emit(current_health, base_max_health)
