@@ -171,7 +171,7 @@ func _check_town() -> void:
 	else:
 		shop[0].queue_free()
 	await _frames(2)
-	town.open_portal()
+	town.windows.portal.open_portal()
 	await _frames(3)
 	var portal := _last_modal(town)
 	if portal == null or portal.find_children("Stage_*", "", true, false).size() < 5:

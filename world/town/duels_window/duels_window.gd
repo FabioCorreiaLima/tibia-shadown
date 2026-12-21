@@ -1,14 +1,6 @@
 class_name DuelsWindow
-extends RefCounted
+extends TownWindow
 ## Ranked duels: invites, the duel table and duel results with the replay.
-
-const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
-
-var _hub: Node
-
-
-func _init(hub: Node) -> void:
-	_hub = hub
 
 
 const DUEL_REASONS := {
@@ -94,7 +86,7 @@ func show_duel_result(duel: Dictionary) -> Node:
 	var shell: Dictionary = _hub.open_modal("Duelo ranqueado", "", Vector2(520, 520))
 	var replay := DuelReplay.new()
 	replay.name = "DuelReplay"
-	replay.setup(duel, int(ApiClient.active_player.get("id", 0)) if ApiClient.has_active_player() else 0)
+	replay.setup(duel, _own_id())
 	shell["body"].add_child(replay)
 	var skip := PixelUI.make_button("Pular", Vector2(0, 40), false)
 	skip.name = "SkipDuel"
@@ -150,7 +142,7 @@ func show_duel_table(list: VBoxContainer, data: Dictionary) -> void:
 	if items.is_empty():
 		list.add_child(PixelUI.make_label("Ninguém duelou nesta temporada ainda.", 14, PixelUI.MUTED_TEXT, true))
 		return
-	var own_id := int(ApiClient.active_player.get("id", 0)) if ApiClient.has_active_player() else 0
+	var own_id := _own_id()
 	var position := 0
 	for line in items:
 		position += 1

@@ -46,7 +46,6 @@ func _run() -> void:
 		await _frames(2)
 		_check(not button.visible, "hidden away from the camp when not training")
 		town._training.set_active(true)
-		town._refresh_idle_button()
 		_check(button.visible and button.text == "Começar treino parado", "at the camp it offers to start")
 		town._training.set_active(false)
 		api.set_idle_training({"training": true, "elapsedSeconds": 3600, "experienceReady": 6, "rules": rules})
@@ -58,7 +57,7 @@ func _run() -> void:
 				stage = s
 		town.begin_departure(stage)
 		await _frames(2)
-		_check(town._departure.is_empty(), "the portal waits until training is collected")
+		_check(not town.is_departing(), "the portal waits until training is collected")
 	api.set_idle_training({})
 	api.active_player = {}
 	api.token = ""

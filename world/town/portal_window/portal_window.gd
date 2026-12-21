@@ -1,16 +1,10 @@
 class_name PortalWindow
-extends RefCounted
+extends TownWindow
 ## Portal window: one tab per kind of trip, stage cards, danger level choice.
 
-const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 
-var _hub: Node
 ## Danger level the player last picked for each stage, by stage id.
 var _danger_choice: Dictionary = {}
-
-
-func _init(hub: Node) -> void:
-	_hub = hub
 
 
 ## The portal has one button per kind of trip: Caçar for the hunting

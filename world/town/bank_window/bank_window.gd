@@ -1,18 +1,9 @@
 class_name BankWindow
-extends RefCounted
+extends TownWindow
 ## Bank window: deposit and withdraw gold.
 
-const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 
-var _hub: Node
-
-
-func _init(hub: Node) -> void:
-	_hub = hub
-
-
-func open_bank(shell: Dictionary) -> void:
-	shell["close"].call()
+func open_bank() -> void:
 	var bank: Dictionary = _hub.open_modal("Banco", "", Vector2(480, 560))
 	var body: VBoxContainer = bank["body"]
 	var info := PixelUI.make_label("", 17, PixelUI.LIGHT_TEXT, true)

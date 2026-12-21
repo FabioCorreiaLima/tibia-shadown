@@ -70,7 +70,7 @@ func _run() -> void:
 				texts += (label as Label).text + "\n"
 		_check(texts.contains("Materiais: Cristal Flamejante"), "the row lists the materials, got %s" % texts)
 		_check(texts.contains("Vai na arma"), "the row says which item gets it")
-	_check(town.time_left_text(7500) == "2 h 05 min", "time left text")
+	_check(town.windows.enchantments.time_left_text(7500) == "2 h 05 min", "time left text")
 	api.set_enchantments({"active": []})
 	await _frames(2)
 	if _failures.is_empty():

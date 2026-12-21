@@ -1,0 +1,104 @@
+extends SceneTree
+## The town's top panel, its timers, how other players are drawn and the talk
+## key while a window is open.
+##
+## Run: godot --headless --path . --audio-driver Dummy --script res://tests/town_hud_test.gd
+## Prints "TOWN_HUD_TEST_PASSED" and exits 0 on success.
+
+const TOWN := "res://world/town/hub_world.tscn"
+
+var _failures: Array[String] = []
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(ok: bool, label: String) -> void:
+	if not ok:
+		_failures.append(label)
+		printerr("TOWN_HUD_TEST_FAILED: ", label)
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _run() -> void:
+	await process_frame
+	var api: Node = root.get_node("ApiClient")
+	api.gems = 7
+	api.set_daily_creature({"day": "2026-12-21", "creature": {"name": "Lobo", "family": "wolf", "experienceMultiplier": 2}})
+	_check(change_scene_to_file(TOWN) == OK, "town opens")
+	await _frames(6)
+	var town := current_scene
+	_check_panel(town)
+	_check_timers(town)
+	await _check_remote_players(town)
+	await _check_talk_key(town)
+	if _failures.is_empty():
+		print("TOWN_HUD_TEST_PASSED")
+	quit(0 if _failures.is_empty() else 1)
+
+
+func _check_panel(town: Node) -> void:
+	var hud := town.get_node("TownHud") as CanvasLayer
+	_check(hud.layer == 3, "the HUD stays on layer 3, got %d" % hud.layer)
+	var texts := ""
+	for label in hud.find_children("*", "Label", true, false):
+		texts += (label as Label).text + "\n"
+	_check(texts.contains(" nv "), "the panel shows name, vocation and level")
+	_check(texts.contains("Modo solo"), "without an account the panel says solo mode")
+	_check(texts.contains("7 gemas"), "gems already known show at once")
+	_check(texts.contains("Criatura do dia: Lobo, experiência x2"), "the creature already known shows at once")
+
+
+func _check_timers(town: Node) -> void:
+	var events := town.find_child("EventRefreshTimer", true, false) as Timer
+	_check(events != null and events.timeout.get_connections().size() > 0, "the event timer does something")
+	var idle := town.find_child("IdleTrainingTimer", true, false) as Timer
+	_check(idle != null and idle.timeout.get_connections().size() > 0, "the idle training text is counted on")
+
+
+func _check_remote_players(town: Node) -> void:
+	var net: Node = root.get_node("NetworkManager")
+	net.remote_players[88] = {"pos": Vector2(300, 300), "name": "Bia", "vocation": "druid", "anim": ""}
+	net.players_changed.emit()
+	await _frames(1)
+	var avatar := town.find_child("Remote_88", true, false)
+	_check(avatar != null, "another player shows up")
+	if avatar != null:
+		_check((avatar.get_parent() as CanvasItem).y_sort_enabled, "other players are sorted by height on screen")
+	net.remote_players.erase(88)
+	net.players_changed.emit()
+	await _frames(2)
+	_check(town.find_child("Remote_88", true, false) == null, "a player who left goes away")
+
+
+## Opening the shop closes the talk: the talk key must stay off for the shop.
+func _check_talk_key(town: Node) -> void:
+	town.player.global_position = (town.get_node("NPCs/NPC_smith") as Node2D).global_position + Vector2(0, 20)
+	await _frames(3)
+	town.open_npc("smith")
+	await _frames(2)
+	(town.find_child("TradeButton", true, false) as Button).pressed.emit()
+	await _frames(3)
+	var before := town.get_child_count()
+	_press_talk_key()
+	await _frames(2)
+	_check(town.get_child_count() == before, "the talk key does nothing while the shop is open")
+	for child in town.get_children():
+		if child.get("merchant") == "smith":
+			child.queue_free()
+	await _frames(2)
+	_press_talk_key()
+	await _frames(2)
+	_check(town.find_child("TradeButton", true, false) != null, "the talk key works again after the shop closes")
+
+
+func _press_talk_key() -> void:
+	var event := InputEventKey.new()
+	event.keycode = KEY_E
+	event.pressed = true
+	root.push_input(event)

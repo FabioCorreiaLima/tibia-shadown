@@ -37,7 +37,7 @@ func _run() -> void:
 	})
 	_check(api.danger_unlocked_for("dark_forest") == 2 and api.danger_unlocked_for("poison_swamp") == 0, "unlocked levels stored")
 	var town := current_scene
-	town.open_portal()
+	town.windows.portal.open_portal()
 	await _frames(2)
 	var forest := root.find_child("Stage_dark_forest", true, false)
 	var danger: Button = forest.find_child("Danger", true, false) if forest != null else null

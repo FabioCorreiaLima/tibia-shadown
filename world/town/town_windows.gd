@@ -1,0 +1,33 @@
+class_name TownWindows
+extends RefCounted
+## Every window of the town, one of each. To add one: create
+## world/town/<name>_window/<name>_window.gd extending TownWindow, then a line
+## here and one in _init().
+
+var npc: NpcWindow
+var bank: BankWindow
+var bestiary: BestiaryWindow
+var chat: ChatWindow
+var duels: DuelsWindow
+var enchantments: EnchantmentsWindow
+var forge: ForgeWindow
+var guild: GuildWindow
+var market: MarketWindow
+var outfits: OutfitsWindow
+var portal: PortalWindow
+var ranking: RankingWindow
+
+
+func _init(hub: Node) -> void:
+	npc = NpcWindow.new(hub)
+	bank = BankWindow.new(hub)
+	bestiary = BestiaryWindow.new(hub)
+	chat = ChatWindow.new(hub)
+	duels = DuelsWindow.new(hub)
+	enchantments = EnchantmentsWindow.new(hub)
+	forge = ForgeWindow.new(hub)
+	guild = GuildWindow.new(hub)
+	market = MarketWindow.new(hub)
+	outfits = OutfitsWindow.new(hub)
+	portal = PortalWindow.new(hub)
+	ranking = RankingWindow.new(hub)

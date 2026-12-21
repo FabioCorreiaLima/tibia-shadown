@@ -1,21 +1,14 @@
 class_name MarketWindow
-extends RefCounted
+extends TownWindow
 ## The player market window: buy offers from other players, put bag items on
-## sale and take back your own offers. HubWorld opens it through open_market().
+## sale and take back your own offers.
 
-const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 
-var _hub: Node
 var _market_body: VBoxContainer = null
 var _market_status: Label = null
 ## Grows every time a view starts, so an answer that arrives after the player
 ## moved to another tab is dropped instead of drawn into the wrong one.
 var _view_token := 0
-
-
-func _init(hub: Node) -> void:
-	_hub = hub
-
 
 
 static func market_error_text(code: String) -> String:
@@ -148,7 +141,7 @@ func _market_buy_view(search: String = "") -> void:
 	if not answer.ok:
 		_market_body.add_child(PixelUI.make_label(market_error_text(str(answer.get("code", ""))), 14, PixelUI.MUTED_TEXT, true))
 		return
-	var own_id := int(ApiClient.active_player.get("id", 0)) if ApiClient.has_active_player() else 0
+	var own_id := _own_id()
 	var offers := []
 	for listing in (answer.data.get("items", []) as Array):
 		if listing is Dictionary and int(listing.get("sellerId", 0)) != own_id and ItemDatabase.has(str(listing.get("itemKey", ""))):

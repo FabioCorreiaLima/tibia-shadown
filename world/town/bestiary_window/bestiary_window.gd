@@ -1,18 +1,9 @@
 class_name BestiaryWindow
-extends RefCounted
-## Bestiary window and the daily reward claim.
-
-const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
-
-var _hub: Node
+extends TownWindow
+## Bestiary window: every boss, where it lives and its story.
 
 
-func _init(hub: Node) -> void:
-	_hub = hub
-
-
-func open_bestiary(shell: Dictionary) -> void:
-	shell["close"].call()
+func open_bestiary() -> void:
 	var book: Dictionary = _hub.open_modal("Chefões", "O que o Caçador Davi já enfrentou", Vector2(620, 820))
 	var body: VBoxContainer = book["body"]
 	var scroll := ScrollContainer.new()
@@ -58,13 +49,3 @@ func _boss_card(boss: BossData) -> Control:
 	if not boss.lore.is_empty():
 		text.add_child(PixelUI.make_label(boss.lore, 13, PixelUI.MUTED_TEXT, true))
 	return panel
-
-
-func claim_daily(shell: Dictionary) -> void:
-	var gained: int = await PlayerInventory.claim_daily()
-	if not is_instance_valid(shell["layer"]):
-		return
-	if gained > 0:
-		PixelUI.show_toast(shell["layer"], "Você recebeu %d de ouro. Volte amanhã!" % gained, PixelUI.GREEN)
-	else:
-		PixelUI.show_toast(shell["layer"], "Você já pegou a recompensa de hoje.", PixelUI.MUTED_TEXT)

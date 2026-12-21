@@ -1,14 +1,6 @@
 class_name ChatWindow
-extends RefCounted
+extends TownWindow
 ## Chat window opened from the town: global and guild channels.
-
-const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
-
-var _hub: Node
-
-
-func _init(hub: Node) -> void:
-	_hub = hub
 
 
 const CHAT_CHANNELS := [["global", "Global"], ["guild", "Guilda"]]
@@ -44,7 +36,7 @@ func open_chat(channel: String = "global") -> void:
 		manage.name = "GuildManageButton"
 		manage.pressed.connect(func() -> void:
 			shell["close"].call()
-			_hub.open_guild()
+			_hub.windows.guild.open_guild()
 		)
 		body.add_child(manage)
 	var history := PixelUI.make_label("", 14, PixelUI.LIGHT_TEXT, false)

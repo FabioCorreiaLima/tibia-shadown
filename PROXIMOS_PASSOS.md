@@ -64,15 +64,15 @@ para os monstros importados, faça `_target()` usar `_find_target()`. Isso muda
 o comportamento, então combine com o Fabio antes e teste com uma magia de
 provocação.
 
-### 3.3 Cidade: o que sobrou no `hub_world.gd`
+### 3.3 Cidade: `hub_world.gd` dividido — feito
 
-Ainda ficam lá a montagem do mapa e dos NPCs, o HUD, a conversa com NPCs, a
-contagem do portal e os outros jogadores. Bons candidatos para extrair:
-- o HUD (`_build_hud` e os `_on_*` que o atualizam), para `world/town/town_hud/`;
-- os outros jogadores (`_sync_remote_nodes` e funções vizinhas).
+O `hub_world.gd` foi para cerca de 420 linhas: monta a cidade, liga os sinais e
+repassa pedidos às partes (veja "Cidade" em `ARQUITETURA_PROJETO.md`).
+`tests/town_hud_test.gd` cobre o painel, os timers, a ordem de desenho dos
+outros jogadores e a tecla de conversar.
 
-Use o mesmo molde das janelas: um script novo que recebe a cidade, e a cidade
-mantém os mesmos nomes para os testes.
+As janelas herdam de `TownWindow` e ficam em `town.windows`; a cidade não repassa
+mais chamadas, e os testes falam direto com elas.
 
 ### 3.4 Respostas tipadas da API (Fase 2, aos poucos)
 

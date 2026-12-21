@@ -41,7 +41,7 @@ func _run() -> void:
 	await _frames(6)
 	var town := current_scene
 	inventory.bag = [{"id": "potion_health", "qty": 1}]
-	town.open_market("sell")
+	town.windows.market.open_market("sell")
 	await _frames(3)
 	var sell: Button = town.find_child("MarketSellItem_potion_health", true, false)
 	_check(sell != null, "each bag item can be put on sale")
@@ -52,8 +52,8 @@ func _run() -> void:
 		_check(town.find_child("MarketPrice", true, false) != null, "the sale asks for a price")
 		var payout: Label = town.find_child("MarketPayout", true, false)
 		_check(payout != null and payout.text.contains("9 ouro"), "it shows what the seller receives")
-	_check(town.market_offer_text({"itemKey": "potion_health", "quantity": 2, "price": 15, "currency": "gems"}).ends_with("x2 por 15 gemas"), "an offer reads with its quantity and price")
-	_check(town.market_error_text("LISTING_GONE") == "Essa oferta já saiu do mercado.", "error text in Portuguese")
+	_check(town.windows.market.market_offer_text({"itemKey": "potion_health", "quantity": 2, "price": 15, "currency": "gems"}).ends_with("x2 por 15 gemas"), "an offer reads with its quantity and price")
+	_check(town.windows.market.market_error_text("LISTING_GONE") == "Essa oferta já saiu do mercado.", "error text in Portuguese")
 	inventory.bag = saved_bag
 	if _failures.is_empty():
 		print("PLAYER_MARKET_TEST_PASSED")
