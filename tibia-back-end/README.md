@@ -237,6 +237,7 @@ que se roda à mão.
 | 026 | gemas em `home_account.coins` (por conta) e `home_gold_ledger`, código de senha em `home_customuser`; as `game_*` antigas ficam paradas |
 | 027 | fases em `home_location`, monstros em `home_monster`, partidas em `home_pvecombatlog`; as `game_stage*` ficam paradas. Gerada por `tools/content/build_stages_migration.py` |
 | 028 | talentos em `home_player_talent`; o save deixa de ser um JSON e `game_player_state` fica parada |
+| 029 | confere as cópias e apaga as 8 tabelas `game_*` e a `home_stage_danger` |
 
 ### Render com o Blueprint (recomendado)
 

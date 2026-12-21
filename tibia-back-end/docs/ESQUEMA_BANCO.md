@@ -136,8 +136,8 @@ de `home_item` (só os que nenhuma linha usa mais). Poções, corda e tocha fica
 `home_content_version`. Não dá para desfazer linha a linha: volte pelo backup do Neon
 feito antes (`migrations/undo/025_undo.sql`).
 
-**Migração 026** (gemas e código de senha nas tabelas `home_*`, ainda não aplicada no
-Neon): as gemas passam a ser `home_account.coins`, que já existia: um saldo por conta, dividido
+**Migração 026** (gemas e código de senha nas tabelas `home_*`, aplicada em
+2026-12-21): as gemas passam a ser `home_account.coins`, que já existia: um saldo por conta, dividido
 pelos personagens. As `coins` que a conta já tinha ficam e são somadas (linha `site_coins` no
 histórico). Acrescenta `home_gold_ledger.currency
 varchar(8)! default 'gold'` (o histórico passa a guardar ouro e gemas; o índice único
@@ -149,7 +149,7 @@ abertos na hora não são copiados (valem 30 minutos; é só pedir outro). As ta
 a migração que apaga as `game_*`. Onde as notas acima falam em `game_gem_ledger`, hoje
 leia `home_gold_ledger` com `currency = 'gems'`. Desfazer: `migrations/undo/026_undo.sql`.
 
-**Migração 027** (fases nas tabelas `home_*`, ainda não aplicada no Neon; gerada por
+**Migração 027** (fases nas tabelas `home_*`, aplicada em 2026-12-21; gerada por
 `tools/content/build_stages_migration.py`): cada fase vira um lugar (`home_location`) da
 cidade nova `Shadown` (`home_city`); os 51 monstros e 19 chefes do jogo entram em
 `home_monster` (`race = 'boss'` nos chefes) e `home_locationmonster` diz quais vivem em cada
@@ -164,13 +164,19 @@ na hora precisa ser recomeçada. `game_stage`, `game_stage_run`, `game_stage_pro
 `game_stage_open_run` e `home_stage_danger` ficam paradas, sem uso, até serem apagadas.
 Desfazer: `migrations/undo/027_undo.sql`.
 
-**Migração 028** (o save do personagem, ainda não aplicada no Neon): cria
+**Migração 028** (o save do personagem, aplicada em 2026-12-21): cria
 `home_player_talent`, com os talentos que cada personagem pegou, e copia para ela os talentos
 da vocação dele no save. Magias liberadas no save vão para `home_spellsplayer`. O resto do
 save já tinha lugar: nível, experiência e vocação em `home_player`, mochila e equipamentos nas
 tabelas de itens, ouro em `home_player.balance`. A rota `/players/:id/state` passa a montar o
 save a partir dessas tabelas. `game_player_state` fica parada, sem uso, até ser apagada.
 Desfazer: `migrations/undo/028_undo.sql`.
+
+**Migração 029** (fim das tabelas `game_*`, ainda não aplicada no Neon): confere mais uma
+vez se as cópias estão completas e apaga as 8 tabelas `game_*` e a `home_stage_danger`. Se
+faltar algo, não apaga nada. Também atualiza o texto do Inferno de Lich em `home_location`.
+As notas das migrações acima falam nas tabelas `game_*` porque elas existiam na época.
+Desfazer: `migrations/undo/029_undo.sql` e depois 028, 027 e 026, nessa ordem.
 
 ## Como ler
 
@@ -188,9 +194,8 @@ Desfazer: `migrations/undo/028_undo.sql`.
 - Conteúdo do jogo (itens, vocações, magias, talentos, monstros...) vai nas
   tabelas `home_*`. Se faltar algo, crie ou altere uma tabela `home_*`,
   preferindo coluna ou tabela nova a mudar o que já existe.
-- Nenhuma tabela `game_*` é mais usada: gemas e código de senha foram para `home_*` na 026,
-  fases e histórico na 027 e o save na 028. As antigas ficam só como cópia até serem apagadas.
-  Não crie outra `game_*`.
+- Toda tabela do jogo começa com `home_`. As antigas `game_*` saíram nas migrações 026 a 029;
+  não crie outra.
 - Antes de qualquer mudança no banco: backup (uma branch no Neon), mostrar ao
   Fabio exatamente o que muda e esperar o sim. A API aplica as migrações ao
   ser publicada.
@@ -210,7 +215,7 @@ home_city ─1:N─ home_location ─1:N─ home_locationmonster ──> home_mo
 home_location ─1:N─ home_npc ─1:1─ home_npcitemssells / home_npcitemsbuys (itens em jsonb)
 ```
 
-## Tabelas do jogo novo (`game_*`) e da API
+## Controle da API
 
 ### api_schema_migrations
 Quais arquivos de `migrations/` já rodaram. API: `database/migrate.ts`.
@@ -218,17 +223,6 @@ Quais arquivos de `migrations/` já rodaram. API: `database/migrate.ts`.
 ```
 name text!, applied_at timestamptz!
 ```
-
-### game_stage, game_stage_open_run, game_stage_run, game_stage_progress
-Sem uso desde a migração 027: guardam a cópia de antes. Serão apagadas quando a última
-`game_*` sair.
-
-### game_player_state
-Sem uso desde a migração 028: guarda a cópia de antes. Será apagada com as outras `game_*`.
-
-### game_gem_wallet, game_gem_ledger, game_password_reset
-Sem uso desde a migração 026: guardam a cópia de antes. Serão apagadas quando a última
-`game_*` sair.
 
 ## Contas e personagens (`home_*`)
 
@@ -521,7 +515,7 @@ Pagamentos de VIP e produtos. Sem API.
 id bigint!, product varchar(255)!, status varchar(20)!, amount numeric(10,2)!, transaction_date timestamptz!, payment_date timestamptz, qrcode text, payment_code text, payment_id text, vip_days int!, player_id bigint!, email_sent bool!, extra_data jsonb, vocation_applied bool!
 ```
 
-## Tarefas diárias, criatura do dia e perigo das fases (`home_*`)
+## Tarefas diárias e criatura do dia (`home_*`)
 
 ### home_daily_task
 As tarefas que a API pode sortear. Migração 012. API: daily-tasks.
@@ -545,10 +539,6 @@ As famílias de monstros que podem ser a criatura do dia (`family` é a do
 ```
 family varchar(32)!, game_order smallint!, name varchar(60)!, description text!, experience_multiplier numeric(4,2)!, active boolean!
 ```
-
-### home_stage_danger
-Sem uso desde a migração 027 (o perigo vencido sai de `home_pvecombatlog.danger`). Será
-apagada junto com as `game_*`.
 
 ### home_idle_training
 O treino parado aberto de cada personagem: 6 de experiência por hora, contando
