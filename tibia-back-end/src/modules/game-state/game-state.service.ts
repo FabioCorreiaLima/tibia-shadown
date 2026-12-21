@@ -1,59 +1,66 @@
 import { AppError } from "../../shared/errors.js";
 import type { PlayerService } from "../players/player.service.js";
-import type { GameState, GameStateRepository } from "./game-state.repository.js";
+import type { Player } from "../players/player.types.js";
+import type { GameStateRepository } from "./game-state.repository.js";
 import { sanitizeTalents } from "./talent-tree.js";
 
-/** Largest save the API accepts, so one client can't fill the database. */
+/** Largest save the API accepts, so one client can't tie up the server. */
 export const MAX_STATE_BYTES = 256 * 1024;
 
+/**
+ * The save, in the shape the game reads. It is put together from the tables
+ * each time: level, experience and vocation come from the character, never from
+ * what a game once sent.
+ */
 export class GameStateService {
   constructor(
     private readonly states: GameStateRepository,
     private readonly players: PlayerService,
   ) {}
 
-  async load(accountId: number, playerId: number): Promise<GameState | null> {
-    await this.players.getOwned(accountId, playerId);
-    return this.states.find(playerId);
+  async load(accountId: number, playerId: number) {
+    const player = await this.players.getOwned(accountId, playerId);
+    // Checked again on the way out: a character's level can also go down.
+    const talents = sanitizeTalents(await this.states.talents(playerId), player.level);
+    return { playerId, state: buildState(player, talents, await this.states.learnedSpells(playerId)) };
   }
 
-  async save(accountId: number, playerId: number, state: Record<string, unknown>): Promise<GameState> {
+  /** Keeps the talents of the save; everything else in it already lives on the server. */
+  async save(accountId: number, playerId: number, state: Record<string, unknown>) {
     const player = await this.players.getOwned(accountId, playerId);
     if (Buffer.byteLength(JSON.stringify(state)) > MAX_STATE_BYTES) {
       throw new AppError("Save is too large", 413, "PAYLOAD_TOO_LARGE");
     }
-    return this.states.save(playerId, withoutItems(cleanTalents(state, player.level)));
+    const spent = spentTalents(state, classOf(player));
+    if (spent !== undefined) await this.states.saveTalents(playerId, sanitizeTalents(spent, player.level));
+    return this.load(accountId, playerId);
   }
 }
 
-/**
- * The bag, the gear and the gold live in their own tables now, so a save no
- * longer keeps a copy of them that could disagree with the server's.
- */
-export function withoutItems(state: Record<string, unknown>): Record<string, unknown> {
-  const player = state.player;
-  if (!isObject(player) || !("inventory" in player)) return state;
-  const { inventory: _dropped, ...rest } = player;
-  return { ...state, player: rest };
+/** The game's name for the character's vocation. */
+function classOf(player: Player): string {
+  return (player.vocationName ?? "knight").toLowerCase();
+}
+
+function buildState(player: Player, talents: string[], spells: string[]) {
+  const progress = { level: player.level, xp: player.experience };
+  const className = classOf(player);
+  return {
+    player: {
+      current_class: className,
+      classes: { [className]: { ...progress, unlocked: true, unlocked_spells: spells, spent_talents: talents } },
+      stats: progress,
+    },
+  };
+}
+
+/** The talents a save lists for this class; undefined when it says nothing about them. */
+export function spentTalents(state: Record<string, unknown>, className: string): unknown {
+  const player = isObject(state.player) ? state.player : state;
+  const data = isObject(player.classes) ? player.classes[className] : undefined;
+  return isObject(data) ? data.spent_talents : undefined;
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-/**
- * Talents are checked against the tree and the character's level on the
- * server, so a save can't hold a talent without its parent or more talents
- * than the level pays for. Anything that doesn't fit is dropped, not refused.
- */
-export function cleanTalents(state: Record<string, unknown>, level: number): Record<string, unknown> {
-  const player = state.player;
-  const classes = isObject(player) ? player.classes : state.classes;
-  if (!isObject(classes)) return state;
-  for (const data of Object.values(classes)) {
-    if (isObject(data) && "spent_talents" in data) {
-      data.spent_talents = sanitizeTalents(data.spent_talents, level);
-    }
-  }
-  return state;
 }

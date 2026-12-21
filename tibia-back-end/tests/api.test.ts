@@ -97,7 +97,8 @@ describe("players, saves and stages", () => {
   });
 
   it("saves progress and the game's own save", async () => {
-    ({ app } = await buildTestApp());
+    const built = await buildTestApp();
+    app = built.app;
     const { token } = await register();
     const player = (await app.inject({ method: "POST", url: "/players", headers: auth(token), payload: { name: "Maga", vocationId: 2 } })).json();
 
@@ -120,14 +121,25 @@ describe("players, saves and stages", () => {
     const unknownField = await app.inject({ method: "PATCH", url: `/players/${player.id}/progress`, headers: auth(token), payload: { isAdmin: true } });
     expect(unknownField.statusCode).toBe(400);
 
-    const empty = await app.inject({ method: "GET", url: `/players/${player.id}/state`, headers: auth(token) });
-    expect(empty.statusCode).toBe(200);
-    expect(empty.json()).toEqual({ state: null });
-    const state = { current_class: "sorcerer", inventory: { bank_gold: 120 } };
-    const put = await app.inject({ method: "PUT", url: `/players/${player.id}/state`, headers: auth(token), payload: { state } });
-    expect(put.statusCode).toBe(200);
-    const got = await app.inject({ method: "GET", url: `/players/${player.id}/state`, headers: auth(token) });
-    expect(got.json().state).toEqual(state);
+    // The save is put together from the tables: a new character already has one.
+    const stateUrl = `/players/${player.id}/state`;
+    const read = async () => (await app.inject({ method: "GET", url: stateUrl, headers: auth(token) })).json().state.player;
+    const className = (await read()).current_class as string;
+    expect((await read()).classes[className]).toEqual({ level: 1, xp: 0, unlocked: true, unlocked_spells: [], spent_talents: [] });
+    const put = (spent: string[]) => app.inject({ method: "PUT", url: stateUrl, headers: auth(token), payload: { state: { player: {
+      meta_upgrade_currency: 999, inventory: { bank_gold: 120 }, stats: { level: 80 },
+      classes: { [className]: { level: 80, unlocked_spells: ["Exori"], spent_talents: spent } } } } } });
+    // Level, gold and spells of a save are not taken; talents only as far as the real level pays for them.
+    expect((await put(["vigor"])).statusCode).toBe(200);
+    expect((await read()).classes[className]).toEqual({ level: 1, xp: 0, unlocked: true, unlocked_spells: [], spent_talents: [] });
+    built.playerRepo.players.find((p) => p.id === player.id)!.level = 9;
+    expect((await put(["vigor", "ghost", "weapon_mastery", "berserker"])).json().state.player.classes[className].spent_talents).toEqual(["vigor", "weapon_mastery"]);
+    expect((await read()).classes[className].level).toBe(9);
+    // A save that says nothing about talents leaves them alone; an empty list takes them back.
+    await app.inject({ method: "PUT", url: stateUrl, headers: auth(token), payload: { state: {} } });
+    expect((await read()).classes[className].spent_talents).toEqual(["vigor", "weapon_mastery"]);
+    await put([]);
+    expect((await read()).classes[className].spent_talents).toEqual([]);
   });
 
   it("times stage runs on the server and respects level gates", async () => {

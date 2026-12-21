@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { cleanTalents } from "../src/modules/game-state/game-state.service.js";
+import { spentTalents } from "../src/modules/game-state/game-state.service.js";
 import { POINTS_PER_LEVELS, TALENT_NODES, sanitizeTalents, talentPointsForLevel } from "../src/modules/game-state/talent-tree.js";
 
 describe("talent tree", () => {
@@ -37,8 +37,11 @@ describe("talent tree", () => {
     expect(sanitizeTalents("vigor", 9)).toEqual([]);
   });
 
-  it("cleans every class in a saved game", () => {
-    const state = { player: { classes: { knight: { level: 30, spent_talents: ["vigor", "berserker"] }, druid: { level: 2 } } } };
-    expect(cleanTalents(state, 9)).toEqual({ player: { classes: { knight: { level: 30, spent_talents: ["vigor"] }, druid: { level: 2 } } } });
+  it("finds the talents of the character's own class in a save", () => {
+    const classes = { knight: { spent_talents: ["vigor"] }, druid: { level: 2 } };
+    expect(spentTalents({ player: { classes } }, "knight")).toEqual(["vigor"]);
+    expect(spentTalents({ classes }, "knight")).toEqual(["vigor"]);
+    expect(spentTalents({ player: { classes } }, "druid")).toBeUndefined();
+    expect(spentTalents({ player: "x" }, "knight")).toBeUndefined();
   });
 });

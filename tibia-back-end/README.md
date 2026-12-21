@@ -90,7 +90,7 @@ confirma ou volta junto (`inTransaction` em `database/unit-of-work.ts`).
 | POST | /players | sim | cria personagem com bolsa e equipamento vazios |
 | GET | /players/:id | sim | um personagem |
 | PATCH | /players/:id/progress | sim | salva vida e mana; nível, experiência, ouro e habilidades só baixam aqui (quem sobe é o servidor) |
-| GET/PUT | /players/:id/state | sim | save completo do jogo (`game_player_state`) |
+| GET/PUT | /players/:id/state | sim | o save, montado das tabelas do personagem; o PUT só grava os talentos (`home_player_talent`) |
 | GET | /players/:id/inventory | sim | bolsa |
 | GET | /players/:id/equipment | sim | equipamento |
 | GET | /players/:id/spells | sim | magias aprendidas |
@@ -236,6 +236,7 @@ que se roda à mão.
 | 018 | encantamentos: cria `home_enchantment` |
 | 026 | gemas em `home_account.coins` (por conta) e `home_gold_ledger`, código de senha em `home_customuser`; as `game_*` antigas ficam paradas |
 | 027 | fases em `home_location`, monstros em `home_monster`, partidas em `home_pvecombatlog`; as `game_stage*` ficam paradas. Gerada por `tools/content/build_stages_migration.py` |
+| 028 | talentos em `home_player_talent`; o save deixa de ser um JSON e `game_player_state` fica parada |
 
 ### Render com o Blueprint (recomendado)
 
