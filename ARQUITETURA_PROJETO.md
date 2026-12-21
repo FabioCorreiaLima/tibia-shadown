@@ -230,8 +230,9 @@ mas por enquanto não entram nas fases: lá só aparecem as magias da lista (com
 estrelas), e as melhorias antigas (machado, bigorna, velocidade) saíram das
 escolhas. As curas e buffs continuam nas listas das vocações para uso futuro.
 
-Câmera das fases (`world/arena/main.tscn`, `GameCamera`): zoom 2,5 em tela
-deitada (`landscape_zoom_vector`) e 2 com o celular em pé (`zoom_vector`).
+Câmera das fases (`world/arena/main.tscn`, `GameCamera`): zoom 1,6 em tela
+deitada (`landscape_zoom_vector`) e 1,3 com o celular em pé (`zoom_vector`).
+Ela para nas bordas do mapa (`set_bounds`, chamado pelo `ChurchStage`).
 Nos controles de toque das fases fica só o joystick: o pause é o do HUD e o
 dash só aparece na cidade.
 

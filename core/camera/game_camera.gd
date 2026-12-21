@@ -11,7 +11,11 @@ const ScreenScaleScript = preload("res://autoload/screen_scale.gd")
 const SMOOTHNESS = 20
 ## Window is "upright" from this height / width on (same as ScreenScale).
 const PORTRAIT_RATIO := 1.2
+## Screen pixels kept free above the map, so the panels at the top of the
+## screen never cover the player at the map's upper edge.
+const TOP_PANEL_HEIGHT := 150.0
 var target_position = Vector2.ZERO
+var _bounds := Rect2()
 
 func _ready() -> void:
 	make_current()
@@ -30,6 +34,24 @@ func _apply_zoom() -> void:
 		zoom = landscape_zoom_vector * (base / float(ScreenScaleScript.LANDSCAPE_HEIGHT))
 	else:
 		zoom = zoom_vector
+	_apply_bounds()
+
+
+## Stops the camera at the edges of the map (world pixels), so the empty space
+## outside it stays off the screen.
+func set_bounds(bounds: Rect2) -> void:
+	_bounds = bounds
+	_apply_bounds()
+
+
+func _apply_bounds() -> void:
+	if not _bounds.has_area():
+		return
+	limit_left = int(_bounds.position.x)
+	limit_right = int(_bounds.end.x)
+	limit_top = int(_bounds.position.y - TOP_PANEL_HEIGHT / zoom.y)
+	limit_bottom = int(_bounds.end.y)
+
 
 func _process(delta: float) -> void:
 	acquire_target()
