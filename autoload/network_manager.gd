@@ -37,6 +37,8 @@ signal duel_finished(duel: Dictionary)
 signal outfit_changed(player_id: int, outfit: String)
 
 const SEND_RATE := 10.0
+## Chat lines kept in memory.
+const CHAT_LOG_LIMIT := 100
 const RECONNECT_SECONDS := 3.0
 const OFFLINE_TEXT := "Sem conexão com o servidor. Espere reconectar."
 const STAGE_REPLY_SECONDS := 6.0
@@ -226,25 +228,11 @@ func _handle(m: Dictionary) -> void:
 				players_changed.emit()
 				_set_status("Conectado ao mundo")
 		"state":
-			# The server always sends the whole room, so this list replaces ours.
-			var seen := {}
-			var changed := false
-			for p in m.get("players", []):
-				var id := int(p.get("id", 0))
-				seen[id] = true
-				changed = _put(p) or changed
-			for id in remote_players.keys():
-				if not seen.has(id):
-					remote_players.erase(id)
-					changed = true
-			if changed:
-				players_changed.emit()
+			_replace_players(m.get("players", []))
 		"chat":
 			var channel := "guild" if str(m.get("channel", "global")) == "guild" else "global"
 			var entry := {"channel": channel, "name": str(m.get("name", "")).substr(0, 24), "text": str(m.get("text", "")).substr(0, 120)}
-			chat_log.append(entry)
-			if chat_log.size() > 100:
-				chat_log.pop_front()
+			_log_chat(entry)
 			var chat := get_node_or_null("/root/ChatManager")
 			if chat != null and chat.has_method("add_message"):
 				chat.add_message(channel, entry["name"], entry["text"])
@@ -266,14 +254,7 @@ func _handle(m: Dictionary) -> void:
 			_last_sent = {}
 			position_corrected.emit(Vector2(float(m.get("x", 0)), float(m.get("y", 0))))
 		"stage_recorded":
-			if m.has("gems"):
-				gems_updated.emit(int(m.get("gems", 0)))
-			if m.get("gold") != null:
-				ApiClient._set_gold(int(m.get("gold", 0)))
-			if m.has("level"):
-				ApiClient.apply_server_level(int(m.get("level", 1)), int(m.get("experience", 0)))
-			ApiClient.apply_items(m.get("items"))
-			stage_recorded.emit(m)
+			_on_stage_recorded(m)
 		"portal_countdown":
 			portal_countdown.emit(int(m.get("id", 0)), str(m.get("name", "")).substr(0, 24),
 				str(m.get("stageId", "")).substr(0, 64), clampf(float(m.get("seconds", 3)), 0.0, 10.0))
@@ -287,9 +268,7 @@ func _handle(m: Dictionary) -> void:
 			raid_ended.emit(bool(m.get("won", false)))
 		"system":
 			var notice := {"channel": "global", "name": "Aviso", "text": str(m.get("text", "")).substr(0, 160)}
-			chat_log.append(notice)
-			if chat_log.size() > 100:
-				chat_log.pop_front()
+			_log_chat(notice)
 			chat_received.emit("global", notice["name"], notice["text"])
 		"duel_invited":
 			duel_invited.emit(int(m.get("from", 0)), str(m.get("name", "")).substr(0, 24), int(m.get("level", 1)), DUEL_INVITE_SECONDS)
@@ -300,12 +279,7 @@ func _handle(m: Dictionary) -> void:
 		"duel_cancel":
 			duel_cancelled.emit(int(m.get("from", 0)))
 		"duel_result":
-			var duel = m.get("duel")
-			if duel is Dictionary:
-				var own := int(ApiClient.active_player.get("id", 0)) if ApiClient.has_active_player() else 0
-				if duel.get("goldBalance") != null and own > 0 and int(duel.get("winnerId", 0)) == own:
-					ApiClient._set_gold(int(duel.get("goldBalance", 0)))
-				duel_finished.emit(duel)
+			_on_duel_result(m.get("duel"))
 		"raid_reward":
 			if m.get("goldBalance") != null:
 				ApiClient._set_gold(int(m.get("goldBalance", 0)))
@@ -316,13 +290,59 @@ func _handle(m: Dictionary) -> void:
 			gems_updated.emit(int(m.get("gems", 0)))
 			_revive_reply = {"ok": true, "gems": int(m.get("gems", 0))}
 		"error":
-			var code := str(m.get("code", ""))
-			var text := str(ERROR_TEXT.get(code, "O servidor recusou: %s" % str(m.get("message", code))))
-			if code in ["LEVEL_TOO_LOW", "STAGE_LOCKED", "IN_STAGE", "NOT_IN_STAGE"] and _stage_reply.is_empty():
-				_stage_reply = {"ok": false, "message": text}
-			if code in ["NOT_ENOUGH_GEMS", "REVIVE_USED", "NOT_IN_STAGE"] and _revive_reply.is_empty():
-				_revive_reply = {"ok": false, "message": text, "code": code}
-			server_error.emit(text)
+			_on_error(m)
+
+
+func _replace_players(players: Array) -> void:
+	# The server always sends the whole room, so this list replaces ours.
+	var seen := {}
+	var changed := false
+	for p in players:
+		var id := int(p.get("id", 0))
+		seen[id] = true
+		changed = _put(p) or changed
+	for id in remote_players.keys():
+		if not seen.has(id):
+			remote_players.erase(id)
+			changed = true
+	if changed:
+		players_changed.emit()
+
+
+func _log_chat(entry: Dictionary) -> void:
+	chat_log.append(entry)
+	if chat_log.size() > CHAT_LOG_LIMIT:
+		chat_log.pop_front()
+
+
+## The server's word on a finished stage: gems, gold, level and items.
+func _on_stage_recorded(m: Dictionary) -> void:
+	if m.has("gems"):
+		gems_updated.emit(int(m.get("gems", 0)))
+	if m.get("gold") != null:
+		ApiClient._set_gold(int(m.get("gold", 0)))
+	if m.has("level"):
+		ApiClient.apply_server_level(int(m.get("level", 1)), int(m.get("experience", 0)))
+	ApiClient.apply_items(m.get("items"))
+	stage_recorded.emit(m)
+
+
+func _on_duel_result(duel: Variant) -> void:
+	if duel is Dictionary:
+		var own := int(ApiClient.active_player.get("id", 0)) if ApiClient.has_active_player() else 0
+		if duel.get("goldBalance") != null and own > 0 and int(duel.get("winnerId", 0)) == own:
+			ApiClient._set_gold(int(duel.get("goldBalance", 0)))
+		duel_finished.emit(duel)
+
+
+func _on_error(m: Dictionary) -> void:
+	var code := str(m.get("code", ""))
+	var text := str(ERROR_TEXT.get(code, "O servidor recusou: %s" % str(m.get("message", code))))
+	if code in ["LEVEL_TOO_LOW", "STAGE_LOCKED", "IN_STAGE", "NOT_IN_STAGE"] and _stage_reply.is_empty():
+		_stage_reply = {"ok": false, "message": text}
+	if code in ["NOT_ENOUGH_GEMS", "REVIVE_USED", "NOT_IN_STAGE"] and _revive_reply.is_empty():
+		_revive_reply = {"ok": false, "message": text, "code": code}
+	server_error.emit(text)
 
 
 func _put(p: Dictionary) -> bool:

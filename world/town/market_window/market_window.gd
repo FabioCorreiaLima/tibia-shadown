@@ -190,14 +190,8 @@ func _market_sell_form(item_key: String, have: int) -> void:
 	var item_name := str(ItemDatabase.get_item(item_key).get("name", item_key))
 	_market_body.add_child(PixelUI.make_label("Vender %s" % item_name, 16, PixelUI.GOLD, true))
 	var max_qty := mini(have, mini(ItemDatabase.max_stack(item_key), int(rules.get("maxQuantity", 100))))
-	var qty_input := SpinBox.new()
-	qty_input.name = "MarketQty"
-	qty_input.min_value = 1
-	qty_input.max_value = maxi(max_qty, 1)
-	qty_input.value = 1
-	qty_input.prefix = "Quantidade"
+	var qty_input := _market_number("MarketQty", "Quantidade", 1, maxi(max_qty, 1), 1)
 	qty_input.editable = max_qty > 1
-	qty_input.custom_minimum_size = Vector2(0, 42)
 	_market_body.add_child(qty_input)
 	var currency_input := OptionButton.new()
 	currency_input.name = "MarketCurrency"
@@ -207,13 +201,8 @@ func _market_sell_form(item_key: String, have: int) -> void:
 	_market_body.add_child(currency_input)
 	var currency := func() -> String:
 		return "gems" if currency_input.selected == 1 else "gold"
-	var price_input := SpinBox.new()
-	price_input.name = "MarketPrice"
-	price_input.min_value = int(rules.get("minPrice", 2))
-	price_input.max_value = int(rules.get("maxPrice", 100000))
-	price_input.value = maxi(int(rules.get("minPrice", 2)), 10)
-	price_input.prefix = "Preço"
-	price_input.custom_minimum_size = Vector2(0, 42)
+	var min_price := int(rules.get("minPrice", 2))
+	var price_input := _market_number("MarketPrice", "Preço", min_price, int(rules.get("maxPrice", 100000)), maxi(min_price, 10))
 	_market_body.add_child(price_input)
 	var payout := PixelUI.make_label("", 14, PixelUI.MUTED_TEXT, true)
 	payout.name = "MarketPayout"
@@ -244,6 +233,17 @@ func _market_sell_form(item_key: String, have: int) -> void:
 			if is_instance_valid(confirm):
 				confirm.disabled = false
 	)
+
+
+func _market_number(input_name: String, prefix: String, lowest: int, highest: int, start: int) -> SpinBox:
+	var input := SpinBox.new()
+	input.name = input_name
+	input.min_value = lowest
+	input.max_value = highest
+	input.value = start
+	input.prefix = prefix
+	input.custom_minimum_size = Vector2(0, 42)
+	return input
 
 
 func _market_mine_view() -> void:

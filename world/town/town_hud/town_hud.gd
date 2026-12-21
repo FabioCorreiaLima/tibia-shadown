@@ -37,54 +37,40 @@ func build_hud() -> void:
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 10)
 	add_child(margin)
+	_add_event_timer()
 
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_child(column)
+	column.add_child(_build_top_panel())
+	column.add_child(_build_menu_buttons())
 
-	var top := PanelContainer.new()
-	top.add_theme_stylebox_override("panel", FantasySkin.card_style(false))
-	top.size_flags_horizontal = Control.SIZE_FILL
-	column.add_child(top)
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(spacer)
 
-	var top_row := HBoxContainer.new()
-	top_row.add_theme_constant_override("separation", 8)
-	top.add_child(top_row)
+	hud_chat = PixelUI.make_label("", 13, PixelUI.LIGHT_TEXT, false)
+	hud_chat.name = "ChatLog"
+	hud_chat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_chat.custom_minimum_size = Vector2(0, 0)
+	hud_chat.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	hud_chat.add_theme_constant_override("outline_size", 4)
+	column.add_child(hud_chat)
 
-	var who := VBoxContainer.new()
-	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	who.add_theme_constant_override("separation", 0)
-	top_row.add_child(who)
+	talk_button = _action_button("TalkButton", 52, "green", 18, talk_pressed)
+	column.add_child(talk_button)
+	idle_button = _action_button("IdleTrainingButton", 44, "gold", 15, idle_pressed)
+	column.add_child(idle_button)
 
-	hud_player = PixelUI.make_label("", 15, PixelUI.LIGHT_TEXT, false)
-	hud_player.name = "PlayerLabel"
-	hud_player.autowrap_mode = TextServer.AUTOWRAP_OFF
-	hud_player.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	hud_player.clip_text = true
-	who.add_child(hud_player)
+	# Espaço do joystick.
+	var bottom_pad := Control.new()
+	bottom_pad.custom_minimum_size = Vector2(0, 150)
+	bottom_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(bottom_pad)
 
-	hud_status = PixelUI.make_label("", 13, PixelUI.MUTED_TEXT, false)
-	hud_status.name = "NetStatusLabel"
-	hud_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	who.add_child(hud_status)
 
-	hud_creature = PixelUI.make_label("", 13, Color("#F4C95D"), false)
-	hud_creature.name = "DailyCreatureLabel"
-	hud_creature.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	who.add_child(hud_creature)
-
-	hud_boss = PixelUI.make_label("", 13, Color("#FF9F7A"), false)
-	hud_boss.name = "DailyBossLabel"
-	hud_boss.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hud_boss.visible = false
-	who.add_child(hud_boss)
-
-	hud_event = PixelUI.make_label("", 13, Color("#C9A2FF"), false)
-	hud_event.name = "EventBanner"
-	hud_event.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hud_event.visible = false
-	who.add_child(hud_event)
-
+func _add_event_timer() -> void:
 	var event_timer := Timer.new()
 	event_timer.name = "EventRefreshTimer"
 	event_timer.wait_time = 120.0
@@ -92,19 +78,57 @@ func build_hud() -> void:
 	event_timer.timeout.connect(events_refresh_due.emit)
 	add_child(event_timer)
 
+
+## Painel do topo: quem é o jogador e os avisos do dia, com ouro e gemas à direita.
+func _build_top_panel() -> PanelContainer:
+	var top := PanelContainer.new()
+	top.add_theme_stylebox_override("panel", FantasySkin.card_style(false))
+	top.size_flags_horizontal = Control.SIZE_FILL
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	top.add_child(row)
+
+	var who := VBoxContainer.new()
+	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	who.add_theme_constant_override("separation", 0)
+	row.add_child(who)
+	hud_player = PixelUI.make_label("", 15, PixelUI.LIGHT_TEXT, false)
+	hud_player.name = "PlayerLabel"
+	hud_player.autowrap_mode = TextServer.AUTOWRAP_OFF
+	hud_player.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	hud_player.clip_text = true
+	who.add_child(hud_player)
+	hud_status = _info_label("NetStatusLabel", PixelUI.MUTED_TEXT)
+	who.add_child(hud_status)
+	hud_creature = _info_label("DailyCreatureLabel", Color("#F4C95D"))
+	who.add_child(hud_creature)
+	hud_boss = _info_label("DailyBossLabel", Color("#FF9F7A"))
+	hud_boss.visible = false
+	who.add_child(hud_boss)
+	hud_event = _info_label("EventBanner", Color("#C9A2FF"))
+	hud_event.visible = false
+	who.add_child(hud_event)
+
 	hud_gold = PixelUI.make_label("", 16, PixelUI.GOLD, false)
 	hud_gold.autowrap_mode = TextServer.AUTOWRAP_OFF
-	top_row.add_child(hud_gold)
-
+	row.add_child(hud_gold)
 	hud_gems = PixelUI.make_label("", 16, Color("#9FE3FF"), false)
 	hud_gems.name = "GemsLabel"
 	hud_gems.autowrap_mode = TextServer.AUTOWRAP_OFF
-	top_row.add_child(hud_gems)
+	row.add_child(hud_gems)
+	return top
 
+
+func _info_label(label_name: String, color: Color) -> Label:
+	var label := PixelUI.make_label("", 13, color, false)
+	label.name = label_name
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return label
+
+
+func _build_menu_buttons() -> HBoxContainer:
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 4)
-	column.add_child(buttons)
-
 	for entry in [
 		["Mochila", "BagButton", inventory_pressed, "gold", "bag"],
 		["Personagem", "CharacterButton", profile_pressed, "red", "person"],
@@ -124,41 +148,19 @@ func build_hud() -> void:
 		btn.pressed.connect(signal_to_emit.emit)
 		buttons.add_child(btn)
 
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(spacer)
+	return buttons
 
-	hud_chat = PixelUI.make_label("", 13, PixelUI.LIGHT_TEXT, false)
-	hud_chat.name = "ChatLog"
-	hud_chat.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud_chat.custom_minimum_size = Vector2(0, 0)
-	hud_chat.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
-	hud_chat.add_theme_constant_override("outline_size", 4)
-	column.add_child(hud_chat)
 
-	talk_button = Button.new()
-	talk_button.name = "TalkButton"
-	talk_button.custom_minimum_size = Vector2(0, 52)
-	talk_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	FantasySkin.apply_button(talk_button, "green", 18)
-	talk_button.pressed.connect(talk_pressed.emit)
-	talk_button.visible = false
-	column.add_child(talk_button)
-
-	idle_button = Button.new()
-	idle_button.name = "IdleTrainingButton"
-	idle_button.custom_minimum_size = Vector2(0, 44)
-	idle_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	FantasySkin.apply_button(idle_button, "gold", 15)
-	idle_button.pressed.connect(idle_pressed.emit)
-	idle_button.visible = false
-	column.add_child(idle_button)
-
-	var bottom_pad := Control.new()
-	bottom_pad.custom_minimum_size = Vector2(0, 150)
-	bottom_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(bottom_pad)
+## Botão central que só aparece quando há o que fazer (falar, treinar).
+func _action_button(button_name: String, height: float, style: String, font_size: int, pressed_signal: Signal) -> Button:
+	var btn := Button.new()
+	btn.name = button_name
+	btn.custom_minimum_size = Vector2(0, height)
+	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	FantasySkin.apply_button(btn, style, font_size)
+	btn.pressed.connect(pressed_signal.emit)
+	btn.visible = false
+	return btn
 
 
 func set_player_info(player_name: String, vocation_id: String, level: int) -> void:
