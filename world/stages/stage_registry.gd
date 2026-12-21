@@ -8,6 +8,7 @@ const STAGES := [
 		"title": "Inferno de Lich",
 		"description": "O salão do lich, cercado de fogo das almas.",
 		"scene": "res://world/stages/lich_inferno.tscn",
+		"boss": "crowned_beholder",
 		"level": 1,
 	},
 	{
@@ -141,6 +142,13 @@ const STAGES := [
 
 static func all() -> Array:
 	return STAGES
+
+
+## The picture of the stage shown in the portal, or null. Made by
+## tools/world/build_stage_previews.gd.
+static func preview(stage_id: String) -> Texture2D:
+	var path := "res://world/stages/previews/%s.jpg" % stage_id
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
 
 static func is_available(stage: Dictionary) -> bool:

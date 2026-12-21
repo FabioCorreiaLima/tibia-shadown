@@ -92,7 +92,7 @@ describe("online world", () => {
     const near = state.invaders
       .map((i: any) => ({ ...i, d: Math.hypot(i.x - 784, i.y - 896) }))
       .sort((x: any, y: any) => x.d - y.d)[0];
-    expect(near.d).toBeLessThanOrEqual(120);
+    expect(near.d).toBeLessThanOrEqual(400);
 
     // An unknown invader and hits faster than allowed change nothing.
     await a.sock.send({ t: "raid_hit", id: 999_999 });

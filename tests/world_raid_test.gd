@@ -81,6 +81,8 @@ func _check_raid(town: Node) -> void:
 	if raid.invader_count() != 2 or not is_equal_approx(raid.invader(1).life(), 300.0):
 		_fail("depois do servidor: %d invasores, vida %s" % [raid.invader_count(), raid.invader(1).life() if raid.invader(1) else -1.0])
 
+	await _check_boss(town, raid)
+
 	root.get_node("NetworkManager").raid_changed.emit({})
 	await _frames(25)
 	if raid.is_active() or raid.invader_count() != 0:
@@ -91,6 +93,44 @@ func _check_raid(town: Node) -> void:
 		_fail("a faixa deveria sumir no fim da invasão")
 	if abilities.process_mode != Node.PROCESS_MODE_DISABLED:
 		_fail("depois da invasão as armas deveriam desligar fora do campo de treino")
+
+
+## The monsters fell: the server sends the boss, one of the stage bosses.
+func _check_boss(town: Node, raid: Node) -> void:
+	var spot: Vector2 = town.player.global_position + Vector2(0, -60)
+	root.get_node("NetworkManager").raid_changed.emit(_view([
+		{"id": 9, "pos": spot, "hp": 1000.0, "max": 1000.0, "boss": "ossuary_king"},
+	]))
+	await _frames(2)
+	var boss = raid.boss()
+	if boss == null or boss.boss_data.enemy_id != "ossuary_king":
+		_fail("o chefe da invasão deveria ser o Rei Ossário")
+		return
+	var banner := raid.get_node("RaidBanner/Banner") as Label
+	if not banner.text.contains("derrote Rei Ossário"):
+		_fail("a faixa deveria mandar derrotar o chefe: %s" % banner.text)
+	# Every weapon reaches it: the sword and the mage's bolts used to need a HealthComponent.
+	var sent: Array = []
+	boss.hit_sent.connect(func(id: int) -> void: sent.append(id))
+	if not HealthComponent.hit(boss, 6.0) or sent != [9]:
+		_fail("o golpe básico deveria chegar ao chefe da invasão: %s" % str(sent))
+	# It attacks with its own spells and hurts the player.
+	var health: HealthComponent = town.player.health_component
+	var full := health.max_health
+	var waited := 0.0
+	while health.current_health >= full and waited < 12.0:
+		await create_timer(0.1).timeout
+		waited += 0.1
+	if health.current_health >= full:
+		_fail("o chefe da invasão deveria ferir o jogador com seus ataques")
+	# Falling in town is a pause, not the end of the character.
+	health.damage(full * 2.0)
+	await _frames(3)
+	if not is_instance_valid(town.player) or town.player.get_node("Abilities").process_mode != Node.PROCESS_MODE_DISABLED:
+		_fail("caído, o jogador deveria continuar na cidade com as armas desligadas")
+	await create_timer(raid.KNOCK_OUT_SECONDS + 0.3).timeout
+	if health.current_health < full:
+		_fail("o jogador deveria voltar com a vida cheia: %s" % health.current_health)
 
 
 func _frames(n: int) -> void:

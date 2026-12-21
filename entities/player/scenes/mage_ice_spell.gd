@@ -110,12 +110,8 @@ func _damage_enemy(enemy: Node2D) -> void:
 	var enemy_id := enemy.get_instance_id()
 	if _struck.has(enemy_id):
 		return
-	var health_component := enemy.get_node_or_null("HealthComponent") as HealthComponent
-	if health_component == null:
-		push_error("Mage ice spell found an enemy without a HealthComponent.")
-		return
 	_struck[enemy_id] = true
-	health_component.damage(_damage)
+	HealthComponent.hit(enemy, _damage)
 
 func _on_impact_animation_finished() -> void:
 	_remaining_impacts -= 1

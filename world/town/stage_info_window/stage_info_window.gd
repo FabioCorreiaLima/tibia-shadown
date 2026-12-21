@@ -1,0 +1,205 @@
+class_name StageInfoWindow
+extends TownWindow
+## What to expect from a stage before entering it: its picture, how long it
+## lasts and pays, its monsters and boss, and every item each of them can drop.
+## Pay and drops come from the server; touching a picture explains it.
+
+const PREVIEW_HEIGHT := 150.0
+const CREATURE_SIZE := Vector2(104, 100)
+const CREATURE_ART := 58.0
+const SLOT_SIZE := 58.0
+const KILLS_SHOWN := 100
+const RARITY_ORDER := ["legendary", "epic", "rare", "uncommon", "common"]
+
+var _hint: Label
+
+
+func open_stage_info(stage: Dictionary) -> void:
+	var stage_id := str(stage["id"])
+	var shell: Dictionary = _hub.open_modal(str(stage["title"]), "Nível %d ou mais" % int(stage.get("level", 1)), Vector2(560, 820))
+	var body: VBoxContainer = shell["body"]
+	var scroll := ScrollContainer.new()
+	scroll.name = "StageInfo"
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 8)
+	scroll.add_child(list)
+	_hint = PixelUI.make_label("Toque em um monstro ou item para ver os detalhes.", 13, PixelUI.LIGHT_TEXT, true)
+	_hint.name = "Hint"
+	_hint.custom_minimum_size.y = 38
+	body.add_child(_hint)
+
+	list.add_child(make_preview(stage_id))
+	var loading := PixelUI.make_label("Carregando as informações...", 14, PixelUI.MUTED_TEXT, true)
+	list.add_child(loading)
+	var result: Dictionary = await ApiClient.stage_info(stage_id)
+	# The player may have closed the window while the server answered.
+	if not is_instance_valid(list):
+		return
+	loading.queue_free()
+	var info: Dictionary = result.data if result.ok and result.data is Dictionary else {}
+	if info.is_empty():
+		list.add_child(PixelUI.make_label("O servidor não respondeu. Feche e abra de novo para ver os ganhos.", 14, PixelUI.GOLD, true))
+	fill(list, stage, info)
+
+
+## Builds the sections. Without the server's answer only the creatures show.
+func fill(list: VBoxContainer, stage: Dictionary, info: Dictionary) -> void:
+	var stage_id := str(stage["id"])
+	var loot: Dictionary = info["loot"] if info.get("loot") is Dictionary else {}
+	var monster_loot: Dictionary = loot.get("monsters", {})
+	var boss_loot: Dictionary = loot.get("boss", {})
+	if not info.is_empty():
+		_add_facts(list, info)
+
+	_add_title(list, "Monstros")
+	var monsters := _flow(list, "Monsters")
+	for monster in StageCreatures.monsters(stage_id):
+		monsters.add_child(_creature(monster["name"], monster["picture"],
+			"%s: vida %d. %s" % [monster["name"], roundi(monster["health"]), _monster_drop_text(monster_loot)]))
+	if not StageCreatures.has_profile(stage_id):
+		list.add_child(PixelUI.make_label("Criaturas dos elementos também aparecem aqui.", 13, PixelUI.MUTED_TEXT, true))
+	if not monster_loot.is_empty():
+		_add_title(list, "Possíveis ganhos (monstros)")
+		_add_items(list, "MonsterLoot", monster_loot.get("items", []))
+
+	var boss := BossRegistry.for_stage(stage)
+	if boss != null:
+		_add_title(list, "Chefe")
+		_flow(list, "Boss").add_child(_creature(boss.display_name, StageCreatures.picture(boss.sprite_frames),
+			"%s: vida %d. %s" % [boss.display_name, roundi(boss.max_health), _boss_drop_text(boss_loot)], boss.sprite_tint))
+	if not boss_loot.is_empty():
+		_add_title(list, "Possíveis ganhos (chefe)")
+		_add_items(list, "BossLoot", boss_loot.get("items", []), boss_loot)
+
+
+## The stage's picture, cut to a strip. The portal cards use it too.
+static func make_preview(stage_id: String) -> TextureRect:
+	var picture := TextureRect.new()
+	picture.name = "Preview"
+	picture.texture = StageRegistry.preview(stage_id)
+	picture.custom_minimum_size = Vector2(0, PREVIEW_HEIGHT)
+	picture.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	picture.mouse_filter = Control.MOUSE_FILTER_PASS
+	return picture
+
+
+func _add_facts(list: VBoxContainer, info: Dictionary) -> void:
+	_add_title(list, "Informações")
+	var seconds := int(info.get("huntSeconds", 0))
+	_add_fact(list, "Tempo até o chefe", "%02d:%02d" % [seconds / 60, seconds % 60])
+	_add_fact(list, "Experiência (%d monstros)" % KILLS_SHOWN, str(roundi(float(info.get("experiencePerKill", 0)) * KILLS_SHOWN)))
+	_add_fact(list, "Ouro (%d monstros)" % KILLS_SHOWN, str(roundi(float(info.get("goldPerKill", 0)) * KILLS_SHOWN)), "gold")
+	_add_fact(list, "Gemas ao vencer", "%d (+%d na primeira vez)" % [int(info.get("clearGems", 0)), int(info.get("firstClearGems", 0))], "gem")
+
+
+func _add_fact(list: VBoxContainer, what: String, value: String, icon: String = "") -> void:
+	var row := HBoxContainer.new()
+	list.add_child(row)
+	var left := PixelUI.make_label(what, 14, PixelUI.LIGHT_TEXT, false)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(left)
+	var right := PixelUI.make_label(value, 14, PixelUI.GOLD, false)
+	right.autowrap_mode = TextServer.AUTOWRAP_OFF
+	row.add_child(right if icon.is_empty() else PixelUI.with_icon(icon, right))
+
+
+func _add_title(list: VBoxContainer, text: String) -> void:
+	list.add_child(PixelUI.make_label(text, 17, PixelUI.GOLD, false))
+
+
+func _flow(list: VBoxContainer, node_name: String) -> HFlowContainer:
+	var flow := HFlowContainer.new()
+	flow.name = node_name
+	flow.alignment = FlowContainer.ALIGNMENT_CENTER
+	flow.add_theme_constant_override("h_separation", 6)
+	flow.add_theme_constant_override("v_separation", 6)
+	list.add_child(flow)
+	return flow
+
+
+func _creature(creature_name: String, picture: Texture2D, details: String, tint: Color = Color.WHITE) -> Button:
+	var btn := _touchable(CREATURE_SIZE, details)
+	var column := VBoxContainer.new()
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	btn.add_child(column)
+	var art := PixelUI.make_icon(picture, CREATURE_ART)
+	art.modulate = tint
+	column.add_child(art)
+	var label := PixelUI.make_label(creature_name, 11, PixelUI.LIGHT_TEXT, true)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(label)
+	return btn
+
+
+## A grid of item slots, the rarest first. A boss adds the materials it always leaves.
+func _add_items(list: VBoxContainer, node_name: String, items: Array, boss_loot: Dictionary = {}) -> void:
+	var flow := _flow(list, node_name)
+	for item_id in boss_loot.get("materials", []):
+		_add_item(flow, str(item_id), "sempre cai, de %d a %d" % [int(boss_loot.get("materialMin", 1)), int(boss_loot.get("materialMax", 1))])
+	var sorted := items.duplicate()
+	sorted.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _rarity_rank(a) < _rarity_rank(b))
+	for entry in sorted:
+		_add_item(flow, str(entry["id"]), "%s%% de cada item que cai" % _percent(float(entry["chance"])))
+
+
+func _add_item(flow: HFlowContainer, item_id: String, chance: String) -> void:
+	if not ItemDatabase.has(item_id):
+		return
+	var item := ItemDatabase.get_item(item_id)
+	var btn := _touchable(Vector2.ONE * SLOT_SIZE, "%s (%s, %s, nível %d): %s." % [
+		item.get("name", item_id), ItemDatabase.type_name(item_id), ItemDatabase.rarity_name(item_id).to_lower(),
+		maxi(1, int(item.get("level", 1))), chance], ItemDatabase.rarity_color(item_id))
+	btn.name = "Item_%s" % item_id
+	var art := PixelUI.make_icon(ItemDatabase.icon(item_id), SLOT_SIZE - 16.0)
+	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
+	btn.add_child(art)
+	flow.add_child(btn)
+
+
+## A dark tile that writes its details in the line at the foot of the window.
+func _touchable(tile_size: Vector2, details: String, border: Color = Color("#5A4634")) -> Button:
+	var btn := Button.new()
+	btn.custom_minimum_size = tile_size
+	btn.tooltip_text = details
+	btn.mouse_filter = Control.MOUSE_FILTER_PASS
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color("#241A1C") if state == "normal" else Color("#3A2A2A")
+		style.border_color = border
+		style.set_border_width_all(2)
+		style.set_corner_radius_all(4)
+		btn.add_theme_stylebox_override(state, style)
+	btn.pressed.connect(func() -> void:
+		if is_instance_valid(_hint):
+			_hint.text = details
+	)
+	return btn
+
+
+func _monster_drop_text(loot: Dictionary) -> String:
+	if loot.is_empty():
+		return ""
+	return "Solta os itens da lista de monstros: um a cada %d a %d derrotados, até %d por caçada." % [
+		int(loot.get("killsPerDropMin", 0)), int(loot.get("killsPerDropMax", 0)), int(loot.get("maxDrops", 0))]
+
+
+func _boss_drop_text(loot: Dictionary) -> String:
+	return "" if loot.is_empty() else "Solta %d itens da lista do chefe e os materiais da fase." % int(loot.get("count", 0))
+
+
+static func _rarity_rank(entry: Dictionary) -> int:
+	return RARITY_ORDER.find(str(ItemDatabase.get_item(str(entry["id"])).get("rarity", "common")))
+
+
+## 0.0345 -> "3,5"; small chances keep two digits so none reads as zero.
+static func _percent(chance: float) -> String:
+	var share := chance * 100.0
+	return (("%.1f" if share >= 1.0 else "%.2f") % share).replace(".", ",")

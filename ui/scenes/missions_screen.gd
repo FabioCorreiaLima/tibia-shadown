@@ -89,8 +89,7 @@ func _make_task_card(task: Dictionary) -> Control:
 	row.add_child(title_lbl)
 
 	var reward_lbl := PixelUI.make_label("+%d gemas" % int(task.get("rewardGems", 0)), 14, Color("#7FD6FF"), false)
-	reward_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
-	row.add_child(reward_lbl)
+	row.add_child(PixelUI.with_icon("gem", reward_lbl))
 
 	v.add_child(PixelUI.make_label(str(task.get("description", "")), 13, PixelUI.MUTED_TEXT, false))
 

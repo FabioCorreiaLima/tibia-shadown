@@ -93,10 +93,22 @@ func get_game_data() -> GameData:
 func _die() -> void:
 	if _is_dead:
 		return
+	_on_defeated()
+	super._die()
+
+
+func _on_health_node_died() -> void:
+	if _is_dead:
+		return
+	_on_defeated()
+	super._on_health_node_died()
+
+
+## Runs once, just before this enemy leaves the scene.
+func _on_defeated() -> void:
 	if enemy_data != null:
 		enemy_defeated.emit(self, enemy_data.experience_reward)
 		_spawn_data_loot(enemy_data.loot_scene)
-	super._die()
 
 
 func set_forced_target(target: Node2D, duration: float) -> void:

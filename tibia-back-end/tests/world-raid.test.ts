@@ -23,21 +23,35 @@ describe("world invasion", () => {
     expect(raid.update(DURING + 1000, 3)).toEqual({});
   });
 
-  it("checks range, pays by damage and ends on a win when the last invader falls", () => {
+  it("checks range, pays by damage, and only the boss's defeat wins", () => {
     const raid = new WorldRaid();
     raid.update(DURING, 0);
     const invaders = raid.view().invaders;
     expect(raid.hit(1, 10, invaders[0]!.id, 0, 0).dealt).toBe(0);
-    let end;
     for (const inv of invaders) {
-      while (!end && raid.view().invaders.some((i) => i.id === inv.id)) {
+      while (raid.view().invaders.some((i) => i.id === inv.id)) {
         const r = raid.hit(1, 50, inv.id, inv.x, inv.y);
         expect(r.dealt).toBeGreaterThan(0);
-        end = r.ended;
+        expect(r.ended).toBeUndefined();
       }
-      // A second helper lands one hit on the first invader only.
+      // A second helper lands one hit on the second invader only.
       if (inv === invaders[0]) raid.hit(2, 1, invaders[1]!.id, invaders[1]!.x, invaders[1]!.y);
     }
+    // The monsters are gone: the boss is alone in the square, and it can be killed.
+    expect(raid.active).toBe(true);
+    const [boss, ...others] = raid.view().invaders;
+    expect(others).toEqual([]);
+    expect(RAID_RULES.bosses).toContain(boss!.boss);
+    expect(insideWall(boss!.x, boss!.y)).toBe(false);
+    let end;
+    let hits = 0;
+    while (!end && hits < 500) {
+      end = raid.hit(1, 50, boss!.id, boss!.x, boss!.y).ended;
+      hits++;
+    }
+    // Two helpers sized it; the strong one alone needs a little over its own share.
+    expect(hits).toBeGreaterThanOrEqual(RAID_RULES.bossHitsPerHelper);
+    expect(hits).toBeLessThan(2 * RAID_RULES.bossHitsPerHelper);
     expect(end?.won).toBe(true);
     expect(raid.active).toBe(false);
     const top = end!.payouts.find((p) => p.playerId === 1)!;

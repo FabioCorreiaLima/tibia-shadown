@@ -34,6 +34,7 @@ static var _sprite_frames_cache: Dictionary = {}
 var _next_attack_is_primary := true
 var _imported_small := false
 var _facing_direction := "down"
+## Colour of the monster's attacks; its own art is already coloured.
 var _imported_tint := Color.WHITE
 var _imported_visual_scale := 1.0
 var _imported_sprite_y := -25.0
@@ -66,7 +67,6 @@ func _ready() -> void:
 	if imported_sprite_frames != null:
 		visuals.scale = Vector2.ONE * _imported_visual_scale
 		sprite.sprite_frames = imported_sprite_frames
-		sprite.modulate = _imported_tint
 		sprite.position.y = _imported_sprite_y
 		var idle_animation := "smallidledown" if _imported_small else "idledown"
 		sprite.play(idle_animation)
@@ -113,10 +113,14 @@ func on_health_decreased() -> void:
 		)
 		sprite.play(hit_animation)
 
+## The life a roster monster has in the game (the roster uses bigger numbers).
+static func health_from_roster(profile: Dictionary) -> float:
+	return clampf(float(profile.get("max_hp", 100.0)) / 20.0, 3.0, 80.0)
+
+
 func configure_imported_profile(profile: Dictionary, frames: SpriteFrames) -> void:
 	imported_sprite_frames = frames
-	var roster_health := float(profile.get("max_hp", 100.0))
-	max_health = clampf(roster_health / 20.0, 3.0, 80.0)
+	max_health = health_from_roster(profile)
 	max_speed = 38 if not bool(profile.get("boss", false)) else 28
 	_imported_small = bool(profile.get("small", false))
 	var family := str(profile.get("family", ""))

@@ -26,7 +26,6 @@ const ELUSION_ROSTER_PATH := "res://entities/enemies/data/enemy_roster.json"
 @export var data_enemy_scene: PackedScene = preload("res://entities/enemies/base/enemy_base.tscn")
 @export var data_boss: BossData
 @export var data_boss_scene: PackedScene = preload("res://entities/bosses/base/boss_base.tscn")
-@export var data_boss_spawn_difficulty: int = 24
 
 @onready var timer = $Timer
 
@@ -35,7 +34,6 @@ var enemy_table = WeightedTable.new()
 var _elusion_roster: Array[Dictionary] = []
 var _elusion_profiles_by_id: Dictionary = {}
 var _arena_difficulty := 0
-var _data_boss_spawned := false
 
 func _ready() -> void:
 	enemy_table.add_item(basic_enemy_scene, 10)
@@ -43,6 +41,8 @@ func _ready() -> void:
 	base_spawn_time = timer.wait_time
 	timer.timeout.connect(on_timer_timeout)
 	arena_time_manager.arena_difficulty_increased.connect(on_arena_difficulty_increased)
+	if data_boss != null:
+		arena_time_manager.boss_time_started.connect(_on_boss_time_started)
 
 func get_spawn_position() -> Vector2:
 	var player = get_tree().get_first_node_in_group('player') as Node2D
@@ -82,10 +82,6 @@ func on_timer_timeout() -> void:
 		push_error("Cannot spawn an enemy: entities_layer group was not found.")
 		return
 
-	if data_boss != null and not _data_boss_spawned \
-	and _arena_difficulty >= data_boss_spawn_difficulty:
-		_spawn_data_boss(entities_layer)
-		return
 	if not data_enemy_roster.is_empty():
 		_spawn_data_enemy(entities_layer)
 		return
@@ -120,10 +116,22 @@ func _spawn_data_enemy(entities_layer: Node) -> void:
 	enemy.global_position = get_spawn_position()
 
 
+## The clock ran out: no more monsters, only the boss and those already here.
+func _on_boss_time_started() -> void:
+	timer.stop()
+	var entities_layer := get_tree().get_first_node_in_group(Groups.ENTITIES_LAYER) as Node
+	if entities_layer == null:
+		push_error("Cannot spawn the boss: entities_layer group was not found.")
+		arena_time_manager.finish_stage()
+		return
+	_spawn_data_boss(entities_layer)
+
+
 func _spawn_data_boss(entities_layer: Node) -> void:
 	var boss := data_boss_scene.instantiate() as BossBase
 	if boss == null:
 		push_error("The data-driven boss scene must have a BossBase root.")
+		arena_time_manager.finish_stage()
 		return
 	boss.boss_data = data_boss
 	entities_layer.add_child(boss)
@@ -133,7 +141,7 @@ func _spawn_data_boss(entities_layer: Node) -> void:
 		boss.base_max_health *= danger_health
 		boss.current_health = boss.base_max_health
 	boss.global_position = get_spawn_position()
-	_data_boss_spawned = true
+	boss.boss_defeated.connect(arena_time_manager.on_boss_defeated)
 	
 func _load_elusion_roster() -> void:
 	if not FileAccess.file_exists(ELUSION_ROSTER_PATH):

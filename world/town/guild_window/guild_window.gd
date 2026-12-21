@@ -5,8 +5,6 @@ extends TownWindow
 
 ## True while a guild action waits for the server, so a double click sends one request.
 var _guild_acting := false
-
-
 var _guild_body: VBoxContainer = null
 
 
@@ -73,102 +71,125 @@ func show_guild_view(view: Dictionary) -> void:
 	var status := PixelUI.make_label("", 14, Color("#FFCF7A"), true)
 	status.name = "GuildStatus"
 	var rules: Dictionary = view.get("rules", {}) if view.get("rules") is Dictionary else {}
-	var guild: Variant = view.get("guild")
-	if guild is Dictionary:
-		var role := str(view.get("role", "member"))
-		_guild_body.add_child(PixelUI.make_label(str(guild.get("name", "")), 20, PixelUI.GOLD, false))
-		if not str(guild.get("description", "")).is_empty():
-			_guild_body.add_child(PixelUI.make_label(str(guild["description"]), 14, PixelUI.MUTED_TEXT, true))
-		_guild_body.add_child(PixelUI.make_label("Líder: %s. %d de %d membros." % [guild.get("leaderName", ""), int(guild.get("members", 0)), int(rules.get("maxMembers", 30))], 14, PixelUI.LIGHT_TEXT, true))
-		var members := VBoxContainer.new()
-		members.name = "GuildMembers"
-		_guild_body.add_child(members)
-		for m in view.get("members", []):
-			var row := HBoxContainer.new()
-			var text := "%s, nível %d%s" % [m.get("name", ""), int(m.get("level", 1)), " (líder)" if str(m.get("role", "")) == "leader" else ""]
-			var label := PixelUI.make_label(text, 14, PixelUI.LIGHT_TEXT, true)
-			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			row.add_child(label)
-			if role == "leader" and str(m.get("role", "")) != "leader":
-				var kick := PixelUI.make_button("Tirar", Vector2(90, 36), false)
-				kick.name = "GuildRemove_%d" % int(m.get("playerId", 0))
-				var member_id := int(m.get("playerId", 0))
-				kick.pressed.connect(func() -> void: _guild_action(func() -> Dictionary: return await ApiClient.remove_guild_member(member_id), status))
-				row.add_child(kick)
-			members.add_child(row)
-		var requests: Array = view.get("requests", [])
-		if role == "leader" and not requests.is_empty():
-			_guild_body.add_child(PixelUI.make_label("Pedidos para entrar", 15, PixelUI.GOLD, false))
-			for r in requests:
-				var row := HBoxContainer.new()
-				var label := PixelUI.make_label("%s, nível %d" % [r.get("name", ""), int(r.get("level", 1))], 14, PixelUI.LIGHT_TEXT, true)
-				label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				row.add_child(label)
-				var request_id := int(r.get("id", 0))
-				for pair in [["Aceitar", true], ["Recusar", false]]:
-					var btn := PixelUI.make_button(pair[0], Vector2(96, 36), pair[1])
-					btn.name = "Guild%s_%d" % ["Accept" if pair[1] else "Reject", request_id]
-					var accept: bool = pair[1]
-					btn.pressed.connect(func() -> void: _guild_action(func() -> Dictionary: return await ApiClient.answer_guild_request(request_id, accept), status))
-					row.add_child(btn)
-				_guild_body.add_child(row)
-		var leave := PixelUI.make_button("Sair da guilda", Vector2(0, 42), false)
-		leave.name = "GuildLeave"
-		leave.pressed.connect(func() -> void: _guild_action(func() -> Dictionary: return await ApiClient.leave_guild(), status))
-		_guild_body.add_child(leave)
-		_guild_body.add_child(status)
-		return
-
-	var pending: Variant = view.get("pendingRequest")
-	if pending is Dictionary:
-		_guild_body.add_child(PixelUI.make_label("Você pediu para entrar em %s. O líder ainda não respondeu." % pending.get("guildName", ""), 15, PixelUI.LIGHT_TEXT, true))
-		var cancel := PixelUI.make_button("Cancelar pedido", Vector2(0, 42), false)
-		cancel.name = "GuildCancelRequest"
-		cancel.pressed.connect(func() -> void: _guild_action(func() -> Dictionary: return await ApiClient.cancel_guild_request(), status))
-		_guild_body.add_child(cancel)
+	if view.get("guild") is Dictionary:
+		_show_own_guild(view, rules, status)
+	elif view.get("pendingRequest") is Dictionary:
+		_show_pending_request(view["pendingRequest"], status)
 	else:
 		_guild_body.add_child(PixelUI.make_label("Você não está numa guilda. Procure uma para pedir entrada ou funde a sua.", 14, PixelUI.MUTED_TEXT, true))
-		var search_row := HBoxContainer.new()
-		var search := LineEdit.new()
-		search.name = "GuildSearch"
-		search.placeholder_text = "Nome da guilda"
-		search.max_length = 20
-		search.custom_minimum_size = Vector2(0, 42)
-		search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		search_row.add_child(search)
-		var find := PixelUI.make_button("Buscar", Vector2(100, 42), false)
-		find.name = "GuildFind"
-		search_row.add_child(find)
-		_guild_body.add_child(search_row)
-		var results := VBoxContainer.new()
-		results.name = "GuildResults"
-		_guild_body.add_child(results)
-		var run_search := func() -> void:
-			var answer: Dictionary = await ApiClient.list_guilds(search.text.strip_edges())
-			if not is_instance_valid(results):
-				return
-			show_guild_results(results, answer.data.get("items", []) if answer.ok and answer.data is Dictionary else [], status)
-		find.pressed.connect(run_search)
-		run_search.call()
-
-		_guild_body.add_child(PixelUI.make_label("Fundar uma guilda (%d gemas)" % int(rules.get("createCost", 20)), 15, PixelUI.GOLD, false))
-		var name_input := LineEdit.new()
-		name_input.name = "GuildNewName"
-		name_input.placeholder_text = "Nome, de 3 a 20 letras"
-		name_input.max_length = int(rules.get("nameMax", 20))
-		name_input.custom_minimum_size = Vector2(0, 42)
-		_guild_body.add_child(name_input)
-		var desc_input := LineEdit.new()
-		desc_input.name = "GuildNewDescription"
-		desc_input.placeholder_text = "Uma frase sobre a guilda (opcional)"
-		desc_input.max_length = int(rules.get("descriptionMax", 200))
-		desc_input.custom_minimum_size = Vector2(0, 42)
-		_guild_body.add_child(desc_input)
-		var found := PixelUI.make_button("Fundar guilda", Vector2(0, 44), true)
-		found.name = "GuildCreate"
-		found.pressed.connect(func() -> void: _guild_action(func() -> Dictionary: return await ApiClient.create_guild(name_input.text, desc_input.text), status))
-		_guild_body.add_child(found)
+		_add_search(status)
+		_add_founding_form(rules, status)
 	_guild_body.add_child(status)
+
+
+func _show_own_guild(view: Dictionary, rules: Dictionary, status: Label) -> void:
+	var guild: Dictionary = view["guild"]
+	var is_leader := str(view.get("role", "member")) == "leader"
+	_guild_body.add_child(PixelUI.make_label(str(guild.get("name", "")), 20, PixelUI.GOLD, false))
+	if not str(guild.get("description", "")).is_empty():
+		_guild_body.add_child(PixelUI.make_label(str(guild["description"]), 14, PixelUI.MUTED_TEXT, true))
+	_guild_body.add_child(PixelUI.make_label("Líder: %s. %d de %d membros." % [guild.get("leaderName", ""), int(guild.get("members", 0)), int(rules.get("maxMembers", 30))], 14, PixelUI.LIGHT_TEXT, true))
+	var members := VBoxContainer.new()
+	members.name = "GuildMembers"
+	_guild_body.add_child(members)
+	for member in view.get("members", []):
+		members.add_child(_member_row(member, is_leader, status))
+	var requests: Array = view.get("requests", [])
+	if is_leader and not requests.is_empty():
+		_guild_body.add_child(PixelUI.make_label("Pedidos para entrar", 15, PixelUI.GOLD, false))
+		for request in requests:
+			_guild_body.add_child(_request_row(request, status))
+	var leave := PixelUI.make_button("Sair da guilda", Vector2(0, 42), false)
+	leave.name = "GuildLeave"
+	leave.pressed.connect(func() -> void: _guild_action(func() -> Dictionary: return await ApiClient.leave_guild(), status))
+	_guild_body.add_child(leave)
+
+
+## One member of the guild; the leader also gets a button to remove the others.
+func _member_row(member: Dictionary, can_remove: bool, status: Label) -> HBoxContainer:
+	var member_leads := str(member.get("role", "")) == "leader"
+	var row := _text_row("%s, nível %d%s" % [member.get("name", ""), int(member.get("level", 1)), " (líder)" if member_leads else ""])
+	if can_remove and not member_leads:
+		var member_id := int(member.get("playerId", 0))
+		var kick := PixelUI.make_button("Tirar", Vector2(90, 36), false)
+		kick.name = "GuildRemove_%d" % member_id
+		kick.pressed.connect(func() -> void: _guild_action(func() -> Dictionary: return await ApiClient.remove_guild_member(member_id), status))
+		row.add_child(kick)
+	return row
+
+
+## Someone asking to join, with the leader's two answers.
+func _request_row(request: Dictionary, status: Label) -> HBoxContainer:
+	var row := _text_row("%s, nível %d" % [request.get("name", ""), int(request.get("level", 1))])
+	var request_id := int(request.get("id", 0))
+	for accept: bool in [true, false]:
+		var btn := PixelUI.make_button("Aceitar" if accept else "Recusar", Vector2(96, 36), accept)
+		btn.name = "Guild%s_%d" % ["Accept" if accept else "Reject", request_id]
+		btn.pressed.connect(func() -> void: _guild_action(func() -> Dictionary: return await ApiClient.answer_guild_request(request_id, accept), status))
+		row.add_child(btn)
+	return row
+
+
+## A row whose text takes the free space, so buttons added after it sit on the right.
+func _text_row(text: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	var label := PixelUI.make_label(text, 14, PixelUI.LIGHT_TEXT, true)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	return row
+
+
+func _show_pending_request(pending: Dictionary, status: Label) -> void:
+	_guild_body.add_child(PixelUI.make_label("Você pediu para entrar em %s. O líder ainda não respondeu." % pending.get("guildName", ""), 15, PixelUI.LIGHT_TEXT, true))
+	var cancel := PixelUI.make_button("Cancelar pedido", Vector2(0, 42), false)
+	cancel.name = "GuildCancelRequest"
+	cancel.pressed.connect(func() -> void: _guild_action(func() -> Dictionary: return await ApiClient.cancel_guild_request(), status))
+	_guild_body.add_child(cancel)
+
+
+func _add_search(status: Label) -> void:
+	var search_row := HBoxContainer.new()
+	var search := LineEdit.new()
+	search.name = "GuildSearch"
+	search.placeholder_text = "Nome da guilda"
+	search.max_length = 20
+	search.custom_minimum_size = Vector2(0, 42)
+	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	search_row.add_child(search)
+	var find := PixelUI.make_button("Buscar", Vector2(100, 42), false)
+	find.name = "GuildFind"
+	search_row.add_child(find)
+	_guild_body.add_child(search_row)
+	var results := VBoxContainer.new()
+	results.name = "GuildResults"
+	_guild_body.add_child(results)
+	var run_search := func() -> void:
+		var answer: Dictionary = await ApiClient.list_guilds(search.text.strip_edges())
+		if not is_instance_valid(results):
+			return
+		show_guild_results(results, answer.data.get("items", []) if answer.ok and answer.data is Dictionary else [], status)
+	find.pressed.connect(run_search)
+	run_search.call()
+
+
+func _add_founding_form(rules: Dictionary, status: Label) -> void:
+	_guild_body.add_child(PixelUI.make_label("Fundar uma guilda (%d gemas)" % int(rules.get("createCost", 20)), 15, PixelUI.GOLD, false))
+	var name_input := LineEdit.new()
+	name_input.name = "GuildNewName"
+	name_input.placeholder_text = "Nome, de 3 a 20 letras"
+	name_input.max_length = int(rules.get("nameMax", 20))
+	name_input.custom_minimum_size = Vector2(0, 42)
+	_guild_body.add_child(name_input)
+	var desc_input := LineEdit.new()
+	desc_input.name = "GuildNewDescription"
+	desc_input.placeholder_text = "Uma frase sobre a guilda (opcional)"
+	desc_input.max_length = int(rules.get("descriptionMax", 200))
+	desc_input.custom_minimum_size = Vector2(0, 42)
+	_guild_body.add_child(desc_input)
+	var found := PixelUI.make_button("Fundar guilda", Vector2(0, 44), true)
+	found.name = "GuildCreate"
+	found.pressed.connect(func() -> void: _guild_action(func() -> Dictionary: return await ApiClient.create_guild(name_input.text, desc_input.text), status))
+	_guild_body.add_child(found)
 
 
 func show_guild_results(results: VBoxContainer, items: Array, status: Label) -> void:
@@ -178,10 +199,7 @@ func show_guild_results(results: VBoxContainer, items: Array, status: Label) -> 
 		results.add_child(PixelUI.make_label("Nenhuma guilda encontrada.", 14, PixelUI.MUTED_TEXT, false))
 		return
 	for g in items:
-		var row := HBoxContainer.new()
-		var label := PixelUI.make_label("%s (%d membros)" % [g.get("name", ""), int(g.get("members", 0))], 14, PixelUI.LIGHT_TEXT, true)
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(label)
+		var row := _text_row("%s (%d membros)" % [g.get("name", ""), int(g.get("members", 0))])
 		var guild_id := int(g.get("id", 0))
 		var ask := PixelUI.make_button("Pedir entrada", Vector2(150, 36), false)
 		ask.name = "GuildAsk_%d" % guild_id

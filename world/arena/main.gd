@@ -20,6 +20,10 @@ func _ready():
 	GameEvents.emit_stage_started(StringName(scene_file_path))
 	$ArenaTimeUI.connect("pause_requested", _open_pause_menu)
 	_setup_game_hud()
+	var loot := StageLoot.new()
+	loot.name = "StageLoot"
+	loot.setup(NetworkManager.stage_loot)
+	add_child(loot)
 	# The online world times the hunt. This second record, kept in the server's
 	# database, saves the result if the connection drops before the end.
 	ApiClient.start_stage_run_for_scene(scene_file_path)

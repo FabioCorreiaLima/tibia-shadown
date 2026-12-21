@@ -10,7 +10,6 @@
 [node name="EnemyManager" parent="." index="4"]
 stage_profile = ExtResource("2_profile")
 data_boss = ExtResource("3_boss")
-data_boss_spawn_difficulty = 24
 
 [node name="ChurchStage" type="Node2D" parent="."]
 script = ExtResource("4_map")

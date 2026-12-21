@@ -95,8 +95,9 @@ confirma ou volta junto (`inTransaction` em `database/unit-of-work.ts`).
 | GET | /players/:id/equipment | sim | equipamento |
 | GET | /players/:id/spells | sim | magias aprendidas |
 | GET | /players/:id/stages | sim | progresso nas fases |
+| GET | /stages/:stageId/info | não | tempo, ganhos e itens possíveis da fase, com a chance de cada um |
 | POST | /players/:id/stages/:stageId/start | sim | começa uma partida e devolve o `runId`; o servidor marca a hora |
-| POST | /players/:id/stages/:stageId/runs | sim | encerra a partida com `{runId, cleared, kills}`; tempo e pontos vêm do servidor |
+| POST | /players/:id/stages/:stageId/runs | sim | encerra a partida com `{runId, cleared, kills}`; tempo, pontos e itens (`loot`, `lootLost`, `items`) vêm do servidor |
 | GET | /stages, /stages/:id/leaderboard | não | fases e ranking |
 | GET | /vocations | não | vocações |
 | GET | /content/version | não | número da versão do conteúdo do jogo (`home_content_version`) |

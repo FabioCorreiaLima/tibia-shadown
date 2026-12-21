@@ -516,6 +516,11 @@ func refresh_danger_levels() -> Dictionary:
 	return await _danger_api.refresh_danger_levels()
 
 
+## What a stage pays and can drop, for the portal's info window.
+func stage_info(stage_id: String) -> Dictionary:
+	return await request("GET", "/stages/%s/info" % stage_id.uri_encode(), null, false)
+
+
 ## Stores the server's answer; public so tests can feed it.
 func set_danger_levels(data: Dictionary) -> void:
 	_danger_api.set_danger_levels(data)

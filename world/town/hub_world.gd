@@ -57,6 +57,8 @@ func _connect_network() -> void:
 	NetworkManager.portal_countdown.connect(_portal.show_remote_departure)
 	NetworkManager.portal_cancelled.connect(_portal.remove_remote_departure)
 	NetworkManager.raid_changed.connect(_raid.sync)
+	_raid.player_knocked_out.connect(func(seconds: float) -> void:
+		notice("Você caiu! De volta à luta em %d segundos." % int(seconds)))
 	NetworkManager.raid_started.connect(func(_count: int) -> void:
 		notice("Invasão! Monstros cercam a praça. Quem lutar ganha ouro."))
 	NetworkManager.raid_ended.connect(func(won: bool) -> void:

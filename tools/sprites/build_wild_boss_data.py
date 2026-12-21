@@ -30,7 +30,7 @@ ph = [phase("armored_crab", 1, "Terror do Cais", 1.0, 1.0, 1.0, [a]),
       phase("armored_crab", 3, "Maré alta", 0.3, 1.6, 1.3, [a, b, c, d])]
 boss("armored_crab", "Caranguejo Couraçado", "Terror do Porto Naufragado",
      "Cresceu comendo o que os navios afundados deixaram. A casca coberta de cracas aguenta quase tudo, e a pinça grande parte madeira ao meio.",
-     "porto_naufragado", 5600.0, 28.0, 14.0, 180.0, 1.3, 3700.0, ["ICE"], 1.3, ph)
+     "porto_naufragado", 5200.0, 28.0, 14.0, 180.0, 1.3, 3700.0, ["ICE"], 1.3, ph)
 
 # Magma Smith — volcanic forge
 a = spell("forge_hammer", "Martelo da Forja", "TARGET", "FIRE", 56, 1.6, 0.3, 50)
@@ -43,7 +43,7 @@ ph = [phase("magma_smith", 1, "Mestre da Forja Vulcânica", 1.0, 1.0, 1.0, [a, b
       phase("magma_smith", 3, "Metal derretido", 0.3, 1.75, 1.35, [a, b, c, d, e])]
 boss("magma_smith", "Ferreiro de Magma", "Mestre da Forja Vulcânica",
      "Um ferreiro feito de pedra esfriada, com fogo correndo pelas rachaduras. O fogo não o machuca, e cada martelada solta brasas pela forja.",
-     "forja_vulcanica", 8600.0, 26.0, 12.0, 200.0, 1.2, 5600.0, ["FIRE"], 1.3, ph)
+     "forja_vulcanica", 6400.0, 26.0, 12.0, 200.0, 1.2, 5600.0, ["FIRE"], 1.3, ph)
 
 # Spore Queen — mushroom grove
 a = spell("spore_bolt", "Esporo Venenoso", "PROJECTILE", "EARTH", 40, 1.1, 1.3, 14, 360)
@@ -55,7 +55,7 @@ ph = [phase("spore_queen", 1, "Rainha do Bosque", 1.0, 1.0, 1.0, [a]),
       phase("spore_queen", 3, "Floração", 0.3, 1.8, 1.4, [a, b, c, d])]
 boss("spore_queen", "Rainha dos Esporos", "Senhora do Bosque dos Cogumelos",
      "Governa o bosque escuro onde os cogumelos brilham. Solta nuvens de esporos que envenenam e faz o próprio chapéu crescer de novo.",
-     "bosque_dos_cogumelos", 10500.0, 30.0, 10.0, 270.0, 1.0, 6900.0, ["EARTH"], 1.3, ph)
+     "bosque_dos_cogumelos", 7200.0, 30.0, 10.0, 270.0, 1.0, 6900.0, ["EARTH"], 1.3, ph)
 
 # Storm Griffin — sky citadel
 a = spell("talon_dive", "Mergulho das Garras", "TARGET", "PHYSICAL", 66, 1.4, 0.3, 50)
@@ -68,7 +68,7 @@ ph = [phase("storm_griffin", 1, "Guardião da Cidadela Celeste", 1.0, 1.0, 1.0, 
       phase("storm_griffin", 3, "Olho da tempestade", 0.3, 1.85, 1.45, [a, b, c, d, e])]
 boss("storm_griffin", "Grifo da Tempestade", "Guardião da Cidadela Celeste",
      "Metade águia, metade leão, faz ninho no alto da cidadela entre as nuvens. Os raios não o ferem, e cada bater de asas traz uma rajada de vento.",
-     "cidadela_celeste", 12500.0, 44.0, 11.0, 280.0, 0.9, 8300.0, ["ENERGY"], 1.3, ph)
+     "cidadela_celeste", 8000.0, 44.0, 11.0, 280.0, 0.9, 8300.0, ["ENERGY"], 1.3, ph)
 
 # Ore Golem — abandoned mine
 a = spell("pickaxe_strike", "Golpe de Picareta", "TARGET", "PHYSICAL", 72, 1.5, 0.3, 52)
@@ -80,7 +80,7 @@ ph = [phase("ore_golem", 1, "Guardião da Mina", 1.0, 1.0, 1.0, [a, b]),
       phase("ore_golem", 3, "Galeria desabando", 0.3, 1.8, 1.3, [a, b, c, d])]
 boss("ore_golem", "Golem de Minério", "Guardião da Mina Abandonada",
      "Os mineiros foram embora, mas a mina continuou de pé. As pedras com veios de ouro se juntaram em volta de uma lanterna esquecida e passaram a vigiar as galerias.",
-     "mina_abandonada", 14500.0, 24.0, 16.0, 200.0, 1.2, 9600.0, ["EARTH"], 1.35, ph)
+     "mina_abandonada", 8800.0, 24.0, 16.0, 200.0, 1.2, 9600.0, ["EARTH"], 1.35, ph)
 
 # Crystal Spider — crystal cave
 a = spell("crystal_bite", "Picada de Cristal", "TARGET", "PHYSICAL", 70, 1.3, 0.3, 48)
@@ -93,7 +93,7 @@ ph = [phase("crystal_spider", 1, "Senhora da Caverna", 1.0, 1.0, 1.0, [a, b]),
       phase("crystal_spider", 3, "Teia de luz", 0.3, 1.85, 1.4, [a, b, c, d, e])]
 boss("crystal_spider", "Aranha de Cristal", "Senhora da Caverna de Cristal",
      "Os cristais cresceram nas costas dela durante séculos de sono. Quando acorda, eles vibram e soltam estilhaços de luz por toda a caverna.",
-     "caverna_de_cristal", 16500.0, 40.0, 13.0, 260.0, 1.0, 11000.0, ["ENERGY"], 1.3, ph)
+     "caverna_de_cristal", 9600.0, 40.0, 13.0, 260.0, 1.0, 11000.0, ["ENERGY"], 1.3, ph)
 
 # Ash Phoenix — ash fields
 a = spell("ember_talon", "Garra em Brasa", "TARGET", "FIRE", 78, 1.3, 0.3, 50)
@@ -106,6 +106,6 @@ ph = [phase("ash_phoenix", 1, "Ave das Cinzas", 1.0, 1.0, 1.0, [a, b]),
       phase("ash_phoenix", 3, "Renascida no fogo", 0.3, 1.9, 1.45, [a, b, c, d, e])]
 boss("ash_phoenix", "Fênix de Cinzas", "Senhora do Campo de Cinzas",
      "Uma ave feita das cinzas do campo queimado. Cada vez que parece cair, o fogo dentro dela volta a acender e cura as feridas.",
-     "campo_de_cinzas", 19000.0, 46.0, 12.0, 280.0, 0.9, 12800.0, ["FIRE"], 1.35, ph)
+     "campo_de_cinzas", 10600.0, 46.0, 12.0, 280.0, 0.9, 12800.0, ["FIRE"], 1.35, ph)
 
 print("wild boss data written")

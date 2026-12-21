@@ -308,9 +308,8 @@ dash só aparece na cidade.
 2. Duplique/edite os Resources em `entities/bosses/data/phases/` para criar fases; ajuste o
    limite de vida e selecione as magias de cada fase.
 3. Na cena da fase (`world/stages/`), atribua o novo Resource à propriedade `data_boss` do
-   `EnemyManager` e ajuste `data_boss_spawn_difficulty`. A cena padrão é
-   `entities/bosses/base/boss_base.tscn`; o boss aparece uma vez ao atingir o
-   nível de dificuldade configurado.
+   `EnemyManager`. A cena padrão é `entities/bosses/base/boss_base.tscn`; o boss
+   aparece quando o tempo da fase acaba e a fase só termina quando ele morre.
 4. Acrescente o caminho do novo `BossData` em `entities/bosses/boss_registry.gd`
    para ele aparecer no livro do Caçador Davi.
 
@@ -598,8 +597,11 @@ um item aumenta esse número.
 
 ## Chefões e moradores novos
 
-Cada fase tem um chefão, que aparece uma vez quando a dificuldade da partida
-chega ao valor de `data_boss_spawn_difficulty` (a dificuldade sobe a cada 5 s).
+Cada fase tem um chefão. Ele aparece quando o relógio da fase chega a zero
+(`ArenaTimeManager.boss_time_started`); os monstros comuns param de nascer e a
+fase só é vencida quando ele morre. Defesa, guarda e imunidade tiram no máximo
+metade de um golpe (`BossBase.MAX_BLOCKED_SHARE`), para nenhuma vocação ficar
+sem conseguir matar o chefão.
 
 | Fase | Chefão | Vida | Fases do chefão |
 |---|---|---|---|
@@ -607,7 +609,7 @@ chega ao valor de `data_boss_spawn_difficulty` (a dificuldade sobe a cada 5 s).
 | Ruínas Antigas | Olho Coroado | 1800 | garra, pulso |
 | Cavernas Geladas | Colosso Glacial (imune a gelo) | 3600 | punho, queda da geleira, armadura de gelo, nevasca |
 | Cripta Esquecida (nível 20) | Rei Ossário (imune a morte) | 4800 | raio de alma, tempestade de ossos, proteção real, onda da sepultura |
-| Pântano Venenoso (nível 35) | Hidra do Lodo (imune a terra) | 6200 | cuspe, mordida tripla, poça tóxica, cabeças renascem, miasma |
+| Pântano Venenoso (nível 35) | Hidra do Lodo (imune a terra) | 5500 | cuspe, mordida tripla, poça tóxica, cabeças renascem, miasma |
 
 Nenhum chefão tem desenho próprio: cada um usa um monstro que já veio com o
 projeto (golem de armadura `tank.png`, orc, demônio e blood monster do pacote
@@ -625,6 +627,33 @@ Sorcerer `mage.png` e Druid a curandeira `2.png`
 animação de ataque, mostra uma barra com nome e fase no alto da tela e deixa o
 corpo tocando a animação de morte. A migração `002_open_crypt_and_swamp.sql`
 abre a Cripta e o Pântano no servidor.
+
+### Itens que caem nas fases
+
+O servidor sorteia os itens ao entrar na fase, pelo nível **da fase** e não do
+jogador (`LOOT_RULES` em `player-items.service.ts`), com os itens que estão no
+banco. Monstros comuns soltam itens durante a caçada e o chefão solta os dele ao
+morrer. O jogo só mostra o sorteio no chão (`world/arena/stage_loot/`,
+`items/pickups/loot_drop/`); quem põe na mochila é o servidor, no fim da partida,
+conforme as mortes contadas e se o chefão caiu.
+
+### Imagem e informações da fase no portal
+
+Cada cartão do portal mostra a imagem da fase (`world/stages/previews/<id>.jpg`)
+e o botão "Informações", que abre `world/town/stage_info_window/`: tempo até o
+chefe, experiência, ouro, gemas, monstros, chefe e os itens que cada um solta.
+Os ganhos e as chances vêm de `GET /stages/:stageId/info`, com as mesmas contas
+do sorteio. Os monstros vêm de `StageCreatures`
+(`entities/enemies/stage_creatures/`), que lê os mesmos arquivos do
+`EnemyManager`. Ao criar uma fase ou mudar o mapa ou os monstros dela, rode
+`tools/world/build_stage_previews.gd` para refazer a imagem.
+
+### Chefão da invasão
+
+Quando todos os invasores da praça caem, um chefão do jogo entra
+(`world/town/raid_boss/`), com o desenho, as fases e os ataques dele. A invasão
+só é vencida quando ele morre. A vida dele é do servidor
+(`tibia-back-end/src/realtime/world-raid.ts`) e cresce com o número de jogadores.
 
 Moradores novos na cidade: Caçador Davi (mostra o livro dos chefões),
 Alquimista Nádia (vende poções, antídotos e pergaminhos), Viajante Caio e
