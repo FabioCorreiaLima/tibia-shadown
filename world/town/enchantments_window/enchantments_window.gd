@@ -25,7 +25,7 @@ func open_enchantments() -> void:
 	var body: VBoxContainer = modal["body"]
 	var gems_label := PixelUI.make_label("", 15, PixelUI.GOLD, false)
 	gems_label.name = "EnchantGold"
-	body.add_child(gems_label)
+	body.add_child(PixelUI.with_icon("gold", gems_label))
 	var hours := int(ApiClient.enchantment_rules.get("durationHours", 6))
 	body.add_child(PixelUI.make_label("Cada encantamento dura %d horas, contando mesmo com o jogo fechado. Renovar soma mais %d horas, até %d no total." % [hours, hours, int(ApiClient.enchantment_rules.get("maxHours", 12))], 13, PixelUI.MUTED_TEXT, true))
 	var list := VBoxContainer.new()

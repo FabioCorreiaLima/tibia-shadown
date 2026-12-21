@@ -229,6 +229,18 @@ static func make_pixel_icon(icon_name: String, icon_size: Vector2) -> Control:
 	return icon
 
 
+## A label with a small picture before it: "gold" for the coin, "gem" for the
+## gem. The label keeps being the one to change; the row goes in the screen.
+static func with_icon(icon_name: String, label: Label) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(make_pixel_icon(icon_name, Vector2(18, 18)))
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	row.add_child(label)
+	return row
+
+
 static func create_modal_shell(
 	layer: CanvasLayer,
 	title_text: String,

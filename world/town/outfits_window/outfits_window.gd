@@ -10,7 +10,7 @@ func open_outfits() -> void:
 	var body: VBoxContainer = modal["body"]
 	var gems_label := PixelUI.make_label("", 15, PixelUI.GOLD, false)
 	gems_label.name = "OutfitGems"
-	body.add_child(gems_label)
+	body.add_child(PixelUI.with_icon("gem", gems_label))
 	body.add_child(PixelUI.make_label("Os trajes só mudam a cor da roupa, na cidade e nas fases. Todos os jogadores online veem.", 13, PixelUI.MUTED_TEXT, true))
 	var list := VBoxContainer.new()
 	list.name = "OutfitList"

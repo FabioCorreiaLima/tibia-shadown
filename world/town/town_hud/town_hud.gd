@@ -110,12 +110,12 @@ func _build_top_panel() -> PanelContainer:
 	who.add_child(hud_event)
 
 	hud_gold = PixelUI.make_label("", 16, PixelUI.GOLD, false)
-	hud_gold.autowrap_mode = TextServer.AUTOWRAP_OFF
-	row.add_child(hud_gold)
+	hud_gold.name = "GoldLabel"
+	row.add_child(PixelUI.with_icon("gold", hud_gold))
 	hud_gems = PixelUI.make_label("", 16, Color("#9FE3FF"), false)
 	hud_gems.name = "GemsLabel"
-	hud_gems.autowrap_mode = TextServer.AUTOWRAP_OFF
-	row.add_child(hud_gems)
+	row.add_child(PixelUI.with_icon("gem", hud_gems))
+	on_gems_changed(-1)
 	return top
 
 
@@ -169,7 +169,7 @@ func set_player_info(player_name: String, vocation_id: String, level: int) -> vo
 
 
 func set_gold(gold: int) -> void:
-	hud_gold.text = "%d ouro" % gold
+	hud_gold.text = str(gold)
 
 
 func show_net_status(text: String) -> void:
@@ -195,7 +195,9 @@ func show_idle_button(shown: bool, text: String, busy: bool) -> void:
 
 
 func on_gems_changed(gems: int) -> void:
-	hud_gems.text = "%d gemas" % gems if gems >= 0 else ""
+	hud_gems.text = str(maxi(gems, 0))
+	# Below zero the server hasn't told the balance yet.
+	(hud_gems.get_parent() as Control).visible = gems >= 0
 
 
 func on_daily_creature(creature: Dictionary) -> void:

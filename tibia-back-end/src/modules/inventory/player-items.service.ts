@@ -28,6 +28,9 @@ export const LOOT_RULES = {
   materialMax: 2,
 } as const;
 
+/** An item a stage can drop and the share of the drops that are it (0 to 1). */
+export interface DropChance { id: string; chance: number }
+
 export interface LootStage { id: string; levelRequired: number }
 
 /** What one hunt will drop, decided before it starts: the kill that drops each item, and the boss's share. */
@@ -138,12 +141,36 @@ export class PlayerItemsService {
       const id = this.randomItem(catalog, level, LOOT_RULES.bossLevels, LOOT_RULES.bossWeights);
       if (id) boss.push({ id, qty: 1 });
     }
-    for (const [id, item] of Object.entries(catalog)) {
-      if (item.type === "material" && item.drops_in?.includes(stage.id)) {
-        boss.push({ id, qty: LOOT_RULES.materialMin + this.roll(LOOT_RULES.materialMax - LOOT_RULES.materialMin + 1) });
-      }
+    for (const id of this.stageMaterials(catalog, stage.id)) {
+      boss.push({ id, qty: LOOT_RULES.materialMin + this.roll(LOOT_RULES.materialMax - LOOT_RULES.materialMin + 1) });
     }
     return { drops, boss };
+  }
+
+  /** Every item this stage can drop, rarest first, with the same odds rollLoot uses. */
+  async possibleLoot(stage: LootStage) {
+    const catalog = await this.catalog();
+    const level = Math.max(1, stage.levelRequired);
+    const chances = (range: { below: number; above: number }, rarity: Record<string, number>): DropChance[] => {
+      const pool = this.lootPool(catalog, level, range, rarity);
+      const total = pool.reduce((sum, p) => sum + p.weight, 0);
+      return pool.map(({ id, weight }) => ({ id, chance: weight / total })).sort((a, b) => a.chance - b.chance);
+    };
+    return {
+      monsters: {
+        items: chances(LOOT_RULES.monsterLevels, LOOT_RULES.monsterWeights),
+        killsPerDropMin: LOOT_RULES.killsPerDropMin,
+        killsPerDropMax: LOOT_RULES.killsPerDropMax,
+        maxDrops: LOOT_RULES.maxMonsterDrops,
+      },
+      boss: {
+        items: chances(LOOT_RULES.bossLevels, LOOT_RULES.bossWeights),
+        count: LOOT_RULES.bossItems,
+        materials: this.stageMaterials(catalog, stage.id),
+        materialMin: LOOT_RULES.materialMin,
+        materialMax: LOOT_RULES.materialMax,
+      },
+    };
   }
 
   /**
@@ -160,24 +187,38 @@ export class PlayerItemsService {
     return { loot: result, lootLost: earned.length - result.length, items: itemsView(items) };
   }
 
-  private randomItem(
+  /** The materials the boss of this stage always leaves. */
+  private stageMaterials(catalog: ItemCatalog, stageId: string): string[] {
+    return Object.entries(catalog)
+      .filter(([, item]) => item.type === "material" && item.drops_in?.includes(stageId))
+      .map(([id]) => id);
+  }
+
+  /** The items around the level of a stage and how much each one weighs in a roll. */
+  private lootPool(
     catalog: ItemCatalog, stageLevel: number, range: { below: number; above: number }, rarity: Record<string, number>,
-  ): string | null {
+  ): { id: string; weight: number }[] {
     const droppable = Object.entries(catalog).filter(([, item]) =>
       item.type !== "backpack" && item.type !== "material" && (item.level || 1) <= stageLevel + range.above);
     const near = droppable.filter(([, item]) => (item.level || 1) >= stageLevel - range.below);
     // Few items around this level (or none): take whatever is below it.
     const pool = near.length > 0 ? near : droppable;
-    const weights = pool.map(([, item]) => rarity[item.rarity] ?? 1);
-    const total = weights.reduce((a, b) => a + b, 0);
+    return pool.map(([id, item]) => ({ id, weight: rarity[item.rarity] ?? 1 }));
+  }
+
+  private randomItem(
+    catalog: ItemCatalog, stageLevel: number, range: { below: number; above: number }, rarity: Record<string, number>,
+  ): string | null {
+    const pool = this.lootPool(catalog, stageLevel, range, rarity);
+    const total = pool.reduce((sum, p) => sum + p.weight, 0);
     if (pool.length === 0 || total <= 0) return null;
     // Whole steps of 1/1000 keep the roll an integer.
     let pick = this.roll(Math.round(total * 1000)) / 1000;
-    for (let i = 0; i < pool.length; i++) {
-      pick -= weights[i]!;
-      if (pick < 0) return pool[i]![0];
+    for (const { id, weight } of pool) {
+      pick -= weight;
+      if (pick < 0) return id;
     }
-    return pool[pool.length - 1]![0];
+    return pool[pool.length - 1]!.id;
   }
 
   private addAll(items: PlayerItems, catalog: ItemCatalog, wanted: BagStack[]) {

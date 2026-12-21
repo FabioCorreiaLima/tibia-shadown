@@ -55,9 +55,13 @@ func _stage_card(stage: Dictionary, close: Callable) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.name = "Stage_%s" % stage_id
 	card.add_theme_stylebox_override("panel", FantasySkin.card_style(available))
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6)
+	card.add_child(column)
+	column.add_child(_preview(stage))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
-	card.add_child(row)
+	column.add_child(row)
 	var text := VBoxContainer.new()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.add_theme_constant_override("separation", 2)
@@ -77,6 +81,23 @@ func _stage_card(stage: Dictionary, close: Callable) -> PanelContainer:
 		)
 	row.add_child(go)
 	return card
+
+
+## The picture of the stage with the button that opens its information.
+func _preview(stage: Dictionary) -> Control:
+	var picture := StageInfoWindow.make_preview(str(stage["id"]))
+	var btn := Button.new()
+	btn.name = "Info"
+	btn.text = "? Informações"
+	btn.custom_minimum_size = Vector2(130, 36)
+	FantasySkin.apply_button(btn, "navy", 14)
+	btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	btn.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	btn.position -= Vector2(6, 6)
+	btn.pressed.connect(func() -> void: _hub.windows.stage_info.open_stage_info(stage))
+	picture.add_child(btn)
+	return picture
 
 
 ## The danger level picked for a stage, never above what is unlocked.

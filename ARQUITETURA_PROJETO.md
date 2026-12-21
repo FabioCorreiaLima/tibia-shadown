@@ -637,6 +637,17 @@ morrer. O jogo só mostra o sorteio no chão (`world/arena/stage_loot/`,
 `items/pickups/loot_drop/`); quem põe na mochila é o servidor, no fim da partida,
 conforme as mortes contadas e se o chefão caiu.
 
+### Imagem e informações da fase no portal
+
+Cada cartão do portal mostra a imagem da fase (`world/stages/previews/<id>.jpg`)
+e o botão "Informações", que abre `world/town/stage_info_window/`: tempo até o
+chefe, experiência, ouro, gemas, monstros, chefe e os itens que cada um solta.
+Os ganhos e as chances vêm de `GET /stages/:stageId/info`, com as mesmas contas
+do sorteio. Os monstros vêm de `StageCreatures`
+(`entities/enemies/stage_creatures/`), que lê os mesmos arquivos do
+`EnemyManager`. Ao criar uma fase ou mudar o mapa ou os monstros dela, rode
+`tools/world/build_stage_previews.gd` para refazer a imagem.
+
 ### Chefão da invasão
 
 Quando todos os invasores da praça caem, um chefão do jogo entra

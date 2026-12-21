@@ -38,7 +38,7 @@ func open_forge() -> void:
 	var body: VBoxContainer = forge["body"]
 	var gems_label := PixelUI.make_label("", 15, PixelUI.GOLD, false)
 	gems_label.name = "ForgeGold"
-	body.add_child(gems_label)
+	body.add_child(PixelUI.with_icon("gold", gems_label))
 	body.add_child(PixelUI.make_label("Cada nível dá 10% a mais de ataque, defesa e armadura do item. Se a forja falhar, o item fica como estava e o ouro é gasto.", 13, PixelUI.MUTED_TEXT, true))
 	var list := VBoxContainer.new()
 	list.name = "ForgeList"

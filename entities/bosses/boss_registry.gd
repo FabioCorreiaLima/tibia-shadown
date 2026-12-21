@@ -40,6 +40,16 @@ static func find(boss_id: String) -> BossData:
 	return load(path) as BossData if path in BOSSES else null
 
 
+## The boss that ends this stage, or null.
+static func for_stage(stage: Dictionary) -> BossData:
+	if stage.has("boss"):
+		return find(str(stage["boss"]))
+	for boss in all():
+		if boss.stage_id == str(stage.get("id", "")):
+			return boss
+	return null
+
+
 static func stage_title(stage_id: String) -> String:
 	for stage in StageRegistry.all():
 		if str(stage.get("id", "")) == stage_id:

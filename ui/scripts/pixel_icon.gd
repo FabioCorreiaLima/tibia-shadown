@@ -209,11 +209,12 @@ func _gem() -> void:
 	_pixel(7, 10, 2, 2, BLUE)
 
 func _coin() -> void:
-	_pixel(4, 2, 8, 12, INK)
-	_pixel(3, 4, 10, 8, INK)
-	_pixel(5, 3, 6, 10, GOLD)
-	_pixel(4, 5, 1, 6, Color("#D8943B"))
-	_pixel(7, 5, 2, 5, Color("#FFF0A3"))
+	var middle := Vector2(8, 8)
+	draw_circle(middle, 7.0, Color("#5A3208"))
+	draw_circle(middle, 6.0, Color("#F2B632"))
+	draw_circle(middle, 4.2, Color("#C98518"))
+	draw_circle(middle, 3.4, Color("#FFD766"))
+	draw_rect(Rect2(7.2, 5.6, 1.6, 4.8), Color("#A8660F"))
 
 func _bag(items: bool) -> void:
 	_pixel(5, 2, 6, 4, INK)

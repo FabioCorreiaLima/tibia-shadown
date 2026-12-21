@@ -124,4 +124,23 @@ describe("player items on the server", () => {
     const got = await services.playerItems.grantLoot(id, { drops: [], boss: [{ id: "armor_leather", qty: 1 }] }, 0, true);
     expect(got).toMatchObject({ loot: [], lootLost: 1 });
   });
+
+  it("tells before the trip what a stage pays and can drop, with the odds of the real roll", async () => {
+    const { services } = await setup();
+    const stage = (await services.app.inject({ method: "GET", url: "/stages" })).json().items[0];
+    const res = await app.inject({ method: "GET", url: `/stages/${stage.id}/info` });
+    expect(res.statusCode).toBe(200);
+    const info = res.json();
+    expect(info).toMatchObject({ stageId: stage.id, huntSeconds: 300, goldPerKill: 1, clearGems: 5 });
+    const { monsters, boss } = info.loot;
+    // The level 30 axe is out of reach of a low stage; materials only come from the boss.
+    const ids = monsters.items.map((i: { id: string }) => i.id);
+    expect(ids).toContain("sword_rusty");
+    expect(ids).not.toContain("axe_war");
+    expect(ids).not.toContain("brasa_eterna");
+    const sum = monsters.items.reduce((s: number, i: { chance: number }) => s + i.chance, 0);
+    expect(sum).toBeCloseTo(1);
+    expect(boss.count).toBe(2);
+    expect((await app.inject({ method: "GET", url: "/stages/nao_existe/info" })).statusCode).toBe(404);
+  });
 });

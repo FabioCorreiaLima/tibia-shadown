@@ -1,7 +1,7 @@
 [
   {
     "id": "bossenemy",
-    "name": "Bossenemy",
+    "name": "Olho Coroado",
     "family": "bossenemy",
     "element": 0,
     "tint": "#CBD5E1",
@@ -13,7 +13,7 @@
   },
   {
     "id": "bushmage",
-    "name": "Bush Mage",
+    "name": "Mago do Mato",
     "family": "bushmage",
     "element": 5,
     "tint": "#A16207",
@@ -25,7 +25,7 @@
   },
   {
     "id": "bushsniper",
-    "name": "Bush Sniper",
+    "name": "Arqueiro do Mato",
     "family": "bushsniper",
     "element": 0,
     "tint": "#CBD5E1",
@@ -37,7 +37,7 @@
   },
   {
     "id": "darkbushmage",
-    "name": "Dark Bush Mage",
+    "name": "Mago Sombrio",
     "family": "bushmage",
     "element": 1,
     "tint": "#6D28D9",
@@ -49,7 +49,7 @@
   },
   {
     "id": "darkbushsniper",
-    "name": "Dark Bush Sniper",
+    "name": "Arqueiro Sombrio",
     "family": "bushsniper",
     "element": 1,
     "tint": "#6D28D9",
@@ -61,7 +61,7 @@
   },
   {
     "id": "darkfiresprite",
-    "name": "Dark Fire Sprite",
+    "name": "Chama Sombria",
     "family": "firesprite",
     "element": 1,
     "tint": "#6D28D9",
@@ -73,7 +73,7 @@
   },
   {
     "id": "darkslime",
-    "name": "Dark Slime",
+    "name": "Slime Sombrio",
     "family": "poisonslime",
     "element": 1,
     "tint": "#6D28D9",
@@ -85,7 +85,7 @@
   },
   {
     "id": "darkslimelarge",
-    "name": "Large Dark Slime",
+    "name": "Slime Sombrio Grande",
     "family": "poisonslime",
     "element": 1,
     "tint": "#6D28D9",
@@ -97,7 +97,7 @@
   },
   {
     "id": "darksprite",
-    "name": "Dark Sprite",
+    "name": "Espírito Sombrio",
     "family": "electricsprite",
     "element": 1,
     "tint": "#6D28D9",
@@ -109,7 +109,7 @@
   },
   {
     "id": "earthboss",
-    "name": "Earth The Crowned Beholder",
+    "name": "Olho Coroado da Terra",
     "family": "bossenemy",
     "element": 5,
     "tint": "#A16207",
@@ -121,7 +121,7 @@
   },
   {
     "id": "earthbushsniper",
-    "name": "Earth Bush Sniper",
+    "name": "Arqueiro da Terra",
     "family": "bushsniper",
     "element": 5,
     "tint": "#A16207",
@@ -133,7 +133,7 @@
   },
   {
     "id": "earthfiresprite",
-    "name": "Earth Fire Sprite",
+    "name": "Chama da Terra",
     "family": "firesprite",
     "element": 5,
     "tint": "#A16207",
@@ -145,7 +145,7 @@
   },
   {
     "id": "earthslime",
-    "name": "Earth Slime",
+    "name": "Slime da Terra",
     "family": "poisonslime",
     "element": 5,
     "tint": "#A16207",
@@ -157,7 +157,7 @@
   },
   {
     "id": "earthslimelarge",
-    "name": "Large Earth Slime",
+    "name": "Slime da Terra Grande",
     "family": "poisonslime",
     "element": 5,
     "tint": "#A16207",
@@ -169,7 +169,7 @@
   },
   {
     "id": "earthsprite",
-    "name": "Earth Sprite",
+    "name": "Espírito da Terra",
     "family": "electricsprite",
     "element": 5,
     "tint": "#A16207",
@@ -181,7 +181,7 @@
   },
   {
     "id": "electricsprite",
-    "name": "Electric Sprite",
+    "name": "Espírito Elétrico",
     "family": "electricsprite",
     "element": 8,
     "tint": "#5299C5",
@@ -193,7 +193,7 @@
   },
   {
     "id": "fireboss",
-    "name": "Fire The Crowned Beholder",
+    "name": "Olho Coroado de Fogo",
     "family": "bossenemy",
     "element": 6,
     "tint": "#FF6A1F",
@@ -205,7 +205,7 @@
   },
   {
     "id": "firebushmage",
-    "name": "Fire Bush Mage",
+    "name": "Mago de Fogo",
     "family": "bushmage",
     "element": 6,
     "tint": "#FF6A1F",
@@ -217,7 +217,7 @@
   },
   {
     "id": "firesprite",
-    "name": "Fire Sprite",
+    "name": "Espírito de Fogo",
     "family": "firesprite",
     "element": 6,
     "tint": "#FF6A1F",
@@ -229,7 +229,7 @@
   },
   {
     "id": "iceboss",
-    "name": "Ice The Crowned Beholder",
+    "name": "Olho Coroado de Gelo",
     "family": "bossenemy",
     "element": 3,
     "tint": "#67E8F9",
@@ -241,7 +241,7 @@
   },
   {
     "id": "icebushmage",
-    "name": "Ice Bush Mage",
+    "name": "Mago de Gelo",
     "family": "bushmage",
     "element": 3,
     "tint": "#67E8F9",
@@ -253,7 +253,7 @@
   },
   {
     "id": "icebushsniper",
-    "name": "Ice Bush Sniper",
+    "name": "Arqueiro de Gelo",
     "family": "bushsniper",
     "element": 3,
     "tint": "#67E8F9",
@@ -265,7 +265,7 @@
   },
   {
     "id": "icefiresprite",
-    "name": "Ice Fire Sprite",
+    "name": "Chama de Gelo",
     "family": "firesprite",
     "element": 3,
     "tint": "#67E8F9",
@@ -277,7 +277,7 @@
   },
   {
     "id": "iceslime",
-    "name": "Ice Slime",
+    "name": "Slime de Gelo",
     "family": "poisonslime",
     "element": 3,
     "tint": "#67E8F9",
@@ -289,7 +289,7 @@
   },
   {
     "id": "iceslimelarge",
-    "name": "Large Ice Slime",
+    "name": "Slime de Gelo Grande",
     "family": "poisonslime",
     "element": 3,
     "tint": "#67E8F9",
@@ -301,7 +301,7 @@
   },
   {
     "id": "icesprite",
-    "name": "Ice Sprite",
+    "name": "Espírito de Gelo",
     "family": "electricsprite",
     "element": 3,
     "tint": "#67E8F9",
@@ -313,7 +313,7 @@
   },
   {
     "id": "lightboss",
-    "name": "Light The Crowned Beholder",
+    "name": "Olho Coroado da Luz",
     "family": "bossenemy",
     "element": 2,
     "tint": "#FDE68A",
@@ -325,7 +325,7 @@
   },
   {
     "id": "lightbushmage",
-    "name": "Light Bush Mage",
+    "name": "Mago da Luz",
     "family": "bushmage",
     "element": 2,
     "tint": "#FDE68A",
@@ -337,7 +337,7 @@
   },
   {
     "id": "lightbushsniper",
-    "name": "Light Bush Sniper",
+    "name": "Arqueiro da Luz",
     "family": "bushsniper",
     "element": 2,
     "tint": "#FDE68A",
@@ -349,7 +349,7 @@
   },
   {
     "id": "lightfiresprite",
-    "name": "Light Fire Sprite",
+    "name": "Chama da Luz",
     "family": "firesprite",
     "element": 2,
     "tint": "#FDE68A",
@@ -361,7 +361,7 @@
   },
   {
     "id": "lightslime",
-    "name": "Light Slime",
+    "name": "Slime da Luz",
     "family": "poisonslime",
     "element": 2,
     "tint": "#FDE68A",
@@ -373,7 +373,7 @@
   },
   {
     "id": "lightslimelarge",
-    "name": "Large Light Slime",
+    "name": "Slime da Luz Grande",
     "family": "poisonslime",
     "element": 2,
     "tint": "#FDE68A",
@@ -385,7 +385,7 @@
   },
   {
     "id": "lightsprite",
-    "name": "Light Sprite",
+    "name": "Espírito da Luz",
     "family": "electricsprite",
     "element": 2,
     "tint": "#FDE68A",
@@ -397,7 +397,7 @@
   },
   {
     "id": "poisonslime",
-    "name": "Poisonslime",
+    "name": "Slime Venenoso",
     "family": "poisonslime",
     "element": 0,
     "tint": "#CBD5E1",
@@ -409,7 +409,7 @@
   },
   {
     "id": "skeleton",
-    "name": "Skeleton",
+    "name": "Esqueleto",
     "family": "skeleton",
     "element": 0,
     "tint": "#CBD5E1",
@@ -421,7 +421,7 @@
   },
   {
     "id": "skeletonelite",
-    "name": "Skeleton Elite",
+    "name": "Esqueleto de Elite",
     "family": "skeleton",
     "element": 0,
     "tint": "#CBD5E1",
@@ -433,7 +433,7 @@
   },
   {
     "id": "skeletonsoldier",
-    "name": "Skeleton Soldier",
+    "name": "Soldado Esqueleto",
     "family": "skeleton",
     "element": 0,
     "tint": "#CBD5E1",
@@ -445,7 +445,7 @@
   },
   {
     "id": "waterboss",
-    "name": "Water The Crowned Beholder",
+    "name": "Olho Coroado da Água",
     "family": "bossenemy",
     "element": 7,
     "tint": "#3B82F6",
@@ -457,7 +457,7 @@
   },
   {
     "id": "waterbushmage",
-    "name": "Water Bush Mage",
+    "name": "Mago da Água",
     "family": "bushmage",
     "element": 7,
     "tint": "#3B82F6",
@@ -469,7 +469,7 @@
   },
   {
     "id": "waterbushsniper",
-    "name": "Water Bush Sniper",
+    "name": "Arqueiro da Água",
     "family": "bushsniper",
     "element": 7,
     "tint": "#3B82F6",
@@ -481,7 +481,7 @@
   },
   {
     "id": "waterfiresprite",
-    "name": "Water Fire Sprite",
+    "name": "Chama da Água",
     "family": "firesprite",
     "element": 7,
     "tint": "#3B82F6",
@@ -493,7 +493,7 @@
   },
   {
     "id": "waterslime",
-    "name": "Water Slime",
+    "name": "Slime da Água",
     "family": "poisonslime",
     "element": 7,
     "tint": "#3B82F6",
@@ -505,7 +505,7 @@
   },
   {
     "id": "waterslimelarge",
-    "name": "Large Water Slime",
+    "name": "Slime da Água Grande",
     "family": "poisonslime",
     "element": 7,
     "tint": "#3B82F6",
@@ -517,7 +517,7 @@
   },
   {
     "id": "watersprite",
-    "name": "Water Sprite",
+    "name": "Espírito da Água",
     "family": "electricsprite",
     "element": 7,
     "tint": "#3B82F6",
@@ -529,7 +529,7 @@
   },
   {
     "id": "windboss",
-    "name": "Wind The Crowned Beholder",
+    "name": "Olho Coroado do Vento",
     "family": "bossenemy",
     "element": 4,
     "tint": "#A7F3D0",
@@ -541,7 +541,7 @@
   },
   {
     "id": "windbushmage",
-    "name": "Wind Bush Mage",
+    "name": "Mago do Vento",
     "family": "bushmage",
     "element": 4,
     "tint": "#A7F3D0",
@@ -553,7 +553,7 @@
   },
   {
     "id": "windbushsniper",
-    "name": "Wind Bush Sniper",
+    "name": "Arqueiro do Vento",
     "family": "bushsniper",
     "element": 4,
     "tint": "#A7F3D0",
@@ -565,7 +565,7 @@
   },
   {
     "id": "windfiresprite",
-    "name": "Wind Fire Sprite",
+    "name": "Chama do Vento",
     "family": "firesprite",
     "element": 4,
     "tint": "#A7F3D0",
@@ -577,7 +577,7 @@
   },
   {
     "id": "windslime",
-    "name": "Wind Slime",
+    "name": "Slime do Vento",
     "family": "poisonslime",
     "element": 4,
     "tint": "#A7F3D0",
@@ -589,7 +589,7 @@
   },
   {
     "id": "windslimelarge",
-    "name": "Large Wind Slime",
+    "name": "Slime do Vento Grande",
     "family": "poisonslime",
     "element": 4,
     "tint": "#A7F3D0",
@@ -601,7 +601,7 @@
   },
   {
     "id": "windsprite",
-    "name": "Wind Sprite",
+    "name": "Espírito do Vento",
     "family": "electricsprite",
     "element": 4,
     "tint": "#A7F3D0",

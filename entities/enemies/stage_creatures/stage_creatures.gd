@@ -1,0 +1,104 @@
+class_name StageCreatures
+## Which monsters live in a stage and what each one looks like, read from the
+## same files the EnemyManager uses to spawn them.
+
+const PROFILE_PATH := "res://world/stages/profiles/%s.tres"
+const ROSTER_PATH := "res://entities/enemies/data/enemy_roster.json"
+const FRAMES_DIRS: Array[String] = ["res://entities/enemies/animations/", "res://entities/bosses/animations/"]
+const IDLE_ANIMATIONS: Array[StringName] = [&"idle", &"idledown", &"smallidledown"]
+## A stage without a profile gets the EnemyManager's own list of scenes.
+const CLASSIC := [
+	{"name": "Múmia", "scene": "res://entities/enemies/scenes/basic_enemy/basic_enemy.tscn"},
+	{"name": "Mago", "scene": "res://entities/enemies/scenes/wizard_enemy/wizard_enemy.tscn"},
+	{"name": "Orc", "scene": "res://entities/enemies/scenes/orc/orc_enemy.tscn"},
+	{"name": "Morcego", "scene": "res://entities/enemies/scenes/bat_enemy/bat_enemy.tscn"},
+	{"name": "Demônio", "scene": "res://entities/enemies/scenes/demon/demon_enemy.tscn"},
+	{"name": "Monstro de Sangue", "scene": "res://entities/enemies/scenes/blood_monster/blood_monster_enemy.tscn"},
+]
+
+
+## The stage's monsters: [{name, health, picture}].
+static func monsters(stage_id: String) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	if not has_profile(stage_id):
+		for entry in CLASSIC:
+			found.append(_from_scene(entry))
+		return found
+	var profile := load(PROFILE_PATH % stage_id) as EnemyStageProfile
+	var roster := roster_by_id()
+	for id in profile.enemy_profile_ids:
+		if roster.has(id):
+			found.append(_from_roster(roster[id]))
+	return found
+
+
+static func has_profile(stage_id: String) -> bool:
+	return ResourceLoader.exists(PROFILE_PATH % stage_id)
+
+
+static func roster_by_id() -> Dictionary:
+	var by_id: Dictionary = {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(ROSTER_PATH))
+	if parsed is Array:
+		for entry in parsed:
+			by_id[str(entry.get("id", ""))] = entry
+	return by_id
+
+
+static func frames_for(family: String) -> SpriteFrames:
+	for dir in FRAMES_DIRS:
+		if ResourceLoader.exists(dir + family + ".tres"):
+			return load(dir + family + ".tres") as SpriteFrames
+	return null
+
+
+## A still of a creature standing, without the empty space around it.
+static func picture(frames: SpriteFrames, small: bool = false) -> Texture2D:
+	if frames == null:
+		return null
+	var names := IDLE_ANIMATIONS.duplicate()
+	if small:
+		names.reverse()
+	for anim in names:
+		if frames.has_animation(anim) and frames.get_frame_count(anim) > 0:
+			return trimmed(frames.get_frame_texture(anim, 0))
+	return null
+
+
+static func trimmed(texture: Texture2D) -> Texture2D:
+	var image := texture.get_image() if texture != null else null
+	if image == null:
+		return texture
+	if image.is_compressed():
+		image.decompress()
+	var used := image.get_used_rect()
+	return ImageTexture.create_from_image(image.get_region(used)) if used.has_area() else texture
+
+
+static func _from_roster(entry: Dictionary) -> Dictionary:
+	return {
+		"name": str(entry.get("name", "")),
+		"health": AnimatedEnemy.health_from_roster(entry),
+		"picture": picture(frames_for(str(entry.get("family", ""))), bool(entry.get("small", false))),
+	}
+
+
+static func _from_scene(entry: Dictionary) -> Dictionary:
+	var enemy := (load(entry["scene"]) as PackedScene).instantiate()
+	var health := float(enemy.get_node("HealthComponent").max_health)
+	var still: Texture2D = null
+	if enemy is AnimatedEnemy:
+		health = (enemy as AnimatedEnemy).max_health
+		still = _first_frame((enemy as AnimatedEnemy).idle_strip, Vector2.ONE * AnimatedEnemy.FRAME_SIZE)
+	else:
+		var sprite := enemy.get_node("Visuals/Texture") as Sprite2D
+		still = _first_frame(sprite.texture, sprite.texture.get_size() / Vector2(sprite.hframes, sprite.vframes))
+	enemy.free()
+	return {"name": entry["name"], "health": health, "picture": still}
+
+
+static func _first_frame(strip: Texture2D, frame_size: Vector2) -> Texture2D:
+	var frame := AtlasTexture.new()
+	frame.atlas = strip
+	frame.region = Rect2(Vector2.ZERO, frame_size)
+	return trimmed(frame)

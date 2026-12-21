@@ -1,14 +1,14 @@
 import { AppError, NotFoundError } from "../../shared/errors.js";
 import type { PlayerService } from "../players/player.service.js";
-import type { GemService } from "../gems/gem.service.js";
-import type { GoldService } from "../gold/gold.service.js";
+import { GEM_RULES, type GemService } from "../gems/gem.service.js";
+import { GOLD_RULES, type GoldService } from "../gold/gold.service.js";
 import type { LootPlan, PlayerItemsService } from "../inventory/player-items.service.js";
 import { randomUUID } from "node:crypto";
 import type { DailyTaskService } from "../daily-tasks/daily-task.service.js";
 import type { DailyBossService } from "../daily-boss/daily-boss.service.js";
 import type { StageRepository, StageRunResult } from "./stage.repository.js";
 import { RUN_LIMITS, settleRun } from "./stage-run.js";
-import { runExperience } from "./run-experience.js";
+import { EXPERIENCE_RULES, runExperience } from "./run-experience.js";
 import { eventBonuses } from "../events/timed-events.js";
 import type { LoyaltyService } from "../loyalty/loyalty.service.js";
 
@@ -24,6 +24,9 @@ export const DANGER_RULES = {
   experiencePerLevel: 0.25,
   gemsPerLevel: 2,
 } as const;
+
+/** Seconds of hunting before the boss comes (the game's own clock). */
+const HUNT_SECONDS = 300;
 
 /** Runs left open longer than this are forgotten. */
 const RUN_TTL_MS = 2 * 60 * 60 * 1000;
@@ -70,6 +73,21 @@ export class StageService {
 
   list() {
     return this.stages.list();
+  }
+
+  /** What the portal shows before the trip: how long the hunt is, what it pays and what can drop. */
+  async info(stageId: string) {
+    const stage = await this.requireStage(stageId);
+    return {
+      stageId: stage.id,
+      levelRequired: stage.levelRequired,
+      huntSeconds: HUNT_SECONDS,
+      experiencePerKill: EXPERIENCE_RULES.experiencePerKill,
+      goldPerKill: GOLD_RULES.perKill,
+      clearGems: GEM_RULES.stageClear,
+      firstClearGems: GEM_RULES.firstClear,
+      loot: (await this.items?.possibleLoot(stage)) ?? null,
+    };
   }
 
   async leaderboard(stageId: string, limit = 20) {

@@ -50,7 +50,7 @@ func _check_panel(town: Node) -> void:
 		texts += (label as Label).text + "\n"
 	_check(texts.contains(" nv "), "the panel shows name, vocation and level")
 	_check(texts.contains("Desconectado"), "without a connection the panel says so")
-	_check(texts.contains("7 gemas"), "gems already known show at once")
+	_check((hud.find_child("GemsLabel", true, false) as Label).text == "7", "gems already known show at once")
 	_check(texts.contains("Criatura do dia: Lobo, experiência x2"), "the creature already known shows at once")
 
 
