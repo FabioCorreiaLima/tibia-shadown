@@ -340,6 +340,12 @@ func _refresh_idle_button() -> void:
 	var ready := ApiClient.idle_training_experience_now()
 	_town_hud.refresh_idle_button(training, at_camp, ready, _idle_busy)
 
+## One of the server's training rules, with the old value as fallback.
+func _idle_rule(key: String, fallback: int) -> int:
+	var rules: Variant = ApiClient.idle_training.get("rules")
+	return int((rules as Dictionary).get(key, fallback)) if rules is Dictionary else fallback
+
+
 func _on_idle_button() -> void:
 	if _idle_busy:
 		return
@@ -349,12 +355,12 @@ func _on_idle_button() -> void:
 		var result := await ApiClient.claim_idle_training()
 		if result.ok:
 			var gained := int((result.data.get("experience", {}) as Dictionary).get("gained", 0)) if result.data.get("experience") is Dictionary else 0
-			_town_hud.toast("Treino terminado: +%d de experiência." % gained if gained > 0 else "Treino terminado. Antes de 10 minutos ele não dá experiência.")
+			_town_hud.toast("Treino terminado: +%d de experiência." % gained if gained > 0 else "Treino terminado. Antes de %d minutos ele não dá experiência." % _idle_rule("minMinutes", 10))
 		else:
 			_town_hud.toast("Não deu para terminar o treino agora.")
 	else:
 		var result := await ApiClient.start_idle_training()
-		_town_hud.toast("Treino parado começou: 6 de experiência por hora, até 12 horas. Para caçar, receba o treino antes." if result.ok else "Não deu para começar o treino agora.")
+		_town_hud.toast("Treino parado começou: %d de experiência por hora, até %d horas. Para caçar, receba o treino antes." % [_idle_rule("experiencePerHour", 6), _idle_rule("maxHours", 12)] if result.ok else "Não deu para começar o treino agora.")
 	_idle_busy = false
 	_refresh_idle_button()
 

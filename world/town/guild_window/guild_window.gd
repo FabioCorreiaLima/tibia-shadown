@@ -7,6 +7,10 @@ const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 var _hub: Node
 
 
+## True while a guild action waits for the server, so a double click sends one request.
+var _guild_acting := false
+
+
 func _init(hub: Node) -> void:
 	_hub = hub
 
@@ -55,7 +59,11 @@ func _guild_message(text: String) -> void:
 
 ## Runs one guild action; the server answers with the new view, or an error code.
 func _guild_action(call: Callable, status: Label) -> void:
+	if _guild_acting:
+		return
+	_guild_acting = true
 	var answer: Dictionary = await call.call()
+	_guild_acting = false
 	if not is_instance_valid(_guild_body):
 		return
 	if answer.ok and answer.data is Dictionary:
