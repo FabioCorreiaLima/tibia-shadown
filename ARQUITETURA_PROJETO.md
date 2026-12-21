@@ -55,7 +55,6 @@ as cenas, scripts, dados, sprites e animações do mesmo assunto.
 | `tests/` | Testes automáticos do jogo. |
 | `third_party/` | Pacotes de arte baixados, guardados como vieram. |
 | `tibia-back-end/` | API e servidor online (Node). |
-| `tibia_idle_ui/` | Protótipo de interface idle, separado do jogo. |
 
 Para gerar a arte de novo, rode na raiz do projeto:
 
@@ -360,7 +359,7 @@ godot --headless --path . --audio-driver Dummy --script res://tests/player_compo
 | **Missões** | `ui/scenes/missions_screen.tscn` | Lista de missões com progresso e recompensa em moeda. |
 | **Mercado** | `ui/scenes/shop_screen.tscn` | Itens compráveis (poções, impulso de XP) com débito da moeda do save. |
 | **Mochila** | `ui/scenes/inventory_screen.tscn` | Inventário de itens com quantidade e descrição. |
-| **Bestiário** | `ui/scenes/bestiary_screen.tscn` | Catálogo de inimigos/chefes com HP, dano, elemento e família. |
+| **Bestiário** | `world/town/bestiary_window/` | Chefões com vida, elemento e história, abertos pelo NPC da cidade. |
 
 ### Fluxo de navegação
 
@@ -458,12 +457,7 @@ Novo autoload `ChatManager` (`autoload/chat_manager.gd`, registrado em `project.
 - Persiste até 100 mensagens por canal na memória.
 - Mensagens de sistema (boas-vindas, sem guilda, etc.).
 
-Nova cena `ui/scenes/chat_panel.tscn` (CanvasLayer, camada 3):
-
-- Seletor de canal (Global / Guilda).
-- Lista de mensagens com autor, horário e texto.
-- Campo de entrada com botão Enviar (Enter também funciona).
-- Acessível pelo atalho **"Chat"** no hub principal.
+A janela de chat é `world/town/chat_window/`, aberta pelo botão **Chat** da cidade, com as abas Global e Guilda.
 
 ### HUD unificado do jogo
 

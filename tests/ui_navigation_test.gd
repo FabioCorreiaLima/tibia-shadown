@@ -11,7 +11,7 @@ const TOWN := "res://world/town/hub_world.tscn"
 ## Screens that open over the game and close with back_pressed.
 const SCREENS: Array[String] = [
 	"profile_screen", "missions_screen", "shop_screen", "inventory_screen",
-	"bestiary_screen", "talent_screen", "chat_panel", "dual_screen",
+	"talent_screen", "dual_screen",
 ]
 
 var _failures: Array[String] = []
@@ -61,7 +61,7 @@ func _check_screens() -> void:
 
 func _back_button(screen: Node) -> Button:
 	for button in screen.find_children("*", "Button", true, false):
-		if (button as Button).text in ["Voltar", "Fechar"]:
+		if (button as Button).text == "Voltar":
 			return button
 	return null
 
