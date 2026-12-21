@@ -134,7 +134,7 @@ existir (404), nada é gravado: nem a conta nem o personagem.
 
 1. O jogo manda `POST /auth/forgot-password` com o e-mail.
 2. Se o e-mail tiver conta, o servidor grava um código de 6 números em
-   `game_password_reset` (só o hash, nunca o código) e manda o código por e-mail.
+   `home_customuser` (só o hash, nunca o código) e manda o código por e-mail.
    O código vale 30 minutos, aceita 5 tentativas erradas e um código novo
    cancela o anterior.
 3. O jogo manda `POST /auth/reset-password` com e-mail, código e senha nova.
@@ -234,6 +234,7 @@ que se roda à mão.
 | 016 | treino parado: cria `home_idle_training` |
 | 017 | forja: cria `home_forge_upgrade` |
 | 018 | encantamentos: cria `home_enchantment` |
+| 026 | gemas em `home_account.coins` (por conta) e `home_gold_ledger`, código de senha em `home_customuser`; as `game_*` antigas ficam paradas |
 
 ### Render com o Blueprint (recomendado)
 

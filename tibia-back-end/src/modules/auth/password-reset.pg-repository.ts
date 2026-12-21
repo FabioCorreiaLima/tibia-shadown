@@ -2,35 +2,45 @@ import type { Queryable } from "../../database/pool.js";
 import type { Transaction } from "../../database/unit-of-work.js";
 import type { PasswordResetRepository, ResetCode } from "./password-reset.repository.js";
 
-interface Row { id: string; user_id: string | number; code_hash: string; expires_at: Date; attempts: number }
+interface Row {
+  id: string | number; reset_code_id: string; reset_code_hash: string; reset_expires_at: Date; reset_attempts: number;
+}
 
 export class PgPasswordResetRepository implements PasswordResetRepository {
   constructor(private readonly db: Queryable) {}
 
   async replace(code: Omit<ResetCode, "attempts">): Promise<void> {
-    await this.db.query(`delete from game_password_reset where user_id = $1 and used_at is null`, [code.userId]);
     await this.db.query(
-      `insert into game_password_reset (id, user_id, code_hash, expires_at) values ($1, $2, $3, $4)`,
+      `update home_customuser
+          set reset_code_id = $1, reset_code_hash = $3, reset_expires_at = $4, reset_attempts = 0
+        where id = $2`,
       [code.id, code.userId, code.codeHash, code.expiresAt],
     );
   }
 
   async findOpen(userId: number, now: Date): Promise<ResetCode | null> {
     const { rows } = await this.db.query<Row>(
-      `select id, user_id, code_hash, expires_at, attempts from game_password_reset
-        where user_id = $1 and used_at is null and expires_at > $2
-        order by created_at desc limit 1`,
+      `select id, reset_code_id, reset_code_hash, reset_expires_at, reset_attempts from home_customuser
+        where id = $1 and reset_code_id is not null and reset_expires_at > $2`,
       [userId, now],
     );
     const r = rows[0];
-    return r ? { id: r.id, userId: Number(r.user_id), codeHash: r.code_hash, expiresAt: r.expires_at, attempts: r.attempts } : null;
+    return r
+      ? { id: r.reset_code_id, userId: Number(r.id), codeHash: r.reset_code_hash, expiresAt: r.reset_expires_at, attempts: r.reset_attempts }
+      : null;
   }
 
   async addAttempt(id: string): Promise<void> {
-    await this.db.query(`update game_password_reset set attempts = attempts + 1 where id = $1`, [id]);
+    await this.db.query(`update home_customuser set reset_attempts = reset_attempts + 1 where reset_code_id = $1`, [id]);
   }
 
+  /** A used code is erased, so it cannot be used again. */
   async markUsed(id: string, tx: Transaction): Promise<void> {
-    await (tx ?? this.db).query(`update game_password_reset set used_at = now() where id = $1`, [id]);
+    await (tx ?? this.db).query(
+      `update home_customuser
+          set reset_code_id = null, reset_code_hash = null, reset_expires_at = null, reset_attempts = null
+        where reset_code_id = $1`,
+      [id],
+    );
   }
 }

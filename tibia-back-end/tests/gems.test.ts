@@ -20,7 +20,7 @@ async function newCharacter(email: string) {
 }
 
 describe("gems", () => {
-  it("starts every character with the welcome gems, once", async () => {
+  it("starts every account with the welcome gems, once", async () => {
     ({ app } = await buildTestApp());
     const { token, playerId } = await newCharacter("gema@example.com");
     for (let i = 0; i < 2; i++) {
@@ -31,6 +31,23 @@ describe("gems", () => {
     const other = await newCharacter("outra@example.com");
     const stolen = await app.inject({ method: "GET", url: `/players/${playerId}/gems`, headers: auth(other.token) });
     expect([403, 404]).toContain(stolen.statusCode);
+  });
+
+  it("shares one balance between the characters of an account, with a single welcome", async () => {
+    const built = await buildTestApp();
+    app = built.app;
+    const { token, playerId } = await newCharacter("conta@example.com");
+    const made = await app.inject({ method: "POST", url: "/players", headers: auth(token), payload: { name: "Segundo", vocationId: 2 } });
+    expect(made.statusCode).toBe(201);
+    const second = (await app.inject({ method: "GET", url: "/players", headers: auth(token) })).json().items
+      .map((p: { id: number }) => p.id).find((id: number) => id !== playerId) as number;
+    const gemsOf = async (id: number) => (await app.inject({ method: "GET", url: `/players/${id}/gems`, headers: auth(token) })).json().gems;
+    expect(await gemsOf(playerId)).toBe(GEM_RULES.welcome);
+    expect(await gemsOf(second)).toBe(GEM_RULES.welcome);
+    // What one character spends, the other no longer has; a one-time change counts for each character.
+    expect((await built.gemRepo.spend(second, 10, "outfit", "outfit:x")).done).toBe(true);
+    expect((await built.gemRepo.spend(playerId, 5, "outfit", "outfit:x")).done).toBe(true);
+    expect(await gemsOf(playerId)).toBe(GEM_RULES.welcome - 15);
   });
 
   it("pays for clears, more for the first clear of a stage", async () => {
@@ -82,7 +99,7 @@ describe("gems", () => {
     const broke = await revive(runId);
     expect(broke.statusCode).toBe(422);
     expect(broke.json().error).toBe("NOT_ENOUGH_GEMS");
-    expect(built.gemRepo.wallets.get(playerId)).toBe(0);
+    expect(await built.gemRepo.balance(playerId)).toBe(0);
 
     // Someone else can't spend this character's gems.
     const other = await newCharacter("ladrao@example.com");
