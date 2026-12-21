@@ -5,7 +5,7 @@ import type { GemRepository } from "./gem.repository.js";
 
 /** How gems are earned and spent. The game only shows them; these numbers live here. */
 export const GEM_RULES = {
-  /** Given once to every character, the first time its gems are read. */
+  /** Given once to every account, the first time its gems are read. */
   welcome: 30,
   /** For each cleared stage run. */
   stageClear: 5,

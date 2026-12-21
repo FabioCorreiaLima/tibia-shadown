@@ -71,7 +71,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const hasher = new DjangoPasswordHasher(1_000);
   const mailer = options.mailer ?? new MemoryMailer();
   const resetCodes = new InMemoryPasswordResetRepository();
-  const gemRepo = new InMemoryGemRepository();
+  const gemRepo = new InMemoryGemRepository((id) => playerRepo.players.find((p) => p.id === id)?.accountId ?? -id);
   const gems = new GemService(gemRepo, players);
   const dailyTaskRepo = new InMemoryDailyTaskRepository();
   const dailyTasks = new DailyTaskService(dailyTaskRepo, players, gems, options.clock);

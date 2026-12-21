@@ -23,14 +23,14 @@ export class PgGoldRepository implements GoldRepository {
 
   async has(playerId: number, reason: GoldReason, ref: string): Promise<boolean> {
     const { rowCount } = await this.db.query(
-      "select 1 from home_gold_ledger where player_id = $1 and reason = $2 and ref = $3 limit 1", [playerId, reason, ref]);
+      "select 1 from home_gold_ledger where player_id = $1 and currency = 'gold' and reason = $2 and ref = $3 limit 1", [playerId, reason, ref]);
     return (rowCount ?? 0) > 0;
   }
 
   async earnedSince(playerId: number, reason: GoldReason, since: Date): Promise<number> {
     const { rows } = await this.db.query<{ total: string | number }>(
       `select coalesce(sum(amount), 0) as total from home_gold_ledger
-        where player_id = $1 and reason = $2 and created_at >= $3 and amount > 0`,
+        where player_id = $1 and currency = 'gold' and reason = $2 and created_at >= $3 and amount > 0`,
       [playerId, reason, since],
     );
     return Number(rows[0]?.total ?? 0);
@@ -46,7 +46,7 @@ export class PgGoldRepository implements GoldRepository {
       if (!rows[0]) return { done: false, repeated: false, balance };
       if (ref !== null) {
         const seen = await client.query(
-          "select 1 from home_gold_ledger where player_id = $1 and reason = $2 and ref = $3", [playerId, reason, ref],
+          "select 1 from home_gold_ledger where player_id = $1 and currency = 'gold' and reason = $2 and ref = $3", [playerId, reason, ref],
         );
         if (seen.rowCount) return { done: false, repeated: true, balance };
       }
@@ -54,7 +54,7 @@ export class PgGoldRepository implements GoldRepository {
       if (next < 0) return { done: false, repeated: false, balance };
       await client.query("update home_player set balance = $2 where id = $1", [playerId, next]);
       await client.query(
-        "insert into home_gold_ledger (player_id, amount, reason, ref, balance_after) values ($1, $2, $3, $4, $5)",
+        "insert into home_gold_ledger (player_id, currency, amount, reason, ref, balance_after) values ($1, 'gold', $2, $3, $4, $5)",
         [playerId, amount, reason, ref, next],
       );
       return { done: true, repeated: false, balance: next };

@@ -8,7 +8,7 @@ export interface ResetCode {
   attempts: number;
 }
 
-/** Storage contract for reset codes (game_password_reset). */
+/** Storage contract for reset codes (the reset_* columns of home_customuser: one open code per user). */
 export interface PasswordResetRepository {
   /** Drops the user's unused codes and stores a new one. */
   replace(code: Omit<ResetCode, "attempts">): Promise<void>;

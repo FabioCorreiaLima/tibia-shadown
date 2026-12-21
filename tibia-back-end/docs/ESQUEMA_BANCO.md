@@ -136,6 +136,19 @@ de `home_item` (só os que nenhuma linha usa mais). Poções, corda e tocha fica
 `home_content_version`. Não dá para desfazer linha a linha: volte pelo backup do Neon
 feito antes (`migrations/undo/025_undo.sql`).
 
+**Migração 026** (gemas e código de senha nas tabelas `home_*`, ainda não aplicada no
+Neon): as gemas passam a ser `home_account.coins`, que já existia: um saldo por conta, dividido
+pelos personagens. As `coins` que a conta já tinha ficam e são somadas (linha `site_coins` no
+histórico). Acrescenta `home_gold_ledger.currency
+varchar(8)! default 'gold'` (o histórico passa a guardar ouro e gemas; o índice único
+inclui a moeda) e 4 colunas anuláveis em `home_customuser`: `reset_code_id uuid`,
+`reset_code_hash char(64)`, `reset_expires_at timestamptz` e `reset_attempts int`. Copia
+saldos e histórico de gemas e confere: se algo não bater, volta tudo. Códigos de senha
+abertos na hora não são copiados (valem 30 minutos; é só pedir outro). As tabelas
+`game_gem_wallet`, `game_gem_ledger` e `game_password_reset` ficam paradas, sem uso, até
+a migração que apaga as `game_*`. Onde as notas acima falam em `game_gem_ledger`, hoje
+leia `home_gold_ledger` com `currency = 'gems'`. Desfazer: `migrations/undo/026_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).
@@ -152,7 +165,8 @@ feito antes (`migrations/undo/025_undo.sql`).
 - Conteúdo do jogo (itens, vocações, magias, talentos, monstros...) vai nas
   tabelas `home_*`. Se faltar algo, crie ou altere uma tabela `home_*`,
   preferindo coluna ou tabela nova a mudar o que já existe.
-- As tabelas `game_*` guardam o progresso do jogo novo (fases, gemas, save).
+- As tabelas `game_*` estão saindo, em etapas: gemas e código de senha já foram para
+  `home_*` (026); faltam fases, histórico e save. Não crie outra `game_*`.
 - Antes de qualquer mudança no banco: backup (uma branch no Neon), mostrar ao
   Fabio exatamente o que muda e esperar o sim. A API aplica as migrações ao
   ser publicada.
@@ -166,8 +180,8 @@ home_customuser ─1:1─ home_account ─1:N─ home_player ──> home_vocati
                                           ├─1:1─ home_inventory ─1:N─ home_inventoryitem ──> home_item
                                           ├─1:1─ home_equipment ──> home_equipmentitem ──> home_item
                                           ├─1:N─ home_spellsplayer ──> home_spells
-                                          ├─1:1─ game_player_state, game_gem_wallet
-                                          └─1:N─ game_gem_ledger, game_stage_run, game_stage_progress ──> game_stage
+                                          ├─1:1─ game_player_state
+                                          └─1:N─ home_gold_ledger, game_stage_run, game_stage_progress ──> game_stage
 home_city ─1:N─ home_location ─1:N─ home_locationmonster ──> home_monster ─1:N─ home_monsterloot ──> home_item
 home_location ─1:N─ home_npc ─1:1─ home_npcitemssells / home_npcitemsbuys (itens em jsonb)
 ```
@@ -216,39 +230,23 @@ Save do jogo por personagem, em jsonb. API: game-state.
 player_id bigint!, state jsonb!, updated_at timestamptz!
 ```
 
-### game_gem_wallet
-Saldo de gemas do personagem. API: gems.
-- PK(player_id); player_id -> home_player
-```
-player_id bigint!, balance int!, updated_at timestamptz!
-```
-
-### game_gem_ledger
-Cada ganho ou gasto de gemas, com o saldo depois. API: gems.
-- PK(id); player_id -> home_player
-```
-id bigint!, player_id bigint!, amount int!, reason varchar(32)!, ref varchar(96), balance_after int!, created_at timestamptz!
-```
-`reason`: welcome, stage_clear, first_clear, revive, daily_task, daily_boss (`ref` = o dia, então paga uma vez por dia), forge (tentativa de forja), forge_refund (gemas de uma forja que não salvou) enchantment (encantamento da maga), guild_create (fundar guilda), guild_refund (gemas de uma guilda que não foi criada), market_buy (compra no mercado, `ref` = a oferta), market_refund (compra que outro jogador fez antes) market_sale (pagamento ao vendedor, já sem a taxa de 5%) raid (3 gemas para quem ajudou a vencer a invasão da cidade, uma vez por invasão) e outfit (compra de um traje, `ref` = `outfit:<traje>`, então cada traje se paga uma vez).
-
-### game_password_reset
-Códigos de "Esqueci a senha" (só o hash do código). API: auth.
-- PK(id); user_id -> home_customuser
-```
-id uuid!, user_id bigint!, code_hash character(64)!, expires_at timestamptz!, attempts int!, used_at timestamptz, created_at timestamptz!
-```
+### game_gem_wallet, game_gem_ledger, game_password_reset
+Sem uso desde a migração 026: guardam a cópia de antes. Serão apagadas quando a última
+`game_*` sair.
 
 ## Contas e personagens (`home_*`)
 
 ### home_customuser
-Usuário de login (e-mail e senha com hash do Django). API: auth.
+Usuário de login (e-mail e senha com hash do Django). As colunas `reset_*` guardam o único
+código aberto de "Esqueci a senha" (só o hash; vazias quando não há; migração 026). API: auth.
 - PK(id); UNIQUE(email)
 ```
-id bigint!, password varchar(128)!, last_login timestamptz, is_superuser bool!, first_name varchar(150)!, last_name varchar(150)!, is_staff bool!, is_active bool!, date_joined timestamptz!, email varchar(254)!, ban_until timestamptz, ban_reason text
+id bigint!, password varchar(128)!, last_login timestamptz, is_superuser bool!, first_name varchar(150)!, last_name varchar(150)!, is_staff bool!, is_active bool!, date_joined timestamptz!, email varchar(254)!, ban_until timestamptz, ban_reason text, reset_code_id uuid, reset_code_hash char(64), reset_expires_at timestamptz, reset_attempts int
 ```
 
 ### home_account
-Conta do jogo, uma por usuário (VIP, moedas, telefone). API: auth.
+Conta do jogo, uma por usuário (VIP, moedas, telefone). `coins` são as gemas do jogo, divididas
+pelos personagens da conta (migração 026); só mudam junto com uma linha em `home_gold_ledger`. API: auth, gems.
 - PK(id); UNIQUE(user_id); user_id -> home_customuser
 ```
 id bigint!, vip_time timestamptz, lastday int!, account_type smallint!, coins int!, coins_transferable int!, tournament_coins int!, creation int!, recruiter int!, user_id bigint!, country_code varchar(5)!, phone_number varchar(15)!, state_code varchar(3)!, notify_on_player_attack bool!, notify_on_pve_end bool!, phone_verified_at timestamptz, verification_code varchar(6)!
@@ -574,24 +572,29 @@ player_id bigint!, item_key varchar(64)!, tier smallint! (padrão 0), updated_at
 ```
 
 ### home_gold_ledger
-Histórico do ouro de cada personagem: cada ganho ou gasto, com o saldo depois. O
-saldo atual fica em `home_player.balance`. `reason`: `from_save`, `stage_run`, `daily`,
+Histórico do ouro e das gemas de cada personagem: cada ganho ou gasto, com o saldo depois.
+`currency` diz a moeda (`gold` ou `gems`, migração 026). O saldo atual fica em
+`home_player.balance` (ouro, por personagem) e `home_account.coins` (gemas, por conta; nas
+linhas de antes da 026 o `balance_after` das gemas é o saldo só daquele personagem). `reason` do ouro: `from_save`, `stage_run`, `daily`,
 `npc_buy`, `npc_sale`, `npc_refund`, `market_buy`, `market_sale`, `market_refund`, `forge`,
 `forge_refund`, `enchantment`, `enchantment_refund`, `starter` (300 para cada
 personagem novo, `ref = 'new-character'`), `duel` (20 de ouro para quem vence um duelo ranqueado,
 `ref = 'duel:<id em home_pvpcombatlog>'`), `raid` (prêmio da invasão da cidade,
 `ref = 'raid:<evento>:<início>'`, uma vez por invasão). Um `ref` repetido para o mesmo motivo não
-paga duas vezes. Migração 019. API: gold.
-- PK(id); player_id -> home_player (cascade); UNIQUE(player_id, reason, ref) quando `ref` não é nulo
+paga duas vezes. Migração 019. API: gold, gems.
+
+`reason` das gemas: site_coins (moedas que a conta já tinha no site), welcome (uma vez por conta), stage_clear, first_clear, revive, daily_task, daily_boss (`ref` = o dia, então paga uma vez por dia), forge (tentativa de forja), forge_refund (gemas de uma forja que não salvou) enchantment (encantamento da maga), guild_create (fundar guilda), guild_refund (gemas de uma guilda que não foi criada), market_buy (compra no mercado, `ref` = a oferta), market_refund (compra que outro jogador fez antes) market_sale (pagamento ao vendedor, já sem a taxa de 5%) raid (3 gemas para quem ajudou a vencer a invasão da cidade, uma vez por invasão) e outfit (compra de um traje, `ref` = `outfit:<traje>`, então cada traje se paga uma vez).
+
+- PK(id); player_id -> home_player (cascade); UNIQUE(player_id, currency, reason, ref) quando `ref` não é nulo
 ```
-id bigint!, player_id bigint!, amount bigint!, reason varchar(32)!, ref varchar(96), balance_after bigint!, created_at timestamptz! (padrão now())
+id bigint!, player_id bigint!, amount bigint!, reason varchar(32)!, ref varchar(96), balance_after bigint!, created_at timestamptz! (padrão now()), currency varchar(8)! (padrão 'gold')
 ```
 
 ### home_outfit
 Catálogo de trajes (migração 022). Só mudam a cor da roupa no jogo, sem bônus.
 `tint` é a cor (#rrggbb) e `strength` o quanto a roupa pega essa cor (0 deixa como
 está). `aventureiro` é grátis e de todos. Os outros custam gemas
-(`game_gem_ledger`, `reason = 'outfit'`). API: outfits.
+(`home_gold_ledger` em gemas, `reason = 'outfit'`). API: outfits.
 - PK(game_key)
 ```
 game_key varchar(32)!, title varchar(64)!, price_gems int! (padrão 0), tint varchar(9)! (padrão '#ffffff'), strength real! (padrão 0), game_order int! (padrão 0), status bool! (padrão true)
@@ -725,7 +728,7 @@ home_groupwaitinglist: id bigint!, invited_by_leader bool!, created_at timestamp
 ### home_guild / home_guildmember / home_guildjoinrequest / home_guildlog
 Guildas, membros, pedidos de entrada e registro de ações.
 A API (`src/modules/guilds`, sem migração) lê e escreve essas quatro tabelas:
-fundar uma guilda (20 gemas, `reason = 'guild_create'` no `game_gem_ledger`;
+fundar uma guilda (20 gemas, `reason = 'guild_create'` no `home_gold_ledger`, em gemas;
 `guild_refund` se o nome foi pego no mesmo instante), pedir entrada, aceitar ou
 recusar o pedido (só o líder), tirar um membro (só o líder) e sair. `role` é
 `leader` ou `member`; `status` do pedido é `pending`; `action_type` do registro é
