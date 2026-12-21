@@ -305,9 +305,6 @@ func _put(player: Dictionary) -> bool:
 func _on_chat(message: Dictionary) -> void:
 	var line := ServerMessages.chat_line(message)
 	_log_chat(line)
-	var chat := get_node_or_null("/root/ChatManager")
-	if chat != null and chat.has_method("add_message"):
-		chat.add_message(line["channel"], line["name"], line["text"])
 	chat_received.emit(line["channel"], line["name"], line["text"])
 
 

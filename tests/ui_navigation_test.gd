@@ -11,7 +11,7 @@ const TOWN := "res://world/town/hub_world.tscn"
 ## Screens that open over the game and close with back_pressed.
 const SCREENS: Array[String] = [
 	"profile_screen", "missions_screen", "shop_screen", "inventory_screen",
-	"talent_screen", "dual_screen",
+	"talent_screen",
 ]
 
 var _failures: Array[String] = []
@@ -23,8 +23,6 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await _check_screens()
-	await _check_legacy_back("res://ui/scenes/class_menu.tscn")
-	await _check_legacy_back("res://ui/scenes/meta_menu.tscn")
 	await _check_game_hud_and_pause()
 	await _check_town()
 
@@ -85,18 +83,6 @@ func _visible_controls(node: Node) -> Array[Control]:
 		if not (child is ScrollContainer):
 			found.append_array(_visible_controls(child))
 	return found
-
-
-func _check_legacy_back(scene_path: String) -> void:
-	await _open_scene(scene_path)
-	var back := current_scene.get_node_or_null("%BackButton") as Button
-	if back == null:
-		_failures.append("%s sem botão Back" % scene_path)
-		return
-	back.pressed.emit()
-	await _seconds(1.2)
-	if current_scene == null or current_scene.scene_file_path != TOWN:
-		_failures.append("Back em %s não voltou para a cidade" % scene_path)
 
 
 func _check_game_hud_and_pause() -> void:

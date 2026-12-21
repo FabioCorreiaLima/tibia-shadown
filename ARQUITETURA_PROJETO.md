@@ -350,8 +350,6 @@ godot --headless --path . --audio-driver Dummy --script res://tests/player_compo
 | Login | `ui/scenes/LoginScreen.tscn` | Entrar, criar conta com o primeiro personagem, "Esqueci a senha" e "Lembrar-me" (persistido em `SaveManager`). Ícones em `ui/art/icons/`. |
 | Seleção de personagem | `ui/scenes/CharacterSelectScreen.tscn` | Escolhe classe/vocação e salva em `selected_character` na raiz da árvore. |
 | Cidade | `world/town/hub_world.tscn` | Praça online com NPCs, portal das fases e a barra de Mochila, Personagem, Talentos e Chat. |
-| Classes | `ui/scenes/class_menu.tscn` | Grid de classes jogáveis (`PlayerClass`). |
-| Melhorias (Meta) | `ui/scenes/meta_menu.tscn` | Upgrades meta-progressão compráveis com moeda. |
 | Opções | `ui/scenes/options_menu.tscn` | Janela/cheia, volume SFX/Música. |
 | Pausa | `ui/scenes/pause_menu.gd` | Retomar, Opções, Sair para o menu (jogo pausado). |
 | Fim de jogo | `ui/scenes/end_screen.tscn` | Vitória/derrota com jingle e botões Continuar/Sair. |
@@ -380,7 +378,6 @@ hub_world.tscn
 |----------|---------|-----------|
 | `SaveManager` | `autoload/save_manager.gd` | Moeda, upgrades, classes (nível/XP), stats do jogador, login ("Lembrar-me"). |
 | `ClassManager` | `autoload/class_manager.gd` | Classe/vocação equipada atualmente. |
-| `MetaProgression` | `autoload/meta_progression.gd` | Aplica upgrades e acumula moeda de experiência. |
 | `GameEvents` | `autoload/game_events.gd` | Sinais de experiência coletada, dano do jogador e upgrade de habilidade. |
 | `ScreenTransition` | `autoload/screen_transition.tscn` | Transições entre cenas/modais. |
 
@@ -450,12 +447,7 @@ Acessado pelo atalho **"Talentos"** no hub principal.
 
 ### Chat Global e de Guilda
 
-Novo autoload `ChatManager` (`autoload/chat_manager.gd`, registrado em `project.godot`):
-
-- Dois canais: **global** e **guild**.
-- Sinais `message_received(channel, message)` e `channel_switched(channel)`.
-- Persiste até 100 mensagens por canal na memória.
-- Mensagens de sistema (boas-vindas, sem guilda, etc.).
+As mensagens chegam por `NetworkManager` (sinal `chat_received`), que guarda as últimas 100 em `chat_log`; `chat_lines(canal)` devolve as de um canal.
 
 A janela de chat é `world/town/chat_window/`, aberta pelo botão **Chat** da cidade, com as abas Global e Guilda.
 
@@ -470,27 +462,6 @@ Nova cena `ui/scenes/game_hud.tscn` (CanvasLayer) que reúne em uma única inter
 - Botão de pausa (abre o `pause_menu.tscn`).
 
 O `main.gd` instancia o HUD automaticamente ao carregar a cena principal (`_setup_game_hud`). Se o `game_hud_scene` não for atribuído no Inspector, o jogo segue sem o HUD (sem quebrar o fluxo existente).
-
-### Modo Couch Co-op (Dupla)
-
-Nova funcionalidade que permite dois jogadores jogarem no mesmo teclado/computador:
-
-- **Interface do modo dupla**: `ui/scenes/dual_screen.tscn` - Exibe vida e mana de ambos os jogadores
-- **HUD compartilhado**: O `ui/scenes/game_hud.tscn` exibe as barras de ambos os jogadores (Player 1 e Player 2)
-- **Controles**: O Jogador 1 usa as ações padrão de movimento/ataque, o Jogador 2 usa o segundo conjunto de ações do teclado (configuráveis via `Input` do Godot)
-
-**Fluxo:**
-1. Jogador inicia o jogo → Tela `SelectMode` aparece
-2. Escolhe "Jogar em Dupla" → Jogo inicia com duas instâncias do `Player`
-3. Cada jogador controla seu personagem usando as teclas atribuídas
-4. As barras de vida/mana são compartilhadas/exibidas para ambos
-5. O jogo prossegue normalmente com dois jogadores cooperando
-
-**Notas Importantes:**
-- Não requer infraestrutura online/internet - funciona localmente (couch co-op)
-- O `DataPersistenceManager` salva o progresso de ambos os jogadores
-- O `ExperienceManager` concede XP a ambos os jogadores ao coletar esferas
-- O `SaveManager` salva os dados de ambos os jogadores separadamente ou combinados
 
 ### Prioridade de Implementação
 
