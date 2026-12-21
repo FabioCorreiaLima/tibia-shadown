@@ -1,3 +1,4 @@
+class_name TownHud
 extends CanvasLayer
 ## HUD da cidade: ouro, gemas, status de conexão, criatura/chefe do dia,
 ## eventos, chat, botões de mochila/personagem/talentos/chat e treino parado.
