@@ -601,7 +601,10 @@ abre a Cripta e o Pântano no servidor.
 O servidor sorteia os itens ao entrar na fase, pelo nível **da fase** e não do
 jogador (`LOOT_RULES` em `player-items.service.ts`), com os itens que estão no
 banco. Monstros comuns soltam itens durante a caçada e o chefão solta os dele ao
-morrer. O jogo só mostra o sorteio no chão (`world/arena/stage_loot/`,
+morrer. Cada monstro e chefe tem a sua
+lista em `home_monsterloot` (migração 030), e o nível da fase decide quais itens dela
+podem cair. O sorteio já diz qual monstro solta cada item. Monstro novo precisa de uma
+migração com a lista dele. O jogo só mostra o sorteio no chão (`world/arena/stage_loot/`,
 `items/pickups/loot_drop/`); quem põe na mochila é o servidor, no fim da partida,
 conforme as mortes contadas e se o chefão caiu.
 

@@ -8,6 +8,8 @@ const PREVIEW_HEIGHT := 150.0
 const CREATURE_SIZE := Vector2(104, 100)
 const CREATURE_ART := 58.0
 const SLOT_SIZE := 58.0
+## Smaller, so four fit beside a monster.
+const MONSTER_SLOT_SIZE := 46.0
 const KILLS_SHOWN := 100
 const RARITY_ORDER := ["legendary", "epic", "rare", "uncommon", "common"]
 
@@ -55,16 +57,7 @@ func fill(list: VBoxContainer, stage: Dictionary, info: Dictionary) -> void:
 	if not info.is_empty():
 		_add_facts(list, info)
 
-	_add_title(list, "Monstros")
-	var monsters := _flow(list, "Monsters")
-	for monster in StageCreatures.monsters(stage_id):
-		monsters.add_child(_creature(monster["name"], monster["picture"],
-			"%s: vida %d. %s" % [monster["name"], roundi(monster["health"]), _monster_drop_text(monster_loot)]))
-	if not StageCreatures.has_profile(stage_id):
-		list.add_child(PixelUI.make_label("Criaturas dos elementos também aparecem aqui.", 13, PixelUI.MUTED_TEXT, true))
-	if not monster_loot.is_empty():
-		_add_title(list, "Possíveis ganhos (monstros)")
-		_add_items(list, "MonsterLoot", monster_loot.get("items", []))
+	_add_monsters(list, stage_id, monster_loot)
 
 	var boss := BossRegistry.for_stage(stage)
 	if boss != null:
@@ -73,7 +66,32 @@ func fill(list: VBoxContainer, stage: Dictionary, info: Dictionary) -> void:
 			"%s: vida %d. %s" % [boss.display_name, roundi(boss.max_health), _boss_drop_text(boss_loot)], boss.sprite_tint))
 	if not boss_loot.is_empty():
 		_add_title(list, "Possíveis ganhos (chefe)")
-		_add_items(list, "BossLoot", boss_loot.get("items", []), boss_loot)
+		_add_items(_flow(list, "BossLoot"), boss_loot.get("items", []), SLOT_SIZE, boss_loot)
+
+
+## One row per monster: its picture and, beside it, what it can drop here.
+func _add_monsters(list: VBoxContainer, stage_id: String, loot: Dictionary) -> void:
+	_add_title(list, "Monstros e o que cada um solta")
+	if not loot.is_empty():
+		list.add_child(PixelUI.make_label(_monster_drop_text(loot), 13, PixelUI.MUTED_TEXT, true))
+	var items_of: Dictionary = {}
+	for creature in loot.get("creatures", []):
+		items_of[str(creature.get("key", ""))] = creature.get("items", [])
+	var rows := VBoxContainer.new()
+	rows.name = "Monsters"
+	rows.add_theme_constant_override("separation", 6)
+	list.add_child(rows)
+	for monster in StageCreatures.monsters(stage_id):
+		var row := HBoxContainer.new()
+		row.name = "Monster_%s" % monster["id"]
+		row.add_theme_constant_override("separation", 8)
+		rows.add_child(row)
+		var tile := _creature(monster["name"], monster["picture"], "%s: vida %d." % [monster["name"], roundi(monster["health"])])
+		tile.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		row.add_child(tile)
+		_add_items(_flow(row, "Items", FlowContainer.ALIGNMENT_BEGIN), items_of.get(monster["id"], []), MONSTER_SLOT_SIZE)
+	if not StageCreatures.has_profile(stage_id):
+		list.add_child(PixelUI.make_label("Criaturas dos elementos também aparecem aqui, mas não soltam itens.", 13, PixelUI.MUTED_TEXT, true))
 
 
 ## The stage's picture, cut to a strip. The portal cards use it too.
@@ -113,10 +131,11 @@ func _add_title(list: VBoxContainer, text: String) -> void:
 	list.add_child(PixelUI.make_label(text, 17, PixelUI.GOLD, false))
 
 
-func _flow(list: VBoxContainer, node_name: String) -> HFlowContainer:
+func _flow(list: Container, node_name: String, alignment: FlowContainer.AlignmentMode = FlowContainer.ALIGNMENT_CENTER) -> HFlowContainer:
 	var flow := HFlowContainer.new()
 	flow.name = node_name
-	flow.alignment = FlowContainer.ALIGNMENT_CENTER
+	flow.alignment = alignment
+	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	flow.add_theme_constant_override("h_separation", 6)
 	flow.add_theme_constant_override("v_separation", 6)
 	list.add_child(flow)
@@ -140,25 +159,24 @@ func _creature(creature_name: String, picture: Texture2D, details: String, tint:
 
 
 ## A grid of item slots, the rarest first. A boss adds the materials it always leaves.
-func _add_items(list: VBoxContainer, node_name: String, items: Array, boss_loot: Dictionary = {}) -> void:
-	var flow := _flow(list, node_name)
+func _add_items(flow: HFlowContainer, items: Array, slot: float, boss_loot: Dictionary = {}) -> void:
 	for item_id in boss_loot.get("materials", []):
-		_add_item(flow, str(item_id), "sempre cai, de %d a %d" % [int(boss_loot.get("materialMin", 1)), int(boss_loot.get("materialMax", 1))])
+		_add_item(flow, slot, str(item_id), "sempre cai, de %d a %d" % [int(boss_loot.get("materialMin", 1)), int(boss_loot.get("materialMax", 1))])
 	var sorted := items.duplicate()
 	sorted.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _rarity_rank(a) < _rarity_rank(b))
 	for entry in sorted:
-		_add_item(flow, str(entry["id"]), "%s%% de cada item que cai" % _percent(float(entry["chance"])))
+		_add_item(flow, slot, str(entry["id"]), "%s%% de cada item que ele solta" % _percent(float(entry["chance"])))
 
 
-func _add_item(flow: HFlowContainer, item_id: String, chance: String) -> void:
+func _add_item(flow: HFlowContainer, slot: float, item_id: String, chance: String) -> void:
 	if not ItemDatabase.has(item_id):
 		return
 	var item := ItemDatabase.get_item(item_id)
-	var btn := _touchable(Vector2.ONE * SLOT_SIZE, "%s (%s, %s, nível %d): %s." % [
+	var btn := _touchable(Vector2.ONE * slot, "%s (%s, %s, nível %d): %s." % [
 		item.get("name", item_id), ItemDatabase.type_name(item_id), ItemDatabase.rarity_name(item_id).to_lower(),
 		maxi(1, int(item.get("level", 1))), chance], ItemDatabase.rarity_color(item_id))
 	btn.name = "Item_%s" % item_id
-	var art := PixelUI.make_icon(ItemDatabase.icon(item_id), SLOT_SIZE - 16.0)
+	var art := PixelUI.make_icon(ItemDatabase.icon(item_id), slot - 16.0)
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
 	btn.add_child(art)
 	flow.add_child(btn)
@@ -187,7 +205,7 @@ func _touchable(tile_size: Vector2, details: String, border: Color = Color("#5A4
 func _monster_drop_text(loot: Dictionary) -> String:
 	if loot.is_empty():
 		return ""
-	return "Solta os itens da lista de monstros: um a cada %d a %d derrotados, até %d por caçada." % [
+	return "Cai um item a cada %d a %d monstros derrotados, até %d por caçada." % [
 		int(loot.get("killsPerDropMin", 0)), int(loot.get("killsPerDropMax", 0)), int(loot.get("maxDrops", 0))]
 
 

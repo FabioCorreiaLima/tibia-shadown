@@ -8,7 +8,10 @@ extends SceneTree
 const INFO := {
 	"huntSeconds": 300, "experiencePerKill": 0.45, "goldPerKill": 1, "clearGems": 5, "firstClearGems": 20,
 	"loot": {
-		"monsters": {"items": [{"id": "potion_health", "chance": 0.75}, {"id": "espada_basica", "chance": 0.25}], "killsPerDropMin": 12, "killsPerDropMax": 36, "maxDrops": 6},
+		"monsters": {"creatures": [
+			{"key": "poisonslime", "name": "Slime Venenoso", "items": [{"id": "potion_health", "chance": 0.75}, {"id": "potion_antidote", "chance": 0.25}]},
+			{"key": "skeleton", "name": "Esqueleto", "items": [{"id": "espada_basica", "chance": 1.0}]}],
+			"killsPerDropMin": 12, "killsPerDropMax": 36, "maxDrops": 6},
 		"boss": {"items": [{"id": "botas_basicas", "chance": 1.0}], "count": 2, "materials": ["totem_de_lama"], "materialMin": 1, "materialMax": 2},
 	},
 }
@@ -25,12 +28,26 @@ func _run() -> void:
 	for i in 6:
 		await process_frame
 	_check_every_stage()
+	_check_monster_ids()
 	await _check_window(current_scene)
 	for failure in _failures:
 		printerr("STAGE_INFO_TEST_FAILED: ", failure)
 	if _failures.is_empty():
 		print("STAGE_INFO_TEST_PASSED")
 	quit(0 if _failures.is_empty() else 1)
+
+
+## A monster met in a stage is known by the same id the server's lists use.
+func _check_monster_ids() -> void:
+	var creatures: GDScript = load("res://entities/enemies/stage_creatures/stage_creatures.gd")
+	for entry in creatures.CLASSIC:
+		var enemy: Node = load(entry["scene"]).instantiate()
+		_check(creatures.id_of(enemy) == entry["id"], "%s has id '%s'" % [entry["name"], creatures.id_of(enemy)])
+		enemy.free()
+	var skeleton: Node = load("res://entities/enemies/scenes/animated_enemy.tscn").instantiate()
+	skeleton.configure_imported_profile(creatures.roster_by_id()["skeleton"], creatures.frames_for("skeleton"))
+	_check(creatures.id_of(skeleton) == "skeleton", "the skeleton has id '%s'" % creatures.id_of(skeleton))
+	skeleton.free()
 
 
 ## What the window shows must be what the stage scene really spawns.
@@ -75,11 +92,12 @@ func _check_window(town: Node) -> void:
 	town.windows.stage_info.fill(list, {"id": "dark_forest", "title": "Floresta Sombria"}, INFO)
 	_check(list.find_child("Monsters", true, false).get_child_count() == 5, "the forest has 5 monsters")
 	_check(list.find_child("Boss", true, false).get_child_count() == 1, "the forest has a boss")
-	var loot := list.find_child("MonsterLoot", true, false)
-	_check(loot.get_child_count() == 2, "monsters can drop 2 items")
+	for expected in [["poisonslime", 2], ["skeleton", 1], ["bushmage", 0]]:
+		var row := list.find_child("Monster_%s" % expected[0], true, false)
+		_check(row != null and row.get_node("Items").get_child_count() == expected[1], "%s should show %d items" % expected)
 	_check(list.find_child("BossLoot", true, false).get_child_count() == 2, "the boss leaves an item and a material")
 	(list.find_child("Item_potion_health", true, false) as Button).pressed.emit()
-	_check("75,0% de cada item" in town.windows.stage_info._hint.text, "touching an item shows its odds, got %s" % town.windows.stage_info._hint.text)
+	_check("75,0% de cada item que ele solta" in town.windows.stage_info._hint.text, "touching an item shows its odds, got %s" % town.windows.stage_info._hint.text)
 
 
 func _check(ok: bool, text: String) -> void:

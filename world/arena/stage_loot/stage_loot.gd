@@ -1,7 +1,9 @@
 class_name StageLoot
 extends Node
 ## Shows the drops of a hunt. The server decided them when the player entered
-## the stage: which kill drops each item, and what the boss leaves behind.
+## the stage: the kill and the kind of monster that drop each item, and what the
+## boss leaves behind. An item waits for the next monster of its kind; the boss
+## brings the ones that never came.
 
 ## How far from the monster the items land. The boss's go around it in a ring,
 ## so their names can be read.
@@ -24,9 +26,13 @@ func _ready() -> void:
 func _on_enemy_died(enemy: Node2D, _data: Resource) -> void:
 	if enemy == null:
 		return
-	while not _drops.is_empty() and int(_drops[0].get("kill", 0)) <= GameEvents.stage_kills:
-		_drop(_drops.pop_front(), enemy.global_position, Vector2.RIGHT.rotated(randf() * TAU) * SCATTER)
-	if enemy.is_in_group(Groups.BOSS):
+	var is_boss := enemy.is_in_group(Groups.BOSS)
+	var monster := StageCreatures.id_of(enemy)
+	for entry in _drops.duplicate():
+		if int(entry.get("kill", 0)) <= GameEvents.stage_kills and (is_boss or str(entry.get("monster", monster)) == monster):
+			_drops.erase(entry)
+			_drop(entry, enemy.global_position, Vector2.RIGHT.rotated(randf() * TAU) * SCATTER)
+	if is_boss:
 		for i in _boss_drops.size():
 			_drop(_boss_drops[i], enemy.global_position, Vector2.UP.rotated(TAU * i / _boss_drops.size()) * BOSS_RING)
 		_boss_drops.clear()

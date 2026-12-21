@@ -7,11 +7,14 @@ import {
   addItem, canFit, countOf, equip, itemsView, moveInBag, removeAt, removeItem, unequip, useAt,
   type BagStack, type ItemCatalog, type PlayerItems,
 } from "./bag.js";
+import type { LootTableItem, LootTableRepository, StageCreature } from "./loot-table.repository.js";
 import type { PlayerItemsRepository } from "./player-items.repository.js";
 
 /**
- * What a stage drops. Item levels follow the level of the stage, not of the
+ * How a stage drops items. Each monster has its own list (home_monsterloot);
+ * which items of it can fall follows the level of the stage, not of the
  * character: monsters drop items around it, and the boss drops better ones.
+ * Migration 030 fills the lists with the same level ranges.
  */
 export const LOOT_RULES = {
   /** One monster in this many drops an item, give or take. */
@@ -22,8 +25,6 @@ export const LOOT_RULES = {
   monsterLevels: { below: 15, above: 3 },
   bossLevels: { below: 5, above: 10 },
   bossItems: 2,
-  monsterWeights: { common: 50, uncommon: 25, rare: 10, epic: 3, legendary: 0.6 } as Record<string, number>,
-  bossWeights: { common: 10, uncommon: 25, rare: 25, epic: 15, legendary: 4 } as Record<string, number>,
   materialMin: 1,
   materialMax: 2,
 } as const;
@@ -33,9 +34,10 @@ export interface DropChance { id: string; chance: number }
 
 export interface LootStage { id: string; levelRequired: number }
 
-/** What one hunt will drop, decided before it starts: the kill that drops each item, and the boss's share. */
+/** What one hunt will drop, decided before it starts: the kill and the monster that drop each item, and the boss's share. */
 export interface LootPlan {
-  drops: { kill: number; id: string; qty: number }[];
+  /** The item is earned at that kill; the game shows it when the next monster of that kind falls. */
+  drops: { kill: number; monster: string; id: string; qty: number }[];
   boss: BagStack[];
 }
 
@@ -48,6 +50,7 @@ export class PlayerItemsService {
     private readonly items: PlayerItemsRepository,
     private readonly players: PlayerService,
     private readonly content: ContentService,
+    private readonly lootTables: LootTableRepository,
     private readonly roll: (max: number) => number = (max) => randomInt(max),
   ) {}
 
@@ -128,43 +131,46 @@ export class PlayerItemsService {
   /** Rolls what a hunt in this stage will drop. The game shows it; grantLoot decides what was earned. */
   async rollLoot(stage: LootStage): Promise<LootPlan> {
     const catalog = await this.catalog();
-    const level = Math.max(1, stage.levelRequired);
+    const { monsters, bossItems } = await this.stageLoot(catalog, stage);
     const drops: LootPlan["drops"] = [];
     let kill = 0;
     for (let i = 0; i < LOOT_RULES.maxMonsterDrops; i++) {
-      kill += LOOT_RULES.killsPerDropMin + this.roll(LOOT_RULES.killsPerDropMax - LOOT_RULES.killsPerDropMin + 1);
-      const id = this.randomItem(catalog, level, LOOT_RULES.monsterLevels, LOOT_RULES.monsterWeights);
-      if (id) drops.push({ kill, id, qty: 1 });
+      kill += this.between(LOOT_RULES.killsPerDropMin, LOOT_RULES.killsPerDropMax);
+      const monster = this.pick(monsters);
+      const item = monster && this.pick(monster.items);
+      if (item) drops.push({ kill, monster: monster.key, id: item.id, qty: this.between(item.min, item.max) });
     }
     const boss: BagStack[] = [];
     for (let i = 0; i < LOOT_RULES.bossItems; i++) {
-      const id = this.randomItem(catalog, level, LOOT_RULES.bossLevels, LOOT_RULES.bossWeights);
-      if (id) boss.push({ id, qty: 1 });
+      const item = this.pick(bossItems);
+      if (item) boss.push({ id: item.id, qty: this.between(item.min, item.max) });
     }
     for (const id of this.stageMaterials(catalog, stage.id)) {
-      boss.push({ id, qty: LOOT_RULES.materialMin + this.roll(LOOT_RULES.materialMax - LOOT_RULES.materialMin + 1) });
+      boss.push({ id, qty: this.between(LOOT_RULES.materialMin, LOOT_RULES.materialMax) });
     }
     return { drops, boss };
   }
 
-  /** Every item this stage can drop, rarest first, with the same odds rollLoot uses. */
+  /** Every item each monster of this stage can drop, rarest first, with the same odds rollLoot uses. */
   async possibleLoot(stage: LootStage) {
     const catalog = await this.catalog();
-    const level = Math.max(1, stage.levelRequired);
-    const chances = (range: { below: number; above: number }, rarity: Record<string, number>): DropChance[] => {
-      const pool = this.lootPool(catalog, level, range, rarity);
-      const total = pool.reduce((sum, p) => sum + p.weight, 0);
-      return pool.map(({ id, weight }) => ({ id, chance: weight / total })).sort((a, b) => a.chance - b.chance);
-    };
+    const { monsters, bossItems } = await this.stageLoot(catalog, stage);
+    const creatures = monsters.map((m) => ({ key: m.key, name: m.name, items: chances(m.items) }));
+    // The odds of the whole stage: each monster's odds times how common it is.
+    const all = new Map<string, number>();
+    const total = sumWeights(monsters);
+    monsters.forEach((m, i) => creatures[i]!.items.forEach(({ id, chance }) =>
+      all.set(id, (all.get(id) ?? 0) + chance * m.weight / total)));
     return {
       monsters: {
-        items: chances(LOOT_RULES.monsterLevels, LOOT_RULES.monsterWeights),
+        creatures,
+        items: [...all].map(([id, chance]) => ({ id, chance })).sort((a, b) => a.chance - b.chance),
         killsPerDropMin: LOOT_RULES.killsPerDropMin,
         killsPerDropMax: LOOT_RULES.killsPerDropMax,
         maxDrops: LOOT_RULES.maxMonsterDrops,
       },
       boss: {
-        items: chances(LOOT_RULES.bossLevels, LOOT_RULES.bossWeights),
+        items: chances(bossItems),
         count: LOOT_RULES.bossItems,
         materials: this.stageMaterials(catalog, stage.id),
         materialMin: LOOT_RULES.materialMin,
@@ -194,31 +200,41 @@ export class PlayerItemsService {
       .map(([id]) => id);
   }
 
-  /** The items around the level of a stage and how much each one weighs in a roll. */
-  private lootPool(
-    catalog: ItemCatalog, stageLevel: number, range: { below: number; above: number }, rarity: Record<string, number>,
-  ): { id: string; weight: number }[] {
-    const droppable = Object.entries(catalog).filter(([, item]) =>
-      item.type !== "backpack" && item.type !== "material" && (item.level || 1) <= stageLevel + range.above);
-    const near = droppable.filter(([, item]) => (item.level || 1) >= stageLevel - range.below);
-    // Few items around this level (or none): take whatever is below it.
-    const pool = near.length > 0 ? near : droppable;
-    return pool.map(([id, item]) => ({ id, weight: rarity[item.rarity] ?? 1 }));
+  /** The stage's monsters with only the items its level lets fall; those with none are left out. */
+  private async stageLoot(catalog: ItemCatalog, stage: LootStage) {
+    const creatures = await this.lootTables.forStage(stage.id);
+    const monsters = creatures
+      .filter((c) => !c.boss && c.quantity > 0)
+      .map((c) => ({ key: c.key, name: c.name, weight: c.quantity, items: this.itemsFor(catalog, c, stage) }))
+      .filter((c) => c.items.length > 0);
+    const boss = creatures.find((c) => c.boss);
+    return { monsters, bossItems: boss ? this.itemsFor(catalog, boss, stage) : [] };
   }
 
-  private randomItem(
-    catalog: ItemCatalog, stageLevel: number, range: { below: number; above: number }, rarity: Record<string, number>,
-  ): string | null {
-    const pool = this.lootPool(catalog, stageLevel, range, rarity);
-    const total = pool.reduce((sum, p) => sum + p.weight, 0);
-    if (pool.length === 0 || total <= 0) return null;
+  private itemsFor(catalog: ItemCatalog, creature: StageCreature, stage: LootStage): LootTableItem[] {
+    const range = creature.boss ? LOOT_RULES.bossLevels : LOOT_RULES.monsterLevels;
+    const stageLevel = Math.max(1, stage.levelRequired);
+    const level = (i: LootTableItem) => catalog[i.id]!.level || 1;
+    const reachable = creature.items.filter((i) => catalog[i.id] && i.weight > 0 && level(i) <= stageLevel + range.above);
+    const near = reachable.filter((i) => level(i) >= stageLevel - range.below);
+    // Few items around this level (or none): take whatever is below it.
+    return near.length > 0 ? near : reachable;
+  }
+
+  /** One of these at random, the heavier the likelier; null when there are none. */
+  private pick<T extends { weight: number }>(pool: T[]): T | null {
+    if (pool.length === 0) return null;
     // Whole steps of 1/1000 keep the roll an integer.
-    let pick = this.roll(Math.round(total * 1000)) / 1000;
-    for (const { id, weight } of pool) {
-      pick -= weight;
-      if (pick < 0) return id;
+    let left = this.roll(Math.round(sumWeights(pool) * 1000)) / 1000;
+    for (const entry of pool) {
+      left -= entry.weight;
+      if (left < 0) return entry;
     }
-    return pool[pool.length - 1]!.id;
+    return pool[pool.length - 1]!;
+  }
+
+  private between(min: number, max: number): number {
+    return min + this.roll(max - min + 1);
   }
 
   private addAll(items: PlayerItems, catalog: ItemCatalog, wanted: BagStack[]) {
@@ -233,4 +249,13 @@ export class PlayerItemsService {
   private async catalog(): Promise<ItemCatalog> {
     return (await this.content.get()).items;
   }
+}
+
+function sumWeights(pool: { weight: number }[]): number {
+  return pool.reduce((sum, p) => sum + p.weight, 0);
+}
+
+function chances(pool: LootTableItem[]): DropChance[] {
+  const total = sumWeights(pool);
+  return pool.map(({ id, weight }) => ({ id, chance: weight / total })).sort((a, b) => a.chance - b.chance);
 }

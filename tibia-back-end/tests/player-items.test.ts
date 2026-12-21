@@ -118,6 +118,32 @@ describe("player items on the server", () => {
     expect(plan.boss).toEqual([{ id: "axe_war", qty: 1 }, { id: "axe_war", qty: 1 }]);
   });
 
+  it("gives each monster its own list, by how common it is", async () => {
+    const { services } = await setup();
+    const one = (id: string, weight = 1) => ({ id, weight, min: 1, max: 1 });
+    services.lootTables.creatures = [
+      { key: "mage", name: "Mago", boss: false, quantity: 3, items: [one("wand_spark", 3), one("potion_health"), one("axe_war", 50)] },
+      { key: "orc", name: "Orc", boss: false, quantity: 1, items: [one("sword_rusty")] },
+      { key: "visitor", name: "Visitante", boss: false, quantity: 0, items: [one("sword_short")] },
+      { key: "giant", name: "Gigante", boss: false, quantity: 9, items: [one("axe_war")] },
+      { key: "king", name: "Rei", boss: true, quantity: 1, items: [one("armor_leather")] },
+    ];
+    const stage = { id: "x", levelRequired: 1 };
+    const { monsters, boss } = await services.playerItems.possibleLoot(stage);
+    // Not the visitor, and not the giant: its only item is far above this stage.
+    expect(monsters.creatures).toEqual([
+      { key: "mage", name: "Mago", items: [{ id: "potion_health", chance: 0.25 }, { id: "wand_spark", chance: 0.75 }] },
+      { key: "orc", name: "Orc", items: [{ id: "sword_rusty", chance: 1 }] },
+    ]);
+    expect(Object.fromEntries(monsters.items.map((i) => [i.id, i.chance]))).toEqual({ potion_health: 0.1875, sword_rusty: 0.25, wand_spark: 0.5625 });
+    expect(boss.items).toEqual([{ id: "armor_leather", chance: 1 }]);
+    const plan = await services.playerItems.rollLoot(stage);
+    expect(plan.drops).toHaveLength(6);
+    expect(plan.drops.every((d) => d.monster === "mage" && d.id === "wand_spark")).toBe(true);
+    services.lootTables.creatures = [];
+    expect((await services.playerItems.rollLoot(stage)).drops).toEqual([]);
+  });
+
   it("counts what didn't fit in the bag", async () => {
     const { id, services } = await setup();
     itemsRepo.byPlayer.set(id, { slots: 1, bag: [{ id: "axe_war", qty: 1 }], equipment: {}, ammo: 0 });
