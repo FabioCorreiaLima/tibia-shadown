@@ -82,6 +82,12 @@ func _run() -> void:
 			var ray := PhysicsRayQueryParameters2D.create(player.global_position, player.global_position + dir * 4000.0, 1)
 			_check(not root.world_2d.direct_space_state.intersect_ray(ray).is_empty(), "%s is closed to the %s" % [stage_id, dir])
 
+		# The camera stops at the map's sides and bottom.
+		var camera := arena.get_node("GameCamera") as Camera2D
+		_check(camera.limit_left == -320 and camera.limit_right == 1216 and camera.limit_bottom == 592,
+			"%s camera stays on the map" % stage_id)
+		_check(camera.limit_top < -176, "%s leaves room above the map for the panels" % stage_id)
+
 		var manager := arena.get_node("EnemyManager")
 		# Monsters appear on open ground, not in water, lava or sky.
 		var stuck := 0

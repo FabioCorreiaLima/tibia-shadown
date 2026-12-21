@@ -557,8 +557,8 @@ func claim_daily_task(task_key: String) -> Dictionary:
 	return await _wallet_api.claim_daily_task(task_key)
 
 
-## Pays the revive in the stage being played: online through the world
-## server, solo through the run the server is timing.
+## Pays the revive in the stage being played: through the world server, or
+## through the run opened with the stage if the connection dropped.
 func revive_in_stage() -> Dictionary:
 	return await _wallet_api.revive_in_stage()
 

@@ -20,9 +20,9 @@ func _ready():
 	GameEvents.emit_stage_started(StringName(scene_file_path))
 	$ArenaTimeUI.connect("pause_requested", _open_pause_menu)
 	_setup_game_hud()
-	# Solo, the server starts the clock now. Online, it already did at the portal.
-	if NetworkManager.in_stage.is_empty():
-		ApiClient.start_stage_run_for_scene(scene_file_path)
+	# The online world times the hunt. This second record, kept in the server's
+	# database, saves the result if the connection drops before the end.
+	ApiClient.start_stage_run_for_scene(scene_file_path)
 
 func _setup_game_hud() -> void:
 	if game_hud_scene == null:

@@ -173,10 +173,8 @@ func set_gold(gold: int) -> void:
 func show_net_status(text: String) -> void:
 	if NetworkManager.is_online():
 		hud_status.text = "Online  ·  %d na cidade" % NetworkManager.player_count()
-	elif NetworkManager.is_connecting() or text.begins_with("Reconectando"):
-		hud_status.text = text
 	else:
-		hud_status.text = "Modo solo  ·  Online para jogar junto"
+		hud_status.text = text
 
 
 func show_talk_button(text: String) -> void:

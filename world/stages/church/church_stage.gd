@@ -16,6 +16,9 @@ const PREFABS_DIR := "res://world/prefabs/props/"
 const TERRAINS_PATH := "res://world/tiles/terrains.json"
 ## Physics layer 1 is what walls use: players, monsters and spawn checks see it.
 const WALL_LAYER := 1
+## What shows outside the map, behind the panels at the top of the screen.
+const OUTSIDE_COLOR := Color(0.07, 0.07, 0.08)
+const OUTSIDE_MARGIN := 600.0
 
 @export_file("*.json") var layout_path: String
 
@@ -35,6 +38,7 @@ func _ready() -> void:
 	var old_tiles := arena.get_node_or_null("TileMap")
 	if old_tiles != null:
 		old_tiles.queue_free()
+	_build_edges(layout.get("size", []), origin, arena)
 	if layout.has("ground"):
 		_build_ground(str(layout["ground"]), origin)
 	if layout.has("tiles"):
@@ -52,6 +56,24 @@ func _ready() -> void:
 		var atmosphere := StageAtmosphere.new()
 		atmosphere.setup(str(layout.get("weather", "")), str(layout.get("particles", "")))
 		arena.add_child.call_deferred(atmosphere)
+
+
+## Keeps the camera on the map and paints the outside dark.
+func _build_edges(size: Array, origin: Vector2, arena: Node) -> void:
+	if size.size() < 2:
+		return
+	var map := Rect2(origin, Vector2(float(size[0]), float(size[1])))
+	var outside := ColorRect.new()
+	outside.name = "Outside"
+	outside.color = OUTSIDE_COLOR
+	outside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	outside.z_index = -30
+	outside.position = map.position - Vector2.ONE * OUTSIDE_MARGIN
+	outside.size = map.size + Vector2.ONE * OUTSIDE_MARGIN * 2.0
+	add_child(outside)
+	var camera := arena.get_node_or_null("GameCamera")
+	if camera != null:
+		camera.set_bounds(map)
 
 
 func _build_ground(path: String, origin: Vector2) -> void:

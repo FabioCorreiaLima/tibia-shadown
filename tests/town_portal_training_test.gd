@@ -20,6 +20,11 @@ func _run() -> void:
 	else:
 		await _frames(6)
 		var town := current_scene
+		# As if the server had welcomed us; without processing nothing is sent.
+		var net: Node = root.get_node("NetworkManager")
+		net.set_process(false)
+		net._ws = WebSocketPeer.new()
+		net._welcomed = true
 		await _check_portal(town)
 		await _check_remote_departure(town)
 		await _check_training(town)

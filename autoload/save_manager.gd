@@ -221,16 +221,3 @@ func get_current_class() -> String:
 	if _data_persistence != null:
 		return _data_persistence.get_current_class()
 	return save_data['player']['current_class']
-
-func get_inventory() -> Dictionary:
-	if _data_persistence != null:
-		return _data_persistence.get_inventory()
-	var inventory: Variant = save_data['player'].get('inventory', {})
-	return inventory.duplicate(true) if inventory is Dictionary else {}
-
-func set_inventory(data: Dictionary) -> void:
-	if _data_persistence != null:
-		_data_persistence.set_inventory(data)
-	else:
-		save_data['player']['inventory'] = data.duplicate(true)
-		save()

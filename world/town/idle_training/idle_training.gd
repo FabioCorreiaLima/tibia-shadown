@@ -37,7 +37,7 @@ func refresh() -> void:
 		var ready_now := ApiClient.idle_training_experience_now()
 		text = "Treino parado: %d de experiência (receber)" % ready_now if ready_now > 0 \
 			else "Treino parado. Antes de %d minutos ele não dá experiência." % _rule("minMinutes", 10)
-	_hud.show_idle_button(ApiClient.has_active_player() and (training or at_camp), text, _busy)
+	_hud.show_idle_button(training or at_camp, text, _busy)
 
 
 func _on_pressed() -> void:

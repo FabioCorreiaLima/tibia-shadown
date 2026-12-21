@@ -113,10 +113,9 @@ func open_duels() -> void:
 	list.name = "DuelsList"
 	list.add_theme_constant_override("separation", 4)
 	_duels_body.add_child(list)
-	if ApiClient.has_active_player():
-		var mine: Dictionary = await ApiClient.my_duels()
-		if mine.ok and mine.data is Dictionary and is_instance_valid(mine_label):
-			mine_label.text = duels_mine_text(mine.data)
+	var mine: Dictionary = await ApiClient.my_duels()
+	if mine.ok and mine.data is Dictionary and is_instance_valid(mine_label):
+		mine_label.text = duels_mine_text(mine.data)
 	var table: Dictionary = await ApiClient.duel_table()
 	if is_instance_valid(list):
 		show_duel_table(list, table.data if table.ok and table.data is Dictionary else {})

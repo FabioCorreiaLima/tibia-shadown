@@ -25,8 +25,8 @@ func _run() -> void:
 	await process_frame
 	var api: Node = root.get_node("ApiClient")
 	var inv: Node = root.get_node("PlayerInventory")
-	var weapon: String = inv.equipped("weapon")
-	_check(not weapon.is_empty(), "starter weapon is worn")
+	var weapon := "espada_basica"
+	inv.equipment = {"weapon": weapon}
 	api.set_forge({"upgrades": []})
 	var before: int = inv.totals()["attack"]
 	var base := int(ItemDatabase.get_item(weapon).get("attack", 0))

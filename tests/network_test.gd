@@ -34,7 +34,7 @@ func _run(base_url: String) -> void:
 	# The sign-up already made the character and picked it.
 	_check(api.has_active_player(), "sign-up should leave the new character selected")
 
-	net.chat_received.connect(func(_c: String, n: String, t: String) -> void: _heard = "%s|%s" % [n, t])
+	net.chat_received.connect(func(_c: String, n: String, t: String) -> void: _heard += "%s|%s\n" % [n, t])
 	net.position_corrected.connect(func(p: Vector2) -> void: _corrected = p)
 	var err: String = net.connect_online()
 	_check(err.is_empty(), err)
@@ -58,7 +58,7 @@ func _run(base_url: String) -> void:
 		return false, 12.0, "never saw the other player arrive")
 
 	net.send_chat("oi do jogador %s" % _role)
-	await _until(func() -> bool: return _heard.ends_with("oi do jogador %s" % other), 8.0, "never heard the other player's chat")
+	await _until(func() -> bool: return _heard.contains("oi do jogador %s\n" % other), 8.0, "never heard the other player's chat")
 
 	# A teleport across the map is refused and we are put back.
 	_corrected = Vector2.INF

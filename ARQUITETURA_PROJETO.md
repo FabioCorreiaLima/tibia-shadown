@@ -230,8 +230,9 @@ mas por enquanto não entram nas fases: lá só aparecem as magias da lista (com
 estrelas), e as melhorias antigas (machado, bigorna, velocidade) saíram das
 escolhas. As curas e buffs continuam nas listas das vocações para uso futuro.
 
-Câmera das fases (`world/arena/main.tscn`, `GameCamera`): zoom 2 em tela
-deitada (`landscape_zoom_vector`) e 1,8 com o celular em pé (`zoom_vector`).
+Câmera das fases (`world/arena/main.tscn`, `GameCamera`): zoom 1,6 em tela
+deitada (`landscape_zoom_vector`) e 1,3 com o celular em pé (`zoom_vector`).
+Ela para nas bordas do mapa (`set_bounds`, chamado pelo `ChurchStage`).
 Nos controles de toque das fases fica só o joystick: o pause é o do HUD e o
 dash só aparece na cidade.
 
@@ -502,7 +503,7 @@ Nova funcionalidade que permite dois jogadores jogarem no mesmo teclado/computad
 
 ### Prioridade de Implementação
 
-O modo dupla é uma funcionalidade **opcional** que pode ser ativada a partir do hub. Os jogadores existentes que preferirem jogar sozinho podem continuar usando o modo solo sem alterações.
+O modo dupla é uma funcionalidade **opcional** que pode ser ativada a partir do hub.
 
 ### Banco de Dados Provisório (JSON)
 
@@ -542,7 +543,7 @@ O `DatabaseManager` emite sinais `database_loaded`, `vocation_data_loaded` e `sp
   - `town_sprites.gd` tem a sombra, o nome sobre a cabeça e a cor de cada vocação, usados pelo jogador, pelos moradores e pelos outros jogadores.
   - O `TownHud` não consulta a cidade: emite sinais (`talk_pressed`, `idle_pressed`...) e recebe o que mostrar.
 - **Fases do portal:** `world/stages/stage_registry.gd`. Uma fase com `scene` vazio aparece como "Em breve"; basta preencher o caminho da cena quando ela existir.
-- **Online:** `NetworkManager` (autoload) conecta por WebSocket ao servidor do jogo (`tibia-back-end`, rota `/ws`) com o token do login. Todos jogam no mesmo mundo pela internet: o servidor guarda as posições, confere cada passo contra a velocidade, repassa o chat e mede o tempo das fases. Com conta e personagem, a cidade conecta sozinha; sem conta ou sem internet, o jogo segue no modo solo. Teste: `tests/network_test.gd` (dois jogos ao mesmo tempo, `-- a` e `-- b`, com o servidor de teste rodando).
+- **Online:** `NetworkManager` (autoload) conecta por WebSocket ao servidor do jogo (`tibia-back-end`, rota `/ws`) com o token do login. Todos jogam no mesmo mundo pela internet: o servidor guarda as posições, confere cada passo contra a velocidade, repassa o chat e mede o tempo das fases. Com conta e personagem, a cidade conecta sozinha; não existe modo solo: sem conexão a cidade mostra "Desconectado", tenta reconectar sozinha e não deixa entrar em fase. Se a conexão cair no meio de uma fase, o resultado vai pela API HTTP. Ouro, mochila e prêmios só vêm do servidor. Teste: `tests/online_only_test.gd`. Teste: `tests/network_test.gd` (dois jogos ao mesmo tempo, `-- a` e `-- b`, com o servidor de teste rodando).
 
 ## Animações e cidade com tiles do projeto
 
@@ -571,7 +572,8 @@ No Godot, o autoload `ApiClient` (`autoload/api_client.gd`) faz as chamadas:
 - cada `SaveManager.save()` também envia o save ao servidor, alguns segundos depois;
 - a tela de fim de caçada registra a partida em `/players/:id/stages/:stageId/runs`.
 
-Se a API não responder, o jogo segue offline com o save local. O endereço fica em
+O jogo é só online: se a API não responder, não dá para entrar em fase, comprar nem
+vender. O save local guarda o progresso até o próximo envio. O endereço fica em
 `project.godot` (`tibia/api/base_url`) ou em `user://api.cfg`.
 Teste: `tests/api_client_test.gd` roda contra `tibia-back-end/tests/e2e/memory-server.ts`.
 

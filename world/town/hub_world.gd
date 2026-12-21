@@ -93,8 +93,7 @@ func _enter_town() -> void:
 	# Back from a stage: tell the server we are in town again.
 	if not NetworkManager.in_stage.is_empty():
 		NetworkManager.leave_stage()
-	# With an account the town is online by default; without one it stays solo.
-	if ApiClient.has_active_player() and not NetworkManager.is_online() and not NetworkManager.is_connecting():
+	if not NetworkManager.is_online() and not NetworkManager.is_connecting():
 		NetworkManager.connect_online()
 	_town_hud.on_daily_creature(ApiClient.daily_creature)
 	_town_hud.on_daily_boss(ApiClient.daily_boss)
@@ -350,6 +349,9 @@ func begin_departure(stage: Dictionary, danger: int = 0) -> void:
 	if ApiClient.is_idle_training():
 		_toast("Receba o treino parado antes de caçar.")
 		return
+	if not NetworkManager.is_online():
+		_toast(NetworkManager.OFFLINE_TEXT)
+		return
 	_portal.begin_departure(stage, danger, _player_name())
 
 
@@ -365,13 +367,12 @@ func _enter_stage(scene_path: String, stage_id: String, danger: int) -> void:
 	if _entering:
 		return
 	_entering = true
-	# Online, the server checks the level and starts the clock for this run.
-	if NetworkManager.is_online() and not stage_id.is_empty():
-		var reply: Dictionary = await NetworkManager.enter_stage(stage_id, danger)
-		if not bool(reply.get("ok", false)):
-			_entering = false
-			_toast(str(reply.get("message", "Não foi possível entrar na fase.")))
-			return
+	# The server checks the level and starts the clock for this run.
+	var reply: Dictionary = await NetworkManager.enter_stage(stage_id, danger)
+	if not bool(reply.get("ok", false)):
+		_entering = false
+		_toast(str(reply.get("message", "Não foi possível entrar na fase.")))
+		return
 	ApiClient.current_danger = danger
 	ScreenTransition.transition_to_scene(scene_path)
 
@@ -414,6 +415,6 @@ func apply_outfits() -> void:
 
 
 func _on_outfit_changed(player_id: int, outfit: String) -> void:
-	if ApiClient.has_active_player() and player_id == int(ApiClient.active_player.id):
+	if player_id == int(ApiClient.active_player.get("id", 0)):
 		ApiClient.worn_outfit = "" if outfit == Outfits.DEFAULT else outfit
 	apply_outfits()

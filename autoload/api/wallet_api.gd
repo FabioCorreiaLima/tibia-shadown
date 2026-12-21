@@ -40,8 +40,8 @@ func claim_daily_task(task_key: String) -> Dictionary:
 	return result
 
 
-## Pays the revive in the stage being played: online through the world
-## server, solo through the run the server is timing.
+## Pays the revive in the stage being played: through the world server, or
+## through the run opened with the stage if the connection dropped.
 func revive_in_stage() -> Dictionary:
 	var network: Node = _api.get_node_or_null("/root/NetworkManager")
 	if network != null and not str(network.in_stage).is_empty():

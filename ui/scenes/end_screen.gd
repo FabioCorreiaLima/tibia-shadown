@@ -47,22 +47,6 @@ func play_jingle(defeat: bool = false):
 	if defeat: defeat_stream_player.play()
 	else:
 		victory_stream_player.play()
-		_show_loot()
-
-
-## Victory loot without an account: a couple of random items go to the bag and
-## show as item cards. With an account the server rolls the loot when the run is
-## recorded, and `_show_server_loot` shows it.
-func _show_loot() -> void:
-	if _loot_shown or ApiClient.has_active_player():
-		return
-	_loot_shown = true
-	var inventory := get_node_or_null("/root/PlayerInventory")
-	if inventory == null:
-		return
-	var loot: Array = inventory.grant_hunt_loot(2)
-	var materials: Array = inventory.grant_stage_materials(_current_stage_id())
-	_loot_box(loot, materials)
 
 
 ## The loot the server put in the bag: [{id, qty}, ...].
@@ -112,10 +96,8 @@ func _center_pivot() -> void:
 	panel_container.pivot_offset = panel_container.size / 2
 
 
-## Sends the result of this hunt to the server when the player is online.
+## Sends the result of this hunt to the server.
 func _report_run() -> void:
-	if not ApiClient.has_active_player():
-		return
 	var stage_id := _current_stage_id()
 	if stage_id.is_empty():
 		return
@@ -126,7 +108,7 @@ func _report_run() -> void:
 	if NetworkManager.report_stage_result(cleared, GameEvents.stage_kills):
 		return
 	NetworkManager.stage_recorded.disconnect(_on_stage_recorded)
-	# Solo, the server timed the run from when the stage opened.
+	# The connection dropped during the hunt: use the run opened with the stage.
 	var result: Dictionary = await ApiClient.report_stage_run(stage_id, cleared, GameEvents.stage_kills)
 	if result.get("ok", false) and result.data is Dictionary:
 		_show_server_loot(result.data.get("loot", []))

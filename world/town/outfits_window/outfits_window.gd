@@ -60,9 +60,8 @@ func open_outfits() -> void:
 				row.add_child(btn)
 			list.add_child(row)
 	fill.call(fill)
-	if ApiClient.has_active_player():
-		await ApiClient.refresh_outfits()
-		fill.call(fill)
+	await ApiClient.refresh_outfits()
+	fill.call(fill)
 
 
 ## "Traje rubi: 25 gemas", "Traje rubi: seu", "Traje rubi: você está usando".

@@ -57,7 +57,7 @@ func _run() -> void:
 	_check(book.vocation_spells().all(func(s): return s.has_stars()), "stage spells all come from the list")
 	_check(um.pick_upgrades().all(func(u): return u is SpellUpgrade and u.spell.has_stars()), "choices are only spells of the list")
 	var cam: Camera2D = current_scene.get_viewport().get_camera_2d()
-	_check(cam != null and cam.zoom.x >= 1.4, "stage camera zoom is set")
+	_check(cam != null and cam.zoom.x > 1.0 and cam.zoom.x < 2.0, "stage camera zoom is set")
 	var learn = offers.filter(func(o): return o.kind == SpellUpgrade.Kind.LEARN)
 	var stars = offers.filter(func(o): return o.kind == SpellUpgrade.Kind.STAR)
 	_check(learn.size() > 0, "offers a new spell")

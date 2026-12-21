@@ -1,6 +1,7 @@
 extends Node
 
-const SPAWN_RADIUS: int = 150
+## Just past the sides of an upright phone screen (half of 432 px at zoom 1.3 = 166).
+const SPAWN_RADIUS: int = 200
 const ELUSION_ENEMY_SCENE: PackedScene = preload("res://entities/enemies/scenes/animated_enemy.tscn")
 const ELUSION_SPRITE_FRAMES := {
 	"bossenemy": preload("res://entities/bosses/animations/bossenemy.tres"),
