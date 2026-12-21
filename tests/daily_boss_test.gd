@@ -36,7 +36,7 @@ func _run() -> void:
 	api.set_daily_boss(boss)
 	var label: Label = town.get_node("TownHud").find_child("DailyBossLabel", true, false)
 	_check(label != null and label.visible and label.text == "Chefe do dia: Floresta Sombria, +10 gemas", "town shows the boss, got %s" % (label.text if label != null else "<none>"))
-	town.open_portal()
+	town.windows.portal.open_portal()
 	await _frames(3)
 	var card: Node = town.find_child("Stage_dark_forest", true, false)
 	var marked := false

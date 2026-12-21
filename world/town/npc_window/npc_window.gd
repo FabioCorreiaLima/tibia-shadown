@@ -1,16 +1,10 @@
 class_name NpcWindow
-extends RefCounted
+extends TownWindow
 ## The talk with a townsperson: portrait, greeting and what they offer.
 
-const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const PORTRAIT := "res://entities/npcs/portraits/npc_%s.png"
 
-var _hub: Node
 var _lore_line: Dictionary = {}   # npc id -> last story line told
-
-
-func _init(hub: Node) -> void:
-	_hub = hub
 
 
 ## `data` is the townsperson's entry of hub_layout.json.
@@ -43,24 +37,24 @@ func _options(data: Dictionary, shell: Dictionary, speech: Control) -> Array:
 		"shop":
 			return _shop_options(str(data.get("merchant", "general")), shell)
 		"bank":
-			return [["Abrir o banco", "BankButton", _hub.open_bank.bind(shell)]]
+			return [["Abrir o banco", "BankButton", _close_then(shell, _hub.windows.bank.open_bank)]]
 		"quests":
 			return [
-				["Pegar recompensa do dia (%d ouro)" % PlayerInventory.DAILY_REWARD, "DailyButton", _hub.claim_daily.bind(shell)],
+				["Pegar recompensa do dia (%d ouro)" % PlayerInventory.DAILY_REWARD, "DailyButton", _claim_daily.bind(shell)],
 				["Tarefas do dia", "MissionsButton", _close_then(shell, _hub.open_missions)],
-				["Ver a classificação", "RankingButton", _close_then(shell, _hub.open_ranking)],
-				["Duelos ranqueados", "DuelsButton", _close_then(shell, _hub.open_duels)],
-				["Fidelidade", "LoyaltyButton", _close_then(shell, _hub.open_loyalty)],
+				["Ver a classificação", "RankingButton", _close_then(shell, _hub.windows.ranking.open_ranking)],
+				["Duelos ranqueados", "DuelsButton", _close_then(shell, _hub.windows.duels.open_duels)],
+				["Fidelidade", "LoyaltyButton", _close_then(shell, _hub.windows.ranking.open_loyalty)],
 			]
 		"bestiary":
-			return [["Ver os chefões", "BestiaryButton", _hub.open_bestiary.bind(shell)]]
+			return [["Ver os chefões", "BestiaryButton", _close_then(shell, _hub.windows.bestiary.open_bestiary)]]
 		"lore":
 			var options := [["Contar mais", "LoreButton", _tell_next_line.bind(data, speech)]]
 			if str(data["id"]) == "traveler":
-				options.append(["Ver trajes", "OutfitsButton", _close_then(shell, _hub.open_outfits)])
+				options.append(["Ver trajes", "OutfitsButton", _close_then(shell, _hub.windows.outfits.open_outfits)])
 			return options
 		"talk":
-			return [["Abrir o portal", "PortalButton", _close_then(shell, _hub.open_portal)]]
+			return [["Abrir o portal", "PortalButton", _close_then(shell, _hub.windows.portal.open_portal)]]
 	return []
 
 
@@ -68,11 +62,11 @@ func _shop_options(merchant: String, shell: Dictionary) -> Array:
 	var options := [["Ver mercadorias", "TradeButton", _close_then(shell, _hub.open_shop.bind(merchant))]]
 	match merchant:
 		"general":
-			options.append(["Mercado dos jogadores", "PlayerMarketButton", _close_then(shell, _hub.open_market)])
+			options.append(["Mercado dos jogadores", "PlayerMarketButton", _close_then(shell, _hub.windows.market.open_market)])
 		"smith":
-			options.append(["Forjar equipamento", "ForgeButton", _hub.open_forge.bind(shell)])
+			options.append(["Forjar equipamento", "ForgeButton", _close_then(shell, _hub.windows.forge.open_forge)])
 		"magic":
-			options.append(["Encantamentos", "EnchantButton", _hub.open_enchantments.bind(shell)])
+			options.append(["Encantamentos", "EnchantButton", _close_then(shell, _hub.windows.enchantments.open_enchantments)])
 	return options
 
 
@@ -94,3 +88,13 @@ func _tell_next_line(data: Dictionary, speech: Control) -> void:
 	var labels := speech.find_children("*", "Label", true, false)
 	if not labels.is_empty():
 		(labels[0] as Label).text = str(lines[index])
+
+
+func _claim_daily(shell: Dictionary) -> void:
+	var gained: int = await PlayerInventory.claim_daily()
+	if not is_instance_valid(shell["layer"]):
+		return
+	if gained > 0:
+		PixelUI.show_toast(shell["layer"], "Você recebeu %d de ouro. Volte amanhã!" % gained, PixelUI.GREEN)
+	else:
+		PixelUI.show_toast(shell["layer"], "Você já pegou a recompensa de hoje.", PixelUI.MUTED_TEXT)

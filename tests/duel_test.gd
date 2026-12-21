@@ -68,7 +68,7 @@ func _check_duels(town: Node) -> void:
 		],
 		"healthLeft": [50, 0], "goldGained": 20, "goldBalance": null, "points": {"win": 3, "draw": 1},
 	}
-	var replay = town.show_duel_result(duel)
+	var replay = town.windows.duels.show_duel_result(duel)
 	await _frames(2)
 	if replay == null or replay.is_done():
 		_fail("o duelo deveria começar a ser mostrado, não terminar na hora")
@@ -85,7 +85,7 @@ func _check_duels(town: Node) -> void:
 			_fail("para quem venceu o texto deveria falar dos pontos e do ouro: %s" % as_winner)
 
 	# The table and the character's own line read clearly.
-	var mine: String = town.duels_mine_text({"position": 2, "standing": {"points": 6, "wins": 2, "losses": 1}, "duelsLeftToday": 7})
+	var mine: String = town.windows.duels.duels_mine_text({"position": 2, "standing": {"points": 6, "wins": 2, "losses": 1}, "duelsLeftToday": 7})
 	if mine != "Você está em 2º, com 6 pontos (2 vitórias, 1 derrota). Restam 7 duelos hoje.":
 		_fail("linha do personagem errada: %s" % mine)
 	net.remote_players.erase(77)

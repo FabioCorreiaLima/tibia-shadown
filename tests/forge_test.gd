@@ -42,7 +42,7 @@ func _run() -> void:
 	var town := current_scene
 	api.set_forge({"upgrades": [{"itemKey": weapon, "tier": 2}]})
 	var listed := false
-	for entry in town.forge_candidates():
+	for entry in town.windows.forge.forge_candidates():
 		if entry["id"] == weapon and int(entry["tier"]) == 2:
 			listed = true
 	_check(listed, "worn weapon is a forge candidate at +2")
@@ -55,7 +55,7 @@ func _run() -> void:
 		await _frames(3)
 		var row_button: Button = town.find_child("Forge_%s" % weapon, true, false)
 		_check(row_button != null and row_button.text == "Forjar: 12 ouro, 70%", "forge row shows cost and chance, got %s" % (row_button.text if row_button != null else "<none>"))
-	_check(town.forge_error_text("NOT_ENOUGH_GOLD") == "Você não tem ouro suficiente para essa forja.", "error text in Portuguese")
+	_check(town.windows.forge.forge_error_text("NOT_ENOUGH_GOLD") == "Você não tem ouro suficiente para essa forja.", "error text in Portuguese")
 	api.set_forge({"upgrades": []})
 	await _frames(2)
 	if _failures.is_empty():

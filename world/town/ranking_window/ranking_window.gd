@@ -1,23 +1,16 @@
 class_name RankingWindow
-extends RefCounted
+extends TownWindow
 ## Ranking and loyalty windows: characters by level range and loyalty points.
-
-const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
-
-var _hub: Node
-
-
-func _init(hub: Node) -> void:
-	_hub = hub
 
 
 var _ranking_body: VBoxContainer = null
 var _ranking_mine: Label = null
+## Grows with every range asked for, so a late answer to an older one is dropped.
+var _request := 0
 
 const RANKING_BRACKETS := [["todos", "Todos"], ["1-9", "1 a 9"], ["10-29", "10 a 29"], ["30-59", "30 a 59"], ["60+", "60+"]]
 
 
-## Opens the ranking on the active character's own level range when it is known.
 ## How long the account has stayed with the town, and what that gives (Mestra Iara).
 func open_loyalty() -> void:
 	var shell: Dictionary = _hub.open_modal("Fidelidade", "Cada dia em que você joga conta para a sua conta toda", Vector2(520, 520))
@@ -63,6 +56,7 @@ static func loyalty_lines(data: Dictionary) -> PackedStringArray:
 	return lines
 
 
+## Opens the ranking on the active character's own level range when it is known.
 func open_ranking(bracket: String = "") -> void:
 	var shell: Dictionary = _hub.open_modal("Classificação", "Quem chegou mais longe em cada faixa de nível", Vector2(560, 800))
 	var body: VBoxContainer = shell["body"]
@@ -83,17 +77,24 @@ func open_ranking(bracket: String = "") -> void:
 	_ranking_body.add_theme_constant_override("separation", 4)
 	body.add_child(_ranking_body)
 	var first := bracket
+	var request := _request
 	if ApiClient.has_active_player():
 		var mine: Dictionary = await ApiClient.my_ranking()
 		if mine.ok and mine.data is Dictionary:
 			show_ranking_mine(mine.data)
 			if first.is_empty():
 				first = str(mine.data.get("bracket", "todos"))
+	if request != _request:
+		return   # a range was already picked while this one was being read
 	await _load_ranking(first if not first.is_empty() else "todos")
 
 
 func _load_ranking(bracket: String) -> void:
+	_request += 1
+	var request := _request
 	var answer: Dictionary = await ApiClient.ranking(bracket)
+	if request != _request:
+		return
 	if answer.ok and answer.data is Dictionary:
 		show_ranking(answer.data)
 	elif is_instance_valid(_ranking_body):
@@ -133,7 +134,7 @@ func show_ranking(data: Dictionary) -> void:
 	if items.is_empty():
 		_ranking_body.add_child(PixelUI.make_label("Ninguém nessa faixa de nível ainda.", 14, PixelUI.MUTED_TEXT, true))
 		return
-	var own_id := int(ApiClient.active_player.get("id", 0)) if ApiClient.has_active_player() else 0
+	var own_id := _own_id()
 	for p in items:
 		var vocation := str(p.get("vocation", "")) if p.get("vocation") != null else ""
 		var text := "%dº  %s, nível %d%s" % [int(p.get("position", 0)), p.get("name", ""), int(p.get("level", 1)), (", " + vocation) if not vocation.is_empty() else ""]

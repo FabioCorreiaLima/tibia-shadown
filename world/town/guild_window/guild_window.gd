@@ -1,18 +1,10 @@
 class_name GuildWindow
-extends RefCounted
+extends TownWindow
 ## Guild window: create, find and join guilds, and manage members and requests.
-
-const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
-
-var _hub: Node
 
 
 ## True while a guild action waits for the server, so a double click sends one request.
 var _guild_acting := false
-
-
-func _init(hub: Node) -> void:
-	_hub = hub
 
 
 var _guild_body: VBoxContainer = null

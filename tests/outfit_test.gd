@@ -27,7 +27,7 @@ func _run() -> void:
 		_fail("não abriu a cidade (erro %d)" % err)
 	else:
 		await _frames(6)
-		if current_scene == null or not current_scene.has_method("open_outfits"):
+		if current_scene == null or current_scene.get("windows") == null:
 			_fail("a cidade não carregou o script com os trajes")
 		else:
 			await _check_outfits(current_scene)
@@ -91,10 +91,10 @@ func _check_outfits(town: Node) -> void:
 		_fail("o traje safira deveria ter o botão de comprar")
 	var texts: Array[String] = []
 	for entry in CATALOG:
-		texts.append(town.outfit_row_text(entry, "aventureiro"))
+		texts.append(town.windows.outfits.outfit_row_text(entry, "aventureiro"))
 	if texts != ["Traje de aventureiro: você está usando", "Traje rubi: seu", "Traje safira: 25 gemas"]:
 		_fail("os textos dos trajes vieram errados: %s" % str(texts))
-	if town.outfit_error_text("NOT_ENOUGH_GEMS").is_empty():
+	if town.windows.outfits.outfit_error_text("NOT_ENOUGH_GEMS").is_empty():
 		_fail("faltou o texto para quando não há gemas")
 
 

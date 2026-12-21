@@ -18,6 +18,8 @@ const NEARBY_PORTAL := "portal"
 const NEARBY_PLAYER := "player"
 
 var player: Node2D
+## The windows of the town, such as windows.market or windows.guild.
+var windows := TownWindows.new(self)
 var _layout: Dictionary = {}
 var _nearby: Dictionary = {}    # what the player can talk to now
 var _send_timer := 0.0
@@ -60,11 +62,11 @@ func _connect_network() -> void:
 	NetworkManager.raid_ended.connect(func(won: bool) -> void:
 		notice("A cidade venceu a invasão!" if won else "Os invasores foram embora antes de cair."))
 	NetworkManager.raid_rewarded.connect(_on_raid_reward)
-	NetworkManager.duel_invited.connect(_on_duel_invited)
+	NetworkManager.duel_invited.connect(windows.duels.on_duel_invited)
 	NetworkManager.duel_sent.connect(func(_id: int, to_name: String) -> void: notice("Convite de duelo enviado para %s." % to_name))
-	NetworkManager.duel_declined.connect(_on_duel_declined)
-	NetworkManager.duel_cancelled.connect(_on_duel_cancelled)
-	NetworkManager.duel_finished.connect(show_duel_result)
+	NetworkManager.duel_declined.connect(windows.duels.on_duel_declined)
+	NetworkManager.duel_cancelled.connect(windows.duels.on_duel_cancelled)
+	NetworkManager.duel_finished.connect(windows.duels.show_duel_result)
 	NetworkManager.outfit_changed.connect(_on_outfit_changed)
 
 
@@ -188,7 +190,7 @@ func _build_hud() -> void:
 	_town_hud.inventory_pressed.connect(_open_screen.bind(INVENTORY_SCREEN))
 	_town_hud.profile_pressed.connect(_open_screen.bind(PROFILE_SCREEN))
 	_town_hud.talents_pressed.connect(_open_screen.bind(TALENT_SCREEN))
-	_town_hud.chat_pressed.connect(open_chat)
+	_town_hud.chat_pressed.connect(windows.chat.open_chat)
 	_town_hud.events_refresh_due.connect(ApiClient.refresh_timed_events)
 	var idle_training := IdleTraining.new()
 	idle_training.name = "IdleTraining"
@@ -293,21 +295,17 @@ func _interact() -> void:
 		NEARBY_DEPARTURE:
 			cancel_departure()
 		NEARBY_PORTAL:
-			open_portal()
+			windows.portal.open_portal()
 		NEARBY_PLAYER:
-			open_duel_invite(int(_nearby["id"]))
+			windows.duels.open_duel_invite(int(_nearby["id"]))
 		NEARBY_NPC:
 			open_npc(str(_nearby["id"]))
-
-
-## Lives in world/town/npc_window/npc_window.gd; HubWorld only forwards to it.
-var _npc_win := NpcWindow.new(self)
 
 
 func open_npc(npc_id: String) -> void:
 	var data := _npcs.data_of(npc_id)
 	if not data.is_empty():
-		_npc_win.open_npc(data)
+		windows.npc.open_npc(data)
 
 
 func open_modal(title: String, subtitle: String, max_size: Vector2) -> Dictionary:
@@ -342,203 +340,6 @@ func open_shop(merchant: String) -> void:
 
 func open_missions() -> void:
 	_open_screen(MISSIONS_SCREEN)
-
-
-# ---------------------------------------------------------------- bestiary
-## Lives in world/town/bestiary_window/bestiary_window.gd; HubWorld only forwards to it.
-var _bestiary_win := BestiaryWindow.new(self)
-
-
-func open_bestiary(shell: Dictionary) -> void:
-	_bestiary_win.open_bestiary(shell)
-
-
-func claim_daily(shell: Dictionary) -> void:
-	await _bestiary_win.claim_daily(shell)
-
-
-# ---------------------------------------------------------------- bank
-## Lives in world/town/bank_window/bank_window.gd; HubWorld only forwards to it.
-var _bank_win := BankWindow.new(self)
-
-
-func open_bank(shell: Dictionary) -> void:
-	_bank_win.open_bank(shell)
-
-
-# ---------------------------------------------------------------- forge
-## Lives in world/town/forge_window/forge_window.gd; HubWorld only forwards to it.
-var _forge_win := ForgeWindow.new(self)
-
-
-## What the character wears that the forge can raise: weapons and armor.
-func forge_candidates() -> Array:
-	return _forge_win.forge_candidates()
-
-
-## Portuguese text for the forge's error codes from the server.
-static func forge_error_text(code: String) -> String:
-	return ForgeWindow.forge_error_text(code)
-
-
-func open_forge(shell: Dictionary) -> void:
-	await _forge_win.open_forge(shell)
-
-
-# ---------------------------------------------------------------- ranking
-## Lives in world/town/ranking_window/ranking_window.gd; HubWorld only forwards to it.
-var _ranking_win := RankingWindow.new(self)
-
-
-static func loyalty_lines(data: Dictionary) -> PackedStringArray:
-	return RankingWindow.loyalty_lines(data)
-
-
-## Opens the ranking on the active character's own level range when it is known.
-## How long the account has stayed with the town, and what that gives (Mestra Iara).
-func open_loyalty() -> void:
-	await _ranking_win.open_loyalty()
-
-
-func open_ranking(bracket: String = "") -> void:
-	await _ranking_win.open_ranking(bracket)
-
-
-func show_ranking_mine(data: Dictionary) -> void:
-	_ranking_win.show_ranking_mine(data)
-
-
-func show_ranking(data: Dictionary) -> void:
-	_ranking_win.show_ranking(data)
-
-
-# ---------------------------------------------------------------- ranked duels
-## Lives in world/town/duels_window/duels_window.gd; HubWorld only forwards to it.
-var _duels_win := DuelsWindow.new(self)
-
-
-## Asks before sending a ranked duel invite to a character nearby.
-func open_duel_invite(player_id: int) -> void:
-	_duels_win.open_duel_invite(player_id)
-
-
-func _on_duel_invited(from_id: int, from_name: String, level: int, seconds: float) -> void:
-	_duels_win.on_duel_invited(from_id, from_name, level, seconds)
-
-
-func _on_duel_cancelled(from_id: int) -> void:
-	_duels_win.on_duel_cancelled(from_id)
-
-
-func _on_duel_declined(_by_id: int, by_name: String, reason: String) -> void:
-	_duels_win.on_duel_declined(_by_id, by_name, reason)
-
-
-## Plays back a duel the server fought and shows the result.
-func show_duel_result(duel: Dictionary) -> Node:
-	return _duels_win.show_duel_result(duel)
-
-
-## The season's duel table, the character's place and latest duels (Mestra Iara).
-func open_duels() -> void:
-	await _duels_win.open_duels()
-
-
-static func duels_mine_text(data: Dictionary) -> String:
-	return DuelsWindow.duels_mine_text(data)
-
-
-# ---------------------------------------------------------------- player market
-## Lives in world/town/market_window/market_window.gd; HubWorld only forwards to it.
-var _market_win := MarketWindow.new(self)
-
-
-static func market_error_text(code: String) -> String:
-	return MarketWindow.market_error_text(code)
-
-
-static func market_offer_text(listing: Dictionary) -> String:
-	return MarketWindow.market_offer_text(listing)
-
-
-static func market_price_text(amount: int, currency: String) -> String:
-	return MarketWindow.market_price_text(amount, currency)
-
-
-## Opens the market on "buy", "sell" or "mine".
-func open_market(view: String = "buy") -> void:
-	_market_win.open_market(view)
-
-
-func show_market_view(view: String) -> void:
-	await _market_win.show_market_view(view)
-
-# ---------------------------------------------------------------- guilds
-## Lives in world/town/guild_window/guild_window.gd; HubWorld only forwards to it.
-var _guild_win := GuildWindow.new(self)
-
-
-static func guild_error_text(code: String) -> String:
-	return GuildWindow.guild_error_text(code)
-
-
-func open_guild() -> void:
-	await _guild_win.open_guild()
-
-
-## Fills the guild window from the server's view of the character's guild.
-func show_guild_view(view: Dictionary) -> void:
-	await _guild_win.show_guild_view(view)
-
-
-func show_guild_results(results: VBoxContainer, items: Array, status: Label) -> void:
-	await _guild_win.show_guild_results(results, items, status)
-
-
-# ---------------------------------------------------------------- enchantments
-## Lives in world/town/outfits_window/outfits_window.gd; HubWorld only forwards to it.
-var _outfits_win := OutfitsWindow.new(self)
-
-
-## "2 h 05 min" for a time left in seconds.
-static func time_left_text(seconds: int) -> String:
-	return OutfitsWindow.time_left_text(seconds)
-
-
-## Outfits from the traveler Caio: each one is bought once with gems and can be
-## worn again at any time. They only change the colors of the clothes.
-func open_outfits() -> void:
-	await _outfits_win.open_outfits()
-
-
-## "Traje rubi: 25 gemas", "Traje rubi: seu", "Traje rubi: você está usando".
-static func outfit_row_text(entry: Dictionary, worn: String) -> String:
-	return OutfitsWindow.outfit_row_text(entry, worn)
-
-
-static func outfit_error_text(code: String) -> String:
-	return OutfitsWindow.outfit_error_text(code)
-
-
-func open_enchantments(shell: Dictionary) -> void:
-	await _outfits_win.open_enchantments(shell)
-
-
-# ---------------------------------------------------------------- portal
-## Lives in world/town/portal_window/portal_window.gd; HubWorld only forwards to it.
-var _portal_win := PortalWindow.new(self)
-
-
-## The portal has one button per kind of trip: Caçar for the hunting
-## grounds, and Desafio once stages of that kind exist.
-func open_portal(mode: String = "hunt") -> void:
-	_portal_win.open_portal(mode)
-
-
-## The trips the portal offers: always Caçar, and Desafio when the stage list
-## has challenge stages.
-static func portal_modes() -> Array:
-	return PortalWindow.portal_modes()
 
 
 # ---------------------------------------------------------------- departures
@@ -604,15 +405,6 @@ func _toast(message: String) -> void:
 	_town_hud.toast(message)
 
 
-# ---------------------------------------------------------------- chat
-## Lives in world/town/chat_window/chat_window.gd; HubWorld only forwards to it.
-var _chat_win := ChatWindow.new(self)
-
-
-func open_chat(channel: String = "global") -> void:
-	_chat_win.open_chat(channel)
-
-
 ## Puts the outfits on again: this character's and everyone else's in town.
 func apply_outfits() -> void:
 	var own := player.get_node_or_null("%PlayerTexture") as CanvasItem if player != null else null
@@ -625,5 +417,3 @@ func _on_outfit_changed(player_id: int, outfit: String) -> void:
 	if ApiClient.has_active_player() and player_id == int(ApiClient.active_player.id):
 		ApiClient.worn_outfit = "" if outfit == Outfits.DEFAULT else outfit
 	apply_outfits()
-
-

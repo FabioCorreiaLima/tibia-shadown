@@ -29,11 +29,11 @@ func _run() -> void:
 	await _frames(6)
 	var town := current_scene
 	# Wait for the real ranking answer (a test API may answer) before feeding our rows.
-	await town.open_ranking("todos")
+	await town.windows.ranking.open_ranking("todos")
 	await _frames(2)
 	for key in ["todos", "1-9", "10-29", "30-59", "60+"]:
 		_check(town.find_child("RankingBracket_%s" % key, true, false) != null, "tab for %s" % key)
-	town.show_ranking({"bracket": "10-29", "items": [
+	town.windows.ranking.show_ranking({"bracket": "10-29", "items": [
 		{"position": 1, "playerId": 9, "name": "Bia", "level": 12, "vocation": "Druid"},
 		{"position": 2, "playerId": 8, "name": "Ana", "level": 11, "vocation": null}]})
 	await _frames(2)
@@ -41,10 +41,10 @@ func _run() -> void:
 	_check(first != null and first.text.contains("Bia, nível 12, Druid"), "a row shows place, name, level and vocation")
 	var second: Label = town.find_child("RankingRow_2", true, false)
 	_check(second != null and second.text.ends_with("Ana, nível 11"), "a row without vocation reads well")
-	town.show_ranking_mine({"bracket": "10-29", "position": 2, "overall": 5})
+	town.windows.ranking.show_ranking_mine({"bracket": "10-29", "position": 2, "overall": 5})
 	var mine: Label = town.find_child("RankingMine", true, false)
 	_check(mine != null and mine.text == "Você está em 2º lugar em níveis 10 a 29 e em 5º no geral.", "own place in the range and overall")
-	town.show_ranking({"bracket": "60+", "items": []})
+	town.windows.ranking.show_ranking({"bracket": "60+", "items": []})
 	await _frames(2)
 	_check(town.find_child("RankingRow_1", true, false) == null, "an empty range shows no rows")
 	if _failures.is_empty():

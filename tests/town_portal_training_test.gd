@@ -33,7 +33,7 @@ func _run() -> void:
 
 
 func _check_portal(town: Node) -> void:
-	var modes: Array = town.portal_modes()
+	var modes: Array = town.windows.portal.portal_modes()
 	if modes.size() != 1 or modes[0]["id"] != "hunt":
 		_fail("sem fases de desafio, o portal deveria ter só Caçar: %s" % str(modes))
 	var player: Node2D = town.player

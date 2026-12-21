@@ -1,14 +1,6 @@
 class_name ForgeWindow
-extends RefCounted
+extends TownWindow
 ## Forge window: upgrade items from the bag.
-
-const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
-
-var _hub: Node
-
-
-func _init(hub: Node) -> void:
-	_hub = hub
 
 
 ## What the character wears that the forge can raise: weapons and armor.
@@ -41,8 +33,7 @@ static func forge_error_text(code: String) -> String:
 	return "Não deu para forjar agora. Tente de novo em instantes."
 
 
-func open_forge(shell: Dictionary) -> void:
-	shell["close"].call()
+func open_forge() -> void:
 	var forge: Dictionary = _hub.open_modal("Forja", "Ferreira Tália sobe o nível do que você veste", Vector2(540, 680))
 	var body: VBoxContainer = forge["body"]
 	var gems_label := PixelUI.make_label("", 15, PixelUI.GOLD, false)

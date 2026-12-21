@@ -66,14 +66,13 @@ provocação.
 
 ### 3.3 Cidade: `hub_world.gd` dividido — feito
 
-O `hub_world.gd` foi para cerca de 630 linhas: monta a cidade, liga os sinais e
+O `hub_world.gd` foi para cerca de 420 linhas: monta a cidade, liga os sinais e
 repassa pedidos às partes (veja "Cidade" em `ARQUITETURA_PROJETO.md`).
 `tests/town_hud_test.gd` cobre o painel, os timers, a ordem de desenho dos
 outros jogadores e a tecla de conversar.
 
-O que sobra são os repasses às janelas (`open_market`, `show_guild_view`...),
-que os testes chamam pela cidade. Para tirá-los, os testes precisam chamar as
-janelas direto.
+As janelas herdam de `TownWindow` e ficam em `town.windows`; a cidade não repassa
+mais chamadas, e os testes falam direto com elas.
 
 ### 3.4 Respostas tipadas da API (Fase 2, aos poucos)
 
