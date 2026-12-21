@@ -42,8 +42,8 @@ func _check_duels(town: Node) -> void:
 	var nearby: Dictionary = town._nearby
 	if str(nearby.get("kind", "")) != "player" or int(nearby.get("id", 0)) != 77:
 		_fail("perto de outro jogador o botão deveria oferecer o duelo, veio %s" % str(nearby))
-	elif not str(town._talk_button.text).contains("Desafiar Teo"):
-		_fail("o botão deveria dizer Desafiar Teo, diz %s" % town._talk_button.text)
+	elif not str(town._town_hud.talk_button.text).contains("Desafiar Teo"):
+		_fail("o botão deveria dizer Desafiar Teo, diz %s" % town._town_hud.talk_button.text)
 
 	# An invite from the server shows Accept and Decline, and closes when cancelled.
 	net.duel_invited.emit(77, "Teo", 5, 20.0)

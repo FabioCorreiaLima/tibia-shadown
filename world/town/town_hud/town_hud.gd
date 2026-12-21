@@ -114,7 +114,8 @@ func build_hud() -> void:
 		btn.icon = load("res://ui/art/icons/bar_%s.png" % entry[4])
 		btn.add_theme_constant_override("icon_max_width", 18)
 		btn.add_theme_constant_override("h_separation", 4)
-		btn.pressed.connect(entry[2])
+		var signal_to_emit: Signal = entry[2]
+		btn.pressed.connect(signal_to_emit.emit)
 		buttons.add_child(btn)
 
 	var spacer := Control.new()
@@ -135,7 +136,7 @@ func build_hud() -> void:
 	talk_button.custom_minimum_size = Vector2(0, 52)
 	talk_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	FantasySkin.apply_button(talk_button, "green", 18)
-	talk_button.pressed.connect(talk_pressed)
+	talk_button.pressed.connect(talk_pressed.emit)
 	talk_button.visible = false
 	column.add_child(talk_button)
 
@@ -144,7 +145,7 @@ func build_hud() -> void:
 	idle_button.custom_minimum_size = Vector2(0, 44)
 	idle_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	FantasySkin.apply_button(idle_button, "gold", 15)
-	idle_button.pressed.connect(idle_pressed)
+	idle_button.pressed.connect(idle_pressed.emit)
 	idle_button.visible = false
 	column.add_child(idle_button)
 
@@ -154,7 +155,7 @@ func build_hud() -> void:
 	column.add_child(bottom_pad)
 
 func set_player_info(name: String, vocation_id: String, level: int) -> void:
-	var voc_name := ItemDatabase.VOCATION_NAMES.get(vocation_id, vocation_id)
+	var voc_name: String = str(ItemDatabase.VOCATION_NAMES.get(vocation_id, vocation_id))
 	var container := get_node_or_null("MarginContainer/VBoxContainer/PanelContainer/HBoxContainer/VBoxContainer")
 	if container != null and container.get_child_count() > 0:
 		var label := container.get_child(0)

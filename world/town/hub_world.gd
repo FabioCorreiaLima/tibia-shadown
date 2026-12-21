@@ -56,6 +56,7 @@ func _ready() -> void:
 	_build_training()
 	_build_raid()
 	_town_hud = TownHud.new()
+	_town_hud.name = "TownHud"
 	_town_hud.hub = self
 	add_child(_town_hud)
 	_town_hud.build_hud()
@@ -907,6 +908,9 @@ func _open_chat(channel: String = "global") -> void:
 
 ## Puts the outfits on again: this character's and everyone else's in town.
 func apply_outfits() -> void:
+	var own := player.get_node_or_null("%PlayerTexture") as CanvasItem if player != null else null
+	if own != null:
+		Outfits.apply(own, ApiClient.outfit_catalog, ApiClient.worn_outfit)
 	_remote_players.apply_outfits()
 
 
