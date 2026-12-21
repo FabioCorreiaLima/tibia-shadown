@@ -149,6 +149,21 @@ abertos na hora não são copiados (valem 30 minutos; é só pedir outro). As ta
 a migração que apaga as `game_*`. Onde as notas acima falam em `game_gem_ledger`, hoje
 leia `home_gold_ledger` com `currency = 'gems'`. Desfazer: `migrations/undo/026_undo.sql`.
 
+**Migração 027** (fases nas tabelas `home_*`, ainda não aplicada no Neon; gerada por
+`tools/content/build_stages_migration.py`): cada fase vira um lugar (`home_location`) da
+cidade nova `Shadown` (`home_city`); os 51 monstros e 19 chefes do jogo entram em
+`home_monster` (`race = 'boss'` nos chefes) e `home_locationmonster` diz quais vivem em cada
+fase. Partidas terminadas vão para `home_pvecombatlog`; recordes, ranking e nível de perigo
+são calculados delas. A partida em andamento fica em `home_activepvecombat`, ligada ao chefe
+da fase. Colunas novas: `home_location.game_key varchar(64)` e `status bool! default true`;
+`home_monster.game_key varchar(64)`; em `home_pvecombatlog`, `location_id bigint ->
+home_location`, `danger smallint`, `score bigint`, `experience_gained bigint` e `gold_gained
+bigint`; em `home_activepvecombat`, `run_id uuid` e `danger smallint` (anuláveis). Copia
+partidas, recordes e perigos e confere: se algo não bater, volta tudo. Partida em andamento
+na hora precisa ser recomeçada. `game_stage`, `game_stage_run`, `game_stage_progress`,
+`game_stage_open_run` e `home_stage_danger` ficam paradas, sem uso, até serem apagadas.
+Desfazer: `migrations/undo/027_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).
@@ -166,7 +181,7 @@ leia `home_gold_ledger` com `currency = 'gems'`. Desfazer: `migrations/undo/026_
   tabelas `home_*`. Se faltar algo, crie ou altere uma tabela `home_*`,
   preferindo coluna ou tabela nova a mudar o que já existe.
 - As tabelas `game_*` estão saindo, em etapas: gemas e código de senha já foram para
-  `home_*` (026); faltam fases, histórico e save. Não crie outra `game_*`.
+  `home_*` (026), fases e histórico também (027); falta o save. Não crie outra `game_*`.
 - Antes de qualquer mudança no banco: backup (uma branch no Neon), mostrar ao
   Fabio exatamente o que muda e esperar o sim. A API aplica as migrações ao
   ser publicada.
@@ -181,7 +196,7 @@ home_customuser ─1:1─ home_account ─1:N─ home_player ──> home_vocati
                                           ├─1:1─ home_equipment ──> home_equipmentitem ──> home_item
                                           ├─1:N─ home_spellsplayer ──> home_spells
                                           ├─1:1─ game_player_state
-                                          └─1:N─ home_gold_ledger, game_stage_run, game_stage_progress ──> game_stage
+                                          └─1:N─ home_gold_ledger, home_pvecombatlog ──> home_location (a fase)
 home_city ─1:N─ home_location ─1:N─ home_locationmonster ──> home_monster ─1:N─ home_monsterloot ──> home_item
 home_location ─1:N─ home_npc ─1:1─ home_npcitemssells / home_npcitemsbuys (itens em jsonb)
 ```
@@ -195,33 +210,9 @@ Quais arquivos de `migrations/` já rodaram. API: `database/migrate.ts`.
 name text!, applied_at timestamptz!
 ```
 
-### game_stage
-As fases do modo caça (19 hoje). API: stages.
-- PK(id)
-```
-id varchar(64)!, title varchar(120)!, description text!, level_required int!, sort_order int!, available bool!, created_at timestamptz!
-```
-
-### game_stage_open_run
-Fase começada e ainda não terminada (confere o tempo no servidor). API: stages.
-- PK(id); player_id -> home_player; stage_id -> game_stage
-```
-id uuid!, player_id bigint!, stage_id varchar(64)!, started_at timestamptz!, danger smallint! (migração 014, padrão 0)
-```
-
-### game_stage_run
-Cada partida terminada de uma fase. API: stages.
-- PK(id); player_id -> home_player; stage_id -> game_stage
-```
-id bigint!, player_id bigint!, stage_id varchar(64)!, cleared bool!, time_seconds int!, score bigint!, kills int!, experience_gained bigint!, gold_gained bigint!, finished_at timestamptz!
-```
-
-### game_stage_progress
-Resumo por personagem e fase (vezes jogadas, recorde). API: stages.
-- PK(player_id, stage_id); player_id -> home_player; stage_id -> game_stage
-```
-player_id bigint!, stage_id varchar(64)!, runs int!, clears int!, best_time_seconds int, best_score bigint!, total_kills bigint!, last_played_at timestamptz!
-```
+### game_stage, game_stage_open_run, game_stage_run, game_stage_progress
+Sem uso desde a migração 027: guardam a cópia de antes. Serão apagadas quando a última
+`game_*` sair.
 
 ### game_player_state
 Save do jogo por personagem, em jsonb. API: game-state.
@@ -339,10 +330,12 @@ id bigint!, npc_id bigint!, itens jsonb
 ```
 
 ### home_monster
-Monstros do site. API: monsters, world.
+Monstros. Os do jogo têm `game_key` (o `id` de `enemy_roster.json` ou o `enemy_id` do chefe);
+`race` é a família, ou `boss` nos chefes de fase (migração 027). O jogo ainda usa os números dos
+arquivos dele; aqui é a cópia. API: monsters, world, stages.
 - PK(id)
 ```
-id bigint!, name varchar(100)!, health int!, attack int, defense int, energy int, combat_time interval, experience_reward bigint, image text, race varchar(100), behaviour text, description text, immune text, loot_list text, strong text, weakness text, gold int, fixed_locations text, status bool!
+id bigint!, name varchar(100)!, health int!, attack int, defense int, energy int, combat_time interval, experience_reward bigint, image text, race varchar(100), behaviour text, description text, immune text, loot_list text, strong text, weakness text, gold int, fixed_locations text, status bool!, game_key varchar(64)
 ```
 
 ### home_monsterloot
@@ -353,21 +346,23 @@ id bigint!, drop_chance float8!, drop_min int!, drop_max int!, item_id bigint!, 
 ```
 
 ### home_city
-Cidades do mapa do site. API: world.
+Cidades do mapa do site. A linha `Shadown` é a cidade do jogo, dona das fases (migração 027). API: world.
 - PK(id)
 ```
 id bigint!, name varchar(100)!, description text!, posx int!, posy int!, posx_map int!, posy_map int!
 ```
 
 ### home_location
-Lugares dentro de uma cidade. API: world.
+Lugares dentro de uma cidade. As fases do jogo são as linhas com `game_key` (a chave da fase):
+`name` = título, `level_requirement` = nível mínimo, `pos` = ordem no portal, `status` = aberta
+(migração 027). API: world, stages.
 - PK(id); city_id -> home_city
 ```
-id bigint!, name varchar(100)!, description text!, level_requirement int!, pos int!, city_id bigint!, image text, pvp bool!, temple bool!
+id bigint!, name varchar(100)!, description text!, level_requirement int!, pos int!, city_id bigint!, image text, pvp bool!, temple bool!, game_key varchar(64), status bool! (padrão true)
 ```
 
 ### home_locationmonster
-Quais monstros aparecem em cada lugar. API: world.
+Quais monstros aparecem em cada lugar. Toda fase precisa de um com `race = 'boss'`. API: world, stages.
 - PK(id); location_id -> home_location; monster_id -> home_monster
 ```
 id bigint!, quantity int!, location_id bigint!, monster_id bigint!
@@ -546,12 +541,8 @@ family varchar(32)!, game_order smallint!, name varchar(60)!, description text!,
 ```
 
 ### home_stage_danger
-O maior nível de perigo que o personagem venceu em cada fase; o próximo nível
-abre depois de vencer este (até 5). Migração 014. API: stages.
-- PK(player_id, stage_id); player_id -> home_player (cascade); stage_id -> game_stage (cascade)
-```
-player_id bigint!, stage_id varchar(64)!, best_cleared smallint!, updated_at timestamptz!
-```
+Sem uso desde a migração 027 (o perigo vencido sai de `home_pvecombatlog.danger`). Será
+apagada junto com as `game_*`.
 
 ### home_idle_training
 O treino parado aberto de cada personagem: 6 de experiência por hora, contando
@@ -611,7 +602,7 @@ player_id bigint!, outfit_key varchar(32)!, created_at timestamptz! (padrão now
 ### home_loyalty_day
 Dias em que a conta jogou, no horário de Brasília (migração 023): entrou na cidade
 online ou terminou uma fase. A migração copiou uma vez os dias com fase terminada
-em game_stage_run. A soma dos dias dá o nível de fidelidade, com as regras na API
+nas partidas. A soma dos dias dá o nível de fidelidade, com as regras na API
 (LOYALTY_RULES): um nível a cada 7 dias, até o 10, com +1% de experiência nas fases
 por nível. API: loyalty.
 - PK(account_id, day); account_id -> home_account (cascade)
@@ -636,10 +627,11 @@ player_id bigint!, kind varchar(32)!, expires_at timestamptz!, item_key varchar(
 ## Combate e viagem do site (`home_*`, sem API)
 
 ### home_activepvecombat
-Caça em andamento de um personagem.
+Caça em andamento de um personagem. As do jogo têm `run_id` (o código da partida) e apontam
+para o chefe da fase em `location_monster_id`; uma por personagem (migração 027). API: stages.
 - PK(id); location_monster_id -> home_locationmonster; monster_id -> home_monster; player_id -> home_player
 ```
-id bigint!, start_time timestamptz!, end_time timestamptz!, monster_id bigint!, player_id bigint!, location_monster_id bigint, actual_end_time timestamptz!, time_combat int!
+id bigint!, start_time timestamptz!, end_time timestamptz!, monster_id bigint!, player_id bigint!, location_monster_id bigint, actual_end_time timestamptz!, time_combat int!, run_id uuid, danger smallint
 ```
 
 ### home_activegrouppvecombat
@@ -657,10 +649,14 @@ id bigint!, start_time timestamptz!, end_time timestamptz!, attacker_id bigint!,
 ```
 
 ### home_pvecombatlog / home_pvecombatgloballog
-Resultado de cada caça (do personagem / geral).
+Resultado de cada caça (do personagem / geral). As partidas do jogo são as linhas de
+`home_pvecombatlog` com `location_id` (a fase): `status_combat` é `victory` ou `defeat`,
+`time_combat` os segundos, `monsters_killed` as mortes e `danger` o nível de perigo (vazio nas
+antigas). Recordes, ranking e perigo liberado são calculados delas. As colunas do combate por
+turnos do site ficam 0 ou vazias (migração 027). API: stages. A geral continua sem API.
 - PK(id); player_id -> home_player
 ```
-home_pvecombatlog: id bigint!, date timestamptz!, initial_player_health int!, player_health_lost int!, average_damage_player_caused float8!, average_damage_monster_caused float8!, loot_received jsonb!, loot_not_received jsonb!, player_id bigint!, health_recovered int!, mana_spent_on_healing int!, total_turns int!, initial_player_healthmax int!, final_player_health int, monsters_killed int!, total_damage_to_monsters int!, total_damage_to_player int!, monster text, combat_log jsonb, level int!, vocation text, healing_spells_used jsonb!, time_combat int!, status_combat text
+home_pvecombatlog: id bigint!, date timestamptz!, initial_player_health int!, player_health_lost int!, average_damage_player_caused float8!, average_damage_monster_caused float8!, loot_received jsonb!, loot_not_received jsonb!, player_id bigint!, health_recovered int!, mana_spent_on_healing int!, total_turns int!, initial_player_healthmax int!, final_player_health int, monsters_killed int!, total_damage_to_monsters int!, total_damage_to_player int!, monster text, combat_log jsonb, level int!, vocation text, healing_spells_used jsonb!, time_combat int!, status_combat text, location_id bigint -> home_location, danger smallint, score bigint, experience_gained bigint, gold_gained bigint
 home_pvecombatgloballog: id bigint!, date timestamptz!, monster text, level int!, healing_spells_used jsonb!, vocation text, monsters_killed int!, initial_player_health int!, initial_player_healthmax int!, player_health_lost int!, total_damage_to_monsters int!, total_damage_to_player int!, average_damage_player_caused float8!, average_damage_monster_caused float8!, loot_received jsonb!, loot_not_received jsonb!, mana_spent_on_healing int!, health_recovered int!, total_turns int!, final_player_health int, combat_log jsonb, player_id bigint!, time_combat int!, status_combat text
 ```
 

@@ -37,8 +37,9 @@ export class InMemoryStageRepository implements StageRepository {
     return [...this.progress.entries()].filter(([k]) => k.startsWith(`${playerId}:`)).map(([, v]) => v);
   }
 
-  async recordRun(playerId: number, stageId: string, r: StageRunResult): Promise<StageProgress> {
+  async recordRun(playerId: number, stageId: string, r: StageRunResult, danger: number): Promise<StageProgress> {
     const key = `${playerId}:${stageId}`;
+    if (r.cleared) this.danger.set(key, Math.max(this.danger.get(key) ?? -1, danger));
     const old = this.progress.get(key);
     const time = r.cleared ? r.timeSeconds : null;
     const next: StageProgress = {
@@ -61,10 +62,5 @@ export class InMemoryStageRepository implements StageRepository {
   async listDanger(playerId: number): Promise<StageDanger[]> {
     return [...this.danger.entries()].filter(([k]) => k.startsWith(`${playerId}:`))
       .map(([k, bestCleared]) => ({ stageId: k.slice(k.indexOf(":") + 1), bestCleared }));
-  }
-
-  async recordDanger(playerId: number, stageId: string, level: number): Promise<void> {
-    const key = `${playerId}:${stageId}`;
-    this.danger.set(key, Math.max(this.danger.get(key) ?? -1, level));
   }
 }

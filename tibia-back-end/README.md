@@ -235,6 +235,7 @@ que se roda à mão.
 | 017 | forja: cria `home_forge_upgrade` |
 | 018 | encantamentos: cria `home_enchantment` |
 | 026 | gemas em `home_account.coins` (por conta) e `home_gold_ledger`, código de senha em `home_customuser`; as `game_*` antigas ficam paradas |
+| 027 | fases em `home_location`, monstros em `home_monster`, partidas em `home_pvecombatlog`; as `game_stage*` ficam paradas. Gerada por `tools/content/build_stages_migration.py` |
 
 ### Render com o Blueprint (recomendado)
 
