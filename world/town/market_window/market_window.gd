@@ -8,6 +8,9 @@ const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 var _hub: Node
 var _market_body: VBoxContainer = null
 var _market_status: Label = null
+## Grows every time a view starts, so an answer that arrives after the player
+## moved to another tab is dropped instead of drawn into the wrong one.
+var _view_token := 0
 
 
 func _init(hub: Node) -> void:
@@ -91,7 +94,7 @@ static func market_offer_text(listing: Dictionary) -> String:
 	var key := str(listing.get("itemKey", ""))
 	var item_name := str(ItemDatabase.get_item(key).get("name", (listing.get("item", {}) as Dictionary).get("name", key)))
 	var qty := int(listing.get("quantity", 1))
-	return "%s%s por %s" % [item_name, (" x%d" % qty) if qty > 1 else "", market_price_text(int(listing.get("price", 0)), str(listing.get("currency", "gems")))]
+	return "%s%s por %s" % [item_name, (" x%d" % qty) if qty > 1 else "", market_price_text(int(listing.get("price", 0)), str(listing.get("currency", "gold")))]
 
 
 ## "120 ouro" or "15 gemas".
@@ -103,10 +106,13 @@ func _market_balance_text() -> String:
 	return "Seu ouro: %d   Suas gemas: %d" % [PlayerInventory.gold(), maxi(ApiClient.gems, 0)]
 
 
-func show_market_view(view: String) -> void:
+## A non-empty message is shown instead of the balance, so what just happened
+## (a purchase, a refusal) is not wiped by the redraw.
+func show_market_view(view: String, message: String = "") -> void:
 	if not _market_clear():
 		return
-	_market_say(_market_balance_text())
+	_view_token += 1
+	_market_say(message if not message.is_empty() else _market_balance_text())
 	match view:
 		"buy":
 			await _market_buy_view()
@@ -117,6 +123,8 @@ func show_market_view(view: String) -> void:
 
 
 func _market_buy_view(search: String = "") -> void:
+	_view_token += 1
+	var token := _view_token
 	var search_row := HBoxContainer.new()
 	var input := LineEdit.new()
 	input.name = "MarketSearch"
@@ -135,7 +143,7 @@ func _market_buy_view(search: String = "") -> void:
 	search_row.add_child(find)
 	_market_body.add_child(search_row)
 	var answer: Dictionary = await ApiClient.market_offers(search)
-	if not is_instance_valid(_market_body):
+	if token != _view_token or not is_instance_valid(_market_body):
 		return
 	if not answer.ok:
 		_market_body.add_child(PixelUI.make_label(market_error_text(str(answer.get("code", ""))), 14, PixelUI.MUTED_TEXT, true))
@@ -155,8 +163,7 @@ func _market_buy_view(search: String = "") -> void:
 			var key := str(listing.get("itemKey", ""))
 			var qty := int(listing.get("quantity", 1))
 			if not PlayerInventory.can_fit(key, qty):
-				_market_say("Sua mochila não tem espaço para esse item.")
-				show_market_view("buy")
+				show_market_view("buy", "Sua mochila não tem espaço para esse item.")
 				return
 			var bought: Dictionary = await ApiClient.market_buy(id)
 			if bought.ok:
@@ -233,14 +240,12 @@ func _market_sell_form(item_key: String, have: int) -> void:
 	confirm.pressed.connect(func() -> void:
 		var qty := int(qty_input.value)
 		if PlayerInventory.count_of(item_key) < qty:
-			_market_say("Você não tem mais esse item na mochila.")
-			show_market_view("sell")
+			show_market_view("sell", "Você não tem mais esse item na mochila.")
 			return
 		confirm.disabled = true
 		var answer: Dictionary = await ApiClient.market_sell(item_key, qty, int(price_input.value), currency.call())
 		if answer.ok:
-			_market_say("%s está à venda por %s." % [item_name, market_price_text(int(price_input.value), currency.call())])
-			show_market_view("mine")
+			show_market_view("mine", "%s está à venda por %s." % [item_name, market_price_text(int(price_input.value), currency.call())])
 		else:
 			_market_say(market_error_text(str(answer.get("code", ""))))
 			if is_instance_valid(confirm):
@@ -249,8 +254,10 @@ func _market_sell_form(item_key: String, have: int) -> void:
 
 
 func _market_mine_view() -> void:
+	_view_token += 1
+	var token := _view_token
 	var answer: Dictionary = await ApiClient.my_market()
-	if not is_instance_valid(_market_body):
+	if token != _view_token or not is_instance_valid(_market_body):
 		return
 	if not answer.ok:
 		_market_body.add_child(PixelUI.make_label(market_error_text(str(answer.get("code", ""))), 14, PixelUI.MUTED_TEXT, true))
@@ -267,13 +274,9 @@ func _market_mine_view() -> void:
 			var key := str(listing.get("itemKey", ""))
 			var qty := int(listing.get("quantity", 1))
 			if not PlayerInventory.can_fit(key, qty):
-				_market_say("Libere espaço na mochila para retirar a oferta.")
-				show_market_view("mine")
+				show_market_view("mine", "Libere espaço na mochila para retirar a oferta.")
 				return
 			var back: Dictionary = await ApiClient.market_cancel(id)
-			if back.ok:
-				_market_say("A oferta saiu do mercado e o item voltou para a mochila.")
-			else:
-				_market_say(market_error_text(str(back.get("code", ""))))
-			show_market_view("mine")
+			var note := "A oferta saiu do mercado e o item voltou para a mochila." if back.ok else market_error_text(str(back.get("code", "")))
+			show_market_view("mine", note)
 		)
