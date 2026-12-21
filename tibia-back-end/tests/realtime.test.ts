@@ -17,7 +17,9 @@ afterEach(async () => {
 });
 
 async function start() {
-  now = 1_000_000;
+  // 15:00 in Brasília, outside every timed event: the server ticks by itself and
+  // would start an invasion in the middle of a test.
+  now = Date.UTC(2026, 11, 18, 18, 0);
   ({ app, guildRepo: guilds } = await buildTestApp({ clock }));
   const address = await app.listen({ port: 0, host: "127.0.0.1" });
   base = address.replace("http", "ws");
@@ -79,9 +81,11 @@ async function online(email: string, name: string, guild?: { id: number; name: s
 describe("online world", () => {
   it("runs a world invasion: the server checks each hit and pays the helpers when it ends", async () => {
     await start();
+    // Join first: an invasion that starts before the socket is in town sends its
+    // raid_start to nobody.
+    const a = await online("raid@example.com", "Rui");
     // 21:30 in Brasília: inside the night invasion window, which ends at 22:00.
     now = Date.UTC(2026, 11, 19, 0, 30);
-    const a = await online("raid@example.com", "Rui");
     app.gameWorld.tick();
     expect((await a.sock.next("raid_start")).count).toBeGreaterThan(0);
     const state = await a.sock.next("raid_state", (m) => m.active);
