@@ -14,7 +14,7 @@ banco em `tibia-back-end/docs/ESQUEMA_BANCO.md`.
 | API e mundo online (Fastify + WebSocket `/ws`) | Render, um único serviço Node no plano grátis | O plano grátis dorme depois de um tempo parado e demora para acordar |
 | Banco | Neon Postgres, branch de produção | Backup por branch do Neon antes de cada migração |
 | Conteúdo (itens, magias, vocações, talentos) | Tabelas `home_*` | O jogo baixa `/content` só quando `home_content_version` muda |
-| Fases | Cenas do Godot + linhas em `game_stage` | O servidor mede o tempo e confere a entrada |
+| Fases | Cenas do Godot + linhas em `home_location` | O servidor mede o tempo e confere a entrada |
 
 O mundo online guarda as sessões na memória do processo (`GameWorld`). O limite
 de mensagens também é em memória. Isso é simples e rápido, mas só funciona com
@@ -99,7 +99,8 @@ vezes por segundo para todos da cidade.
 Fases novas seguem o mesmo caminho das fases selvagens: terreno e objetos em
 `build_tileset.py`/`build_prefabs.py`, mapa em `build_wild_stages.py`, chefe em
 `build_wild_boss_data.py` e a aparência em `build_boss_frames.py` (um monstro do projeto, maior e com a cor da fase), linha em `StageRegistry` e
-migração com a linha de `game_stage`.
+migração com a fase em `home_location` e seus monstros e chefe em `home_monster` e
+`home_locationmonster` (veja a 027).
 
 1. **Mina Abandonada**: trilhos, vagonetes e veios de minério.
 2. **Caverna de Cristal**: cristais que brilham e lagos subterrâneos.

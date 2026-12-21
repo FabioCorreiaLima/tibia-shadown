@@ -15,7 +15,9 @@ services:
     startCommand: npm run start:host
     plan: free
     healthCheckPath: /health
-    autoDeploy: true
+    # Published by hand (Manual Deploy): a deploy also runs new migrations, and
+    # those need a backup in Neon first.
+    autoDeploy: false
     envVars:
       - key: NODE_VERSION
         value: "22"

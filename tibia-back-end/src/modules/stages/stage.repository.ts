@@ -1,4 +1,4 @@
-/** A hunting ground the town portal opens (game_stage). */
+/** A hunting ground the town portal opens (a home_location with a game_key). */
 export interface Stage {
   id: string;
   title: string;
@@ -8,7 +8,7 @@ export interface Stage {
   available: boolean;
 }
 
-/** One character's record in one stage (game_stage_progress). */
+/** One character's record in one stage, worked out from its runs (home_pvecombatlog). */
 export interface StageProgress {
   stageId: string;
   runs: number;
@@ -36,7 +36,7 @@ export interface LeaderboardEntry {
   bestTimeSeconds: number | null;
 }
 
-/** A run the server is timing (game_stage_open_run). */
+/** A run the server is timing (home_activepvecombat, tied to the boss of the stage). */
 export interface OpenStageRun {
   id: string;
   playerId: number;
@@ -46,7 +46,7 @@ export interface OpenStageRun {
   danger?: number;
 }
 
-/** The highest danger level a character has cleared in a stage (home_stage_danger). */
+/** The highest danger level a character has cleared in a stage (home_pvecombatlog.danger). */
 export interface StageDanger {
   stageId: string;
   bestCleared: number;
@@ -62,10 +62,9 @@ export interface StageRepository {
   list(): Promise<Stage[]>;
   findById(id: string): Promise<Stage | null>;
   listProgress(playerId: number): Promise<StageProgress[]>;
-  recordRun(playerId: number, stageId: string, result: StageRunResult): Promise<StageProgress>;
+  /** Writes a finished run, with the danger level it was played at, and returns the updated record. */
+  recordRun(playerId: number, stageId: string, result: StageRunResult, danger: number): Promise<StageProgress>;
   leaderboard(stageId: string, limit: number): Promise<LeaderboardEntry[]>;
   /** The danger levels this character has cleared, one row per stage. */
   listDanger(playerId: number): Promise<StageDanger[]>;
-  /** Keeps the higher of the stored level and `level`. */
-  recordDanger(playerId: number, stageId: string, level: number): Promise<void>;
 }

@@ -146,8 +146,7 @@ export class StageService {
     const loyaltyMultiplier = (await this.loyalty?.experienceMultiplier(accountId)) ?? 1;
     const baseExperience = runExperience(result.kills, danger, DANGER_RULES.experiencePerLevel);
     result = { ...result, experienceGained: Math.round(baseExperience * bonus.experienceMultiplier * loyaltyMultiplier) };
-    const progress = await this.stages.recordRun(playerId, stageId, result);
-    if (result.cleared) await this.stages.recordDanger(playerId, stageId, danger);
+    const progress = await this.stages.recordRun(playerId, stageId, result, danger);
     const firstClear = result.cleared && progress.clears === 1;
     const runGems = await this.gems.rewardRun(playerId, stageId, result.cleared, firstClear, danger * DANGER_RULES.gemsPerLevel + bonus.clearGems);
     // Today's boss pays a bonus once a day, by the level the character entered with.
