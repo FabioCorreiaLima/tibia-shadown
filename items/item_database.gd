@@ -301,32 +301,3 @@ static func attributes(item_id: String) -> Dictionary:
 		if parts.size() == 2:
 			out["damage"] = (float(parts[0]) + float(parts[1])) * 0.5
 	return out
-
-
-## Picks a random item for hunt loot, weighted by rarity, up to max_level.
-static func random_loot(max_level: int, rng: RandomNumberGenerator = null) -> String:
-	_ensure_loaded()
-	if rng == null:
-		rng = RandomNumberGenerator.new()
-		rng.randomize()
-	var weights := {"common": 50.0, "uncommon": 25.0, "rare": 10.0, "epic": 3.0, "legendary": 0.6}
-	var pool: Array[String] = []
-	var pool_weights: Array[float] = []
-	var total := 0.0
-	for item_id in _order:
-		var item: Dictionary = _items[item_id]
-		# Materials only drop in their own stages (stage_materials).
-		if int(item.get("level", 1)) > max_level or str(item.get("type", "")) in ["backpack", "material"]:
-			continue
-		var weight := float(weights.get(str(item.get("rarity", "common")), 1.0))
-		pool.append(item_id)
-		pool_weights.append(weight)
-		total += weight
-	if pool.is_empty():
-		return ""
-	var roll := rng.randf() * total
-	for i in pool.size():
-		roll -= pool_weights[i]
-		if roll <= 0.0:
-			return pool[i]
-	return pool[pool.size() - 1]

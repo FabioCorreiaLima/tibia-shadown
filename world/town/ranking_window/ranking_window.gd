@@ -78,12 +78,11 @@ func open_ranking(bracket: String = "") -> void:
 	body.add_child(_ranking_body)
 	var first := bracket
 	var request := _request
-	if ApiClient.has_active_player():
-		var mine: Dictionary = await ApiClient.my_ranking()
-		if mine.ok and mine.data is Dictionary:
-			show_ranking_mine(mine.data)
-			if first.is_empty():
-				first = str(mine.data.get("bracket", "todos"))
+	var mine: Dictionary = await ApiClient.my_ranking()
+	if mine.ok and mine.data is Dictionary:
+		show_ranking_mine(mine.data)
+		if first.is_empty():
+			first = str(mine.data.get("bracket", "todos"))
 	if request != _request:
 		return   # a range was already picked while this one was being read
 	await _load_ranking(first if not first.is_empty() else "todos")

@@ -12,6 +12,6 @@ func _init(hub: Node) -> void:
 	_hub = hub
 
 
-## The active character's id on the server, or 0 without one.
+## The active character's id on the server.
 func _own_id() -> int:
-	return int(ApiClient.active_player.get("id", 0)) if ApiClient.has_active_player() else 0
+	return int(ApiClient.active_player.get("id", 0))

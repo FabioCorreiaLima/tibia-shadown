@@ -15,10 +15,10 @@ func _check(condition: bool, message: String) -> void:
 func _run() -> void:
 	await process_frame
 	var inv: Node = root.get_node("PlayerInventory")
-	var save: Node = root.get_node("SaveManager")
+	var api: Node = root.get_node("ApiClient")
 	inv.bag = [{"id": "escudo_basico", "qty": 1}, {"id": "potion_health", "qty": 2}]
 	inv.equipment = {"weapon": "espada_basica"}
-	save.set_meta_upgrade_currency(100)
+	api._set_gold(100)
 
 	_check(inv.equip_from_bag(0) == "", "equip shield")
 	_check(inv.equipped("shield") == "escudo_basico", "shield worn")
@@ -32,14 +32,13 @@ func _run() -> void:
 	_check(inv.equipped("shield") == "", "shield removed")
 	_check(inv.bag.size() == 2, "shield back in bag")
 
-	_check(await inv.buy("espada_de_espinho") != "", "cannot buy without gold")
-	_check(await inv.buy("potion_health") == "", "buy potion")
-	_check(int(inv.bag[0]["qty"]) == 2, "potion stacked")
-	_check(save.get_meta_upgrade_currency() == 55, "gold spent")
-
-	var value: int = await inv.sell_at(1)
-	_check(value == 6, "sell shield for 6")
-	_check(save.get_meta_upgrade_currency() == 61, "gold received")
+	_check(inv.gold() == 100, "gold is the server's")
+	_check(await inv.buy("espada_de_espinho") == "Ouro insuficiente.", "cannot buy without gold")
+	# Without the server nothing is bought or sold, and the bag stays as it was.
+	_check(await inv.buy("potion_health") != "", "no purchase without the server")
+	_check(await inv.sell_at(1) == 0 and not inv.last_sale_error.is_empty(), "no sale without the server")
+	_check(await inv.claim_daily() == 0, "no daily prize without the server")
+	_check(inv.gold() == 100 and inv.bag.size() == 2, "gold and bag did not change")
 
 	inv.bag = []
 	for i in inv.BAG_SIZE:
@@ -57,8 +56,5 @@ func _run() -> void:
 	_check(ItemDatabase.merchant_stock("smith").size() > 20, "smith has stock")
 	_check(ItemDatabase.get_item("espada_cristalina").get("rarity") == "legendary", "item data read")
 	_check(inv.combat_bonuses()["damage_multiplier"] >= 1.0, "combat bonus computed")
-	inv.bag = []
-	var loot: Array = inv.grant_hunt_loot(2)
-	_check(loot.size() == 2 and inv.bag.size() == 2, "hunt loot goes to the bag")
 	print("INVENTORY_TEST_PASSED")
 	quit(0)

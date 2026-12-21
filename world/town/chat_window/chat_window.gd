@@ -66,7 +66,7 @@ func open_chat(channel: String = "global") -> void:
 			lines.append("%s: %s" % [entry["name"], entry["text"]])
 		var can_send := NetworkManager.is_online() and (channel == "global" or not NetworkManager.guild_name.is_empty())
 		if not NetworkManager.is_online():
-			info.text = "Reconectando ao mundo..." if ApiClient.has_active_player() else "Entre com sua conta para conversar."
+			info.text = NetworkManager.OFFLINE_TEXT
 		elif channel == "guild":
 			info.text = "Guilda %s: só os membros online veem." % NetworkManager.guild_name if not NetworkManager.guild_name.is_empty() else "Você ainda não está numa guilda."
 		else:

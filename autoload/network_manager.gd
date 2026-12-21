@@ -4,8 +4,8 @@ extends Node
 ## Every player connects to the same server on the internet with the token
 ## from the login screen. The server owns the town: it says where everyone is,
 ## checks each step against the walking speed, relays chat and measures how
-## long a stage run took. Without an account or without internet the game
-## stays in solo mode, and nothing here gets in the way.
+## long a stage run took. The game is only played online: without a connection
+## the town waits for it to come back and no stage opens.
 
 signal status_changed(text: String)
 signal players_changed
@@ -38,6 +38,7 @@ signal outfit_changed(player_id: int, outfit: String)
 
 const SEND_RATE := 10.0
 const RECONNECT_SECONDS := 3.0
+const OFFLINE_TEXT := "Sem conexão com o servidor. Espere reconectar."
 const STAGE_REPLY_SECONDS := 6.0
 ## Closing codes after which reconnecting would not help.
 const FINAL_CLOSE_CODES := [4001, 4003, 4009]
@@ -81,7 +82,7 @@ var _welcomed := false
 var _hello_sent := false
 var _want_online := false
 var _reconnect_in := -1.0
-var _status := "Sozinho"
+var _status := "Desconectado"
 var _last_sent := {}
 var _stage_reply: Dictionary = {}
 var _revive_reply: Dictionary = {}
@@ -131,7 +132,7 @@ func leave() -> void:
 	_want_online = false
 	_reconnect_in = -1.0
 	_close()
-	_set_status("Sozinho")
+	_set_status("Desconectado")
 
 
 func _open() -> String:
@@ -141,7 +142,8 @@ func _open() -> String:
 	var err := _ws.connect_to_url(server_url())
 	if err != OK:
 		_ws = null
-		_set_status("Sem conexão")
+		_reconnect_in = RECONNECT_SECONDS
+		_set_status("Reconectando...")
 		return "Não foi possível falar com o servidor (erro %d)." % err
 	_set_status("Conectando ao mundo")
 	return ""
@@ -195,7 +197,7 @@ func _process(delta: float) -> void:
 				_reconnect_in = RECONNECT_SECONDS
 				_set_status("Reconectando...")
 			else:
-				_set_status("Sozinho")
+				_set_status("Desconectado")
 
 
 func _handle(m: Dictionary) -> void:
@@ -426,10 +428,9 @@ func send_portal_cancel() -> void:
 
 
 ## Asks the server to enter a stage. Returns {ok} or {ok: false, message}.
-## In solo mode there is nothing to ask, so it always says yes.
 func enter_stage(stage_id: String, danger: int = 0) -> Dictionary:
 	if not is_online():
-		return {"ok": true}
+		return {"ok": false, "message": OFFLINE_TEXT}
 	_stage_reply = {}
 	_send({"t": "enter_stage", "stageId": stage_id, "danger": danger})
 	var waited := 0.0
