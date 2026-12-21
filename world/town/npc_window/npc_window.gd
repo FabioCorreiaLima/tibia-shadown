@@ -28,6 +28,8 @@ func open_npc(data: Dictionary) -> void:
 		var btn := PixelUI.make_button(option[0], Vector2(0, 46), true)
 		btn.name = option[1]
 		btn.pressed.connect(option[2])
+		if option[1] == "DailyButton":
+			PixelUI.add_price_icon(btn, "gold")
 		body.add_child(btn)
 
 

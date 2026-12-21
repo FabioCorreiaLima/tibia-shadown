@@ -116,6 +116,8 @@ func _make_task_card(task: Dictionary) -> Control:
 		var claim := PixelUI.make_button("Recebido" if claimed else "Receber +%d gemas" % int(task.get("rewardGems", 0)),
 			Vector2(0, 40), not claimed)
 		claim.name = "ClaimButton"
+		if not claimed:
+			PixelUI.add_price_icon(claim, "gem")
 		claim.disabled = claimed
 		claim.pressed.connect(_on_claim.bind(str(task.get("key", "")), claim))
 		v.add_child(claim)
@@ -136,6 +138,7 @@ func _on_claim(task_key: String, button: Button) -> void:
 		return
 	if result.get("ok", false) and result.get("data") is Dictionary:
 		button.text = "Recebido"
+		button.icon = null
 		PixelUI.show_toast(self, "+%d gemas" % int(result.data.get("gained", 0)), Color("#7FD6FF"))
 	else:
 		button.disabled = false

@@ -27,6 +27,7 @@ var _only_level: CheckBox
 func _ready() -> void:
 	var shell := PixelUI.create_modal_shell(self, ItemDatabase.merchant_name(merchant) if not merchant.is_empty() else "Mercado", _on_back, Vector2.INF, " ")
 	_currency_label = shell["subtitle"]
+	PixelUI.put_icon_before("gold", _currency_label)
 	_panel = shell["panel"]
 	var body: VBoxContainer = shell["body"]
 
@@ -85,6 +86,7 @@ func _add_filter(filters: HFlowContainer, filter_name: String, text: String) -> 
 	var box := CheckBox.new()
 	box.name = filter_name
 	box.text = text
+	FantasySkin.apply_check_box(box)
 	box.add_theme_font_size_override("font_size", 14)
 	box.add_theme_color_override("font_color", PixelUI.LIGHT_TEXT)
 	box.toggled.connect(func(_on: bool) -> void: _refresh())
@@ -238,13 +240,13 @@ func _refresh_detail() -> void:
 		if owned > 0:
 			note = "Você tem %d na bolsa." % owned
 		actions.append({
-			"label": "Comprar por %d" % price, "kind": "green", "name": "BuyButton",
+			"label": "Comprar por %d" % price, "kind": "green", "name": "BuyButton", "price_icon": "gold",
 			"callback": _buy.bind(_selected_id), "disabled": _currency() < price,
 		})
 	else:
 		var value := int(item.get("sell", 0))
 		actions.append({
-			"label": "Vender por %d" % value, "kind": "gold", "name": "SellButton",
+			"label": "Vender por %d" % value, "kind": "gold", "name": "SellButton", "price_icon": "gold",
 			"callback": _sell.bind(_selected_index),
 		})
 	var qty := 1

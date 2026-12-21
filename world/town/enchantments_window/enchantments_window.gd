@@ -68,6 +68,7 @@ func _enchantment_button(kind: String, rule: Dictionary) -> Button:
 	var running := ApiClient.enchantment_seconds_left(kind) > 0
 	var button := PixelUI.make_button("%s: %d ouro" % ["Renovar" if running else "Encantar", int(rule.get("cost", 0))], Vector2(190, 42), false)
 	button.name = "Enchant_%s" % kind
+	PixelUI.add_price_icon(button, "gold")
 	button.pressed.connect(_on_enchant_pressed.bind(kind, rule, button))
 	return button
 

@@ -102,6 +102,12 @@ static func apply_button(button: Button, kind: String = "red", font_size: int = 
 		button.add_theme_font_size_override("font_size", font_size)
 
 
+## A box that is seen on the dark panels, with a green tick when it is on.
+static func apply_check_box(box: CheckBox) -> void:
+	box.add_theme_icon_override("unchecked", texture("check_off"))
+	box.add_theme_icon_override("checked", texture("check_on"))
+
+
 static func ornate_panel_style() -> StyleBoxTexture:
 	# content kept clear of the corner gems
 	return _texture_style("frame_ornate", ORNATE_MARGIN, ORNATE_MARGIN, 24.0, 22.0)

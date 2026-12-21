@@ -6,17 +6,13 @@ extends SceneTree
 ##   godot --path . --resolution 432x960 --script res://tests/ui_navigation_test.gd
 ## Prints "UI_NAVIGATION_PASSED" and exits 0 on success, exits 1 on failure.
 
-const HUB := "res://ui/scenes/MainHubScreen.tscn"
 const GAME := "res://world/arena/main.tscn"
 const TOWN := "res://world/town/hub_world.tscn"
-const RAIL_SHORTCUTS: Array[String] = [
-	"Stats", "Missões", "Mercado", "NPCs", "Chefes", "Premium",
-	"Correio", "Classif.", "Talentos", "Chat", "Dupla", "Evento",
+## Screens that open over the game and close with back_pressed.
+const SCREENS: Array[String] = [
+	"profile_screen", "missions_screen", "shop_screen", "inventory_screen",
+	"bestiary_screen", "talent_screen", "chat_panel", "dual_screen",
 ]
-const MODAL_SHORTCUTS: Array[String] = [
-	"Stats", "Missões", "Mercado", "Chefes", "Talentos", "Chat", "Dupla",
-]
-const NAV_TABS_WITH_MODAL: Array[String] = ["Personagem", "Mochila", "Defesa", "Itens"]
 
 var _failures: Array[String] = []
 
@@ -26,7 +22,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	await _check_hub_modals()
+	await _check_screens()
 	await _check_legacy_back("res://ui/scenes/class_menu.tscn")
 	await _check_legacy_back("res://ui/scenes/meta_menu.tscn")
 	await _check_game_hud_and_pause()
@@ -41,33 +37,33 @@ func _run() -> void:
 		quit(1)
 
 
-func _check_hub_modals() -> void:
-	await _open_scene(HUB)
-	var hub := current_scene
-	for shortcut_name in RAIL_SHORTCUTS:
-		hub._on_shortcut_pressed(shortcut_name)
+func _check_screens() -> void:
+	await _open_scene(TOWN)
+	for screen_name in SCREENS:
+		var screen: Node = load("res://ui/scenes/%s.tscn" % screen_name).instantiate()
+		current_scene.add_child(screen)
 		await _frames(3)
-		if shortcut_name in MODAL_SHORTCUTS:
-			await _expect_modal_closes(hub, "atalho " + shortcut_name)
-	for tab_name in NAV_TABS_WITH_MODAL:
-		hub._on_navigation_selected(tab_name)
-		await _frames(3)
-		await _expect_modal_closes(hub, "aba " + tab_name)
+		_check_fits_screen(screen, screen_name)
+		var back := _back_button(screen)
+		if not screen.has_signal("back_pressed") or back == null:
+			_failures.append("%s abriu sem botão de voltar" % screen_name)
+		else:
+			var closed := [false]
+			screen.connect("back_pressed", func() -> void: closed[0] = true)
+			back.pressed.emit()
+			await _frames(2)
+			if not closed[0]:
+				_failures.append("%s não avisou que é para voltar" % screen_name)
+		if is_instance_valid(screen):
+			screen.queue_free()
+		await _frames(2)
 
 
-func _expect_modal_closes(hub: Node, label: String) -> void:
-	var modal: Node = hub._active_modal
-	if not is_instance_valid(modal):
-		_failures.append("%s não abriu nenhuma tela" % label)
-		return
-	if not modal.has_signal("back_pressed"):
-		_failures.append("%s abriu uma tela sem botão de voltar" % label)
-		return
-	_check_fits_screen(modal, label)
-	modal.back_pressed.emit()
-	await _frames(3)
-	if is_instance_valid(hub._active_modal):
-		_failures.append("%s não fechou ao voltar" % label)
+func _back_button(screen: Node) -> Button:
+	for button in screen.find_children("*", "Button", true, false):
+		if (button as Button).text in ["Voltar", "Fechar"]:
+			return button
+	return null
 
 
 func _check_fits_screen(node: Node, label: String) -> void:

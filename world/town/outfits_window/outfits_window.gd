@@ -56,6 +56,8 @@ func _outfit_button(outfit: Dictionary) -> Button:
 	var owned: bool = ApiClient.owned_outfits.has(key)
 	var button := PixelUI.make_button("Vestir" if owned else "Comprar: %d gemas" % int(outfit.get("priceGems", 0)), Vector2(190, 42), false)
 	button.name = "Outfit_%s" % key
+	if not owned:
+		PixelUI.add_price_icon(button, "gem")
 	button.pressed.connect(_on_outfit_pressed.bind(outfit, owned, button))
 	return button
 

@@ -5,6 +5,8 @@ const MODAL_GROUP := &"modal_backdrop"
 
 const PIXEL_THEME: Theme = preload("res://ui/theme/mobile_pixel_theme.tres")
 const SAFE_AREA_SCRIPT: Script = preload("res://ui/scripts/safe_area_container.gd")
+const COIN_TEXTURE := preload("res://ui/art/gold/coin.png")
+const GEM_TEXTURE := preload("res://ui/art/gems/gem.png")
 const PIXEL_ICON_SCRIPT: Script = preload("res://ui/scripts/pixel_icon.gd")
 
 const ORIGINAL_BACKGROUND: Texture2D = preload("res://ui/art/images/image_login.jpg")
@@ -239,6 +241,24 @@ static func with_icon(icon_name: String, label: Label) -> HBoxContainer:
 	label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	row.add_child(label)
 	return row
+
+
+## Shows the coin ("gold") or the gem ("gem") before the text of a price button.
+static func add_price_icon(button: Button, icon_name: String) -> void:
+	button.icon = GEM_TEXTURE if icon_name == "gem" else COIN_TEXTURE
+	button.expand_icon = false
+	button.add_theme_constant_override("icon_max_width", 20)
+	button.add_theme_constant_override("h_separation", 6)
+
+
+## Puts the coin or the gem before a label that is already on the screen.
+static func put_icon_before(icon_name: String, label: Label) -> void:
+	var parent := label.get_parent()
+	var place := label.get_index()
+	parent.remove_child(label)
+	var row := with_icon(icon_name, label)
+	parent.add_child(row)
+	parent.move_child(row, place)
 
 
 static func create_modal_shell(

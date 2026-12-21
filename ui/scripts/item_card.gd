@@ -12,7 +12,8 @@ const PROTECTION := Color("#8FD3F0")
 const ELEMENT := Color("#F0A65E")
 
 
-## actions: Array of {label, kind ("green"/"red"/"gold"/"navy"), callback, disabled}
+## actions: Array of {label, kind ("green"/"red"/"gold"/"navy"), callback, disabled,
+## price_icon ("gold"/"gem", for a button with a price)}
 static func detail(item_id: String, quantity: int = 1, actions: Array = [], note: String = "") -> PanelContainer:
 	var card := PanelContainer.new()
 	card.add_theme_stylebox_override("panel", FantasySkin.card_style())
@@ -30,7 +31,9 @@ static func detail(item_id: String, quantity: int = 1, actions: Array = [], note
 	content.add_child(_stats_grid(item_id, worn_id))
 	if not ItemDatabase.attributes(worn_id).is_empty():
 		content.add_child(PixelUI.make_label("Comparado com %s, que você usa." % str(ItemDatabase.get_item(worn_id).get("name", "")), 12, PixelUI.MUTED_TEXT, false))
-	content.add_child(PixelUI.make_label("\"%s\"" % str(ItemDatabase.get_item(item_id).get("desc", "")), 13, PixelUI.MUTED_TEXT, false))
+	var description := str(ItemDatabase.get_item(item_id).get("desc", ""))
+	if not description.is_empty():
+		content.add_child(PixelUI.make_label("\"%s\"" % description, 13, PixelUI.MUTED_TEXT, false))
 	if not note.is_empty():
 		content.add_child(PixelUI.make_label(note, 14, PixelUI.GOLD, false))
 	if not actions.is_empty():
@@ -120,6 +123,8 @@ static func _actions_row(actions: Array) -> HBoxContainer:
 		PixelUI.skin_button(button, str(action.get("kind", "red")))
 		button.disabled = bool(action.get("disabled", false))
 		button.name = str(action.get("name", "Action"))
+		if action.has("price_icon"):
+			PixelUI.add_price_icon(button, str(action["price_icon"]))
 		var callback: Callable = action.get("callback", Callable())
 		if callback.is_valid():
 			button.pressed.connect(callback)

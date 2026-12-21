@@ -173,7 +173,7 @@ func _add_search(status: Label) -> void:
 
 
 func _add_founding_form(rules: Dictionary, status: Label) -> void:
-	_guild_body.add_child(PixelUI.make_label("Fundar uma guilda (%d gemas)" % int(rules.get("createCost", 20)), 15, PixelUI.GOLD, false))
+	_guild_body.add_child(PixelUI.with_icon("gem", PixelUI.make_label("Fundar uma guilda (%d gemas)" % int(rules.get("createCost", 20)), 15, PixelUI.GOLD, false)))
 	var name_input := LineEdit.new()
 	name_input.name = "GuildNewName"
 	name_input.placeholder_text = "Nome, de 3 a 20 letras"

@@ -350,7 +350,7 @@ godot --headless --path . --audio-driver Dummy --script res://tests/player_compo
 |------|---------|------------------|
 | Login | `ui/scenes/LoginScreen.tscn` | Entrar, criar conta com o primeiro personagem, "Esqueci a senha" e "Lembrar-me" (persistido em `SaveManager`). Ícones em `ui/art/icons/`. |
 | Seleção de personagem | `ui/scenes/CharacterSelectScreen.tscn` | Escolhe classe/vocação e salva em `selected_character` na raiz da árvore. |
-| Hub principal | `ui/scenes/MainHubScreen.tscn` | Área central com atalhos, navegação inferior, preview de mapas e início de caça. |
+| Cidade | `world/town/hub_world.tscn` | Praça online com NPCs, portal das fases e a barra de Mochila, Personagem, Talentos e Chat. |
 | Classes | `ui/scenes/class_menu.tscn` | Grid de classes jogáveis (`PlayerClass`). |
 | Melhorias (Meta) | `ui/scenes/meta_menu.tscn` | Upgrades meta-progressão compráveis com moeda. |
 | Opções | `ui/scenes/options_menu.tscn` | Janela/cheia, volume SFX/Música. |
@@ -365,15 +365,14 @@ godot --headless --path . --audio-driver Dummy --script res://tests/player_compo
 ### Fluxo de navegação
 
 ```
-LoginScreen → CharacterSelectScreen → MainHubScreen
-MainHubScreen (atalhos/navegação inferior)
-  ↳ "Stats" / "Personagem" → profile_screen.tscn
-  ↳ "Missões"              → missions_screen.tscn
-  ↳ "Mercado"              → shop_screen.tscn
-  ↳ "Mochila"              → inventory_screen.tscn
-  ↳ "Chefes"               → bestiary_screen.tscn
-  ↳ demais atalhos         → toast "em desenvolvimento"
-  ↳ "Iniciar caça"         → cena de stage selecionada (main.tscn / stages/*.tscn)
+LoginScreen → CharacterSelectScreen → hub_world.tscn (cidade)
+hub_world.tscn
+  ↳ Mochila    → inventory_screen.tscn
+  ↳ Personagem → profile_screen.tscn
+  ↳ Talentos   → talent_screen.tscn
+  ↳ Chat       → world/town/chat_window/
+  ↳ NPCs       → loja, banco, forja, encantamentos, trajes, tarefas, duelos...
+  ↳ Portal     → cena da fase escolhida (world/stages/*.tscn)
 ```
 
 ### Autoloads relacionados à UI
@@ -483,7 +482,6 @@ O `main.gd` instancia o HUD automaticamente ao carregar a cena principal (`_setu
 Nova funcionalidade que permite dois jogadores jogarem no mesmo teclado/computador:
 
 - **Interface do modo dupla**: `ui/scenes/dual_screen.tscn` - Exibe vida e mana de ambos os jogadores
-- **Integração no Hub**: Atalho "Dupla" no hub principal (`ui/scripts/main_hub_screen.gd`) abre a tela dupla
 - **HUD compartilhado**: O `ui/scenes/game_hud.tscn` exibe as barras de ambos os jogadores (Player 1 e Player 2)
 - **Controles**: O Jogador 1 usa as ações padrão de movimento/ataque, o Jogador 2 usa o segundo conjunto de ações do teclado (configuráveis via `Input` do Godot)
 
@@ -543,6 +541,8 @@ O `DatabaseManager` emite sinais `database_loaded`, `vocation_data_loaded` e `sp
   - O `TownHud` não consulta a cidade: emite sinais (`talk_pressed`, `idle_pressed`...) e recebe o que mostrar.
 - **Fases do portal:** `world/stages/stage_registry.gd`. Uma fase com `scene` vazio aparece como "Em breve"; basta preencher o caminho da cena quando ela existir.
 - **Online:** `NetworkManager` (autoload) conecta por WebSocket ao servidor do jogo (`tibia-back-end`, rota `/ws`) com o token do login. Todos jogam no mesmo mundo pela internet: o servidor guarda as posições, confere cada passo contra a velocidade, repassa o chat e mede o tempo das fases. Com conta e personagem, a cidade conecta sozinha; não existe modo solo: sem conexão a cidade mostra "Desconectado", tenta reconectar sozinha e não deixa entrar em fase. Se a conexão cair no meio de uma fase, o resultado vai pela API HTTP. Ouro, mochila e prêmios só vêm do servidor. Teste: `tests/online_only_test.gd`. Teste: `tests/network_test.gd` (dois jogos ao mesmo tempo, `-- a` e `-- b`, com o servidor de teste rodando).
+- **Mensagem nova do servidor:** cada tipo (`"t"`) tem uma linha em `_handlers` e uma função `_on_...` em `autoload/network_manager.gd`. Quem lê e limita os campos é `ServerMessages` (`autoload/network/server_messages.gd`), que também guarda os textos de erro. Pedido que espera resposta usa `_ask()`.
+- **Preço em botão:** `PixelUI.add_price_icon(botao, "gold")` ou `"gem"`. Saldo na tela: `PixelUI.with_icon()`.
 
 ## Animações e cidade com tiles do projeto
 

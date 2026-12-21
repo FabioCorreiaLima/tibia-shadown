@@ -71,6 +71,7 @@ func _forge_button(entry: Dictionary) -> Button:
 		button.disabled = true
 		return button
 	button.text = "Forjar: %d ouro, %d%%" % [int((rules.get("costs", []) as Array)[tier]), int((rules.get("chances", []) as Array)[tier])]
+	PixelUI.add_price_icon(button, "gold")
 	button.pressed.connect(_on_forge_pressed.bind(entry, button))
 	return button
 
