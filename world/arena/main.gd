@@ -46,7 +46,7 @@ func _setup_game_hud() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed('pause'):
 		_open_pause_menu()
-		get_tree().root.set_input_as_handled()
+		get_viewport().set_input_as_handled()
 
 func _open_pause_menu() -> void:
 	if get_tree().paused:
