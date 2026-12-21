@@ -11,7 +11,13 @@ signal inventory_pressed
 signal profile_pressed
 signal talents_pressed
 signal chat_pressed
+## Hora de pedir de novo os eventos ao servidor.
+signal events_refresh_due
 
+## Acima do mundo, abaixo da faixa da invasão (5) e das janelas (6).
+const HUD_LAYER := 3
+
+var hud_player: Label
 var hud_chat: Label
 var hud_status: Label
 var hud_gold: Label
@@ -22,12 +28,9 @@ var hud_event: Label
 var talk_button: Button
 var idle_button: Button
 
-var _modal_open := false
-var _idle_busy := false
-
-var hub: Node2D
 
 func build_hud() -> void:
+	layer = HUD_LAYER
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -53,13 +56,15 @@ func build_hud() -> void:
 	who.add_theme_constant_override("separation", 0)
 	top_row.add_child(who)
 
-	var who_label := PixelUI.make_label("", 15, PixelUI.LIGHT_TEXT, false)
-	who_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	who_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	who_label.clip_text = true
-	who.add_child(who_label)
+	hud_player = PixelUI.make_label("", 15, PixelUI.LIGHT_TEXT, false)
+	hud_player.name = "PlayerLabel"
+	hud_player.autowrap_mode = TextServer.AUTOWRAP_OFF
+	hud_player.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	hud_player.clip_text = true
+	who.add_child(hud_player)
 
 	hud_status = PixelUI.make_label("", 13, PixelUI.MUTED_TEXT, false)
+	hud_status.name = "NetStatusLabel"
 	hud_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	who.add_child(hud_status)
 
@@ -84,6 +89,7 @@ func build_hud() -> void:
 	event_timer.name = "EventRefreshTimer"
 	event_timer.wait_time = 120.0
 	event_timer.autostart = true
+	event_timer.timeout.connect(events_refresh_due.emit)
 	add_child(event_timer)
 
 	hud_gold = PixelUI.make_label("", 16, PixelUI.GOLD, false)
@@ -154,23 +160,17 @@ func build_hud() -> void:
 	bottom_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(bottom_pad)
 
-func set_player_info(name: String, vocation_id: String, level: int) -> void:
-	var voc_name: String = str(ItemDatabase.VOCATION_NAMES.get(vocation_id, vocation_id))
-	var container := get_node_or_null("MarginContainer/VBoxContainer/PanelContainer/HBoxContainer/VBoxContainer")
-	if container != null and container.get_child_count() > 0:
-		var label := container.get_child(0)
-		if label is Label:
-			label.text = "%s  ·  %s nv %d" % [name, voc_name, level]
 
-func refresh_hud(gold: int, status_text: String) -> void:
-	if hud_gold != null:
-		hud_gold.text = "%d ouro" % gold
-	if hud_status != null:
-		hud_status.text = status_text
+func set_player_info(player_name: String, vocation_id: String, level: int) -> void:
+	var vocation := str(ItemDatabase.VOCATION_NAMES.get(vocation_id, vocation_id))
+	hud_player.text = "%s  ·  %s nv %d" % [player_name, vocation, level]
 
-func on_net_status(text: String) -> void:
-	if hud_status == null:
-		return
+
+func set_gold(gold: int) -> void:
+	hud_gold.text = "%d ouro" % gold
+
+
+func show_net_status(text: String) -> void:
 	if NetworkManager.is_online():
 		hud_status.text = "Online  ·  %d na cidade" % NetworkManager.player_count()
 	elif NetworkManager.is_connecting() or text.begins_with("Reconectando"):
@@ -178,28 +178,40 @@ func on_net_status(text: String) -> void:
 	else:
 		hud_status.text = "Modo solo  ·  Online para jogar junto"
 
+
+func show_talk_button(text: String) -> void:
+	talk_button.text = "  %s  " % text
+	talk_button.visible = true
+
+
+func hide_talk_button() -> void:
+	talk_button.visible = false
+
+
+func show_idle_button(shown: bool, text: String, busy: bool) -> void:
+	idle_button.visible = shown
+	idle_button.text = text
+	idle_button.disabled = busy
+
+
 func on_gems_changed(gems: int) -> void:
-	if hud_gems != null and is_instance_valid(hud_gems):
-		hud_gems.text = "%d gemas" % gems if gems >= 0 else ""
+	hud_gems.text = "%d gemas" % gems if gems >= 0 else ""
+
 
 func on_daily_creature(creature: Dictionary) -> void:
-	if hud_creature == null or not is_instance_valid(hud_creature):
-		return
 	hud_creature.visible = not creature.is_empty()
 	hud_creature.text = "Criatura do dia: %s, experiência x%s" % [
 		str(creature.get("name", "")), _multiplier_text(float(creature.get("experienceMultiplier", 1.0)))
 	] if not creature.is_empty() else ""
 
+
 func on_timed_events(events: Dictionary) -> void:
-	if hud_event == null or not is_instance_valid(hud_event):
-		return
 	var text := ApiClient.timed_event_text(events)
 	hud_event.text = text
 	hud_event.visible = not text.is_empty()
 
+
 func on_daily_boss(boss: Dictionary) -> void:
-	if hud_boss == null or not is_instance_valid(hud_boss):
-		return
 	var stage: Variant = boss.get("stage")
 	hud_boss.visible = stage is Dictionary
 	if not stage is Dictionary:
@@ -211,12 +223,12 @@ func on_daily_boss(boss: Dictionary) -> void:
 	else:
 		hud_boss.text = "Chefe do dia: %s, +%d gemas" % [title, int(boss.get("bonusGems", 0))]
 
+
 func _multiplier_text(value: float) -> String:
 	return str(int(value)) if is_equal_approx(value, roundf(value)) else "%.1f" % value
 
+
 func refresh_chat() -> void:
-	if hud_chat == null:
-		return
 	var lines: Array = []
 	for entry in NetworkManager.chat_log.slice(-4):
 		var tag := "[Guilda] " if str(entry.get("channel", "global")) == "guild" else ""
@@ -224,26 +236,10 @@ func refresh_chat() -> void:
 	hud_chat.text = "\n".join(lines)
 	hud_chat.visible = not lines.is_empty()
 
-func refresh_idle_button(training: bool, at_camp: bool, ready: int = 0, busy: bool = false) -> void:
-	if idle_button == null:
-		return
-	idle_button.visible = ApiClient.has_active_player() and (training or at_camp)
-	if training:
-		idle_button.text = "Treino parado: %d de experiência (receber)" % ready if ready > 0 else "Treino parado. Antes de 10 minutos ele não dá experiência."
-	else:
-		idle_button.text = "Começar treino parado"
-	idle_button.disabled = busy
-	_idle_busy = busy
-
-func on_idle_button() -> void:
-	if _idle_busy:
-		return
-	idle_pressed.emit()
 
 func notice(message: String) -> void:
-	var layer := get_node_or_null("TownHud")
-	PixelUI.show_toast(layer if layer != null else self, message, PixelUI.GOLD)
+	PixelUI.show_toast(self, message, PixelUI.GOLD)
+
 
 func toast(message: String) -> void:
-	var layer := get_node_or_null("TownHud")
-	PixelUI.show_toast(layer if layer != null else self, message, PixelUI.RED)
+	PixelUI.show_toast(self, message, PixelUI.RED)

@@ -57,7 +57,7 @@ func _check_portal(town: Node) -> void:
 	# Walking away from the portal stops the trip.
 	player.global_position = portal.global_position + Vector2(0, 400)
 	await _frames(3)
-	if departures.has_countdown(0) or not town._departure.is_empty():
+	if departures.has_countdown(0) or town.is_departing():
 		_fail("se afastar do portal não cancelou a saída")
 	# Pressing Cancelar also stops it.
 	player.global_position = portal.global_position + Vector2(0, 40)
@@ -71,12 +71,12 @@ func _check_portal(town: Node) -> void:
 
 func _check_remote_departure(town: Node) -> void:
 	var departures: Node = town.get_node("Portal/Departures")
-	town._on_remote_departure(77, "Bia", "dark_forest", 3.0)
+	root.get_node("NetworkManager").portal_countdown.emit(77, "Bia", "dark_forest", 3.0)
 	await _frames(2)
 	var label := departures.get_node_or_null("Departure_77") as Label
 	if label == null or not label.text.begins_with("Bia vai para Floresta Sombria em"):
 		_fail("contagem de outro jogador não apareceu: %s" % (label.text if label != null else "<nada>"))
-	town._on_remote_departure_cancelled(77)
+	root.get_node("NetworkManager").portal_cancelled.emit(77)
 	await _frames(2)
 	if departures.has_countdown(77):
 		_fail("a contagem de outro jogador não saiu quando ele desistiu")
