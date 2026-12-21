@@ -71,42 +71,43 @@ func _build_modal(safe_area: MarginContainer) -> void:
 	content.add_theme_constant_override("separation", 10)
 	_modal.add_child(content)
 
+	_build_title(content)
+	var divider := ColorRect.new()
+	divider.custom_minimum_size = Vector2(0, 2)
+	divider.color = Color(0.25, 0.15, 0.19, 0.25)
+	content.add_child(divider)
+	_build_list(content)
+	_build_footer(content)
+
+
+func _build_title(content: VBoxContainer) -> void:
 	var title_row := HBoxContainer.new()
 	title_row.add_theme_constant_override("separation", 8)
 	content.add_child(title_row)
-
 	var title_box := VBoxContainer.new()
 	title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_box.add_theme_constant_override("separation", 2)
 	title_row.add_child(title_box)
-
-	var title := PixelUI.make_label("Selecione o personagem", 22, PixelUI.INK, false)
-	title_box.add_child(title)
+	title_box.add_child(PixelUI.make_label("Selecione o personagem", 22, PixelUI.INK, false))
 	title_box.add_child(PixelUI.make_label("Toque para escolher e clique em Jogar", 13, PixelUI.MUTED_TEXT, false))
-	_empty_label = PixelUI.make_label("", 14, PixelUI.GOLD, false)
-	_empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_empty_label.visible = false
-
 	var close_button := PixelUI.make_button("X", Vector2(40, 40))
 	close_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	close_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	close_button.pressed.connect(_close)
 	title_row.add_child(close_button)
 
-	var divider := ColorRect.new()
-	divider.custom_minimum_size = Vector2(0, 2)
-	divider.color = Color(0.25, 0.15, 0.19, 0.25)
-	content.add_child(divider)
 
+## The characters, with the message for when there are none above them.
+func _build_list(content: VBoxContainer) -> void:
+	_empty_label = PixelUI.make_label("", 14, PixelUI.GOLD, false)
+	_empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_empty_label.visible = false
+	content.add_child(_empty_label)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	content.add_child(scroll)
-
-	content.add_child(_empty_label)
-	content.move_child(_empty_label, scroll.get_index())
-
 	_character_grid = GridContainer.new()
 	_character_grid.columns = 1
 	_character_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -114,18 +115,17 @@ func _build_modal(safe_area: MarginContainer) -> void:
 	_character_grid.add_theme_constant_override("v_separation", 10)
 	scroll.add_child(_character_grid)
 
+
+func _build_footer(content: VBoxContainer) -> void:
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 10)
 	content.add_child(footer)
-
 	_back_button = PixelUI.make_button("Voltar", Vector2(100, 48))
 	_back_button.pressed.connect(_close)
 	footer.add_child(_back_button)
-
 	_create_button = PixelUI.make_button("+ Criar", Vector2(100, 48), true)
 	_create_button.pressed.connect(_create_character)
 	footer.add_child(_create_button)
-
 	_confirm_button = PixelUI.make_button("Jogar", Vector2(120, 48), true)
 	_confirm_button.disabled = true
 	_confirm_button.pressed.connect(_confirm_selection)

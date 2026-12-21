@@ -116,10 +116,22 @@ func _build_ui() -> void:
 	_content_box.add_theme_constant_override("separation", 10)
 	_center_holder.add_child(_content_box)
 
-	# Logo
-	var chosen_logo: Texture2D = logo_art if logo_art != null else DEFAULT_LOGIN_LOGO
+	_build_logo()
+	_build_card()
+	_show_mode("login")
+	_let_touch_drags_scroll(_content_box)
+	get_tree().node_added.connect(_on_node_added)
+
+	# Rodapé de versão
+	var version := PixelUI.make_label("v1.7.1", 12, PixelUI.LIGHT_TEXT, false)
+	version.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	root_vbox.add_child(version)
+
+
+func _build_logo() -> void:
 	_logo = TextureRect.new()
-	_logo.texture = chosen_logo
+	_logo.texture = logo_art if logo_art != null else DEFAULT_LOGIN_LOGO
 	_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_logo.custom_minimum_size = Vector2(180, 150)
@@ -127,7 +139,9 @@ func _build_ui() -> void:
 	_logo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_content_box.add_child(_logo)
 
-	# Card principal: entrar ou criar conta
+
+## The card with the three forms; _show_mode() leaves one of them visible.
+func _build_card() -> void:
 	_card = PixelUI.make_panel(COLOR_PEACH, Vector2(300, 0), COLOR_INK, panel_frame_art)
 	_card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -148,25 +162,26 @@ func _build_ui() -> void:
 	stack.add_child(_signup_form)
 	_forgot_form = _build_forgot_form()
 	stack.add_child(_forgot_form)
-	_show_mode("login")
-	_let_touch_drags_scroll(_content_box)
-	get_tree().node_added.connect(_on_node_added)
 
-	# Rodapé de versão
-	var version := PixelUI.make_label("v1.7.1", 12, PixelUI.LIGHT_TEXT, false)
-	version.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	root_vbox.add_child(version)
+
+## An empty form with its title and the line under it, if any.
+func _make_form(title: String, subtitle: String = "") -> VBoxContainer:
+	var form := _make_column()
+	form.add_child(PixelUI.make_label(title, 32, PixelUI.GOLD, true))
+	if not subtitle.is_empty():
+		form.add_child(PixelUI.make_label(subtitle, 18, PixelUI.MUTED_TEXT, true))
+	return form
+
+
+func _make_column() -> VBoxContainer:
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override("separation", 10)
+	return column
 
 
 func _build_login_form() -> VBoxContainer:
-	var form := VBoxContainer.new()
-	form.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	form.add_theme_constant_override("separation", 10)
-
-# Increased font sizes for mobile readability (360px-430px phones)
-	form.add_child(PixelUI.make_label("Início da jornada", 32, PixelUI.GOLD, true))
-	form.add_child(PixelUI.make_label("Entre para continuar sua aventura", 18, PixelUI.MUTED_TEXT, true))
+	var form := _make_form("Início da jornada", "Entre para continuar sua aventura")
 
 	_email_field = _add_field(form, "E-mail", "seu@email.com")
 	_email_field.virtual_keyboard_type = _web_safe_keyboard(LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS)
@@ -177,12 +192,23 @@ func _build_login_form() -> VBoxContainer:
 	_email_field.text_submitted.connect(func(_txt: String) -> void: _password_field.grab_focus())
 	_password_field.text_submitted.connect(func(_txt: String) -> void: _submit_login())
 
-	# Lembrar-me + Esqueceu a senha
-	var options_row := HBoxContainer.new()
-	options_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	options_row.add_theme_constant_override("separation", 6)
-	form.add_child(options_row)
+	form.add_child(_build_login_options())
+	_enter_button = PixelUI.make_button("Entrar", Vector2(0, 48), true)
+	_enter_button.pressed.connect(_submit_login)
+	form.add_child(_enter_button)
+	var create_button := PixelUI.make_button("Criar conta", Vector2(0, 42))
+	create_button.pressed.connect(func() -> void: _show_mode("signup"))
+	form.add_child(create_button)
+	form.add_child(PixelUI.make_label("Ou entrar com", 13, PixelUI.MUTED_TEXT, true))
+	form.add_child(_build_social_row())
+	return form
 
+
+## "Lembrar-me" and "Esqueceu a senha?".
+func _build_login_options() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override("separation", 6)
 	var remember_check := CheckButton.new()
 	remember_check.text = "Lembrar-me"
 	remember_check.button_pressed = _remember_me
@@ -190,92 +216,47 @@ func _build_login_form() -> VBoxContainer:
 	_apply_font(remember_check, 18)
 	remember_check.add_theme_color_override("font_color", COLOR_INK)
 	remember_check.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	options_row.add_child(remember_check)
-
+	row.add_child(remember_check)
 	var forgot_link := _make_link_button("Esqueceu a senha?", HORIZONTAL_ALIGNMENT_RIGHT)
 	forgot_link.size_flags_horizontal = Control.SIZE_SHRINK_END
 	forgot_link.pressed.connect(func() -> void: _show_mode("forgot"))
-	options_row.add_child(forgot_link)
+	row.add_child(forgot_link)
+	return row
 
-	_enter_button = PixelUI.make_button("Entrar", Vector2(0, 48), true)
-	_enter_button.pressed.connect(_submit_login)
-	form.add_child(_enter_button)
 
-	var create_button := PixelUI.make_button("Criar conta", Vector2(0, 42))
-	create_button.pressed.connect(func() -> void: _show_mode("signup"))
-	form.add_child(create_button)
-
-	# Social login
-	form.add_child(PixelUI.make_label("Ou entrar com", 13, PixelUI.MUTED_TEXT, true))
-	var social_row := HBoxContainer.new()
-	social_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	social_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	social_row.add_theme_constant_override("separation", 10)
-	form.add_child(social_row)
-
+func _build_social_row() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 10)
 	var marks := {"Google": ICON_GOOGLE, "Facebook": ICON_FACEBOOK, "X": ICON_X}
 	for provider in marks:
-		var social_btn := PixelUI.make_button("", Vector2(48, 42))
-		PixelUI.skin_button(social_btn, "navy")
-		social_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		social_btn.tooltip_text = "Entrar com %s" % provider
-		social_btn.pressed.connect(func() -> void:
+		var button := PixelUI.make_button("", Vector2(48, 42))
+		PixelUI.skin_button(button, "navy")
+		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		button.tooltip_text = "Entrar com %s" % provider
+		button.pressed.connect(func() -> void:
 			PixelUI.show_toast(self, "Login com %s em desenvolvimento." % provider, PixelUI.BLUE)
 		)
-		_put_icon(social_btn, marks[provider], 24)
-		social_row.add_child(social_btn)
-	return form
+		_put_icon(button, marks[provider], 24)
+		row.add_child(button)
+	return row
 
 
 func _build_signup_form() -> VBoxContainer:
-	var form := VBoxContainer.new()
-	form.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	form.add_theme_constant_override("separation", 10)
-
-	form.add_child(PixelUI.make_label("Comece sua jornada", 32, PixelUI.GOLD, true))
-	form.add_child(PixelUI.make_label("Crie sua conta e seu primeiro personagem", 18, PixelUI.MUTED_TEXT, true))
+	var form := _make_form("Comece sua jornada", "Crie sua conta e seu primeiro personagem")
 
 	_signup_columns = BoxContainer.new()
 	_signup_columns.vertical = true
 	_signup_columns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_signup_columns.add_theme_constant_override("separation", 10)
 	form.add_child(_signup_columns)
-	var account_col := VBoxContainer.new()
-	account_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	account_col.add_theme_constant_override("separation", 10)
-	_signup_columns.add_child(account_col)
-	var character_col := VBoxContainer.new()
-	character_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	character_col.add_theme_constant_override("separation", 10)
-	_signup_columns.add_child(character_col)
-
-	_signup_email = _add_field(account_col, "E-mail", "seu@email.com")
-	_signup_email.virtual_keyboard_type = _web_safe_keyboard(LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS)
-	_signup_password = _add_password(account_col, "Senha", "6 letras ou mais")
-	_signup_repeat = _add_password(account_col, "Repita a senha", "Digite a senha de novo")
-	_signup_email.text_submitted.connect(func(_txt: String) -> void: _signup_password.grab_focus())
-	_signup_password.text_submitted.connect(func(_txt: String) -> void: _signup_repeat.grab_focus())
-	_signup_repeat.text_submitted.connect(func(_txt: String) -> void: _character_form.name_field.grab_focus())
-
-	# Divisor "Crie seu personagem"
-	var divider := HBoxContainer.new()
-	divider.add_theme_constant_override("separation", 8)
-	character_col.add_child(divider)
-	for i in 2:
-		var line := ColorRect.new()
-		line.color = COLOR_LINE
-		line.custom_minimum_size = Vector2(0, 2)
-		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		divider.add_child(line)
-		if i == 0:
-			var divider_label := PixelUI.make_label("Crie seu personagem", 20, PixelUI.GOLD, true)
-			divider_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-			divider_label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			divider.add_child(divider_label)
-
+	_signup_columns.add_child(_build_account_column())
+	var character_column := _make_column()
+	_signup_columns.add_child(character_column)
+	character_column.add_child(_make_titled_line("Crie seu personagem"))
 	_character_form = CharacterForm.new()
-	character_col.add_child(_character_form)
+	character_column.add_child(_character_form)
 
 	_start_button = PixelUI.make_button("Iniciar jogo", Vector2(0, 48), true)
 	_start_button.pressed.connect(_submit_register)
@@ -287,14 +268,44 @@ func _build_signup_form() -> VBoxContainer:
 	return form
 
 
+func _build_account_column() -> VBoxContainer:
+	var column := _make_column()
+	_signup_email = _add_field(column, "E-mail", "seu@email.com")
+	_signup_email.virtual_keyboard_type = _web_safe_keyboard(LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS)
+	_signup_password = _add_password(column, "Senha", "6 letras ou mais")
+	_signup_repeat = _add_password(column, "Repita a senha", "Digite a senha de novo")
+	_signup_email.text_submitted.connect(func(_txt: String) -> void: _signup_password.grab_focus())
+	_signup_password.text_submitted.connect(func(_txt: String) -> void: _signup_repeat.grab_focus())
+	_signup_repeat.text_submitted.connect(func(_txt: String) -> void: _character_form.name_field.grab_focus())
+	return column
+
+
+## A text in the middle of a horizontal line.
+func _make_titled_line(text: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var label := PixelUI.make_label(text, 20, PixelUI.GOLD, true)
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	row.add_child(_make_line())
+	row.add_child(label)
+	row.add_child(_make_line())
+	return row
+
+
+func _make_line() -> ColorRect:
+	var line := ColorRect.new()
+	line.color = COLOR_LINE
+	line.custom_minimum_size = Vector2(0, 2)
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return line
+
+
 ## "Esqueci a senha": first the e-mail, then the code that arrives
 ## there and the new password.
 func _build_forgot_form() -> VBoxContainer:
-	var form := VBoxContainer.new()
-	form.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	form.add_theme_constant_override("separation", 10)
-
-	form.add_child(PixelUI.make_label("Recuperar senha", 32, PixelUI.GOLD, true))
+	var form := _make_form("Recuperar senha")
 	_forgot_info = PixelUI.make_label("", 18, PixelUI.MUTED_TEXT, true)
 	_forgot_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	form.add_child(_forgot_info)
