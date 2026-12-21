@@ -30,34 +30,48 @@ var _balance: Label
 func _ready() -> void:
 	layer = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	var content := _build_panel()
+	content.add_child(PixelUI.make_label("Reviver", 24, PixelUI.GOLD, true))
+	content.add_child(_build_countdown())
+	content.add_child(PixelUI.make_label("Escolha uma opção para reviver!", 14, PixelUI.INK, true))
+	content.add_child(_build_buttons())
+	content.add_child(_build_wallet())
+	content.add_child(_build_message())
+	content.add_child(PixelUI.make_label("Você pode reviver uma vez por fase.", 12, PixelUI.MUTED_TEXT, true))
+	_refresh_wallet()
+
+
+## The dark screen with the panel in the middle; returns the panel's column.
+func _build_panel() -> VBoxContainer:
 	var shade := ColorRect.new()
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.color = Color(0, 0, 0, 0.45)
 	add_child(shade)
-
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel := PixelUI.make_panel(PixelUI.PEACH, Vector2(320, 0), PixelUI.GOLD_LINE)
 	panel.name = "RevivePanel"
 	center.add_child(panel)
-	var v := VBoxContainer.new()
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 10)
-	panel.add_child(v)
+	var content := VBoxContainer.new()
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	content.add_theme_constant_override("separation", 10)
+	panel.add_child(content)
+	return content
 
-	v.add_child(PixelUI.make_label("Reviver", 24, PixelUI.GOLD, true))
+
+func _build_countdown() -> Label:
 	_count = PixelUI.make_label(str(int(SECONDS)), 56, PixelUI.INK, true)
 	_count.name = "Countdown"
 	_count.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 	_count.add_theme_constant_override("outline_size", 8)
-	v.add_child(_count)
-	v.add_child(PixelUI.make_label("Escolha uma opção para reviver!", 14, PixelUI.INK, true))
+	return _count
 
+
+func _build_buttons() -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 12)
-	v.add_child(row)
 	_revive_button = PixelUI.make_button("Reviver  %d" % cost, Vector2(140, 44), true)
 	_revive_button.name = "ReviveButton"
 	_revive_button.icon = GEM_TEXTURE
@@ -70,10 +84,13 @@ func _ready() -> void:
 	quit.name = "GiveUpButton"
 	quit.pressed.connect(_on_give_up)
 	row.add_child(quit)
+	return row
+
+
+func _build_wallet() -> HBoxContainer:
 	var wallet := HBoxContainer.new()
 	wallet.alignment = BoxContainer.ALIGNMENT_CENTER
 	wallet.add_theme_constant_override("separation", 6)
-	v.add_child(wallet)
 	var gem_icon := TextureRect.new()
 	gem_icon.texture = GEM_TEXTURE
 	gem_icon.custom_minimum_size = Vector2(20, 20)
@@ -85,14 +102,16 @@ func _ready() -> void:
 	_balance.name = "GemBalance"
 	_balance.autowrap_mode = TextServer.AUTOWRAP_OFF
 	wallet.add_child(_balance)
+	return wallet
+
+
+func _build_message() -> Label:
 	_message = PixelUI.make_label("", 13, PixelUI.RED, true)
 	_message.name = "ReviveMessage"
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_message.custom_minimum_size = Vector2(280, 0)
 	_message.visible = false
-	v.add_child(_message)
-	v.add_child(PixelUI.make_label("Você pode reviver uma vez por fase.", 12, PixelUI.MUTED_TEXT, true))
-	_refresh_wallet()
+	return _message
 
 
 ## Updates the gem count shown, e.g. when the server answers.

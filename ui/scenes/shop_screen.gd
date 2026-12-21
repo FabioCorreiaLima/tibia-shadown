@@ -27,19 +27,38 @@ var _only_level: CheckBox
 func _ready() -> void:
 	var shell := PixelUI.create_modal_shell(self, ItemDatabase.merchant_name(merchant) if not merchant.is_empty() else "Mercado", _on_back, Vector2.INF, " ")
 	_currency_label = shell["subtitle"]
+	PixelUI.put_icon_before("gold", _currency_label)
 	_panel = shell["panel"]
 	var body: VBoxContainer = shell["body"]
 
+	_build_tabs(body)
+	_build_categories(body)
+	_build_filters(body)
+	_build_list_and_detail(body)
+
+	PlayerInventory.changed.connect(_refresh)
+	tree_exiting.connect(func() -> void:
+		if PlayerInventory.changed.is_connected(_refresh):
+			PlayerInventory.changed.disconnect(_refresh)
+	)
+	_panel.resized.connect(_apply_layout)
+	_apply_layout()
+	_refresh()
+
+
+func _build_tabs(body: VBoxContainer) -> void:
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	body.add_child(tabs)
 	for pair in [["buy", "Comprar"], ["sell", "Vender"]]:
-		var btn := PixelUI.make_button(pair[1], Vector2(0, 42))
-		btn.name = "Tab_%s" % pair[0]
-		btn.pressed.connect(_set_mode.bind(pair[0]))
-		tabs.add_child(btn)
-		_tab_buttons[pair[0]] = btn
+		var tab := PixelUI.make_button(pair[1], Vector2(0, 42))
+		tab.name = "Tab_%s" % pair[0]
+		tab.pressed.connect(_set_mode.bind(pair[0]))
+		tabs.add_child(tab)
+		_tab_buttons[pair[0]] = tab
 
+
+func _build_categories(body: VBoxContainer) -> void:
 	var chips := HFlowContainer.new()
 	chips.add_theme_constant_override("h_separation", 6)
 	chips.add_theme_constant_override("v_separation", 6)
@@ -54,21 +73,30 @@ func _ready() -> void:
 		chips.add_child(chip)
 		_category_buttons[key] = chip
 
-	var toggles := HFlowContainer.new()
-	toggles.add_theme_constant_override("h_separation", 12)
-	body.add_child(toggles)
-	_only_mine = CheckBox.new()
-	_only_mine.name = "OnlyMyVocation"
-	_only_mine.text = "Só da minha vocação"
-	_only_level = CheckBox.new()
-	_only_level.name = "OnlyMyLevel"
-	_only_level.text = "Só do meu nível"
-	for box in [_only_mine, _only_level]:
-		box.add_theme_font_size_override("font_size", 14)
-		box.add_theme_color_override("font_color", PixelUI.LIGHT_TEXT)
-		box.toggled.connect(func(_on: bool) -> void: _refresh())
-		toggles.add_child(box)
 
+func _build_filters(body: VBoxContainer) -> void:
+	var filters := HFlowContainer.new()
+	filters.add_theme_constant_override("h_separation", 12)
+	body.add_child(filters)
+	_only_mine = _add_filter(filters, "OnlyMyVocation", "Só da minha vocação")
+	_only_level = _add_filter(filters, "OnlyMyLevel", "Só do meu nível")
+
+
+func _add_filter(filters: HFlowContainer, filter_name: String, text: String) -> CheckBox:
+	var box := CheckBox.new()
+	box.name = filter_name
+	box.text = text
+	FantasySkin.apply_check_box(box)
+	box.add_theme_font_size_override("font_size", 14)
+	box.add_theme_color_override("font_color", PixelUI.LIGHT_TEXT)
+	box.toggled.connect(func(_on: bool) -> void: _refresh())
+	filters.add_child(box)
+	return box
+
+
+## The list and the chosen item: one over the other on phones, side by side
+## on wide screens (see _apply_layout).
+func _build_list_and_detail(body: VBoxContainer) -> void:
 	_layout = BoxContainer.new()
 	_layout.vertical = true
 	_layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -81,7 +109,6 @@ func _ready() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_layout.add_child(scroll)
-
 	_list = GridContainer.new()
 	_list.columns = 1
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -92,15 +119,6 @@ func _ready() -> void:
 	_detail_holder = VBoxContainer.new()
 	_detail_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_layout.add_child(_detail_holder)
-
-	PlayerInventory.changed.connect(_refresh)
-	tree_exiting.connect(func() -> void:
-		if PlayerInventory.changed.is_connected(_refresh):
-			PlayerInventory.changed.disconnect(_refresh)
-	)
-	_panel.resized.connect(_apply_layout)
-	_apply_layout()
-	_refresh()
 
 
 func _currency() -> int:
@@ -132,31 +150,46 @@ func _set_category(category: String) -> void:
 
 # ---------------------------------------------------------------- listing
 func _entries() -> Array:
+	return _stock_entries() if _mode == "buy" else _bag_entries()
+
+
+func _stock_entries() -> Array:
+	var stock := ItemDatabase.merchant_stock(merchant) if not merchant.is_empty() else ItemDatabase.all_stock()
+	stock.sort_custom(_cheaper_level_first)
 	var result := []
-	if _mode == "buy":
-		var stock := ItemDatabase.merchant_stock(merchant) if not merchant.is_empty() else ItemDatabase.all_stock()
-		stock.sort_custom(func(a: String, b: String) -> bool:
-			var la := int(ItemDatabase.get_item(a).get("level", 1))
-			var lb := int(ItemDatabase.get_item(b).get("level", 1))
-			if la != lb:
-				return la < lb
-			return int(ItemDatabase.get_item(a).get("price", 0)) < int(ItemDatabase.get_item(b).get("price", 0))
-		)
-		for item_id in stock:
-			if not (_category == "all" or ItemDatabase.category(item_id) == _category):
-				continue
-			var problem := str(PlayerInventory.equip_problem(item_id)) if ItemDatabase.is_equipment(item_id) else ""
-			if _only_mine.button_pressed and problem.begins_with("Só"):
-				continue
-			if _only_level.button_pressed and problem.begins_with("Requer"):
-				continue
+	for item_id in stock:
+		if _in_category(item_id) and _passes_filters(item_id):
 			result.append({"id": item_id, "qty": 1, "index": -1})
-	else:
-		for i in PlayerInventory.bag.size():
-			var entry: Dictionary = PlayerInventory.bag[i]
-			if _category == "all" or ItemDatabase.category(entry["id"]) == _category:
-				result.append({"id": entry["id"], "qty": int(entry["qty"]), "index": i})
 	return result
+
+
+func _bag_entries() -> Array:
+	var result := []
+	for i in PlayerInventory.bag.size():
+		var entry: Dictionary = PlayerInventory.bag[i]
+		if _in_category(entry["id"]):
+			result.append({"id": entry["id"], "qty": int(entry["qty"]), "index": i})
+	return result
+
+
+## Lower level first; same level, the cheaper one.
+func _cheaper_level_first(a: String, b: String) -> bool:
+	var first := ItemDatabase.get_item(a)
+	var second := ItemDatabase.get_item(b)
+	if int(first.get("level", 1)) != int(second.get("level", 1)):
+		return int(first.get("level", 1)) < int(second.get("level", 1))
+	return int(first.get("price", 0)) < int(second.get("price", 0))
+
+
+func _in_category(item_id: String) -> bool:
+	return _category == "all" or ItemDatabase.category(item_id) == _category
+
+
+func _passes_filters(item_id: String) -> bool:
+	var problem := str(PlayerInventory.equip_problem(item_id)) if ItemDatabase.is_equipment(item_id) else ""
+	if _only_mine.button_pressed and problem.begins_with("Só"):
+		return false
+	return not (_only_level.button_pressed and problem.begins_with("Requer"))
 
 
 func _refresh() -> void:
@@ -207,13 +240,13 @@ func _refresh_detail() -> void:
 		if owned > 0:
 			note = "Você tem %d na bolsa." % owned
 		actions.append({
-			"label": "Comprar por %d" % price, "kind": "green", "name": "BuyButton",
+			"label": "Comprar por %d" % price, "kind": "green", "name": "BuyButton", "price_icon": "gold",
 			"callback": _buy.bind(_selected_id), "disabled": _currency() < price,
 		})
 	else:
 		var value := int(item.get("sell", 0))
 		actions.append({
-			"label": "Vender por %d" % value, "kind": "gold", "name": "SellButton",
+			"label": "Vender por %d" % value, "kind": "gold", "name": "SellButton", "price_icon": "gold",
 			"callback": _sell.bind(_selected_index),
 		})
 	var qty := 1

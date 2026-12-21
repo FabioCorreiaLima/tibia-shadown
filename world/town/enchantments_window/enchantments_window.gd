@@ -2,6 +2,11 @@ class_name EnchantmentsWindow
 extends TownWindow
 ## Enchantments window: timed bonuses for the worn weapon or armor.
 
+## The parts of the open window that change.
+var _balance: Label
+var _list: VBoxContainer
+var _result: Label
+
 
 ## "2 h 05 min" for a time left in seconds.
 static func time_left_text(seconds: int) -> String:
@@ -21,59 +26,60 @@ static func enchantment_effect_text(rule: Dictionary) -> String:
 
 
 func open_enchantments() -> void:
+	var hours := int(ApiClient.enchantment_rules.get("durationHours", 6))
+	var most := int(ApiClient.enchantment_rules.get("maxHours", 12))
 	var modal: Dictionary = _hub.open_modal("Encantamentos", "Maga Selene encanta a arma ou a armadura que você veste", Vector2(560, 660))
 	var body: VBoxContainer = modal["body"]
-	var gems_label := PixelUI.make_label("", 15, PixelUI.GOLD, false)
-	gems_label.name = "EnchantGold"
-	body.add_child(PixelUI.with_icon("gold", gems_label))
-	var hours := int(ApiClient.enchantment_rules.get("durationHours", 6))
-	body.add_child(PixelUI.make_label("Cada encantamento dura %d horas, contando mesmo com o jogo fechado. Renovar soma mais %d horas, até %d no total." % [hours, hours, int(ApiClient.enchantment_rules.get("maxHours", 12))], 13, PixelUI.MUTED_TEXT, true))
-	var list := VBoxContainer.new()
-	list.name = "EnchantList"
-	list.add_theme_constant_override("separation", 8)
-	body.add_child(list)
-	var result_label := PixelUI.make_label("", 15, PixelUI.LIGHT_TEXT, true)
-	result_label.name = "EnchantResult"
-	body.add_child(result_label)
-	var fill := func(_self: Callable) -> void:
-		gems_label.text = "Seu ouro: %d" % PlayerInventory.gold()
-		for child in list.get_children():
-			child.queue_free()
-		var kinds: Dictionary = ApiClient.enchantment_rules.get("kinds", {}) if ApiClient.enchantment_rules.get("kinds") is Dictionary else {}
-		if kinds.is_empty():
-			list.add_child(PixelUI.make_label("Entre com sua conta para ver os encantamentos.", 14, PixelUI.MUTED_TEXT, true))
-			return
-		for kind in kinds:
-			var rule: Dictionary = kinds[kind]
-			var row := HBoxContainer.new()
-			row.add_theme_constant_override("separation", 8)
-			var left := ApiClient.enchantment_seconds_left(str(kind))
-			var text := "%s: %s" % [str(rule.get("title", kind)), enchantment_effect_text(rule)]
-			if left > 0:
-				text += " (falta %s)" % time_left_text(left)
-			text += "\n" + enchantment_item_text(rule, ApiClient.enchantment_item(str(kind)) if left > 0 else "")
-			var needs := enchantment_materials_text(rule)
-			if not needs.is_empty():
-				text += "\n" + needs
-			var label := PixelUI.make_label(text, 14, PixelUI.LIGHT_TEXT, true)
-			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			row.add_child(label)
-			var btn := PixelUI.make_button("%s: %d ouro" % ["Renovar" if left > 0 else "Encantar", int(rule.get("cost", 0))], Vector2(190, 42), false)
-			btn.name = "Enchant_%s" % kind
-			btn.pressed.connect(func() -> void:
-				btn.disabled = true
-				var answer: Dictionary = await ApiClient.enchant(str(kind))
-				if not is_instance_valid(result_label):
-					return
-				if answer.ok:
-					result_label.text = "%s está ativo." % str(rule.get("title", kind))
-				else:
-					result_label.text = enchantment_error_text(str(answer.get("code", "")))
-				_self.call(_self)
-			)
-			row.add_child(btn)
-			list.add_child(row)
-	fill.call(fill)
+	_balance = PixelUI.make_label("", 15, PixelUI.GOLD, false)
+	_balance.name = "EnchantGold"
+	body.add_child(PixelUI.with_icon("gold", _balance))
+	body.add_child(PixelUI.make_label("Cada encantamento dura %d horas, contando mesmo com o jogo fechado. Renovar soma mais %d horas, até %d no total." % [hours, hours, most], 13, PixelUI.MUTED_TEXT, true))
+	_list = _add_list(body, "EnchantList")
+	_result = PixelUI.make_label("", 15, PixelUI.LIGHT_TEXT, true)
+	_result.name = "EnchantResult"
+	body.add_child(_result)
+	_refresh()
+
+
+func _refresh() -> void:
+	_balance.text = "Seu ouro: %d" % PlayerInventory.gold()
+	_clear(_list)
+	var rules: Variant = ApiClient.enchantment_rules.get("kinds", {})
+	var kinds: Dictionary = rules if rules is Dictionary else {}
+	if kinds.is_empty():
+		_list.add_child(PixelUI.make_label("Entre com sua conta para ver os encantamentos.", 14, PixelUI.MUTED_TEXT, true))
+		return
+	for kind in kinds:
+		_list.add_child(_make_row(_enchantment_text(str(kind), kinds[kind]), 14, _enchantment_button(str(kind), kinds[kind])))
+
+
+## Effect and time left, the item it goes on and the materials, one per line.
+func _enchantment_text(kind: String, rule: Dictionary) -> String:
+	var left := ApiClient.enchantment_seconds_left(kind)
+	var text := "%s: %s" % [str(rule.get("title", kind)), enchantment_effect_text(rule)]
+	if left > 0:
+		text += " (falta %s)" % time_left_text(left)
+	text += "\n" + enchantment_item_text(rule, ApiClient.enchantment_item(kind) if left > 0 else "")
+	var needs := enchantment_materials_text(rule)
+	return text if needs.is_empty() else text + "\n" + needs
+
+
+func _enchantment_button(kind: String, rule: Dictionary) -> Button:
+	var running := ApiClient.enchantment_seconds_left(kind) > 0
+	var button := PixelUI.make_button("%s: %d ouro" % ["Renovar" if running else "Encantar", int(rule.get("cost", 0))], Vector2(190, 42), false)
+	button.name = "Enchant_%s" % kind
+	PixelUI.add_price_icon(button, "gold")
+	button.pressed.connect(_on_enchant_pressed.bind(kind, rule, button))
+	return button
+
+
+func _on_enchant_pressed(kind: String, rule: Dictionary, button: Button) -> void:
+	button.disabled = true
+	var answer: Dictionary = await ApiClient.enchant(kind)
+	if not is_instance_valid(_result):
+		return
+	_result.text = "%s está ativo." % str(rule.get("title", kind)) if answer.ok else enchantment_error_text(str(answer.get("code", "")))
+	_refresh()
 
 
 ## Which item the enchantment goes on: the one worn in its slot.

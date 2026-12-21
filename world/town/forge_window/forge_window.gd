@@ -2,6 +2,11 @@ class_name ForgeWindow
 extends TownWindow
 ## Forge window: upgrade items from the bag.
 
+## The parts of the open window that change.
+var _balance: Label
+var _list: VBoxContainer
+var _result: Label
+
 
 ## What the character wears that the forge can raise: weapons and armor.
 func forge_candidates() -> Array:
@@ -34,56 +39,52 @@ static func forge_error_text(code: String) -> String:
 
 
 func open_forge() -> void:
-	var forge: Dictionary = _hub.open_modal("Forja", "Ferreira Tália sobe o nível do que você veste", Vector2(540, 680))
-	var body: VBoxContainer = forge["body"]
-	var gems_label := PixelUI.make_label("", 15, PixelUI.GOLD, false)
-	gems_label.name = "ForgeGold"
-	body.add_child(PixelUI.with_icon("gold", gems_label))
+	var modal: Dictionary = _hub.open_modal("Forja", "Ferreira Tália sobe o nível do que você veste", Vector2(540, 680))
+	var body: VBoxContainer = modal["body"]
+	_balance = PixelUI.make_label("", 15, PixelUI.GOLD, false)
+	_balance.name = "ForgeGold"
+	body.add_child(PixelUI.with_icon("gold", _balance))
 	body.add_child(PixelUI.make_label("Cada nível dá 10% a mais de ataque, defesa e armadura do item. Se a forja falhar, o item fica como estava e o ouro é gasto.", 13, PixelUI.MUTED_TEXT, true))
-	var list := VBoxContainer.new()
-	list.name = "ForgeList"
-	list.add_theme_constant_override("separation", 8)
-	body.add_child(list)
-	var result_label := PixelUI.make_label("", 15, PixelUI.LIGHT_TEXT, true)
-	result_label.name = "ForgeResult"
-	body.add_child(result_label)
-	var fill := func(_self: Callable) -> void:
-		gems_label.text = "Seu ouro: %d" % PlayerInventory.gold()
-		for child in list.get_children():
-			child.queue_free()
-		var candidates := forge_candidates()
-		if candidates.is_empty():
-			list.add_child(PixelUI.make_label("Vista uma arma ou armadura para forjar.", 14, PixelUI.MUTED_TEXT, true))
-			return
-		var rules: Dictionary = ApiClient.forge_rules
-		var max_tier := int(rules.get("maxTier", 5))
-		for entry in candidates:
-			var row := HBoxContainer.new()
-			row.add_theme_constant_override("separation", 8)
-			var tier := int(entry["tier"])
-			var name_label := PixelUI.make_label("%s +%d" % [entry["name"], tier], 15, PixelUI.LIGHT_TEXT, true)
-			name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			row.add_child(name_label)
-			var btn := PixelUI.make_button("Nível máximo", Vector2(200, 42), false)
-			btn.name = "Forge_%s" % entry["id"]
-			if tier < max_tier:
-				var cost := int((rules.get("costs", []) as Array)[tier])
-				var chance := int((rules.get("chances", []) as Array)[tier])
-				btn.text = "Forjar: %d ouro, %d%%" % [cost, chance]
-				btn.pressed.connect(func() -> void:
-					btn.disabled = true
-					var answer: Dictionary = await ApiClient.forge_item(str(entry["id"]))
-					if not is_instance_valid(result_label):
-						return
-					if answer.ok:
-						var data: Dictionary = answer.data
-						result_label.text = ("A forja deu certo: %s agora é +%d." if bool(data.get("success", false)) else "A forja falhou, e %s continua +%d.") % [entry["name"], int(data.get("tier", tier))]
-					else:
-						result_label.text = forge_error_text(str(answer.get("code", "")))
-					_self.call(_self)
-				)
-			else:
-				btn.disabled = true
-			row.add_child(btn)
-			list.add_child(row)
-	fill.call(fill)
+	_list = _add_list(body, "ForgeList")
+	_result = PixelUI.make_label("", 15, PixelUI.LIGHT_TEXT, true)
+	_result.name = "ForgeResult"
+	body.add_child(_result)
+	_refresh()
+
+
+func _refresh() -> void:
+	_balance.text = "Seu ouro: %d" % PlayerInventory.gold()
+	_clear(_list)
+	var candidates := forge_candidates()
+	if candidates.is_empty():
+		_list.add_child(PixelUI.make_label("Vista uma arma ou armadura para forjar.", 14, PixelUI.MUTED_TEXT, true))
+	for entry in candidates:
+		_list.add_child(_make_row("%s +%d" % [entry["name"], entry["tier"]], 15, _forge_button(entry)))
+
+
+func _forge_button(entry: Dictionary) -> Button:
+	var rules: Dictionary = ApiClient.forge_rules
+	var tier := int(entry["tier"])
+	var button := PixelUI.make_button("Nível máximo", Vector2(200, 42), false)
+	button.name = "Forge_%s" % entry["id"]
+	if tier >= int(rules.get("maxTier", 5)):
+		button.disabled = true
+		return button
+	button.text = "Forjar: %d ouro, %d%%" % [int((rules.get("costs", []) as Array)[tier]), int((rules.get("chances", []) as Array)[tier])]
+	PixelUI.add_price_icon(button, "gold")
+	button.pressed.connect(_on_forge_pressed.bind(entry, button))
+	return button
+
+
+func _on_forge_pressed(entry: Dictionary, button: Button) -> void:
+	button.disabled = true
+	var answer: Dictionary = await ApiClient.forge_item(str(entry["id"]))
+	if not is_instance_valid(_result):
+		return
+	_result.text = _forge_result_text(entry, answer.data) if answer.ok else forge_error_text(str(answer.get("code", "")))
+	_refresh()
+
+
+func _forge_result_text(entry: Dictionary, data: Dictionary) -> String:
+	var text := "A forja deu certo: %s agora é +%d." if bool(data.get("success", false)) else "A forja falhou, e %s continua +%d."
+	return text % [entry["name"], int(data.get("tier", entry["tier"]))]

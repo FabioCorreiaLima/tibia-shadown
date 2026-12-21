@@ -236,6 +236,19 @@ def draw_bar_frame(w=32, h=20):
     return c
 
 
+def draw_check(checked, size=20):
+    """The box of a CheckBox: dark with a bronze edge, and a tick when on."""
+    img = Image.new("RGBA", (size, size))
+    draw = ImageDraw.Draw(img)
+    draw.rectangle([1, 1, size - 2, size - 2], fill=hexc("#0C0806"))
+    draw.rectangle([2, 2, size - 3, size - 3], fill=hexc("#A8843E"))
+    draw.rectangle([4, 4, size - 5, size - 5], fill=hexc("#1E1A16"))
+    if checked:
+        for x, y in ((6, 9), (8, 11), (10, 9), (12, 7)):
+            draw.rectangle([x - 1, y - 1, x + 1, y + 2], fill=hexc("#8EE08A"))
+    return img
+
+
 def save(img, name):
     img.save(os.path.join(OUT, name))
 
@@ -251,6 +264,8 @@ def main():
     save(draw_plaque(), "plaque_red.png")
     save(draw_field(), "field.png")
     save(draw_bar_frame(), "bar_frame.png")
+    save(draw_check(False), "check_off.png")
+    save(draw_check(True), "check_on.png")
     print("UI art written to", os.path.normpath(OUT))
 
 

@@ -6,6 +6,8 @@ extends TownWindow
 
 var _market_body: VBoxContainer = null
 var _market_status: Label = null
+var _gold_label: Label = null
+var _gems_label: Label = null
 ## Grows every time a view starts, so an answer that arrives after the player
 ## moved to another tab is dropped instead of drawn into the wrong one.
 var _view_token := 0
@@ -43,6 +45,7 @@ func open_market(view: String = "buy") -> void:
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.pressed.connect(show_market_view.bind(tab[2]))
 		tabs.add_child(btn)
+	body.add_child(_build_balance())
 	_market_status = PixelUI.make_label("", 14, PixelUI.LIGHT_TEXT, true)
 	_market_status.name = "MarketStatus"
 	body.add_child(_market_status)
@@ -51,6 +54,25 @@ func open_market(view: String = "buy") -> void:
 	_market_body.add_theme_constant_override("separation", 8)
 	body.add_child(_market_body)
 	show_market_view(view)
+
+
+## Gold and gems of the character, always in sight.
+func _build_balance() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.name = "MarketBalance"
+	row.add_theme_constant_override("separation", 18)
+	_gold_label = PixelUI.make_label("", 15, PixelUI.GOLD, false)
+	row.add_child(PixelUI.with_icon("gold", _gold_label))
+	_gems_label = PixelUI.make_label("", 15, PixelUI.GOLD, false)
+	row.add_child(PixelUI.with_icon("gem", _gems_label))
+	_refresh_balance()
+	return row
+
+
+func _refresh_balance() -> void:
+	if is_instance_valid(_gold_label):
+		_gold_label.text = "Seu ouro: %d" % PlayerInventory.gold()
+		_gems_label.text = "Suas gemas: %d" % maxi(ApiClient.gems, 0)
 
 
 func _market_clear() -> bool:
@@ -64,14 +86,15 @@ func _market_clear() -> bool:
 func _market_say(text: String) -> void:
 	if is_instance_valid(_market_status):
 		_market_status.text = text
+		_market_status.visible = not text.is_empty()
+	_refresh_balance()
 
 
-func _market_row(text: String, button_text: String, button_name: String, action: Callable) -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	var label := PixelUI.make_label(text, 14, PixelUI.LIGHT_TEXT, true)
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(label)
+## currency ("gold" or "gems") shows its picture beside an offer.
+func _market_row(text: String, button_text: String, button_name: String, action: Callable, currency: String = "") -> void:
+	var row := _make_row(text, 14)
+	if not currency.is_empty():
+		row.add_child(PixelUI.make_pixel_icon("gem" if currency == "gems" else "gold", Vector2(18, 18)))
 	if not button_text.is_empty():
 		var btn := PixelUI.make_button(button_text, Vector2(130, 40), false)
 		btn.name = button_name
@@ -95,17 +118,12 @@ static func market_price_text(amount: int, currency: String) -> String:
 	return ("%d ouro" if currency == "gold" else "%d gemas") % amount
 
 
-func _market_balance_text() -> String:
-	return "Seu ouro: %d   Suas gemas: %d" % [PlayerInventory.gold(), maxi(ApiClient.gems, 0)]
-
-
-## A non-empty message is shown instead of the balance, so what just happened
-## (a purchase, a refusal) is not wiped by the redraw.
+## The message says what just happened (a purchase, a refusal).
 func show_market_view(view: String, message: String = "") -> void:
 	if not _market_clear():
 		return
 	_view_token += 1
-	_market_say(message if not message.is_empty() else _market_balance_text())
+	_market_say(message)
 	match view:
 		"buy":
 			await _market_buy_view()
@@ -160,12 +178,12 @@ func _market_buy_view(search: String = "") -> void:
 				return
 			var bought: Dictionary = await ApiClient.market_buy(id)
 			if bought.ok:
-				_market_say("Você comprou %s. %s" % [market_offer_text(listing), _market_balance_text()])
+				_market_say("Você comprou %s." % market_offer_text(listing))
 			else:
 				_market_say(market_error_text(str(bought.get("code", ""))))
 			if is_instance_valid(_market_body) and _market_clear():
 				await _market_buy_view(input.text if is_instance_valid(input) else "")
-		)
+		, str(listing.get("currency", "gold")))
 
 
 func _market_sell_view() -> void:
@@ -272,4 +290,4 @@ func _market_mine_view() -> void:
 			var back: Dictionary = await ApiClient.market_cancel(id)
 			var note := "A oferta saiu do mercado e o item voltou para a mochila." if back.ok else market_error_text(str(back.get("code", "")))
 			show_market_view("mine", note)
-		)
+		, str(listing.get("currency", "gold")))

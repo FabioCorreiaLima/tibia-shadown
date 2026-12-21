@@ -102,6 +102,12 @@ static func apply_button(button: Button, kind: String = "red", font_size: int = 
 		button.add_theme_font_size_override("font_size", font_size)
 
 
+## A box that is seen on the dark panels, with a green tick when it is on.
+static func apply_check_box(box: CheckBox) -> void:
+	box.add_theme_icon_override("unchecked", texture("check_off"))
+	box.add_theme_icon_override("checked", texture("check_on"))
+
+
 static func ornate_panel_style() -> StyleBoxTexture:
 	# content kept clear of the corner gems
 	return _texture_style("frame_ornate", ORNATE_MARGIN, ORNATE_MARGIN, 24.0, 22.0)
@@ -168,6 +174,16 @@ static func kind_for_fill(fill: Color) -> String:
 ## Patches a Theme so plain Godot controls (legacy menus, cards, popups) share
 ## the same look.  Used by tools/ui_art/apply_fantasy_theme.gd.
 static func apply_to_theme(theme: Theme) -> void:
+	_theme_buttons(theme)
+	_theme_panels(theme)
+	_theme_texts(theme)
+	_theme_checks(theme)
+	_theme_bars(theme)
+	_theme_scrolls(theme)
+	_theme_sliders(theme)
+
+
+static func _theme_buttons(theme: Theme) -> void:
 	for state in ["normal", "hover", "pressed", "focus"]:
 		theme.set_stylebox(state, "Button", button_style("red", state))
 	theme.set_stylebox("hover_pressed", "Button", button_style("red", "pressed"))
@@ -181,6 +197,8 @@ static func apply_to_theme(theme: Theme) -> void:
 	theme.set_color("font_outline_color", "Button", TEXT_OUTLINE)
 	theme.set_constant("outline_size", "Button", 3)
 
+
+static func _theme_panels(theme: Theme) -> void:
 	theme.set_stylebox("panel", "PanelContainer", card_style())
 	if theme.has_stylebox("panel", "AlternatePanelContainer") or theme.get_type_variation_base("AlternatePanelContainer") != &"":
 		theme.set_stylebox("panel", "AlternatePanelContainer", card_style(true))
@@ -189,6 +207,8 @@ static func apply_to_theme(theme: Theme) -> void:
 	theme.set_stylebox("panel", "Panel", card_style())
 	theme.set_stylebox("panel", "TooltipPanel", card_style())
 
+
+static func _theme_texts(theme: Theme) -> void:
 	theme.set_color("font_color", "Label", TEXT)
 	theme.set_color("font_outline_color", "Label", TEXT_OUTLINE)
 	theme.set_constant("outline_size", "Label", 2)
@@ -205,6 +225,8 @@ static func apply_to_theme(theme: Theme) -> void:
 	theme.set_stylebox("focus", "TextEdit", field_style(true))
 	theme.set_color("font_color", "TextEdit", TEXT)
 
+
+static func _theme_checks(theme: Theme) -> void:
 	for check_type in ["CheckBox", "CheckButton"]:
 		theme.set_color("font_color", check_type, TEXT)
 		theme.set_color("font_hover_color", check_type, Color.WHITE)
@@ -216,10 +238,14 @@ static func apply_to_theme(theme: Theme) -> void:
 		for state in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
 			theme.set_stylebox(state, check_type, StyleBoxEmpty.new())
 
+
+static func _theme_bars(theme: Theme) -> void:
 	theme.set_stylebox("background", "ProgressBar", bar_background_style())
 	theme.set_stylebox("fill", "ProgressBar", bar_fill_style(Color("#5FCB4E")))
 	theme.set_color("font_color", "ProgressBar", TEXT)
 
+
+static func _theme_scrolls(theme: Theme) -> void:
 	var grabber := StyleBoxFlat.new()
 	grabber.bg_color = Color("#A8843E")
 	grabber.border_color = Color("#3A2810")
@@ -238,6 +264,8 @@ static func apply_to_theme(theme: Theme) -> void:
 		theme.set_stylebox("grabber_pressed", bar, grabber_hi)
 		theme.set_stylebox("scroll", bar, scroll_bg)
 
+
+static func _theme_sliders(theme: Theme) -> void:
 	var slider := StyleBoxFlat.new()
 	slider.bg_color = Color("#0E0C0A")
 	slider.border_color = GOLD_LINE
