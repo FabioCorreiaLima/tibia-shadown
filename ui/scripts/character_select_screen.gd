@@ -157,99 +157,108 @@ func _rebuild_character_list() -> void:
 		_selected_index = 0
 
 	for index in range(characters.size()):
-		var data := characters[index]
-		var icon := character_portrait
-		if data.get("icon") is Texture2D:
-			icon = data["icon"] as Texture2D
-
-		var card := PanelContainer.new()
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.mouse_filter = Control.MOUSE_FILTER_STOP
-		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		card.gui_input.connect(_on_card_gui_input.bind(index))
-		_card_panels.append(card)
-
-		var card_content := HBoxContainer.new()
-		card_content.add_theme_constant_override("separation", 10)
-		card_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card.add_child(card_content)
-
-		var portrait_frame := PanelContainer.new()
-		portrait_frame.custom_minimum_size = Vector2(60, 60)
-		portrait_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		portrait_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var frame_style := StyleBoxFlat.new()
-		frame_style.bg_color = Color("#0E0C0A")
-		frame_style.border_color = PixelUI.GOLD_LINE
-		frame_style.set_border_width_all(3)
-		frame_style.set_corner_radius_all(6)
-		frame_style.content_margin_left = 4.0
-		frame_style.content_margin_top = 4.0
-		frame_style.content_margin_right = 4.0
-		frame_style.content_margin_bottom = 4.0
-		portrait_frame.add_theme_stylebox_override("panel", frame_style)
-		card_content.add_child(portrait_frame)
-
-		if icon != null:
-			var portrait := TextureRect.new()
-			portrait.custom_minimum_size = Vector2(48, 48)
-			portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			portrait.texture = icon
-			if data.get("portrait_region") is Rect2:
-				var atlas := AtlasTexture.new()
-				atlas.atlas = icon
-				atlas.region = data["portrait_region"]
-				portrait.texture = atlas
-			portrait_frame.add_child(portrait)
-		else:
-			var portrait_fallback := PixelUI.make_label("?", 24, PixelUI.LIGHT_TEXT, true)
-			portrait_fallback.custom_minimum_size = Vector2(48, 48)
-			portrait_fallback.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			portrait_frame.add_child(portrait_fallback)
-
-		var details := VBoxContainer.new()
-		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		details.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		details.add_theme_constant_override("separation", 2)
-		details.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-		if data.has("class_id"):
-			var title_lbl := PixelUI.make_label(str(data.get("name", "Aventureiro")), 18, PixelUI.INK)
-			title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			details.add_child(title_lbl)
-
-			var class_lbl := PixelUI.make_label(
-				"Vocação: %s" % str(data.get("vocation", "Aventureiro")),
-				14,
-				PixelUI.SELECTED
-			)
-			class_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			details.add_child(class_lbl)
-
-			var desc_lbl := PixelUI.make_label(
-				str(data.get("description", "Escolha esta classe para iniciar a aventura.")),
-				13,
-				PixelUI.MUTED_TEXT
-			)
-			desc_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			details.add_child(desc_lbl)
-		else:
-			details.add_child(PixelUI.make_label(
-				"%s (Nv. %s)" % [str(data.get("name", "Aventureiro")), str(data.get("level", 1))],
-				17,
-				PixelUI.INK
-			))
-			details.add_child(PixelUI.make_label("Mundo: %s" % str(data.get("world", "Tenebra")), 13, PixelUI.MUTED_TEXT))
-			details.add_child(PixelUI.make_label("Vocação: %s" % str(data.get("vocation", "Paladin")), 13, PixelUI.SELECTED))
-
-		card_content.add_child(details)
-		_character_grid.add_child(card)
+		_character_grid.add_child(_character_card(characters[index], index))
 
 	_refresh_card_styles()
 	_update_footer()
+
+
+func _character_card(data: Dictionary, index: int) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	card.gui_input.connect(_on_card_gui_input.bind(index))
+	_card_panels.append(card)
+
+	var card_content := HBoxContainer.new()
+	card_content.add_theme_constant_override("separation", 10)
+	card_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(card_content)
+	card_content.add_child(_character_portrait(data))
+	card_content.add_child(_character_details(data))
+	return card
+
+
+func _character_portrait(data: Dictionary) -> PanelContainer:
+	var icon := character_portrait
+	if data.get("icon") is Texture2D:
+		icon = data["icon"] as Texture2D
+
+	var portrait_frame := PanelContainer.new()
+	portrait_frame.custom_minimum_size = Vector2(60, 60)
+	portrait_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	portrait_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var frame_style := StyleBoxFlat.new()
+	frame_style.bg_color = Color("#0E0C0A")
+	frame_style.border_color = PixelUI.GOLD_LINE
+	frame_style.set_border_width_all(3)
+	frame_style.set_corner_radius_all(6)
+	frame_style.content_margin_left = 4.0
+	frame_style.content_margin_top = 4.0
+	frame_style.content_margin_right = 4.0
+	frame_style.content_margin_bottom = 4.0
+	portrait_frame.add_theme_stylebox_override("panel", frame_style)
+
+	if icon != null:
+		var portrait := TextureRect.new()
+		portrait.custom_minimum_size = Vector2(48, 48)
+		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		portrait.texture = icon
+		if data.get("portrait_region") is Rect2:
+			var atlas := AtlasTexture.new()
+			atlas.atlas = icon
+			atlas.region = data["portrait_region"]
+			portrait.texture = atlas
+		portrait_frame.add_child(portrait)
+	else:
+		var portrait_fallback := PixelUI.make_label("?", 24, PixelUI.LIGHT_TEXT, true)
+		portrait_fallback.custom_minimum_size = Vector2(48, 48)
+		portrait_fallback.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		portrait_frame.add_child(portrait_fallback)
+	return portrait_frame
+
+
+## A class to choose from (has class_id) or a character of the account.
+func _character_details(data: Dictionary) -> VBoxContainer:
+	var details := VBoxContainer.new()
+	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	details.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	details.add_theme_constant_override("separation", 2)
+	details.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	if data.has("class_id"):
+		var title_lbl := PixelUI.make_label(str(data.get("name", "Aventureiro")), 18, PixelUI.INK)
+		title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		details.add_child(title_lbl)
+
+		var class_lbl := PixelUI.make_label(
+			"Vocação: %s" % str(data.get("vocation", "Aventureiro")),
+			14,
+			PixelUI.SELECTED
+		)
+		class_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		details.add_child(class_lbl)
+
+		var desc_lbl := PixelUI.make_label(
+			str(data.get("description", "Escolha esta classe para iniciar a aventura.")),
+			13,
+			PixelUI.MUTED_TEXT
+		)
+		desc_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		details.add_child(desc_lbl)
+	else:
+		details.add_child(PixelUI.make_label(
+			"%s (Nv. %s)" % [str(data.get("name", "Aventureiro")), str(data.get("level", 1))],
+			17,
+			PixelUI.INK
+		))
+		details.add_child(PixelUI.make_label("Mundo: %s" % str(data.get("world", "Tenebra")), 13, PixelUI.MUTED_TEXT))
+		details.add_child(PixelUI.make_label("Vocação: %s" % str(data.get("vocation", "Paladin")), 13, PixelUI.SELECTED))
+	return details
 
 
 func _on_card_gui_input(event: InputEvent, index: int) -> void:

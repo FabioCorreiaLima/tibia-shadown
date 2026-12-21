@@ -5,6 +5,8 @@ signal back_pressed
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const OPTIONS_SCREEN := preload("res://ui/scenes/options_menu.tscn")
 const CHARACTER_SELECT := "res://ui/scenes/CharacterSelectScreen.tscn"
+## Level L needs L times this to reach L + 1 (the server's rule).
+const EXPERIENCE_PER_LEVEL_STEP := 5
 
 var _detail_holder: VBoxContainer
 
@@ -29,21 +31,52 @@ func _ready() -> void:
 	content.add_theme_constant_override("separation", 12)
 	scroll.add_child(content)
 
+	content.add_child(_identity_card())
+	content.add_child(PixelUI.make_label("Atributos", 18, PixelUI.INK, false))
+	content.add_child(_stats_card())
+	content.add_child(PixelUI.make_label("Experiência", 18, PixelUI.INK, false))
+	content.add_child(_experience_bar())
+	content.add_child(PixelUI.make_label("Equipamento", 18, PixelUI.GOLD, false))
+	content.add_child(_equipment_card())
+	_detail_holder = VBoxContainer.new()
+	content.add_child(_detail_holder)
+	content.add_child(_actions_row())
+
+
+func _class_id() -> String:
+	return ClassManager.current_class.id if ClassManager.current_class != null else "knight"
+
+
+func _level() -> int:
+	return int(SaveManager.get_class_stat(_class_id(), "level", 1))
+
+
+## Portrait, vocation and level.
+func _identity_card() -> PanelContainer:
 	var player_class := ClassManager.current_class
 	var vocation := ClassManager.current_vocation_data
-	var class_id := player_class.id if player_class != null else "knight"
-	var level: int = int(SaveManager.get_class_stat(class_id, "level", 1))
 	var vocation_name := vocation.display_name if vocation != null else ""
 	if vocation_name.is_empty():
 		vocation_name = player_class.title if player_class != null else "Aventureiro"
 
 	var identity_card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#A8843E"))
-	content.add_child(identity_card)
 
 	var identity := HBoxContainer.new()
 	identity.add_theme_constant_override("separation", 12)
 	identity_card.add_child(identity)
+	identity.add_child(_avatar(player_class))
 
+	var details := VBoxContainer.new()
+	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	details.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	details.add_theme_constant_override("separation", 3)
+	details.add_child(PixelUI.make_label(vocation_name, 20, PixelUI.INK, false))
+	details.add_child(PixelUI.make_label("Nível %d  •  %s" % [_level(), vocation_name], 14, PixelUI.MUTED_TEXT, false))
+	identity.add_child(details)
+	return identity_card
+
+
+func _avatar(player_class: PlayerClass) -> PanelContainer:
 	var avatar_frame := PanelContainer.new()
 	avatar_frame.custom_minimum_size = Vector2(72, 72)
 	avatar_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -54,7 +87,6 @@ func _ready() -> void:
 	frame_style.set_border_width_all(2)
 	frame_style.set_corner_radius_all(6)
 	avatar_frame.add_theme_stylebox_override("panel", frame_style)
-	identity.add_child(avatar_frame)
 
 	var avatar := TextureRect.new()
 	avatar.custom_minimum_size = Vector2(60, 60)
@@ -76,19 +108,13 @@ func _ready() -> void:
 		if fallback != null:
 			avatar.texture = fallback
 	avatar_frame.add_child(avatar)
+	return avatar_frame
 
-	var details := VBoxContainer.new()
-	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	details.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	details.add_theme_constant_override("separation", 3)
-	details.add_child(PixelUI.make_label(vocation_name, 20, PixelUI.INK, false))
-	details.add_child(PixelUI.make_label("Nível %d  •  %s" % [level, vocation_name], 14, PixelUI.MUTED_TEXT, false))
-	identity.add_child(details)
 
-	content.add_child(PixelUI.make_label("Atributos", 18, PixelUI.INK, false))
-
+func _stats_card() -> PanelContainer:
+	var player_class := ClassManager.current_class
+	var vocation := ClassManager.current_vocation_data
 	var stats_card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#A8843E"))
-	content.add_child(stats_card)
 
 	var stats_grid := GridContainer.new()
 	stats_grid.columns = 2
@@ -106,21 +132,23 @@ func _ready() -> void:
 	_stats_grid_add(stats_grid, "Mana máxima", "%d" % int(max_mana), Color("#8FD3F0"))
 	_stats_grid_add(stats_grid, "Defesa", "%d" % int(defense), Color("#E9C46A"))
 	_stats_grid_add(stats_grid, "Velocidade", "%d" % int(speed), Color("#8EE08A"))
+	return stats_card
 
-	content.add_child(PixelUI.make_label("Experiência", 18, PixelUI.INK, false))
 
+## Experience inside the current level, as the server counts it.
+func _experience_bar() -> ProgressBar:
 	var xp_bar := ProgressBar.new()
 	xp_bar.custom_minimum_size = Vector2(0, 18)
 	xp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	xp_bar.max_value = 100
-	xp_bar.value = minf(100.0, float(level) * 10.0)
+	xp_bar.max_value = _level() * EXPERIENCE_PER_LEVEL_STEP
+	xp_bar.value = float(SaveManager.get_class_stat(_class_id(), "xp", 0))
 	xp_bar.show_percentage = true
 	PixelUI.style_progress_bar(xp_bar, PixelUI.GREEN)
-	content.add_child(xp_bar)
+	return xp_bar
 
-	content.add_child(PixelUI.make_label("Equipamento", 18, PixelUI.GOLD, false))
+
+func _equipment_card() -> PanelContainer:
 	var equip_card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#A8843E"))
-	content.add_child(equip_card)
 	var equip_box := VBoxContainer.new()
 	equip_box.add_theme_constant_override("separation", 8)
 	equip_card.add_child(equip_box)
@@ -140,14 +168,13 @@ func _ready() -> void:
 		"Ataque %d   •   Defesa %d   •   Armadura %d" % [totals["attack"], totals["defense"], totals["armor"]],
 		14, PixelUI.LIGHT_TEXT, false
 	))
+	return equip_card
 
-	_detail_holder = VBoxContainer.new()
-	content.add_child(_detail_holder)
 
+func _actions_row() -> HBoxContainer:
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 8)
 	actions.alignment = BoxContainer.ALIGNMENT_CENTER
-	content.add_child(actions)
 	var options_btn := PixelUI.make_button("Opções", Vector2(120, 40))
 	options_btn.name = "OptionsButton"
 	options_btn.pressed.connect(_open_options)
@@ -156,6 +183,7 @@ func _ready() -> void:
 	switch_btn.name = "SwitchCharacterButton"
 	switch_btn.pressed.connect(_switch_character)
 	actions.add_child(switch_btn)
+	return actions
 
 
 func _show_item(item_id: String, slot_name: String) -> void:

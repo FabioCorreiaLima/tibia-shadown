@@ -120,56 +120,31 @@ func _build_responsive_hud_if_needed() -> void:
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_theme_constant_override("separation", 6)
 	root.add_child(top)
+	top.add_child(_build_player_panel())
+	top.add_child(_build_stage_panel())
+	_build_charge_bar()
+	root.add_child(xp_bar)
+	root.add_child(_build_pause_row())
 
-	# left: portrait, life, stats and spells
+
+## Left side: portrait, life, stats and spells.
+func _build_player_panel() -> PanelContainer:
 	var left := PixelUI.make_panel(Color(0.08, 0.07, 0.06, 0.82), Vector2.ZERO, PixelUI.GOLD_LINE)
 	left.name = "PlayerPanel"
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top.add_child(left)
 	var left_row := HBoxContainer.new()
 	left_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	left_row.add_theme_constant_override("separation", 6)
 	left.add_child(left_row)
-
-	var frame := Panel.new()
-	frame.custom_minimum_size = Vector2(PORTRAIT, PORTRAIT)
-	frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var frame_box := StyleBoxFlat.new()
-	frame_box.bg_color = Color("#241E19")
-	frame_box.border_color = PixelUI.GOLD_LINE
-	frame_box.set_border_width_all(3)
-	frame_box.set_corner_radius_all(6)
-	frame.add_theme_stylebox_override("panel", frame_box)
-	left_row.add_child(frame)
-	_portrait = TextureRect.new()
-	_portrait.name = "Portrait"
-	_portrait.position = Vector2(4, 4)
-	_portrait.size = Vector2(PORTRAIT - 8, PORTRAIT - 8)
-	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	frame.add_child(_portrait)
+	left_row.add_child(_build_portrait())
 
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	info.add_theme_constant_override("separation", 4)
-	left_row.add_child(info)
-
-	health_bar = ProgressBar.new()
-	health_bar.name = "HealthBar"
-	health_bar.custom_minimum_size = Vector2(110, 18)
-	health_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	health_bar.show_percentage = false
-	PixelUI.style_progress_bar(health_bar, PixelUI.RED)
+	_build_health_bar()
 	info.add_child(health_bar)
-	_health_text = _outlined(12, Color.WHITE)
-	_health_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_health_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_health_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	health_bar.add_child(_health_text)
 
 	var stats := HBoxContainer.new()
 	stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -184,12 +159,51 @@ func _build_responsive_hud_if_needed() -> void:
 	_spell_row.custom_minimum_size = Vector2(0, 34)
 	_spell_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	info.add_child(_spell_row)
+	left_row.add_child(info)
+	return left
 
-	# right: stage timer, gold and kills
+
+func _build_portrait() -> Panel:
+	var frame := Panel.new()
+	frame.custom_minimum_size = Vector2(PORTRAIT, PORTRAIT)
+	frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var frame_box := StyleBoxFlat.new()
+	frame_box.bg_color = Color("#241E19")
+	frame_box.border_color = PixelUI.GOLD_LINE
+	frame_box.set_border_width_all(3)
+	frame_box.set_corner_radius_all(6)
+	frame.add_theme_stylebox_override("panel", frame_box)
+	_portrait = TextureRect.new()
+	_portrait.name = "Portrait"
+	_portrait.position = Vector2(4, 4)
+	_portrait.size = Vector2(PORTRAIT - 8, PORTRAIT - 8)
+	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	frame.add_child(_portrait)
+	return frame
+
+
+func _build_health_bar() -> void:
+	health_bar = ProgressBar.new()
+	health_bar.name = "HealthBar"
+	health_bar.custom_minimum_size = Vector2(110, 18)
+	health_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	health_bar.show_percentage = false
+	PixelUI.style_progress_bar(health_bar, PixelUI.RED)
+	_health_text = _outlined(12, Color.WHITE)
+	_health_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_health_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_health_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	health_bar.add_child(_health_text)
+
+
+## Right side: stage timer, gold, kills and gems.
+func _build_stage_panel() -> VBoxContainer:
 	var right := VBoxContainer.new()
 	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	right.add_theme_constant_override("separation", 4)
-	top.add_child(right)
 	var clock := PixelUI.make_panel(Color(0.08, 0.07, 0.06, 0.82), Vector2(126, 0), PixelUI.GOLD_LINE)
 	clock.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	right.add_child(clock)
@@ -209,15 +223,17 @@ func _build_responsive_hud_if_needed() -> void:
 	right.add_child(gem_row)
 	_gems_label = _stat_chip(gem_row, "gem")
 	_gems_label.name = "GemsLabel"
+	return right
 
-	# wide charge bar with the character level at its right end
+
+## Wide charge bar with the character level at its right end.
+func _build_charge_bar() -> void:
 	xp_bar = ProgressBar.new()
 	xp_bar.name = "ChargeBar"
 	xp_bar.custom_minimum_size = Vector2(0, 24)
 	xp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	xp_bar.show_percentage = false
 	PixelUI.style_progress_bar(xp_bar, PixelUI.BLUE)
-	root.add_child(xp_bar)
 	_level_label = _outlined(16, PixelUI.INK)
 	_level_label.name = "LevelLabel"
 	_level_label.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
@@ -227,10 +243,11 @@ func _build_responsive_hud_if_needed() -> void:
 	_level_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	xp_bar.add_child(_level_label)
 
+
+func _build_pause_row() -> HBoxContainer:
 	var pause_row := HBoxContainer.new()
 	pause_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pause_row.alignment = BoxContainer.ALIGNMENT_END
-	root.add_child(pause_row)
 	pause_button = PixelUI.make_button("II", Vector2(50, 46))
 	pause_button.name = "PauseButton"
 	pause_button.add_theme_font_size_override("font_size", 20)
@@ -238,6 +255,7 @@ func _build_responsive_hud_if_needed() -> void:
 	pause_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	pause_button.custom_minimum_size = Vector2(50, 46)
 	pause_row.add_child(pause_button)
+	return pause_row
 
 
 func _outlined(font_size: int, color: Color) -> Label:
