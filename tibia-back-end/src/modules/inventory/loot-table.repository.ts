@@ -1,0 +1,17 @@
+/** One item of a monster's list; the weight is how often it comes out compared with the others. */
+export interface LootTableItem { id: string; weight: number; min: number; max: number }
+
+/** A monster of a stage and what it can drop at any level. */
+export interface StageCreature {
+  /** The game's key of the monster (home_monster.game_key). */
+  key: string;
+  name: string;
+  boss: boolean;
+  /** How common it is in the stage; 0 for one that only passes by and drops nothing. */
+  quantity: number;
+  items: LootTableItem[];
+}
+
+export interface LootTableRepository {
+  forStage(stageId: string): Promise<StageCreature[]>;
+}

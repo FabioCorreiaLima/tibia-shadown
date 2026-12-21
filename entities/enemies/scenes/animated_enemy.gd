@@ -31,6 +31,8 @@ static var _sprite_frames_cache: Dictionary = {}
 @onready var visuals: Node2D = $Visuals
 @onready var sprite: AnimatedSprite2D = $Visuals/Texture
 
+## Which monster of enemy_roster.json this is; empty when the scene sets it up.
+var roster_id := ""
 var _next_attack_is_primary := true
 var _imported_small := false
 var _facing_direction := "down"
@@ -119,6 +121,7 @@ static func health_from_roster(profile: Dictionary) -> float:
 
 
 func configure_imported_profile(profile: Dictionary, frames: SpriteFrames) -> void:
+	roster_id = str(profile.get("id", ""))
 	imported_sprite_frames = frames
 	max_health = health_from_roster(profile)
 	max_speed = 38 if not bool(profile.get("boss", false)) else 28

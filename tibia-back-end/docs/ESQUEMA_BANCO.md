@@ -178,6 +178,11 @@ faltar algo, não apaga nada. Também atualiza o texto do Inferno de Lich em `ho
 As notas das migrações acima falam nas tabelas `game_*` porque elas existiam na época.
 Desfazer: `migrations/undo/029_undo.sql` e depois 028, 027 e 026, nessa ordem.
 
+**Migração 030** (o que cada monstro solta, ainda não aplicada no Neon): enche `home_monsterloot`
+com a lista dos 51 monstros e 19 chefes do jogo e dos 6 do Inferno de Lich que faltavam em
+`home_monster`. No Inferno de Lich, as criaturas dos elementos ficam com `quantity = 0` em
+`home_locationmonster`: aparecem pouco e não soltam itens. Desfazer: `migrations/undo/030_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).
@@ -339,7 +344,10 @@ id bigint!, name varchar(100)!, health int!, attack int, defense int, energy int
 ```
 
 ### home_monsterloot
-O que cada monstro deixa cair, com chance e bônus. API: monsters.
+O que cada monstro deixa cair. Nos do jogo (migração 030), `drop_chance` é um peso: quanto o
+item sai em relação aos outros da mesma lista. O nível da fase decide quais itens da lista
+podem cair nela (`LOOT_RULES` em `player-items.service.ts`); as colunas de bônus são do site e
+ficam em 0. API: monsters, inventory (sorteio da caçada).
 - PK(id); UNIQUE(item_id, monster_id); item_id -> home_item; monster_id -> home_monster
 ```
 id bigint!, drop_chance float8!, drop_min int!, drop_max int!, item_id bigint!, monster_id bigint!, max_bonus_attack int!, max_bonus_defense int!, max_bonus_food_heal_amount int!, max_bonus_food_mana_amount int!, max_bonus_magic int!, max_bonus_potion_attack_amount int!, max_bonus_potion_defense_amount int!, max_bonus_potion_effect_duration int!, max_bonus_potion_heal_amount int!, max_bonus_potion_mana_amount int!, max_bonus_movement_speed_to_travel int!, max_bonus_slot int!, bonus_attack_chance float8!, bonus_defense_chance float8!, bonus_food_heal_amount_chance float8!, bonus_food_mana_amount_chance float8!, bonus_magic_chance float8!, bonus_potion_attack_amount_chance float8!, bonus_potion_defense_amount_chance float8!, bonus_potion_effect_duration_chance float8!, bonus_potion_heal_amount_chance float8!, bonus_potion_mana_amount_chance float8!, bonus_movement_speed_to_travel_chance float8!, bonus_slot_chance float8!, bonus_potion_magic_amount_chance float8!, bonus_potion_movement_speed_to_travel_amount_chance float8!, max_bonus_potion_magic_amount int!, max_bonus_potion_movement_speed_to_travel_amount int!
@@ -362,7 +370,9 @@ id bigint!, name varchar(100)!, description text!, level_requirement int!, pos i
 ```
 
 ### home_locationmonster
-Quais monstros aparecem em cada lugar. Toda fase precisa de um com `race = 'boss'`. API: world, stages.
+Quais monstros aparecem em cada lugar. Toda fase precisa de um com `race = 'boss'`.
+`quantity` é o quanto o monstro é comum no sorteio dos itens; 0 = não solta nada ali.
+API: world, stages, inventory.
 - PK(id); location_id -> home_location; monster_id -> home_monster
 ```
 id bigint!, quantity int!, location_id bigint!, monster_id bigint!

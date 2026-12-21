@@ -2,6 +2,7 @@ import { buildApp } from "../src/app.js";
 import { InMemoryGoldRepository } from "../src/modules/gold/gold.memory-repository.js";
 import { InMemoryPlayerItemsRepository } from "../src/modules/inventory/player-items.memory-repository.js";
 import { PlayerItemsService } from "../src/modules/inventory/player-items.service.js";
+import { InMemoryLootTableRepository } from "../src/modules/inventory/loot-table.memory-repository.js";
 import { GoldService } from "../src/modules/gold/gold.service.js";
 import type { AppServices } from "../src/container.js";
 import { MemoryUnitOfWork, NoopUnitOfWork } from "../src/database/unit-of-work.js";
@@ -86,7 +87,14 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const marketRepo = new InMemoryMarketRepository(async (id) => (await playerRepo.findById(id))?.name ?? `#${id}`, options.clock);
   // Each composite change (market, shop, forge, enchantment, guild) undoes all its steps on failure, as one database transaction would.
   const marketUow = new MemoryUnitOfWork([marketRepo, goldRepo, gemRepo, itemsRepo, forgeRepo, enchantmentRepo, guildRepo]);
-  const playerItems = new PlayerItemsService(itemsRepo, players, content, options.lootRoll);
+  // Every item in every list: the level of the stage alone decides what falls.
+  const anyItem = Object.entries((await content.get()).items).filter(([, i]) => i.type !== "material" && i.type !== "backpack")
+    .map(([id]) => ({ id, weight: 1, min: 1, max: 1 }));
+  const lootTables = new InMemoryLootTableRepository([
+    { key: "skeleton", name: "Esqueleto", boss: false, quantity: 1, items: anyItem },
+    { key: "thorn_matriarch", name: "Matriarca dos Espinhos", boss: true, quantity: 1, items: anyItem },
+  ]);
+  const playerItems = new PlayerItemsService(itemsRepo, players, content, lootTables, options.lootRoll);
   const gold = new GoldService(goldRepo, players, content, options.clock, playerItems, marketUow);
   const gameStates = new InMemoryGameStateRepository();
   const forge = new ForgeService(forgeRepo, players, gold, content, options.forgeRoll, playerItems, marketUow);
@@ -142,5 +150,5 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     services,
     clock: options.clock,
   });
-  return { app, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, forgeRepo, enchantmentRepo, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, duelRepo, duels, loyaltyRepo, marketRepo };
+  return { app, lootTables, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, forgeRepo, enchantmentRepo, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, duelRepo, duels, loyaltyRepo, marketRepo };
 }

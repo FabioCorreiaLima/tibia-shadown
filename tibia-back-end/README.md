@@ -238,6 +238,7 @@ que se roda à mão.
 | 027 | fases em `home_location`, monstros em `home_monster`, partidas em `home_pvecombatlog`; as `game_stage*` ficam paradas. Gerada por `tools/content/build_stages_migration.py` |
 | 028 | talentos em `home_player_talent`; o save deixa de ser um JSON e `game_player_state` fica parada |
 | 029 | confere as cópias e apaga as 8 tabelas `game_*` e a `home_stage_danger` |
+| 030 | `home_monsterloot`: o que cada monstro e chefe solta; os 6 monstros que faltavam |
 
 ### Render com o Blueprint (recomendado)
 

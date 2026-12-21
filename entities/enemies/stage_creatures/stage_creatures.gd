@@ -7,17 +7,18 @@ const ROSTER_PATH := "res://entities/enemies/data/enemy_roster.json"
 const FRAMES_DIRS: Array[String] = ["res://entities/enemies/animations/", "res://entities/bosses/animations/"]
 const IDLE_ANIMATIONS: Array[StringName] = [&"idle", &"idledown", &"smallidledown"]
 ## A stage without a profile gets the EnemyManager's own list of scenes.
+## Every id is the monster's game_key in the server's home_monster.
 const CLASSIC := [
-	{"name": "Múmia", "scene": "res://entities/enemies/scenes/basic_enemy/basic_enemy.tscn"},
-	{"name": "Mago", "scene": "res://entities/enemies/scenes/wizard_enemy/wizard_enemy.tscn"},
-	{"name": "Orc", "scene": "res://entities/enemies/scenes/orc/orc_enemy.tscn"},
-	{"name": "Morcego", "scene": "res://entities/enemies/scenes/bat_enemy/bat_enemy.tscn"},
-	{"name": "Demônio", "scene": "res://entities/enemies/scenes/demon/demon_enemy.tscn"},
-	{"name": "Monstro de Sangue", "scene": "res://entities/enemies/scenes/blood_monster/blood_monster_enemy.tscn"},
+	{"id": "mummy", "name": "Múmia", "scene": "res://entities/enemies/scenes/basic_enemy/basic_enemy.tscn"},
+	{"id": "wizard", "name": "Mago", "scene": "res://entities/enemies/scenes/wizard_enemy/wizard_enemy.tscn"},
+	{"id": "orc", "name": "Orc", "scene": "res://entities/enemies/scenes/orc/orc_enemy.tscn"},
+	{"id": "bat", "name": "Morcego", "scene": "res://entities/enemies/scenes/bat_enemy/bat_enemy.tscn"},
+	{"id": "demon", "name": "Demônio", "scene": "res://entities/enemies/scenes/demon/demon_enemy.tscn"},
+	{"id": "bloodmonster", "name": "Monstro de Sangue", "scene": "res://entities/enemies/scenes/blood_monster/blood_monster_enemy.tscn"},
 ]
 
 
-## The stage's monsters: [{name, health, picture}].
+## The stage's monsters: [{id, name, health, picture}].
 static func monsters(stage_id: String) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if not has_profile(stage_id):
@@ -30,6 +31,16 @@ static func monsters(stage_id: String) -> Array[Dictionary]:
 		if roster.has(id):
 			found.append(_from_roster(roster[id]))
 	return found
+
+
+## The id of a monster in the stage; empty for a boss or anything else.
+static func id_of(enemy: Node) -> String:
+	if enemy is AnimatedEnemy and not (enemy as AnimatedEnemy).roster_id.is_empty():
+		return (enemy as AnimatedEnemy).roster_id
+	for entry in CLASSIC:
+		if entry["scene"] == enemy.scene_file_path:
+			return entry["id"]
+	return ""
 
 
 static func has_profile(stage_id: String) -> bool:
@@ -77,6 +88,7 @@ static func trimmed(texture: Texture2D) -> Texture2D:
 
 static func _from_roster(entry: Dictionary) -> Dictionary:
 	return {
+		"id": str(entry.get("id", "")),
 		"name": str(entry.get("name", "")),
 		"health": AnimatedEnemy.health_from_roster(entry),
 		"picture": picture(frames_for(str(entry.get("family", ""))), bool(entry.get("small", false))),
@@ -94,7 +106,7 @@ static func _from_scene(entry: Dictionary) -> Dictionary:
 		var sprite := enemy.get_node("Visuals/Texture") as Sprite2D
 		still = _first_frame(sprite.texture, sprite.texture.get_size() / Vector2(sprite.hframes, sprite.vframes))
 	enemy.free()
-	return {"name": entry["name"], "health": health, "picture": still}
+	return {"id": entry["id"], "name": entry["name"], "health": health, "picture": still}
 
 
 static func _first_frame(strip: Texture2D, frame_size: Vector2) -> Texture2D:

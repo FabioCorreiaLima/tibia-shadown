@@ -22,7 +22,7 @@ func _run() -> void:
 	await process_frame
 	_check_every_stage_has_a_boss()
 	root.get_node("NetworkManager").stage_loot = {
-		"drops": [{"kill": 1, "id": "potion_health", "qty": 1}, {"kill": 500, "id": "potion_mana", "qty": 1}],
+		"drops": [{"kill": 1, "monster": "nobody", "id": "potion_health", "qty": 1}, {"kill": 1, "monster": "skeletonelite", "id": "rope", "qty": 1}, {"kill": 500, "monster": "skeleton", "id": "potion_mana", "qty": 1}],
 		"boss": [{"id": "espada_basica", "qty": 1}],
 	}
 	change_scene_to_file("res://world/stages/mina_abandonada.tscn")
@@ -36,6 +36,7 @@ func _run() -> void:
 	var clock: Node = stage.get_node("ArenaTimeManager")
 	_check(get_nodes_in_group("boss").is_empty(), "the boss waits for the clock")
 
+	_check_monster_drop(player)
 	clock.get_node("Timer").start(0.05)
 	await create_timer(0.4).timeout
 	var bosses := get_nodes_in_group("boss")
@@ -49,6 +50,21 @@ func _run() -> void:
 		for failure in _failures:
 			printerr("STAGE_BOSS_TEST_FAILED: ", failure)
 		quit(1)
+
+
+## An item waits for the monster that carries it.
+func _check_monster_drop(player: Node2D) -> void:
+	for id in ["skeletonsoldier", "skeletonelite"]:
+		var enemy: Node2D = load("res://entities/enemies/scenes/animated_enemy.tscn").instantiate()
+		enemy.roster_id = id
+		player.get_parent().add_child(enemy)
+		enemy.global_position = player.global_position + Vector2(300, 0)
+		root.get_node("GameEvents").emit_enemy_killed(enemy)
+		var fallen := get_nodes_in_group(&"loot_drop")
+		_check(fallen.size() == (1 if id == "skeletonelite" else 0), "%s dropped %d items" % [id, fallen.size()])
+		for drop in fallen:
+			drop.free()
+		enemy.free()
 
 
 func _check_every_stage_has_a_boss() -> void:
