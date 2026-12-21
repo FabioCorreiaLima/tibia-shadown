@@ -118,4 +118,7 @@ func _refresh_banner() -> void:
 		return
 	var left := int(maxf(0.0, (_ends_at_ms - Time.get_unix_time_from_system() * 1000.0) / 1000.0))
 	var monsters := "1 monstro" if _invaders.size() == 1 else "%d monstros" % _invaders.size()
-	_banner.text = "Invasão na praça: %s, %d:%02d para acabar" % [monsters, left / 60, left % 60]
+	var text := "Invasão na praça: %s, %d:%02d para acabar" % [monsters, left / 60, left % 60]
+	# Called every frame while the raid runs; only touch the label when the text changes.
+	if _banner.text != text:
+		_banner.text = text
