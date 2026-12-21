@@ -1,3 +1,4 @@
+class_name RemotePlayers
 extends Node2D
 ## Gerencia os avatares dos jogadores remotos na cidade.
 ## O hub_world instancia este nó e chama sync_remote_nodes() quando a lista
