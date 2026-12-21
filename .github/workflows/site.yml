@@ -1,15 +1,24 @@
-# Publishes the web game after the tests pass on main.
+# Publishes the server and the web game after the tests pass on main.
 #
+# First the server (job "servidor"), so the new game never talks to an old
+# server: if the running one lacks changes of tibia-back-end/, asks Render to
+# deploy it (RENDER_API_DEPLOY_HOOK secret) and waits until /health answers
+# with the new commit. If that fails, the site is not published either.
+#
+# Then the game (job "publicar"):
 # 1. Exports the game for the web from the commit the tests checked.
 # 2. Checks the export (page, engine, pack) and keeps it as an artifact
 #    for 30 days, so an older build can be put back.
 # 3. Replaces the files on the web-build branch, which the Render site serves.
-# 4. Asks Render to deploy, if the RENDER_SITE_DEPLOY_HOOK secret exists
-#    (Settings > Secrets and variables > Actions). Without it, Render's own
-#    auto-deploy of web-build does the job, if it is on.
+# 4. Asks Render to deploy it (RENDER_SITE_DEPLOY_HOOK secret) and waits until
+#    the site serves the new version (version.txt).
 #
-# To publish another commit (for example to roll back), run this workflow by
-# hand (Actions > Site > Run workflow) and give the commit or branch.
+# The secrets are in Settings > Secrets and variables > Actions. Without one,
+# that side depends on Render's own auto-deploy and only a warning is shown.
+#
+# To publish another commit of the game (for example to roll back), run this
+# workflow by hand (Actions > Site > Run workflow) and give the commit or
+# branch; the server is left alone. Empty publishes both from main.
 name: Site
 
 on:
@@ -31,12 +40,36 @@ concurrency:
   group: site
   cancel-in-progress: false
 
+env:
+  API_URL: https://tibia-back-end.onrender.com
+  SITE_URL: ${{ vars.SITE_URL || 'https://tibia-shadown-jogo.onrender.com' }}
+
 jobs:
-  publicar:
-    # Only after a green test run of a push to main, or when started by hand.
+  servidor:
+    # Only after a green test run of a push to main, or by hand without a commit.
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.ref == '') ||
       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || 'main' }}
+          fetch-depth: 0
+          filter: blob:none
+      - name: Publicar o servidor e esperar a versão nova
+        env:
+          HOOK: ${{ secrets.RENDER_API_DEPLOY_HOOK }}
+        run: tools/ci/deploy_server.sh
+
+  publicar:
+    needs: servidor
+    # Also runs when the server job was skipped (a rollback by hand).
+    if: >-
+      !cancelled() && needs.servidor.result != 'failure' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
     runs-on: ubuntu-latest
     env:
       GODOT_VERSION: 4.7.1
@@ -90,6 +123,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/site"
           timeout 600 "$godot" --headless --export-release "Web" "$RUNNER_TEMP/site/index.html"
           python3 tools/web/cache_bust.py "$RUNNER_TEMP/site"
+          git rev-parse HEAD > "$RUNNER_TEMP/site/version.txt"
 
       - name: Conferir a exportação
         working-directory: ${{ runner.temp }}/site
@@ -134,8 +168,16 @@ jobs:
           HOOK: ${{ secrets.RENDER_SITE_DEPLOY_HOOK }}
         run: |
           if [ -z "$HOOK" ]; then
-            echo "Sem o segredo RENDER_SITE_DEPLOY_HOOK: o Render publica sozinho se o deploy automático da web-build estiver ligado."
+            echo "::warning::Sem o segredo RENDER_SITE_DEPLOY_HOOK: o site só atualiza se o deploy automático do Render estiver ligado."
             exit 0
           fi
-          curl -fsS -X POST "$HOOK" > /dev/null
+          curl -fsS -m 60 -X POST "$HOOK" > /dev/null 2>&1 || { echo "::error::O Render recusou o pedido de deploy. Confira o segredo RENDER_SITE_DEPLOY_HOOK."; exit 1; }
           echo "Deploy pedido ao Render."
+          want=$(cat "$RUNNER_TEMP/site/version.txt")
+          for _ in $(seq 1 60); do
+            now=$(curl -fsS -m 20 "$SITE_URL/version.txt?$RANDOM" 2>/dev/null | head -c 40 || true)
+            if [ "$now" = "$want" ]; then echo "Site no ar com $want."; exit 0; fi
+            sleep 10
+          done
+          echo "::error::O site não mostrou a versão $want em 10 minutos. Veja a aba Events do site no Render."
+          exit 1

@@ -271,6 +271,44 @@ static func create_modal_shell(
 	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	center.add_child(panel)
 
+	_fit_modal(layer, panel, max_size)
+
+	var content := VBoxContainer.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 10)
+	panel.add_child(content)
+
+	var header := _modal_header(title_text, subtitle_text, on_close)
+	content.add_child(header["row"])
+
+	var divider := ColorRect.new()
+	divider.custom_minimum_size = Vector2(0, 2)
+	divider.color = Color(GOLD_LINE, 0.55)
+	content.add_child(divider)
+
+	var body := VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 8)
+	content.add_child(body)
+
+	var back_btn := make_button("Voltar", Vector2(0, 44))
+	back_btn.pressed.connect(on_close)
+	content.add_child(back_btn)
+
+	return {
+		"panel": panel,
+		"content": content,
+		"body": body,
+		"title": header["title"],
+		"subtitle": header["subtitle"],
+		"back_button": back_btn,
+	}
+
+
+## Keeps a modal inside the screen, now and whenever the window changes size.
+static func _fit_modal(layer: CanvasLayer, panel: Control, max_size: Vector2) -> void:
 	var resize_modal := func() -> void:
 		if not is_instance_valid(panel):
 			return
@@ -297,15 +335,11 @@ static func create_modal_shell(
 				modal_viewport.size_changed.disconnect(resize_modal)
 		)
 
-	var content := VBoxContainer.new()
-	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	content.add_theme_constant_override("separation", 10)
-	panel.add_child(content)
 
+## Title plaque, optional subtitle and the X: {row, title, subtitle}.
+static func _modal_header(title_text: String, subtitle_text: String, on_close: Callable) -> Dictionary:
 	var header_row := HBoxContainer.new()
 	header_row.add_theme_constant_override("separation", 8)
-	content.add_child(header_row)
 
 	var title_box := VBoxContainer.new()
 	title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -331,30 +365,7 @@ static func create_modal_shell(
 	close_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	close_btn.pressed.connect(on_close)
 	header_row.add_child(close_btn)
-
-	var divider := ColorRect.new()
-	divider.custom_minimum_size = Vector2(0, 2)
-	divider.color = Color(GOLD_LINE, 0.55)
-	content.add_child(divider)
-
-	var body := VBoxContainer.new()
-	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 8)
-	content.add_child(body)
-
-	var back_btn := make_button("Voltar", Vector2(0, 44))
-	back_btn.pressed.connect(on_close)
-	content.add_child(back_btn)
-
-	return {
-		"panel": panel,
-		"content": content,
-		"body": body,
-		"title": title_lbl,
-		"subtitle": subtitle_lbl,
-		"back_button": back_btn,
-	}
+	return {"row": header_row, "title": title_lbl, "subtitle": subtitle_lbl}
 
 
 static func show_toast(parent: Node, message: String, color: Color = LIGHT_TEXT) -> void:

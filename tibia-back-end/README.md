@@ -267,6 +267,26 @@ apague o antigo e crie pelo Blueprint.
 No plano grátis o Render desliga o serviço depois de um tempo parado, e a
 primeira conexão seguinte demora alguns segundos.
 
+### Deploy automático do servidor e do site
+
+Depois que os testes passam na `main`, `.github/workflows/site.yml` publica o
+servidor (só quando `tibia-back-end/` mudou), espera o `/health` mostrar o
+commit novo e então publica o site. Se o servidor falhar, o site não é trocado.
+
+Para ligar, uma vez só:
+
+1. No Render, abra o serviço do servidor, vá em **Settings > Deploy Hook** e
+   copie o endereço. Faça o mesmo no serviço do site do jogo.
+2. No GitHub, em **Settings > Secrets and variables > Actions > New repository
+   secret**, crie `RENDER_API_DEPLOY_HOOK` (servidor) e
+   `RENDER_SITE_DEPLOY_HOOK` (site) com esses endereços.
+3. Se o endereço do site não for `https://tibia-shadown-jogo.onrender.com`, crie
+   na mesma tela, aba **Variables**, `SITE_URL` com o endereço certo.
+4. Para testar, em **Actions > Site > Run workflow**, deixe o campo vazio.
+
+O endereço do hook permite publicar o serviço: trate como senha e nunca coloque
+em arquivos do repositório.
+
 ### Outros serviços
 
 O mesmo vale para Railway ou Fly.io: pasta `tibia-back-end`, os comandos de
