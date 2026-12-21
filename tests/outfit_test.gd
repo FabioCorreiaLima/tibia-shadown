@@ -66,7 +66,7 @@ func _check_outfits(town: Node) -> void:
 	net.remote_players[88] = {"name": "Gil", "vocation": "druid", "level": 3, "outfit": "safira", "pos": town.player.global_position + Vector2(200, 0)}
 	net.players_changed.emit()
 	await _frames(2)
-	var other: CanvasItem = town._remote_nodes[88].get_node("Sprite")
+	var other: CanvasItem = town._remote_players._remote_nodes[88].get_node("Sprite")
 	var other_mat := other.material as ShaderMaterial
 	if other_mat == null or Color(other_mat.get_shader_parameter("tint")).to_html(false) != "668cff":
 		_fail("o outro jogador deveria aparecer com o traje safira")
