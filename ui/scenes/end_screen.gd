@@ -50,8 +50,8 @@ func play_jingle(defeat: bool = false):
 
 
 ## The loot the server put in the bag: [{id, qty}, ...].
-func _show_server_loot(loot: Variant) -> void:
-	if _loot_shown or _defeated or not is_inside_tree():
+func _show_server_loot(loot: Variant, lost: int) -> void:
+	if _loot_shown or not is_inside_tree():
 		return
 	_loot_shown = true
 	var items: Array = []
@@ -64,23 +64,25 @@ func _show_server_loot(loot: Variant) -> void:
 					materials.append([key, int(entry.get("qty", 1))])
 				else:
 					items.append(key)
-	_loot_box(items, materials)
+	_loot_box(items, materials, lost)
 
 
-func _loot_box(loot: Array, materials: Array) -> void:
+func _loot_box(loot: Array, materials: Array, lost: int) -> void:
 	var box := VBoxContainer.new()
 	box.name = "LootBox"
 	box.add_theme_constant_override("separation", 4)
 	description_label.get_parent().add_child(box)
 	description_label.get_parent().move_child(box, description_label.get_index() + 1)
 	if loot.is_empty() and materials.is_empty():
-		box.add_child(PixelUI.make_label("Sem espólio: a mochila está cheia.", 14, PixelUI.MUTED_TEXT, true))
+		box.add_child(PixelUI.make_label("Sem espólio: a mochila está cheia." if lost > 0 else "Nenhum item caiu desta vez.", 14, PixelUI.MUTED_TEXT, true))
 		return
 	box.add_child(PixelUI.make_label("Espólio guardado na mochila", 15, PixelUI.GOLD, true))
 	for item_id in loot:
 		box.add_child(ItemCard.listing(str(item_id), 1, "", false, Callable()))
 	for entry in materials:
 		box.add_child(ItemCard.listing(str(entry[0]), int(entry[1]), "", false, Callable()))
+	if lost > 0:
+		box.add_child(PixelUI.make_label("%d ficaram para trás: a mochila encheu." % lost, 14, PixelUI.MUTED_TEXT, true))
 
 ## The only button after a hunt: the upgrades screen became talents, so it
 ## goes straight back to town. The old "Menu principal" button is hidden and
@@ -111,11 +113,11 @@ func _report_run() -> void:
 	# The connection dropped during the hunt: use the run opened with the stage.
 	var result: Dictionary = await ApiClient.report_stage_run(stage_id, cleared, GameEvents.stage_kills)
 	if result.get("ok", false) and result.data is Dictionary:
-		_show_server_loot(result.data.get("loot", []))
+		_show_server_loot(result.data.get("loot", []), int(result.data.get("lootLost", 0)))
 
 
 func _on_stage_recorded(result: Dictionary) -> void:
-	_show_server_loot(result.get("loot", []))
+	_show_server_loot(result.get("loot", []), int(result.get("lootLost", 0)))
 
 
 func _current_stage_id() -> String:

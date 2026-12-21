@@ -91,12 +91,37 @@ describe("player items on the server", () => {
     expect((await post("unequip", { slot: "body" })).json().error).toBe("BAG_FULL");
   });
 
-  it("rolls the loot of a cleared hunt on the server, with the stage's materials", async () => {
+  it("rolls the drops by the level of the stage and pays only what was earned", async () => {
     const { id, services } = await setup();
-    const { loot, items } = await services.playerItems.grantLoot(id, "fogo_1", 1);
-    expect(loot.some((l: { id: string }) => l.id === "brasa_eterna")).toBe(true);
-    expect(loot.every((l: { id: string }) => l.id !== "axe_war")).toBe(true);
-    expect(items.bag.some((s: { id: string }) => s.id === "brasa_eterna")).toBe(true);
-    expect((await itemsRepo.load(id)).bag.length).toBe(items.bag.length);
+    const low = await services.playerItems.rollLoot({ id: "fogo_1", levelRequired: 1 });
+    expect(low.drops.length).toBeGreaterThan(0);
+    expect(low.drops.map((d: { kill: number }) => d.kill)).toEqual([...low.drops.map((d: { kill: number }) => d.kill)].sort((a, b) => a - b));
+    // A level 1 stage never drops the high level axe, whoever is playing.
+    expect([...low.drops, ...low.boss].every((l: { id: string }) => l.id !== "axe_war")).toBe(true);
+    expect(low.boss.some((l: { id: string }) => l.id === "brasa_eterna")).toBe(true);
+
+    // Lost before the first drop: nothing. Lost after it: the monsters' items, not the boss's.
+    expect((await services.playerItems.grantLoot(id, low, 0, false)).loot).toEqual([]);
+    const lost = await services.playerItems.grantLoot(id, low, low.drops[0]!.kill, false);
+    expect(lost.loot).toEqual([{ id: low.drops[0]!.id, qty: 1 }]);
+
+    const won = await services.playerItems.grantLoot(id, low, 0, true);
+    expect(won.loot.some((l: { id: string }) => l.id === "brasa_eterna")).toBe(true);
+    expect((await itemsRepo.load(id)).bag.length).toBe(won.items.bag.length);
+  });
+
+  it("drops items near the level of the stage when there are some", async () => {
+    const { services } = await setup();
+    // Only the level 30 axe is near a level 30 stage; the level 1 items are too low.
+    const plan = await services.playerItems.rollLoot({ id: "x", levelRequired: 30 });
+    expect(plan.drops.every((d: { id: string }) => d.id === "axe_war")).toBe(true);
+    expect(plan.boss).toEqual([{ id: "axe_war", qty: 1 }, { id: "axe_war", qty: 1 }]);
+  });
+
+  it("counts what didn't fit in the bag", async () => {
+    const { id, services } = await setup();
+    itemsRepo.byPlayer.set(id, { slots: 1, bag: [{ id: "axe_war", qty: 1 }], equipment: {}, ammo: 0 });
+    const got = await services.playerItems.grantLoot(id, { drops: [], boss: [{ id: "armor_leather", qty: 1 }] }, 0, true);
+    expect(got).toMatchObject({ loot: [], lootLost: 1 });
   });
 });

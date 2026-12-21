@@ -4,8 +4,9 @@ import { insideWall } from "./town-map.js";
 /**
  * The world invasion: during an "invasao" timed event, monsters appear around
  * the town square for everyone online. The server owns them: their places,
- * their life and every hit. Whoever helped gets gold (and gems on a win) when
- * the invasion ends, more for more damage.
+ * their life and every hit. When the last one falls a boss comes, one of the
+ * stage bosses, and only its defeat wins the invasion. Whoever helped gets gold
+ * (and gems on a win) when it ends, more for more damage.
  */
 export const RAID_RULES = {
   /** Timed events whose key starts with this start an invasion. */
@@ -17,8 +18,13 @@ export const RAID_RULES = {
   perPlayer: 2,
   maxInvaders: 20,
   invaderHealth: 400,
-  /** How close, in pixels, a character must stand to hit an invader. */
-  hitRange: 120,
+  /** How close, in pixels, a character must stand to hit an invader: the reach of a bow or a wand, plus a little. */
+  hitRange: 400,
+  /** One of these comes when the monsters fall; the game knows them by these ids. */
+  bosses: ["thorn_matriarch", "crowned_beholder", "glacial_colossus", "ossuary_king", "bell_gargoyle",
+    "stained_glass_knight", "dune_scarab", "armored_crab", "magma_smith", "storm_griffin", "ore_golem"],
+  /** The boss's life: this many hits from everyone who helped so far. */
+  bossHitsPerHelper: 90,
   hitsPerSecond: 3,
   damageBase: 10,
   damagePerLevel: 2,
@@ -29,7 +35,7 @@ export const RAID_RULES = {
 
 export type RaidRules = typeof RAID_RULES;
 
-export interface Invader { id: number; x: number; y: number; hp: number; max: number }
+export interface Invader { id: number; x: number; y: number; hp: number; max: number; boss?: string }
 
 export interface RaidView { active: boolean; endsAt: number | null; invaders: Invader[] }
 
@@ -58,6 +64,9 @@ export function invaderSpots(rules: RaidRules = RAID_RULES): [number, number][] 
 export class WorldRaid {
   private readonly invaders = new Map<number, Invader>();
   private readonly damage = new Map<number, number>();
+  /** The damage of one hit of each helper, to size the boss. */
+  private readonly hitPower = new Map<number, number>();
+  private bossCame = false;
   private readonly spots: [number, number][];
   private ranWindow: string | null = null;
   private endsAt: number | null = null;
@@ -96,6 +105,8 @@ export class WorldRaid {
     this.ranWindow = key;
     this.endsAt = window.endsAt.getTime();
     this.damage.clear();
+    this.hitPower.clear();
+    this.bossCame = false;
     this.invaders.clear();
     const count = Math.min(this.rules.maxInvaders, this.spots.length,
       this.rules.baseInvaders + this.rules.perPlayer * Math.max(0, playersInTown));
@@ -120,13 +131,28 @@ export class WorldRaid {
     const inv = this.invaders.get(invaderId);
     if (!inv || inv.hp <= 0) return { dealt: 0 };
     if (Math.hypot(inv.x - x, inv.y - y) > this.rules.hitRange) return { dealt: 0 };
-    const dealt = Math.min(inv.hp, this.rules.damageBase + this.rules.damagePerLevel * Math.max(1, level));
+    const power = this.rules.damageBase + this.rules.damagePerLevel * Math.max(1, level);
+    const dealt = Math.min(inv.hp, power);
+    this.hitPower.set(playerId, power);
     inv.hp -= dealt;
     this.damage.set(playerId, (this.damage.get(playerId) ?? 0) + dealt);
     this.dirty = true;
     if (inv.hp <= 0) this.invaders.delete(invaderId);
-    if (this.invaders.size === 0) return { dealt, ended: this.finish(true) };
+    if (this.invaders.size > 0) return { dealt };
+    if (this.bossCame) return { dealt, ended: this.finish(true) };
+    this.callBoss();
     return { dealt };
+  }
+
+  private callBoss() {
+    this.bossCame = true;
+    const id = this.nextId++;
+    const power = [...this.hitPower.values()].reduce((sum, p) => sum + p, 0);
+    const life = power * this.rules.bossHitsPerHelper;
+    // Another boss each time: the start of the window picks it.
+    const turn = Math.floor(this.endsAt! / 3_600_000) % this.rules.bosses.length;
+    const [x, y] = this.rules.center;
+    this.invaders.set(id, { id, x, y, hp: life, max: life, boss: this.rules.bosses[turn]! });
   }
 
   private finish(won: boolean): RaidEnd {

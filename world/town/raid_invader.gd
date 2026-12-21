@@ -13,6 +13,8 @@ var invader_id := 0
 var _hp := 1.0
 var _max := 1.0
 var _bar_fill: Polygon2D
+var _bar_width := 26.0
+var _bar_top := -30.0
 var _body: Node2D
 var _last_sent := -10.0
 
@@ -92,8 +94,14 @@ func _build_body() -> void:
 		eye.polygon = _ellipse(Vector2(side * 2.5, -11), 1.4, 1.0, 8)
 		_body.add_child(eye)
 
+	_add_hit_areas(8.0, Vector2(22, 30), -5.0)
+	_add_life_bar(26.0, -30.0)
+
+
+## The body that stops spells and the area weapons hit.
+func _add_hit_areas(body_radius: float, hurt_size: Vector2, hurt_y: float) -> void:
 	var shape := CircleShape2D.new()
-	shape.radius = 8.0
+	shape.radius = body_radius
 	var col := CollisionShape2D.new()
 	col.shape = shape
 	add_child(col)
@@ -104,17 +112,21 @@ func _build_body() -> void:
 	hurt.collision_mask = 4
 	var hurt_shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
-	rect.size = Vector2(22, 30)
+	rect.size = hurt_size
 	hurt_shape.shape = rect
-	hurt_shape.position = Vector2(0, -5)
+	hurt_shape.position = Vector2(0, hurt_y)
 	hurt.add_child(hurt_shape)
 	hurt.area_entered.connect(_on_area_entered)
 	add_child(hurt)
 
+
+func _add_life_bar(width: float, top: float) -> void:
+	_bar_width = width
+	_bar_top = top
 	var back := Polygon2D.new()
 	back.name = "LifeBack"
 	back.color = Color(0.05, 0.03, 0.03, 0.85)
-	back.polygon = PackedVector2Array([Vector2(-13, -30), Vector2(13, -30), Vector2(13, -27), Vector2(-13, -27)])
+	back.polygon = _bar_shape(width)
 	back.z_index = 20
 	add_child(back)
 	_bar_fill = Polygon2D.new()
@@ -126,10 +138,14 @@ func _build_body() -> void:
 
 
 func _refresh_bar() -> void:
-	if _bar_fill == null:
-		return
-	var w := 26.0 * clampf(_hp / _max, 0.0, 1.0)
-	_bar_fill.polygon = PackedVector2Array([Vector2(-13, -30), Vector2(-13 + w, -30), Vector2(-13 + w, -27), Vector2(-13, -27)])
+	if _bar_fill != null:
+		_bar_fill.polygon = _bar_shape(_bar_width * clampf(_hp / _max, 0.0, 1.0))
+
+
+func _bar_shape(filled: float) -> PackedVector2Array:
+	var left := -_bar_width * 0.5
+	return PackedVector2Array([Vector2(left, _bar_top), Vector2(left + filled, _bar_top),
+		Vector2(left + filled, _bar_top + 3.0), Vector2(left, _bar_top + 3.0)])
 
 
 static func _ellipse(center: Vector2, rx: float, ry: float, steps: int) -> PackedVector2Array:

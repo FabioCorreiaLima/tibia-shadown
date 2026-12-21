@@ -55,7 +55,7 @@ max_mana = 100.0
 mana_regeneration = 1.0
 movement_speed = {speed}
 defense = {defense}
-aggro_range = 900.0
+aggro_range = 3000.0
 attack_range = {rng}
 attack_interval = {interval}
 experience_reward = {xp}
@@ -109,7 +109,7 @@ def main():
         phase("mire_hydra",3,"Lodo fervente",0.3,1.7,1.4,[a,b,c,e,f])]
     boss("mire_hydra","Hidra do Lodo","Rainha do Pântano Venenoso",
      "Três cabeças, um só corpo afundado no lodo. Cospe veneno de longe, morde de perto e faz crescer de novo o que você cortou.",
-     "poison_swamp",6200.0,26.0,7.0,240.0,1.0,4200.0,["EARTH"],1.35,ph)
+     "poison_swamp",5500.0,26.0,7.0,240.0,1.0,4200.0,["EARTH"],1.35,ph)
     print("ok")
 
 

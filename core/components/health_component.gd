@@ -23,6 +23,20 @@ func set_parent_entity(entity: Node) -> void:
 func _ready() -> void:
 	current_health = max_health
 
+## A weapon hit on anything that can be hurt: straight to its HealthComponent,
+## or through take_damage when its life is kept somewhere else (the server's
+## invaders, the training dummies). Returns false when it can't be hurt.
+static func hit(target: Node, amount: float) -> bool:
+	var health := target.get_node_or_null("HealthComponent") as HealthComponent
+	if health != null:
+		health.damage(amount)
+		return true
+	if target.has_method("take_damage"):
+		target.call("take_damage", amount)
+		return true
+	return false
+
+
 func damage(damage_amount: float) -> void:
 	current_health = clamp(current_health - damage_amount, 0, max_health)
 	health_changed.emit()

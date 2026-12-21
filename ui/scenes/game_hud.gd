@@ -351,8 +351,7 @@ func _character_level() -> int:
 func _process(_delta: float) -> void:
 	# Mana regenerates every frame and has no signal, so poll it.
 	_refresh_mana()
-	if _arena_time_manager != null and time_label != null:
-		time_label.text = format_seconds_to_string(_time_left())
+	_refresh_time()
 	_stats_wait -= _delta
 	if _stats_wait <= 0.0:
 		_stats_wait = 0.5
@@ -412,6 +411,9 @@ func _refresh_xp() -> void:
 
 func _refresh_time() -> void:
 	if time_label != null and _arena_time_manager != null:
+		if _arena_time_manager.boss_time:
+			time_label.text = "Chefe"
+			return
 		time_label.text = format_seconds_to_string(_time_left())
 
 

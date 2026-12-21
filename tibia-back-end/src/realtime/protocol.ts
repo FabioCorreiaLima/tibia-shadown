@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { LootPlan } from "../modules/inventory/player-items.service.js";
 
 /**
  * Messages the game sends over the socket. Every message is a small JSON
@@ -67,18 +68,18 @@ export type ServerMessage =
   | { t: "guild"; guild: { name: string } | null }
   | { t: "system"; text: string }
   | { t: "correction"; x: number; y: number }
-  | { t: "stage_entered"; stageId: string; danger: number }
+  | { t: "stage_entered"; stageId: string; danger: number; loot: LootPlan | null }
   | { t: "stage_left"; room: string; x: number; y: number }
   | { t: "stage_recorded"; stageId: string; cleared: boolean; timeSeconds: number; score: number; kills: number;
       gemsGained: number; gems: number;
       goldGained: number; gold: number | null;
       experienceGained: number; level: number; experience: number; levelsGained: number; dailyBossGems: number; events: string[];
-      /** Loot of a won hunt and the bag after it, both from the server. */
-      loot: unknown[]; items: unknown }
+      /** What the hunt earned, how many drops didn't fit, and the bag after it, all from the server. */
+      loot: unknown[]; lootLost: number; items: unknown }
   | { t: "revived"; gems: number; spent: number }
   | { t: "portal_countdown"; id: number; name: string; stageId: string; seconds: number }
   | { t: "portal_cancel"; id: number }
-  | { t: "raid_state"; active: boolean; endsAt: number | null; invaders: { id: number; x: number; y: number; hp: number; max: number }[] }
+  | { t: "raid_state"; active: boolean; endsAt: number | null; invaders: { id: number; x: number; y: number; hp: number; max: number; boss?: string }[] }
   | { t: "raid_start"; endsAt: number | null; count: number }
   | { t: "raid_end"; won: boolean }
   | { t: "raid_reward"; gold: number; gems: number; goldBalance: number | null; gemsBalance: number | null }

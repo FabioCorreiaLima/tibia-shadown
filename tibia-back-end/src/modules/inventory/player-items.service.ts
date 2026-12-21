@@ -9,14 +9,32 @@ import {
 } from "./bag.js";
 import type { PlayerItemsRepository } from "./player-items.repository.js";
 
-/** Loot after a won hunt: how many random items, and how rare they come. */
+/**
+ * What a stage drops. Item levels follow the level of the stage, not of the
+ * character: monsters drop items around it, and the boss drops better ones.
+ */
 export const LOOT_RULES = {
-  itemsPerClear: 2,
-  levelsAbove: 5,
-  weights: { common: 50, uncommon: 25, rare: 10, epic: 3, legendary: 0.6 } as Record<string, number>,
+  /** One monster in this many drops an item, give or take. */
+  killsPerDropMin: 12,
+  killsPerDropMax: 36,
+  maxMonsterDrops: 6,
+  /** Item levels, counted from the level of the stage. */
+  monsterLevels: { below: 15, above: 3 },
+  bossLevels: { below: 5, above: 10 },
+  bossItems: 2,
+  monsterWeights: { common: 50, uncommon: 25, rare: 10, epic: 3, legendary: 0.6 } as Record<string, number>,
+  bossWeights: { common: 10, uncommon: 25, rare: 25, epic: 15, legendary: 4 } as Record<string, number>,
   materialMin: 1,
   materialMax: 2,
 } as const;
+
+export interface LootStage { id: string; levelRequired: number }
+
+/** What one hunt will drop, decided before it starts: the kill that drops each item, and the boss's share. */
+export interface LootPlan {
+  drops: { kill: number; id: string; qty: number }[];
+  boss: BagStack[];
+}
 
 /**
  * The bag and the gear live on the server. The game shows them and asks for
@@ -104,32 +122,53 @@ export class PlayerItemsService {
     return Object.fromEntries(keys.map((k) => [k, countOf(items, k)]));
   }
 
-  /**
-   * Loot for a won hunt, rolled here: a few random items up to a little above
-   * the character's level, and each of this stage's materials. What doesn't fit
-   * is left behind, as it was in the game.
-   */
-  async grantLoot(playerId: number, stageId: string, level: number) {
+  /** Rolls what a hunt in this stage will drop. The game shows it; grantLoot decides what was earned. */
+  async rollLoot(stage: LootStage): Promise<LootPlan> {
     const catalog = await this.catalog();
-    const rolled: BagStack[] = [];
-    for (let i = 0; i < LOOT_RULES.itemsPerClear; i++) {
-      const key = this.randomItem(catalog, level + LOOT_RULES.levelsAbove);
-      if (key) rolled.push({ id: key, qty: 1 });
+    const level = Math.max(1, stage.levelRequired);
+    const drops: LootPlan["drops"] = [];
+    let kill = 0;
+    for (let i = 0; i < LOOT_RULES.maxMonsterDrops; i++) {
+      kill += LOOT_RULES.killsPerDropMin + this.roll(LOOT_RULES.killsPerDropMax - LOOT_RULES.killsPerDropMin + 1);
+      const id = this.randomItem(catalog, level, LOOT_RULES.monsterLevels, LOOT_RULES.monsterWeights);
+      if (id) drops.push({ kill, id, qty: 1 });
     }
-    for (const [key, item] of Object.entries(catalog)) {
-      if (item.type === "material" && item.drops_in?.includes(stageId)) {
-        rolled.push({ id: key, qty: LOOT_RULES.materialMin + this.roll(LOOT_RULES.materialMax - LOOT_RULES.materialMin + 1) });
+    const boss: BagStack[] = [];
+    for (let i = 0; i < LOOT_RULES.bossItems; i++) {
+      const id = this.randomItem(catalog, level, LOOT_RULES.bossLevels, LOOT_RULES.bossWeights);
+      if (id) boss.push({ id, qty: 1 });
+    }
+    for (const [id, item] of Object.entries(catalog)) {
+      if (item.type === "material" && item.drops_in?.includes(stage.id)) {
+        boss.push({ id, qty: LOOT_RULES.materialMin + this.roll(LOOT_RULES.materialMax - LOOT_RULES.materialMin + 1) });
       }
     }
-    const { items, result } = await this.items.update(playerId, (it) =>
-      rolled.filter((s) => addItem(it, catalog, s.id, s.qty)));
-    return { loot: result, items: itemsView(items) };
+    return { drops, boss };
   }
 
-  private randomItem(catalog: ItemCatalog, maxLevel: number): string | null {
-    const pool = Object.entries(catalog).filter(([, item]) =>
-      (item.level || 1) <= maxLevel && item.type !== "backpack" && item.type !== "material");
-    const weights = pool.map(([, item]) => LOOT_RULES.weights[item.rarity] ?? 1);
+  /**
+   * Puts in the bag what the hunt earned: the drops up to the kills the server
+   * accepted, and the boss's share when the stage was cleared. What doesn't
+   * fit is left behind.
+   */
+  async grantLoot(playerId: number, plan: LootPlan, kills: number, cleared: boolean) {
+    const catalog = await this.catalog();
+    const earned: BagStack[] = plan.drops.filter((d) => d.kill <= kills).map(({ id, qty }) => ({ id, qty }));
+    if (cleared) earned.push(...plan.boss);
+    const { items, result } = await this.items.update(playerId, (it) =>
+      earned.filter((s) => addItem(it, catalog, s.id, s.qty)));
+    return { loot: result, lootLost: earned.length - result.length, items: itemsView(items) };
+  }
+
+  private randomItem(
+    catalog: ItemCatalog, stageLevel: number, range: { below: number; above: number }, rarity: Record<string, number>,
+  ): string | null {
+    const droppable = Object.entries(catalog).filter(([, item]) =>
+      item.type !== "backpack" && item.type !== "material" && (item.level || 1) <= stageLevel + range.above);
+    const near = droppable.filter(([, item]) => (item.level || 1) >= stageLevel - range.below);
+    // Few items around this level (or none): take whatever is below it.
+    const pool = near.length > 0 ? near : droppable;
+    const weights = pool.map(([, item]) => rarity[item.rarity] ?? 1);
     const total = weights.reduce((a, b) => a + b, 0);
     if (pool.length === 0 || total <= 0) return null;
     // Whole steps of 1/1000 keep the roll an integer.

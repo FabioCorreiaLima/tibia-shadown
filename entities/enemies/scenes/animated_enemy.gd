@@ -34,6 +34,7 @@ static var _sprite_frames_cache: Dictionary = {}
 var _next_attack_is_primary := true
 var _imported_small := false
 var _facing_direction := "down"
+## Colour of the monster's attacks; its own art is already coloured.
 var _imported_tint := Color.WHITE
 var _imported_visual_scale := 1.0
 var _imported_sprite_y := -25.0
@@ -66,7 +67,6 @@ func _ready() -> void:
 	if imported_sprite_frames != null:
 		visuals.scale = Vector2.ONE * _imported_visual_scale
 		sprite.sprite_frames = imported_sprite_frames
-		sprite.modulate = _imported_tint
 		sprite.position.y = _imported_sprite_y
 		var idle_animation := "smallidledown" if _imported_small else "idledown"
 		sprite.play(idle_animation)

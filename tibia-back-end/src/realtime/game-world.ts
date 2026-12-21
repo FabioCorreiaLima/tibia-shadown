@@ -1,5 +1,6 @@
 import { AppError } from "../shared/errors.js";
 import type { Player } from "../modules/players/player.types.js";
+import type { LootPlan } from "../modules/inventory/player-items.service.js";
 import type { StageService } from "../modules/stages/stage.service.js";
 import { settleRun } from "../modules/stages/stage-run.js";
 import { insideWall, pathBlocked } from "./town-map.js";
@@ -49,7 +50,7 @@ interface Session {
   dueling: boolean;
   departing: boolean;
   guild: { id: number; name: string } | null;
-  stage: { id: string; enteredAt: number; danger: number } | null;
+  stage: { id: string; enteredAt: number; danger: number; loot: LootPlan | null } | null;
   busy: boolean;
 }
 
@@ -422,8 +423,10 @@ export class GameWorld {
     if (s.stage) throw new AppError("Already in a stage", 409, "IN_STAGE");
     if (s.busy) return;
     s.busy = true;
+    let loot: LootPlan | null;
     try {
       await this.stages.assertCanEnter(s.accountId, s.id, stageId, danger, true);
+      loot = await this.stages.planLoot(stageId);
     } finally {
       s.busy = false;
     }
@@ -431,8 +434,8 @@ export class GameWorld {
     this.broadcast(s.room, { t: "left", id: s.id }, s.id);
     s.departing = false;
     s.room = stageRoom(stageId);
-    s.stage = { id: stageId, enteredAt: this.now(), danger };
-    s.conn.send({ t: "stage_entered", stageId, danger });
+    s.stage = { id: stageId, enteredAt: this.now(), danger, loot };
+    s.conn.send({ t: "stage_entered", stageId, danger, loot });
   }
 
   private leaveStage(s: Session) {
@@ -454,9 +457,10 @@ export class GameWorld {
     let dailyBossGems = 0;
     let events: string[] = [];
     let loot: unknown[] = [];
+    let lootLost = 0;
     let items: unknown = null;
     try {
-      ({ gems, gold, experience, dailyBossGems, events, loot, items } = await this.stages.recordRun(s.accountId, s.id, stage.id, result, stage.danger));
+      ({ gems, gold, experience, dailyBossGems, events, loot, lootLost, items } = await this.stages.recordRun(s.accountId, s.id, stage.id, result, stage.danger, stage.loot));
     } finally {
       s.busy = false;
     }
@@ -465,7 +469,7 @@ export class GameWorld {
       gemsGained: gems.gained, gems: gems.balance,
       goldGained: gold?.gained ?? 0, gold: gold?.balance ?? null,
       experienceGained: experience.gained, level: experience.level, experience: experience.experience,
-      levelsGained: experience.levelsGained, dailyBossGems, events, loot, items });
+      levelsGained: experience.levelsGained, dailyBossGems, events, loot, lootLost, items });
     this.backToTown(s);
   }
 

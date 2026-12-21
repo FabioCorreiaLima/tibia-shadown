@@ -34,6 +34,12 @@ static func all() -> Array[BossData]:
 	return bosses
 
 
+## The boss with this id, or null.
+static func find(boss_id: String) -> BossData:
+	var path := "res://entities/bosses/data/%s.tres" % boss_id
+	return load(path) as BossData if path in BOSSES else null
+
+
 static func stage_title(stage_id: String) -> String:
 	for stage in StageRegistry.all():
 		if str(stage.get("id", "")) == stage_id:

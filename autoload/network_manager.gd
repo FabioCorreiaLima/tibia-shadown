@@ -72,6 +72,8 @@ var local_name := "Aventureiro"
 var local_vocation := "knight"
 ## Stage the server has us in, or empty while in town.
 var in_stage := ""
+## What this hunt will drop, as the server rolled it on entry: {drops, boss}.
+var stage_loot: Dictionary = {}
 ## Messages heard in this session, oldest first: {channel, name, text}.
 var chat_log: Array = []
 ## The last invasion state from the server; empty when none is running.
@@ -245,12 +247,14 @@ func _handle(m: Dictionary) -> void:
 			position_corrected.emit(Vector2(float(m.get("x", 0)), float(m.get("y", 0))))
 		"stage_entered":
 			in_stage = str(m.get("stageId", ""))
+			stage_loot = m["loot"] if m.get("loot") is Dictionary else {}
 			_set_raid({})
 			remote_players.clear()
 			players_changed.emit()
 			_stage_reply = {"ok": true}
 		"stage_left":
 			in_stage = ""
+			stage_loot = {}
 			_last_sent = {}
 			position_corrected.emit(Vector2(float(m.get("x", 0)), float(m.get("y", 0))))
 		"stage_recorded":
@@ -437,6 +441,7 @@ func _clean_raid(m: Dictionary) -> Dictionary:
 					"pos": Vector2(float(inv.get("x", 0)), float(inv.get("y", 0))),
 					"hp": maxf(0.0, float(inv.get("hp", 0))),
 					"max": maxf(1.0, float(inv.get("max", 1))),
+					"boss": str(inv.get("boss", "")).substr(0, 64),
 				})
 	var ends = m.get("endsAt")
 	return {"active": bool(m.get("active", false)), "endsAt": float(ends) if ends != null else 0.0, "invaders": invaders}

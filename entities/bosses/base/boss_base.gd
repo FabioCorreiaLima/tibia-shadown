@@ -4,6 +4,10 @@ class_name BossBase
 signal phase_changed(phase_index: int, phase: BossPhaseData)
 signal boss_defeated(boss: BossBase)
 
+## Defense, guard spells and element resistance never stop more than this share
+## of a hit, so every vocation can bring any boss down.
+const MAX_BLOCKED_SHARE := 0.5
+
 @export var boss_data: BossData
 
 var current_phase_index: int = -1
@@ -19,6 +23,7 @@ func _ready() -> void:
 	if boss_data != null:
 		enemy_data = boss_data
 	super._ready()
+	health_changed.connect(_on_life_changed)
 	add_to_group(Groups.BOSS)
 	_apply_size()
 	_build_boss_bar()
@@ -32,30 +37,29 @@ func _physics_process(delta: float) -> void:
 	_face_target()
 
 
+## An element the boss is immune to counts as a strong resistance.
 func take_damage(amount: float, element: int = -1) -> float:
-	var damage_applied := super.take_damage(amount, element)
-	if damage_applied > 0.0:
-		_play_hit_feedback()
-	if not _is_dead:
-		_update_boss_phase()
-	_update_boss_bar()
-	return damage_applied
+	if _is_dead or amount <= 0.0:
+		return 0.0
+	var result := DamageCalculator.calculate(amount, stats.defense, element, stats.immune_elements)
+	return apply_damage(maxf(result.total(), amount * (1.0 - MAX_BLOCKED_SHARE)))
 
 
-func heal(amount: float) -> float:
-	var healed := super.heal(amount)
-	_update_boss_bar()
-	return healed
-
-
-func _die() -> void:
+## Weapon hits reach the HealthComponent directly, so the bar and the phases
+## follow the life itself.
+func _on_life_changed(_current: float, _maximum: float) -> void:
 	if _is_dead:
 		return
-	boss_defeated.emit(self)
+	_update_boss_phase()
+	_update_boss_bar()
+
+
+func _on_defeated() -> void:
+	super._on_defeated()
 	_leave_corpse()
 	if _bar_layer != null:
 		_bar_layer.queue_free()
-	super._die()
+	boss_defeated.emit(self)
 
 
 ## Bosses swing their claws, staffs and heads while they attack.  Sheets
@@ -133,6 +137,18 @@ func _apply_size() -> void:
 			radius = clampf(figure_size.x * 0.35, 14.0, 40.0)
 		circle.radius = radius
 		shape.shape = circle
+	_fit_hurtbox()
+
+
+## The area weapons hit covers the drawn figure.
+func _fit_hurtbox() -> void:
+	var hurt_shape := get_node_or_null("HurtboxComponent/Collision") as CollisionShape2D
+	if hurt_shape == null or figure_size == Vector2.ZERO:
+		return
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(maxf(figure_size.x * 0.8, 24.0), maxf(figure_size.y, 24.0))
+	hurt_shape.shape = rect
+	hurt_shape.position = Vector2(0.0, -rect.size.y * 0.5)
 
 
 ## A wide bar at the top of the screen with the boss name and current phase.
@@ -148,7 +164,7 @@ func _build_boss_bar() -> void:
 	holder.anchor_right = 0.85
 	holder.offset_left = 0.0
 	holder.offset_right = 0.0
-	holder.offset_top = 74.0  # below the game HUD
+	holder.offset_top = 152.0  # below the game HUD
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	holder.add_theme_constant_override("separation", 2)
 	_bar_layer.add_child(holder)

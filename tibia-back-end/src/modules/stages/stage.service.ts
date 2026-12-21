@@ -2,7 +2,7 @@ import { AppError, NotFoundError } from "../../shared/errors.js";
 import type { PlayerService } from "../players/player.service.js";
 import type { GemService } from "../gems/gem.service.js";
 import type { GoldService } from "../gold/gold.service.js";
-import type { PlayerItemsService } from "../inventory/player-items.service.js";
+import type { LootPlan, PlayerItemsService } from "../inventory/player-items.service.js";
 import { randomUUID } from "node:crypto";
 import type { DailyTaskService } from "../daily-tasks/daily-task.service.js";
 import type { DailyBossService } from "../daily-boss/daily-boss.service.js";
@@ -64,8 +64,8 @@ export class StageService {
       throw new AppError("This run was not started or has already ended", 409, "RUN_NOT_OPEN");
     }
     const result = settleRun(this.now() - startedAt, claimedCleared, claimedKills, RUN_LIMITS);
-    const { progress, gems, gold, experience, dailyBossGems, events, loot, items } = await this.recordRun(accountId, playerId, stageId, result, run.danger ?? 0);
-    return { result: { ...result, experienceGained: experience.gained }, progress, gems, gold, experience, dailyBossGems, events, loot, items };
+    const { progress, gems, gold, experience, dailyBossGems, events, loot, lootLost, items } = await this.recordRun(accountId, playerId, stageId, result, run.danger ?? 0);
+    return { result: { ...result, experienceGained: experience.gained }, progress, gems, gold, experience, dailyBossGems, events, loot, lootLost, items };
   }
 
   list() {
@@ -117,8 +117,8 @@ export class StageService {
     return stage;
   }
 
-  async recordRun(accountId: number, playerId: number, stageId: string, result: StageRunResult, danger = 0) {
-    await this.assertCanEnter(accountId, playerId, stageId, danger);
+  async recordRun(accountId: number, playerId: number, stageId: string, result: StageRunResult, danger = 0, plan: LootPlan | null = null) {
+    const stage = await this.assertCanEnter(accountId, playerId, stageId, danger);
     const player = await this.players.getOwned(accountId, playerId);
     // Experience is worked out here, from the kills the server already capped,
     // and grows during a timed event such as the golden hour and with the
@@ -139,9 +139,17 @@ export class StageService {
     const experience = await this.players.grantExperience(playerId, result.experienceGained);
     // Gold for the monsters the server counted; null while gold isn't wired (old tests).
     const gold = (await this.gold?.rewardRun(playerId, result.kills, danger)) ?? null;
-    // A won hunt leaves loot, rolled here and put in the bag kept on the server.
-    const won = result.cleared && this.items ? await this.items.grantLoot(playerId, stageId, player.level) : null;
-    return { progress, gems, gold, experience, dailyBossGems: boss.gained, events: bonus.events, loot: won?.loot ?? [], items: won?.items ?? null };
+    // Loot by the level of the stage, put in the bag kept on the server. Online,
+    // the plan was rolled on entry so the game could show each drop.
+    const earned = this.items
+      ? await this.items.grantLoot(playerId, plan ?? (await this.items.rollLoot(stage)), result.kills, result.cleared)
+      : null;
+    return { progress, gems, gold, experience, dailyBossGems: boss.gained, events: bonus.events, loot: earned?.loot ?? [], lootLost: earned?.lootLost ?? 0, items: earned?.items ?? null };
+  }
+
+  /** What the coming hunt will drop; null while items aren't wired (old tests). */
+  async planLoot(stageId: string): Promise<LootPlan | null> {
+    return this.items ? this.items.rollLoot(await this.requireStage(stageId)) : null;
   }
 
   /** Pays for a revive in a run started with startRun; once per run. */

@@ -107,12 +107,9 @@ func _knight_swing(player: Player, target: Node2D) -> void:
 		var offset := enemy.global_position - player.global_position
 		if offset.length() > KNIGHT_REACH or (offset.length() > 12.0 and offset.normalized().dot(facing) < 0.0):
 			continue
-		var health := enemy.get_node_or_null("HealthComponent") as HealthComponent
-		if health != null:
-			health.damage(KNIGHT_DAMAGE)
-			if not hit_any:
-				hit_any = true
-				CombatSfx.play(player, "sword_hit", enemy.global_position)
+		if HealthComponent.hit(enemy, KNIGHT_DAMAGE) and not hit_any:
+			hit_any = true
+			CombatSfx.play(player, "sword_hit", enemy.global_position)
 
 
 func _get_mage_ice_pattern(

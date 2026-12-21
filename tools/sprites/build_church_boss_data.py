@@ -42,7 +42,7 @@ ph = [phase("spectral_abbess", 1, "Senhora do Claustro", 1.0, 1.0, 1.0, [a]),
       phase("spectral_abbess", 3, "Última vigília", 0.3, 1.6, 1.4, [a, b, c, d])]
 boss("spectral_abbess", "Abadessa Espectral", "Senhora do Claustro dos Monges",
      "A antiga abadessa nunca deixou o claustro. Flutua entre as colunas com uma lanterna de luz fria e cura a si mesma rezando.",
-     "claustro_dos_monges", 5200.0, 40.0, 5.0, 260.0, 1.1, 3400.0, ["DEATH"], 1.2, ph)
+     "claustro_dos_monges", 5100.0, 40.0, 5.0, 260.0, 1.1, 3400.0, ["DEATH"], 1.2, ph)
 
 # Awakened Statue — hall of statues
 a = spell("stone_cleave", "Golpe de Pedra", "TARGET", "PHYSICAL", 44, 1.6, 0.3, 50)
@@ -54,7 +54,7 @@ ph = [phase("awakened_statue", 1, "Guardião de Pedra", 1.0, 1.0, 1.0, [a]),
       phase("awakened_statue", 3, "Coração de pedra exposto", 0.3, 1.7, 1.35, [a, b, c, d])]
 boss("awakened_statue", "Estátua Desperta", "Guardião do Salão das Estátuas",
      "A maior estátua do salão acordou e desceu do pedestal. É lenta, mas cada golpe racha o chão, e só a magia corta a pedra com facilidade.",
-     "salao_das_estatuas", 7600.0, 24.0, 14.0, 170.0, 1.4, 4800.0, ["EARTH"], 1.35, ph)
+     "salao_das_estatuas", 6000.0, 24.0, 14.0, 170.0, 1.4, 4800.0, ["EARTH"], 1.35, ph)
 
 # Profane Archbishop — profaned cathedral
 a = spell("green_hellfire", "Fogo Profano", "PROJECTILE", "FIRE", 40, 1.1, 1.2, 14, 400)
@@ -67,6 +67,6 @@ ph = [phase("profane_archbishop", 1, "Senhor da Catedral Profanada", 1.0, 1.0, 1
       phase("profane_archbishop", 3, "Missa negra", 0.3, 1.8, 1.4, [a, b, c, d, e])]
 boss("profane_archbishop", "Arcebispo Profano", "Senhor da Catedral Profanada",
      "O arcebispo trocou a fé por fogo verde e tomou a catedral para si. A morte não o atinge, e ele se cura com o que sobra das velas apagadas.",
-     "catedral_profanada", 9800.0, 30.0, 10.0, 270.0, 1.0, 6500.0, ["DEATH"], 1.3, ph)
+     "catedral_profanada", 6900.0, 30.0, 10.0, 270.0, 1.0, 6500.0, ["DEATH"], 1.3, ph)
 
 print("church boss data written")
