@@ -21,7 +21,7 @@ export const RAID_RULES = {
   /** How close, in pixels, a character must stand to hit an invader: the reach of a bow or a wand, plus a little. */
   hitRange: 400,
   /** One of these comes when the monsters fall; the game knows them by these ids. */
-  bosses: ["thorn_matriarch", "crowned_beholder", "glacial_colossus", "ossuary_king", "bell_gargoyle",
+  bosses: ["abyssal_behemoth", "thorn_matriarch", "crowned_beholder", "glacial_colossus", "ossuary_king", "bell_gargoyle",
     "stained_glass_knight", "dune_scarab", "armored_crab", "magma_smith", "storm_griffin", "ore_golem"],
   /** The boss's life: this many hits from everyone who helped so far. */
   bossHitsPerHelper: 90,

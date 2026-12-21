@@ -6,9 +6,8 @@ const STAGES := [
 	{
 		"id": "lich_inferno",
 		"title": "Inferno de Lich",
-		"description": "O salão do lich, cercado de fogo das almas.",
+		"description": "O salão do lich, cercado de fogo das almas. Chefe: Behemoth Abissal.",
 		"scene": "res://world/stages/lich_inferno.tscn",
-		"boss": "crowned_beholder",
 		"level": 1,
 	},
 	{

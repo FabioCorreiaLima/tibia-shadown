@@ -4,6 +4,7 @@ extends SceneTree
 
 const STAGE_BOSSES := {
 	"dark_forest": "thorn_matriarch",
+	"lich_inferno": "abyssal_behemoth",
 	"ancient_ruins": "crowned_beholder",
 	"ice_caverns": "glacial_colossus",
 	"forgotten_crypt": "ossuary_king",
@@ -41,7 +42,7 @@ func _check(condition: bool, message: String) -> void:
 func _run() -> void:
 	await process_frame
 	var bosses := BossRegistry.all()
-	_check(bosses.size() == 18, "eighteen bosses in the registry, got %d" % bosses.size())
+	_check(bosses.size() == 19, "nineteen bosses in the registry, got %d" % bosses.size())
 	for boss in bosses:
 		_check(not boss.display_name.is_empty() and not boss.title.is_empty(), "%s has a name and title" % boss.enemy_id)
 		_check(boss.phases.size() >= 3, "%s has three phases" % boss.enemy_id)

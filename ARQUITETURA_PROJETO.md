@@ -605,13 +605,16 @@ sem conseguir matar o chefão.
 
 | Fase | Chefão | Vida | Fases do chefão |
 |---|---|---|---|
+| Inferno de Lich | Behemoth Abissal | 2800 | garra, brasa, explosão de sangue, rugido do abismo |
 | Floresta Sombria | Matriarca dos Espinhos | 2600 | espinhos, raízes, onda de espinheiros |
 | Ruínas Antigas | Olho Coroado | 1800 | garra, pulso |
 | Cavernas Geladas | Colosso Glacial (imune a gelo) | 3600 | punho, queda da geleira, armadura de gelo, nevasca |
 | Cripta Esquecida (nível 20) | Rei Ossário (imune a morte) | 4800 | raio de alma, tempestade de ossos, proteção real, onda da sepultura |
 | Pântano Venenoso (nível 35) | Hidra do Lodo (imune a terra) | 5500 | cuspe, mordida tripla, poça tóxica, cabeças renascem, miasma |
 
-Nenhum chefão tem desenho próprio: cada um usa um monstro que já veio com o
+O Behemoth Abissal tem desenho próprio, feito pelo Fabio
+(`tools/sprites/build_behemoth_sheet.py` tira o fundo e monta a folha; a morte é
+um efeito, porque não há desenho dela). Os outros usam cada um um monstro que já veio com o
 projeto (golem de armadura `tank.png`, orc, demônio e blood monster do pacote
 Tiny RPG, esqueleto, slime, espíritos, mago do mato, mago encapuzado e o
 monstro coroado), desenhado maior (`sprite_scale`) e com a cor da fase

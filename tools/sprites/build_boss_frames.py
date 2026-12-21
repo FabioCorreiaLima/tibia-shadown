@@ -31,6 +31,7 @@ DIRS = ("down", "left", "right", "up")
 # Each sheet: (res path of SpriteFrames, texture used for the portrait and
 # for measuring, frame size, (column, row) of the first idle frame).
 SHEETS = {
+    "behemoth": (f"{ANIMS}/abyssal_behemoth.tres", "entities/bosses/sprites/abyssal_behemoth.png", 160, (0, 0)),
     "golem": (f"{ANIMS}/golem.tres", "entities/player/sprites/tank.png", 128, (0, 0)),
     "orc": (f"{ANIMS}/orc.tres", "entities/enemies/sprites/tiny_rpg/orc/idle.png", 100, (0, 0)),
     "demon": (f"{ANIMS}/demon.tres", "entities/enemies/sprites/tiny_rpg/demon/idle.png", 100, (0, 0)),
@@ -46,6 +47,7 @@ SHEETS = {
 
 # boss id -> (sheet, tint)
 BOSSES = {
+    "abyssal_behemoth": ("behemoth", "#FFFFFF"),
     "armored_crab": ("crowned", "#7DB4FF"),
     "ash_phoenix": ("firesprite", "#FFFFFF"),
     "awakened_statue": ("golem", "#D6CFC0"),
@@ -131,6 +133,13 @@ def build_frames():
         "walk": ({"down": 4, "right": 5, "left": 6, "up": 7}, 10, True, 10.0),
         "death": ({"down": 13, "right": 14, "left": 15, "up": 16}, 6, False, 8.0),
     })
+    # The sheet made by build_behemoth_sheet.py: rows go down, left, right, up.
+    grid_frames(SHEETS["behemoth"][0], "res://entities/bosses/sprites/abyssal_behemoth.png", 160, {
+        "idle": ({"down": 0, "left": 1, "right": 2, "up": 3}, 4, True, 5.0),
+        "walk": ({"down": 4, "left": 5, "right": 6, "up": 7}, 4, True, 7.0),
+        "attack": ({"down": 8, "left": 9, "right": 10, "up": 11}, 7, True, 12.0),
+        "death": ({"down": 12, "left": 12, "right": 12, "up": 12}, 6, False, 7.0),
+    })
     for name in ("orc", "demon", "blood_monster"):
         folder = f"res://entities/enemies/sprites/tiny_rpg/{name}"
         counts = {f: Image.open(os.path.join(ROOT, "entities/enemies/sprites/tiny_rpg", name, f + ".png")).width // 100
@@ -178,7 +187,8 @@ def update_data(boss_id, sheet, colour):
     frame = first_frame(sheet)
     box = frame.getbbox()
     height = box[3] - box[1]
-    scale = round(min(max(TARGET_HEIGHT / height, 1.2), 4.0) * 20) / 20
+    # The behemoth has its own art, already at its size on the screen.
+    scale = 1.0 if sheet == "behemoth" else round(min(max(TARGET_HEIGHT / height, 1.2), 4.0) * 20) / 20
     text = re.sub(r'(\[ext_resource type="SpriteFrames" path=")[^"]+(")', r"\g<1>" + SHEETS[sheet][0] + r"\2", text)
     text = re.sub(r"sprite_tint = Color\([^)]*\)\n", "", text)
     text = re.sub(r"sprite_scale = [\d.]+\n",
