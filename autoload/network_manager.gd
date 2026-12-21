@@ -40,31 +40,17 @@ const SEND_RATE := 10.0
 ## Chat lines kept in memory.
 const CHAT_LOG_LIMIT := 100
 const RECONNECT_SECONDS := 3.0
+const ONLINE_TEXT := "Conectado ao mundo"
 const OFFLINE_TEXT := "Sem conexão com o servidor. Espere reconectar."
-const STAGE_REPLY_SECONDS := 6.0
+const REPLY_SECONDS := 6.0
 ## Closing codes after which reconnecting would not help.
 const FINAL_CLOSE_CODES := [4001, 4003, 4009]
 ## Seconds a ranked duel invite stays open (the server's own number).
 const DUEL_INVITE_SECONDS := 20.0
 
-const ERROR_TEXT := {
-	"LEVEL_TOO_LOW": "Seu nível ainda não basta para essa fase.",
-	"STAGE_LOCKED": "Essa fase ainda não abriu.",
-	"CHAT_TOO_FAST": "Calma, espere um pouco para mandar mais mensagens.",
-	"NO_GUILD": "Você ainda não está numa guilda.",
-	"REPLACED": "Seu personagem entrou no jogo em outro aparelho.",
-	"UNAUTHORIZED": "Entre de novo com sua conta para jogar online.",
-	"FORBIDDEN": "Esse personagem não é da sua conta.",
-	"SERVER_FULL": "O mundo está cheio agora. Tente de novo daqui a pouco.",
-	"IN_STAGE": "Você já está numa fase.",
-	"NOT_IN_STAGE": "Você não está numa fase.",
-	"NOT_ENOUGH_GEMS": "Você não tem gemas suficientes para reviver.",
-	"REVIVE_USED": "Você já reviveu nesta fase.",
-	"DUEL_EXPIRED": "Esse convite de duelo não está mais aberto.",
-	"DUEL_NOT_FREE": "Você só pode duelar na cidade, fora do portal.",
-	"DUEL_SELF": "Você não pode duelar consigo mesmo.",
-	"DUELS_CLOSED": "Os duelos estão fechados agora.",
-}
+## Error codes that answer the request to enter a stage or to revive.
+const STAGE_ERRORS := ["LEVEL_TOO_LOW", "STAGE_LOCKED", "IN_STAGE", "NOT_IN_STAGE"]
+const REVIVE_ERRORS := ["NOT_ENOUGH_GEMS", "REVIVE_USED", "NOT_IN_STAGE"]
 
 ## server player id -> {name, vocation, level, pos (Vector2), anim, time}
 var remote_players: Dictionary = {}
@@ -88,8 +74,37 @@ var _want_online := false
 var _reconnect_in := -1.0
 var _status := "Desconectado"
 var _last_sent := {}
-var _stage_reply: Dictionary = {}
-var _revive_reply: Dictionary = {}
+## Answers that arrived for _ask(): "stage" or "revive" -> {ok, ...}.
+var _replies: Dictionary = {}
+## Message type ("t") -> who takes care of it. A new message of the server
+## needs one line here and its function in the section below.
+var _handlers: Dictionary = {
+	"welcome": _on_welcome,
+	"joined": _on_joined,
+	"left": _on_left,
+	"state": _on_state,
+	"correction": _on_correction,
+	"outfit": _on_outfit,
+	"chat": _on_chat,
+	"system": _on_system,
+	"guild": _on_guild,
+	"portal_countdown": _on_portal_countdown,
+	"portal_cancel": _on_portal_cancel,
+	"stage_entered": _on_stage_entered,
+	"stage_left": _on_stage_left,
+	"stage_recorded": _on_stage_recorded,
+	"revived": _on_revived,
+	"raid_state": _on_raid_state,
+	"raid_start": _on_raid_start,
+	"raid_end": _on_raid_end,
+	"raid_reward": _on_raid_reward,
+	"duel_invited": _on_duel_invited,
+	"duel_sent": _on_duel_sent,
+	"duel_declined": _on_duel_declined,
+	"duel_cancel": _on_duel_cancel,
+	"duel_result": _on_duel_result,
+	"error": _on_error,
+}
 
 
 func _ready() -> void:
@@ -181,130 +196,80 @@ func _process(delta: float) -> void:
 	_ws.poll()
 	match _ws.get_ready_state():
 		WebSocketPeer.STATE_OPEN:
-			if not _hello_sent:
-				_hello_sent = true
-				_send({"t": "hello", "token": ApiClient.token, "playerId": int(ApiClient.active_player.get("id", 0))})
-			while _ws != null and _ws.get_available_packet_count() > 0:
-				var parsed: Variant = JSON.parse_string(_ws.get_packet().get_string_from_utf8())
-				if parsed is Dictionary:
-					_handle(parsed)
+			_say_hello()
+			_read_packets()
 		WebSocketPeer.STATE_CLOSED:
-			var code := _ws.get_close_code()
-			_ws = null
-			_close()
-			if not raid_view.is_empty():
-				_set_raid({})
-			if code in FINAL_CLOSE_CODES:
-				_want_online = false
-				_set_status("Desconectado")
-			elif _want_online:
-				_reconnect_in = RECONNECT_SECONDS
-				_set_status("Reconectando...")
-			else:
-				_set_status("Desconectado")
+			_on_connection_closed(_ws.get_close_code())
 
 
-func _handle(m: Dictionary) -> void:
-	match str(m.get("t", "")):
-		"welcome":
-			_welcomed = true
-			remote_players.clear()
-			for p in m.get("players", []):
-				_put(p)
-			players_changed.emit()
-			var you: Dictionary = m.get("you", {})
-			position_corrected.emit(Vector2(float(you.get("x", 0)), float(you.get("y", 0))))
-			_set_status("Conectado ao mundo")
-		"joined":
-			_put(m.get("player", {}))
-			players_changed.emit()
-			_set_status("Conectado ao mundo")
-		"outfit":
-			var who := int(m.get("id", 0))
-			var outfit := str(m.get("outfit", "")).substr(0, 32)
-			if remote_players.has(who):
-				remote_players[who]["outfit"] = outfit
-			outfit_changed.emit(who, outfit)
-		"left":
-			if remote_players.erase(int(m.get("id", 0))):
-				players_changed.emit()
-				_set_status("Conectado ao mundo")
-		"state":
-			_replace_players(m.get("players", []))
-		"chat":
-			var channel := "guild" if str(m.get("channel", "global")) == "guild" else "global"
-			var entry := {"channel": channel, "name": str(m.get("name", "")).substr(0, 24), "text": str(m.get("text", "")).substr(0, 120)}
-			_log_chat(entry)
-			var chat := get_node_or_null("/root/ChatManager")
-			if chat != null and chat.has_method("add_message"):
-				chat.add_message(channel, entry["name"], entry["text"])
-			chat_received.emit(channel, entry["name"], entry["text"])
-		"guild":
-			var g = m.get("guild")
-			guild_name = str(g.get("name", "")).substr(0, 20) if g is Dictionary else ""
-			guild_changed.emit(guild_name)
-		"correction":
-			position_corrected.emit(Vector2(float(m.get("x", 0)), float(m.get("y", 0))))
-		"stage_entered":
-			in_stage = str(m.get("stageId", ""))
-			stage_loot = m["loot"] if m.get("loot") is Dictionary else {}
-			_set_raid({})
-			remote_players.clear()
-			players_changed.emit()
-			_stage_reply = {"ok": true}
-		"stage_left":
-			in_stage = ""
-			stage_loot = {}
-			_last_sent = {}
-			position_corrected.emit(Vector2(float(m.get("x", 0)), float(m.get("y", 0))))
-		"stage_recorded":
-			_on_stage_recorded(m)
-		"portal_countdown":
-			portal_countdown.emit(int(m.get("id", 0)), str(m.get("name", "")).substr(0, 24),
-				str(m.get("stageId", "")).substr(0, 64), clampf(float(m.get("seconds", 3)), 0.0, 10.0))
-		"portal_cancel":
-			portal_cancelled.emit(int(m.get("id", 0)))
-		"raid_state":
-			_set_raid(_clean_raid(m))
-		"raid_start":
-			raid_started.emit(clampi(int(m.get("count", 0)), 0, 99))
-		"raid_end":
-			raid_ended.emit(bool(m.get("won", false)))
-		"system":
-			var notice := {"channel": "global", "name": "Aviso", "text": str(m.get("text", "")).substr(0, 160)}
-			_log_chat(notice)
-			chat_received.emit("global", notice["name"], notice["text"])
-		"duel_invited":
-			duel_invited.emit(int(m.get("from", 0)), str(m.get("name", "")).substr(0, 24), int(m.get("level", 1)), DUEL_INVITE_SECONDS)
-		"duel_sent":
-			duel_sent.emit(int(m.get("to", 0)), str(m.get("name", "")).substr(0, 24))
-		"duel_declined":
-			duel_declined.emit(int(m.get("by", 0)), str(m.get("name", "")).substr(0, 24), str(m.get("reason", "")).substr(0, 40))
-		"duel_cancel":
-			duel_cancelled.emit(int(m.get("from", 0)))
-		"duel_result":
-			_on_duel_result(m.get("duel"))
-		"raid_reward":
-			if m.get("goldBalance") != null:
-				ApiClient._set_gold(int(m.get("goldBalance", 0)))
-			if m.get("gemsBalance") != null:
-				gems_updated.emit(int(m.get("gemsBalance", 0)))
-			raid_rewarded.emit(maxi(0, int(m.get("gold", 0))), maxi(0, int(m.get("gems", 0))))
-		"revived":
-			gems_updated.emit(int(m.get("gems", 0)))
-			_revive_reply = {"ok": true, "gems": int(m.get("gems", 0))}
-		"error":
-			_on_error(m)
+## The first message of a connection says who we are.
+func _say_hello() -> void:
+	if _hello_sent:
+		return
+	_hello_sent = true
+	_send({"t": "hello", "token": ApiClient.token, "playerId": int(ApiClient.active_player.get("id", 0))})
 
 
-func _replace_players(players: Array) -> void:
-	# The server always sends the whole room, so this list replaces ours.
+func _read_packets() -> void:
+	# A message can close the connection, so _ws is checked every time.
+	while _ws != null and _ws.get_available_packet_count() > 0:
+		var parsed: Variant = JSON.parse_string(_ws.get_packet().get_string_from_utf8())
+		if parsed is Dictionary:
+			_handle(parsed)
+
+
+func _on_connection_closed(code: int) -> void:
+	_ws = null
+	_close()
+	if not raid_view.is_empty():
+		_set_raid({})
+	if code in FINAL_CLOSE_CODES:
+		_want_online = false
+	if _want_online:
+		_reconnect_in = RECONNECT_SECONDS
+		_set_status("Reconectando...")
+	else:
+		_set_status("Desconectado")
+
+
+# ------------------------------------------------------- messages of the server
+func _handle(message: Dictionary) -> void:
+	var handler: Callable = _handlers.get(str(message.get("t", "")), Callable())
+	if handler.is_valid():
+		handler.call(message)
+
+
+# Players in the room
+
+func _on_welcome(message: Dictionary) -> void:
+	_welcomed = true
+	remote_players.clear()
+	for player in message.get("players", []):
+		_put(player)
+	players_changed.emit()
+	position_corrected.emit(ServerMessages.position(message.get("you", {})))
+	_set_status(ONLINE_TEXT)
+
+
+func _on_joined(message: Dictionary) -> void:
+	_put(message.get("player", {}))
+	players_changed.emit()
+	_set_status(ONLINE_TEXT)
+
+
+func _on_left(message: Dictionary) -> void:
+	if remote_players.erase(int(message.get("id", 0))):
+		players_changed.emit()
+		_set_status(ONLINE_TEXT)
+
+
+## The server always sends the whole room, so this list replaces ours.
+func _on_state(message: Dictionary) -> void:
 	var seen := {}
 	var changed := false
-	for p in players:
-		var id := int(p.get("id", 0))
-		seen[id] = true
-		changed = _put(p) or changed
+	for player in message.get("players", []):
+		seen[int(player.get("id", 0))] = true
+		changed = _put(player) or changed
 	for id in remote_players.keys():
 		if not seen.has(id):
 			remote_players.erase(id)
@@ -313,59 +278,194 @@ func _replace_players(players: Array) -> void:
 		players_changed.emit()
 
 
+func _on_correction(message: Dictionary) -> void:
+	position_corrected.emit(ServerMessages.position(message))
+
+
+func _on_outfit(message: Dictionary) -> void:
+	var id := int(message.get("id", 0))
+	var outfit := ServerMessages.text(message, "outfit", ServerMessages.OUTFIT_LIMIT)
+	if remote_players.has(id):
+		remote_players[id]["outfit"] = outfit
+	outfit_changed.emit(id, outfit)
+
+
+## Returns true when the player was not in the room yet.
+func _put(player: Dictionary) -> bool:
+	var id := int(player.get("id", 0))
+	if id <= 0:
+		return false
+	var is_new := not remote_players.has(id)
+	remote_players[id] = ServerMessages.remote_player(player)
+	return is_new
+
+
+# Chat and guild
+
+func _on_chat(message: Dictionary) -> void:
+	var line := ServerMessages.chat_line(message)
+	_log_chat(line)
+	var chat := get_node_or_null("/root/ChatManager")
+	if chat != null and chat.has_method("add_message"):
+		chat.add_message(line["channel"], line["name"], line["text"])
+	chat_received.emit(line["channel"], line["name"], line["text"])
+
+
+func _on_system(message: Dictionary) -> void:
+	var notice := {
+		"channel": "global",
+		"name": "Aviso",
+		"text": ServerMessages.text(message, "text", ServerMessages.NOTICE_LIMIT),
+	}
+	_log_chat(notice)
+	chat_received.emit(notice["channel"], notice["name"], notice["text"])
+
+
+func _on_guild(message: Dictionary) -> void:
+	guild_name = ServerMessages.guild_name(message)
+	guild_changed.emit(guild_name)
+
+
 func _log_chat(entry: Dictionary) -> void:
 	chat_log.append(entry)
 	if chat_log.size() > CHAT_LOG_LIMIT:
 		chat_log.pop_front()
 
 
+# Portal and stages
+
+func _on_portal_countdown(message: Dictionary) -> void:
+	portal_countdown.emit(
+		int(message.get("id", 0)),
+		ServerMessages.text(message, "name"),
+		ServerMessages.text(message, "stageId", ServerMessages.KEY_LIMIT),
+		clampf(float(message.get("seconds", 3)), 0.0, ServerMessages.PORTAL_SECONDS_LIMIT)
+	)
+
+
+func _on_portal_cancel(message: Dictionary) -> void:
+	portal_cancelled.emit(int(message.get("id", 0)))
+
+
+func _on_stage_entered(message: Dictionary) -> void:
+	in_stage = str(message.get("stageId", ""))
+	stage_loot = message["loot"] if message.get("loot") is Dictionary else {}
+	_set_raid({})
+	remote_players.clear()
+	players_changed.emit()
+	_reply("stage", {"ok": true})
+
+
+func _on_stage_left(message: Dictionary) -> void:
+	in_stage = ""
+	stage_loot = {}
+	_last_sent = {}
+	position_corrected.emit(ServerMessages.position(message))
+
+
 ## The server's word on a finished stage: gems, gold, level and items.
-func _on_stage_recorded(m: Dictionary) -> void:
-	if m.has("gems"):
-		gems_updated.emit(int(m.get("gems", 0)))
-	if m.get("gold") != null:
-		ApiClient._set_gold(int(m.get("gold", 0)))
-	if m.has("level"):
-		ApiClient.apply_server_level(int(m.get("level", 1)), int(m.get("experience", 0)))
-	ApiClient.apply_items(m.get("items"))
-	stage_recorded.emit(m)
+func _on_stage_recorded(message: Dictionary) -> void:
+	if message.has("gems"):
+		gems_updated.emit(int(message.get("gems", 0)))
+	if message.get("gold") != null:
+		ApiClient._set_gold(int(message.get("gold", 0)))
+	if message.has("level"):
+		ApiClient.apply_server_level(int(message.get("level", 1)), int(message.get("experience", 0)))
+	ApiClient.apply_items(message.get("items"))
+	stage_recorded.emit(message)
 
 
-func _on_duel_result(duel: Variant) -> void:
-	if duel is Dictionary:
-		var own := int(ApiClient.active_player.get("id", 0)) if ApiClient.has_active_player() else 0
-		if duel.get("goldBalance") != null and own > 0 and int(duel.get("winnerId", 0)) == own:
-			ApiClient._set_gold(int(duel.get("goldBalance", 0)))
-		duel_finished.emit(duel)
+func _on_revived(message: Dictionary) -> void:
+	var gems := int(message.get("gems", 0))
+	gems_updated.emit(gems)
+	_reply("revive", {"ok": true, "gems": gems})
 
 
-func _on_error(m: Dictionary) -> void:
-	var code := str(m.get("code", ""))
-	var text := str(ERROR_TEXT.get(code, "O servidor recusou: %s" % str(m.get("message", code))))
-	if code in ["LEVEL_TOO_LOW", "STAGE_LOCKED", "IN_STAGE", "NOT_IN_STAGE"] and _stage_reply.is_empty():
-		_stage_reply = {"ok": false, "message": text}
-	if code in ["NOT_ENOUGH_GEMS", "REVIVE_USED", "NOT_IN_STAGE"] and _revive_reply.is_empty():
-		_revive_reply = {"ok": false, "message": text, "code": code}
+# World invasion
+
+func _on_raid_state(message: Dictionary) -> void:
+	_set_raid(ServerMessages.raid(message))
+
+
+func _on_raid_start(message: Dictionary) -> void:
+	raid_started.emit(clampi(int(message.get("count", 0)), 0, 99))
+
+
+func _on_raid_end(message: Dictionary) -> void:
+	raid_ended.emit(bool(message.get("won", false)))
+
+
+func _on_raid_reward(message: Dictionary) -> void:
+	if message.get("goldBalance") != null:
+		ApiClient._set_gold(int(message.get("goldBalance", 0)))
+	if message.get("gemsBalance") != null:
+		gems_updated.emit(int(message.get("gemsBalance", 0)))
+	raid_rewarded.emit(maxi(0, int(message.get("gold", 0))), maxi(0, int(message.get("gems", 0))))
+
+
+func _set_raid(view: Dictionary) -> void:
+	raid_view = view if bool(view.get("active", false)) else {}
+	raid_changed.emit(raid_view)
+
+
+# Duels
+
+func _on_duel_invited(message: Dictionary) -> void:
+	duel_invited.emit(int(message.get("from", 0)), ServerMessages.text(message, "name"), int(message.get("level", 1)), DUEL_INVITE_SECONDS)
+
+
+func _on_duel_sent(message: Dictionary) -> void:
+	duel_sent.emit(int(message.get("to", 0)), ServerMessages.text(message, "name"))
+
+
+func _on_duel_declined(message: Dictionary) -> void:
+	duel_declined.emit(int(message.get("by", 0)), ServerMessages.text(message, "name"), ServerMessages.text(message, "reason", ServerMessages.REASON_LIMIT))
+
+
+func _on_duel_cancel(message: Dictionary) -> void:
+	duel_cancelled.emit(int(message.get("from", 0)))
+
+
+func _on_duel_result(message: Dictionary) -> void:
+	var duel: Variant = message.get("duel")
+	if not (duel is Dictionary):
+		return
+	var own := int(ApiClient.active_player.get("id", 0)) if ApiClient.has_active_player() else 0
+	if duel.get("goldBalance") != null and own > 0 and int(duel.get("winnerId", 0)) == own:
+		ApiClient._set_gold(int(duel.get("goldBalance", 0)))
+	duel_finished.emit(duel)
+
+
+# Errors and answers
+
+func _on_error(message: Dictionary) -> void:
+	var code := str(message.get("code", ""))
+	var text := ServerMessages.error_text(message)
+	if code in STAGE_ERRORS:
+		_reply("stage", {"ok": false, "message": text})
+	if code in REVIVE_ERRORS:
+		_reply("revive", {"ok": false, "message": text, "code": code})
 	server_error.emit(text)
 
 
-func _put(p: Dictionary) -> bool:
-	var id := int(p.get("id", 0))
-	if id <= 0:
-		return false
-	var is_new := not remote_players.has(id)
-	remote_players[id] = {
-		"name": str(p.get("name", "")).substr(0, 24),
-		"vocation": str(p.get("vocation", "knight")).to_lower().substr(0, 16),
-		"outfit": str(p.get("outfit", "")).substr(0, 32),
-		"level": int(p.get("level", 1)),
-		"pos": Vector2(float(p.get("x", 0)), float(p.get("y", 0))),
-		"anim": str(p.get("anim", "idle")) + str(p.get("dir", "down")),
-		"time": Time.get_ticks_msec(),
-	}
-	return is_new
+## Keeps the first answer of a kind until _ask() takes it.
+func _reply(kind: String, answer: Dictionary) -> void:
+	if not _replies.has(kind):
+		_replies[kind] = answer
 
 
+## Sends a message and waits for its answer: {ok} or {ok: false, message}.
+func _ask(kind: String, message: Dictionary) -> Dictionary:
+	_replies.erase(kind)
+	_send(message)
+	var waited := 0.0
+	while not _replies.has(kind) and waited < REPLY_SECONDS and is_online():
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+	return _replies.get(kind, {"ok": false, "message": "O servidor não respondeu. Tente de novo."})
+
+
+# --------------------------------------------------------- messages of the game
 func _send(m: Dictionary) -> void:
 	if _ws != null and _ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		_ws.send_text(JSON.stringify(m))
@@ -392,7 +492,7 @@ func send_chat(text: String, channel: String = "global") -> void:
 	var clean := text.strip_edges().substr(0, 120)
 	if clean.is_empty() or not is_online():
 		return
-	_send({"t": "chat", "text": clean, "channel": "guild" if channel == "guild" else "global"})
+	_send({"t": "chat", "text": clean, "channel": ServerMessages.chat_channel(channel)})
 
 
 ## Messages of one channel, oldest first.
@@ -406,7 +506,11 @@ func send_portal_countdown(stage_id: String) -> void:
 		_send({"t": "portal_countdown", "stageId": stage_id.substr(0, 64)})
 
 
-## A hit on a world-invasion monster. The server decides if it lands and how hard.
+func send_portal_cancel() -> void:
+	if is_online() and in_stage.is_empty():
+		_send({"t": "portal_cancel"})
+
+
 ## Asks another character in town for a ranked duel.
 func send_duel_invite(player_id: int) -> void:
 	if is_online() and in_stage.is_empty() and player_id > 0:
@@ -419,52 +523,17 @@ func send_duel_answer(from_id: int, accept: bool) -> void:
 		_send({"t": "duel_answer", "from": from_id, "accept": accept})
 
 
+## A hit on a world-invasion monster. The server decides if it lands and how hard.
 func send_raid_hit(invader_id: int) -> void:
 	if is_online() and in_stage.is_empty() and invader_id > 0:
 		_send({"t": "raid_hit", "id": invader_id})
-
-
-func _set_raid(view: Dictionary) -> void:
-	raid_view = view if bool(view.get("active", false)) else {}
-	raid_changed.emit(raid_view)
-
-
-## Keeps only the fields the game uses, with sane limits.
-func _clean_raid(m: Dictionary) -> Dictionary:
-	var invaders: Array = []
-	var raw = m.get("invaders", [])
-	if raw is Array:
-		for inv in (raw as Array).slice(0, 40):
-			if inv is Dictionary:
-				invaders.append({
-					"id": int(inv.get("id", 0)),
-					"pos": Vector2(float(inv.get("x", 0)), float(inv.get("y", 0))),
-					"hp": maxf(0.0, float(inv.get("hp", 0))),
-					"max": maxf(1.0, float(inv.get("max", 1))),
-					"boss": str(inv.get("boss", "")).substr(0, 64),
-				})
-	var ends = m.get("endsAt")
-	return {"active": bool(m.get("active", false)), "endsAt": float(ends) if ends != null else 0.0, "invaders": invaders}
-
-
-func send_portal_cancel() -> void:
-	if is_online() and in_stage.is_empty():
-		_send({"t": "portal_cancel"})
 
 
 ## Asks the server to enter a stage. Returns {ok} or {ok: false, message}.
 func enter_stage(stage_id: String, danger: int = 0) -> Dictionary:
 	if not is_online():
 		return {"ok": false, "message": OFFLINE_TEXT}
-	_stage_reply = {}
-	_send({"t": "enter_stage", "stageId": stage_id, "danger": danger})
-	var waited := 0.0
-	while _stage_reply.is_empty() and waited < STAGE_REPLY_SECONDS and is_online():
-		await get_tree().process_frame
-		waited += get_process_delta_time()
-	if _stage_reply.is_empty():
-		return {"ok": false, "message": "O servidor não respondeu. Tente de novo."}
-	return _stage_reply
+	return await _ask("stage", {"t": "enter_stage", "stageId": stage_id, "danger": danger})
 
 
 func leave_stage() -> void:
@@ -478,15 +547,7 @@ func leave_stage() -> void:
 func revive() -> Dictionary:
 	if not is_online() or in_stage.is_empty():
 		return {"ok": false, "message": "Você não está numa fase online."}
-	_revive_reply = {}
-	_send({"t": "revive"})
-	var waited := 0.0
-	while _revive_reply.is_empty() and waited < STAGE_REPLY_SECONDS and is_online():
-		await get_tree().process_frame
-		waited += get_process_delta_time()
-	if _revive_reply.is_empty():
-		return {"ok": false, "message": "O servidor não respondeu. Tente de novo."}
-	return _revive_reply
+	return await _ask("revive", {"t": "revive"})
 
 
 ## Sends the end of a stage run; the server measures the time itself.
