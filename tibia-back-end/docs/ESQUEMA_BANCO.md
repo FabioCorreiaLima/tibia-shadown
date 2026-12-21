@@ -164,6 +164,14 @@ na hora precisa ser recomeçada. `game_stage`, `game_stage_run`, `game_stage_pro
 `game_stage_open_run` e `home_stage_danger` ficam paradas, sem uso, até serem apagadas.
 Desfazer: `migrations/undo/027_undo.sql`.
 
+**Migração 028** (o save do personagem, ainda não aplicada no Neon): cria
+`home_player_talent`, com os talentos que cada personagem pegou, e copia para ela os talentos
+da vocação dele no save. Magias liberadas no save vão para `home_spellsplayer`. O resto do
+save já tinha lugar: nível, experiência e vocação em `home_player`, mochila e equipamentos nas
+tabelas de itens, ouro em `home_player.balance`. A rota `/players/:id/state` passa a montar o
+save a partir dessas tabelas. `game_player_state` fica parada, sem uso, até ser apagada.
+Desfazer: `migrations/undo/028_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).
@@ -180,8 +188,9 @@ Desfazer: `migrations/undo/027_undo.sql`.
 - Conteúdo do jogo (itens, vocações, magias, talentos, monstros...) vai nas
   tabelas `home_*`. Se faltar algo, crie ou altere uma tabela `home_*`,
   preferindo coluna ou tabela nova a mudar o que já existe.
-- As tabelas `game_*` estão saindo, em etapas: gemas e código de senha já foram para
-  `home_*` (026), fases e histórico também (027); falta o save. Não crie outra `game_*`.
+- Nenhuma tabela `game_*` é mais usada: gemas e código de senha foram para `home_*` na 026,
+  fases e histórico na 027 e o save na 028. As antigas ficam só como cópia até serem apagadas.
+  Não crie outra `game_*`.
 - Antes de qualquer mudança no banco: backup (uma branch no Neon), mostrar ao
   Fabio exatamente o que muda e esperar o sim. A API aplica as migrações ao
   ser publicada.
@@ -195,7 +204,7 @@ home_customuser ─1:1─ home_account ─1:N─ home_player ──> home_vocati
                                           ├─1:1─ home_inventory ─1:N─ home_inventoryitem ──> home_item
                                           ├─1:1─ home_equipment ──> home_equipmentitem ──> home_item
                                           ├─1:N─ home_spellsplayer ──> home_spells
-                                          ├─1:1─ game_player_state
+                                          ├─1:N─ home_player_talent ──> home_talent_node
                                           └─1:N─ home_gold_ledger, home_pvecombatlog ──> home_location (a fase)
 home_city ─1:N─ home_location ─1:N─ home_locationmonster ──> home_monster ─1:N─ home_monsterloot ──> home_item
 home_location ─1:N─ home_npc ─1:1─ home_npcitemssells / home_npcitemsbuys (itens em jsonb)
@@ -215,11 +224,7 @@ Sem uso desde a migração 027: guardam a cópia de antes. Serão apagadas quand
 `game_*` sair.
 
 ### game_player_state
-Save do jogo por personagem, em jsonb. API: game-state.
-- PK(player_id); player_id -> home_player
-```
-player_id bigint!, state jsonb!, updated_at timestamptz!
-```
+Sem uso desde a migração 028: guarda a cópia de antes. Será apagada com as outras `game_*`.
 
 ### game_gem_wallet, game_gem_ledger, game_password_reset
 Sem uso desde a migração 026: guardam a cópia de antes. Serão apagadas quando a última
@@ -302,7 +307,8 @@ id bigint!, name varchar(255)!, image text, spell_words text, prem bool!, mana i
 ```
 
 ### home_spellsplayer
-Magias que cada personagem aprendeu. API: spells.
+Magias que cada personagem aprendeu, além das que a vocação já traz (`status` = aprendida).
+API: spells, game-state.
 - PK(id); player_id -> home_player; spell_id -> home_spells
 ```
 id bigint!, status bool!, player_id bigint!, spell_id bigint!
@@ -589,6 +595,14 @@ está). `aventureiro` é grátis e de todos. Os outros custam gemas
 - PK(game_key)
 ```
 game_key varchar(32)!, title varchar(64)!, price_gems int! (padrão 0), tint varchar(9)! (padrão '#ffffff'), strength real! (padrão 0), game_order int! (padrão 0), status bool! (padrão true)
+```
+
+### home_player_talent
+Os talentos de cada personagem, na ordem em que pegou (migração 028). A API confere a
+árvore, o nível e os pontos sempre que lê ou grava. API: game-state.
+- PK(player_id, talent_key); player_id -> home_player (cascade); talent_key -> home_talent_node
+```
+player_id bigint!, talent_key varchar(64)!, game_order smallint!, created_at timestamptz! (padrão now())
 ```
 
 ### home_player_outfit

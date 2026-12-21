@@ -1,16 +1,19 @@
-import type { GameState, GameStateRepository } from "./game-state.repository.js";
+import type { GameStateRepository } from "./game-state.repository.js";
 
 /** In-memory version for tests. */
 export class InMemoryGameStateRepository implements GameStateRepository {
-  readonly states = new Map<number, GameState>();
+  readonly taken = new Map<number, string[]>();
+  readonly spells = new Map<number, string[]>();
 
-  async find(playerId: number): Promise<GameState | null> {
-    return this.states.get(playerId) ?? null;
+  async talents(playerId: number): Promise<string[]> {
+    return [...(this.taken.get(playerId) ?? [])];
   }
 
-  async save(playerId: number, state: Record<string, unknown>): Promise<GameState> {
-    const saved = { playerId, state, updatedAt: new Date() };
-    this.states.set(playerId, saved);
-    return saved;
+  async saveTalents(playerId: number, talents: string[]): Promise<void> {
+    this.taken.set(playerId, [...talents]);
+  }
+
+  async learnedSpells(playerId: number): Promise<string[]> {
+    return [...(this.spells.get(playerId) ?? [])];
   }
 }

@@ -532,7 +532,7 @@ No Godot, o autoload `ApiClient` (`autoload/api_client.gd`) faz as chamadas:
 
 - a tela de login usa `/auth/login` e o botão "Criar conta" usa `/auth/register`;
 - ao escolher a vocação, o jogo busca ou cria o personagem da conta e carrega o
-  save do servidor (`game_player_state`); se o servidor não tem save, envia o local;
+  save do servidor, montado das tabelas do personagem (nível, talentos, magias);
 - cada `SaveManager.save()` também envia o save ao servidor, alguns segundos depois;
 - a tela de fim de caçada registra a partida em `/players/:id/stages/:stageId/runs`.
 

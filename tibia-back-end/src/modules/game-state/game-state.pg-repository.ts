@@ -1,31 +1,36 @@
-import type { Queryable } from "../../database/pool.js";
-import type { GameState, GameStateRepository } from "./game-state.repository.js";
+import type { Db } from "../../database/pool.js";
+import { withTransaction } from "../../database/pool.js";
+import type { GameStateRepository } from "./game-state.repository.js";
 
 export class PgGameStateRepository implements GameStateRepository {
-  constructor(private readonly db: Queryable) {}
+  constructor(private readonly db: Db) {}
 
-  async find(playerId: number): Promise<GameState | null> {
-    const { rows } = await this.db.query<{ player_id: number; state: Record<string, unknown>; updated_at: Date }>(
-      `select player_id, state, updated_at from game_player_state where player_id = $1`,
-      [playerId],
+  async talents(playerId: number): Promise<string[]> {
+    const { rows } = await this.db.query<{ talent_key: string }>(
+      "select talent_key from home_player_talent where player_id = $1 order by game_order", [playerId],
     );
-    const row = rows[0];
-    return row ? { playerId: row.player_id, state: row.state, updatedAt: row.updated_at } : null;
+    return rows.map((r) => r.talent_key);
   }
 
-  async save(playerId: number, state: Record<string, unknown>): Promise<GameState> {
-    // Update first and insert only if nothing was there, so this works whether
-    // or not the table has a unique constraint on player_id.
-    const json = JSON.stringify(state);
-    const updated = await this.db.query<{ updated_at: Date }>(
-      `update game_player_state set state = $2::jsonb, updated_at = now() where player_id = $1 returning updated_at`,
-      [playerId, json],
+  async saveTalents(playerId: number, talents: string[]): Promise<void> {
+    await withTransaction(this.db, async (client) => {
+      // One save of a character at a time; two at once would mix their lists.
+      await client.query("select 1 from home_player where id = $1 for update", [playerId]);
+      await client.query("delete from home_player_talent where player_id = $1 and talent_key <> all($2::text[])", [playerId, talents]);
+      await client.query(
+        `insert into home_player_talent (player_id, talent_key, game_order)
+         select $1, t.key, t.ord from unnest($2::text[]) with ordinality as t(key, ord)
+         on conflict (player_id, talent_key) do update set game_order = excluded.game_order`,
+        [playerId, talents],
+      );
+    });
+  }
+
+  async learnedSpells(playerId: number): Promise<string[]> {
+    const { rows } = await this.db.query<{ name: string }>(
+      `select s.name from home_spellsplayer sp join home_spells s on s.id = sp.spell_id
+        where sp.player_id = $1 and sp.status order by s.level, s.name`, [playerId],
     );
-    if (updated.rows[0]) return { playerId, state, updatedAt: updated.rows[0].updated_at };
-    const inserted = await this.db.query<{ updated_at: Date }>(
-      `insert into game_player_state (player_id, state, updated_at) values ($1, $2::jsonb, now()) returning updated_at`,
-      [playerId, json],
-    );
-    return { playerId, state, updatedAt: inserted.rows[0]!.updated_at };
+    return rows.map((r) => r.name);
   }
 }
