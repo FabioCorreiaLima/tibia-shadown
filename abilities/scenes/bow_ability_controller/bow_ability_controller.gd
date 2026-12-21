@@ -7,6 +7,10 @@ const KNIGHT_DAMAGE := 6
 const KNIGHT_LOOK := {"cls": "knight"}
 ## Paladin: the archer, with the arrow drawn for the new sprites.
 const PALADIN_ARROW: Texture2D = preload("res://abilities/spells/paladin/effects/arrow.png")
+const ARROW_DAMAGE := 5
+const ARROW_SPEED := 350.0
+## Sorcerer and Druid: damage of each bolt.
+const MAGE_DAMAGE := 8
 const FIRE_RING := Color(1.0, 0.55, 0.2, 0.9)
 const ARROW_SCENE: PackedScene = preload("res://abilities/projectiles/bullet/bullet.tscn")
 const MAGE_ICE_SPELL_SCENE: PackedScene = preload(
@@ -40,38 +44,33 @@ func _on_timer_timeout() -> void:
 		push_error("Cannot spawn a player attack: foreground_layer group was not found.")
 		return
 
-	var class_id := ClassManager.current_class.id
-	if class_id == "knight":
-		_knight_swing(player, target)
-		return
+	match ClassManager.current_class.id:
+		"knight":
+			_knight_swing(player, target)
+		"sorcerer":
+			_mage_bolts(player, target, foreground, "cast_fire", MageIceSpell.FIRE_SHEET, FIRE_RING)
+		"druid":
+			_mage_bolts(player, target, foreground, "cast_ice", MageIceSpell.ICE_SHEET, MageIceSpell.RING_ICE)
+		_:
+			_shoot_arrow(player, target, foreground)
+
+## Sorcerer and Druid: bolts dropped in a cone toward the nearest enemy.
+func _mage_bolts(player: Player, target: Node2D, foreground: Node, sound: String, sheet: String, ring: Color) -> void:
 	player.play_attack(target.global_position)
-	if class_id == "sorcerer" or class_id == "druid":
-		CombatSfx.play(player, "cast_fire" if class_id == "sorcerer" else "cast_ice", player.global_position)
-		# The basic attack drops bolts in a cone toward the nearest enemy. It used
-		# to switch every other shot to a diamond of 60 bolts inside a ring of
-		# 176 px, which covered the whole screen even in the town.
-		var direction := target.global_position - player.global_position
-		var spacing := maxf(24.0, direction.length() / 4.0)
-		var impact_positions := _get_mage_ice_pattern(direction, spacing)
-
-		var ice_spell := MAGE_ICE_SPELL_SCENE.instantiate() as MageIceSpell
-		if ice_spell == null:
-			push_error("Could not instantiate the mage's ice spell.")
-			return
-		ice_spell.configure(
-			impact_positions,
-			8,
-			{},
-			1.0,
-			0.0,
-			0.0,
-			MageIceSpell.FIRE_SHEET if class_id == "sorcerer" else MageIceSpell.ICE_SHEET,
-			FIRE_RING if class_id == "sorcerer" else MageIceSpell.RING_ICE
-		)
-		foreground.add_child(ice_spell)
-		ice_spell.global_position = player.global_position
+	CombatSfx.play(player, sound, player.global_position)
+	var direction := target.global_position - player.global_position
+	var spacing := maxf(24.0, direction.length() / 4.0)
+	var spell := MAGE_ICE_SPELL_SCENE.instantiate() as MageIceSpell
+	if spell == null:
+		push_error("Could not instantiate the mage's ice spell.")
 		return
+	spell.configure(_get_mage_ice_pattern(direction, spacing), MAGE_DAMAGE, {}, 1.0, 0.0, 0.0, sheet, ring)
+	foreground.add_child(spell)
+	spell.global_position = player.global_position
 
+## Paladin: one arrow at the nearest enemy.
+func _shoot_arrow(player: Player, target: Node2D, foreground: Node) -> void:
+	player.play_attack(target.global_position)
 	var arrow := ARROW_SCENE.instantiate() as Bullet
 	foreground.add_child(arrow)
 	var arrow_texture := arrow.get_node_or_null("Visuals/Texture") as Sprite2D
@@ -80,10 +79,8 @@ func _on_timer_timeout() -> void:
 		arrow_texture.scale = Vector2.ONE
 		arrow_texture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	arrow.global_position = player.global_position + Vector2(0, -20)
-	var damage := 5
-	var projectile_speed := 350.0
-	arrow.speed = projectile_speed
-	arrow.launch(target.global_position - arrow.global_position, damage)
+	arrow.speed = ARROW_SPEED
+	arrow.launch(target.global_position - arrow.global_position, ARROW_DAMAGE)
 	arrow.hit_sound = "arrow_hit"
 	CombatSfx.play(player, "bow_release", player.global_position)
 

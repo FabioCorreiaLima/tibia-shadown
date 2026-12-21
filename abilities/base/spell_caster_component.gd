@@ -70,42 +70,50 @@ func cast_spell(spell: SpellData, target: Node2D = null) -> bool:
 		push_error("Spell '%s' has no effect scene." % spell.spell_name)
 		return false
 
-	var resolved_target := target
-	if spell.cast_type in [SpellData.CastType.BUFF, SpellData.CastType.STANCE]:
-		resolved_target = caster
-	elif spell.heal_amount > 0.0 and resolved_target == null:
-		resolved_target = caster
-	elif resolved_target == null:
-		resolved_target = _find_nearest_target()
-	if spell.cast_type in NEEDS_TARGET and resolved_target == null:
-		return false
-	if spell.cast_type in NEEDS_TARGET \
-	and resolved_target != caster \
-	and caster.global_position.distance_to(resolved_target.global_position) > maximum_target_distance:
+	var aim := _resolve_target(spell, target)
+	if spell.cast_type in NEEDS_TARGET and not _in_reach(aim):
 		return false
 	if not caster.spend_mana(spell.mana_cost):
 		return false
-
 	# The cast sound, picked by how the spell is cast and its element.
 	CombatSfx.play(caster, CombatSfx.cast_sound(spell), caster.global_position,
 		0.0 if caster.is_in_group(Groups.PLAYER) else CombatSfx.ENEMY_OFFSET_DB)
-	
-	var effect := spell.effect_scene.instantiate() as SpellEffect
-	if effect == null:
-		caster.restore_mana(spell.mana_cost)
-		push_error("Spell '%s' effect scene must have a SpellEffect root." % spell.spell_name)
-		return false
 	_cooldown_remaining[spell] = spell.cooldown
+	if not _spawn_effect(spell, aim):
+		_cooldown_remaining.erase(spell)
+		caster.restore_mana(spell.mana_cost)
+		return false
+	return true
+
+## Who the spell goes to: buffs always the caster, heals the caster when nobody
+## was given, and the rest the nearest enemy.
+func _resolve_target(spell: SpellData, target: Node2D) -> Node2D:
+	if spell.cast_type in [SpellData.CastType.BUFF, SpellData.CastType.STANCE]:
+		return caster
+	if target != null:
+		return target
+	return caster if spell.heal_amount > 0.0 else _find_nearest_target()
+
+func _in_reach(target: Node2D) -> bool:
+	if target == null:
+		return false
+	return target == caster \
+		or caster.global_position.distance_to(target.global_position) <= maximum_target_distance
+
+## Puts the spell's effect in the scene. False (with an error) when it cannot.
+func _spawn_effect(spell: SpellData, target: Node2D) -> bool:
 	var scene_root := get_tree().current_scene
 	if scene_root == null:
-		caster.restore_mana(spell.mana_cost)
-		_cooldown_remaining.erase(spell)
 		push_error("Cannot cast a spell without an active scene.")
 		return false
-	effect.configure(spell, caster, resolved_target, target_group)
+	var effect := spell.effect_scene.instantiate() as SpellEffect
+	if effect == null:
+		push_error("Spell '%s' effect scene must have a SpellEffect root." % spell.spell_name)
+		return false
+	effect.configure(spell, caster, target, target_group)
 	scene_root.add_child(effect)
 	if spell.cast_type == SpellData.CastType.PROJECTILE and spell.projectile_count > 1:
-		_fire_extra_shots(spell, resolved_target, scene_root)
+		_fire_extra_shots(spell, target, scene_root)
 	return true
 
 ## The other shots of a PROJECTILE spell with projectile_count > 1: each goes

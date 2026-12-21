@@ -39,6 +39,16 @@ const SpellBarScript = preload("res://ui/scenes/stage_spell_bar.gd")
 func _ready() -> void:
 	_build_responsive_hud_if_needed()
 
+	_connect_player()
+	_connect_stage_charge()
+	_connect_experience()
+	_connect_arena_time()
+	_connect_counts()
+	if pause_button != null:
+		pause_button.pressed.connect(_on_pause_pressed)
+
+
+func _connect_player() -> void:
 	_player = get_tree().get_first_node_in_group(Groups.PLAYER) as Node2D
 	if _player != null:
 		_health_component = _player.get_node_or_null("HealthComponent") as HealthComponent
@@ -52,8 +62,10 @@ func _ready() -> void:
 		_set_portrait()
 		_refresh_stats.call_deferred()
 
-	# In a stage the wide bar is the spell charge: it fills from the
-	# experience monsters drop and opens the spell choice when full.
+
+## In a stage the wide bar is the spell charge: it fills from the
+## experience monsters drop and opens the spell choice when full.
+func _connect_stage_charge() -> void:
 	_stage_charge = get_tree().get_first_node_in_group(Groups.STAGE_CHARGE)
 	if _stage_charge != null and xp_bar != null:
 		_stage_charge.charge_updated.connect(_on_charge_updated)
@@ -63,23 +75,32 @@ func _ready() -> void:
 			_stage_charge.spell_book_ready.connect(_on_spell_book_ready)
 		if _stage_charge.get("spell_book") != null:
 			_on_spell_book_ready(_stage_charge.spell_book)
-	_experience_manager = get_tree().get_first_node_in_group(Groups.EXPERIENCE_MANAGER) as ExperienceManager
+
+
+## Outside a stage the wide bar is the character's experience.
+func _connect_experience() -> void:
 	if _stage_charge != null:
-		_experience_manager = null
-	elif _experience_manager == null:
+		return
+	_experience_manager = get_tree().get_first_node_in_group(Groups.EXPERIENCE_MANAGER) as ExperienceManager
+	if _experience_manager == null:
 		_experience_manager = get_node_or_null("/root/ExperienceManager") as ExperienceManager
 	if _experience_manager != null:
 		_experience_manager.experience_updated.connect(_on_xp_updated)
 		_refresh_xp()
-	elif xp_bar != null and _stage_charge == null:
+	elif xp_bar != null:
 		xp_bar.visible = false
 
+
+func _connect_arena_time() -> void:
 	_arena_time_manager = get_tree().get_first_node_in_group(Groups.ARENA_TIME_MANAGER) as ArenaTimeManager
 	if _arena_time_manager == null:
 		_arena_time_manager = get_node_or_null("/root/ArenaTimeManager") as ArenaTimeManager
 	if _arena_time_manager != null:
 		_refresh_time()
 
+
+## Kills, gold, gems and level.
+func _connect_counts() -> void:
 	var events := get_node_or_null("/root/GameEvents")
 	if events != null and events.has_signal("enemy_killed"):
 		events.enemy_killed.connect(_refresh_counts)
@@ -89,9 +110,6 @@ func _ready() -> void:
 	_refresh_counts()
 	if _level_label != null:
 		_level_label.text = str(_character_level())
-
-	if pause_button != null:
-		pause_button.pressed.connect(_on_pause_pressed)
 
 
 ## Top of the screen, in the spirit of mobile hunting games:

@@ -6,6 +6,7 @@ class_name TrainingDummy
 
 const WINDOW_SECONDS := 5.0
 const FLOATING_TEXT := preload("res://ui/scenes/floating_text.tscn")
+const WOOD := Color("#6B4A2B")
 
 var _hits: Array = []   # [time, amount]
 var _total_label: Label
@@ -32,30 +33,31 @@ func _build_body() -> void:
 	_body.name = "Visuals"
 	add_child(_body)
 	visual_root = _body
-	var post := Polygon2D.new()
-	post.color = Color("#6B4A2B")
-	post.polygon = PackedVector2Array([Vector2(-2, -6), Vector2(2, -6), Vector2(2, 10), Vector2(-2, 10)])
-	_body.add_child(post)
-	var arms := Polygon2D.new()
-	arms.color = Color("#6B4A2B")
-	arms.polygon = PackedVector2Array([Vector2(-12, -14), Vector2(12, -14), Vector2(12, -11), Vector2(-12, -11)])
-	_body.add_child(arms)
-	var straw := Polygon2D.new()
-	straw.color = Color("#D9B45A")
-	straw.polygon = PackedVector2Array([Vector2(-7, -20), Vector2(7, -20), Vector2(8, -4), Vector2(-8, -4)])
-	_body.add_child(straw)
-	var head := Polygon2D.new()
-	head.color = Color("#E7CB7C")
-	var points := PackedVector2Array()
+	_add_part(WOOD, _box(-2, -6, 2, 10)) # post
+	_add_part(WOOD, _box(-12, -14, 12, -11)) # arms
+	_add_part(Color("#D9B45A"), PackedVector2Array([Vector2(-7, -20), Vector2(7, -20), Vector2(8, -4), Vector2(-8, -4)])) # straw
+	var head := PackedVector2Array()
 	for i in 12:
-		points.append(Vector2.from_angle(TAU * i / 12.0) * 5.0 + Vector2(0, -25))
-	head.polygon = points
-	_body.add_child(head)
-	var mark := Polygon2D.new()
-	mark.color = Color("#B23A2E")
-	mark.polygon = PackedVector2Array([Vector2(-2, -14), Vector2(2, -14), Vector2(2, -10), Vector2(-2, -10)])
-	_body.add_child(mark)
+		head.append(Vector2.from_angle(TAU * i / 12.0) * 5.0 + Vector2(0, -25))
+	_add_part(Color("#E7CB7C"), head)
+	_add_part(Color("#B23A2E"), _box(-2, -14, 2, -10)) # target mark
+	_build_collision()
+	_build_total_label()
+	_refresh_total()
 
+
+func _add_part(color: Color, points: PackedVector2Array) -> void:
+	var part := Polygon2D.new()
+	part.color = color
+	part.polygon = points
+	_body.add_child(part)
+
+
+func _box(left: float, top: float, right: float, bottom: float) -> PackedVector2Array:
+	return PackedVector2Array([Vector2(left, top), Vector2(right, top), Vector2(right, bottom), Vector2(left, bottom)])
+
+
+func _build_collision() -> void:
 	var shape := CircleShape2D.new()
 	shape.radius = 8.0
 	var col := CollisionShape2D.new()
@@ -76,6 +78,9 @@ func _build_body() -> void:
 	hurt.area_entered.connect(_on_area_entered)
 	add_child(hurt)
 
+
+## The damage added up, floating over the dummy.
+func _build_total_label() -> void:
 	_total_label = Label.new()
 	_total_label.name = "DamageTotal"
 	_total_label.add_theme_font_size_override("font_size", 14)
@@ -88,7 +93,6 @@ func _build_body() -> void:
 	_total_label.position = Vector2(-50, -46)
 	_total_label.z_index = 20
 	add_child(_total_label)
-	_refresh_total()
 
 
 func _on_area_entered(area: Area2D) -> void:
