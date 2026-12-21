@@ -2,7 +2,6 @@ extends Node
 
 @export var end_screen_scene: PackedScene
 @export var game_hud_scene: PackedScene
-@export var dual_screen_scene: PackedScene
 
 @onready var player: Player = %Player
 
@@ -42,10 +41,6 @@ func _setup_game_hud() -> void:
 	# so hide the older widgets instead of drawing them twice.
 	$ArenaTimeUI.visible = false
 	$ExperienceBar.visible = false
-
-	if dual_screen_scene != null:
-		var dual = dual_screen_scene.instantiate()
-		add_child(dual)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed('pause'):
