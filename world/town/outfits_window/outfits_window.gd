@@ -32,7 +32,7 @@ static func enchantment_effect_text(rule: Dictionary) -> String:
 ## Outfits from the traveler Caio: each one is bought once with gems and can be
 ## worn again at any time. They only change the colors of the clothes.
 func open_outfits() -> void:
-	var modal: Dictionary = _hub._modal("Trajes", "Viajante Caio trouxe tecidos de todas as terras do portal", Vector2(560, 660))
+	var modal: Dictionary = _hub.open_modal("Trajes", "Viajante Caio trouxe tecidos de todas as terras do portal", Vector2(560, 660))
 	var body: VBoxContainer = modal["body"]
 	var gems_label := PixelUI.make_label("", 15, PixelUI.GOLD, false)
 	gems_label.name = "OutfitGems"
@@ -115,7 +115,7 @@ static func outfit_error_text(code: String) -> String:
 
 func open_enchantments(shell: Dictionary) -> void:
 	shell["close"].call()
-	var modal: Dictionary = _hub._modal("Encantamentos", "Maga Selene encanta a arma ou a armadura que você veste", Vector2(560, 660))
+	var modal: Dictionary = _hub.open_modal("Encantamentos", "Maga Selene encanta a arma ou a armadura que você veste", Vector2(560, 660))
 	var body: VBoxContainer = modal["body"]
 	var gems_label := PixelUI.make_label("", 15, PixelUI.GOLD, false)
 	gems_label.name = "EnchantGold"

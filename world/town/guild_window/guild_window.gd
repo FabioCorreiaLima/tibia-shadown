@@ -34,7 +34,7 @@ static func guild_error_text(code: String) -> String:
 
 
 func open_guild() -> void:
-	var shell: Dictionary = _hub._modal("Guilda", "", Vector2(560, 760))
+	var shell: Dictionary = _hub.open_modal("Guilda", "", Vector2(560, 760))
 	_guild_body = shell["body"]
 	_guild_body.name = "GuildBody"
 	_guild_body.add_child(PixelUI.make_label("Carregando...", 15, PixelUI.MUTED_TEXT, false))

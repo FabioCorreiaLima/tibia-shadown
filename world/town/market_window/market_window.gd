@@ -39,7 +39,7 @@ static func market_error_text(code: String) -> String:
 
 ## Opens the market on "buy", "sell" or "mine".
 func open_market(view: String = "buy") -> void:
-	var shell: Dictionary = _hub._modal("Mercado dos jogadores", "Compre e venda itens por ouro ou gemas", Vector2(580, 800))
+	var shell: Dictionary = _hub.open_modal("Mercado dos jogadores", "Compre e venda itens por ouro ou gemas", Vector2(580, 800))
 	var body: VBoxContainer = shell["body"]
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 6)

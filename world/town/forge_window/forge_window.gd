@@ -43,7 +43,7 @@ static func forge_error_text(code: String) -> String:
 
 func open_forge(shell: Dictionary) -> void:
 	shell["close"].call()
-	var forge: Dictionary = _hub._modal("Forja", "Ferreira Tália sobe o nível do que você veste", Vector2(540, 680))
+	var forge: Dictionary = _hub.open_modal("Forja", "Ferreira Tália sobe o nível do que você veste", Vector2(540, 680))
 	var body: VBoxContainer = forge["body"]
 	var gems_label := PixelUI.make_label("", 15, PixelUI.GOLD, false)
 	gems_label.name = "ForgeGold"

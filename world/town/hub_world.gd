@@ -449,7 +449,7 @@ func open_npc(npc_id: String) -> void:
 	var data := _npc_data(npc_id)
 	if data.is_empty():
 		return
-	var shell := _modal(str(data["name"]), "", Vector2(520, 420))
+	var shell := open_modal(str(data["name"]), "", Vector2(520, 420))
 	var body: VBoxContainer = shell["body"]
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
@@ -517,7 +517,7 @@ func open_npc(npc_id: String) -> void:
 		body.add_child(btn)
 
 
-func _modal(title: String, subtitle: String, max_size: Vector2) -> Dictionary:
+func open_modal(title: String, subtitle: String, max_size: Vector2) -> Dictionary:
 	var shell := WorldUI.open_modal(self, title, subtitle, max_size)
 	_modal_open = true
 	shell["layer"].tree_exited.connect(func() -> void: _modal_open = false)
@@ -553,26 +553,6 @@ func _open_profile() -> void:
 
 func _open_talents() -> void:
 	_open_screen(TALENT_SCREEN)
-
-
-func _on_daily_creature(creature: Dictionary) -> void:
-	_town_hud.on_daily_creature(creature)
-
-
-func _on_timed_events(events: Dictionary) -> void:
-	_town_hud.on_timed_events(events)
-
-
-func _on_daily_boss(boss: Dictionary) -> void:
-	_town_hud.on_daily_boss(boss)
-
-
-func _multiplier_text(value: float) -> String:
-	return str(int(value)) if is_equal_approx(value, roundf(value)) else "%.1f" % value
-
-
-func _on_gems_changed(gems: int) -> void:
-	_town_hud.on_gems_changed(gems)
 
 
 func _open_missions(shell: Dictionary) -> void:
@@ -881,7 +861,7 @@ func _refresh_chat() -> void:
 	_town_hud.refresh_chat()
 
 
-func _notice(message: String) -> void:
+func notice(message: String) -> void:
 	_town_hud.notice(message)
 
 
@@ -889,7 +869,7 @@ func _on_raid_reward(gold: int, gems: int) -> void:
 	var text := "Pela invasão: %d de ouro" % gold
 	if gems > 0:
 		text += " e %d gemas" % gems
-	_notice(text)
+	notice(text)
 
 
 func _toast(message: String) -> void:

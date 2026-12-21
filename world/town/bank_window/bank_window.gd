@@ -13,7 +13,7 @@ func _init(hub: Node) -> void:
 
 func open_bank(shell: Dictionary) -> void:
 	shell["close"].call()
-	var bank: Dictionary = _hub._modal("Banco", "", Vector2(480, 560))
+	var bank: Dictionary = _hub.open_modal("Banco", "", Vector2(480, 560))
 	var body: VBoxContainer = bank["body"]
 	var info := PixelUI.make_label("", 17, PixelUI.LIGHT_TEXT, true)
 	info.name = "BankInfo"

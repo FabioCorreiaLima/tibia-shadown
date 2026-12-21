@@ -15,7 +15,7 @@ const CHAT_CHANNELS := [["global", "Global"], ["guild", "Guilda"]]
 
 
 func open_chat(channel: String = "global") -> void:
-	var shell: Dictionary = _hub._modal("Chat", "", Vector2(520, 720))
+	var shell: Dictionary = _hub.open_modal("Chat", "", Vector2(520, 720))
 	var body: VBoxContainer = shell["body"]
 	var tabs := HBoxContainer.new()
 	tabs.name = "ChatTabs"

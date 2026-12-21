@@ -13,7 +13,7 @@ func _init(hub: Node) -> void:
 
 func open_bestiary(shell: Dictionary) -> void:
 	shell["close"].call()
-	var book: Dictionary = _hub._modal("Chefões", "O que o Caçador Davi já enfrentou", Vector2(620, 820))
+	var book: Dictionary = _hub.open_modal("Chefões", "O que o Caçador Davi já enfrentou", Vector2(620, 820))
 	var body: VBoxContainer = book["body"]
 	var scroll := ScrollContainer.new()
 	scroll.name = "BestiaryList"

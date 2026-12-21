@@ -16,7 +16,7 @@ func _init(hub: Node) -> void:
 ## The portal has one button per kind of trip: Caçar for the hunting
 ## grounds, and Desafio once stages of that kind exist.
 func open_portal(mode: String = "hunt") -> void:
-	var shell: Dictionary = _hub._modal("Portal", "Escolha para onde ir", Vector2(560, 760))
+	var shell: Dictionary = _hub.open_modal("Portal", "Escolha para onde ir", Vector2(560, 760))
 	var body: VBoxContainer = shell["body"]
 	var modes := portal_modes()
 	if modes.size() > 1:
