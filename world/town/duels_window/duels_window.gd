@@ -31,7 +31,7 @@ func open_duel_invite(player_id: int) -> void:
 	var state: Dictionary = NetworkManager.remote_players.get(player_id, {})
 	if state.is_empty():
 		return
-	var shell: Dictionary = _hub._modal("Duelo ranqueado", "", Vector2(480, 380))
+	var shell: Dictionary = _hub.open_modal("Duelo ranqueado", "", Vector2(480, 380))
 	var body: VBoxContainer = shell["body"]
 	body.add_child(PixelUI.make_label("Desafiar %s, nível %d, para um duelo ranqueado?" % [str(state.get("name", "")), int(state.get("level", 1))], 15, PixelUI.LIGHT_TEXT, true))
 	body.add_child(PixelUI.make_label("O servidor faz a luta com o nível e o que cada um veste. Quem vence ganha 3 pontos na temporada e 20 de ouro.", 13, PixelUI.MUTED_TEXT, true))
@@ -46,7 +46,7 @@ func open_duel_invite(player_id: int) -> void:
 
 func on_duel_invited(from_id: int, from_name: String, level: int, seconds: float) -> void:
 	_close_duel_invite()
-	var shell: Dictionary = _hub._modal("Convite de duelo", "", Vector2(480, 380))
+	var shell: Dictionary = _hub.open_modal("Convite de duelo", "", Vector2(480, 380))
 	_duel_invite_shell = shell
 	_duel_invite_from = from_id
 	var body: VBoxContainer = shell["body"]
@@ -85,13 +85,13 @@ func on_duel_cancelled(from_id: int) -> void:
 
 func on_duel_declined(_by_id: int, by_name: String, reason: String) -> void:
 	var text := str(DUEL_REASONS.get(reason, "O duelo não aconteceu."))
-	_hub._notice(text % by_name if text.contains("%s") else text)
+	_hub.notice(text % by_name if text.contains("%s") else text)
 
 
 ## Plays back a duel the server fought and shows the result.
 func show_duel_result(duel: Dictionary) -> Node:
 	_close_duel_invite()
-	var shell: Dictionary = _hub._modal("Duelo ranqueado", "", Vector2(520, 520))
+	var shell: Dictionary = _hub.open_modal("Duelo ranqueado", "", Vector2(520, 520))
 	var replay := DuelReplay.new()
 	replay.name = "DuelReplay"
 	replay.setup(duel, int(ApiClient.active_player.get("id", 0)) if ApiClient.has_active_player() else 0)
@@ -111,7 +111,7 @@ func show_duel_result(duel: Dictionary) -> Node:
 
 ## The season's duel table, the character's place and latest duels (Mestra Iara).
 func open_duels() -> void:
-	var shell: Dictionary = _hub._modal("Duelos ranqueados", "Temporada do mês", Vector2(560, 800))
+	var shell: Dictionary = _hub.open_modal("Duelos ranqueados", "Temporada do mês", Vector2(560, 800))
 	_duels_body = shell["body"]
 	_duels_body.add_child(PixelUI.make_label("Chegue perto de outro jogador na cidade e toque em Desafiar.", 13, PixelUI.MUTED_TEXT, true))
 	var mine_label := PixelUI.make_label("", 14, PixelUI.GOLD, true)
