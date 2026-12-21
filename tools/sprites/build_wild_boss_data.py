@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the spells, phases and BossData resources for the five wild-stage bosses.
+"""Writes the spells, phases and BossData resources for the wild-stage bosses.
 
 Run from the repository root:  python3 tools/sprites/build_wild_boss_data.py
 """
@@ -8,6 +8,18 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from build_boss_data import boss, phase, spell  # noqa: E402
+
+# Abyssal Behemoth — lich inferno
+a = spell("abyssal_claw", "Garra Abissal", "TARGET", "PHYSICAL", 16, 1.6, 0.3, 58)
+b = spell("hell_ember", "Brasa Infernal", "PROJECTILE", "FIRE", 14, 1.8, 1.2, 14, 340)
+c = spell("blood_burst", "Explosão de Sangue", "AREA", "DEATH", 24, 5.5, 0.7, 140)
+d = spell("abyss_roar", "Rugido do Abismo", "WAVE", "FIRE", 22, 8.0, 1.0, 230)
+ph = [phase("abyssal_behemoth", 1, "Devorador de Almas", 1.0, 1.0, 1.0, [a, b]),
+      phase("abyssal_behemoth", 2, "Sangue fervente", 0.6, 1.2, 1.2, [a, b, c]),
+      phase("abyssal_behemoth", 3, "Fúria do abismo", 0.3, 1.45, 1.35, [a, b, c, d])]
+boss("abyssal_behemoth", "Behemoth Abissal", "Devorador de Almas do Inferno de Lich",
+     "O lich abriu o chão do salão para buscar mais fogo e acordou o que dormia embaixo. As placas dele racham em brasa quando se irrita, e o sangue que espirra delas queima.",
+     "lich_inferno", 2800.0, 34.0, 5.0, 200.0, 1.3, 1800.0, [], 1.0, ph)
 
 # Dune Scarab — dune oasis
 a = spell("horn_charge", "Chifrada", "TARGET", "PHYSICAL", 20, 1.6, 0.3, 44)

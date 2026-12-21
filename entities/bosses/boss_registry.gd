@@ -4,6 +4,7 @@ class_name BossRegistry
 ## EnemyManager.data_boss at one of these files.
 
 const BOSSES := [
+	"res://entities/bosses/data/abyssal_behemoth.tres",
 	"res://entities/bosses/data/thorn_matriarch.tres",
 	"res://entities/bosses/data/crowned_beholder.tres",
 	"res://entities/bosses/data/glacial_colossus.tres",
@@ -42,8 +43,6 @@ static func find(boss_id: String) -> BossData:
 
 ## The boss that ends this stage, or null.
 static func for_stage(stage: Dictionary) -> BossData:
-	if stage.has("boss"):
-		return find(str(stage["boss"]))
 	for boss in all():
 		if boss.stage_id == str(stage.get("id", "")):
 			return boss
