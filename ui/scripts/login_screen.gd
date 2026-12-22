@@ -149,7 +149,6 @@ func _on_registered(character: Dictionary) -> void:
 	if character.is_empty():
 		_go_to(CHARACTER_SELECT_SCENE)
 		return
-	get_tree().root.set_meta("selected_character", character)
 	_go_to(HUB_SCENE)
 
 
