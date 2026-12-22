@@ -7,7 +7,7 @@ signal back_pressed
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const WIDE_LAYOUT := 700.0
 
-var _currency_label: Label = null
+var _currency_label: Label
 var _layout: BoxContainer
 var _list: GridContainer
 var _detail_holder: VBoxContainer
@@ -25,7 +25,7 @@ var _only_level: CheckBox
 
 
 func _ready() -> void:
-	var shell := PixelUI.create_modal_shell(self, ItemDatabase.merchant_name(merchant) if not merchant.is_empty() else "Mercado", _on_back, Vector2.INF, " ")
+	var shell := PixelUI.create_modal_shell(self, ItemDatabase.merchant_name(merchant) if not merchant.is_empty() else "Mercado", back_pressed.emit, Vector2.INF, " ")
 	_currency_label = shell["subtitle"]
 	PixelUI.put_icon_before("gold", _currency_label)
 	_panel = shell["panel"]
@@ -37,10 +37,6 @@ func _ready() -> void:
 	_build_list_and_detail(body)
 
 	PlayerInventory.changed.connect(_refresh)
-	tree_exiting.connect(func() -> void:
-		if PlayerInventory.changed.is_connected(_refresh):
-			PlayerInventory.changed.disconnect(_refresh)
-	)
 	_panel.resized.connect(_apply_layout)
 	_apply_layout()
 	_refresh()
@@ -121,15 +117,6 @@ func _build_list_and_detail(body: VBoxContainer) -> void:
 	_layout.add_child(_detail_holder)
 
 
-func _currency() -> int:
-	return PlayerInventory.gold()
-
-
-func _refresh_currency() -> void:
-	if _currency_label != null:
-		_currency_label.text = "Seu ouro: %d" % _currency()
-
-
 func _apply_layout() -> void:
 	var wide := _panel.size.x >= WIDE_LAYOUT
 	_layout.vertical = not wide
@@ -193,66 +180,60 @@ func _passes_filters(item_id: String) -> bool:
 
 
 func _refresh() -> void:
-	_refresh_currency()
+	_currency_label.text = "Seu ouro: %d" % PlayerInventory.gold()
 	for key in _tab_buttons:
 		FantasySkin.apply_button(_tab_buttons[key], "gold" if key == _mode else "red", 16)
 	for key in _category_buttons:
 		FantasySkin.apply_button(_category_buttons[key], "gold" if key == _category else "navy", 13)
-	for child in _list.get_children():
-		child.queue_free()
-	var entries := _entries()
 	if _mode == "sell" and _selected_index >= PlayerInventory.bag.size():
 		_selected_index = -1
 		_selected_id = ""
+	_refresh_list()
+	_refresh_detail()
+
+
+func _refresh_list() -> void:
+	for child in _list.get_children():
+		child.queue_free()
+	var entries := _entries()
 	for entry in entries:
-		var item := ItemDatabase.get_item(entry["id"])
-		var price := int(item.get("price" if _mode == "buy" else "sell", 0))
+		var price := int(ItemDatabase.get_item(entry["id"]).get("price" if _mode == "buy" else "sell", 0))
 		var selected: bool = entry["id"] == _selected_id if _mode == "buy" else int(entry["index"]) == _selected_index
 		var card := ItemCard.listing(entry["id"], int(entry["qty"]), str(price), selected, _select.bind(entry["id"], int(entry["index"])))
 		card.name = "Item_%s" % entry["id"]
 		_list.add_child(card)
 	if entries.is_empty():
-		_list.add_child(PixelUI.make_label(
-			"Nada para vender nesta categoria." if _mode == "sell" else "Sem itens nesta categoria.",
-			14, PixelUI.MUTED_TEXT, true
-		))
-	_refresh_detail()
+		var text := "Nada para vender nesta categoria." if _mode == "sell" else "Sem itens nesta categoria."
+		_list.add_child(PixelUI.make_label(text, 14, PixelUI.MUTED_TEXT, true))
 
 
 func _refresh_detail() -> void:
 	for child in _detail_holder.get_children():
 		child.queue_free()
 	if _selected_id.is_empty():
-		var hint := PanelContainer.new()
-		hint.add_theme_stylebox_override("panel", FantasySkin.card_style(true))
-		hint.add_child(PixelUI.make_label(
-			"Escolha um item para ver os atributos e o preço." if _mode == "buy" else "Escolha um item da sua bolsa para vender.",
-			14, PixelUI.MUTED_TEXT, true
-		))
-		_detail_holder.add_child(hint)
-		return
-	var item := ItemDatabase.get_item(_selected_id)
-	var actions := []
-	var note := ""
-	if _mode == "buy":
-		var price := int(item.get("price", 0))
-		var owned := PlayerInventory.count_of(_selected_id)
-		if owned > 0:
-			note = "Você tem %d na bolsa." % owned
-		actions.append({
-			"label": "Comprar por %d" % price, "kind": "green", "name": "BuyButton", "price_icon": "gold",
-			"callback": _buy.bind(_selected_id), "disabled": _currency() < price,
-		})
+		_detail_holder.add_child(ItemCard.hint("Escolha um item para ver os atributos e o preço." if _mode == "buy" else "Escolha um item da sua bolsa para vender."))
+	elif _mode == "buy":
+		_detail_holder.add_child(_buying_card())
 	else:
-		var value := int(item.get("sell", 0))
-		actions.append({
-			"label": "Vender por %d" % value, "kind": "gold", "name": "SellButton", "price_icon": "gold",
-			"callback": _sell.bind(_selected_index),
-		})
-	var qty := 1
-	if _mode == "sell" and _selected_index >= 0 and _selected_index < PlayerInventory.bag.size():
-		qty = int(PlayerInventory.bag[_selected_index]["qty"])
-	_detail_holder.add_child(ItemCard.detail(_selected_id, qty, actions, note))
+		_detail_holder.add_child(_selling_card())
+
+
+func _buying_card() -> PanelContainer:
+	var price := int(ItemDatabase.get_item(_selected_id).get("price", 0))
+	var owned := PlayerInventory.count_of(_selected_id)
+	var action := {
+		"label": "Comprar por %d" % price, "kind": "green", "name": "BuyButton", "price_icon": "gold",
+		"callback": _buy.bind(_selected_id), "disabled": PlayerInventory.gold() < price,
+	}
+	return ItemCard.detail(_selected_id, 1, [action], "Você tem %d na bolsa." % owned if owned > 0 else "")
+
+
+func _selling_card() -> PanelContainer:
+	var action := {
+		"label": "Vender por %d" % int(ItemDatabase.get_item(_selected_id).get("sell", 0)), "kind": "gold", "name": "SellButton",
+		"price_icon": "gold", "callback": _sell.bind(_selected_index),
+	}
+	return ItemCard.detail(_selected_id, int(PlayerInventory.bag[_selected_index]["qty"]), [action])
 
 
 func _select(item_id: String, index: int) -> void:
@@ -288,6 +269,3 @@ func _sell(index: int) -> void:
 		_selected_index = -1
 	_refresh()
 
-
-func _on_back() -> void:
-	back_pressed.emit()

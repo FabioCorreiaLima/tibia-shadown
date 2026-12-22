@@ -5,7 +5,7 @@ ficam fora dele.
 
 | Pacote | Autor | Onde aparece | Licença |
 |---|---|---|---|
-| Free Pixel Projectiles, Fire and Elemental Effects, Spell Effects, Barriers and Shields, Status Auras and Buffs | Mira Forge | `effects/sprites/spells/` | Livre em jogos, pode editar; não pode redistribuir como pacote de arte |
+| Free Pixel Projectiles, Fire and Elemental Effects, Spell Effects, Barriers and Shields, Status Auras and Buffs, Portals and Runes | Mira Forge | `effects/sprites/spells/`, `effects/sprites/portals/` | Livre em jogos, pode editar; não pode redistribuir como pacote de arte |
 | Evil Wizard 2 | autor indicado no pacote | `entities/bosses/sprites/evilwizard.png` | CC0 |
 | Free Vampire 4-Direction Pixel Character (208004) | CraftPix | vampiro, vampiro nobre e lorde vampiro | Licença de arquivos grátis da CraftPix, a conferir no site |
 | Free Forest Objects (505052), Free Top-Down Ruins (934618), Free Ruined Temple (160005), Free Undead Tileset (695666), Free Cursed Land (958568) | CraftPix | `world/stages/wild/art/`, `world/prefabs/props/art/` | Licença de arquivos grátis da CraftPix, a conferir no site |

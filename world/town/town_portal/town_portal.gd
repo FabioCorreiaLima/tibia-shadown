@@ -9,7 +9,6 @@ signal departed(scene_path: String, stage_id: String, danger: int)
 ## The player walked away, so the trip was cancelled.
 signal walked_away
 
-const PORTAL_TEXTURE := preload("res://world/town/art/portal.png")
 ## Seconds between choosing a hunt and going through the portal. Walking
 ## away from the portal or pressing Cancelar stops it.
 const DEPARTURE_SECONDS := 3.0
@@ -17,6 +16,7 @@ const DEPARTURE_REACH := 140.0
 
 var _player: Node2D
 var _departures: PortalDepartures
+var _gate: PortalGate
 var _trip: Dictionary = {}   # {scene, id, danger} while the local countdown runs
 
 
@@ -35,6 +35,8 @@ func begin_departure(stage: Dictionary, danger: int, player_name: String) -> voi
 		return
 	_trip = {"scene": str(stage["scene"]), "id": str(stage["id"]), "danger": danger}
 	_departures.show_countdown(PortalDepartures.LOCAL_ID, player_name, str(stage["title"]), DEPARTURE_SECONDS)
+	_gate.show_theme(StageRegistry.portal_theme(_trip["id"]))
+	_gate.light_runes(DEPARTURE_SECONDS)
 	NetworkManager.send_portal_countdown(_trip["id"])
 
 
@@ -42,7 +44,13 @@ func cancel_departure() -> void:
 	if not is_departing():
 		return
 	_clear_trip()
+	rest()
 	NetworkManager.send_portal_cancel()
+
+
+## Back to its own colour: nobody is leaving.
+func rest() -> void:
+	_gate.show_theme(PortalEffects.DEFAULT_THEME)
 
 
 func show_remote_departure(player_id: int, player_name: String, stage_id: String, seconds: float) -> void:
@@ -69,32 +77,21 @@ func _process(_delta: float) -> void:
 		return
 	var trip := _trip
 	_clear_trip()
+	PortalEffects.teleport(_player.get_parent(), _gate.theme, _player.position)
 	departed.emit(trip["scene"], trip["id"], int(trip["danger"]))
 
 
 func _clear_trip() -> void:
 	_trip = {}
 	_departures.remove(PortalDepartures.LOCAL_ID)
+	_gate.clear_runes()
 
 
 func _build() -> void:
-	var swirl := Sprite2D.new()
-	swirl.texture = PORTAL_TEXTURE
-	swirl.scale = Vector2(1.5, 0.84)
-	swirl.position = Vector2(0, -4)
-	add_child(swirl)
-	var glow := PointLight2D.new()
-	glow.texture = PORTAL_TEXTURE
-	glow.color = Color("#B48CF0")
-	glow.energy = 0.6
-	glow.texture_scale = 2.0
-	add_child(glow)
-	var spin := create_tween().set_loops()
-	spin.tween_property(swirl, "rotation", TAU, 4.0).from(0.0)
-	var pulse := create_tween().set_loops()
-	pulse.tween_property(swirl, "modulate:a", 0.7, 0.9)
-	pulse.tween_property(swirl, "modulate:a", 1.0, 0.9)
-	add_child(TownSprites.name_tag("Portal", Color("#C8A0F0"), -58))
+	_gate = PortalGate.new()
+	_gate.name = "Gate"
+	add_child(_gate)
+	add_child(TownSprites.name_tag("Portal", Color("#C8A0F0"), -78))
 	_departures = PortalDepartures.new()
 	_departures.name = "Departures"
 	add_child(_departures)

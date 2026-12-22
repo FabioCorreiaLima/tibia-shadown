@@ -20,12 +20,22 @@ class_name SpellVisuals
 ##               fx/<name>_raise, _bubble (loop), _break
 ##   status:     marks around the caster while the spell lasts:
 ##               fx/<name>_start, _loop (loop), _end
+##   flash:      the burst where a projectile leaves, turned to its side
+##   ground:     what an area leaves on the ground for a moment
+##   mark:       a status (same three sheets) on whoever the spell hurts;
+##               it only shows the element, the rules don't change
+##   link:       stretched between one enemy and the next of a chain
+##   fuse:       turns on the ground while a grenade waits
+## The last five come from TOUCHES, by element, unless the look has its own.
 
-const FPS := 12.0
 const SHARED_DIR := "res://effects/sprites/spells/"
 const SHARED_PREFIX := "fx/"
 ## Healing is over at once; its marks stay this long.
 const HEAL_SECONDS := 1.2
+const MARK_SECONDS := 0.9
+## What an area leaves on the ground: how many, and for how long.
+const GROUND_PIECES := 5
+const GROUND_SECONDS := 1.0
 ## The three sheets of an effect that lasts: how it comes, stays and goes.
 const LASTING_PARTS := {"shield": ["raise", "bubble", "break"], "status": ["start", "loop", "end"]}
 ## Middle of a lasting effect above the feet of someone this tall.
@@ -36,9 +46,9 @@ const LOOKS := {
 	# Knight: steel, blood and guard.
 	"exori hur": {"cls": "knight", "projectile": "orbit_blade", "hit": "fx/steel_impact"},
 	"exori": {"cls": "knight", "ring": "slash", "turn": true, "center": "slash_hit"},
-	"exori amp kor": {"cls": "knight", "strike": "cross_slash", "hit": "slash_hit"},
+	"exori amp kor": {"cls": "knight", "strike": "cross_slash", "hit": "slash_hit", "link": "fx/chain_arc"},
 	"exori ico": {"cls": "knight", "projectile": "orbit_blade", "hit": "fx/steel_impact"},
-	"exori mas": {"cls": "knight", "ring": "rock", "center": "fx/steel_blast"},
+	"exori mas": {"cls": "knight", "ring": "rock", "center": "fx/steel_blast", "mark": "stun"},
 	"exori min": {"cls": "knight", "ring": "slash", "turn": true, "center": "slash_hit"},
 	"exeta res": {"cls": "knight", "aura": "taunt"},
 	"exura ico": {"cls": "knight", "status": "heal", "plus": "heal_plus"},
@@ -49,7 +59,7 @@ const LOOKS := {
 	"exori san": {"cls": "paladin", "projectile": "holy_star", "hit": "fx/holy_hit"},
 	"exevo mas san": {"cls": "paladin", "ring": "holy_star", "center": "fx/holy_break"},
 	"exevo tempo mas san": {"cls": "paladin", "ring": "holy_star", "center": "fx/holy_break"},
-	"exori con": {"cls": "paladin", "projectile": "fx/steel_projectile", "hit": "fx/steel_impact"},
+	"exori con": {"cls": "paladin", "projectile": "fx/steel_charged", "hit": "fx/steel_impact"},
 	"exori mas san": {"cls": "paladin", "ring": "holy_star", "center": "fx/holy_break"},
 	"exori min paladin": {"cls": "paladin", "ring": "orbit_arrow", "turn": true, "center": "spear_hit"},
 	"exura san": {"cls": "paladin", "status": "heal", "plus": "heal_plus"},
@@ -62,15 +72,16 @@ const LOOKS := {
 	"exevo gran mas vis": {"cls": "sorcerer", "ring": "fx/crackle", "center": "fx/thunder_burst"},
 	"exevo vis lux": {"cls": "sorcerer", "ring": "fx/crackle", "center": "fx/storm_ring"},
 	"exori flam": {"cls": "sorcerer", "projectile": "fx/fireball", "hit": "fx/fire_burst"},
-	"exori mort": {"cls": "sorcerer", "projectile": "fx/void_projectile", "hit": "fx/void_blast"},
+	"exori mort": {"cls": "sorcerer", "projectile": "fx/void_charged", "hit": "fx/void_blast"},
 	"exura vita": {"cls": "sorcerer", "status": "heal", "plus": "heal_plus"},
 	"utamo vita": {"cls": "sorcerer", "shield": "arcane"},
 	# Druid: ice, earth and nature.
 	"exori frigo": {"cls": "druid", "projectile": "fx/ice_shard", "hit": "fx/ice_shatter"},
 	"exevo frigo hur": {"cls": "druid", "ring": "fx/ice_spikes", "center": "fx/frost_nova"},
-	"exevo gran mas frigo": {"cls": "druid", "ring": "fx/ice_spikes", "center": "fx/ice_burst"},
+	"exevo gran mas frigo": {"cls": "druid", "ring": "fx/ice_spikes", "center": "fx/ice_burst", "ground": "fx/snow_swirl"},
 	"exevo ulus tera": {"cls": "druid", "ring": "vine", "center": "fx/poison_cloud"},
-	"exori moe ico": {"cls": "druid", "projectile": "icicle", "hit": "fx/ice_burst"},
+	"exevo gran frigo hur": {"cls": "druid", "projectile": "fx/plasma_charged", "hit": "fx/ice_burst"},
+	"exori moe ico": {"cls": "druid", "projectile": "icicle", "hit": "fx/ice_burst", "flash": "fx/plasma_muzzle_flash", "mark": "freeze"},
 	"exori tera": {"cls": "druid", "projectile": "earth_glob", "hit": "fx/acid_splash"},
 	"exura gran mas res": {"cls": "druid", "ring": "heal_plus", "status": "heal"},
 	"exura sio": {"cls": "druid", "status": "heal", "plus": "heal_plus"},
@@ -86,7 +97,31 @@ const ELEMENT_LOOKS := {
 	SpellData.Element.ICE: {"cls": "druid", "projectile": "fx/ice_shard", "hit": "fx/ice_shatter", "strike": "fx/ice_spikes_large", "ring": "fx/ice_spikes", "center": "fx/frost_nova", "shield": "frost"},
 	SpellData.Element.EARTH: {"cls": "druid", "projectile": "earth_glob", "hit": "fx/acid_splash", "strike": "fx/acid_puddle", "ring": "fx/acid_splash", "center": "fx/poison_cloud", "shield": "nature"},
 	SpellData.Element.HOLY: {"cls": "paladin", "projectile": "holy_star", "hit": "fx/holy_hit", "strike": "holy_beam", "ring": "holy_star", "center": "fx/holy_break", "shield": "holy"},
-	SpellData.Element.DEATH: {"cls": "sorcerer", "projectile": "fx/arcane_missile", "hit": "fx/void_blast", "strike": "fx/void_collapse", "ring": "fx/void_impact", "center": "fx/rune_ring", "shield": "arcane"},
+	SpellData.Element.DEATH: {"cls": "sorcerer", "projectile": "fx/arcane_charged", "hit": "fx/void_blast", "strike": "fx/void_collapse", "ring": "fx/void_impact", "center": "fx/rune_ring", "shield": "arcane"},
+}
+
+## Small touches every harmful spell of an element gets.
+const TOUCHES := {
+	SpellData.Element.PHYSICAL: {"flash": "fx/steel_muzzle_flash"},
+	SpellData.Element.FIRE: {"ground": "fx/burning_ground", "mark": "burn"},
+	SpellData.Element.ENERGY: {"flash": "fx/arcane_muzzle_flash", "ground": "fx/spark_fountain", "mark": "stun", "link": "fx/chain_arc"},
+	SpellData.Element.ICE: {"flash": "fx/plasma_muzzle_flash", "ground": "fx/frost_crystal", "mark": "freeze"},
+	SpellData.Element.EARTH: {"ground": "fx/acid_drip", "mark": "poison"},
+	SpellData.Element.HOLY: {"fuse": "ember_rune_circle"},
+	SpellData.Element.DEATH: {"flash": "fx/void_muzzle_flash", "mark": "weaken"},
+}
+
+## Sheets with a second one that finishes them.
+const ENDINGS := {
+	"fx/flame_pillar": "fx/flame_pillar_fade", "fx/frost_nova": "fx/frost_nova_fade",
+	"fx/storm_ring": "fx/storm_ring_fade", "fx/rune_ring": "fx/rune_ring_fade",
+}
+
+## Power gathering around a boss that enters another phase.
+const DEFAULT_WINDUP := "fx/arcane_windup"
+const WINDUPS := {
+	SpellData.Element.FIRE: "fx/fire_windup", SpellData.Element.ICE: "fx/ice_windup",
+	SpellData.Element.ENERGY: "fx/lightning_windup",
 }
 
 ## Sheets that stand on the ground: how many pixels of empty space are
@@ -97,14 +132,24 @@ const GROUNDED := {
 	"taunt": 8, "holy_aura": 8, "swift": 8, "mana_shield": 8, "nature_aura": 8,
 	"fx/flame_pillar": 0, "fx/flame_pillar_large": 0, "fx/ice_spikes": 0, "fx/ice_spikes_large": 0,
 	"fx/acid_splash": 0, "fx/acid_puddle": 0, "fx/lightning_strike": 0,
+	"fx/burning_ground": 0, "fx/frost_crystal": 0,
 }
 
-static var _frames_cache: Dictionary = {}
+static var _lasting_cache: Dictionary = {}
 
 
 static func look_for(spell: SpellData) -> Dictionary:
 	if spell == null:
 		return {}
+	var look := _own_look(spell)
+	if spell.damage <= 0.0 or look.is_empty():
+		return look
+	var full: Dictionary = TOUCHES.get(spell.element, {}).duplicate()
+	full.merge(look, true)
+	return full
+
+
+static func _own_look(spell: SpellData) -> Dictionary:
 	if LOOKS.has(spell.spell_name):
 		return LOOKS[spell.spell_name]
 	var look: Dictionary = ELEMENT_LOOKS.get(spell.element, {})
@@ -122,56 +167,22 @@ static func sheet_path(look: Dictionary, sheet: String) -> String:
 	return "res://abilities/spells/%s/effects/%s.png" % [look.get("cls", ""), sheet]
 
 
-static func frames(path: String, loop: bool) -> SpriteFrames:
-	var key := "%s|%s" % [path, loop]
-	if _frames_cache.has(key):
-		return _frames_cache[key]
-	var texture := load(path) as Texture2D
-	if texture == null:
-		return null
-	var size := texture.get_height()
-	var out := SpriteFrames.new()
-	out.set_animation_loop("default", loop)
-	out.set_animation_speed("default", FPS)
-	for i in int(texture.get_width() / size):
-		var frame := AtlasTexture.new()
-		frame.atlas = texture
-		frame.region = Rect2(i * size, 0, size, size)
-		out.add_frame("default", frame)
-	_frames_cache[key] = out
-	return out
-
-
 ## Plays a sheet once at a point of parent's space and frees it at the end.
 ## delay holds it back a little, so a ring of pieces doesn't move as one.
 static func play(parent: Node, look: Dictionary, sheet: String, at: Vector2,
 		angle: float = 0.0, delay: float = 0.0, loop: bool = false) -> AnimatedSprite2D:
 	if parent == null or not look.has("cls"):
 		return null
-	var sprite_frames := frames(sheet_path(look, sheet), loop)
+	var ending: String = ENDINGS.get(sheet, "") if not loop else ""
+	var sprite_frames := PixelEffect.frames(sheet_path(look, sheet), loop, "" if ending.is_empty() else sheet_path(look, ending))
 	if sprite_frames == null:
 		return null
-	var sprite := AnimatedSprite2D.new()
-	sprite.sprite_frames = sprite_frames
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sprite.z_index = 2
-	sprite.position = at
+	var sprite := PixelEffect.add(parent, sprite_frames, at)
 	sprite.rotation = angle
 	if GROUNDED.has(sheet):
 		var size := sprite_frames.get_frame_texture("default", 0).get_height()
 		sprite.offset = Vector2(0, -size / 2.0 + float(GROUNDED[sheet]))
-	if not loop:
-		sprite.animation_finished.connect(sprite.queue_free)
-	parent.add_child(sprite)
-	if delay > 0.0:
-		sprite.visible = false
-		sprite.get_tree().create_timer(delay).timeout.connect(func() -> void:
-			if is_instance_valid(sprite):
-				sprite.visible = true
-				sprite.play()
-		)
-	else:
-		sprite.play()
+	PixelEffect.start(sprite, delay)
 	return sprite
 
 
@@ -202,51 +213,75 @@ static func on_caster(caster: Node2D, look: Dictionary, seconds: float = HEAL_SE
 			play(caster, look, look["plus"], Vector2(-10 + i * 10, -14 - (i % 2) * 6), 0.0, 0.08 * i)
 
 
+## What an area spell leaves on the ground for a moment, spread inside it.
+static func leave_on_ground(parent: Node, look: Dictionary, center: Vector2, radius: float) -> void:
+	if not look.has("ground"):
+		return
+	for i in GROUND_PIECES:
+		var angle := TAU * (float(i) + randf_range(0.0, 0.6)) / GROUND_PIECES
+		var at := center + Vector2.from_angle(angle) * radius * randf_range(0.35, 0.8)
+		var piece := play(parent, look, look["ground"], at, 0.0, 0.2 + 0.05 * i, true)
+		if piece != null:
+			# Under whoever walks over it.
+			piece.z_index = 0
+			PixelEffect.end_after(piece, 0.2 + 0.05 * i + GROUND_SECONDS)
+
+
+## Marks someone the spell hurt with its element.
+static func mark(who: Node2D, look: Dictionary) -> void:
+	if look.has("mark") and not who.is_queued_for_deletion() and who.get_node_or_null("Lasting_" + look["mark"]) == null:
+		play_lasting(who, "status", look["mark"], MARK_SECONDS)
+
+
+## The arc from one enemy of a chain to the next.
+static func link(parent: Node, look: Dictionary, from: Vector2, to: Vector2) -> void:
+	if not look.has("link"):
+		return
+	var arc := play(parent, look, look["link"], (from + to) / 2.0, from.angle_to_point(to))
+	if arc != null:
+		arc.scale.x = from.distance_to(to) / float(arc.sprite_frames.get_frame_texture("default", 0).get_width())
+
+
+## A boss gathering power, drawn around a figure this tall.
+static func gather_power(who: Node2D, element: int, height: float) -> void:
+	var sprite := play(who, {"cls": ""}, WINDUPS.get(element, DEFAULT_WINDUP), Vector2(0, -height * 0.5))
+	if sprite != null:
+		sprite.scale = Vector2.ONE * maxf(height / LASTING_FIGURE_HEIGHT, 1.0) * 1.4
+
+
 ## A shield or a mark that comes, stays for the given seconds and goes. Casting
 ## it again while it is up starts it over.
-static func play_lasting(who: Node2D, kind: String, effect: String, seconds: float) -> AnimatedSprite2D:
+static func play_lasting(who: Node2D, kind: String, effect: String, seconds: float) -> LastingEffect:
 	var node_name := "Lasting_" + effect
 	var old := who.get_node_or_null(node_name)
 	if old != null:
 		old.name = node_name + "_old"
 		old.queue_free()
-	var parts: Array = LASTING_PARTS[kind]
-	var sprite := AnimatedSprite2D.new()
-	sprite.name = node_name
-	sprite.sprite_frames = _lasting_frames(effect, parts)
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sprite.z_index = 2
 	# Bosses are drawn bigger and say how big (BossBase.figure_size).
 	var figure: Variant = who.get("figure_size")
 	var size := 1.0
 	if figure is Vector2 and (figure as Vector2).y > 0.0:
 		size = maxf((figure as Vector2).y / LASTING_FIGURE_HEIGHT, 1.0)
+	var sprite := LastingEffect.new()
+	sprite.name = node_name
+	sprite.sprite_frames = _lasting_frames(effect, LASTING_PARTS[kind])
 	sprite.scale = Vector2.ONE * size
 	sprite.position = Vector2(0.0, float(LASTING_CENTER_Y[kind]) * size)
 	who.add_child(sprite)
-	sprite.play(parts[0])
-	sprite.animation_finished.connect(func() -> void:
-		if sprite.animation == parts[0]:
-			sprite.play(parts[1])
-		else:
-			sprite.queue_free()
-	)
-	var stay := sprite.create_tween()
-	stay.tween_interval(maxf(seconds, 0.6))
-	stay.tween_callback(sprite.play.bind(parts[2]))
+	sprite.last(LASTING_PARTS[kind], seconds)
+	if kind == "shield":
+		sprite.answer_hits(who, SHARED_PREFIX + effect + "_hit")
 	return sprite
 
 
 static func _lasting_frames(effect: String, parts: Array) -> SpriteFrames:
-	if _frames_cache.has(effect):
-		return _frames_cache[effect]
+	if _lasting_cache.has(effect):
+		return _lasting_cache[effect]
 	var out := SpriteFrames.new()
 	for i in parts.size():
-		var one := frames("%s%s_%s.png" % [SHARED_DIR, effect, parts[i]], i == 1)
 		out.add_animation(parts[i])
 		out.set_animation_loop(parts[i], i == 1)
-		out.set_animation_speed(parts[i], FPS)
-		for f in one.get_frame_count("default"):
-			out.add_frame(parts[i], one.get_frame_texture("default", f))
-	_frames_cache[effect] = out
+		out.set_animation_speed(parts[i], PixelEffect.FPS)
+		PixelEffect.add_sheet(out, parts[i], "%s%s_%s.png" % [SHARED_DIR, effect, parts[i]])
+	_lasting_cache[effect] = out
 	return out

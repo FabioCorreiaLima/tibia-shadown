@@ -125,10 +125,7 @@ func _refresh_detail() -> void:
 				_detail_holder.add_child(ItemCard.detail(worn, 1, actions, "Equipado em: %s" % ItemDatabase.SLOT_NAMES[slot_name]))
 				return
 			hint = "Nada equipado em %s." % ItemDatabase.SLOT_NAMES.get(slot_name, "")
-	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", FantasySkin.card_style(true))
-	card.add_child(PixelUI.make_label(hint, 14, PixelUI.MUTED_TEXT, true))
-	_detail_holder.add_child(card)
+	_detail_holder.add_child(ItemCard.hint(hint))
 
 
 ## The buttons of the detail card for the item at this place of the bag.

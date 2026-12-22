@@ -6,7 +6,8 @@ class_name PortalDepartures
 
 const LOCAL_ID := 0
 const LINE_HEIGHT := 12.0
-const TOP := -78.0
+## Over the gate, clear of the buttons at the top of the screen.
+const TOP := -44.0
 
 var _entries: Dictionary = {}   # id -> {label, name, title, ends_at}
 

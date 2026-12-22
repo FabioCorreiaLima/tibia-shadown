@@ -1,4 +1,6 @@
 extends CanvasLayer
+## The active character: vocation, level, attributes and worn equipment, and
+## the way to the options and to the other characters.
 
 signal back_pressed
 
@@ -15,7 +17,7 @@ func _ready() -> void:
 	var shell := PixelUI.create_modal_shell(
 		self,
 		"Perfil do Personagem",
-		_on_back,
+		back_pressed.emit,
 		Vector2.INF
 	)
 	var body: VBoxContainer = shell["body"]
@@ -44,7 +46,7 @@ func _ready() -> void:
 
 
 func _class_id() -> String:
-	return ClassManager.current_class.id if ClassManager.current_class != null else "knight"
+	return ClassManager.current_class.id
 
 
 func _level() -> int:
@@ -53,18 +55,15 @@ func _level() -> int:
 
 ## Portrait, vocation and level.
 func _identity_card() -> PanelContainer:
-	var player_class := ClassManager.current_class
-	var vocation := ClassManager.current_vocation_data
-	var vocation_name := vocation.display_name if vocation != null else ""
+	var vocation_name := ClassManager.current_vocation_data.display_name
 	if vocation_name.is_empty():
-		vocation_name = player_class.title if player_class != null else "Aventureiro"
-
+		vocation_name = ClassManager.current_class.title
 	var identity_card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#A8843E"))
 
 	var identity := HBoxContainer.new()
 	identity.add_theme_constant_override("separation", 12)
 	identity_card.add_child(identity)
-	identity.add_child(_avatar(player_class))
+	identity.add_child(_avatar())
 
 	var details := VBoxContainer.new()
 	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -76,7 +75,7 @@ func _identity_card() -> PanelContainer:
 	return identity_card
 
 
-func _avatar(player_class: PlayerClass) -> PanelContainer:
+func _avatar() -> PanelContainer:
 	var avatar_frame := PanelContainer.new()
 	avatar_frame.custom_minimum_size = Vector2(72, 72)
 	avatar_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -93,26 +92,13 @@ func _avatar(player_class: PlayerClass) -> PanelContainer:
 	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	avatar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if player_class != null and not player_class.texture_path.is_empty():
-		var tex := load(player_class.texture_path) as Texture2D
-		if tex != null and player_class.texture_region.size != Vector2.ZERO:
-			var atlas := AtlasTexture.new()
-			atlas.atlas = tex
-			atlas.region = player_class.texture_region
-			avatar.texture = atlas
-			avatar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		elif tex != null:
-			avatar.texture = tex
-	if avatar.texture == null:
-		var fallback := load("res://entities/player/sprites/skins/soldier_idle.png") as Texture2D
-		if fallback != null:
-			avatar.texture = fallback
+	avatar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	avatar.texture = ClassManager.current_class.portrait()
 	avatar_frame.add_child(avatar)
 	return avatar_frame
 
 
 func _stats_card() -> PanelContainer:
-	var player_class := ClassManager.current_class
 	var vocation := ClassManager.current_vocation_data
 	var stats_card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#A8843E"))
 
@@ -123,15 +109,14 @@ func _stats_card() -> PanelContainer:
 	stats_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stats_card.add_child(stats_grid)
 
-	var max_health: float = float(SaveManager.get_player_stat("max_health", vocation.max_health if vocation != null else (player_class.max_health if player_class != null else 100.0)))
-	var max_mana: float = float(SaveManager.get_player_stat("max_mana", vocation.max_mana if vocation != null else 50.0))
-	var defense: float = float(SaveManager.get_player_stat("defense", vocation.defense if vocation != null else 0.0))
-	var speed: float = float(SaveManager.get_player_stat("movement_speed", vocation.movement_speed if vocation != null else (player_class.move_speed if player_class != null else 80)))
-
-	_stats_grid_add(stats_grid, "Vida máxima", "%d" % int(max_health), Color("#8EE08A"))
-	_stats_grid_add(stats_grid, "Mana máxima", "%d" % int(max_mana), Color("#8FD3F0"))
-	_stats_grid_add(stats_grid, "Defesa", "%d" % int(defense), Color("#E9C46A"))
-	_stats_grid_add(stats_grid, "Velocidade", "%d" % int(speed), Color("#8EE08A"))
+	# The save has what the server sent; before that, the vocation's own.
+	for attribute in [
+		["Vida máxima", "max_health", vocation.max_health, Color("#8EE08A")],
+		["Mana máxima", "max_mana", vocation.max_mana, Color("#8FD3F0")],
+		["Defesa", "defense", vocation.defense, Color("#E9C46A")],
+		["Velocidade", "movement_speed", vocation.movement_speed, Color("#8EE08A")],
+	]:
+		_stats_grid_add(stats_grid, attribute[0], str(int(SaveManager.get_player_stat(attribute[1], attribute[2]))), attribute[3])
 	return stats_card
 
 
@@ -216,6 +201,3 @@ func _open_options() -> void:
 func _switch_character() -> void:
 	ScreenTransition.transition_to_scene(CHARACTER_SELECT)
 
-
-func _on_back() -> void:
-	back_pressed.emit()

@@ -66,7 +66,7 @@ func _rebuild_pieces() -> void:
 	_pieces.clear()
 	if _look.is_empty():
 		return
-	var frames := SpellVisuals.frames(SpellVisuals.sheet_path(_look, _look["piece"]), true)
+	var frames := PixelEffect.frames(SpellVisuals.sheet_path(_look, _look["piece"]), true)
 	if frames == null:
 		return
 	var count := clampi(roundi(TAU * radius / PIECE_GAP), MIN_PIECES, MAX_PIECES)
