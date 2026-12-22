@@ -59,6 +59,8 @@ func _build_ui() -> void:
 	root_vbox.add_theme_constant_override("separation", 6)
 	safe_area.add_child(root_vbox)
 
+	root_vbox.add_child(UpdateNotice.new())
+
 	_center_holder = CenterContainer.new()
 	_center_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll = TouchScroll.new(0, _center_holder)

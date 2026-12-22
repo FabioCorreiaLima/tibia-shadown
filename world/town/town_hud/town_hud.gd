@@ -48,6 +48,7 @@ func build_hud() -> void:
 	margin.add_child(column)
 	column.add_child(_build_top_panel())
 	column.add_child(_build_menu_buttons())
+	column.add_child(UpdateNotice.new())
 	raid_banner = _build_raid_banner()
 	column.add_child(raid_banner)
 

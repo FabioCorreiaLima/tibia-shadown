@@ -154,6 +154,7 @@ jobs:
           pack=$(ls index-*.pck 2>/dev/null | head -n1)
           test -n "$pack" && test -s "$pack" || { echo "Faltou o pacote do jogo"; exit 1; }
           grep -q "$pack" index.html || { echo "index.html não aponta para $pack"; exit 1; }
+          test "$(cat pack.txt)" = "$pack" || { echo "pack.txt não diz $pack"; exit 1; }
           # The pack is the whole game; a tiny one means the export broke.
           test "$(stat -c %s "$pack")" -gt 1000000 || { echo "Pacote pequeno demais"; exit 1; }
 

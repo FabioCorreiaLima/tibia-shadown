@@ -14,6 +14,11 @@ fails to start), loads a fresh copy of the page once. If the engine still
 fails, the error box also shows the browser, the GPU, the error's stack and
 the engine's last messages, so a screenshot from a phone says where it broke.
 
+The pack's name also goes to pack.txt. An open page reads it now and then: when
+the name is another one, the site has a new game, and window.gameUpdate tells the
+running game so (ui/scripts/update_notice.gd shows the button). Only a change in
+the game itself counts, not a new version of the server.
+
 Usage: python3 tools/web/cache_bust.py <export folder>
 """
 import hashlib
@@ -69,14 +74,33 @@ GUARD = """<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 			return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : (gl ? "webgl2" : "sem webgl2");
 		} catch (err) { return "?"; }
 	}
-	function reloadFresh() {
-		if (sessionStorage.getItem(key)) return false;
-		sessionStorage.setItem(key, "1");
+	function openFresh() {
 		var url = new URL(location.href);
 		url.searchParams.set("v", Date.now());
 		location.replace(url.toString());
+	}
+	function reloadFresh() {
+		if (sessionStorage.getItem(key)) return false;
+		sessionStorage.setItem(key, "1");
+		openFresh();
 		return true;
 	}
+	// For the game: is there a newer one on the site, and the way to open it.
+	window.gameUpdate = { ready: false, open: openFresh };
+	var lastCheck = 0;
+	function checkUpdate() {
+		if (window.gameUpdate.ready || document.hidden || Date.now() - lastCheck < 60000) return;
+		lastCheck = Date.now();
+		fetch("pack.txt?t=" + lastCheck, { cache: "no-store" }).then(function (r) {
+			return r.ok ? r.text() : "";
+		}).then(function (text) {
+			var latest = text.trim();
+			if (/^index-[0-9a-f]+[.]pck$/.test(latest) && latest !== pack) window.gameUpdate.ready = true;
+		}).catch(function () {});
+	}
+	setInterval(checkUpdate, 300000);
+	// Coming back to a tab left open, the most common way to be on an old game.
+	document.addEventListener("visibilitychange", checkUpdate);
 	function showDetails(message, stack) {
 		if (shown) return;
 		shown = true;
@@ -131,4 +155,5 @@ GUARD = """<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 """ % new_name
 html = html.replace('<script src="index.js"></script>', GUARD + f'<script src="index.js?v={digest}"></script>')
 html_path.write_text(html)
+(folder / "pack.txt").write_text(new_name + "\n")
 print(new_name)
