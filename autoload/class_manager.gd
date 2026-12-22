@@ -22,3 +22,10 @@ func set_class(class_id: String) -> void:
 	current_vocation_data = loaded_class.vocation_data
 	if current_vocation_data == null:
 		push_error("Player class '%s' has no VocationData resource." % class_id)
+
+
+## The picture of a class, or null when there is no such class.
+func portrait_of(class_id: String) -> Texture2D:
+	if not PLAYER_CLASSES.has(class_id):
+		return null
+	return (load(PLAYER_CLASSES[class_id]) as PlayerClass).portrait()

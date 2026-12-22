@@ -62,11 +62,13 @@ func _test_windows() -> void:
 	_check(not town.player.input.enabled, "the player stands still with a window open")
 	var list: VBoxContainer = town.windows.market._add_list(shell["body"], "LongList")
 	for i in 60:
-		list.add_child(town.windows.market._make_row("Linha %d" % i, 14, Button.new()))
+		var card: PanelContainer = load("res://ui/scripts/icon_card.gd").for_art("trade", "Linha %d" % i)
+		card.add_action(Button.new())
+		list.add_child(card)
 	await _frames(4)
 	var panel: Control = shell["panel"]
 	_check(root.get_visible_rect().encloses(panel.get_global_rect()), "a long list stays in the window: %s" % panel.get_global_rect())
-	_check((list.get_child(0).get_child(1) as Control).mouse_filter == Control.MOUSE_FILTER_PASS, "buttons let a finger drag the list")
+	_check((list.get_child(0).find_children("*", "Button", true, false)[0] as Control).mouse_filter == Control.MOUSE_FILTER_PASS, "buttons let a finger drag the list")
 
 	var second: Dictionary = town.open_modal("Por cima", "", Vector2(400, 400))
 	await _frames(2)

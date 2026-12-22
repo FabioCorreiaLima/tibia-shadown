@@ -22,6 +22,13 @@ func _frames(n: int) -> void:
 		await process_frame
 
 
+## Every text on or inside a node, one per line.
+func _texts(node: Node) -> String:
+	if node == null:
+		return ""
+	return "\n".join(node.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text))
+
+
 func _run() -> void:
 	await process_frame
 	var err := change_scene_to_file(TOWN)
@@ -37,10 +44,10 @@ func _run() -> void:
 		{"position": 1, "playerId": 9, "name": "Bia", "level": 12, "vocation": "Druid"},
 		{"position": 2, "playerId": 8, "name": "Ana", "level": 11, "vocation": null}]})
 	await _frames(2)
-	var first: Label = town.find_child("RankingRow_1", true, false)
-	_check(first != null and first.text.contains("Bia, nível 12, Druid"), "a row shows place, name, level and vocation")
-	var second: Label = town.find_child("RankingRow_2", true, false)
-	_check(second != null and second.text.ends_with("Ana, nível 11"), "a row without vocation reads well")
+	var first := _texts(town.find_child("RankingRow_1", true, false))
+	_check(first == "1º\nBia (12)\nVocação: Druida", "a row shows place, name, level and vocation")
+	var second := _texts(town.find_child("RankingRow_2", true, false))
+	_check(second == "2º\nAna (11)", "a row without vocation reads well")
 	town.windows.ranking.show_ranking_mine({"bracket": "10-29", "position": 2, "overall": 5})
 	var mine: Label = town.find_child("RankingMine", true, false)
 	_check(mine != null and mine.text == "Você está em 2º lugar em níveis 10 a 29 e em 5º no geral.", "own place in the range and overall")

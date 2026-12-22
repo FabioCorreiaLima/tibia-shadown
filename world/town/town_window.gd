@@ -26,25 +26,6 @@ func _add_list(body: VBoxContainer, list_name: String, separation: int = 8) -> V
 	return scroll.content as VBoxContainer
 
 
-## A line of a list: the text takes the room and the button, if any, the end.
-func _make_row(text: String, font_size: int, button: Button = null) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	var label := PixelUI.make_label(text, font_size, PixelUI.LIGHT_TEXT, false)
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(label)
-	if button != null:
-		_dock(button)
-		row.add_child(button)
-	return row
-
-
-## A button at the end of a row keeps its own width.
-func _dock(button: Button) -> void:
-	button.size_flags_horizontal = Control.SIZE_SHRINK_END
-	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-
-
 ## Leaves only this line in the list: "Carregando...", nothing found, an error.
 func _show_only(list: Node, text: String) -> void:
 	PixelUI.clear(list)
@@ -55,7 +36,9 @@ func _show_only(list: Node, text: String) -> void:
 func _add_balance(parent: Node, icon: String, label_name: String) -> Label:
 	var label := PixelUI.make_label("", 15, PixelUI.GOLD, false)
 	label.name = label_name
-	parent.add_child(PixelUI.with_icon(icon, label))
+	var pill := PixelUI.make_pill(icon, label)
+	pill.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	parent.add_child(pill)
 	return label
 
 

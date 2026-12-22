@@ -346,6 +346,10 @@ func forge_bonus(item_key: String, base: int) -> int:
 	return _forge_api.forge_bonus(item_key, base)
 
 
+func forge_bonus_at(tier: int, base: int) -> int:
+	return _forge_api.forge_bonus_at(tier, base)
+
+
 # --- Guilds, ranking and market --------------------------------------------
 # The calls live in autoload/api/; these keep the names the game uses.
 ## The market's numbers; replaced by what the server sends.

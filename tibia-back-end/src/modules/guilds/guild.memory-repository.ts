@@ -5,8 +5,8 @@ import type {
 } from "./guild.repository.js";
 
 interface Guild { id: number; name: string; description: string; leaderId: number; deleted: boolean }
-interface Member { playerId: number; guildId: number; name: string; level: number; role: "leader" | "member"; order: number }
-interface Request { id: number; guildId: number; playerId: number; name: string; level: number }
+interface Member { playerId: number; guildId: number; name: string; level: number; vocation: string | null; role: "leader" | "member"; order: number }
+interface Request { id: number; guildId: number; playerId: number; name: string; level: number; vocation: string | null }
 
 /** Guilds kept in memory, for the tests. */
 export class InMemoryGuildRepository implements GuildRepository, Snapshottable {
@@ -23,7 +23,7 @@ export class InMemoryGuildRepository implements GuildRepository, Snapshottable {
   /** Puts a player straight into a guild, creating it if needed (for chat tests). */
   add(playerId: number, guildId: number, name: string) {
     if (!this.guilds.has(guildId)) this.guilds.set(guildId, { id: guildId, name, description: "", leaderId: playerId, deleted: false });
-    this.memberRows.set(playerId, { playerId, guildId, name: `#${playerId}`, level: 1, role: "member", order: this.nextId++ });
+    this.memberRows.set(playerId, { playerId, guildId, name: `#${playerId}`, level: 1, vocation: null, role: "member", order: this.nextId++ });
   }
 
   async membershipOf(playerId: number): Promise<GuildMembership | null> {
@@ -51,7 +51,7 @@ export class InMemoryGuildRepository implements GuildRepository, Snapshottable {
     return [...this.memberRows.values()]
       .filter((m) => m.guildId === guildId)
       .sort((a, b) => a.order - b.order)
-      .map(({ playerId, name, level, role }) => ({ playerId, name, level, role }));
+      .map(({ playerId, name, level, vocation, role }) => ({ playerId, name, level, vocation, role }));
   }
 
   async requests(guildId: number) {
@@ -77,7 +77,7 @@ export class InMemoryGuildRepository implements GuildRepository, Snapshottable {
     if (this.memberRows.has(leader.id)) return null;
     const id = this.nextId++;
     this.guilds.set(id, { id, name, description, leaderId: leader.id, deleted: false });
-    this.memberRows.set(leader.id, { playerId: leader.id, guildId: id, name: leader.name, level: leader.level, role: "leader", order: this.nextId++ });
+    this.memberRows.set(leader.id, { playerId: leader.id, guildId: id, name: leader.name, level: leader.level, vocation: leader.vocation, role: "leader", order: this.nextId++ });
     this.removeRequestsOf(leader.id);
     this.log.push({ guildId: id, action: "create", by: leader.id });
     return id;
@@ -86,7 +86,7 @@ export class InMemoryGuildRepository implements GuildRepository, Snapshottable {
   async addRequest(player: GuildPlayer, guildId: number) {
     if (this.memberRows.has(player.id) || [...this.requestRows.values()].some((r) => r.playerId === player.id)) return false;
     const id = this.nextId++;
-    this.requestRows.set(id, { id, guildId, playerId: player.id, name: player.name, level: player.level });
+    this.requestRows.set(id, { id, guildId, playerId: player.id, name: player.name, level: player.level, vocation: player.vocation });
     return true;
   }
 
@@ -98,7 +98,7 @@ export class InMemoryGuildRepository implements GuildRepository, Snapshottable {
     const r = this.requestRows.get(requestId);
     if (!r || this.memberRows.has(r.playerId)) return false;
     this.requestRows.delete(requestId);
-    this.memberRows.set(r.playerId, { playerId: r.playerId, guildId: r.guildId, name: r.name, level: r.level, role: "member", order: this.nextId++ });
+    this.memberRows.set(r.playerId, { playerId: r.playerId, guildId: r.guildId, name: r.name, level: r.level, vocation: r.vocation, role: "member", order: this.nextId++ });
     this.log.push({ guildId: r.guildId, action: "join", by: byPlayerId });
     return true;
   }
@@ -131,6 +131,6 @@ export class InMemoryGuildRepository implements GuildRepository, Snapshottable {
   }
 
   private requestRow(r: Request): GuildRequestRow {
-    return { id: r.id, guildId: r.guildId, guildName: this.guilds.get(r.guildId)?.name ?? "", playerId: r.playerId, name: r.name, level: r.level };
+    return { id: r.id, guildId: r.guildId, guildName: this.guilds.get(r.guildId)?.name ?? "", playerId: r.playerId, name: r.name, level: r.level, vocation: r.vocation };
   }
 }

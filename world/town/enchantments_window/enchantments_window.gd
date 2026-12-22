@@ -18,7 +18,7 @@ static func enchantment_effect_text(rule: Dictionary) -> String:
 
 func open_enchantments() -> void:
 	_open_service("Enchant", "Encantamentos", "Maga Selene encanta a arma ou a armadura que você veste",
-		"Cada encantamento dura %d usos. Cada caçada ou invasão com o item vestido gasta 1. Renovar volta para %d. Se o item quebrar, o encantamento espera o conserto." % [_most_uses(), _most_uses()])
+		"Dura %d usos: cada caçada ou invasão com o item vestido gasta 1. Renovar enche de novo." % _most_uses())
 	if _kinds().is_empty():
 		_show_only(_list, LOADING_TEXT)
 		await ApiClient.refresh_enchantments()
@@ -39,45 +39,77 @@ func _fill_list() -> void:
 	if kinds.is_empty():
 		_show_only(_list, "Não deu para ler os encantamentos. Feche e abra de novo.")
 		return
-	for slot in SLOT_NAMES:
-		var label := PixelUI.make_label(slot_text(slot), 15, PixelUI.GOLD, true)
-		label.name = "EnchantSlot_%s" % slot
-		_list.add_child(label)
+	for slot: String in SLOT_NAMES:
+		_list.add_child(_slot_card(slot))
+	_list.add_child(PixelUI.make_label("Escolha um encantamento", 16, PixelUI.GOLD, false))
 	for kind: String in kinds:
-		_list.add_child(_make_row(_enchantment_text(kind, kinds[kind]), 14, _enchantment_button(kind, kinds[kind])))
+		_list.add_child(_enchantment_card(kind, kinds[kind]))
 
 
-## What the slot of the worn weapon or armor holds now.
-static func slot_text(slot: String) -> String:
+## The worn weapon or armor and the enchantment it holds now.
+func _slot_card(slot: String) -> IconCard:
 	var worn := PlayerInventory.equipped(slot)
+	var picture := ItemSlot.new(IconCard.PICTURE)
+	picture.set_item(worn, 1, slot)
+	picture.show_wear()
+	var card := IconCard.new(picture, SLOT_NAMES[slot], PixelUI.LIGHT_TEXT)
+	card.name = "EnchantSlot_%s" % slot
+	picture.pressed.connect(func() -> void: ItemInfo.toggle(card, worn))
+	var kind := enchantment_on(worn)
+	if kind.is_empty():
+		card.add_text("Encantamento: vazio")
+		return card
+	card.add_text(ApiClient.enchantment_title(kind), PixelUI.GOLD)
+	card.add_uses(ApiClient.enchantment_uses_left(kind), _most_uses())
+	card.add_side(PixelUI.make_icon(ArtIcons.texture(kind), 40.0))
+	return card
+
+
+## The running enchantment on this item; "" when none.
+static func enchantment_on(item_id: String) -> String:
 	for kind: String in ApiClient.enchantments:
-		if not worn.is_empty() and ApiClient.enchantment_item(kind) == worn and ApiClient.enchantment_uses_left(kind) > 0:
-			return "%s: %s, %s" % [SLOT_NAMES[slot], ApiClient.enchantment_title(kind), uses_left_text(ApiClient.enchantment_uses_left(kind))]
-	return "%s: vazio" % SLOT_NAMES[slot]
+		if not item_id.is_empty() and ApiClient.enchantment_item(kind) == item_id and ApiClient.enchantment_uses_left(kind) > 0:
+			return kind
+	return ""
 
 
 static func uses_left_text(uses: int) -> String:
 	return "falta 1 uso" if uses == 1 else "faltam %d usos" % uses
 
 
-## Effect and uses left, the item it goes on and the materials, one per line.
-func _enchantment_text(kind: String, rule: Dictionary) -> String:
+## What it does, the item it goes on, the materials and the price.
+func _enchantment_card(kind: String, rule: Dictionary) -> IconCard:
 	var left := ApiClient.enchantment_uses_left(kind)
-	var text := "%s: %s" % [str(rule.get("title", kind)), enchantment_effect_text(rule)]
-	if left > 0:
-		text += " (%s)" % uses_left_text(left)
-	text += "\n" + enchantment_item_text(rule, ApiClient.enchantment_item(kind) if left > 0 else "")
-	var needs := enchantment_materials_text(rule)
-	return text if needs.is_empty() else text + "\n" + needs
-
-
-func _enchantment_button(kind: String, rule: Dictionary) -> Button:
-	var running := ApiClient.enchantment_uses_left(kind) > 0
-	var button := PixelUI.make_button("%s: %d ouro" % ["Renovar" if running else "Encantar", int(rule.get("cost", 0))], Vector2(190, 42), false)
+	var card := IconCard.for_art(kind, str(rule.get("title", kind)))
+	card.add_text(enchantment_effect_text(rule), IconCard.GOOD, 16)
+	card.add_text(enchantment_item_text(rule, ApiClient.enchantment_item(kind) if left > 0 else ""))
+	card.add_detail(_materials(card, rule))
+	card.add_price("gold", int(rule.get("cost", 0)), PlayerInventory.gold())
+	var button := PixelUI.make_button("Renovar" if left > 0 else "Encantar", Vector2.ZERO, true)
 	button.name = "Enchant_%s" % kind
-	PixelUI.add_price_icon(button, "gold")
 	button.pressed.connect(_on_enchant_pressed.bind(kind, rule, button))
-	return button
+	card.add_action(button)
+	return card
+
+
+## Each material with how many the bag has of what is needed; touching one
+## opens its information under the card.
+func _materials(card: IconCard, rule: Dictionary) -> HFlowContainer:
+	var line := HFlowContainer.new()
+	line.add_theme_constant_override("h_separation", 10)
+	var needs: Dictionary = rule.get("materials", {})
+	for key: String in needs:
+		var has := PlayerInventory.count_free(key)
+		var box := HBoxContainer.new()
+		box.add_theme_constant_override("separation", 4)
+		var slot := IconCard.item_slot(key, 1, 40.0)
+		slot.pressed.connect(func() -> void: ItemInfo.toggle(card, key))
+		box.add_child(slot)
+		var count := PixelUI.make_label("%d/%d" % [has, int(needs[key])], 16, IconCard.GOOD if has >= int(needs[key]) else IconCard.BAD, false)
+		count.autowrap_mode = TextServer.AUTOWRAP_OFF
+		box.add_child(count)
+		line.add_child(box)
+	return line
 
 
 func _on_enchant_pressed(kind: String, rule: Dictionary, button: Button) -> void:
@@ -96,14 +128,3 @@ static func enchantment_item_text(rule: Dictionary, enchanted: String) -> String
 	if not enchanted.is_empty() and enchanted != worn:
 		return "Está em %s, que você não veste agora. Encantar passa para %s." % [str(ItemDatabase.get_item(enchanted).get("name", enchanted)), worn_name]
 	return "Vai %s: %s." % [place, worn_name]
-
-
-## "Materiais: Cristal Flamejante 3/5, Marfim Afiado 4/3", counting what is in the bag.
-static func enchantment_materials_text(rule: Dictionary) -> String:
-	var needs: Variant = rule.get("materials", {})
-	if not (needs is Dictionary) or (needs as Dictionary).is_empty():
-		return ""
-	var parts: Array[String] = []
-	for key in needs:
-		parts.append("%s %d/%d" % [str(ItemDatabase.get_item(str(key)).get("name", key)), PlayerInventory.count_free(str(key)), int(needs[key])])
-	return "Materiais: " + ", ".join(parts)

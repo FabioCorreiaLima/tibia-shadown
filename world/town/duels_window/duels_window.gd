@@ -156,7 +156,8 @@ func show_duel_table(list: VBoxContainer, data: Dictionary) -> void:
 	var position := 0
 	for line in items:
 		position += 1
-		var text := "%dº  %s, nível %d: %d pontos" % [position, str(line.get("name", "")), int(line.get("level", 1)), int(line.get("points", 0))]
-		var label := PixelUI.make_label(text, 14, PixelUI.GOLD if int(line.get("playerId", 0)) == own_id else PixelUI.LIGHT_TEXT, false)
-		label.name = "DuelRow_%d" % position
-		list.add_child(label)
+		var card := IconCard.for_player(line, "%dº" % position, int(line.get("playerId", 0)) == own_id, IconCard.place_color(position))
+		card.name = "DuelRow_%d" % position
+		var points := PixelUI.make_label(PixelUI.count_text(int(line.get("points", 0)), "ponto", "pontos"), 16, PixelUI.GOLD, false)
+		card.add_side(PixelUI.make_pill("battle", points))
+		list.add_child(card)

@@ -19,9 +19,8 @@ var _confirm: Button
 
 
 ## max_quantity: the most that fits in one offer.
-func _init(item_name: String, max_quantity: int, rules: Dictionary) -> void:
+func _init(max_quantity: int, rules: Dictionary) -> void:
 	add_theme_constant_override("separation", 8)
-	add_child(PixelUI.make_label("Vender %s" % item_name, 16, PixelUI.GOLD, true))
 	_quantity = _add_number("MarketQty", "Quantidade", 1, maxi(max_quantity, 1), 1)
 	_quantity.editable = max_quantity > 1
 	_currency = OptionButton.new()

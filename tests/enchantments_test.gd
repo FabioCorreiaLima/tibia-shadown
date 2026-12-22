@@ -66,17 +66,17 @@ func _run() -> void:
 		open.pressed.emit()
 		await _frames(3)
 		var buy: Button = town.find_child("Enchant_lamina_ardente", true, false)
-		_check(buy != null and buy.text == "Encantar: 6 ouro", "new enchantment row, got %s" % (buy.text if buy != null else "<none>"))
+		_check(buy != null and buy.text == "Encantar", "new enchantment row, got %s" % (buy.text if buy != null else "<none>"))
 		var renew: Button = town.find_child("Enchant_sangue_forte", true, false)
-		_check(renew != null and renew.text == "Renovar: 6 ouro", "running enchantment can be renewed")
+		_check(renew != null and renew.text == "Renovar", "running enchantment can be renewed")
 		var list: Node = town.find_child("EnchantList", true, false)
 		var texts := ""
 		if list != null:
 			for label in list.find_children("*", "Label", true, false):
 				texts += (label as Label).text + "\n"
-		_check(texts.contains("Materiais: Cristal Flamejante"), "the row lists the materials, got %s" % texts)
+		_check(town.find_child("Info_cristal_flamejante", true, false) != null and texts.contains("0/5"), "the card shows the materials, got %s" % texts)
 		_check(texts.contains("Vai na arma"), "the row says which item gets it")
-		_check(texts.contains("Arma: vazio") and texts.contains("Armadura: Sangue forte, faltam 33 usos"), "each slot says what it holds, got %s" % texts)
+		_check(texts.contains("Arma\nEncantamento: vazio") and texts.contains("Armadura\nSangue forte\n33 de 40"), "each slot says what it holds, got %s" % texts)
 	api.set_enchantments({"active": []})
 	await _frames(2)
 	if _failures.is_empty():

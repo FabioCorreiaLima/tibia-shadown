@@ -144,6 +144,6 @@ export class GuildService {
   }
 
   private asGuildPlayer(p: Player) {
-    return { id: p.id, name: p.name, level: p.level };
+    return { id: p.id, name: p.name, level: p.level, vocation: p.vocationName };
   }
 }

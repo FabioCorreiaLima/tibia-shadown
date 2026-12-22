@@ -28,6 +28,10 @@ var hud_event: Label
 var raid_banner: Label
 var talk_button: Button
 var idle_button: Button
+var _portrait: PanelContainer
+var _vocation: Label
+var _experience: ExperienceBar
+var _gems_pill: Control
 
 
 func build_hud() -> void:
@@ -81,44 +85,66 @@ func _add_event_timer() -> void:
 	add_child(event_timer)
 
 
-## Painel do topo: quem é o jogador e os avisos do dia, com ouro e gemas à direita.
+## Painel do topo: o personagem com ouro e gemas e, embaixo, os avisos do dia.
 func _build_top_panel() -> PanelContainer:
 	var top := PanelContainer.new()
 	top.add_theme_stylebox_override("panel", FantasySkin.card_style(false))
 	top.size_flags_horizontal = Control.SIZE_FILL
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 2)
+	top.add_child(column)
+	column.add_child(_build_character_row())
+
+	hud_status = _info_label("NetStatusLabel", PixelUI.MUTED_TEXT)
+	column.add_child(hud_status)
+	hud_creature = _info_label("DailyCreatureLabel", Color("#F4C95D"))
+	column.add_child(hud_creature)
+	hud_boss = _info_label("DailyBossLabel", Color("#FF9F7A"))
+	hud_boss.visible = false
+	column.add_child(hud_boss)
+	hud_event = _info_label("EventBanner", Color("#C9A2FF"))
+	hud_event.visible = false
+	column.add_child(hud_event)
+	return top
+
+
+## Retrato, nome, vocação, nível e experiência, com ouro e gemas à direita.
+func _build_character_row() -> HBoxContainer:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	top.add_child(row)
+	row.add_theme_constant_override("separation", 10)
+	_portrait = PixelUI.make_portrait(null, 64.0)
+	row.add_child(_portrait)
 
 	var who := VBoxContainer.new()
 	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	who.add_theme_constant_override("separation", 0)
+	who.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	who.add_theme_constant_override("separation", 1)
 	row.add_child(who)
-	hud_player = PixelUI.make_label("", 15, PixelUI.LIGHT_TEXT, false)
+	hud_player = PixelUI.make_label("", 18, PixelUI.LIGHT_TEXT, false)
 	hud_player.name = "PlayerLabel"
 	hud_player.autowrap_mode = TextServer.AUTOWRAP_OFF
 	hud_player.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	hud_player.clip_text = true
 	who.add_child(hud_player)
-	hud_status = _info_label("NetStatusLabel", PixelUI.MUTED_TEXT)
-	who.add_child(hud_status)
-	hud_creature = _info_label("DailyCreatureLabel", Color("#F4C95D"))
-	who.add_child(hud_creature)
-	hud_boss = _info_label("DailyBossLabel", Color("#FF9F7A"))
-	hud_boss.visible = false
-	who.add_child(hud_boss)
-	hud_event = _info_label("EventBanner", Color("#C9A2FF"))
-	hud_event.visible = false
-	who.add_child(hud_event)
+	_vocation = _info_label("VocationLabel", PixelUI.MUTED_TEXT)
+	who.add_child(_vocation)
+	_experience = ExperienceBar.new(12.0)
+	_experience.show_percentage = false
+	who.add_child(_experience)
 
+	var purse := VBoxContainer.new()
+	purse.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	purse.add_theme_constant_override("separation", 4)
+	row.add_child(purse)
 	hud_gold = PixelUI.make_label("", 16, PixelUI.GOLD, false)
 	hud_gold.name = "GoldLabel"
-	row.add_child(PixelUI.with_icon("gold", hud_gold))
+	purse.add_child(PixelUI.make_pill("gold", hud_gold))
 	hud_gems = PixelUI.make_label("", 16, Color("#9FE3FF"), false)
 	hud_gems.name = "GemsLabel"
-	row.add_child(PixelUI.with_icon("gem", hud_gems))
+	_gems_pill = PixelUI.make_pill("gem", hud_gems)
+	purse.add_child(_gems_pill)
 	on_gems_changed(-1)
-	return top
+	return row
 
 
 ## Below the buttons, however tall the notices of the day make the panel.
@@ -178,7 +204,10 @@ func _action_button(button_name: String, height: float, style: String, font_size
 
 func set_player_info(player_name: String, vocation_id: String, level: int) -> void:
 	var vocation := str(ItemDatabase.VOCATION_NAMES.get(vocation_id, vocation_id))
-	hud_player.text = "%s  ·  %s nv %d" % [player_name, vocation, level]
+	hud_player.text = player_name
+	_vocation.text = "%s  •  Nível %d" % [vocation, level]
+	_experience.show_level(vocation_id, level)
+	(_portrait.get_child(0) as TextureRect).texture = ClassManager.portrait_of(vocation_id)
 
 
 func set_gold(gold: int) -> void:
@@ -210,7 +239,7 @@ func show_idle_button(shown: bool, text: String, busy: bool) -> void:
 func on_gems_changed(gems: int) -> void:
 	hud_gems.text = str(maxi(gems, 0))
 	# Below zero the server hasn't told the balance yet.
-	(hud_gems.get_parent() as Control).visible = gems >= 0
+	_gems_pill.visible = gems >= 0
 
 
 func on_daily_creature(creature: Dictionary) -> void:

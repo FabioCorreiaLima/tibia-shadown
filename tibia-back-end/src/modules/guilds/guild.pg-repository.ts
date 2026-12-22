@@ -10,19 +10,20 @@ const SUMMARY = `
    where not g.is_deleted`;
 
 const REQUEST = `
-  select r.id, r.guild_id, g.name as guild_name, r.player_id, p.name, p.level
+  select r.id, r.guild_id, g.name as guild_name, r.player_id, p.name, p.level, v.name as vocation
     from home_guildjoinrequest r
     join home_guild g on g.id = r.guild_id
-    join home_player p on p.id = r.player_id`;
+    join home_player p on p.id = r.player_id
+    left join home_vocation v on v.id = p.vocation_id`;
 
 type SummaryRow = { id: string | number; name: string; description: string; leader_name: string; members: number };
-type RequestRow = { id: string | number; guild_id: string | number; guild_name: string; player_id: string | number; name: string; level: number };
+type RequestRow = { id: string | number; guild_id: string | number; guild_name: string; player_id: string | number; name: string; level: number; vocation: string | null };
 
 const toSummary = (r: SummaryRow): GuildSummary => ({
   id: Number(r.id), name: r.name, description: r.description, leaderName: r.leader_name, members: r.members,
 });
 const toRequest = (r: RequestRow): GuildRequestRow => ({
-  id: Number(r.id), guildId: Number(r.guild_id), guildName: r.guild_name, playerId: Number(r.player_id), name: r.name, level: r.level,
+  id: Number(r.id), guildId: Number(r.guild_id), guildName: r.guild_name, playerId: Number(r.player_id), name: r.name, level: r.level, vocation: r.vocation,
 });
 
 /** Reads and writes the guild tables the old site created; a deleted guild counts as no guild. */
@@ -58,11 +59,12 @@ export class PgGuildRepository implements GuildRepository {
   }
 
   async members(guildId: number): Promise<GuildMemberRow[]> {
-    const { rows } = await this.db.query<{ player_id: string | number; name: string; level: number; role: string }>(
-      `select m.player_id, p.name, p.level, m.role
+    const { rows } = await this.db.query<{ player_id: string | number; name: string; level: number; vocation: string | null; role: string }>(
+      `select m.player_id, p.name, p.level, v.name as vocation, m.role
          from home_guildmember m join home_player p on p.id = m.player_id
+         left join home_vocation v on v.id = p.vocation_id
         where m.guild_id = $1 order by m.id`, [guildId]);
-    return rows.map((r) => ({ playerId: Number(r.player_id), name: r.name, level: r.level, role: (r.role === "leader" ? "leader" : "member") as GuildRole }));
+    return rows.map((r) => ({ playerId: Number(r.player_id), name: r.name, level: r.level, vocation: r.vocation, role: (r.role === "leader" ? "leader" : "member") as GuildRole }));
   }
 
   async requests(guildId: number) {
