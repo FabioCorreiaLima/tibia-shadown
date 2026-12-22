@@ -1,4 +1,4 @@
-"""Add Portuguese accented letters to the pixel font ui/theme/Rockboxcond12.ttf.
+"""Add Portuguese accented letters and a few symbols to the pixel font ui/theme/Rockboxcond12.ttf.
 
 The original font only has plain ASCII, so on the web build words like
 "vocações" showed empty boxes. This script copies each base letter and adds
@@ -44,6 +44,15 @@ LETTERS = {
 CEDILLA = {"ç": "c", "Ç": "C"}
 CEDILLA_PIXELS = [(2, -1), (3, -1), (1, -2), (2, -2)]  # rows below the baseline
 
+# Symbols the font lacks: (width in pixels with the space after it, pixels).
+SYMBOLS = {
+    "•": (5, [(1, 4), (2, 4), (0, 5), (1, 5), (2, 5), (3, 5), (0, 6), (1, 6), (2, 6), (3, 6), (1, 7), (2, 7)]),
+    "·": (3, [(0, 5), (1, 5), (0, 6), (1, 6)]),
+    "º": (5, [(1, 7), (2, 7), (0, 8), (3, 8), (0, 9), (3, 9), (0, 10), (3, 10), (1, 11), (2, 11),
+              (0, 5), (1, 5), (2, 5), (3, 5)]),
+    "→": (8, [(x, row) for row in (5, 6) for x in range(7)] + [(4, 8), (4, 7), (5, 7), (4, 4), (5, 4), (4, 3)]),
+}
+
 
 def contours(glyph_set, name):
     pen = RecordingPen()
@@ -77,6 +86,16 @@ def main():
     glyf, hmtx = font["glyf"], font["hmtx"]
     order = font.getGlyphOrder()
 
+    def put(char, glyph, metrics):
+        name = "uni%04X" % ord(char)
+        glyf[name] = glyph
+        hmtx[name] = metrics
+        if name not in order:
+            order.append(name)
+        for table in font["cmap"].tables:
+            if table.isUnicode():
+                table.cmap[ord(char)] = name
+
     def build(char, base, pixels, x_shift, y0, drop_dot=False):
         base_name = cmap[ord(base)]
         pen = TTGlyphPen(None)
@@ -88,14 +107,7 @@ def main():
                 pen.lineTo(point)
             pen.closePath()
         add_pixels(pen, pixels, x_shift, y0)
-        name = "uni%04X" % ord(char)
-        glyf[name] = pen.glyph()
-        hmtx[name] = hmtx[base_name]
-        if name not in order:
-            order.append(name)
-        for table in font["cmap"].tables:
-            if table.isUnicode():
-                table.cmap[ord(char)] = name
+        put(char, pen.glyph(), hmtx[base_name])
 
     for char, (base, accent) in LETTERS.items():
         base_name = cmap[ord(base)]
@@ -114,10 +126,15 @@ def main():
         glyph = glyf[cmap[ord(base)]]
         build(char, base, CEDILLA_PIXELS, glyph.xMin, 0)
 
+    for char, (width, pixels) in SYMBOLS.items():
+        pen = TTGlyphPen(None)
+        add_pixels(pen, pixels, 0, 0)
+        put(char, pen.glyph(), (width * PX, 0))
+
     font.setGlyphOrder(order)
     font["maxp"].numGlyphs = len(order)
     font.save(FONT)
-    print("added", len(LETTERS) + len(CEDILLA), "letters to", FONT)
+    print("added", len(LETTERS) + len(CEDILLA) + len(SYMBOLS), "characters to", FONT)
 
 
 if __name__ == "__main__":
