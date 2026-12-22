@@ -8,7 +8,7 @@ const TOWN := "res://world/town/hub_world.tscn"
 ## Button -> title of the window it opens.
 const WINDOWS := {
 	"PlayerMarketButton": "Mercado dos jogadores", "ForgeButton": "Forja", "EnchantButton": "Encantamentos",
-	"BankButton": "Banco", "RankingButton": "Classificação", "DuelsButton": "Duelos ranqueados",
+	"BankButton": "Banco", "ChestsButton": "Baús", "RankingButton": "Classificação", "DuelsButton": "Duelos ranqueados",
 	"LoyaltyButton": "Fidelidade", "BestiaryButton": "Chefões", "CatalogButton": "Catálogo de itens", "OutfitsButton": "Trajes", "PortalButton": "Portal",
 }
 ## Buttons that open a full screen instead.

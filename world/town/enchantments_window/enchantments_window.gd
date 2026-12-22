@@ -105,23 +105,13 @@ func _enchantment_card(kind: String, rule: Dictionary) -> IconCard:
 	return card
 
 
-## Each material with how many the bag has of what is needed; touching one
-## opens its information under the card.
+## Each material with how many the bag has of what is needed.
 func _materials(card: IconCard, rule: Dictionary) -> HFlowContainer:
 	var line := HFlowContainer.new()
 	line.add_theme_constant_override("h_separation", 10)
 	var needs: Dictionary = rule.get("materials", {})
 	for key: String in needs:
-		var has := PlayerInventory.count_free(key)
-		var box := HBoxContainer.new()
-		box.add_theme_constant_override("separation", 4)
-		var slot := IconCard.item_slot(key, 1, 40.0)
-		slot.pressed.connect(func() -> void: ItemInfo.toggle(card, key))
-		box.add_child(slot)
-		var count := PixelUI.make_label("%d/%d" % [has, int(needs[key])], 16, IconCard.GOOD if has >= int(needs[key]) else IconCard.BAD, false)
-		count.autowrap_mode = TextServer.AUTOWRAP_OFF
-		box.add_child(count)
-		line.add_child(box)
+		line.add_child(card.item_count(key, int(needs[key])))
 	return line
 
 

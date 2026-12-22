@@ -1,0 +1,77 @@
+class_name ChestsWindow
+extends ServiceWindow
+## Chests the banker opens with the keys that bosses leave.
+
+const TITLE_COLORS := {"bronze": Color("#E0935A"), "silver": Color("#D3DCE8"), "gold": Color("#FFD766")}
+
+## The item that came out of the last chest; "" before the first one.
+var _found := ""
+
+
+func open_chests() -> void:
+	_found = ""
+	_open_service("Chests", "Baús", "Banqueira Odete guarda baús que só a chave certa abre",
+		"Cada baú dá ouro, pó e um item que a sua vocação pode usar. As chaves caem dos chefes das fases.")
+	if ApiClient.chest_rules.is_empty():
+		_show_only(_list, LOADING_TEXT)
+		await ApiClient.refresh_chests()
+		_refresh()
+
+
+func _fill_list() -> void:
+	var chests: Dictionary = ApiClient.chest_rules.get("chests", {})
+	if chests.is_empty():
+		_show_only(_list, "Não deu para ver os baús. Feche e abra de novo.")
+		return
+	if ItemDatabase.has(_found):
+		var prize := IconCard.for_item(_found)
+		prize.name = "ChestPrize"
+		prize.add_text("%s, nível %d" % [ItemDatabase.rarity_name(_found), int(ItemDatabase.get_item(_found).get("level", 1))])
+		prize.add_text("Saiu do baú e está na mochila", IconCard.GOOD)
+		_list.add_child(prize)
+	var kinds := chests.keys()
+	for i in kinds.size():
+		var next_level := int(chests[kinds[i + 1]].get("fromStageLevel", 0)) if i + 1 < kinds.size() else 0
+		_list.add_child(_chest_card(str(kinds[i]), chests[kinds[i]], next_level))
+
+
+func _chest_card(kind: String, chest: Dictionary, next_level: int) -> IconCard:
+	var card := IconCard.for_art("chest_%s" % kind, str(chest.get("title", kind)), TITLE_COLORS.get(kind, PixelUI.GOLD))
+	card.name = "Chest_%s" % kind
+	card.add_text("%s de ouro e %s de pó" % [_range(chest.get("gold", [])), _range(chest.get("dust", []))], IconCard.GOOD, 16)
+	card.add_text(odds_text(chest.get("rarities", {})))
+	card.add_text(source_text(int(chest.get("fromStageLevel", 1)), next_level, int(ApiClient.chest_rules.get("keyChance", 0))))
+	var key := str(chest.get("key", ""))
+	card.add_foot(card.item_count(key, 1))
+	var button := PixelUI.make_button("Abrir", Vector2.ZERO, true)
+	button.name = "OpenChest_%s" % kind
+	button.disabled = PlayerInventory.count_free(key) <= 0
+	button.pressed.connect(func() -> void: _request(button, ApiClient.open_chest.bind(kind), _on_opened))
+	card.add_action(button)
+	return card
+
+
+func _on_opened(data: Dictionary) -> String:
+	var found: Dictionary = data.get("found", {})
+	_found = str(found.get("item", ""))
+	return "Você ganhou %s, %d de ouro e %d de pó." % [
+		str(ItemDatabase.get_item(_found).get("name", _found)), int(found.get("gold", 0)), int(found.get("dust", 0))]
+
+
+static func _range(limits: Array) -> String:
+	return "%d a %d" % [int(limits[0]), int(limits[1])] if limits.size() == 2 else "?"
+
+
+## "Item: Raro 55%, Épico 30%".
+static func odds_text(rarities: Dictionary) -> String:
+	var parts: Array[String] = []
+	for rarity: String in rarities:
+		parts.append("%s %d%%" % [str(ItemDatabase.RARITIES.get(rarity, {}).get("name", rarity)), int(rarities[rarity])])
+	return "Item: " + ", ".join(parts)
+
+
+## Which bosses leave the key; `next_level` is where the next chest's begin, 0 for the last one.
+static func source_text(from_level: int, next_level: int, chance: int) -> String:
+	var stages := "de nível %d ou mais" % from_level if next_level <= 0 else "até o nível %d" % (next_level - 1) if from_level <= 1 \
+		else "do nível %d ao %d" % [from_level, next_level - 1]
+	return "Chave: %d%% nos chefes das fases %s. O perigo aumenta a chance." % [chance, stages]

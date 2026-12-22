@@ -97,6 +97,10 @@ var wear_rules: Dictionary = {}
 ## from the server (kinds with title, cost and what each adds).
 var enchantments: Dictionary = {}
 var enchantment_rules: Dictionary = {}
+## The gold in the bank, what it earns and the rules, from GET /players/:id/bank.
+var bank: Dictionary = {}
+## The chests of the banker, from GET /chests.
+var chest_rules: Dictionary = {}
 ## Outfits (home_outfit): the catalog, the keys the character owns and the key
 ## they wear ("" or "aventureiro" is the free adventurer's outfit).
 var outfit_catalog: Array = []
@@ -217,6 +221,7 @@ func _leave_active_player() -> void:
 	owned_outfits = ["aventureiro"]
 	worn_outfit = ""
 	gold_wallet = {}
+	set_bank({})
 	set_forge({})
 	set_wear({})
 	set_enchantments({})
@@ -639,6 +644,33 @@ func danger_experience_multiplier() -> float:
 # Only the server adds or takes gems; the game just shows the count.
 
 var _wallet_api := WalletApi.new(self)
+var _bank_api := BankApi.new(self)
+
+
+func refresh_bank() -> Dictionary:
+	return await _bank_api.refresh_bank()
+
+
+func bank_deposit(amount: int) -> Dictionary:
+	return await _bank_api.deposit(amount)
+
+
+func bank_withdraw(amount: int) -> Dictionary:
+	return await _bank_api.withdraw(amount)
+
+
+## Stores the server's answer; public so tests can feed it.
+func set_bank(data: Dictionary) -> void:
+	_bank_api.set_bank(data)
+
+
+func refresh_chests() -> Dictionary:
+	return await _bank_api.refresh_chests()
+
+
+## Spends one key of the banker's chest ("bronze", "silver" or "gold").
+func open_chest(chest: String) -> Dictionary:
+	return await _bank_api.open_chest(chest)
 
 
 func refresh_gems() -> Dictionary:

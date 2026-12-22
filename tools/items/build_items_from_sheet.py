@@ -297,7 +297,7 @@ def nearest(old_key, old, items, classes):
     the closest attack, defense and armor."""
     if old_key in MATERIALS:
         return MATERIALS[old_key]
-    if old["type"] in ("consumable", "tool"):
+    if old["type"] in ("consumable", "tool", "key"):
         return old_key
     best = None
     for key, entry in items.items():
@@ -351,6 +351,10 @@ def main():
                  "sell": old.sell_price(price), "desc": desc}
         entry.update(stats)
         items[item_id] = entry
+
+    # Keys of the chests are not in the sheet either (migration 037).
+    with open(OLD_ITEMS, encoding="utf-8") as fh:
+        items.update({k: e for k, e in json.load(fh)["items"].items() if e["type"] == "key"})
 
     place_materials(items, old_items)
     mapping = {k: nearest(k, e, items, classes) for k, e in old_items.items()}

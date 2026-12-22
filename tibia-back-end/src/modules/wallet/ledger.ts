@@ -7,7 +7,7 @@ export interface LedgerChange {
   balance: number;
 }
 
-/** A balance whose every change is kept in home_gold_ledger: the gold or the dust of a character, or the gems of an account. */
+/** A balance whose every change is kept in home_gold_ledger: the gold (carried or in the bank) or the dust of a character, or the gems of an account. */
 export interface Ledger<Reason extends string> {
   balance(playerId: number): Promise<number>;
   /** Adds. With a `ref`, the same reason and ref add only once. */

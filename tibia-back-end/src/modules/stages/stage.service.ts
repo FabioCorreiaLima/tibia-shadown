@@ -228,7 +228,7 @@ export class StageService {
       stages.push({
         stageId: stage.id,
         monsters: monsters.creatures.map((c) => ({ name: c.name, items: c.items.map((i) => i.id) })),
-        boss: [...boss.materials, ...boss.items.map((i) => i.id)],
+        boss: [...boss.materials, ...(boss.key ? [boss.key.id] : []), ...boss.items.map((i) => i.id)],
       });
     }
     return stages;

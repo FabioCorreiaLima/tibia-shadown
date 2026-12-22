@@ -5496,6 +5496,42 @@
    "desc": "Ilumina áreas escuras.",
    "effect": "Ilumina por 60s",
    "stack": 20
+  },
+  "chave_de_bronze": {
+   "name": "Chave de Bronze",
+   "type": "key",
+   "slot": "",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [],
+   "price": 0,
+   "sell": 10,
+   "desc": "Abre um baú de bronze com a Banqueira Odete.",
+   "stack": 50
+  },
+  "chave_de_prata": {
+   "name": "Chave de Prata",
+   "type": "key",
+   "slot": "",
+   "rarity": "rare",
+   "level": 1,
+   "vocations": [],
+   "price": 0,
+   "sell": 30,
+   "desc": "Abre um baú de prata com a Banqueira Odete.",
+   "stack": 50
+  },
+  "chave_de_ouro": {
+   "name": "Chave de Ouro",
+   "type": "key",
+   "slot": "",
+   "rarity": "epic",
+   "level": 1,
+   "vocations": [],
+   "price": 0,
+   "sell": 100,
+   "desc": "Abre um baú de ouro com a Banqueira Odete.",
+   "stack": 50
   }
  },
  "merchants": {

@@ -213,6 +213,12 @@ têm durabilidade. Desfazer: `migrations/undo/035_undo.sql`.
 nível passa de 5 para 10, e a coluna nova `rarities_gained` diz quantas raridades o item ganhou
 (vazio = nenhuma). Nada do que já foi forjado muda. Desfazer: `migrations/undo/036_undo.sql`.
 
+**Migração 037** (banco e baús): colunas novas em `home_player`, `bank_gold` (ouro guardado) e
+`bank_interest_day` (último dia cujo rendimento foi pago); 3 itens novos em `home_item`,
+chave_de_bronze, chave_de_prata e chave_de_ouro. O que cada baú dá e quanto o banco rende ficam na
+API (`chest-rules.ts` e `BANK_RULES`). Nenhuma linha existente muda. Desfazer:
+`migrations/undo/037_undo.sql` (devolve o ouro guardado a cada personagem).
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).
@@ -287,10 +293,11 @@ do personagem desde a migração 019; só muda junto com uma linha em
 `home_gold_ledger`. `outfit_name` é o traje que o personagem veste (chave de
 `home_outfit`; vazio = traje de aventureiro), desde a migração 022; antes
 estava vazio para todos. `dust` é o pó de itens desmanchados, gasto na forja (vazio = 0, migração
-034). API: players, market, stages, gold, outfits, forge.
+034). `bank_gold` é o ouro guardado no banco (vazio = 0) e `bank_interest_day` o último dia de jogo
+cujo rendimento já foi pago (migração 037). API: players, market, stages, gold, bank, outfits, forge.
 - PK(id); UNIQUE(name); account_id -> home_account; vocation_id -> home_vocation; server_id -> home_server; town_id -> home_city; current_location_id -> home_location; destination_id -> home_location; potion_to_heal_id -> home_item; potion_to_mana_id -> home_item
 ```
-id bigint!, name varchar(255)!, level int!, health int!, healthmax int!, experience bigint!, lookprimary int!, looksecondary int!, lookhead int!, lookdetail int!, maglevel int!, mana int!, manamax int!, percentage_heal float8!, percentage_mana float8!, pos int!, conditions bytea!, sex int!, lastlogin bigint!, firstlogin bool!, lastip int!, skull smallint!, skulltime bigint!, lastlogout bigint!, onlinetime int!, balance bigint!, stamina_amount int!, stamina_updated_at timestamptz!, skill_attack int!, skill_defense int!, skill_fishing int!, xpboost_stamina int, xpboost_value int, task_points bigint!, boss_points int!, in_combat bool!, is_online bool!, travel_end_time timestamptz, movement_speed_to_travel int!, energy_to_travel int!, inventory_minimized bool!, travel_minimized bool!, monsters_minimized bool!, combatpvelog_minimized bool!, playerinfo_minimized bool!, equipment_minimized bool!, npc_minimized bool!, profile_minimized bool!, spells_minimized bool!, players_minimized bool!, account_id bigint!, current_location_id bigint, destination_id bigint, potion_to_heal_id bigint, potion_to_mana_id bigint, town_id bigint, server_id bigint, vocation_id bigint, lookaddon1 bool!, lookaddon2 bool!, outfit_name varchar(255)!, mount_name varchar(255)!, chat_minimized bool!, atualizacoes_minimized bool!, combatpvplog_minimized bool!, toppvp_minimized bool!, last_death_at timestamptz, map_minimized bool!, tutorial_001 bool!, tutorial_002 bool!, tutorial_003 bool!, tutorial_004 bool!, energy_to_travel_reduction int!, movement_speed_to_travel_reduction int!, monstersdead_minimized bool!, auto_organize bool!, hide_empty_slots bool!, globalcombatpvelog_minimized bool!, pvp_mode bool!, allow_game_sound bool!, topbestiary_minimized bool!, friends_minimized bool!, monsterskilled_minimized bool!, stamina int!, stamina_last_change int!, staminamax int!, travel_start_time timestamptz, npc_company timestamptz, dust bigint
+id bigint!, name varchar(255)!, level int!, health int!, healthmax int!, experience bigint!, lookprimary int!, looksecondary int!, lookhead int!, lookdetail int!, maglevel int!, mana int!, manamax int!, percentage_heal float8!, percentage_mana float8!, pos int!, conditions bytea!, sex int!, lastlogin bigint!, firstlogin bool!, lastip int!, skull smallint!, skulltime bigint!, lastlogout bigint!, onlinetime int!, balance bigint!, stamina_amount int!, stamina_updated_at timestamptz!, skill_attack int!, skill_defense int!, skill_fishing int!, xpboost_stamina int, xpboost_value int, task_points bigint!, boss_points int!, in_combat bool!, is_online bool!, travel_end_time timestamptz, movement_speed_to_travel int!, energy_to_travel int!, inventory_minimized bool!, travel_minimized bool!, monsters_minimized bool!, combatpvelog_minimized bool!, playerinfo_minimized bool!, equipment_minimized bool!, npc_minimized bool!, profile_minimized bool!, spells_minimized bool!, players_minimized bool!, account_id bigint!, current_location_id bigint, destination_id bigint, potion_to_heal_id bigint, potion_to_mana_id bigint, town_id bigint, server_id bigint, vocation_id bigint, lookaddon1 bool!, lookaddon2 bool!, outfit_name varchar(255)!, mount_name varchar(255)!, chat_minimized bool!, atualizacoes_minimized bool!, combatpvplog_minimized bool!, toppvp_minimized bool!, last_death_at timestamptz, map_minimized bool!, tutorial_001 bool!, tutorial_002 bool!, tutorial_003 bool!, tutorial_004 bool!, energy_to_travel_reduction int!, movement_speed_to_travel_reduction int!, monstersdead_minimized bool!, auto_organize bool!, hide_empty_slots bool!, globalcombatpvelog_minimized bool!, pvp_mode bool!, allow_game_sound bool!, topbestiary_minimized bool!, friends_minimized bool!, monsterskilled_minimized bool!, stamina int!, stamina_last_change int!, staminamax int!, travel_start_time timestamptz, npc_company timestamptz, dust bigint, bank_gold bigint, bank_interest_day date
 ```
 
 ### home_vocation
@@ -319,8 +326,8 @@ id smallint!, version int!, updated_at timestamptz!
 ```
 
 ### home_item
-Itens (327 do jogo têm `game_key`, desde a migração 025: os 319 da planilha do Fabio, que
-trocaram os 105 itens antigos, mais as 8 poções e ferramentas). As colunas `game_key` até
+Itens (330 do jogo têm `game_key`, desde a migração 025: os 319 da planilha do Fabio, que
+trocaram os 105 itens antigos, mais as 8 poções e ferramentas e as 3 chaves dos baús, `item_type = 'key'`, migração 037). As colunas `game_key` até
 `max_durability` vieram da migração 008 e `dust` da 025; as outras são do site. A planilha
 usa `imbuing_slots` (espaços de encanto), `protecao` (texto da proteção, como "5 %"),
 `alcance`, `bonus` e `equipment_movement_speed_to_travel` (velocidade). API: content,
@@ -616,10 +623,11 @@ player_id bigint!, item_key varchar(64)!, uses_left int!, updated_at timestamptz
 
 ### home_gold_ledger
 Histórico do ouro e das gemas de cada personagem: cada ganho ou gasto, com o saldo depois.
-`currency` diz a moeda (`gold`, `gems` ou `dust`, migrações 026 e 034; o pó tem `reason` `dismantle` ou `forge`). O saldo atual fica em
+`currency` diz a moeda (`gold`, `gems`, `dust` ou `bank`, migrações 026, 034 e 037; o pó tem `reason` `dismantle`, `forge` ou
+`chest`; o ouro guardado no banco tem `deposit`, `withdraw` ou `interest`, este com `ref` = o dia). O saldo atual fica em
 `home_player.balance` (ouro, por personagem) e `home_account.coins` (gemas, por conta; nas
 linhas de antes da 026 o `balance_after` das gemas é o saldo só daquele personagem). `reason` do ouro: `from_save`, `stage_run`, `daily`,
-`npc_buy`, `npc_sale`, `npc_refund`, `market_buy`, `market_sale`, `market_refund`, `forge`,
+`bank_deposit`, `bank_withdraw`, `chest` (baú aberto), `npc_buy`, `npc_sale`, `npc_refund`, `market_buy`, `market_sale`, `market_refund`, `forge`,
 `forge_refund`, `enchantment`, `enchantment_refund`, `starter` (300 para cada
 personagem novo, `ref = 'new-character'`), `duel` (20 de ouro para quem vence um duelo ranqueado,
 `ref = 'duel:<id em home_pvpcombatlog>'`), `raid` (prêmio da invasão da cidade,

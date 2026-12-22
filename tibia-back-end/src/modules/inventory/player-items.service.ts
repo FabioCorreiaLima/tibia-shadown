@@ -1,6 +1,7 @@
 import { randomInt } from "node:crypto";
 import { AppError } from "../../shared/errors.js";
 import type { ContentService } from "../content/content.service.js";
+import { CHEST_RULES, keyOfStage } from "../chests/chest-rules.js";
 import { RARITIES } from "../forge/forge-rules.js";
 import type { PlayerService } from "../players/player.service.js";
 import {
@@ -194,6 +195,8 @@ export class PlayerItemsService {
     for (const id of this.stageMaterials(catalog, stage.id)) {
       boss.push({ id, qty: this.between(LOOT_RULES.materialMin, LOOT_RULES.materialMax) });
     }
+    const key = stageKey(catalog, stage, danger);
+    if (key && this.roll(100) < key.chance * 100) boss.push({ id: key.id, qty: 1 });
     return { drops, boss };
   }
 
@@ -221,6 +224,7 @@ export class PlayerItemsService {
         materials: this.stageMaterials(catalog, stage.id),
         materialMin: LOOT_RULES.materialMin,
         materialMax: LOOT_RULES.materialMax,
+        key: stageKey(catalog, stage, 0),
       },
     };
   }
@@ -300,6 +304,12 @@ export class PlayerItemsService {
   private async catalog(): Promise<ItemCatalog> {
     return (await this.content.get()).items;
   }
+}
+
+/** The key of a chest the boss of this stage can leave, and its chance. */
+function stageKey(catalog: ItemCatalog, stage: LootStage, danger: number): DropChance | null {
+  const id = keyOfStage(stage.levelRequired);
+  return catalog[id] ? { id, chance: (CHEST_RULES.keyChance + CHEST_RULES.keyChancePerDanger * danger) / 100 } : null;
 }
 
 /** 0 for a common item, 4 for a legendary. */

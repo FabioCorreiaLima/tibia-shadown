@@ -238,7 +238,7 @@ layout = {
         {"id": "smith", "name": "Ferreira Tália", "pos": at(36 * T + 8, 16 * T + 8), "role": "shop", "merchant": "smith",
          "greeting": "Armas e armaduras feitas aqui mesmo, na forja. Escolha com calma."},
         {"id": "banker", "name": "Banqueira Odete", "pos": at(12 * T + 8, 26 * T + 12), "role": "bank",
-         "greeting": "Ouro guardado no banco não se perde nas caçadas. Quer depositar ou sacar?"},
+         "greeting": "Ouro guardado aqui rende todo dia. Quer depositar, sacar ou abrir um baú?"},
         {"id": "mage", "name": "Maga Selene", "pos": at(36 * T + 8, 26 * T + 12), "role": "shop", "merchant": "magic",
          "greeting": "Varinhas, bastões e grimórios para quem usa magia."},
         {"id": "quest", "name": "Mestra Iara", "pos": at(17 * T + 12, 21 * T + 8), "role": "quests",

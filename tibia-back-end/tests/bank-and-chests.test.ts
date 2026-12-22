@@ -1,0 +1,105 @@
+import { readFileSync } from "node:fs";
+import { afterEach, describe, expect, it } from "vitest";
+import type { FastifyInstance } from "fastify";
+import { buildTestApp } from "./helpers.js";
+import { BANK_RULES, dailyInterest } from "../src/modules/bank/bank.service.js";
+import { CHEST_RULES, chestItems, keyOfStage } from "../src/modules/chests/chest-rules.js";
+import { InMemoryContentRepository } from "../src/modules/content/content.memory-repository.js";
+import type { ContentItem } from "../src/modules/content/content.repository.js";
+
+let app: FastifyInstance;
+afterEach(async () => app?.close());
+
+const { items } = JSON.parse(readFileSync(new URL("../../items/data/items.json", import.meta.url), "utf8")) as { items: Record<string, ContentItem> };
+const DAY = 86_400_000;
+
+async function setup(options: { chestRoll?: (max: number) => number } = {}) {
+  let now = Date.parse("2026-12-10T15:00:00Z");
+  const test = await buildTestApp({
+    ...options, clock: () => now, lootRoll: () => 0,
+    content: new InMemoryContentRepository({ version: 1, items: Object.entries(items) as never, merchants: [] }),
+  });
+  app = test.app;
+  const reg = await app.inject({
+    method: "POST", url: "/auth/register",
+    payload: { email: "banco@example.com", password: "senha123", name: "Fabio", character: { name: "Poupador", vocation: "Knight" } },
+  });
+  const headers = { authorization: `Bearer ${reg.json().token}` };
+  const id = (await app.inject({ method: "GET", url: "/players", headers })).json().items[0].id as number;
+  const start = await test.gold.balance(id);
+  await test.gold.grant(id, 50_000 - start, "from_save", "test");
+  const get = async () => (await app.inject({ method: "GET", url: `/players/${id}/bank`, headers })).json();
+  const post = async (path: string, payload: object) => (await app.inject({ method: "POST", url: `/players/${id}/${path}`, headers, payload })).json();
+  return { ...test, id, get, post, pass: (ms: number) => { now += ms; } };
+}
+
+describe("bank", () => {
+  it("moves gold in and out and never more than there is", async () => {
+    const { get, post } = await setup();
+    expect(await get()).toMatchObject({ bank: 0, gold: 50_000, interest: 0 });
+    expect(await post("bank/deposit", { amount: 10_000 })).toMatchObject({ bank: 10_000, gold: 40_000, next: { amount: 100 } });
+    expect(await post("bank/withdraw", { amount: 4_000 })).toMatchObject({ bank: 6_000, gold: 44_000 });
+    expect((await post("bank/withdraw", { amount: 6_001 })).error).toBe("NOT_ENOUGH_IN_BANK");
+    expect((await post("bank/deposit", { amount: 44_001 })).error).toBe("NOT_ENOUGH_GOLD");
+    for (const amount of [0, -5, 1.5]) expect((await post("bank/deposit", { amount })).error).toBe("VALIDATION");
+    expect(await get()).toMatchObject({ bank: 6_000, gold: 44_000 });
+  });
+
+  it("earns interest once for each day that turns, up to a month away", async () => {
+    const { get, post, pass } = await setup();
+    await post("bank/deposit", { amount: 10_000 });
+    expect((await get()).interest).toBe(0);
+    pass(DAY);
+    expect(await get()).toMatchObject({ interest: 100, bank: 10_100 });
+    expect(await get()).toMatchObject({ interest: 0, bank: 10_100 });
+    pass(2 * DAY);
+    // The second day also earns on the first day's interest.
+    expect(await get()).toMatchObject({ interest: 101 + 102, bank: 10_303 });
+    await post("bank/withdraw", { amount: 10_303 });
+    await post("bank/deposit", { amount: 100 });
+    pass(400 * DAY);
+    expect((await get()).interest).toBe(BANK_RULES.maxDays);
+    expect(dailyInterest(99)).toBe(0);
+    expect(dailyInterest(10_000_000)).toBe(BANK_RULES.dailyMax);
+  });
+});
+
+describe("chests", () => {
+  it("always hold something each vocation can wear, with odds that add up", () => {
+    for (const chest of Object.values(CHEST_RULES.chests)) {
+      expect(items[chest.key]?.type).toBe("key");
+      expect(Object.values(chest.rarities).reduce((a, b) => a + b, 0)).toBe(100);
+      for (const rarity of Object.keys(chest.rarities)) {
+        for (const vocation of ["knight", "paladin", "sorcerer", "druid"]) {
+          expect(chestItems(items, chest, rarity, vocation).length, `${chest.key} ${rarity} ${vocation}`).toBeGreaterThan(3);
+        }
+      }
+    }
+    expect([1, 29, 30, 59, 60, 120].map(keyOfStage))
+      .toEqual(["chave_de_bronze", "chave_de_bronze", "chave_de_prata", "chave_de_prata", "chave_de_ouro", "chave_de_ouro"]);
+  });
+
+  it("spend a key and give gold, dust and an item; a full bag keeps the key", async () => {
+    const { id, post, itemsRepo, gold, dustRepo } = await setup({ chestRoll: (max) => max - 1 });
+    expect((await post("chests/open", { chest: "gold" })).error).toBe("NO_KEY");
+    expect((await post("chests/open", { chest: "constructor" })).error).toBe("CHEST_NOT_FOUND");
+    itemsRepo.byPlayer.set(id, { slots: 20, bag: [{ id: "chave_de_ouro", qty: 2 }], equipment: {}, ammo: 0 });
+    const opened = await post("chests/open", { chest: "gold" });
+    expect(opened).toMatchObject({ found: { gold: 1000, dust: 250 }, gold: 51_000, dust: 250 });
+    expect(items[opened.found.item]!.rarity).toBe("legendary");
+    expect(opened.items.bag).toEqual([{ id: "chave_de_ouro", qty: 1 }, { id: opened.found.item, qty: 1 }]);
+
+    const full = { slots: 1, bag: [{ id: "chave_de_ouro", qty: 2 }], equipment: {}, ammo: 0 };
+    itemsRepo.byPlayer.set(id, structuredClone(full));
+    expect((await post("chests/open", { chest: "gold" })).error).toBe("BAG_FULL");
+    expect((await itemsRepo.load(id)).bag).toEqual(full.bag);
+    expect([await gold.balance(id), await dustRepo.balance(id)]).toEqual([51_000, 250]);
+  });
+
+  it("get their keys from the bosses, likelier with danger", async () => {
+    const { playerItems } = await setup();
+    const stage = { id: "x", levelRequired: 35 };
+    expect((await playerItems.rollLoot(stage)).boss).toContainEqual({ id: "chave_de_prata", qty: 1 });
+    expect((await playerItems.possibleLoot(stage)).boss.key).toEqual({ id: "chave_de_prata", chance: 0.3 });
+  });
+});

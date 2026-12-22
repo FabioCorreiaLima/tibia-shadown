@@ -57,6 +57,9 @@ import { DuelService } from "./modules/duels/duel.service.js";
 import { PgIdleTrainingRepository } from "./modules/idle-training/idle-training.pg-repository.js";
 import { IdleTrainingService } from "./modules/idle-training/idle-training.service.js";
 import { DailyBossService } from "./modules/daily-boss/daily-boss.service.js";
+import { PgBankRepository } from "./modules/bank/bank.pg-repository.js";
+import { BankService } from "./modules/bank/bank.service.js";
+import { ChestService } from "./modules/chests/chest.service.js";
 import { PgContentRepository } from "./modules/content/content.pg-repository.js";
 import { ContentService } from "./modules/content/content.service.js";
 import { GuildService } from "./modules/guilds/guild.service.js";
@@ -77,6 +80,8 @@ export interface AppServices {
   stages: StageService;
   gems: GemService;
   gold?: GoldService;
+  bank?: BankService;
+  chests?: ChestService;
   dailyTasks?: DailyTaskService;
   dailyCreature?: DailyCreatureService;
   idleTraining?: IdleTrainingService;
@@ -126,7 +131,8 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const enchantments = new EnchantmentService(new PgEnchantmentRepository(db), players, gold, playerItems, uow);
   const wear = new WearService(wearRepo, players, content, playerItems, gold, enchantments, uow);
   const loyalty = new LoyaltyService(new PgLoyaltyRepository(db), players);
-  const forge = new ForgeService(new PgForgeRepository(db), players, gold, new PgDustRepository(db), content, playerItems, uow);
+  const dust = new PgDustRepository(db);
+  const forge = new ForgeService(new PgForgeRepository(db), players, gold, dust, content, playerItems, uow);
   return {
     uow,
     auth: new AuthService(users, hasher, uow),
@@ -138,6 +144,8 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     }),
     gems,
     gold,
+    bank: new BankService(new PgBankRepository(db), players, gold, uow),
+    chests: new ChestService(players, content, playerItems, gold, dust, uow),
     dailyTasks,
     dailyCreature,
     idleTraining,
