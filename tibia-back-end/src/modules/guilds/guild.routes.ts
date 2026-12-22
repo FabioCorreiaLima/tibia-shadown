@@ -1,7 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { currentUser, requireAuth } from "../../shared/http/auth.js";
-import { idParam } from "../../shared/http/pagination.js";
+import { currentUser, ownCharacter, requireAuth } from "../../shared/http/auth.js";
 import type { GuildService } from "./guild.service.js";
 
 const searchQuery = z.object({ search: z.string().max(40).optional().default("") });
@@ -17,18 +16,18 @@ export async function guildRoutes(app: FastifyInstance, opts: { guilds: GuildSer
   app.get("/guilds", async (request) => ({ items: await opts.guilds.list(searchQuery.parse(request.query).search) }));
 
   app.get("/players/:id/guild", async (request) =>
-    opts.guilds.mine(account(request), idParam.parse(request.params).id));
+    opts.guilds.mine(...ownCharacter(request)));
 
   app.post("/players/:id/guild", async (request, reply) => {
     const { name, description } = createBody.parse(request.body);
-    return reply.status(201).send(await opts.guilds.create(account(request), idParam.parse(request.params).id, name, description));
+    return reply.status(201).send(await opts.guilds.create(...ownCharacter(request), name, description));
   });
 
   app.post("/players/:id/guild/requests", async (request) =>
-    opts.guilds.request(account(request), idParam.parse(request.params).id, requestBody.parse(request.body).guildId));
+    opts.guilds.request(...ownCharacter(request), requestBody.parse(request.body).guildId));
 
   app.delete("/players/:id/guild/requests", async (request) =>
-    opts.guilds.cancelRequest(account(request), idParam.parse(request.params).id));
+    opts.guilds.cancelRequest(...ownCharacter(request)));
 
   app.post("/players/:id/guild/requests/:requestId/accept", async (request) => {
     const { id, requestId } = requestParams.parse(request.params);
@@ -41,7 +40,7 @@ export async function guildRoutes(app: FastifyInstance, opts: { guilds: GuildSer
   });
 
   app.post("/players/:id/guild/leave", async (request) =>
-    opts.guilds.leave(account(request), idParam.parse(request.params).id));
+    opts.guilds.leave(...ownCharacter(request)));
 
   app.post("/players/:id/guild/members/:memberId/remove", async (request) => {
     const { id, memberId } = memberParams.parse(request.params);

@@ -1,6 +1,6 @@
 import { applyExperience } from "../stages/run-experience.js";
 import type { UnitOfWork } from "../../database/unit-of-work.js";
-import { AppError, ConflictError, ForbiddenError, NotFoundError } from "../../shared/errors.js";
+import { AppError, ForbiddenError, nameTaken, NotFoundError } from "../../shared/errors.js";
 import { asPlayed } from "./gm.js";
 import type { PlayerRepository } from "./player.repository.js";
 import type { Player, PlayerProgress } from "./player.types.js";
@@ -53,7 +53,7 @@ export class PlayerService {
 
   /** Checks a new character's name and vocation before anything is written. */
   async checkNew(input: CreatePlayerInput): Promise<void> {
-    if (await this.players.nameExists(input.name)) throw new ConflictError("This name is already taken");
+    if (await this.players.nameExists(input.name)) throw nameTaken();
     if (!(await this.players.vocationExists(input.vocationId))) throw new NotFoundError("Vocation");
   }
 

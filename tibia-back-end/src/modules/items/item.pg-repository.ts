@@ -1,6 +1,7 @@
 import type { Queryable } from "../../database/pool.js";
 import { offsetOf, type Page } from "../../shared/http/pagination.js";
 import type { Item, ItemFilter, ItemRepository } from "./item.repository.js";
+import { containing } from "../../shared/text.js";
 
 export const ITEM_COLUMNS = `
   i.id, i.name, i.item_type, i.friendly_type_name, i.description, i.image, i.level_to_use,
@@ -62,11 +63,11 @@ export class PgItemRepository implements ItemRepository {
       where.push(`i.item_type = $${params.length}`);
     }
     if (filter.search) {
-      params.push(`%${filter.search}%`);
+      params.push(containing(filter.search));
       where.push(`i.name ilike $${params.length}`);
     }
     if (filter.vocation) {
-      params.push(`%${filter.vocation}%`);
+      params.push(containing(filter.vocation));
       where.push(`(i.equipment_vocation is null or i.equipment_vocation = '' or i.equipment_vocation ilike $${params.length})`);
     }
     const clause = where.join(" and ");

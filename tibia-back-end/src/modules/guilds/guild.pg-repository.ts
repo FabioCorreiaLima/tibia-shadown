@@ -1,4 +1,5 @@
 import type { Db, Queryable } from "../../database/pool.js";
+import { containing } from "../../shared/text.js";
 import type {
   GuildMemberRow, GuildMembership, GuildPlayer, GuildRepository, GuildRequestRow, GuildRole, GuildSummary,
 } from "./guild.repository.js";
@@ -45,7 +46,7 @@ export class PgGuildRepository implements GuildRepository {
 
   async list(search: string) {
     const { rows } = await this.db.query<SummaryRow>(
-      `${SUMMARY} and g.name ilike '%' || $1 || '%' order by g.name limit 50`, [search.replace(/[%_\\]/g, "")]);
+      `${SUMMARY} and g.name ilike $1 order by g.name limit 50`, [containing(search)]);
     return rows.map(toSummary);
   }
 

@@ -182,6 +182,60 @@ describe.skipIf(!SERVER)("with a real database", () => {
     expect((await call(p.token, "GET", url("forge"))).body.dust).toBe(35);
   });
 
+  it("writes only the pieces that changed", async () => {
+    const p = await newPlayer();
+    const url = `/players/${p.id}/items`;
+    const rows = async (table: string, holder: string) => (await db.query<{ id: number }>(
+      `select x.id from ${table} x join ${holder} h on h.id = x.${holder.replace("home_", "")}_id where h.player_id = $1 order by x.id`, [p.id])).rows.map((r) => r.id);
+    const bag = () => rows("home_inventoryitem", "home_inventory");
+    const worn = () => rows("home_equipmentitem", "home_equipment");
+    const [bagBefore, wornBefore] = [await bag(), await worn()];
+    await call(p.token, "POST", `${url}/move`, { from: 1, to: 0 });
+    expect((await bag()).filter((id) => bagBefore.includes(id))).toHaveLength(bagBefore.length - 2);
+    expect(await worn()).toEqual(wornBefore);
+
+    const off = (await call(p.token, "POST", `${url}/unequip`, { slot: "weapon" })).body;
+    expect((await worn()).every((id) => wornBefore.includes(id))).toBe(true);
+    const column = async () => (await db.query("select weapon_id from home_equipment where player_id = $1", [p.id])).rows[0].weapon_id;
+    expect(await column()).toBeNull();
+    const on = (await call(p.token, "POST", `${url}/equip`, { index: off.bag.length - 1 })).body;
+    expect(on.equipment.weapon).toBe("espada_basica");
+    expect(await worn()).toContain(await column());
+    // What was answered is what is kept.
+    expect((await call(p.token, "GET", url)).body).toEqual(on);
+  });
+
+  it("gives a name to only one of two sign-ups at the same instant, whatever the capitals", async () => {
+    const signUp = (email: string, name: string) => app.inject({
+      method: "POST", url: "/auth/register", payload: { email, password: "senha123", character: { name, vocation: "Knight" } } });
+    const all = await Promise.all([signUp("race1@example.com", "Corrida"), signUp("race2@example.com", "CORRIDA"), signUp("race3@example.com", "corrida")]);
+    expect(all.map((r) => r.statusCode).sort()).toEqual([201, 409, 409]);
+    expect(all.filter((r) => r.statusCode === 409).map((r) => r.json().error)).toEqual(["NAME_TAKEN", "NAME_TAKEN"]);
+    expect((await db.query("select count(*)::int as n from home_customuser where email like 'race%'")).rows[0].n).toBe(1);
+  });
+
+  it("makes the indexes of 040 even when a name already repeats, and its undo takes only them away", async () => {
+    const run = async (file: string) => db.transaction(async (client) => client.query(await readFile(join(MIGRATIONS, file), "utf8")));
+    const made = async () => (await db.query<{ name: string; def: string }>(
+      "select indexname as name, indexdef as def from pg_indexes where indexname like 'api\\_home%' order by 1")).rows;
+    const before = await made();
+    expect(before.length).toBeGreaterThan(20);
+    const others = async () => (await db.query("select count(*)::int as n from pg_indexes where schemaname = 'public'")).rows[0].n;
+    const total = await others();
+    await run("undo/040_undo.sql");
+    expect([await made(), await others()]).toEqual([[], total - before.length]);
+    const [a, b] = [await newPlayer(), await newPlayer()];
+    await db.query("update home_player set name = 'Repetida' where id = $1", [a.id]);
+    await db.query("update home_player set name = 'REPETIDA' where id = $1", [b.id]);
+    await run("040_indexes_and_unique_names.sql");
+    const names = (await made()).find((i) => i.name === "api_home_player_lower_name_idx")!;
+    expect(names.def).not.toContain("UNIQUE");
+    await db.query("update home_player set name = 'Diferente' where id = $1", [b.id]);
+    await run("undo/040_undo.sql");
+    await run("040_indexes_and_unique_names.sql");
+    expect(await made()).toEqual(before);
+  });
+
   it("takes the keys of 039 away with its undo, and gives them back", async () => {
     const run = async (file: string) => db.transaction(async (client) => client.query(await readFile(join(MIGRATIONS, file), "utf8")));
     const keys = async () => (await db.query<{ n: number }>("select count(*)::int as n from home_item where item_type = 'key' and status")).rows[0]!.n;

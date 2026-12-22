@@ -127,7 +127,6 @@ export async function authRoutes(app: FastifyInstance, opts: AuthRouteOptions) {
     return { ok: true };
   });
 
-  app.get("/auth/me", { preHandler: requireAuth }, async (request) => {
-    return { user: await opts.auth.me(currentUser(request).userId) };
-  });
+  app.get("/auth/me", { preHandler: requireAuth }, async (request) =>
+    ({ user: await opts.auth.me(currentUser(request).userId) }));
 }

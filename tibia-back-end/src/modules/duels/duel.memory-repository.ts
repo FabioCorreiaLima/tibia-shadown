@@ -28,7 +28,7 @@ export class InMemoryDuelRepository implements DuelRepository, Snapshottable {
       ((d.attackerId === a && d.defenderId === b) || (d.attackerId === b && d.defenderId === a))).length;
   }
 
-  async standings(from: Date, to: Date, limit: number) {
+  async standings(from: Date, to: Date) {
     const lines = new Map<number, DuelStanding>();
     const line = (id: number) => {
       let found = lines.get(id);
@@ -47,13 +47,7 @@ export class InMemoryDuelRepository implements DuelRepository, Snapshottable {
       else { b.wins++; a.losses++; }
     }
     for (const l of lines.values()) l.points = l.wins * DUEL_POINTS.win + l.draws * DUEL_POINTS.draw;
-    return rankStandings([...lines.values()], limit);
-  }
-
-  async standingOf(playerId: number, from: Date, to: Date) {
-    const all = await this.standings(from, to, Infinity);
-    const index = all.findIndex((l) => l.playerId === playerId);
-    return index < 0 ? null : { position: index + 1, standing: all[index]! };
+    return rankStandings([...lines.values()]);
   }
 
   async history(playerId: number, limit: number): Promise<DuelHistoryEntry[]> {

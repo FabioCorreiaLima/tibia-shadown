@@ -9,10 +9,6 @@ signal message(text: String, color: Color)
 
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const CharacterForm = preload("res://ui/scripts/character_form.gd")
-## What to say for this status of the server; the rest have their own text.
-const ERRORS := {
-	409: "Esse nome de personagem já está em uso.",
-}
 
 var form: CharacterForm
 var _cancel: Button
@@ -73,7 +69,7 @@ func submit() -> void:
 	_confirm.disabled = false
 	_cancel.disabled = false
 	if not result.get("ok", false):
-		message.emit(ERRORS.get(int(result.get("status", 0)), str(result.get("error", ""))), PixelUI.ERROR_TEXT)
+		message.emit(str(result.get("error", "")), PixelUI.ERROR_TEXT)
 		return
 	message.emit("Personagem criado!", PixelUI.GREEN)
 	created.emit(int(result.data.get("id", 0)))

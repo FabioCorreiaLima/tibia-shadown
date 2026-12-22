@@ -79,10 +79,15 @@ export class Database implements Queryable {
 export type Db = Database;
 
 export function createPool(connectionString: string, onError?: ConnectionErrorHandler): Database {
-  return new Database(new pg.Pool({
+  const pool = new pg.Pool({
     connectionString,
     max: 10,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 10_000,
-  }), onError);
+  });
+  // What a migration warns about has to show in the log of the deploy.
+  pool.on("connect", (client) => client.on("notice", (n) => {
+    if (n.severity === "WARNING") console.warn("database:", n.message);
+  }));
+  return new Database(pool, onError);
 }

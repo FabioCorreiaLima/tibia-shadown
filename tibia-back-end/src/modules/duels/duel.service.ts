@@ -2,6 +2,7 @@ import { randomInt } from "node:crypto";
 import type { UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
 import { GAME_DAY_OFFSET_HOURS, gameDay, nextGameDay } from "../../shared/game-day.js";
+import { TtlCache } from "../../shared/ttl-cache.js";
 import type { ContentService } from "../content/content.service.js";
 import type { EnchantmentService } from "../enchantments/enchantment.service.js";
 import { ENCHANTMENT_RULES, type EnchantmentKind } from "../enchantments/enchantment-rules.js";
@@ -11,7 +12,7 @@ import type { GoldService } from "../gold/gold.service.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { PlayerService } from "../players/player.service.js";
 import { bracketOfLevel } from "../ranking/ranking.service.js";
-import type { DuelRecord, DuelRepository } from "./duel.repository.js";
+import type { DuelRecord, DuelRepository, DuelStanding } from "./duel.repository.js";
 import { DUEL_POINTS } from "./duel.repository.js";
 
 /** The numbers of ranked duels. The game only shows them; the server fights each duel. */
@@ -122,7 +123,12 @@ const averageOf = (text: string | undefined) => {
   return Math.round(numbers.reduce((s, n) => s + n, 0) / numbers.length);
 };
 
+/** The season table is read by everyone who opens the arena; a duel fought here renews it at once. */
+const TABLE_TTL_MS = 30_000;
+
 export class DuelService {
+  private readonly tables: TtlCache<DuelStanding[]>;
+
   constructor(
     private readonly duels: DuelRepository,
     private readonly players: PlayerService,
@@ -135,7 +141,9 @@ export class DuelService {
     private readonly uow: UnitOfWork,
     private readonly now: () => number = Date.now,
     readonly roll: (max: number) => number = (max) => randomInt(max),
-  ) {}
+  ) {
+    this.tables = new TtlCache(TABLE_TTL_MS, now, 12);
+  }
 
   /** Level, worn gear, forge tiers and enchantments, read from the server's own records. */
   async statsOf(playerId: number): Promise<DuelStats> {
@@ -239,6 +247,7 @@ export class DuelService {
       const goldBalance = winnerId === null ? null : await this.gold.grant(winnerId, DUEL_RULES.winGold, "duel", `duel:${id}`);
       return { id, goldBalance };
     });
+    this.tables.clear();
     const pub = (s: DuelStats) => ({ id: s.playerId, name: s.name, level: s.level, vocation: s.vocation, health: s.health, attack: s.attack, defense: s.defense });
     return {
       id, winner: outcome.winner, winnerId, challenger: pub(a), opponent: pub(b),
@@ -249,21 +258,27 @@ export class DuelService {
 
   async table(season?: string) {
     const s = seasonOf(this.now(), season);
-    return { season: s.key, endsAt: s.to.toISOString(), rules: DUEL_RULES, items: await this.duels.standings(s.from, s.to, DUEL_RULES.tableSize) };
+    return { season: s.key, endsAt: s.to.toISOString(), rules: DUEL_RULES, items: (await this.standings(s)).slice(0, DUEL_RULES.tableSize) };
+  }
+
+  private standings(s: ReturnType<typeof seasonOf>) {
+    return this.tables.get(s.key, () => this.duels.standings(s.from, s.to));
   }
 
   /** The character's place this season, duels left today and the latest duels. */
   async mine(accountId: number, playerId: number) {
     await this.players.getOwned(accountId, playerId);
     const s = seasonOf(this.now());
-    const mine = await this.duels.standingOf(playerId, s.from, s.to);
-    const used = await this.duels.countSince(playerId, this.dayStart());
+    const [table, used, history] = await Promise.all([
+      this.standings(s), this.duels.countSince(playerId, this.dayStart()), this.duels.history(playerId, 10),
+    ]);
+    const place = table.findIndex((line) => line.playerId === playerId);
     return {
       season: s.key,
-      position: mine?.position ?? null,
-      standing: mine?.standing ?? null,
+      position: place < 0 ? null : place + 1,
+      standing: table[place] ?? null,
       duelsLeftToday: Math.max(0, DUEL_RULES.dailyLimit - used),
-      history: await this.duels.history(playerId, 10),
+      history,
     };
   }
 }

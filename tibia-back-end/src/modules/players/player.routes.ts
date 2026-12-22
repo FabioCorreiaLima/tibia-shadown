@@ -1,12 +1,12 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { currentUser, requireAuth } from "../../shared/http/auth.js";
-import { idParam } from "../../shared/http/pagination.js";
+import { currentUser, ownCharacter, requireAuth } from "../../shared/http/auth.js";
+import { tidyName } from "../../shared/text.js";
 import type { PlayerService } from "./player.service.js";
 
 // Letters, spaces, apostrophes and hyphens, like the names on the site.
-export const CHARACTER_NAME = z.string().trim().min(3).max(29)
-  .regex(/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' -]*$/, "Use only letters, spaces, ' and -");
+export const CHARACTER_NAME = z.string().overwrite(tidyName).min(3).max(29)
+  .regex(/^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ' -]*$/, "Use only letters, spaces, ' and -");
 
 const createBody = z.object({
   name: CHARACTER_NAME,
@@ -37,9 +37,8 @@ const progressBody = z
 export async function playerRoutes(app: FastifyInstance, opts: { players: PlayerService }) {
   app.addHook("preHandler", requireAuth);
 
-  app.get("/players", async (request) => {
-    return { items: await opts.players.list(currentUser(request).accountId) };
-  });
+  app.get("/players", async (request) =>
+    ({ items: await opts.players.list(currentUser(request).accountId) }));
 
   app.post("/players", async (request, reply) => {
     const body = createBody.parse(request.body);
@@ -47,14 +46,11 @@ export async function playerRoutes(app: FastifyInstance, opts: { players: Player
     return reply.status(201).send(player);
   });
 
-  app.get("/players/:id", async (request) => {
-    const { id } = idParam.parse(request.params);
-    return opts.players.getOwned(currentUser(request).accountId, id);
-  });
+  app.get("/players/:id", async (request) =>
+    opts.players.getOwned(...ownCharacter(request)));
 
   app.patch("/players/:id/progress", async (request) => {
-    const { id } = idParam.parse(request.params);
     const body = progressBody.parse(request.body);
-    return opts.players.saveProgress(currentUser(request).accountId, id, body);
+    return opts.players.saveProgress(...ownCharacter(request), body);
   });
 }

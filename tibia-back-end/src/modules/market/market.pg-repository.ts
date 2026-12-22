@@ -1,11 +1,8 @@
-import { PIECE_COLUMNS, pieceValues } from "../../shared/item-bonus.js";
+import { PIECE_COLUMNS, pieceQuality, pieceValues, qualityColumns, type QualityRow } from "../../shared/item-bonus.js";
 import type { Queryable } from "../../database/pool.js";
 import { offsetOf, type Page } from "../../shared/http/pagination.js";
-import type { Quality } from "../inventory/item-quality.js";
+import { containing } from "../../shared/text.js";
 import type { MarketCurrency, MarketFilter, MarketListing, MarketRepository, MarketSale, NewListing, TakenListing } from "./market.repository.js";
-
-interface QualityRow { rarity: Quality["rarity"] | null; attack: number; defense: number }
-const qualityOf = (r: QualityRow): Quality | undefined => (r.rarity ? { rarity: r.rarity, attack: r.attack, defense: r.defense } : undefined);
 
 interface ListingRow extends QualityRow {
   id: number; quantity: number; price: number; currency: MarketCurrency; stackable: boolean; created_at: Date;
@@ -15,7 +12,7 @@ interface ListingRow extends QualityRow {
 
 const COLUMNS = `m.id, m.quantity::int as quantity, m.price::int as price, m.currency, m.stackable, m.created_at, m.item_id::int as item_id,
   i.name as item_name, i.item_type, i.image, i.game_key, m.seller_id::int as seller_id, p.name as seller_name,
-  m.rarity, m.bonus_equipment_attack as attack, m.bonus_equipment_defense as defense`;
+  ${qualityColumns("m")}`;
 const FROM = `from home_marketitem m join home_item i on i.id = m.item_id join home_player p on p.id = m.seller_id`;
 
 const toListing = (r: ListingRow): MarketListing => ({
@@ -29,16 +26,16 @@ const toListing = (r: ListingRow): MarketListing => ({
   sellerId: r.seller_id,
   sellerName: r.seller_name,
   createdAt: r.created_at,
-  quality: qualityOf(r),
+  quality: pieceQuality(r),
 });
 
 /** The columns that go back to the game when an offer leaves the market. */
 const TAKEN = `returning id, item_id::int as item_id, quantity::int as quantity, price::int as price, currency, seller_id::int as seller_id,
-  rarity, bonus_equipment_attack as attack, bonus_equipment_defense as defense,
+  ${qualityColumns("home_marketitem")},
   (select game_key from home_item where id = home_marketitem.item_id) as game_key`;
 interface TakenRow extends QualityRow { id: number; item_id: number; quantity: number; price: number; currency: MarketCurrency; seller_id: number; game_key: string }
 const toTaken = (r: TakenRow): TakenListing => ({
-  id: Number(r.id), itemId: r.item_id, itemKey: r.game_key, quantity: r.quantity, price: r.price, currency: r.currency, sellerId: r.seller_id, quality: qualityOf(r),
+  id: Number(r.id), itemId: r.item_id, itemKey: r.game_key, quantity: r.quantity, price: r.price, currency: r.currency, sellerId: r.seller_id, quality: pieceQuality(r),
 });
 
 export class PgMarketRepository implements MarketRepository {
@@ -52,7 +49,7 @@ export class PgMarketRepository implements MarketRepository {
       where.push(`m.item_id = $${params.length}`);
     }
     if (filter.search) {
-      params.push(`%${filter.search}%`);
+      params.push(containing(filter.search));
       where.push(`i.name ilike $${params.length}`);
     }
     if (filter.since) {
@@ -60,10 +57,12 @@ export class PgMarketRepository implements MarketRepository {
       where.push(`m.created_at >= $${params.length}`);
     }
     const clause = where.length ? `where ${where.join(" and ")}` : "";
-    const total = await this.db.query<{ n: number }>(`select count(*)::int as n ${FROM} ${clause}`, params);
+    // The seller is not needed to count, and the item only when its name is searched.
+    const counted = filter.search ? "from home_marketitem m join home_item i on i.id = m.item_id" : "from home_marketitem m";
+    const total = await this.db.query<{ n: number }>(`select count(*)::int as n ${counted} ${clause}`, params);
     params.push(filter.pageSize, offsetOf(filter));
     const { rows } = await this.db.query<ListingRow>(
-      `select ${COLUMNS} ${FROM} ${clause} order by m.created_at desc limit $${params.length - 1} offset $${params.length}`,
+      `select ${COLUMNS} ${FROM} ${clause} order by m.created_at desc, m.id desc limit $${params.length - 1} offset $${params.length}`,
       params,
     );
     return { items: rows.map(toListing), page: filter.page, pageSize: filter.pageSize, total: total.rows[0]!.n };

@@ -23,7 +23,6 @@ const ERRORS := {
 	0: ErrorText.NO_ANSWER,
 	403: "Essa conta está bloqueada.",
 	401: "E-mail ou senha incorretos.",
-	409: "Esse e-mail ou nome de personagem já está em uso.",
 }
 
 var busy := false

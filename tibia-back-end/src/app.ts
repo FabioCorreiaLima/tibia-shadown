@@ -8,6 +8,7 @@ import type { Db } from "./database/pool.js";
 import type { AppServices } from "./container.js";
 import type { SessionClaims } from "./modules/auth/auth.service.js";
 import { clientAddress } from "./shared/http/client-address.js";
+import { neverStoreByDefault } from "./shared/http/cache.js";
 import { errorHandler } from "./shared/http/error-handler.js";
 import { healthRoutes } from "./modules/health/health.routes.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
@@ -72,12 +73,15 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   await app.register(cors, {
     origin: origins.includes("*") ? true : origins,
     methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    // Without it the browser asks permission again before almost every request.
+    maxAge: 7200,
   });
   // Every route: at most 300 requests a minute per address. Login and sign-up
   // set a much lower limit of their own to slow down password guessing.
   await app.register(rateLimit, { global: true, max: env.NODE_ENV === "test" ? 10_000 : 300, timeWindow: "1 minute",
     keyGenerator: (request) => clientAddress(request, Boolean(env.TRUST_PROXY)) });
   await app.register(jwt, { secret: env.JWT_SECRET, sign: { expiresIn: "24h", algorithm: "HS256" }, verify: { algorithms: ["HS256"] } });
+  neverStoreByDefault(app);
   app.setErrorHandler(errorHandler);
   app.decorate("checkSession", (claims: SessionClaims) => s.auth.assertSession(claims));
 

@@ -1,12 +1,12 @@
 import type { Queryable } from "../../database/pool.js";
-import { DUEL_POINTS, type DuelHistoryEntry, type DuelRecord, type DuelRepository, type DuelStanding } from "./duel.repository.js";
+import { DUEL_POINTS, rankStandings, type DuelHistoryEntry, type DuelRecord, type DuelRepository, type DuelStanding } from "./duel.repository.js";
 
 interface StandingRow {
-  position: number; id: number; name: string; level: number; vocation: string | null; wins: number; losses: number; draws: number;
+  id: number; name: string; level: number; vocation: string | null; wins: number; losses: number; draws: number;
 }
 
-/** The season table: $1 and $2 are its first moment and the next season's, $3 and $4 the points of a win and a draw. */
-const RANKED = `with sides as (
+/** Wins, losses and draws of the season that goes from $1 to before $2. */
+const STANDINGS = `with sides as (
     select attacker_id as player_id,
            (winner = 1)::int as win, (winner = 2)::int as loss, (winner is null)::int as draw
       from home_pvpcombatlog where timestamp >= $1 and timestamp < $2
@@ -17,13 +17,11 @@ const RANKED = `with sides as (
   ), totals as (
     select player_id, coalesce(sum(win), 0)::int as wins, coalesce(sum(loss), 0)::int as losses, sum(draw)::int as draws
       from sides group by player_id
-  ), ranked as (
-    select row_number() over (order by (t.wins * $3::int + t.draws * $4::int) desc, t.wins desc, t.losses asc, p.id asc)::int as position,
-           p.id, p.name, p.level, v.name as vocation, t.wins, t.losses, t.draws
-      from totals t
-      join home_player p on p.id = t.player_id
-      left join home_vocation v on v.id = p.vocation_id
-  )`;
+  )
+  select p.id, p.name, p.level, v.name as vocation, t.wins, t.losses, t.draws
+    from totals t
+    join home_player p on p.id = t.player_id
+    left join home_vocation v on v.id = p.vocation_id`;
 
 const toStanding = (r: StandingRow): DuelStanding => ({
   playerId: r.id, name: r.name, level: r.level, vocation: r.vocation,
@@ -99,16 +97,9 @@ export class PgDuelRepository implements DuelRepository {
     return rows[0]!.n;
   }
 
-  async standings(from: Date, to: Date, limit: number): Promise<DuelStanding[]> {
-    const { rows } = await this.db.query<StandingRow>(
-      `${RANKED} select * from ranked order by position limit $5`, [from, to, DUEL_POINTS.win, DUEL_POINTS.draw, limit]);
-    return rows.map(toStanding);
-  }
-
-  async standingOf(playerId: number, from: Date, to: Date) {
-    const { rows } = await this.db.query<StandingRow>(
-      `${RANKED} select * from ranked where id = $5`, [from, to, DUEL_POINTS.win, DUEL_POINTS.draw, playerId]);
-    return rows[0] ? { position: rows[0].position, standing: toStanding(rows[0]) } : null;
+  async standings(from: Date, to: Date): Promise<DuelStanding[]> {
+    const { rows } = await this.db.query<StandingRow>(STANDINGS, [from, to]);
+    return rankStandings(rows.map(toStanding));
   }
 
   async history(playerId: number, limit: number): Promise<DuelHistoryEntry[]> {

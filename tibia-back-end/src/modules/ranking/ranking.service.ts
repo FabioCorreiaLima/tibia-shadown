@@ -1,4 +1,5 @@
 import { AppError } from "../../shared/errors.js";
+import { TtlCache } from "../../shared/ttl-cache.js";
 import type { PlayerService } from "../players/player.service.js";
 import type { LevelRange, RankingRepository } from "./ranking.repository.js";
 
@@ -32,12 +33,19 @@ const bracket = (key: string) => {
 export const bracketOfLevel = (level: number) =>
   RANKING_BRACKETS.slice(1).find((b) => level >= b.min && (b.max === null || level <= b.max)) ?? RANKING_BRACKETS[1]!;
 
+/** The table is public and read by everyone; it may be this old. */
+const TABLE_TTL_MS = 15_000;
+
 export class RankingService {
-  constructor(private readonly ranking: RankingRepository, private readonly players: PlayerService) {}
+  private readonly pages: TtlCache<Awaited<ReturnType<RankingRepository["list"]>>>;
+
+  constructor(private readonly ranking: RankingRepository, private readonly players: PlayerService, now: () => number = Date.now) {
+    this.pages = new TtlCache(TABLE_TTL_MS, now);
+  }
 
   async list(key: string, page: number, pageSize: number) {
     const b = bracket(key);
-    const { items, total } = await this.ranking.list(b, pageSize, (page - 1) * pageSize);
+    const { items, total } = await this.pages.get(`${b.key}:${page}:${pageSize}`, () => this.ranking.list(b, pageSize, (page - 1) * pageSize));
     return { brackets: RANKING_BRACKETS, bracket: b.key, items, page, pageSize, total };
   }
 
@@ -45,10 +53,7 @@ export class RankingService {
   async mine(accountId: number, playerId: number) {
     const player = await this.players.getOwned(accountId, playerId);
     const own = bracketOfLevel(player.level);
-    return {
-      bracket: own.key,
-      position: await this.ranking.positionOf(playerId, own),
-      overall: await this.ranking.positionOf(playerId, RANKING_BRACKETS[0]!),
-    };
+    const [position, overall] = await Promise.all([own, RANKING_BRACKETS[0]!].map((b) => this.ranking.positionOf(playerId, b)));
+    return { bracket: own.key, position, overall };
   }
 }

@@ -13,8 +13,8 @@ export class NotFoundError extends AppError {
 }
 
 export class ConflictError extends AppError {
-  constructor(message: string) {
-    super(message, 409, "CONFLICT");
+  constructor(message: string, code = "CONFLICT") {
+    super(message, 409, code);
   }
 }
 
@@ -29,3 +29,6 @@ export class ForbiddenError extends AppError {
     super(message, 403, "FORBIDDEN");
   }
 }
+
+export const emailTaken = () => new ConflictError("This email already has an account", "EMAIL_TAKEN");
+export const nameTaken = () => new ConflictError("This name is already taken", "NAME_TAKEN");

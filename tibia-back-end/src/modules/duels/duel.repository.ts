@@ -50,10 +50,8 @@ export interface DuelRepository {
   countSince(playerId: number, since: Date): Promise<number>;
   /** Duels between these two characters since the moment given, in either order. */
   countPairSince(a: number, b: number, since: Date): Promise<number>;
-  /** The season table: points first, then wins, then fewer losses. */
-  standings(from: Date, to: Date, limit: number): Promise<DuelStanding[]>;
-  /** One character's line of the season table and its place in it; null when it fought no duel. */
-  standingOf(playerId: number, from: Date, to: Date): Promise<{ position: number; standing: DuelStanding } | null>;
+  /** Everyone who fought in the season: points first, then wins, then fewer losses. */
+  standings(from: Date, to: Date): Promise<DuelStanding[]>;
   /** The latest duels of one character, newest first. */
   history(playerId: number, limit: number): Promise<DuelHistoryEntry[]>;
 }
@@ -61,9 +59,8 @@ export interface DuelRepository {
 /** Points for a result in the season table. */
 export const DUEL_POINTS = { win: 3, draw: 1, loss: 0 } as const;
 
-/** Puts the season lines in order and keeps the first `limit`. */
-export function rankStandings(lines: DuelStanding[], limit: number) {
+/** Puts the season lines in order. */
+export function rankStandings(lines: DuelStanding[]) {
   return lines
-    .sort((a, b) => b.points - a.points || b.wins - a.wins || a.losses - b.losses || a.playerId - b.playerId)
-    .slice(0, limit);
+    .sort((a, b) => b.points - a.points || b.wins - a.wins || a.losses - b.losses || a.playerId - b.playerId);
 }
