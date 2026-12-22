@@ -112,19 +112,25 @@ func _add_note(text: String, font_size := 14, centered := true) -> void:
 	_body.add_child(PixelUI.make_label(text, font_size, PixelUI.MUTED_TEXT, centered))
 
 
-## Touching the item's picture opens its details. currency ("gold" or "gems")
-## shows its picture beside an offer.
-func _add_row(text: String, button_text: String, button_name: String, action: Callable, item_id: String, currency: String = "") -> void:
-	var row := _make_row(text, 14)
-	ItemInfo.add_slot(row, item_id)
-	if not currency.is_empty():
-		row.add_child(PixelUI.make_pixel_icon("gem" if currency == "gems" else "gold", Vector2(18, 18)))
-	var button := PixelUI.make_button(button_text, Vector2(130, 40), false)
+func _add_card(card: IconCard, button_text: String, button_name: String, action: Callable) -> void:
+	var button := PixelUI.make_button(button_text, Vector2.ZERO, true)
 	button.name = button_name
 	button.pressed.connect(action)
-	_dock(button)
-	row.add_child(button)
-	_body.add_child(row)
+	card.add_action(button)
+	_body.add_child(card)
+
+
+## The item of an offer and its price.
+func _offer_card(listing: Dictionary, note: String) -> IconCard:
+	var card := IconCard.for_item(str(listing.get("itemKey", "")), int(listing.get("quantity", 1)))
+	if not note.is_empty():
+		card.add_text(note)
+	var price := int(listing.get("price", 0))
+	if str(listing.get("currency", "gold")) == "gems":
+		card.add_price("gem", price, ApiClient.gems)
+	else:
+		card.add_price("gold", price, PlayerInventory.gold())
+	return card
 
 
 func _fits_in_bag(listing: Dictionary) -> bool:
@@ -140,8 +146,7 @@ func _show_offers(search: String) -> void:
 	if offers.is_empty():
 		_add_note("Nenhuma oferta de outros jogadores agora.")
 	for listing: Dictionary in offers:
-		var text := "%s, de %s" % [MarketText.offer(listing), listing.get("sellerName", "")]
-		_add_row(text, "Comprar", "MarketBuy_%d" % int(listing.get("id", 0)), _buy.bind(listing, search), str(listing.get("itemKey", "")), str(listing.get("currency", "gold")))
+		_add_card(_offer_card(listing, "Vende: %s" % listing.get("sellerName", "")), "Comprar", "MarketBuy_%d" % int(listing.get("id", 0)), _buy.bind(listing, search))
 
 
 ## Someone else's offer, of an item this version of the game knows.
@@ -167,8 +172,32 @@ func _show_bag() -> void:
 			counts[str(entry["id"])] = PlayerInventory.count_free(str(entry["id"]))
 	if counts.is_empty():
 		_add_note("Nada para vender na mochila. Itens travados não aparecem aqui.")
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	_body.add_child(grid)
 	for key: String in counts:
-		_add_row(MarketText.item(_item_name(key), counts[key]), "Vender", "MarketSellItem_%s" % key, _show_sell_form.bind(key), key)
+		grid.add_child(_bag_tile(key, counts[key]))
+
+
+## An item of the bag; touching it goes on to the sale, which shows its information.
+func _bag_tile(key: String, quantity: int) -> TapCard:
+	var tile := TapCard.new()
+	tile.name = "MarketSellItem_%s" % key
+	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tile.add_theme_stylebox_override("panel", FantasySkin.card_style())
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	tile.add_child(row)
+	row.add_child(IconCard.item_slot(key, quantity, 48.0))
+	var title := PixelUI.make_label(_item_name(key), 16, ItemDatabase.rarity_color(key), false)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(title)
+	TapCard.let_taps_through(tile)
+	tile.tapped.connect(_show_sell_form.bind(key))
+	return tile
 
 
 func _item_name(key: String) -> String:
@@ -180,9 +209,12 @@ func _show_sell_form(key: String) -> void:
 		return
 	var rules: Dictionary = ApiClient.market_rules
 	var most := mini(PlayerInventory.count_free(key), mini(ItemDatabase.max_stack(key), int(rules.get("maxQuantity", 100))))
-	var form := MarketSellForm.new(_item_name(key), most, rules)
+	var form := MarketSellForm.new(most, rules)
 	form.confirmed.connect(_sell.bind(key, form))
 	form.cancelled.connect(show_view.bind("sell"))
+	var item := IconCard.for_item(key, PlayerInventory.count_free(key))
+	item.add_text(ItemDatabase.type_name(key))
+	_body.add_child(item)
 	_body.add_child(form)
 
 
@@ -218,8 +250,7 @@ func _show_own_offers() -> void:
 	if listings.is_empty():
 		_add_note("Você não tem ofertas no mercado.")
 	for listing: Dictionary in listings:
-		var text := MarketText.offer(listing) + (" (venceu)" if bool(listing.get("expired", false)) else "")
-		_add_row(text, "Retirar", "MarketCancel_%d" % int(listing.get("id", 0)), _take_back.bind(listing), str(listing.get("itemKey", "")), str(listing.get("currency", "gold")))
+		_add_card(_offer_card(listing, "O prazo venceu" if bool(listing.get("expired", false)) else "À venda"), "Retirar", "MarketCancel_%d" % int(listing.get("id", 0)), _take_back.bind(listing))
 
 
 func _take_back(listing: Dictionary) -> void:

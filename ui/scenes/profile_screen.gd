@@ -7,8 +7,6 @@ signal back_pressed
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const OPTIONS_SCREEN := preload("res://ui/scenes/options_menu.tscn")
 const CHARACTER_SELECT := "res://ui/scenes/CharacterSelectScreen.tscn"
-## Level L needs L times this to reach L + 1 (the server's rule).
-const EXPERIENCE_PER_LEVEL_STEP := 5
 
 var _detail_holder: VBoxContainer
 ## The slot whose item is open below the equipment.
@@ -32,7 +30,9 @@ func _ready() -> void:
 	content.add_child(PixelUI.make_label("Atributos", 18, PixelUI.INK, false))
 	content.add_child(_stats_card())
 	content.add_child(PixelUI.make_label("Experiência", 18, PixelUI.INK, false))
-	content.add_child(_experience_bar())
+	var experience := ExperienceBar.new()
+	experience.show_level(_class_id(), _level())
+	content.add_child(experience)
 	content.add_child(PixelUI.make_label("Equipamento", 18, PixelUI.GOLD, false))
 	content.add_child(_equipment_card())
 	_detail_holder = VBoxContainer.new()
@@ -72,7 +72,7 @@ func _stats_card() -> PanelContainer:
 	var stats_card := PixelUI.make_panel(PixelUI.PEACH_CARD, Vector2(0, 0), Color("#A8843E"))
 
 	var stats_grid := GridContainer.new()
-	stats_grid.columns = 2
+	stats_grid.columns = 3
 	stats_grid.add_theme_constant_override("h_separation", 12)
 	stats_grid.add_theme_constant_override("v_separation", 8)
 	stats_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -80,25 +80,13 @@ func _stats_card() -> PanelContainer:
 
 	# The save has what the server sent; before that, the vocation's own.
 	for attribute in [
-		["Vida máxima", "max_health", vocation.max_health, Color("#8EE08A")],
-		["Mana máxima", "max_mana", vocation.max_mana, Color("#8FD3F0")],
-		["Defesa", "defense", vocation.defense, Color("#E9C46A")],
-		["Velocidade", "movement_speed", vocation.movement_speed, Color("#8EE08A")],
+		["Vida máxima", "max_health", vocation.max_health, Color("#8EE08A"), "health"],
+		["Mana máxima", "max_mana", vocation.max_mana, Color("#8FD3F0"), "mana"],
+		["Defesa", "defense", vocation.defense, Color("#E9C46A"), "defense"],
+		["Velocidade", "movement_speed", vocation.movement_speed, Color("#8EE08A"), "speed"],
 	]:
-		_stats_grid_add(stats_grid, attribute[0], str(int(SaveManager.get_player_stat(attribute[1], attribute[2]))), attribute[3])
+		_stats_grid_add(stats_grid, attribute[0], str(int(SaveManager.get_player_stat(attribute[1], attribute[2]))), attribute[3], attribute[4])
 	return stats_card
-
-
-## Experience inside the current level, as the server counts it.
-func _experience_bar() -> ProgressBar:
-	var xp_bar := ProgressBar.new()
-	xp_bar.custom_minimum_size = Vector2(0, 18)
-	xp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	xp_bar.max_value = _level() * EXPERIENCE_PER_LEVEL_STEP
-	xp_bar.value = float(SaveManager.get_class_stat(_class_id(), "xp", 0))
-	xp_bar.show_percentage = true
-	PixelUI.style_progress_bar(xp_bar, PixelUI.GREEN)
-	return xp_bar
 
 
 func _equipment_card() -> PanelContainer:
@@ -153,7 +141,8 @@ func _show_item(item_id: String, slot_name: String) -> void:
 	_detail_holder.add_child(ItemCard.detail(item_id, 1, [], "Equipado em: %s" % ItemDatabase.SLOT_NAMES.get(slot_name, "")))
 
 
-func _stats_grid_add(grid: GridContainer, label_text: String, value_text: String, color: Color) -> void:
+func _stats_grid_add(grid: GridContainer, label_text: String, value_text: String, color: Color, picture: String) -> void:
+	grid.add_child(PixelUI.make_icon(ArtIcons.texture(picture), 28.0))
 	var lbl := PixelUI.make_label(label_text, 14, PixelUI.INK, false)
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_child(lbl)

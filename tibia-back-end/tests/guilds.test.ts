@@ -45,6 +45,7 @@ describe("guilds", () => {
     expect((await app.inject({ method: "POST", url: `${bia.base}/requests/${requestId}/accept`, headers: auth(bia.token) })).statusCode).toBe(403);
     const accepted = (await app.inject({ method: "POST", url: `${ana.base}/requests/${requestId}/accept`, headers: auth(ana.token) })).json();
     expect(accepted.members.map((m: { name: string }) => m.name)).toEqual(["Ana Lider", "Bia Membro"]);
+    expect(accepted.members.every((m: { vocation: string | null }) => typeof m.vocation === "string")).toBe(true);
 
     await app.inject({ method: "POST", url: `${ana.base}/leave`, headers: auth(ana.token) });
     const biaView = (await app.inject({ method: "GET", url: bia.base, headers: auth(bia.token) })).json();

@@ -20,28 +20,29 @@ func _fill_list() -> void:
 		return
 	var worn := Outfits.DEFAULT if ApiClient.worn_outfit.is_empty() else ApiClient.worn_outfit
 	for outfit in ApiClient.outfit_catalog:
-		_list.add_child(_outfit_row(outfit, worn))
+		_list.add_child(_outfit_card(outfit, worn))
 
 
-func _outfit_row(outfit: Dictionary, worn: String) -> HBoxContainer:
-	var button := _outfit_button(outfit) if str(outfit.get("key", "")) != worn else null
-	var row := _make_row(outfit_row_text(outfit, worn), 14, button)
-	var swatch := ColorRect.new()
-	swatch.custom_minimum_size = Vector2(28, 28)
-	swatch.color = Color.html(str(outfit.get("tint", "#ffffff"))) if float(outfit.get("strength", 0.0)) > 0.0 else Color(0.55, 0.45, 0.35)
-	swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(swatch)
-	row.move_child(swatch, 0)
-	return row
+## The character in the clothes, whether it is theirs, and the way to get it.
+func _outfit_card(outfit: Dictionary, worn: String) -> IconCard:
+	var key := str(outfit.get("key", ""))
+	var picture := PixelUI.make_portrait(ClassManager.current_class.portrait(), 64.0)
+	Outfits.apply(picture.get_child(0) as CanvasItem, ApiClient.outfit_catalog, key)
+	var card := IconCard.new(picture, str(outfit.get("title", key)), PixelUI.GOLD if key == worn else PixelUI.LIGHT_TEXT)
+	card.add_text(outfit_state_text(outfit, worn), IconCard.GOOD if key == worn else PixelUI.MUTED_TEXT)
+	if key == worn:
+		return card
+	if not ApiClient.owned_outfits.has(key):
+		card.add_price("gem", int(outfit.get("priceGems", 0)), ApiClient.gems)
+	card.add_action(_outfit_button(outfit))
+	return card
 
 
 func _outfit_button(outfit: Dictionary) -> Button:
 	var key := str(outfit.get("key", ""))
 	var owned: bool = ApiClient.owned_outfits.has(key)
-	var button := PixelUI.make_button("Vestir" if owned else "Comprar: %d gemas" % int(outfit.get("priceGems", 0)), Vector2(190, 42), false)
+	var button := PixelUI.make_button("Vestir" if owned else "Comprar", Vector2.ZERO, true)
 	button.name = "Outfit_%s" % key
-	if not owned:
-		PixelUI.add_price_icon(button, "gem")
 	button.pressed.connect(_on_outfit_pressed.bind(outfit, owned, button))
 	return button
 
@@ -53,12 +54,8 @@ func _on_outfit_pressed(outfit: Dictionary, owned: bool, button: Button) -> void
 		return "Você está com o %s." % str(outfit.get("title", key)))
 
 
-## "Traje rubi: 25 gemas", "Traje rubi: seu", "Traje rubi: você está usando".
-static func outfit_row_text(entry: Dictionary, worn: String) -> String:
+static func outfit_state_text(entry: Dictionary, worn: String) -> String:
 	var key := str(entry.get("key", ""))
-	var title := str(entry.get("title", key))
 	if key == worn:
-		return "%s: você está usando" % title
-	if ApiClient.owned_outfits.has(key):
-		return "%s: seu" % title
-	return "%s: %d gemas" % [title, int(entry.get("priceGems", 0))]
+		return "Você está usando"
+	return "Já é seu" if ApiClient.owned_outfits.has(key) else "À venda"

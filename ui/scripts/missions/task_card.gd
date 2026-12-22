@@ -9,6 +9,9 @@ const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const DONE_COLOR := Color("#8EE08A")
 const GEMS_COLOR := Color("#7FD6FF")
 
+## The picture of each kind of task, by the start of its key.
+const PICTURES := {"hunt": "bosses", "clear": "ranking", "runs": "speed"}
+
 var _claim: Button
 
 
@@ -23,6 +26,8 @@ func _init(task: Dictionary) -> void:
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 8)
 	add_child(header)
+	var kind := str(task.get("key", "")).get_slice("_", 0)
+	header.add_child(PixelUI.make_icon(ArtIcons.texture(PICTURES.get(kind, "tasks")), 40.0))
 	var title := PixelUI.make_label(str(task.get("title", "")), 16, PixelUI.INK, false)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)

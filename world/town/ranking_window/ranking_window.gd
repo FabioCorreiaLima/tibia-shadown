@@ -30,10 +30,14 @@ func open_loyalty() -> void:
 func show_loyalty(list: VBoxContainer, data: Dictionary) -> void:
 	PixelUI.clear(list)
 	var lines := loyalty_lines(data)
-	for i in lines.size():
-		var label := PixelUI.make_label(lines[i], 18 if i == 0 else 14, PixelUI.GOLD if i == 0 else PixelUI.MUTED_TEXT, true)
-		label.name = "LoyaltyLine_%d" % i
-		list.add_child(label)
+	var level := IconCard.for_art("loyalty", lines[0])
+	level.add_text(lines[1], PixelUI.LIGHT_TEXT)
+	if data.get("nextLevelAt") != null:
+		level.add_bar(int(data.get("days", 0)), int(data["nextLevelAt"]))
+	level.add_text(lines[3])
+	list.add_child(level)
+	list.add_child(IconCard.for_art("experience", lines[2], PixelUI.LIGHT_TEXT))
+	list.add_child(IconCard.for_art("tasks", lines[4], PixelUI.LIGHT_TEXT))
 
 
 ## The lines of the loyalty window, in order: title, days, bonus, next level, today.
@@ -109,13 +113,6 @@ func show_ranking_mine(data: Dictionary) -> void:
 	_ranking_mine.text = "Você está em %dº lugar em %s e em %dº no geral." % [int(position), bracket_title(str(data.get("bracket", ""))), int(overall if overall != null else position)]
 
 
-## The vocation's name in Portuguese; the server sends "Knight", "Druid"...
-static func vocation_name(vocation: Variant) -> String:
-	if vocation == null:
-		return ""
-	return str(ItemDatabase.VOCATION_NAMES.get(str(vocation).to_lower(), vocation))
-
-
 func show_ranking(data: Dictionary) -> void:
 	if not is_instance_valid(_ranking_body):
 		return
@@ -128,8 +125,7 @@ func show_ranking(data: Dictionary) -> void:
 		return
 	var own_id := _own_id()
 	for p in items:
-		var vocation := vocation_name(p.get("vocation"))
-		var text := "%dº  %s, nível %d%s" % [int(p.get("position", 0)), p.get("name", ""), int(p.get("level", 1)), (", " + vocation) if not vocation.is_empty() else ""]
-		var label := PixelUI.make_label(text, 14, PixelUI.GOLD if int(p.get("playerId", 0)) == own_id else PixelUI.LIGHT_TEXT, false)
-		label.name = "RankingRow_%d" % int(p.get("position", 0))
-		_ranking_body.add_child(label)
+		var place := int(p.get("position", 0))
+		var card := IconCard.for_player(p, "%dº" % place, int(p.get("playerId", 0)) == own_id, IconCard.place_color(place))
+		card.name = "RankingRow_%d" % place
+		_ranking_body.add_child(card)

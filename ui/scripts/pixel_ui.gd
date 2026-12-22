@@ -220,6 +220,23 @@ static func with_icon(icon_name: String, label: Label) -> HBoxContainer:
 	return row
 
 
+## The same inside a dark rounded tag, for balances, prices and points.
+static func make_pill(icon_name: String, label: Label) -> PanelContainer:
+	var pill := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.05, 0.04, 0.03, 0.75)
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 8
+	style.content_margin_right = 10
+	style.content_margin_top = 3
+	style.content_margin_bottom = 3
+	pill.add_theme_stylebox_override("panel", style)
+	pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pill.add_child(with_icon(icon_name, label))
+	return pill
+
+
 ## Shows the coin ("gold") or the gem ("gem") before the text of a price button.
 static func add_price_icon(button: Button, icon_name: String) -> void:
 	button.icon = GEM_TEXTURE if icon_name == "gem" else COIN_TEXTURE
@@ -233,9 +250,10 @@ static func put_icon_before(icon_name: String, label: Label) -> void:
 	var parent := label.get_parent()
 	var place := label.get_index()
 	parent.remove_child(label)
-	var row := with_icon(icon_name, label)
-	parent.add_child(row)
-	parent.move_child(row, place)
+	var pill := make_pill(icon_name, label)
+	pill.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	parent.add_child(pill)
+	parent.move_child(pill, place)
 
 
 static func style_line_edit(field: LineEdit) -> void:

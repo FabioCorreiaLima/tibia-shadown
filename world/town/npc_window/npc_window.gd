@@ -4,6 +4,26 @@ extends TownWindow
 
 const PORTRAIT := "res://entities/npcs/portraits/npc_%s.png"
 
+## The picture of each option, by the name of its button.
+const PICTURES := {
+	"TradeButton": "trade",
+	"PlayerMarketButton": "player_market",
+	"CatalogButton": "catalog",
+	"ForgeButton": "forge",
+	"RepairButton": "repair",
+	"EnchantButton": "enchant",
+	"BankButton": "gold",
+	"MissionsButton": "tasks",
+	"RankingButton": "ranking",
+	"DuelsButton": "duel",
+	"LoyaltyButton": "loyalty",
+	"BestiaryButton": "bosses",
+	"LoreButton": "talk",
+	"OutfitsButton": "outfits",
+	"PortalButton": "portal",
+	"DailyButton": "gold",
+}
+
 var _lore_line: Dictionary = {}   # npc id -> last story line told
 
 
@@ -25,8 +45,8 @@ func open_npc(data: Dictionary) -> void:
 		var btn := PixelUI.make_button(option[0], Vector2(0, 46), true)
 		btn.name = option[1]
 		btn.pressed.connect(option[2])
+		ArtIcons.on_button(btn, PICTURES[option[1]])
 		if option[1] == "DailyButton":
-			PixelUI.add_price_icon(btn, "gold")
 			_show_daily(btn)
 		list.add_child(btn)
 

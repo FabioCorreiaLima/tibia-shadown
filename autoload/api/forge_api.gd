@@ -57,7 +57,11 @@ func forge_tier(item_key: String) -> int:
 
 ## What the item's forged tier adds to one of its numbers (attack, defense, armor).
 func forge_bonus(item_key: String, base: int) -> int:
-	var tier := forge_tier(item_key)
+	return forge_bonus_at(forge_tier(item_key), base)
+
+
+## The same for any tier, to show what the next one gives.
+func forge_bonus_at(tier: int, base: int) -> int:
 	if tier <= 0 or base <= 0:
 		return 0
 	return maxi(tier, int(floor(float(base) * float(_api.forge_rules.get("bonusPerTier", 0.1)) * tier)))

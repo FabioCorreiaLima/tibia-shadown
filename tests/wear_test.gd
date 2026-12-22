@@ -60,7 +60,7 @@ func _run() -> void:
 		open.pressed.emit()
 		await _frames(3)
 		var fix: Button = town.find_child("Repair_%s" % weapon, true, false)
-		_check(fix != null and fix.text == "Consertar: 40 ouro" and not fix.disabled, "the price of the repair, got %s" % (fix.text if fix != null else "<none>"))
+		_check(fix != null and not fix.disabled and api.repair_cost(weapon) == 40, "the weapon can be repaired for 40 gold")
 		_check(town.find_child("Repair_all", true, false) == null, "one kind is listed once")
 	api.set_wear({})
 	api.set_enchantments({"active": []})

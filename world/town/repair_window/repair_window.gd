@@ -5,7 +5,7 @@ extends ServiceWindow
 
 func open_repair() -> void:
 	_open_service("Repair", "Conserto", "Ferreira Tália conserta suas armas e armaduras",
-		"Cada caçada e cada invasão gasta 1 uso do que você veste. Em 0 o item não serve mais até ser consertado. O encantamento tem a conta dele e não se perde no conserto.")
+		"Cada caçada e cada invasão gasta 1 uso do que você veste. Em 0, o item só volta a servir depois do conserto.")
 
 
 ## Worn-down items the character has, worn ones first, each kind once.
@@ -27,22 +27,26 @@ func _fill_list() -> void:
 		var total := 0
 		for item_id in items:
 			total += ApiClient.repair_cost(item_id)
-		_list.add_child(_make_row("Tudo de uma vez", 15, _repair_button("", "Consertar tudo", total)))
+		var all := IconCard.for_art("repair", "Tudo de uma vez")
+		all.add_text("%d itens gastos" % items.size())
+		_add_repair(all, "", total)
 	for item_id in items:
-		var text := "%s\n%s" % [ItemDatabase.get_item(item_id).get("name", item_id), ItemCard.uses_text(item_id)]
-		var row := _make_row(text, 15, _repair_button(item_id, "Consertar", ApiClient.repair_cost(item_id)))
-		ItemInfo.add_slot(row, item_id)
-		_list.add_child(row)
+		var card := IconCard.for_item(item_id)
+		card.add_uses(ApiClient.uses_left(item_id), ItemDatabase.max_durability(item_id))
+		if ApiClient.is_broken(item_id):
+			card.add_text("Sem uso até o conserto", IconCard.BAD)
+		_add_repair(card, item_id, ApiClient.repair_cost(item_id))
 
 
-## `item_id` empty repairs everything.
-func _repair_button(item_id: String, label: String, cost: int) -> Button:
-	var button := PixelUI.make_button("%s: %d ouro" % [label, cost], Vector2(200, 42), false)
+## Puts the card in the list with its price and button; `item_id` empty repairs everything.
+func _add_repair(card: IconCard, item_id: String, cost: int) -> void:
+	var button := PixelUI.make_button("Consertar", Vector2.ZERO, true)
 	button.name = "Repair_%s" % ("all" if item_id.is_empty() else item_id)
 	button.disabled = PlayerInventory.gold() < cost
-	PixelUI.add_price_icon(button, "gold")
 	button.pressed.connect(func() -> void: _request(button, ApiClient.repair.bind(item_id), _result_text))
-	return button
+	card.add_price("gold", cost, PlayerInventory.gold())
+	card.add_action(button)
+	_list.add_child(card)
 
 
 func _result_text(data: Dictionary) -> String:

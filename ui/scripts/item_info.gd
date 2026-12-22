@@ -20,16 +20,3 @@ static func toggle(row: Control, item_id: String, note: String = "") -> bool:
 	card.set_meta("item_info_of", row)
 	row.add_sibling(card)
 	return true
-
-
-## A small slot at the start of the row that opens the details.
-static func add_slot(row: Control, item_id: String) -> void:
-	if not ItemDatabase.has(item_id):
-		return
-	var slot := ItemSlot.new(44.0)
-	slot.name = "Info_%s" % item_id
-	slot.set_item(item_id)
-	slot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	slot.pressed.connect(func() -> void: ItemInfo.toggle(row, item_id))
-	row.add_child(slot)
-	row.move_child(slot, 0)

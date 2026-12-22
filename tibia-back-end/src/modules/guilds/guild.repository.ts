@@ -19,6 +19,7 @@ export interface GuildMemberRow {
   playerId: number;
   name: string;
   level: number;
+  vocation: string | null;
   role: GuildRole;
 }
 
@@ -29,13 +30,15 @@ export interface GuildRequestRow {
   playerId: number;
   name: string;
   level: number;
+  vocation: string | null;
 }
 
-/** A character as the guild tables need it: id, name and level. */
+/** A character as the guild tables need it: id, name, level and vocation. */
 export interface GuildPlayer {
   id: number;
   name: string;
   level: number;
+  vocation: string | null;
 }
 
 /**
