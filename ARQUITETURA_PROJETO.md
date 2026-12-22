@@ -656,6 +656,21 @@ O perigo da fase também aumenta a chance dos itens mais raros da lista, e lend�
 dos chefões a partir da fase 50 e dos monstros a partir da fase 100 (`LOOT_RULES`, em
 `player-items.service.ts`). A janela de informações mostra as chances no perigo normal.
 
+### Equilíbrio das caçadas e dos duelos
+
+- **Monstro comum:** a vida e o golpe vêm do nível da fase (`world/stages/stage_balance.gd`).
+  `enemy_roster.json` só diz qual monstro é mais forte que o vizinho. Fase nova não precisa de ajuste.
+- **Chefe:** números próprios em `entities/bosses/data/`. Procure uma luta de 20 a 45 segundos.
+- **Perigo:** de 1 a 10 (`DANGER_RULES`, em `stage.service.ts`). A fase mais forte é de nível 120; os
+  níveis 6 a 10 são o desafio de quem passou dela.
+- **Personagem:** a vida da vocação cresce 1% por nível (`VocationData.health_at`).
+- **Arco e besta:** batem com o ataque da flecha, que cresce com a forja do arco
+  (`PlayerInventory.totals` no jogo e `DuelService.statsOf` no servidor). Lança e estrela são de arremesso.
+- **Duelo e arena:** cada vocação passa por uma parte diferente da defesa (`DUEL_RULES.blocked`).
+
+`tests/stage_balance_test.gd` e `tibia-back-end/tests/balance.test.ts` acusam quando um item ou
+regra nova tira isso do lugar.
+
 ### Imagem e informações da fase no portal
 
 Cada cartão do portal mostra a imagem da fase (`world/stages/previews/<id>.jpg`)

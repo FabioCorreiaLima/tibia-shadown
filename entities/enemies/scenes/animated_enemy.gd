@@ -44,7 +44,7 @@ var _imported_family := ""
 ## Reach, cooldown, attack kind and projectile of this monster family.
 var _profile := EnemyAttackProfile.for_family("", false)
 var _attack_cooldown_remaining := 0.0
-var _attack_damage := 1
+var _attack_damage := 1.0
 var _attack_duration := 0.0
 var _attack_impact_time := 0.0
 var _attack_elapsed := 0.0
@@ -59,7 +59,7 @@ func _ready() -> void:
 	super._ready()
 	# Danger levels make every monster of the run tougher and hit harder.
 	max_health *= ApiClient.danger_health_multiplier()
-	_attack_damage = maxi(_attack_damage, ceili(_attack_damage * ApiClient.danger_damage_multiplier()))
+	_attack_damage *= ApiClient.danger_damage_multiplier()
 	health_component.max_health = max_health
 	health_component.current_health = max_health
 	velocity_component.max_speed = max_speed
@@ -115,15 +115,11 @@ func on_health_decreased() -> void:
 		)
 		sprite.play(hit_animation)
 
-## The life a roster monster has in the game (the roster uses bigger numbers).
-static func health_from_roster(profile: Dictionary) -> float:
-	return clampf(float(profile.get("max_hp", 100.0)) / 20.0, 3.0, 80.0)
-
-
-func configure_imported_profile(profile: Dictionary, frames: SpriteFrames) -> void:
+## A monster of the roster, as strong as the balance of its stage says.
+func configure_imported_profile(profile: Dictionary, frames: SpriteFrames, balance: StageBalance) -> void:
 	roster_id = str(profile.get("id", ""))
 	imported_sprite_frames = frames
-	max_health = health_from_roster(profile)
+	max_health = balance.health_of(profile)
 	max_speed = 38 if not bool(profile.get("boss", false)) else 28
 	_imported_small = bool(profile.get("small", false))
 	var family := str(profile.get("family", ""))
@@ -132,13 +128,7 @@ func configure_imported_profile(profile: Dictionary, frames: SpriteFrames) -> vo
 	_imported_tint = Color(str(profile.get("tint", "#FFFFFF")))
 	_imported_visual_scale = 1.35 if bool(profile.get("boss", false)) else (0.7 if _imported_small else 1.0)
 	_imported_family = str(profile.get("family", ""))
-	_attack_damage = clampi(
-		ceili(float(profile.get("projectile_damage", 10)) / 30.0),
-		1,
-		3
-	)
-	if _imported_family in ["electricsprite", "firesprite"]:
-		_attack_damage = maxi(_attack_damage, 2)
+	_attack_damage = balance.damage_of(profile)
 	_profile = EnemyAttackProfile.for_family(_imported_family, _imported_small)
 	_imported_sprite_y = _profile.sprite_y
 	name = str(profile.get("name", "ImportedEnemy")).replace(" ", "")

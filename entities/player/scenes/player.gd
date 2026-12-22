@@ -33,7 +33,7 @@ func _ready() -> void:
 	_apply_skin(player_class, vocation)
 	health_component.max_health = player_class.max_health
 	if vocation != null:
-		health_component.max_health = vocation.max_health
+		health_component.max_health = vocation.health_at(PlayerInventory.player_level())
 		base_movement_speed = vocation.movement_speed
 	else:
 		base_movement_speed = float(player_class.move_speed)

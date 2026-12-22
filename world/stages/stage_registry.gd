@@ -192,6 +192,14 @@ static func id_of_scene(scene_path: String) -> String:
 	return ""
 
 
+## The level a stage is made for; 1 when there is no such stage.
+static func level_of(stage_id: String) -> int:
+	for stage in STAGES:
+		if stage["id"] == stage_id:
+			return int(stage["level"])
+	return 1
+
+
 ## The picture of the stage shown in the portal, or null. Made by
 ## tools/world/build_stage_previews.gd.
 static func preview(stage_id: String) -> Texture2D:

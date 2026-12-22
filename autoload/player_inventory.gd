@@ -114,13 +114,22 @@ func totals() -> Dictionary:
 		var item := ItemDatabase.get_item(item_id)
 		for key in result:
 			var base := int(item.get(key, 0))
+			if key == "attack" and slot == "weapon":
+				base += _ammo_attack()
 			result[key] += base + ItemDatabase.quality_bonus(item_id, equipped_quality(slot), key) + ApiClient.forge_bonus(item_id, base)
 	var weapon := ItemDatabase.get_item(equipped("weapon"))
 	if weapon.has("damage") and equip_problem(equipped("weapon")).is_empty():
 		result["attack"] += int(ItemDatabase.attributes(equipped("weapon")).get("damage", 0.0))
-	if str(weapon.get("type", "")) == "distance" and not equipped("ammo").is_empty():
-		result["attack"] += int(ItemDatabase.get_item(equipped("ammo")).get("attack", 0)) / 5
 	return result
+
+
+## The arrow makes the blow of a bow: it counts whole, and grows with the forge
+## of the bow (the server's duels do the same). Zero for any other weapon.
+func _ammo_attack() -> int:
+	var ammo := equipped("ammo")
+	if ammo.is_empty() or not ItemDatabase.uses_ammo(equipped("weapon")) or not equip_problem(ammo).is_empty():
+		return 0
+	return int(ItemDatabase.get_item(ammo).get("attack", 0))
 
 
 ## What the equipment adds to a character in a hunt or battle.

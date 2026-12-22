@@ -4,7 +4,7 @@ class_name EnemyAttackProjectile
 @export var lifetime := 4.0
 
 var _direction := Vector2.ZERO
-var _damage := 1
+var _damage := 1.0
 var _speed := 220.0
 var _sprite_frames: SpriteFrames
 var _tint := Color.WHITE
@@ -19,7 +19,7 @@ var _spent := false
 
 func configure(
 	direction: Vector2,
-	damage: int,
+	damage: float,
 	sprite_frames: SpriteFrames,
 	tint: Color,
 	visual_scale: float,

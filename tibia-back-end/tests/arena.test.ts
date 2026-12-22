@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { DuelStats } from "../src/modules/duels/duel.service.js";
+import { DUEL_RULES, type DuelStats } from "../src/modules/duels/duel.service.js";
 import { ARENA_RULES, arenaSpells } from "../src/realtime/arena-rules.js";
 import { ArenaMatch } from "../src/realtime/arena-match.js";
 import { insideWall } from "../src/realtime/town-map.js";
@@ -28,6 +28,9 @@ function walk(m: ArenaMatch, side: 1 | 2, x: number, y: number, from: number) {
     expect(m.move(side, me.x + ((x - me.x) / gap) * step, me.y + ((y - me.y) / gap) * step, "right", "walk", now)).toBe(true);
   }
 }
+
+/** What a hit of power 1 takes between two of these: the attack less what the defense blocks of a sorcerer's. */
+const FULL_HIT = 40 - 20 * DUEL_RULES.blocked.sorcerer!;
 
 describe("arena map and spells", () => {
   it("starts both on free ground and gives every vocation an attack and four spells", () => {
@@ -65,7 +68,7 @@ describe("arena fight", () => {
     m.update(now + 400);
     expect(m.takeEvents().map((e) => e.t)).toEqual(["arena_cast"]);
     m.update(now + 1000);
-    expect(m.takeEvents()).toEqual([{ t: "arena_hit", on: 2, spell: "exori flam", amount: Math.round(1.2 * (40 - 10)), crit: false, left: 600 - 36 }]);
+    expect(m.takeEvents()).toEqual([{ t: "arena_hit", on: 2, spell: "exori flam", amount: Math.round(1.2 * FULL_HIT), crit: false, left: 600 - 38 }]);
   });
 
   it("misses who steps aside, and stops at a pillar", () => {
@@ -101,12 +104,12 @@ describe("arena fight", () => {
     m.update(now + 800);
     expect(m.states(now)[1].hp).toBe(600);
     m.update(now + 900);
-    expect(m.states(now)[1].hp).toBe(600 - 54);
+    expect(m.states(now)[1].hp).toBe(600 - Math.round(1.8 * FULL_HIT));
     const again = now + 9000;
     m.cast(1, "exevo gran mas flam", again);
     walk(m, 2, 318, 120, again);
     m.update(again + 2000);
-    expect(m.states(again)[1].hp).toBe(600 - 54);
+    expect(m.states(again)[1].hp).toBe(600 - Math.round(1.8 * FULL_HIT));
   });
 
   it("halves the damage under a guard and heals no more than was lost", () => {
@@ -118,7 +121,7 @@ describe("arena fight", () => {
     expect(m.states(now)[1].guard).toBe(true);
     m.cast(1, "exori flam", now);
     m.update(now + 1000);
-    expect(m.states(now)[1].hp).toBe(600 - 18);
+    expect(m.states(now)[1].hp).toBe(600 - Math.round(1.2 * FULL_HIT / 2));
     expect(m.states(now + 4001)[1].guard).toBe(false);
   });
 

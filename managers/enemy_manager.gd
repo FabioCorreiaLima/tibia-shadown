@@ -25,8 +25,8 @@ const MAX_ALIVE := 80
 var base_spawn_time := 0.0
 var enemy_table := WeightedTable.new()
 var _elusion_roster: Array[Dictionary] = []
-var _elusion_profiles_by_id: Dictionary = {}
 var _arena_difficulty := 0
+var _balance: StageBalance
 
 func _ready() -> void:
 	enemy_table.add_item(basic_enemy_scene, 10)
@@ -141,10 +141,13 @@ func _spawn_data_boss(entities_layer: Node) -> void:
 
 
 func _load_elusion_roster() -> void:
-	_elusion_profiles_by_id = StageCreatures.roster_by_id()
-	_elusion_roster.assign(_elusion_profiles_by_id.values())
+	if stage_profile != null:
+		_elusion_roster = StageCreatures.roster_of(stage_profile)
+	else:
+		_elusion_roster.assign(StageCreatures.roster_by_id().values())
 	if _elusion_roster.is_empty():
 		push_error("The monster roster is missing or empty: %s" % StageCreatures.ROSTER_PATH)
+	_balance = StageBalance.new(StageRegistry.level_of(stage_profile.id) if stage_profile != null else 1, _elusion_roster)
 
 
 func _spawn_elusion_enemy(entities_layer: Node) -> void:
@@ -158,23 +161,14 @@ func _spawn_elusion_enemy(entities_layer: Node) -> void:
 		push_error("Could not instantiate the imported Elusion enemy scene.")
 		return
 	var sprite_frames := StageCreatures.frames_for(str(profile["family"]))
-	enemy.configure_imported_profile(profile, sprite_frames)
+	enemy.configure_imported_profile(profile, sprite_frames, _balance)
 	entities_layer.add_child(enemy)
 	enemy.global_position = get_spawn_position()
 
 func _get_eligible_elusion_profiles() -> Array[Dictionary]:
 	var eligible_profiles: Array[Dictionary] = []
 	var hp_limit := 150.0 * pow(1.22, _arena_difficulty)
-	var profiles_to_consider := _elusion_roster
-	if stage_profile != null:
-		profiles_to_consider = []
-		for profile_id in stage_profile.enemy_profile_ids:
-			if not _elusion_profiles_by_id.has(profile_id):
-				push_error("Unknown enemy profile '%s' in stage '%s'." % [profile_id, stage_profile.id])
-				continue
-			profiles_to_consider.append(_elusion_profiles_by_id[profile_id])
-
-	for profile in profiles_to_consider:
+	for profile in _elusion_roster:
 		var is_boss := bool(profile.get("boss", false))
 		if is_boss and _arena_difficulty < 24:
 			continue

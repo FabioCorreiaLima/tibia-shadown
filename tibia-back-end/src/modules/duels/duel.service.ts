@@ -9,6 +9,7 @@ import { ENCHANTMENT_RULES, type EnchantmentKind } from "../enchantments/enchant
 import type { ForgeService } from "../forge/forge.service.js";
 import { forgedValue } from "../forge/forge-rules.js";
 import type { GoldService } from "../gold/gold.service.js";
+import { usesAmmo } from "../inventory/bag.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { PlayerService } from "../players/player.service.js";
 import { bracketOfLevel } from "../ranking/ranking.service.js";
@@ -30,6 +31,12 @@ export const DUEL_RULES = {
   winGold: 20,
   points: DUEL_POINTS,
   tableSize: 50,
+  /**
+   * Share of the other side's defense that is taken from a hit of each vocation:
+   * armor stops spells less than arrows, and arrows less than blades. It makes up
+   * for the armor and the shields that only knights have (tests/balance.test.ts).
+   */
+  blocked: { knight: 0.5, paladin: 0.45, sorcerer: 0.42, druid: 0.42 } as Record<string, number>,
 } as const;
 
 /** What a character brings to a duel, worked out on the server from level and worn gear. */
@@ -66,10 +73,15 @@ export interface DuelFight extends DuelOutcome {
   turns: DuelTurn[];
 }
 
+/** What the armor of the other side takes from each full hit of this fighter. */
+export function blockedBy(attacker: DuelStats, defender: DuelStats): number {
+  return defender.defense * (DUEL_RULES.blocked[attacker.vocation] ?? 0.5);
+}
+
 /**
  * Fights a duel turn by turn. The lower level strikes first; on equal levels,
  * the challenged character does. Each hit is the attack times 0.85 to 1.15,
- * less half the other side's defense, at least 1. After the last turn, the side
+ * less what the other side's defense blocks, at least 1. After the last turn, the side
  * with more of its health left wins; the same share is a draw.
  */
 export function simulateDuel(a: DuelStats, b: DuelStats, roll: (max: number) => number): DuelFight {
@@ -83,7 +95,7 @@ export function simulateDuel(a: DuelStats, b: DuelStats, roll: (max: number) => 
     const other = sides[1 - striker]!;
     const spread = 85 + roll(31);
     const crit = roll(100) < DUEL_RULES.critPercent;
-    let damage = Math.max(1, Math.round((me.attack * spread) / 100 - other.defense * 0.5));
+    let damage = Math.max(1, Math.round((me.attack * spread) / 100 - blockedBy(me, other)));
     if (crit) damage = Math.round(damage * DUEL_RULES.critMultiplier);
     const target = 1 - striker;
     damage = Math.min(damage, health[target]!);
@@ -161,7 +173,9 @@ export class DuelService {
       if (!item || slot === "ammo" || broken.has(key)) continue;
       const tier = forged.get(key);
       const quality = wornQuality?.[slot];
-      attack += forgedValue(item.attack ?? 0, tier) + (quality?.attack ?? 0);
+      // The arrow makes the blow of a bow, so it grows with the forge of the bow.
+      const shot = slot === "weapon" && usesAmmo(key) ? catalog[worn.ammo ?? ""]?.attack ?? 0 : 0;
+      attack += forgedValue((item.attack ?? 0) + shot, tier) + (quality?.attack ?? 0);
       defense += forgedValue(item.defense ?? 0, tier) + forgedValue(item.armor ?? 0, tier) + (quality?.defense ?? 0);
       if (slot === "weapon") attack += averageOf(item.damage);
     }

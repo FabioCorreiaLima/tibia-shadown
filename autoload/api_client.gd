@@ -73,7 +73,7 @@ var daily_creature: Dictionary = {}
 var timed_events: Dictionary = {}
 ## Danger levels: what the server allows per stage and the level of the trip
 ## being played (0 = normal). The rules mirror the server's DANGER_RULES.
-var danger_rules := {"maxLevel": 5, "monsterHealthPerLevel": 0.3, "monsterDamagePerLevel": 0.15, "experiencePerLevel": 0.25, "gemsPerLevel": 2}
+var danger_rules := {"maxLevel": 10, "monsterHealthPerLevel": 0.3, "monsterDamagePerLevel": 0.15, "experiencePerLevel": 0.25, "gemsPerLevel": 2}
 var danger_unlocked: Dictionary = {}
 var current_danger := 0
 ## Idle training from the server: {training, elapsedSeconds, experienceReady,

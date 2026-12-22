@@ -228,3 +228,8 @@ export function useAt(items: PlayerItems, catalog: ItemCatalog, index: number): 
   takeAt(items, index, 1);
   return entry.id;
 }
+
+/** Bows and crossbows shoot what is in the ammo slot; spears and stars are thrown (the game asks the same in ItemDatabase.uses_ammo). */
+export function usesAmmo(weapon: string | undefined | null): boolean {
+  return !!weapon && /^(arco|besta)_/.test(weapon);
+}

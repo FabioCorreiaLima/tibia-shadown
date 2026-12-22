@@ -25,7 +25,8 @@ import type { OpenStageRun, Stage, StageRepository } from "./stage.repository.js
  * checks which levels are open and pays the extra gems.
  */
 export const DANGER_RULES = {
-  maxLevel: 5,
+  /** The strongest stage is of level 120: the last levels are for characters far above it. */
+  maxLevel: 10,
   monsterHealthPerLevel: 0.3,
   monsterDamagePerLevel: 0.15,
   experiencePerLevel: 0.25,
