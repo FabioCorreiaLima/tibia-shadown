@@ -366,7 +366,7 @@ godot --headless --path . --audio-driver Dummy --script res://tests/player_compo
 | **Perfil** | `ui/scenes/profile_screen.tscn` | Atributos do personagem (vida, mana, defesa, velocidade, nível, XP, classe equipada). |
 | **Missões** | `ui/scenes/missions_screen.tscn` | Lista de missões com progresso e recompensa em moeda. |
 | **Mercado** | `ui/scenes/shop_screen.tscn` | Itens compráveis (poções, impulso de XP) com débito da moeda do save. |
-| **Mochila** | `ui/scenes/inventory_screen.tscn` | Inventário de itens com quantidade e descrição. |
+| **Mochila** | `ui/scenes/inventory_screen.tscn` | Inventário de itens com quantidade e descrição. O equipamento vestido fica em `ui/scripts/inventory/paperdoll.gd`. |
 | **Bestiário** | `world/town/bestiary_window/` | Chefões com vida, elemento e história, abertos pelo NPC da cidade. |
 
 ### Fluxo de navegação
@@ -452,6 +452,7 @@ Nova cena `ui/scenes/talent_screen.tscn` (CanvasLayer, camada 2):
 - Cada talento pode conceder bônus de atributo (vida, mana, defesa, velocidade, dano, etc.) ou desbloquear magias.
 - O progresso é salvo por classe via `SaveManager.set_class_stat` / `get_class_stat`.
 - Acessível pelo atalho **"Talentos"** no hub principal.
+- O cartão do talento e a lista de magias ficam em `ui/scripts/talents/`.
 
 Acessado pelo atalho **"Talentos"** no hub principal.
 
