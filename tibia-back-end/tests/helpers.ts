@@ -1,3 +1,5 @@
+import { InMemoryRememberedLoginRepository } from "../src/modules/auth/remembered-login.memory-repository.js";
+import { RememberedLoginService } from "../src/modules/auth/remembered-login.service.js";
 import { buildApp } from "../src/app.js";
 import { InMemoryGoldRepository } from "../src/modules/gold/gold.memory-repository.js";
 import { InMemoryPlayerItemsRepository } from "../src/modules/inventory/player-items.memory-repository.js";
@@ -131,9 +133,12 @@ export async function buildTestApp(options: { authRateLimit?: number; trustProxy
   const dailyCreature = new DailyCreatureService(new InMemoryDailyCreatureRepository(), lootTables, options.clock);
   stores.push(users, playerRepo, stageRepo, gemRepo, goldRepo, bankRepo, dustRepo, itemsRepo, marketRepo, forgeRepo, enchantmentRepo, wearRepo, guildRepo,
     dailyTaskRepo, trainingRepo, duelRepo, loyaltyRepo, outfitRepo);
+  const auth = new AuthService(users, hasher, uow, () => new Date((options.clock ?? Date.now)()));
+  const rememberedRepo = new InMemoryRememberedLoginRepository();
   const services: AppServices = {
     uow,
-    auth: new AuthService(users, hasher, uow, () => new Date((options.clock ?? Date.now)())),
+    auth,
+    remembered: new RememberedLoginService(rememberedRepo, auth, options.clock),
     resets: new PasswordResetService(users, resetCodes, hasher, mailer, uow, options.clock, silentLog),
     players,
     gameState: new GameStateService(gameStates, players),
@@ -172,5 +177,5 @@ export async function buildTestApp(options: { authRateLimit?: number; trustProxy
     services,
     clock: options.clock,
   });
-  return { app, players, stages: services.stages, lootTables, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, forgeRepo, dustRepo, enchantmentRepo, wearRepo, wear, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, duelRepo, duels, loyaltyRepo, marketRepo };
+  return { app, rememberedRepo, players, stages: services.stages, lootTables, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, forgeRepo, dustRepo, enchantmentRepo, wearRepo, wear, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, duelRepo, duels, loyaltyRepo, marketRepo };
 }

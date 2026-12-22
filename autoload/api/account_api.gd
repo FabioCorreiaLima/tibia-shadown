@@ -13,15 +13,53 @@ func _init(api: Node) -> void:
 	_api = api
 
 
-func login(email: String, password: String) -> Dictionary:
+func login(email: String, password: String, stay_signed_in: bool = false) -> Dictionary:
 	var result: Dictionary = await _api.request("POST", "/auth/login", {"email": email, "password": password}, false)
+	_api.apply_session(result)
+	if result.ok:
+		await _remember_device(stay_signed_in)
+	return result
+
+
+## True when this device asked to stay signed in.
+func can_resume() -> bool:
+	return not RememberedLogin.token_for(_api.base_url).is_empty()
+
+
+## Signs in with what this device keeps from the last time, without the password.
+func resume() -> Dictionary:
+	var kept := RememberedLogin.token_for(_api.base_url)
+	if kept.is_empty():
+		return _api.fail(401, ErrorText.of("UNAUTHORIZED"), "UNAUTHORIZED")
+	var result: Dictionary = await _api.request("POST", "/auth/resume", {"token": kept}, false)
+	if result.status == 401:
+		RememberedLogin.clear()
 	_api.apply_session(result)
 	return result
 
 
+## Signing out: this device no longer comes back without the password.
+func forget_device() -> void:
+	var kept := RememberedLogin.token_for(_api.base_url)
+	if kept.is_empty():
+		return
+	RememberedLogin.clear()
+	_api.request("POST", "/auth/forget", {"token": kept}, false)
+
+
+## Right after signing in. A failure here only means typing the password next time.
+func _remember_device(stay_signed_in: bool) -> void:
+	forget_device()
+	if not stay_signed_in:
+		return
+	var result: Dictionary = await _api.request("POST", "/auth/remember", {})
+	if result.ok and result.data is Dictionary:
+		RememberedLogin.keep(_api.base_url, str(result.data.get("token", "")))
+
+
 ## Creates the account and its first character in one step.  Nothing is
 ## saved on the server if any part fails (for example a taken name).
-func register(email: String, password: String, character_name: String, class_id: String = "knight", server_id: int = 0) -> Dictionary:
+func register(email: String, password: String, character_name: String, class_id: String = "knight", server_id: int = 0, stay_signed_in: bool = false) -> Dictionary:
 	var character := {
 		"name": character_name.strip_edges(),
 		"vocation": str(_api.CLASS_TO_VOCATION.get(class_id, class_id.capitalize())),
@@ -33,6 +71,8 @@ func register(email: String, password: String, character_name: String, class_id:
 	_api.apply_session(result)
 	if result.ok and result.data is Dictionary and result.data.get("player") is Dictionary:
 		_api.select_player(result.data.player)
+	if result.ok:
+		await _remember_device(stay_signed_in)
 	return result
 
 

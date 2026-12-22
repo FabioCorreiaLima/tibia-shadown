@@ -182,6 +182,24 @@ describe.skipIf(!SERVER)("with a real database", () => {
     expect((await call(p.token, "GET", url("forge"))).body.dust).toBe(35);
   });
 
+  it("keeps a device signed in, at most five of them, until it signs out", async () => {
+    const p = await newPlayer();
+    const post = async (path: string, payload: object) => {
+      const res = await app.inject({ method: "POST", url: `/auth/${path}`, payload });
+      return { status: res.statusCode, body: res.json() };
+    };
+    const devices: string[] = [];
+    for (let i = 0; i < 6; i++) devices.push((await call(p.token, "POST", "/auth/remember", {})).body.token);
+    expect((await post("resume", { token: devices[0] })).status).toBe(401);
+    const back = await post("resume", { token: devices[5] });
+    expect((await call(back.body.token, "GET", `/players/${p.id}`)).status).toBe(200);
+    const left = async () => (await db.query("select count(*)::int as n from home_remembered_login r join home_account a on a.user_id = r.user_id join home_player p on p.account_id = a.id where p.id = $1", [p.id])).rows[0].n;
+    expect(await left()).toBe(5);
+    await post("forget", { token: devices[5] });
+    expect((await post("resume", { token: devices[5] })).status).toBe(401);
+    expect(await left()).toBe(4);
+  });
+
   it("writes only the pieces that changed", async () => {
     const p = await newPlayer();
     const url = `/players/${p.id}/items`;

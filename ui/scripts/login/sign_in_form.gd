@@ -1,6 +1,6 @@
 class_name SignInForm
 extends LoginForm
-## "Entrar": e-mail, password, "Lembrar-me" and the ways to the other forms.
+## "Entrar": e-mail, password, "Continuar conectado" and the ways to the other forms.
 
 ## The server accepted the e-mail and the password.
 signal signed_in
@@ -35,14 +35,15 @@ func _build() -> void:
 	add_child(_build_social_row())
 
 
-## "Lembrar-me" and "Esqueceu a senha?".
+## "Continuar conectado" and "Esqueceu a senha?".
 func _build_options() -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_theme_constant_override("separation", 6)
 	var remember_check := CheckBox.new()
 	FantasySkin.apply_check_box(remember_check)
-	remember_check.text = "Lembrar-me"
+	remember_check.text = "Continuar conectado"
+	remember_check.tooltip_text = "Entra sozinho neste aparelho. Não marque em aparelho dos outros."
 	remember_check.button_pressed = _remember_me
 	remember_check.toggled.connect(func(pressed: bool) -> void: _remember_me = pressed)
 	remember_check.add_theme_font_size_override("font_size", 18)
@@ -83,7 +84,7 @@ func submit() -> void:
 		return
 	busy_changed.emit(true)
 	message.emit("Conectando ao servidor...", PixelUI.LIGHT_TEXT)
-	var result: Dictionary = await ApiClient.login(email, password_field.text)
+	var result: Dictionary = await ApiClient.login(email, password_field.text, _remember_me)
 	busy_changed.emit(false)
 	if not result.get("ok", false):
 		show_error(result)
@@ -92,7 +93,7 @@ func submit() -> void:
 	signed_in.emit()
 
 
-## Keeps the e-mail for the next visit, if "Lembrar-me" is on.
+## Keeps the e-mail for the next visit, if "Continuar conectado" is on.
 func remember(email: String) -> void:
 	if _remember_me:
 		SaveManager.set_last_email(email)

@@ -20,6 +20,8 @@ export interface SessionClaims {
   accountId: number;
   /** Changes with the password, so a new password ends every older login. */
   pwd: string;
+  /** When the token was signed, in seconds; the JWT library writes it. */
+  iat?: number;
 }
 
 /** A login that just worked, with what its token has to carry. */
@@ -81,6 +83,15 @@ export class AuthService {
     await this.users.touchLastLogin(user.id);
     // Marked with the password that was checked, even if it changed meanwhile.
     return signedIn(this.toSession(user), passwordHash);
+  }
+
+  /** Signs in without the password a user whose password is still the marked one. */
+  async resume(userId: number, mark: string): Promise<SignedIn> {
+    const user = await this.users.findById(userId);
+    if (!user || passwordMark(user.passwordHash) !== mark) throw new UnauthorizedError("Sign in again");
+    this.assertCanPlay(user);
+    await this.users.touchLastLogin(user.id);
+    return signedIn(this.toSession(user), user.passwordHash);
   }
 
   async me(userId: number): Promise<Session> {

@@ -4,6 +4,8 @@ import { DjangoPasswordHasher } from "./shared/security/django-password.js";
 import { AuthService } from "./modules/auth/auth.service.js";
 import { PgUserRepository } from "./modules/auth/user.pg-repository.js";
 import { PgPasswordResetRepository } from "./modules/auth/password-reset.pg-repository.js";
+import { PgRememberedLoginRepository } from "./modules/auth/remembered-login.pg-repository.js";
+import { RememberedLoginService } from "./modules/auth/remembered-login.service.js";
 import { PasswordResetService } from "./modules/auth/password-reset.service.js";
 import type { Mailer } from "./shared/mail/mailer.js";
 import { PgPlayerRepository } from "./modules/players/player.pg-repository.js";
@@ -75,6 +77,7 @@ export interface AppServices {
   uow: UnitOfWork;
   auth: AuthService;
   resets?: PasswordResetService;
+  remembered?: RememberedLoginService;
   players: PlayerService;
   gameState: GameStateService;
   stages: StageService;
@@ -113,6 +116,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const uow = new PgUnitOfWork(db);
   const users = new PgUserRepository(db);
   const hasher = new DjangoPasswordHasher();
+  const auth = new AuthService(users, hasher, uow);
   const players = new PlayerService(new PgPlayerRepository(db), uow);
   const spells = new PgSpellRepository(db);
   const gems = new GemService(new PgGemRepository(db), players);
@@ -135,7 +139,8 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const forge = new ForgeService(new PgForgeRepository(db), players, gold, dust, content, playerItems, uow);
   return {
     uow,
-    auth: new AuthService(users, hasher, uow),
+    auth,
+    remembered: new RememberedLoginService(new PgRememberedLoginRepository(db), auth),
     resets: new PasswordResetService(users, new PgPasswordResetRepository(db), hasher, mailer, uow),
     players,
     gameState: new GameStateService(gameStates, players),

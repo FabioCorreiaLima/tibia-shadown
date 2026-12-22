@@ -81,7 +81,7 @@ func submit() -> void:
 	busy_changed.emit(true)
 	message.emit("Criando sua conta...", PixelUI.LIGHT_TEXT)
 	var result: Dictionary = await ApiClient.register(
-		email, password_field.text, hero, class_id, character_form.server_id())
+		email, password_field.text, hero, class_id, character_form.server_id(), SaveManager.get_remember_me())
 	if not result.get("ok", false):
 		busy_changed.emit(false)
 		show_error(result)

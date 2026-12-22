@@ -139,14 +139,23 @@ func is_gm() -> bool:
 var _account_api := AccountApi.new(self)
 
 
-func login(email: String, password: String) -> Dictionary:
-	return await _account_api.login(email, password)
+func login(email: String, password: String, stay_signed_in: bool = false) -> Dictionary:
+	return await _account_api.login(email, password, stay_signed_in)
+
+
+## True when this device can sign in by itself ("Continuar conectado").
+func can_resume() -> bool:
+	return _account_api.can_resume()
+
+
+func resume_session() -> Dictionary:
+	return await _account_api.resume()
 
 
 ## Creates the account and its first character in one step.  Nothing is
 ## saved on the server if any part fails (for example a taken name).
-func register(email: String, password: String, character_name: String, class_id: String = "knight", server_id: int = 0) -> Dictionary:
-	return await _account_api.register(email, password, character_name, class_id, server_id)
+func register(email: String, password: String, character_name: String, class_id: String = "knight", server_id: int = 0, stay_signed_in: bool = false) -> Dictionary:
+	return await _account_api.register(email, password, character_name, class_id, server_id, stay_signed_in)
 
 
 ## Asks the server to e-mail a 6-digit code.  The answer is the same
@@ -187,7 +196,13 @@ func select_player(player: Dictionary) -> void:
 	refresh_items()
 
 
+## The player signs out, so this device forgets the account too.
 func logout() -> void:
+	_account_api.forget_device()
+	_end_session()
+
+
+func _end_session() -> void:
 	_leave_active_player()
 	token = ""
 	user = {}
@@ -198,7 +213,8 @@ func logout() -> void:
 func expire_session() -> void:
 	if not is_logged_in():
 		return
-	logout()
+	# The device is not forgotten: the login screen tries to come back with it.
+	_end_session()
 	session_ended = true
 	get_tree().paused = false
 	get_tree().change_scene_to_file.call_deferred(LOGIN_SCENE)

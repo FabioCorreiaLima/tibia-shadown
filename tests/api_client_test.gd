@@ -27,6 +27,8 @@ func _run() -> void:
 	var good: Dictionary = await api.login(email, "senha123")
 	_check(good.ok, "login: %s" % good.error)
 
+	await _stay_signed_in(api, email)
+
 	var players: Dictionary = await api.list_players()
 	_check(players.ok and players.data.items.size() == 1, "login should see the one character")
 	var second: Dictionary = await api.create_player("Segundo %s" % _letters(Time.get_ticks_usec() + 7), "druid")
@@ -102,6 +104,25 @@ func _letters(n: int) -> String:
 		out += char(97 + n % 26)
 		n /= 26
 	return out.substr(0, 8)
+
+
+## "Continuar conectado": the device comes back by itself until it signs out.
+func _stay_signed_in(api: Node, email: String) -> void:
+	_check(not api.can_resume(), "nothing is kept without asking")
+	await api.login(email, "senha123", true)
+	_check(api.can_resume(), "the device is kept")
+	_check(RememberedLogin.token_for("https://outro.example").is_empty(), "only for this server")
+	var kept: String = RememberedLogin.token_for(api.base_url)
+	api._end_session()
+	var back: Dictionary = await api.resume_session()
+	_check(back.ok and api.is_logged_in(), "it comes back without the password: %s" % back.error)
+	api.logout()
+	_check(not api.can_resume(), "signing out forgets it")
+	await create_timer(0.5).timeout
+	RememberedLogin.keep(api.base_url, kept)
+	var gone: Dictionary = await api.resume_session()
+	_check(gone.status == 401 and not api.can_resume(), "the server forgot it too")
+	await api.login(email, "senha123")
 
 
 func _check(condition: bool, message: String) -> void:

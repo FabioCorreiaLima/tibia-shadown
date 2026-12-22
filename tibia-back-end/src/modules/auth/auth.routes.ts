@@ -3,6 +3,7 @@ import { z } from "zod";
 import { currentUser, requireAuth } from "../../shared/http/auth.js";
 import { AttemptLimiter } from "../../shared/attempt-limiter.js";
 import type { AuthService, SignedIn } from "./auth.service.js";
+import type { RememberedLoginService } from "./remembered-login.service.js";
 import type { PasswordResetService } from "./password-reset.service.js";
 import { CHARACTER_NAME } from "../players/player.routes.js";
 import type { PlayerService } from "../players/player.service.js";
@@ -34,6 +35,11 @@ const resetBody = z.object({
   password: credentials.shape.password,
 }).strict();
 
+/** The token of a device that stays signed in: 32 random bytes in base64url. */
+const deviceBody = z.object({ token: z.string().min(20).max(100) }).strict();
+/** A device is remembered as part of signing in, not later with a session that leaked. */
+const REMEMBER_WITHIN_SECONDS = 5 * 60;
+
 const registerBody = credentials.extend({
   name: z.string().trim().min(2).max(150).optional(),
   character: newCharacter.optional(),
@@ -46,6 +52,7 @@ interface AuthRouteOptions {
   vocations?: VocationRepository;
   world?: WorldService;
   resets?: PasswordResetService;
+  remembered?: RememberedLoginService;
 }
 
 export async function authRoutes(app: FastifyInstance, opts: AuthRouteOptions) {
@@ -108,6 +115,26 @@ export async function authRoutes(app: FastifyInstance, opts: AuthRouteOptions) {
     logins.forget(keyOf(body.email));
     return issue(signedIn);
   });
+
+  if (opts.remembered) {
+    const remembered = opts.remembered;
+
+    app.post("/auth/remember", { preHandler: requireAuth }, async (request, reply) => {
+      if (Date.now() / 1000 - (request.user.iat ?? 0) > REMEMBER_WITHIN_SECONDS) {
+        throw new AppError("Sign in again to stay signed in", 422, "LOGIN_TOO_OLD");
+      }
+      return reply.status(201).send({ token: await remembered.remember(request.user) });
+    });
+
+    // The token can't be guessed, so the general limit of requests is enough here.
+    app.post("/auth/resume", async (request) => issue(await remembered.resume(deviceBody.parse(request.body).token)));
+
+    // Whoever holds the token may give it up, even after the session ended.
+    app.post("/auth/forget", async (request) => {
+      await remembered.forget(deviceBody.parse(request.body).token);
+      return { ok: true };
+    });
+  }
 
   // Always 202 for a valid address, whether or not it has an account.
   app.post("/auth/forgot-password", limited, async (request, reply) => {

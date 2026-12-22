@@ -242,6 +242,9 @@ prata e ouro não mudam no banco. Nenhuma linha existente muda. Desfazer: `migra
 
 Desfazer: `migrations/undo/040_undo.sql`.
 
+**Migração 041** ("Continuar conectado"): cria `home_remembered_login`. Nada do que o site já tem
+muda. Desfazer: `migrations/undo/041_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).
@@ -296,6 +299,16 @@ código aberto de "Esqueci a senha" (só o hash; vazias quando não há; migraç
 - PK(id); UNIQUE(email)
 ```
 id bigint!, password varchar(128)!, last_login timestamptz, is_superuser bool!, first_name varchar(150)!, last_name varchar(150)!, is_staff bool!, is_active bool!, date_joined timestamptz!, email varchar(254)!, ban_until timestamptz, ban_reason text, reset_code_id uuid, reset_code_hash char(64), reset_expires_at timestamptz, reset_attempts int
+```
+
+### home_remembered_login
+Aparelhos que ficam conectados ("Continuar conectado"), um por linha, até 5 por usuário (migração
+041). `token_hash` é o sha256 do código que o aparelho guarda; o código em si nunca fica no banco.
+`password_mark` é a marca da senha usada: trocar a senha encerra. `expires_at` é 30 dias depois do
+último uso. API: auth.
+- PK(id); UNIQUE(token_hash); user_id -> home_customuser (cascade)
+```
+id bigint!, user_id bigint!, token_hash char(64)!, password_mark varchar(16)!, created_at timestamptz! (padrão now()), last_used_at timestamptz! (padrão now()), expires_at timestamptz!
 ```
 
 ### home_account
