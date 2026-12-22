@@ -95,7 +95,11 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, spell_data.area_radius, 0.0, TAU, 48, Color(_visual_color, 0.8), 2.0, true)
 		draw_circle(Vector2.ZERO, spell_data.area_radius * fill, Color(_visual_color, 0.18))
 		return
-	if spell_data == null or not _look.is_empty():
+	if spell_data == null:
+		return
+	# The edge of a monster's blast stays marked, so the player can step away.
+	var from_monster := caster != null and not caster.is_in_group(Groups.PLAYER)
+	if not _look.is_empty() and not (from_monster and spell_data.cast_type == SpellData.CastType.WAVE):
 		return
 	var radius := spell_data.area_radius
 	if spell_data.cast_type == SpellData.CastType.WAVE:
@@ -277,7 +281,7 @@ func _color_for_element(element: SpellData.Element) -> Color:
 	return Color("#e8d2b0")
 
 
-## The pixel-art look of a vocation spell (see SpellVisuals). The pieces
+## The pixel-art look of the spell (see SpellVisuals). The pieces
 ## live in the scene on their own, so they finish even after this node
 ## has done its work and gone.
 func _start_visuals() -> void:
@@ -292,12 +296,13 @@ func _start_visuals() -> void:
 	if spell_data.cast_type == SpellData.CastType.AREA:
 		SpellVisuals.ring(parent, _look, global_position, spell_data.area_radius * 0.55)
 		SpellVisuals.ring(parent, _look, global_position, spell_data.area_radius * 0.95, 0.03)
-	if _look.has("aura") or _look.has("plus"):
+	if _look.has("aura") or _look.has("plus") or _look.has("shield") or _look.has("status"):
 		var who := caster
 		if spell_data.heal_amount > 0.0 and target is Node2D and target != caster \
 		and spell_data.cast_type == SpellData.CastType.TARGET:
 			who = target as EntityBase if target is EntityBase else caster
-		SpellVisuals.on_caster(who, _look)
+		var lasts := spell_data.cast_type in [SpellData.CastType.BUFF, SpellData.CastType.STANCE] and spell_data.heal_amount <= 0.0
+		SpellVisuals.on_caster(who, _look, spell_data.duration if lasts else SpellVisuals.HEAL_SECONDS)
 
 
 func _show_wave_rings(progress: float) -> void:
