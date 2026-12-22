@@ -9,6 +9,8 @@ var _speed := 220.0
 var _sprite_frames: SpriteFrames
 var _tint := Color.WHITE
 var _visual_scale := 1.0
+## The art points right and turns to where it flies.
+var _turns := false
 var _hit_radius := 6.0
 var _spent := false
 
@@ -22,7 +24,8 @@ func configure(
 	tint: Color,
 	visual_scale: float,
 	hit_radius: float,
-	speed: float
+	speed: float,
+	turns: bool = false
 ) -> void:
 	_direction = direction.normalized()
 	_damage = damage
@@ -31,6 +34,7 @@ func configure(
 	_visual_scale = visual_scale
 	_hit_radius = hit_radius
 	_speed = speed
+	_turns = turns
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
@@ -42,6 +46,8 @@ func _ready() -> void:
 	_visual.play("projectile")
 	_visual.modulate = _tint
 	_visual.scale = Vector2.ONE * _visual_scale
+	if _turns:
+		_visual.rotation = _direction.angle()
 	var circle := _collision_shape.shape.duplicate() as CircleShape2D
 	circle.radius = _hit_radius
 	_collision_shape.shape = circle

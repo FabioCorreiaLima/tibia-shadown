@@ -136,6 +136,34 @@ const STAGES := [
 		"scene": "res://world/stages/campo_de_cinzas.tscn",
 		"level": 90,
 	},
+	{
+		"id": "bosque_das_ruinas",
+		"title": "Bosque das Ruínas",
+		"description": "Árvores mágicas crescem sobre torres e colunas caídas, e um culto se esconde entre elas. Chefe: Arquimago Rubro.",
+		"scene": "res://world/stages/bosque_das_ruinas.tscn",
+		"level": 18,
+	},
+	{
+		"id": "templo_em_ruinas",
+		"title": "Templo em Ruínas",
+		"description": "Salões de pedra com altar, estátuas e tesouros, tomados por um culto. Chefe: Profeta do Templo.",
+		"scene": "res://world/stages/templo_em_ruinas.tscn",
+		"level": 60,
+	},
+	{
+		"id": "terra_dos_mortos",
+		"title": "Terra dos Mortos",
+		"description": "Um vale de ossos, tronos e lagos verdes, onde o rei gigante ainda tenta sair do chão. Chefe: Lorde Vampiro.",
+		"scene": "res://world/stages/terra_dos_mortos.tscn",
+		"level": 100,
+	},
+	{
+		"id": "terra_amaldicoada",
+		"title": "Terra Amaldiçoada",
+		"description": "A terra virou carne: raízes vermelhas, plantas com dentes e olhos por toda parte. Chefe: Feiticeiro da Carne.",
+		"scene": "res://world/stages/terra_amaldicoada.tscn",
+		"level": 120,
+	},
 ]
 
 

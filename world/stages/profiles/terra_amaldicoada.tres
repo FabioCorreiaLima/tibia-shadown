@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyStageProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/stages/profiles/enemy_stage_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "terra_amaldicoada"
+title = "Terra Amaldiçoada"
+description = "Cultistas amaldiçoados, magos das trevas, vampiros nobres e slimes sombrios."
+enemy_profile_ids = PackedStringArray("cursedcultist", "darkmage", "vampirenoble", "darkslimelarge", "darkfiresprite", "darkbushmage")

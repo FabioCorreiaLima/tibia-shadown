@@ -1,0 +1,26 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://world/prefabs/prefab_prop.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://world/prefabs/props/art/forest_mega_tree.png" id="2_art"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_foot"]
+size = Vector2(54, 22)
+
+[node name="ForestMegaTree" type="Node2D"]
+script = ExtResource("1_script")
+light_color = Color(1.0, 0.72, 0.32, 1)
+light_height = 88.0
+light_size = 1.40
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2_art")
+centered = false
+offset = Vector2(-90, -220)
+
+[node name="Solid" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Solid"]
+position = Vector2(0, -17.0)
+shape = SubResource("RectangleShape2D_foot")

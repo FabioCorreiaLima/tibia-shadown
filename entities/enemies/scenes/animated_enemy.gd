@@ -275,7 +275,8 @@ func _spawn_imported_projectile(direction: Vector2) -> void:
 			_imported_tint,
 			_profile.projectile_scale,
 			_profile.projectile_hit_radius,
-			_profile.projectile_speed
+			_profile.projectile_speed,
+			_profile.projectile_turns()
 		)
 		entities_layer.add_child(projectile)
 		var side_offset := float(index - (directions.size() - 1) / 2) * 10.0

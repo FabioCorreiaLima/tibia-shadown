@@ -120,4 +120,53 @@ boss("ash_phoenix", "Fênix de Cinzas", "Senhora do Campo de Cinzas",
      "Uma ave feita das cinzas do campo queimado. Cada vez que parece cair, o fogo dentro dela volta a acender e cura as feridas.",
      "campo_de_cinzas", 10600.0, 46.0, 12.0, 280.0, 0.9, 12800.0, ["FIRE"], 1.35, ph)
 
+# Crimson Archmage — forest of ruins
+a = spell("crimson_bolt", "Chama Rubra", "PROJECTILE", "FIRE", 26, 1.4, 1.2, 14, 340)
+b = spell("blood_pyre", "Pira de Sangue", "AREA", "FIRE", 36, 5.5, 0.5, 130)
+c = spell("ruin_wave", "Onda das Ruínas", "WAVE", "DEATH", 34, 7.5, 1.0, 230)
+ph = [phase("crimson_archmage", 1, "Senhor do Bosque das Ruínas", 1.0, 1.0, 1.0, [a]),
+      phase("crimson_archmage", 2, "Cajado em chamas", 0.6, 1.2, 1.15, [a, b]),
+      phase("crimson_archmage", 3, "Ira rubra", 0.3, 1.5, 1.3, [a, b, c])]
+boss("crimson_archmage", "Arquimago Rubro", "Senhor do Bosque das Ruínas",
+     "Achou um livro proibido debaixo das ruínas e nunca mais saiu do bosque. O fogo vermelho do cajado não se apaga, e quem chega perto vira lenha para ele.",
+     "bosque_das_ruinas", 3400.0, 34.0, 7.0, 230.0, 1.2, 2300.0, [], 1.9, ph)
+
+# Temple Prophet — ruined temple
+a = spell("zeal_bolt", "Centelha do Zelo", "PROJECTILE", "HOLY", 42, 1.2, 1.2, 14, 360)
+b = spell("sacrifice", "Sacrifício", "AREA", "DEATH", 62, 5.0, 0.6, 160)
+c = spell("chant_of_ruin", "Cântico da Ruína", "WAVE", "HOLY", 60, 7.0, 1.1, 270)
+d = spell("gargoyle_blessing", "Bênção da Gárgula", "BUFF", "HOLY", 0, 14.0, 4.0, 48, 300, 0, 14)
+ph = [phase("temple_prophet", 1, "Voz do Templo em Ruínas", 1.0, 1.0, 1.0, [a]),
+      phase("temple_prophet", 2, "O culto responde", 0.6, 1.3, 1.15, [a, b, d]),
+      phase("temple_prophet", 3, "Última oração", 0.3, 1.75, 1.35, [a, b, c, d])]
+boss("temple_prophet", "Profeta do Templo", "Voz do Templo em Ruínas",
+     "Ouviu a gárgula de pedra falar e juntou um culto em volta dela. Enquanto o fogo do altar arde, ele acredita que não pode morrer.",
+     "templo_em_ruinas", 7600.0, 34.0, 10.0, 260.0, 1.0, 7600.0, ["HOLY"], 2.4, ph)
+
+# Vampire Lord — land of the dead
+a = spell("blood_scythe", "Foice de Sangue", "TARGET", "PHYSICAL", 84, 1.3, 0.3, 52)
+b = spell("blood_orb", "Orbe de Sangue", "PROJECTILE", "DEATH", 62, 0.9, 1.1, 14, 420)
+c = spell("night_burst", "Explosão da Noite", "AREA", "DEATH", 94, 4.5, 0.7, 180)
+d = spell("blood_feast", "Banquete de Sangue", "BUFF", "DEATH", 0, 18.0, 0.5, 48, 300, 1000)
+e = spell("bat_wave", "Revoada", "WAVE", "DEATH", 90, 7.0, 1.1, 300)
+ph = [phase("vampire_lord", 1, "Senhor da Terra dos Mortos", 1.0, 1.0, 1.0, [a, b]),
+      phase("vampire_lord", 2, "Sede de sangue", 0.6, 1.35, 1.25, [a, b, c, d]),
+      phase("vampire_lord", 3, "Noite sem fim", 0.3, 1.9, 1.45, [a, b, c, d, e])]
+boss("vampire_lord", "Lorde Vampiro", "Senhor da Terra dos Mortos",
+     "Quando o rei gigante caiu, ele tomou o trono de ossos. Bebe o sangue de quem invade o vale e fecha as próprias feridas com ele.",
+     "terra_dos_mortos", 11600.0, 46.0, 13.0, 270.0, 0.9, 14800.0, ["DEATH"], 2.1, ph)
+
+# Flesh Warlock — cursed land
+a = spell("void_flame", "Chama do Vazio", "PROJECTILE", "DEATH", 68, 0.9, 1.1, 14, 440)
+b = spell("spectre_strike", "Golpe do Espectro", "TARGET", "DEATH", 96, 1.6, 0.3, 90)
+c = spell("flesh_bloom", "Florada de Carne", "AREA", "EARTH", 104, 4.5, 0.7, 190)
+d = spell("void_shell", "Casca do Vazio", "BUFF", "DEATH", 0, 15.0, 4.0, 48, 300, 0, 18)
+e = spell("curse_wave", "Onda da Maldição", "WAVE", "ENERGY", 100, 7.0, 1.1, 310)
+ph = [phase("flesh_warlock", 1, "Criador da Terra Amaldiçoada", 1.0, 1.0, 1.0, [a, b]),
+      phase("flesh_warlock", 2, "A terra acorda", 0.6, 1.35, 1.2, [a, b, c, d]),
+      phase("flesh_warlock", 3, "O olho se abre", 0.3, 1.95, 1.4, [a, b, c, d, e])]
+boss("flesh_warlock", "Feiticeiro da Carne", "Criador da Terra Amaldiçoada",
+     "Plantou carne no lugar de sementes e a terra respondeu. O espectro preso no cajado dele come tudo o que o olho gigante enxerga.",
+     "terra_amaldicoada", 13800.0, 40.0, 14.0, 290.0, 0.9, 19000.0, ["DEATH"], 1.3, ph)
+
 print("wild boss data written")

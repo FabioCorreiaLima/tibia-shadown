@@ -350,6 +350,310 @@
    0
   ]
  },
+ "cursed_bones": {
+  "size": [
+   41,
+   38
+  ],
+  "solid": null,
+  "source": "CraftPix"
+ },
+ "cursed_eye": {
+  "light": [
+   1.0,
+   0.35,
+   0.3
+  ],
+  "size": [
+   137,
+   114
+  ],
+  "solid": [
+   55,
+   22,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "cursed_eye_plant": {
+  "size": [
+   51,
+   56
+  ],
+  "solid": [
+   20,
+   11,
+   4
+  ],
+  "source": "CraftPix",
+  "sway": 0.04
+ },
+ "cursed_eye_plant_b": {
+  "size": [
+   39,
+   57
+  ],
+  "solid": [
+   16,
+   11,
+   5
+  ],
+  "source": "CraftPix",
+  "sway": 0.04
+ },
+ "cursed_fetus": {
+  "light": [
+   0.45,
+   1.0,
+   0.6
+  ],
+  "size": [
+   69,
+   58
+  ],
+  "solid": [
+   41,
+   12,
+   5
+  ],
+  "source": "CraftPix"
+ },
+ "cursed_fetus_b": {
+  "light": [
+   0.45,
+   1.0,
+   0.6
+  ],
+  "size": [
+   42,
+   42
+  ],
+  "solid": [
+   25,
+   8,
+   3
+  ],
+  "source": "CraftPix"
+ },
+ "cursed_hill": {
+  "size": [
+   89,
+   111
+  ],
+  "solid": [
+   67,
+   22,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "cursed_jaws": {
+  "size": [
+   109,
+   127
+  ],
+  "solid": [
+   33,
+   22,
+   6
+  ],
+  "source": "CraftPix",
+  "sway": 0.02
+ },
+ "cursed_jaws_b": {
+  "size": [
+   75,
+   92
+  ],
+  "solid": [
+   22,
+   18,
+   6
+  ],
+  "source": "CraftPix",
+  "sway": 0.025
+ },
+ "cursed_many_eyes": {
+  "size": [
+   45,
+   62
+  ],
+  "solid": [
+   14,
+   12,
+   5
+  ],
+  "source": "CraftPix",
+  "sway": 0.025
+ },
+ "cursed_meat_flower": {
+  "size": [
+   74,
+   69
+  ],
+  "solid": [
+   52,
+   14,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "cursed_meat_flower_b": {
+  "size": [
+   60,
+   56
+  ],
+  "solid": [
+   42,
+   11,
+   4
+  ],
+  "source": "CraftPix"
+ },
+ "cursed_pustules": {
+  "size": [
+   39,
+   34
+  ],
+  "solid": null,
+  "source": "CraftPix"
+ },
+ "cursed_rock": {
+  "size": [
+   75,
+   71
+  ],
+  "solid": [
+   60,
+   14,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "cursed_rock_b": {
+  "size": [
+   51,
+   59
+  ],
+  "solid": [
+   41,
+   12,
+   5
+  ],
+  "source": "CraftPix"
+ },
+ "cursed_rock_eyes": {
+  "size": [
+   66,
+   60
+  ],
+  "solid": [
+   53,
+   12,
+   5
+  ],
+  "source": "CraftPix"
+ },
+ "cursed_rock_spiked": {
+  "size": [
+   67,
+   64
+  ],
+  "solid": [
+   47,
+   13,
+   5
+  ],
+  "source": "CraftPix"
+ },
+ "cursed_ruin": {
+  "size": [
+   64,
+   55
+  ],
+  "solid": [
+   51,
+   11,
+   4
+  ],
+  "source": "CraftPix"
+ },
+ "cursed_spikes": {
+  "size": [
+   156,
+   123
+  ],
+  "solid": [
+   31,
+   22,
+   6
+  ],
+  "source": "CraftPix",
+  "sway": 0.012
+ },
+ "cursed_spikes_b": {
+  "size": [
+   89,
+   88
+  ],
+  "solid": [
+   27,
+   18,
+   6
+  ],
+  "source": "CraftPix",
+  "sway": 0.02
+ },
+ "cursed_tentacles": {
+  "size": [
+   98,
+   93
+  ],
+  "solid": [
+   39,
+   19,
+   6
+  ],
+  "source": "CraftPix",
+  "sway": 0.03
+ },
+ "cursed_tentacles_b": {
+  "size": [
+   79,
+   81
+  ],
+  "solid": [
+   32,
+   16,
+   6
+  ],
+  "source": "CraftPix",
+  "sway": 0.03
+ },
+ "cursed_veins": {
+  "size": [
+   165,
+   171
+  ],
+  "solid": [
+   33,
+   22,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "cursed_veins_b": {
+  "size": [
+   135,
+   128
+  ],
+  "solid": [
+   27,
+   22,
+   6
+  ],
+  "source": "CraftPix"
+ },
  "dark_tree": {
   "size": [
    56,
@@ -448,6 +752,287 @@
    0
   ],
   "sway": 0.06
+ },
+ "forest_blue_tree": {
+  "size": [
+   50,
+   67
+  ],
+  "solid": [
+   20,
+   13,
+   5
+  ],
+  "source": "CraftPix",
+  "sway": 0.018
+ },
+ "forest_chanterelles": {
+  "size": [
+   28,
+   27
+  ],
+  "solid": null,
+  "source": "CraftPix"
+ },
+ "forest_curved": {
+  "size": [
+   70,
+   85
+  ],
+  "solid": [
+   28,
+   17,
+   6
+  ],
+  "source": "CraftPix",
+  "sway": 0.015
+ },
+ "forest_curved_b": {
+  "size": [
+   52,
+   77
+  ],
+  "solid": [
+   21,
+   15,
+   6
+  ],
+  "source": "CraftPix",
+  "sway": 0.015
+ },
+ "forest_ent": {
+  "size": [
+   75,
+   95
+  ],
+  "solid": [
+   38,
+   19,
+   6
+  ],
+  "source": "CraftPix",
+  "sway": 0.012
+ },
+ "forest_ent_b": {
+  "size": [
+   67,
+   94
+  ],
+  "solid": [
+   34,
+   19,
+   6
+  ],
+  "source": "CraftPix",
+  "sway": 0.012
+ },
+ "forest_gazebo": {
+  "light": [
+   0.5,
+   0.85,
+   1.0
+  ],
+  "size": [
+   106,
+   112
+  ],
+  "solid": [
+   85,
+   22,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "forest_idol_deer": {
+  "light": [
+   0.5,
+   0.85,
+   1.0
+  ],
+  "size": [
+   93,
+   94
+  ],
+  "solid": [
+   56,
+   19,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "forest_idol_dragon": {
+  "light": [
+   0.5,
+   0.85,
+   1.0
+  ],
+  "size": [
+   144,
+   92
+  ],
+  "solid": [
+   79,
+   18,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "forest_idol_wolf": {
+  "light": [
+   0.5,
+   0.85,
+   1.0
+  ],
+  "size": [
+   57,
+   77
+  ],
+  "solid": [
+   34,
+   15,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "forest_lights": {
+  "light": [
+   1.0,
+   0.72,
+   0.32
+  ],
+  "size": [
+   64,
+   84
+  ],
+  "solid": [
+   19,
+   17,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "forest_luminous": {
+  "light": [
+   1.0,
+   0.72,
+   0.32
+  ],
+  "size": [
+   71,
+   97
+  ],
+  "solid": [
+   25,
+   19,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "forest_luminous_b": {
+  "size": [
+   65,
+   84
+  ],
+  "solid": [
+   23,
+   17,
+   6
+  ],
+  "source": "CraftPix",
+  "sway": 0.012
+ },
+ "forest_mega_tree": {
+  "light": [
+   1.0,
+   0.72,
+   0.32
+  ],
+  "size": [
+   180,
+   220
+  ],
+  "solid": [
+   54,
+   22,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "forest_mushroom_big": {
+  "size": [
+   47,
+   65
+  ],
+  "solid": [
+   12,
+   13,
+   5
+  ],
+  "source": "CraftPix"
+ },
+ "forest_mushrooms": {
+  "size": [
+   56,
+   70
+  ],
+  "solid": [
+   22,
+   14,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "forest_old_tree": {
+  "size": [
+   74,
+   105
+  ],
+  "solid": [
+   52,
+   21,
+   6
+  ],
+  "source": "CraftPix",
+  "sway": 0.01
+ },
+ "forest_swirl": {
+  "size": [
+   64,
+   97
+  ],
+  "solid": [
+   26,
+   19,
+   6
+  ],
+  "source": "CraftPix",
+  "sway": 0.02
+ },
+ "forest_willow": {
+  "size": [
+   78,
+   83
+  ],
+  "solid": [
+   31,
+   17,
+   6
+  ],
+  "source": "CraftPix",
+  "sway": 0.02
+ },
+ "forest_willow_b": {
+  "size": [
+   60,
+   73
+  ],
+  "solid": [
+   24,
+   15,
+   6
+  ],
+  "source": "CraftPix",
+  "sway": 0.02
  },
  "fountain": {
   "light": [
@@ -892,6 +1477,150 @@
    0
   ]
  },
+ "ruins_blue_tree": {
+  "size": [
+   104,
+   120
+  ],
+  "solid": [
+   73,
+   22,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "ruins_circle": {
+  "size": [
+   107,
+   98
+  ],
+  "solid": [
+   86,
+   20,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "ruins_column": {
+  "size": [
+   63,
+   57
+  ],
+  "solid": [
+   44,
+   11,
+   5
+  ],
+  "source": "CraftPix"
+ },
+ "ruins_overgrown": {
+  "size": [
+   106,
+   108
+  ],
+  "solid": [
+   80,
+   22,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "ruins_stairs": {
+  "size": [
+   68,
+   73
+  ],
+  "solid": [
+   54,
+   15,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "ruins_stone_arch": {
+  "size": [
+   63,
+   50
+  ],
+  "solid": [
+   50,
+   10,
+   4
+  ],
+  "source": "CraftPix"
+ },
+ "ruins_totem": {
+  "size": [
+   61,
+   64
+  ],
+  "solid": [
+   37,
+   13,
+   5
+  ],
+  "source": "CraftPix"
+ },
+ "ruins_tower": {
+  "size": [
+   104,
+   107
+  ],
+  "solid": [
+   73,
+   21,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "ruins_white": {
+  "size": [
+   83,
+   96
+  ],
+  "solid": [
+   66,
+   19,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "ruins_white_arch": {
+  "size": [
+   80,
+   63
+  ],
+  "solid": [
+   68,
+   13,
+   5
+  ],
+  "source": "CraftPix"
+ },
+ "ruins_white_c": {
+  "size": [
+   60,
+   55
+  ],
+  "solid": [
+   48,
+   11,
+   4
+  ],
+  "source": "CraftPix"
+ },
+ "ruins_white_d": {
+  "size": [
+   48,
+   47
+  ],
+  "solid": [
+   34,
+   9,
+   4
+  ],
+  "source": "CraftPix"
+ },
  "sandstone": {
   "size": [
    36,
@@ -1089,6 +1818,183 @@
    0
   ]
  },
+ "temple_altar": {
+  "size": [
+   40,
+   37
+  ],
+  "solid": [
+   36,
+   8,
+   3
+  ],
+  "source": "CraftPix"
+ },
+ "temple_banner": {
+  "size": [
+   14,
+   38
+  ],
+  "solid": null,
+  "source": "CraftPix",
+  "sway": 0.05
+ },
+ "temple_bones": {
+  "size": [
+   29,
+   16
+  ],
+  "solid": null,
+  "source": "CraftPix"
+ },
+ "temple_chest": {
+  "size": [
+   26,
+   19
+  ],
+  "solid": [
+   23,
+   8,
+   2
+  ],
+  "source": "CraftPix"
+ },
+ "temple_column": {
+  "size": [
+   16,
+   31
+  ],
+  "solid": [
+   13,
+   8,
+   2
+  ],
+  "source": "CraftPix"
+ },
+ "temple_column_b": {
+  "size": [
+   16,
+   23
+  ],
+  "solid": [
+   13,
+   8,
+   2
+  ],
+  "source": "CraftPix"
+ },
+ "temple_fire": {
+  "frames": 6,
+  "light": [
+   1.0,
+   0.72,
+   0.32
+  ],
+  "size": [
+   26,
+   28
+  ],
+  "solid": [
+   10,
+   8,
+   2
+  ],
+  "source": "CraftPix"
+ },
+ "temple_gargoyle": {
+  "size": [
+   111,
+   82
+  ],
+  "solid": [
+   61,
+   16,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "temple_gold": {
+  "size": [
+   22,
+   15
+  ],
+  "solid": null,
+  "source": "CraftPix"
+ },
+ "temple_jar": {
+  "size": [
+   17,
+   20
+  ],
+  "solid": [
+   14,
+   8,
+   2
+  ],
+  "source": "CraftPix"
+ },
+ "temple_jars": {
+  "size": [
+   22,
+   25
+  ],
+  "solid": [
+   18,
+   8,
+   2
+  ],
+  "source": "CraftPix"
+ },
+ "temple_rubble": {
+  "size": [
+   35,
+   25
+  ],
+  "solid": [
+   28,
+   8,
+   2
+  ],
+  "source": "CraftPix"
+ },
+ "temple_statue": {
+  "size": [
+   43,
+   93
+  ],
+  "solid": [
+   37,
+   19,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "temple_statue_b": {
+  "size": [
+   43,
+   93
+  ],
+  "solid": [
+   37,
+   19,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "temple_torch": {
+  "frames": 6,
+  "light": [
+   1.0,
+   0.72,
+   0.32
+  ],
+  "size": [
+   26,
+   26
+  ],
+  "solid": null,
+  "source": "CraftPix"
+ },
  "tent": {
   "size": [
    72,
@@ -1145,6 +2051,374 @@
    2
   ],
   "sway": 0.025
+ },
+ "undead_arm": {
+  "size": [
+   61,
+   62
+  ],
+  "solid": [
+   18,
+   12,
+   5
+  ],
+  "source": "CraftPix"
+ },
+ "undead_bones": {
+  "size": [
+   34,
+   35
+  ],
+  "solid": null,
+  "source": "CraftPix"
+ },
+ "undead_crystal": {
+  "light": [
+   0.45,
+   1.0,
+   0.6
+  ],
+  "size": [
+   46,
+   50
+  ],
+  "solid": [
+   28,
+   10,
+   4
+  ],
+  "source": "CraftPix"
+ },
+ "undead_crystal_b": {
+  "light": [
+   0.45,
+   1.0,
+   0.6
+  ],
+  "size": [
+   39,
+   36
+  ],
+  "solid": [
+   23,
+   8,
+   3
+  ],
+  "source": "CraftPix"
+ },
+ "undead_dragon_skull": {
+  "size": [
+   48,
+   48
+  ],
+  "solid": [
+   34,
+   10,
+   4
+  ],
+  "source": "CraftPix"
+ },
+ "undead_grave": {
+  "size": [
+   16,
+   18
+  ],
+  "solid": [
+   13,
+   8,
+   1
+  ],
+  "source": "CraftPix"
+ },
+ "undead_grave_b": {
+  "size": [
+   16,
+   21
+  ],
+  "solid": [
+   13,
+   8,
+   2
+  ],
+  "source": "CraftPix"
+ },
+ "undead_grave_c": {
+  "size": [
+   16,
+   17
+  ],
+  "solid": [
+   13,
+   8,
+   1
+  ],
+  "source": "CraftPix"
+ },
+ "undead_hand_blue": {
+  "size": [
+   45,
+   57
+  ],
+  "solid": [
+   18,
+   11,
+   5
+  ],
+  "source": "CraftPix"
+ },
+ "undead_hand_green": {
+  "size": [
+   31,
+   53
+  ],
+  "solid": [
+   12,
+   11,
+   4
+  ],
+  "source": "CraftPix"
+ },
+ "undead_hill": {
+  "size": [
+   58,
+   95
+  ],
+  "solid": [
+   46,
+   19,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "undead_hill_b": {
+  "size": [
+   58,
+   95
+  ],
+  "solid": [
+   46,
+   19,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "undead_idol": {
+  "frames": 6,
+  "light": [
+   0.45,
+   1.0,
+   0.6
+  ],
+  "size": [
+   38,
+   71
+  ],
+  "solid": [
+   23,
+   14,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "undead_lich": {
+  "size": [
+   150,
+   113
+  ],
+  "solid": [
+   82,
+   22,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "undead_plant": {
+  "size": [
+   64,
+   58
+  ],
+  "solid": null,
+  "source": "CraftPix",
+  "sway": 0.03
+ },
+ "undead_ram_skull": {
+  "size": [
+   43,
+   39
+  ],
+  "solid": [
+   30,
+   8,
+   3
+  ],
+  "source": "CraftPix"
+ },
+ "undead_ribs": {
+  "size": [
+   30,
+   64
+  ],
+  "solid": [
+   12,
+   13,
+   5
+  ],
+  "source": "CraftPix"
+ },
+ "undead_rock": {
+  "size": [
+   57,
+   56
+  ],
+  "solid": [
+   48,
+   11,
+   4
+  ],
+  "source": "CraftPix"
+ },
+ "undead_rock_b": {
+  "size": [
+   45,
+   44
+  ],
+  "solid": [
+   38,
+   9,
+   4
+  ],
+  "source": "CraftPix"
+ },
+ "undead_ruin": {
+  "size": [
+   80,
+   95
+  ],
+  "solid": [
+   64,
+   19,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "undead_ruin_arch": {
+  "size": [
+   79,
+   62
+  ],
+  "solid": [
+   71,
+   12,
+   5
+  ],
+  "source": "CraftPix"
+ },
+ "undead_ruin_c": {
+  "size": [
+   55,
+   54
+  ],
+  "solid": [
+   44,
+   11,
+   4
+  ],
+  "source": "CraftPix"
+ },
+ "undead_shrine": {
+  "frames": 6,
+  "light": [
+   0.45,
+   1.0,
+   0.6
+  ],
+  "size": [
+   58,
+   101
+  ],
+  "solid": [
+   41,
+   20,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "undead_skulls": {
+  "size": [
+   71,
+   51
+  ],
+  "solid": [
+   50,
+   10,
+   4
+  ],
+  "source": "CraftPix"
+ },
+ "undead_thorns": {
+  "size": [
+   110,
+   80
+  ],
+  "solid": null,
+  "source": "CraftPix"
+ },
+ "undead_throne": {
+  "frames": 6,
+  "light": [
+   0.45,
+   1.0,
+   0.6
+  ],
+  "size": [
+   83,
+   100
+  ],
+  "solid": [
+   58,
+   20,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "undead_tree": {
+  "frames": 6,
+  "size": [
+   96,
+   124
+  ],
+  "solid": [
+   34,
+   22,
+   6
+  ],
+  "source": "CraftPix"
+ },
+ "undead_white_tree": {
+  "size": [
+   63,
+   89
+  ],
+  "solid": [
+   19,
+   18,
+   6
+  ],
+  "source": "CraftPix",
+  "sway": 0.012
+ },
+ "undead_white_tree_b": {
+  "size": [
+   59,
+   69
+  ],
+  "solid": [
+   18,
+   14,
+   6
+  ],
+  "source": "CraftPix",
+  "sway": 0.012
  },
  "vine_rock": {
   "size": [

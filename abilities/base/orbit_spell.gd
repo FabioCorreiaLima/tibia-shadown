@@ -15,8 +15,8 @@ const MAX_PIECES := 32
 const LOOKS := {
 	"knight": {"cls": "knight", "piece": "orbit_blade", "hit": "slash_hit", "trail": Color(0.85, 0.9, 1.0, 0.28)},
 	"paladin": {"cls": "paladin", "piece": "orbit_arrow", "hit": "spear_hit", "trail": Color(1.0, 0.86, 0.4, 0.28)},
-	"sorcerer": {"cls": "sorcerer", "piece": "fireball", "hit": "fire_hit", "trail": Color(1.0, 0.5, 0.2, 0.3)},
-	"druid": {"cls": "druid", "piece": "ice_shard", "hit": "ice_hit", "trail": Color(0.55, 0.85, 1.0, 0.3)},
+	"sorcerer": {"cls": "sorcerer", "piece": "fx/fireball", "hit": "fire_hit", "trail": Color(1.0, 0.5, 0.2, 0.3)},
+	"druid": {"cls": "druid", "piece": "fx/ice_shard", "hit": "ice_hit", "trail": Color(0.55, 0.85, 1.0, 0.3)},
 }
 
 var spell: SpellData

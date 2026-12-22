@@ -1,0 +1,16 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://world/arena/main.tscn" id="1_main"]
+[ext_resource type="Resource" path="res://world/stages/profiles/terra_dos_mortos.tres" id="2_profile"]
+[ext_resource type="Resource" path="res://entities/bosses/data/vampire_lord.tres" id="3_boss"]
+[ext_resource type="Script" path="res://world/stages/church/church_stage.gd" id="4_map"]
+
+[node name="TerraDosMortos" instance=ExtResource("1_main")]
+
+[node name="EnemyManager" parent="." index="4"]
+stage_profile = ExtResource("2_profile")
+data_boss = ExtResource("3_boss")
+
+[node name="ChurchStage" type="Node2D" parent="."]
+script = ExtResource("4_map")
+layout_path = "res://world/stages/wild/layouts/terra_dos_mortos.json"

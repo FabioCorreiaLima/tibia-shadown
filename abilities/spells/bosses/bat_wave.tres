@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://abilities/base/spell_effect.tscn" id="2_effect"]
+
+[resource]
+script = ExtResource("1_script")
+spell_name = "bat_wave"
+display_name = "Revoada"
+mana_cost = 0.0
+cooldown = 7.0
+damage = 90
+cast_type = 2
+element = 6
+effect_scene = ExtResource("2_effect")
+duration = 1.1
+area_radius = 300
+projectile_speed = 300

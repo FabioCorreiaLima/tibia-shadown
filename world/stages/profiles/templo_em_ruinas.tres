@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyStageProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/stages/profiles/enemy_stage_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "templo_em_ruinas"
+title = "Templo em Ruínas"
+description = "O culto do templo, seus magos mortos-vivos e chamas sombrias."
+enemy_profile_ids = PackedStringArray("cultist", "cursedcultist", "skeletonmage", "darkmage", "darksprite", "darkfiresprite")

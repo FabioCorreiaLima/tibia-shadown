@@ -43,6 +43,11 @@ SHEETS = {
     "electricsprite": ("res://entities/enemies/animations/electricsprite.tres", "entities/enemies/sprites/electricsprite.png", 128, (0, 0)),
     "bushmage": ("res://entities/enemies/animations/bushmage.tres", "entities/enemies/sprites/perfect bushmage.png", 150, (0, 3)),
     "mage": ("res://entities/enemies/animations/mage.tres", "entities/player/sprites/mage.png", 64, (0, 0)),
+    # The sheets made by build_mob_sheets.py.
+    "darkmage": ("res://entities/enemies/animations/darkmage.tres", "entities/enemies/sprites/darkmage.png", 96, (0, 0)),
+    "cultleader": (f"{ANIMS}/cultleader.tres", "entities/bosses/sprites/cultleader.png", 48, (0, 0)),
+    "vampirelord": (f"{ANIMS}/vampirelord.tres", "entities/bosses/sprites/vampirelord.png", 64, (0, 0)),
+    "evilwizard": (f"{ANIMS}/evilwizard.tres", "entities/bosses/sprites/evilwizard.png", 250, (0, 0)),
 }
 
 # boss id -> (sheet, tint)
@@ -52,8 +57,10 @@ BOSSES = {
     "ash_phoenix": ("firesprite", "#FFFFFF"),
     "awakened_statue": ("golem", "#D6CFC0"),
     "bell_gargoyle": ("demon", "#A8AEB8"),
+    "crimson_archmage": ("darkmage", "#FFFFFF"),
     "crowned_beholder": ("crowned", "#FFFFFF"),
     "crystal_spider": ("electricsprite", "#F0B0FF"),
+    "flesh_warlock": ("evilwizard", "#FFFFFF"),
     "dune_scarab": ("blood_monster", "#F2CF7A"),
     "glacial_colossus": ("golem", "#A8ECFF"),
     "magma_smith": ("orc", "#FF9A5C"),
@@ -65,6 +72,8 @@ BOSSES = {
     "spore_queen": ("bushmage", "#F09CFF"),
     "stained_glass_knight": ("orc", "#9FB2FF"),
     "storm_griffin": ("electricsprite", "#FFFFFF"),
+    "temple_prophet": ("cultleader", "#FFFFFF"),
+    "vampire_lord": ("vampirelord", "#FFFFFF"),
     "thorn_matriarch": ("bushmage", "#FFFFFF"),
 }
 
