@@ -15,6 +15,9 @@ class_name Player
 @onready var abilities = $Abilities
 @onready var mobile_controls: MobileControls = $MobileControls
 
+## How much harder a GM hits, so a whole stage can be tested without gear.
+const GM_DAMAGE := 10.0
+
 var number_colliding_bodies: int = 0
 
 
@@ -33,6 +36,9 @@ func _ready() -> void:
 		base_movement_speed = float(player_class.move_speed)
 	_apply_equipment_bonuses()
 	_apply_talent_bonuses()
+	if ApiClient.is_gm():
+		health_component.invulnerable = true
+		base_damage_multiplier *= GM_DAMAGE
 	health_component.current_health = health_component.max_health
 	# The stage HUD has its own pause button, and a stage has no dash: the
 	# touch controls keep only the joystick there.

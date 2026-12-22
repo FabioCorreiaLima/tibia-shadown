@@ -102,11 +102,11 @@ export class StageService {
 
   /** The danger level each stage is open to for this character. */
   async dangerLevels(accountId: number, playerId: number) {
-    await this.players.getOwned(accountId, playerId);
+    const player = await this.players.getOwned(accountId, playerId);
     const cleared = new Map((await this.stages.listDanger(playerId)).map((d) => [d.stageId, d.bestCleared]));
     const items = (await this.stages.list()).map((s) => {
       const bestCleared = cleared.get(s.id) ?? -1;
-      return { stageId: s.id, bestCleared, unlocked: Math.min(DANGER_RULES.maxLevel, bestCleared + 1) };
+      return { stageId: s.id, bestCleared, unlocked: player.isGm ? DANGER_RULES.maxLevel : Math.min(DANGER_RULES.maxLevel, bestCleared + 1) };
     });
     return { rules: DANGER_RULES, items };
   }
@@ -126,7 +126,7 @@ export class StageService {
     if (entering && await this.training?.isTraining(playerId)) {
       throw new AppError("Finish idle training before hunting", 422, "TRAINING_ACTIVE");
     }
-    if (danger > 0) {
+    if (danger > 0 && !player.isGm) {
       const best = (await this.stages.listDanger(playerId)).find((d) => d.stageId === stageId)?.bestCleared ?? -1;
       if (danger > best + 1) {
         throw new AppError(`Clear danger ${danger - 1} in this stage first`, 422, "DANGER_LOCKED");

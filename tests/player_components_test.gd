@@ -35,6 +35,7 @@ func _run() -> void:
 	_attack_component()
 	_player_base()
 	await _player_scene()
+	await _game_master()
 	_release_inputs()
 	if problems == 0:
 		print("PLAYER_COMPONENTS_TEST_PASSED")
@@ -419,6 +420,28 @@ func _player_base() -> void:
 
 
 # ------------------------------------------------------------- Player scene
+## A GM (the server says so in active_player) takes no damage and hits harder.
+func _game_master() -> void:
+	var api := root.get_node("ApiClient")
+	var damage := {}
+	for gm in [false, true]:
+		api.token = "teste"
+		api.active_player = {"id": 1, "isGm": gm}
+		_check(api.is_gm() == gm, "gm: only the server's word counts")
+		var player: PlayerBase = (load("res://entities/player/scenes/player.tscn") as PackedScene).instantiate() as PlayerBase
+		player.town_mode = true
+		root.add_child(player)
+		var health: HealthComponent = player.health_component
+		health.damage(5.0)
+		_check(is_equal_approx(health.current_health, health.max_health) == gm, "gm: only a GM takes no damage")
+		damage[gm] = player.damage_multiplier
+		player.queue_free()
+		await process_frame
+	_check(damage[true] > damage[false] * 5.0, "gm: a GM hits much harder")
+	api.active_player = {}
+	api.token = ""
+
+
 func _player_scene() -> void:
 	_release_inputs()
 	var inventory := root.get_node("PlayerInventory")
