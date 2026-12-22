@@ -671,6 +671,8 @@ dos chefões a partir da fase 50 e dos monstros a partir da fase 100 (`LOOT_RULE
 - **Personagem:** a vida da vocação cresce 1% por nível (`VocationData.health_at`).
 - **Arco e besta:** batem com o ataque da flecha, que cresce com a forja do arco
   (`PlayerInventory.totals` no jogo e `DuelService.statsOf` no servidor). Lança e estrela são de arremesso.
+- **Armas do começo:** 16 delas não usam o ataque da planilha (`BALANCED`, em
+  `tools/items/build_items_from_sheet.py`, e migração 042), para as quatro vocações baterem parecido.
 - **Duelo e arena:** cada vocação passa por uma parte diferente da defesa (`DUEL_RULES.blocked`).
 
 `tests/stage_balance_test.gd` e `tibia-back-end/tests/balance.test.ts` acusam quando um item ou

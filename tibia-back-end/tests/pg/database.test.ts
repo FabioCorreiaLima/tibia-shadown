@@ -279,6 +279,24 @@ describe.skipIf(!SERVER)("with a real database", () => {
     expect((await services.playerItems!.counts(p.id, ["chave_de_madeira"])).chave_de_madeira ?? 0).toBe(0);
   });
 
+  it("changes the first weapons with 042, keeps a value changed by hand, and gives them back with its undo", async () => {
+    const run = async (file: string) => db.query(await readFile(join(MIGRATIONS, file), "utf8"));
+    const attack = async (key: string) => Number((await db.query<{ a: number }>(
+      "select equipment_attack as a from home_item where game_key = $1", [key])).rows[0]!.a);
+    const { items } = JSON.parse(await readFile(new URL("../../../items/data/items.json", import.meta.url), "utf8")) as
+      { items: Record<string, { attack?: number }> };
+    for (const key of ["varinha_basica", "cajado_basico", "espada_de_espinho", "flecha_basica"]) {
+      expect(await attack(key), key).toBe(items[key]!.attack);
+    }
+    await run("undo/042_undo.sql");
+    expect(await attack("varinha_basica")).toBe(5);
+    await db.query("update home_item set equipment_attack = 7 where game_key = 'maca'");
+    await run("042_balance_first_weapons.sql");
+    expect(await attack("varinha_basica")).toBe(22);
+    expect(await attack("maca")).toBe(7);
+    await db.query("update home_item set equipment_attack = 20 where game_key = 'maca'");
+  });
+
   it("moves the rarities raised before 038 to the pieces, and back with its undo", async () => {
     const p = await newPlayer();
     const run = async (file: string) => db.transaction(async (client) => client.query(await readFile(join(MIGRATIONS, file), "utf8")));

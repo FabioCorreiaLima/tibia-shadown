@@ -28,7 +28,7 @@
    "price": 25,
    "desc": "",
    "sell": 6,
-   "attack": 10,
+   "attack": 20,
    "dust": 5,
    "durability": 40
   },
@@ -44,7 +44,7 @@
    "price": 25,
    "desc": "",
    "sell": 6,
-   "attack": 25,
+   "attack": 24,
    "dust": 5,
    "stack": 100
   },
@@ -60,7 +60,7 @@
    "price": 25,
    "desc": "",
    "sell": 6,
-   "attack": 30,
+   "attack": 24,
    "dust": 5,
    "stack": 100
   },
@@ -76,7 +76,7 @@
    "price": 25,
    "desc": "",
    "sell": 6,
-   "attack": 4,
+   "attack": 22,
    "range": 5,
    "dust": 5,
    "durability": 40
@@ -93,7 +93,7 @@
    "price": 25,
    "desc": "",
    "sell": 6,
-   "attack": 5,
+   "attack": 22,
    "range": 5,
    "dust": 5,
    "durability": 40
@@ -706,7 +706,7 @@
    "price": 145,
    "desc": "",
    "sell": 36,
-   "attack": 16,
+   "attack": 20,
    "defense": 11,
    "dust": 5,
    "durability": 40
@@ -889,8 +889,8 @@
    "price": 520,
    "desc": "",
    "sell": 130,
-   "attack": 24,
-   "defense": 23,
+   "attack": 21,
+   "defense": 13,
    "dust": 10,
    "durability": 40
   },
@@ -923,7 +923,7 @@
    "price": 1145,
    "desc": "",
    "sell": 286,
-   "attack": 9,
+   "attack": 28,
    "range": 6,
    "dust": 15,
    "durability": 40
@@ -940,7 +940,7 @@
    "price": 1145,
    "desc": "",
    "sell": 286,
-   "attack": 12,
+   "attack": 28,
    "range": 6,
    "dust": 15,
    "durability": 40
@@ -1646,7 +1646,7 @@
    "price": 6145,
    "desc": "",
    "sell": 1536,
-   "attack": 23,
+   "attack": 32,
    "range": 6,
    "dust": 35,
    "durability": 40
@@ -1663,7 +1663,7 @@
    "price": 6145,
    "desc": "",
    "sell": 1536,
-   "attack": 28,
+   "attack": 33,
    "range": 6,
    "dust": 35,
    "durability": 40
@@ -2031,7 +2031,7 @@
    "price": 12520,
    "desc": "",
    "sell": 3130,
-   "attack": 33,
+   "attack": 39,
    "range": 6,
    "dust": 50,
    "durability": 40
@@ -2048,7 +2048,7 @@
    "price": 12520,
    "desc": "",
    "sell": 3130,
-   "attack": 38,
+   "attack": 39,
    "range": 6,
    "dust": 50,
    "durability": 40
@@ -2675,7 +2675,7 @@
    "price": 24520,
    "desc": "",
    "sell": 6130,
-   "attack": 43,
+   "attack": 49,
    "range": 6,
    "bonus": "+2 habilidade",
    "dust": 70,
@@ -2693,7 +2693,7 @@
    "price": 24520,
    "desc": "",
    "sell": 6130,
-   "attack": 43,
+   "attack": 51,
    "range": 6,
    "bonus": "+2 habilidade",
    "dust": 70,
@@ -3242,7 +3242,7 @@
    "price": 40520,
    "desc": "",
    "sell": 10130,
-   "attack": 53,
+   "attack": 56,
    "range": 6,
    "bonus": "+2 habilidade",
    "dust": 90,

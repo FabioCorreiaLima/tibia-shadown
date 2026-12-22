@@ -62,6 +62,26 @@ MATERIALS = {
     "seiva_rubra": "seiva_apodrecida",
     "po_de_osso_bento": "calice_abencoado",
 }
+# Values changed for the balance between the vocations (migration 042), in place
+# of the sheet's.
+BALANCED = {
+    "espada_basica": {"attack": 20},
+    "maca": {"attack": 20},
+    "espada_de_espinho": {"attack": 21, "defense": 13},
+    "flecha_basica": {"attack": 24},
+    "virote_basico": {"attack": 24},
+    "varinha_basica": {"attack": 22},
+    "varinha_da_alma": {"attack": 28},
+    "varinha_magica_nobre": {"attack": 33},
+    "varinha_do_dragao": {"attack": 39},
+    "varinha_do_trovao": {"attack": 51},
+    "cajado_basico": {"attack": 22},
+    "cajado_da_alma": {"attack": 28},
+    "cajado_magico_nobre": {"attack": 32},
+    "cajado_de_gelo": {"attack": 39},
+    "cajado_necrotico": {"attack": 49},
+    "cajado_tempestade_de_gelo": {"attack": 56},
+}
 OLD_ITEMS = os.path.join(ROOT, "items", "data", "items.json")
 MAPPING = os.path.join(ROOT, "data", "items", "old_to_new.json")
 WEARS = old.WEARS
@@ -336,6 +356,7 @@ def main():
             continue
         key = key_for(row["name"], items)
         entry = convert(row, key)
+        entry.update(BALANCED.get(key, {}))
         items[key] = entry
         classes[key] = sheet_class.get(row["slot"], entry["type"])
         folder = os.path.join(ROOT, "items", icon_folder(entry["type"], entry["slot"]))
