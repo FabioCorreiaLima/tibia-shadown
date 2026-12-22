@@ -237,7 +237,7 @@ CharacterBody2D (Godot)
 **`PlayerInventory`** (autoload):
 - Bag (20 slots), equipment (slots), ammo, bank_gold, last_daily
 
-**`ItemDatabase`**: Lê `items/data/items.json` (107 itens). Tem `has()`, `get_item()`, `max_stack()`, `is_usable()`, `random_loot()`.
+**`ItemDatabase`**: Lê `items/data/items.json` (333 itens). Tem `has()`, `get_item()`, `max_stack()`, `is_usable()`, `random_loot()`.
 
 **`combat_bonuses()`**: Converte equipamento em bônus de dano, defesa, vida, velocidade.
 
@@ -247,13 +247,13 @@ CharacterBody2D (Godot)
 
 ### 4.8 Itens e Drops
 
-**`items/data/items.json`**: 107 itens com nível, vocação, raridade, atributos.
+**`items/data/items.json`**: 333 itens com nível, vocação, raridade, atributos.
 
 **`grant_hunt_loot()`**: Sorteia itens baseado em nível do jogador.
 
 **Loot de inimigos:** `EnemyData.loot_scene` instanciado na morte.
 
-**Geração:** `python3 tools/items/build_items.py`.
+**Geração:** `python3 tools/items/build_items_from_sheet.py`.
 
 ### 4.9 NPCs e Missões
 

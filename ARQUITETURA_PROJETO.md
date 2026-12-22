@@ -61,7 +61,7 @@ Para gerar a arte de novo, rode na raiz do projeto:
 - `python3 tools/sprites/build_character_frames.py` (vocações e moradores)
 - `python3 tools/sprites/build_boss_data.py` (magias, fases e dados dos chefões)
 - `python3 tools/sprites/build_boss_frames.py` (aparência dos chefões; rode depois dos scripts de dados)
-- `python3 tools/items/build_items.py` (itens e lojas)
+- `python3 tools/items/build_items_from_sheet.py` (itens e lojas)
 - `python3 tools/sprites/build_mob_sheets.py <pasta das imagens> <pasta dos pacotes>` (cultistas, vampiros, magos e três chefões, nas quatro direções)
 - `python3 tools/sprites/build_effect_sheets.py <pasta dos pacotes>` (efeitos das magias)
 - `python3 tools/world/build_pack_stages.py <pasta dos pacotes>` (Bosque das Ruínas, Templo em Ruínas, Terra dos Mortos e Terra Amaldiçoada; depois rode `build_stage_previews.gd`)
@@ -508,7 +508,7 @@ O `main.gd` instancia o HUD automaticamente ao carregar a cena principal (`_setu
 
 ## Equipamentos, cidade e modo online
 
-- **Itens:** `items/data/items.json` traz 107 itens (espadas, machados, clavas, arcos, bestas, lanças, munição, varinhas, bastões, escudos, grimórios, capacetes, armaduras, calças, botas, amuletos, anéis e consumíveis), com nível, vocação, raridade, atributos e durabilidade. A lista e os ícones são gerados por `python3 tools/items/build_items.py`; para criar um item, acrescente uma linha lá. `ItemDatabase` lê o JSON.
+- **Itens:** `items/data/items.json` traz 333 itens: os 319 da planilha do Fabio (espadas, machados, clavas, arcos, bestas, lanças, munição, varinhas, bastões, escudos, grimórios, capacetes, armaduras, calças, botas, amuletos, anéis, mochilas, relíquias e materiais), as 8 poções e ferramentas e as 6 chaves dos baús, com nível, vocação, raridade, atributos e durabilidade. A lista e os ícones são gerados por `python3 tools/items/build_items_from_sheet.py` a partir de `data/items/item_sheet.json`; para criar um equipamento, acrescente uma linha na planilha. `ItemDatabase` lê o JSON.
 - **Mochila e equipamento:** `PlayerInventory` (autoload) guarda bolsa, equipamento, munição, banco e recompensa diária. Itens de outra vocação ou de nível acima não podem ser equipados. Os atributos equipados entram na caçada (`player.gd` e as habilidades de espada e machado), e a vitória dá espólio.
 - **Travar e desmanchar:** na mochila, um item travado (cadeado) não pode ser largado, desmanchado, vendido nem gasto. Desmanchar destrói o item e dá o pó dele (`dust` em `items.json`), que a forja gasta junto com o ouro (`FORGE_RULES.dust`).
 - **Raridade:** é de cada peça, não do item. O item da lista é sempre o comum; ao cair, o servidor sorteia a raridade e quanto a mais de ataque, defesa ou armadura aquela peça tem (`QUALITY_RULES`, em `tibia-back-end/src/modules/inventory/item-quality.ts`, uma regra só para todos os monstros e baús). No jogo ela vem em `quality` (`{rarity, attack, defense}`; vazio = comum), na mochila, em `equipment_quality`, no mercado e no baú, e toda figura de item a recebe para mostrar a cor. O `rarity` de `items.json` só pesa no sorteio e no preço do conserto. Ao vender uma peça, mande o lugar dela na mochila (`index`).

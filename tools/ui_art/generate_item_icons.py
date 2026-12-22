@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Draws the 32x32 item icons and the item slot used by the inventory and
-the market.  Original pixel art drawn with Pillow primitives:
+"""The shapes of the 32x32 item icons, original pixel art drawn with Pillow
+primitives and used by tools/items/build_items_from_sheet.py. Run alone it
+draws the item slot of the inventory (ui/art/fantasy/item_slot.png):
 
     python3 tools/ui_art/generate_item_icons.py
-
-Icons go to assets/items/<id>.png; the slot to assets/ui/fantasy/item_slot.png.
 """
 import os
 
@@ -12,7 +11,6 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
-ITEMS = os.path.join(ROOT, "items", "consumables")  # base icons; build_items.py sorts the rest
 UI = os.path.join(ROOT, "ui", "art", "fantasy")
 OUTLINE = (18, 14, 10, 255)
 
@@ -272,42 +270,6 @@ def scroll():
     return outline(im)
 
 
-ICONS = {
-    "sword_short": lambda: sword(IRON, IRON, LEATHER),
-    "sword_steel": lambda: sword(STEEL, GOLD, LEATHER),
-    "sword_fire": lambda: sword(RED, GOLD, LEATHER, True),
-    "axe": axe,
-    "mace": mace,
-    "staff_wood": lambda: staff(GREEN),
-    "staff_arcane": lambda: staff(PURPLE),
-    "bow": bow,
-    "shield_wood": lambda: shield(WOOD, IRON, IRON),
-    "shield_iron": lambda: shield(IRON, STEEL, STEEL),
-    "shield_royal": lambda: shield(BLUE, GOLD, None, GOLD),
-    "helmet_leather": lambda: helmet(LEATHER, None, False),
-    "helmet_steel": lambda: helmet(STEEL, RED, True),
-    "hood_mage": lambda: hood(PURPLE),
-    "armor_leather": lambda: armor(LEATHER, WOOD),
-    "armor_plate": lambda: armor(STEEL, GOLD),
-    "robe_mage": lambda: robe(BLUE, GOLD),
-    "legs_leather": lambda: legs(LEATHER, WOOD),
-    "legs_plate": lambda: legs(STEEL, GOLD),
-    "boots_leather": lambda: boots(LEATHER, WOOD),
-    "boots_steel": lambda: boots(STEEL, IRON),
-    "amulet_ruby": lambda: amulet(RED),
-    "amulet_sapphire": lambda: amulet(BLUE),
-    "ring_life": lambda: ring(GREEN),
-    "ring_power": lambda: ring(PURPLE),
-    "potion_health": lambda: potion(RED),
-    "potion_mana": lambda: potion(BLUE),
-    "potion_antidote": lambda: potion(GREEN),
-    "rope": rope,
-    "torch": torch,
-    "backpack": backpack,
-    "scroll_xp": scroll,
-}
-
-
 def slot(size=40):
     """Sunken stone square with a thin bronze rim. 9-slice margin 8."""
     im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
@@ -328,11 +290,7 @@ def slot(size=40):
 
 
 def main():
-    os.makedirs(ITEMS, exist_ok=True)
-    for name, fn in ICONS.items():
-        fn().save(os.path.join(ITEMS, f"{name}.png"))
     slot().save(os.path.join(UI, "item_slot.png"))
-    print(len(ICONS), "icons written")
 
 
 if __name__ == "__main__":
@@ -340,7 +298,7 @@ if __name__ == "__main__":
 
 
 # ------------------------------------------------------------ more shapes
-# Used by tools/items/build_items.py for the full equipment list.
+# Used by tools/items/build_items_from_sheet.py for the equipment.
 ORANGE = [c("#FFD08A"), c("#F09A3C"), c("#B8621E"), c("#743A10")]
 ICE = [c("#E8FAFF"), c("#9ADCF0"), c("#5AA8C8"), c("#2E6A88")]
 BLACK = [c("#8A8494"), c("#4E4A58"), c("#2E2B36"), c("#18161E")]
@@ -462,14 +420,6 @@ def crown(pal=GOLD, gem=RED):
     return outline(im)
 
 
-def winged_helmet(pal, wing=SILVER):
-    im = helmet(pal, None, True)
-    d = ImageDraw.Draw(im)
-    d.polygon([(4, 12), (0, 5), (6, 8)], fill=wing[1])
-    d.polygon([(28, 12), (31, 5), (26, 8)], fill=wing[1])
-    return im
-
-
 def horned_helmet(pal, horn=c("#EDE4D0")):
     im = helmet(pal, None, True)
     d = ImageDraw.Draw(im)
@@ -549,7 +499,3 @@ def big_axe(blade=STEEL, shaft=WOOD):
     d.line([(28, 3), (30, 14)], fill=blade[0])
     d.line([(18, 10), (22, 18)], fill=blade[2])
     return outline(im)
-
-
-def tunic(pal, trim):
-    return robe(pal, trim)
