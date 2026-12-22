@@ -222,6 +222,12 @@ export class GameWorld {
     this.broadcast(s.room, { t: "outfit", id: s.id, outfit });
   }
 
+  /** A character who is online reached another level. */
+  setLevel(playerId: number, level: number) {
+    const s = this.sessions.get(playerId);
+    if (s) s.level = level;
+  }
+
   // --- World invasion -------------------------------------------------------
 
   /** Starts or ends the world invasion on time and tells the town what changed. */
@@ -329,6 +335,16 @@ export class GameWorld {
   }
 
   private async enterStage(s: Session, stageId: string, danger: number) {
+    try {
+      await this.openStage(s, stageId, danger);
+    } catch (err) {
+      // Refused: they are staying in town, free again for a duel.
+      this.portalCancel(s);
+      throw err;
+    }
+  }
+
+  private async openStage(s: Session, stageId: string, danger: number) {
     if (!this.isHere(s)) return;
     if (s.dueling) throw new AppError("You are in a duel", 409, "DUEL_NOT_FREE");
     if (s.stage) throw new AppError("Already in a stage", 409, "IN_STAGE");

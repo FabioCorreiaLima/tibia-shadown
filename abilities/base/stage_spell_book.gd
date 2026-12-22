@@ -366,14 +366,14 @@ func cooldown_fraction(spell_name: String) -> float:
 	if not _copies.has(spell_name) or caster == null or (_copies[spell_name] as SpellData).orbit:
 		return 0.0
 	var copy: SpellData = _copies[spell_name]
-	var left := float(caster._cooldown_remaining.get(copy, 0.0))
+	var left := caster.cooldown_left(copy)
 	return clampf(left / maxf(copy.cooldown, 0.01), 0.0, 1.0)
 
 
 func cooldown_seconds(spell_name: String) -> float:
 	if not _copies.has(spell_name) or caster == null or (_copies[spell_name] as SpellData).orbit:
 		return 0.0
-	return maxf(float(caster._cooldown_remaining.get(_copies[spell_name], 0.0)), 0.0)
+	return caster.cooldown_left(_copies[spell_name])
 
 
 func _process(delta: float) -> void:

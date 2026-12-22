@@ -119,7 +119,12 @@ func _check_training(town: Node) -> void:
 	if not hit_by_attacks:
 		_fail("em 3 s no treino nenhum ataque acertou os bonecos")
 	var dummy: Node = dummies[0]
-	dummy.take_damage(12.0)
+	dummy.take_damage(6.0)
+	await create_timer(0.07).timeout
+	dummy.take_damage(6.0)
+	await create_timer(0.4).timeout
+	if dummy.visual_root.modulate != Color.WHITE:
+		_fail("o boneco acertado duas vezes seguidas ficou vermelho")
 	await _frames(1)
 	if dummy.recent_damage() <= 0.0 or dummy.is_dead():
 		_fail("o boneco não contou o dano ou quebrou")

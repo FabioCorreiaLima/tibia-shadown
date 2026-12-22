@@ -5,6 +5,9 @@ import { AppError } from "../errors.js";
 const DATABASE_ERRORS: Record<string, { status: number; code: string; message: string }> = {
   // unique_violation and foreign_key_violation
   "23505": { status: 409, code: "CONFLICT", message: "This already exists" },
+  // A character text can't hold (a zero byte), in a text and inside a JSON
+  "22021": { status: 400, code: "VALIDATION", message: "Invalid data" },
+  "22P05": { status: 400, code: "VALIDATION", message: "Invalid data" },
   "23503": { status: 422, code: "UNKNOWN_REFERENCE", message: "Something this names does not exist" },
 };
 

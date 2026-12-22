@@ -90,6 +90,14 @@ func _check_fight(boss, clock: Node) -> void:
 	_check(is_equal_approx(boss.take_damage(16.0, DamageCalculator.Element.PHYSICAL), 8.0), "defense stops at most half")
 	_check(is_equal_approx(boss.take_damage(40.0, DamageCalculator.Element.EARTH), 20.0), "its own element still hurts it")
 
+	await _check_arrows(boss)
+	var player: Node = current_scene.get_node("%Player")
+	_check(player.take_damage(player.stats.defense * 0.5 + 2.0) > 0.0, "armor never cancels a spell")
+	player.animation.play_hurt()
+	player.animation.play_attack(player.global_position + Vector2(50, 0))
+	player.animation._on_sprite_animation_finished()
+	_check(not player.animation.is_busy(), "a blow right after being hurt doesn't freeze the hero")
+
 	boss.apply_damage(boss.current_health)
 	await create_timer(0.5).timeout
 	_check(not is_instance_valid(boss), "the boss dies")
@@ -97,8 +105,30 @@ func _check_fight(boss, clock: Node) -> void:
 	names.sort()
 	_check(names == ["espada_basica", "potion_health"], "the kill's item and the boss's fall, got %s" % str(names))
 	_check(_end_screen(clock) == null, "there is time to see the items")
+	player.health_component.damage(player.health_component.current_health)
+	_check(player.health_component.current_health > 0.0, "nothing kills the hero after the victory")
 	await create_timer(clock.VICTORY_DELAY).timeout
 	_check(_end_screen(clock) != null, "then the stage is won")
+
+
+## An arrow hurts the boss from every side, also from below its feet.
+func _check_arrows(boss: Node2D) -> void:
+	boss.set_physics_process(false)
+	var missed: Array[int] = []
+	for i in 16:
+		var side := Vector2.RIGHT.rotated(TAU * i / 16.0)
+		var arrow: Node2D = load("res://abilities/projectiles/bullet/bullet.tscn").instantiate()
+		current_scene.add_child(arrow)
+		arrow.global_position = boss.global_position + side * 110.0
+		var before: float = boss.current_health
+		arrow.launch(-side, 3.0)
+		await create_timer(0.4).timeout
+		if not is_equal_approx(boss.current_health, before - 3.0):
+			missed.append(roundi(rad_to_deg(side.angle())))
+		if is_instance_valid(arrow):
+			arrow.free()
+	_check(missed.is_empty(), "arrows did not hit once from the angles %s" % str(missed))
+	boss.set_physics_process(true)
 
 
 func _end_screen(clock: Node) -> Node:

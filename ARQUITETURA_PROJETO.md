@@ -339,6 +339,20 @@ dash só aparece na cidade.
 
 ## 6. Verificação
 
+### Antes de abrir um PR
+
+O GitHub roda os quatro primeiros itens em todo PR, e nada entra com algum deles falhando.
+
+1. `python3 tools/ci/check_leftovers.py`: nenhum arquivo sem uso, órfão ou temporário, e nenhum código que ninguém chama.
+2. `tools/ci/run_godot_tests.sh`: todos os testes do jogo.
+3. `python3 tools/ci/lint_gdscript.py`: tipos e avisos dos scripts.
+4. Em `tibia-back-end/`: `npm run typecheck` e `npm test`, com `TEST_DATABASE_URL` para testar também o SQL.
+5. Telas novas vistas em pé (432x960) e deitadas (960x480).
+6. Para cada pedido ao servidor, o que acontece se a resposta não chega, se o jogador fecha a janela antes dela, se toca duas vezes e se troca de personagem.
+7. Migração nova: rodada junto com o desfazer num banco de teste, e `ESQUEMA_BANCO.md` atualizado.
+
+### Teste de arquitetura
+
 Execute o teste de arquitetura em modo headless:
 
 ```powershell

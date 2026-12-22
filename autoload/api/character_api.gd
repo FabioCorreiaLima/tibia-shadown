@@ -46,8 +46,7 @@ func _prepare_class(class_id: String) -> void:
 	_adopt_server_level(class_id)
 
 
-## The server is what grows a character's level. The save may show more (from
-## before the server counted experience), but it never stays below the server.
+## The server is what grows a character's level: the game always shows the server's.
 func apply_server_level(level: int, experience: int) -> void:
 	if not _api.has_active_player() or level < 1:
 		return
@@ -61,10 +60,6 @@ func _adopt_server_level(class_id: String) -> void:
 		return
 	var server_level := int(_api.active_player.get("level", 1))
 	var server_xp := int(_api.active_player.get("experience", 0))
-	var saved_level := int(SaveManager.get_class_stat(class_id, "level", 1))
-	var saved_xp := int(SaveManager.get_class_stat(class_id, "xp", 0))
-	if server_level < saved_level or (server_level == saved_level and server_xp <= saved_xp):
-		return
 	SaveManager.set_class_stat(class_id, "level", server_level)
 	SaveManager.set_class_stat(class_id, "xp", server_xp)
 	SaveManager.set_player_stat("level", server_level)

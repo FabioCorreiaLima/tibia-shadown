@@ -211,6 +211,17 @@ describe("protection", () => {
     expect((await attempt()).statusCode).toBe(429);
   });
 
+  it("counts the attempts of the player behind the proxy, whatever address the request makes up", async () => {
+    ({ app } = await buildTestApp({ authRateLimit: 3, trustProxy: true }));
+    const attempt = (player: string, madeUp: string) => app.inject({
+      method: "POST", url: "/auth/login", payload: { email: "ninguem@example.com", password: "chute123" },
+      headers: { "cf-connecting-ip": player, "x-forwarded-for": madeUp },
+    });
+    for (let i = 0; i < 3; i++) expect((await attempt("9.9.9.9", `1.1.1.${i}`)).statusCode).toBe(401);
+    expect((await attempt("9.9.9.9", "1.1.1.9")).statusCode).toBe(429);
+    expect((await attempt("8.8.8.8", "1.1.1.9")).statusCode).toBe(401);
+  });
+
   it("sends security headers and rejects forged tokens", async () => {
     ({ app } = await buildTestApp());
     const res = await app.inject({ method: "GET", url: "/stages" });

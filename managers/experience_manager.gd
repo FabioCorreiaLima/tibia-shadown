@@ -1,5 +1,8 @@
 extends Node
 class_name ExperienceManager
+## The experience of the vials during a hunt, which opens the choices of power.
+## The level of the character is the server's: it says what the hunt was worth
+## at the end, so nothing here is saved.
 
 signal experience_updated(current_experience: float, target_experience: float)
 signal level_up(new_level: int)
@@ -31,15 +34,6 @@ func _current_class_id() -> String:
 		return ""
 	return str(class_obj.id)
 
-func _save_progress() -> void:
-	var class_id := _current_class_id()
-	if class_id.is_empty():
-		return
-	SaveManager.set_class_stat(class_id, "level", current_level)
-	SaveManager.set_class_stat(class_id, "xp", current_experience)
-	SaveManager.set_player_stat("level", current_level)
-	SaveManager.set_player_stat("xp", current_experience)
-
 func increment_experience(number: float) -> void:
 	current_experience = minf(current_experience + number, target_experience)
 	experience_updated.emit(current_experience, target_experience)
@@ -50,8 +44,6 @@ func increment_experience(number: float) -> void:
 		current_experience = 0
 		experience_updated.emit(current_experience, target_experience)
 		level_up.emit(current_level)
-	
-	_save_progress()
 
 func on_experience_vial_collected(number: float) -> void:
 	increment_experience(number)

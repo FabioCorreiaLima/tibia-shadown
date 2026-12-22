@@ -58,7 +58,7 @@ import { WorldService } from "../src/modules/world/world.service.js";
 import type { WorldRepository } from "../src/modules/world/world.repository.js";
 
 /** Builds the real app on top of in-memory repositories. */
-export async function buildTestApp(options: { authRateLimit?: number; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository; dailyBoss?: boolean; forgeRoll?: () => number; chestRoll?: (max: number) => number; lootRoll?: (max: number) => number; duelRoll?: (max: number) => number; stageFamily?: string } = {}) {
+export async function buildTestApp(options: { authRateLimit?: number; trustProxy?: boolean; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository; dailyBoss?: boolean; forgeRoll?: () => number; chestRoll?: (max: number) => number; lootRoll?: (max: number) => number; duelRoll?: (max: number) => number; stageFamily?: string } = {}) {
   // Every change that takes more than one step undoes them all on failure, as one database transaction would.
   const stores: Snapshottable[] = [];
   const uow = new MemoryUnitOfWork(stores);
@@ -167,7 +167,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const app = await buildApp({
     env: {
       CORS_ORIGIN: "*", JWT_SECRET: "test-secret-with-enough-length", NODE_ENV: "test",
-      TRUST_PROXY: false, AUTH_RATE_LIMIT: options.authRateLimit ?? 1_000,
+      TRUST_PROXY: options.trustProxy ?? false, AUTH_RATE_LIMIT: options.authRateLimit ?? 1_000,
     },
     services,
     clock: options.clock,

@@ -251,8 +251,7 @@ func sync_active_player(class_id: String = "") -> Dictionary:
 	return await _character_api.sync_active_player(class_id)
 
 
-## The server is what grows a character's level. The save may show more (from
-## before the server counted experience), but it never stays below the server.
+## The server is what grows a character's level: the game always shows the server's.
 func apply_server_level(level: int, experience: int) -> void:
 	_character_api.apply_server_level(level, experience)
 

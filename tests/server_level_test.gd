@@ -1,5 +1,5 @@
 extends SceneTree
-## The level the server gives a character reaches the save, and never lowers it.
+## The level the server gives a character is the one the game shows, higher or lower.
 
 var _failures: Array[String] = []
 
@@ -34,7 +34,7 @@ func _run() -> void:
 	data.set_class_stat("knight", "level", 8)
 	data.set_class_stat("knight", "xp", 1)
 	api.apply_server_level(6, 0)
-	_check(int(data.get_class_stat("knight", "level", 0)) == 8, "a lower server level doesn't lower the save")
+	_check(int(data.get_class_stat("knight", "level", 0)) == 6, "the server's level replaces a higher one of the device")
 
 	api.apply_server_level(0, 0)
 	_check(int(api.active_player.level) == 6, "a broken level is ignored")

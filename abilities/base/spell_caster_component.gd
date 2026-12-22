@@ -12,7 +12,9 @@ const NEEDS_TARGET: Array[SpellData.CastType] = [
 @export var maximum_target_distance: float = 500.0
 
 var caster: EntityBase
-var _cooldown_remaining: Dictionary = {}
+## By the name of the spell: a power picked in the stage replaces the spell by a
+## better copy, which keeps the wait of the old one.
+var _cooldown_remaining: Dictionary[String, float] = {}
 
 func _ready() -> void:
 	caster = get_parent() as EntityBase
@@ -20,8 +22,8 @@ func _ready() -> void:
 		push_error("SpellCasterComponent must be a child of an EntityBase or be configured with one.")
 
 func _process(delta: float) -> void:
-	for spell in _cooldown_remaining.keys():
-		var remaining: float = float(_cooldown_remaining[spell]) - delta
+	for spell: String in _cooldown_remaining.keys():
+		var remaining := _cooldown_remaining[spell] - delta
 		if remaining <= 0.0:
 			_cooldown_remaining.erase(spell)
 		else:
@@ -41,9 +43,13 @@ func configure(
 func can_cast(spell: SpellData) -> bool:
 	if spell == null or caster == null or not spells.has(spell):
 		return false
-	if float(_cooldown_remaining.get(spell, 0.0)) > 0.0:
+	if cooldown_left(spell) > 0.0:
 		return false
 	return caster.current_mana >= spell.mana_cost
+
+## Seconds until the spell can be cast again.
+func cooldown_left(spell: SpellData) -> float:
+	return _cooldown_remaining.get(spell.spell_name, 0.0)
 
 func cast_by_name(spell_name: String, target: Node2D = null) -> bool:
 	for spell in spells:
@@ -78,9 +84,9 @@ func cast_spell(spell: SpellData, target: Node2D = null) -> bool:
 	# The cast sound, picked by how the spell is cast and its element.
 	CombatSfx.play(caster, CombatSfx.cast_sound(spell), caster.global_position,
 		0.0 if caster.is_in_group(Groups.PLAYER) else CombatSfx.ENEMY_OFFSET_DB)
-	_cooldown_remaining[spell] = spell.cooldown
+	_cooldown_remaining[spell.spell_name] = spell.cooldown
 	if not _spawn_effect(spell, aim):
-		_cooldown_remaining.erase(spell)
+		_cooldown_remaining.erase(spell.spell_name)
 		caster.restore_mana(spell.mana_cost)
 		return false
 	return true

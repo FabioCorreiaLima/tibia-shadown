@@ -16,7 +16,9 @@ services:
     plan: free
     healthCheckPath: /health
     # Published by hand (Manual Deploy): a deploy also runs new migrations, and
-    # those need a backup in Neon first.
+    # those need a backup in Neon first. With the RENDER_API_DEPLOY_HOOK secret in
+    # GitHub the "Site" workflow asks for it after each merge: then make the backup
+    # before merging.
     autoDeploy: false
     envVars:
       - key: NODE_VERSION
