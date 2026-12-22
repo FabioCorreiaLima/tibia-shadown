@@ -6,7 +6,7 @@ import type { Player } from "../players/player.types.js";
 import type { GuildRepository } from "./guild.repository.js";
 
 export const GUILD_RULES = {
-  /** Gems to found a guild; given back if the name was taken at the same moment. */
+  /** Gems to found a guild. */
   createCost: 20,
   maxMembers: 30,
   nameMin: 3,

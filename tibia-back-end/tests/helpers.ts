@@ -158,5 +158,5 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     services,
     clock: options.clock,
   });
-  return { app, lootTables, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, forgeRepo, enchantmentRepo, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, duelRepo, duels, loyaltyRepo, marketRepo };
+  return { app, players, stages: services.stages, lootTables, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, forgeRepo, enchantmentRepo, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, duelRepo, duels, loyaltyRepo, marketRepo };
 }

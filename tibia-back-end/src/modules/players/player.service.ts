@@ -86,9 +86,6 @@ export class PlayerService {
     if (health > healthMax || mana > manaMax) {
       throw new AppError("Health and mana can't be above their maximum", 422, "INVALID_PROGRESS");
     }
-    if (progress.level !== undefined && progress.level < player.level - 1) {
-      throw new AppError("Level can drop by at most one per save", 422, "INVALID_PROGRESS");
-    }
     // Growth (level, experience, gold, skills, maximum health and mana) only
     // comes from the server: raising them is refused, and a lower value is only an
     // old copy the game still had, so it is not written either.

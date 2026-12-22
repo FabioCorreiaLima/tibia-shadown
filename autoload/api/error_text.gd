@@ -73,6 +73,8 @@ const BY_CODE := {
 	"TASK_NOT_TODAY": "Essa tarefa não é de hoje.",
 	"TASK_CLAIMED": "Você já recebeu por essa tarefa.",
 	# Town
+	"ENTER_TOO_FAST": "Calma, espere um pouco para entrar na fase de novo.",
+	"TOO_MANY_ATTEMPTS": "Muitas tentativas. Espere alguns minutos e tente de novo.",
 	"CHAT_TOO_FAST": "Calma, espere um pouco para mandar mais mensagens.",
 	"DUEL_EXPIRED": "Esse convite de duelo não está mais aberto.",
 	"DUEL_NOT_FREE": "Você só pode duelar na cidade, fora do portal.",

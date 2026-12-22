@@ -12,6 +12,7 @@ npm install
 cp .env.example .env      # coloque aqui a sua DATABASE_URL e um JWT_SECRET
 npm run migrate           # aplica as migrações no banco do .env (só tabelas novas)
 npm run dev               # API em http://localhost:3333
+npm run typecheck         # tipos do código e dos testes
 npm test                  # testes, sem precisar de banco
 ```
 
@@ -59,22 +60,36 @@ memória sem mudar nenhuma regra.
 
 ### Mudanças que mexem em várias coisas de uma vez
 
-Quando uma ação move dinheiro e itens juntos (vender, comprar ou cancelar no
-mercado), o serviço roda todos os passos dentro de `uow.run(tx => ...)` e passa
-o `tx` para cada repositório. Os métodos que mudam carteira (`grant`, `spend`),
-bolsa (`update`, e `give`/`take` no serviço) e mercado aceitam esse `tx`
-opcional: sem ele, cada um abre a própria transação, como antes; com ele, tudo
-confirma ou volta junto (`inTransaction` em `database/unit-of-work.ts`).
+Quando uma ação move mais de uma coisa (vender, forjar, encantar, terminar uma
+fase, fundar uma guilda), o serviço roda todos os passos dentro de
+`uow.run(async () => ...)`: ou tudo confirma ou tudo volta. Os repositórios não
+recebem nada a mais: dentro de `uow.run`, toda consulta feita pela classe
+`Database` (`database/pool.ts`) vai sozinha para a conexão da transação, e um
+`run` dentro de outro entra no de fora.
 
-- As carteiras dos dois lados são travadas na ordem do id do personagem, para
-  duas compras cruzadas não ficarem esperando uma pela outra. Se o Postgres
-  ainda assim desfizer uma transação por espera mútua, o `PgUnitOfWork` tenta
-  de novo (até 3 vezes).
-- Nos testes, `MemoryUnitOfWork` faz o mesmo papel: roda uma mudança por vez e,
-  se algo falhar no meio, volta os repositórios em memória como estavam
-  (`tests/market-transactions.test.ts` simula falhas em cada passo).
-- Forja, encantamento, guilda e compra/venda com NPC ainda usam passos
-  separados com estorno; o próximo passo é levá-los para o mesmo modelo.
+Ao escrever um passo novo:
+
+- Não use `Promise.all` com consultas dentro de `uow.run`: é uma conexão só.
+- Um erro engolido dentro da transação já a perdeu. O que nunca pode desfazer o
+  resto (tarefa do dia, chefe do dia) roda depois, na sua própria transação.
+- Trave o que vai contar ou somar antes de ler (`players.lock`,
+  `players.lockAccount`, `guilds.lock`). As carteiras dos dois lados de uma
+  venda são travadas na ordem do id. Se o Postgres ainda desfizer uma transação
+  por espera mútua, o `PgUnitOfWork` tenta de novo (até 3 vezes).
+- Nos testes, `MemoryUnitOfWork` roda uma mudança por vez e, se algo falhar,
+  volta os repositórios em memória como estavam (`snapshot()` em cada um).
+
+### Testes com um banco de verdade
+
+`tests/pg/` monta a base do site a partir de `docs/ESQUEMA_BANCO.md`, aplica
+todas as migrações e usa a API com vários pedidos ao mesmo tempo. Se o documento
+deixar de bater com o código, esse teste falha. Precisa de um Postgres onde dê
+para criar bancos (nunca o de produção); sem a variável ele é pulado, e no
+GitHub roda sempre:
+
+```bash
+TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
+```
 
 ## Rotas
 
@@ -89,14 +104,14 @@ confirma ou volta junto (`inTransaction` em `database/unit-of-work.ts`).
 | GET | /players | sim | personagens da conta |
 | POST | /players | sim | cria personagem com bolsa e equipamento vazios |
 | GET | /players/:id | sim | um personagem |
-| PATCH | /players/:id/progress | sim | salva vida e mana; nível, experiência, ouro e habilidades só baixam aqui (quem sobe é o servidor) |
+| PATCH | /players/:id/progress | sim | salva vida, mana e lugar; o resto é do servidor: valor maior é recusado (422) e valor menor é ignorado |
 | GET/PUT | /players/:id/state | sim | o save, montado das tabelas do personagem; o PUT só grava os talentos (`home_player_talent`) |
 | GET | /players/:id/inventory | sim | bolsa |
 | GET | /players/:id/equipment | sim | equipamento |
 | GET | /players/:id/spells | sim | magias aprendidas |
 | GET | /players/:id/stages | sim | progresso nas fases |
 | GET | /stages/:stageId/info | não | tempo, ganhos e itens possíveis da fase, com a chance de cada um |
-| POST | /players/:id/stages/:stageId/start | sim | começa uma partida e devolve o `runId`; o servidor marca a hora |
+| POST | /players/:id/stages/:stageId/start | sim | começa uma partida e devolve o `runId`; o servidor marca a hora. Dentro da mesma fase no mundo online, devolve a partida que já está aberta |
 | POST | /players/:id/stages/:stageId/runs | sim | encerra a partida com `{runId, cleared, kills}`; tempo, pontos e itens (`loot`, `lootLost`, `items`) vêm do servidor |
 | GET | /stages, /stages/:id/leaderboard | não | fases e ranking |
 | GET | /vocations | não | vocações |
@@ -135,10 +150,11 @@ existir (404), nada é gravado: nem a conta nem o personagem.
 1. O jogo manda `POST /auth/forgot-password` com o e-mail.
 2. Se o e-mail tiver conta, o servidor grava um código de 6 números em
    `home_customuser` (só o hash, nunca o código) e manda o código por e-mail.
-   O código vale 30 minutos, aceita 5 tentativas erradas e um código novo
-   cancela o anterior.
+   O código vale 30 minutos, aceita 5 tentativas e um código novo cancela o
+   anterior. A resposta não espera o e-mail sair.
 3. O jogo manda `POST /auth/reset-password` com e-mail, código e senha nova.
-   A senha nova vai para `home_customuser` no mesmo formato do site (Django).
+   A senha nova vai para `home_customuser` no mesmo formato do site (Django),
+   e todos os logins antigos da conta terminam, inclusive no mundo online.
 
 O envio usa o [Resend](https://resend.com). No servidor, defina
 `RESEND_API_KEY` e `MAIL_FROM` (um remetente de um domínio verificado no
@@ -168,8 +184,8 @@ várias vezes por segundo, e o jogo fica ouvindo o tempo todo.
 2. O servidor confere o token e se o personagem é da conta, e responde
    `welcome` com a posição inicial e quem já está na cidade.
 3. O jogo manda `move` (x, y, direção, andando ou parado) até 10 vezes por
-   segundo; o servidor manda `state` com todos da cidade 10 vezes por segundo,
-   além de `joined`, `left` e `chat`.
+   segundo; o servidor manda `state` com os outros da cidade até 10 vezes por
+   segundo, só quando alguém se mexeu, além de `joined`, `left` e `chat`.
 4. No portal, `enter_stage` pede para entrar numa fase. O servidor confere o
    nível e começa a contar o tempo. No fim, `stage_result` diz se venceu e
    quantos monstros matou, e o servidor grava a partida com o tempo que ele
@@ -182,29 +198,30 @@ O que o servidor confere contra trapaça (números em `src/realtime/world-rules.
   nenhuma no caminho. Teleporte, parede ou posição fora do mapa: o servidor
   manda `correction` e o jogador volta para onde estava.
 - O tempo da fase é medido pelo servidor. Vitória antes de 290 segundos não
-  conta, e o número de abates é limitado a 6 por segundo de jogo.
+  conta, e o número de abates é limitado a 6 por segundo de jogo. Depois de 10
+  minutos o tempo não rende mais abates nem pontos.
+- Entrar em fases: no máximo 6 vezes a cada 30 segundos.
 - Chat: até 120 caracteres, sem caracteres de controle, no máximo 5 mensagens
   a cada 5 segundos.
 - Mensagens só em texto JSON, até 4 KB, no máximo 60 por segundo; quem passa
   disso é desconectado. Sem `hello` em 5 segundos, a conexão cai.
 - Um personagem só fica conectado num lugar: entrar de novo derruba a conexão antiga.
-- Até 500 conexões ao mesmo tempo.
+- Até 500 conexões ao mesmo tempo. Uma conexão que não responde ao ping cai, e
+  uma lenta pula posições em vez de acumular.
 
 As paredes vêm de `world/town/data/hub_layout.json`, o mesmo arquivo que o
 Godot usa para desenhar a cidade, copiadas para `src/realtime/town-map.ts`.
 Depois de mudar a cidade, rode `npm run sync:town`; um teste avisa se as duas
 cópias ficarem diferentes.
 
-Jogando sozinho (sem o mundo online), a regra é a mesma pelas rotas HTTP: a
-fase chama `/start` ao abrir, e no fim o jogo só diz se venceu e quantos
-monstros matou. O servidor mede o tempo, calcula os pontos e aceita cada
-`runId` uma vez só, por até 2 horas. Esses `runId` ficam na memória do
-servidor, então uma partida aberta se perde se ele reiniciar, e com mais de
-uma cópia do servidor rodando seria preciso guardá-los no banco.
+Cada personagem tem uma partida aberta por vez, guardada no banco
+(`home_activepvecombat`), e ela vale tanto pelo mundo online quanto pelas rotas
+HTTP. Se a conexão cair no meio da fase, ou o servidor reiniciar, o jogo encerra
+a mesma partida por HTTP; ela paga uma vez só e fica aberta por até 2 horas.
+Começar o treino parado fecha a partida aberta, sem pagar.
 
-Ainda não conferido pelo servidor: o combate dentro das fases, que continua
-rodando no aparelho. Por isso as partidas ainda não dão experiência nem ouro
-pelo servidor.
+O combate dentro das fases ainda roda no aparelho: o servidor não vê cada golpe,
+só limita o resultado. Experiência, ouro, gemas e itens são calculados por ele.
 
 ## Hospedagem (Render, Railway ou Fly.io)
 
@@ -326,11 +343,14 @@ docker run --env-file .env -p 3333:3333 tibia-back-end
 
 - Senhas no mesmo formato do site (`pbkdf2_sha256` do Django), comparadas em
   tempo constante. As contas do site entram no jogo com a mesma senha.
-- Token JWT assinado com `JWT_SECRET`, válido por 24 horas, só HS256.
+- Token JWT assinado com `JWT_SECRET`, válido por 24 horas, só HS256. Ele leva uma
+  marca da senha: trocar a senha termina os logins antigos. Conta banida ou
+  desativada no site perde o acesso em até 30 segundos.
 - Cada personagem, save, bolsa e partida só pode ser lido ou alterado pela
   conta dona dele (403 para os outros).
 - Login e cadastro: no máximo 10 tentativas a cada 15 minutos por endereço
-  (`AUTH_RATE_LIMIT`). Demais rotas: 300 por minuto.
+  (`AUTH_RATE_LIMIT`). Por e-mail, venha de onde vier: 20 logins, 5 pedidos de
+  código e 10 trocas de senha a cada 15 minutos. Demais rotas: 300 por minuto.
 - Toda entrada é validada com zod; campos desconhecidos no progresso são recusados.
 - Todo SQL usa parâmetros (`$1`, `$2`), nunca texto colado, contra SQL injection.
 - Cabeçalhos de segurança (helmet), CORS configurável, limite de 512 KB por
@@ -339,8 +359,17 @@ docker run --env-file .env -p 3333:3333 tibia-back-end
 - Em produção a API recusa subir com `JWT_SECRET` curto ou banco sem `sslmode=require`.
 - Contas desativadas ou banidas (`is_active`, `ban_until`) não entram.
 
-Ponto em aberto: online, o tempo e a pontuação das fases já são do servidor,
-mas nível, ouro e o save completo ainda são calculados no aparelho e enviados
-pela rota HTTP, que também aceita partidas de quem joga sem o online. A API limita valores absurdos, mas um jogador
-que altere o cliente ainda pode mandar números falsos. Para um modo
-competitivo, o servidor precisa calcular esses ganhos.
+### Pontos em aberto
+
+- O combate das fases roda no aparelho: um jogador que altere o jogo pode dizer
+  que venceu sem lutar, dentro dos limites de tempo e de abates acima.
+- `TRUST_PROXY=true` acredita em qualquer endereço que o pedido diga ter, e um
+  robô poderia trocar de endereço para fugir do limite por endereço (o limite por
+  e-mail continua valendo). Sabendo quantos proxies a hospedagem usa, troque
+  `true` por esse número.
+- Os limites por e-mail ficam na memória: zeram quando o servidor reinicia e não
+  são divididos entre cópias. O mundo online também é de um processo só.
+- Mudanças que ajudariam no banco e dependem do sim do Fabio: índice único em
+  `lower(email)` e `lower(name)` (hoje quem garante isso é a API), e índices em
+  `home_pvpcombatlog(timestamp)`, `home_marketitem(created_at)` e
+  `home_player(level desc, experience desc, id)` para quando houver muita gente.

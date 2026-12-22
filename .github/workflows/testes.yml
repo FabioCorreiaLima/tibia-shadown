@@ -12,6 +12,14 @@ permissions:
 jobs:
   api:
     runs-on: ubuntu-latest
+    # An empty database for the tests of the migrations and of the SQL.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     defaults:
       run:
         working-directory: tibia-back-end
@@ -25,6 +33,9 @@ jobs:
       - run: npm ci --include=dev
       - run: npm run typecheck
       - run: npm test
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      - run: npm run build
 
   jogo:
     runs-on: ubuntu-latest

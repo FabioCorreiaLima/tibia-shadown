@@ -17,7 +17,7 @@ export function errorHandler(error: FastifyError | Error, request: FastifyReques
   }
   const statusCode = (error as FastifyError).statusCode;
   if (statusCode && statusCode < 500) {
-    return reply.status(statusCode).send({ error: "BAD_REQUEST", message: error.message });
+    return reply.status(statusCode).send({ error: statusCode === 429 ? "TOO_MANY_ATTEMPTS" : "BAD_REQUEST", message: error.message });
   }
   // Two requests at once can both pass a check and only one be saved: the database's own rules say which.
   const known = DATABASE_ERRORS[(error as { code?: string }).code ?? ""];
