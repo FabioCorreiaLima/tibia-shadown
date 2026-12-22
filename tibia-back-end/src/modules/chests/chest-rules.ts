@@ -1,3 +1,4 @@
+import { EXPERIENCE_RULES } from "../stages/run-experience.js";
 import type { ContentItem } from "../content/content.repository.js";
 
 export interface ChestRule {
@@ -30,7 +31,7 @@ export const CHEST_RULES = {
     },
     gold: {
       title: "Baú de ouro", key: "chave_de_ouro", fromStageLevel: 60,
-      gold: [400, 1000], dust: [100, 250], itemLevels: [60, 250], rarities: { epic: 88, legendary: 12 },
+      gold: [400, 1000], dust: [100, 250], itemLevels: [60, EXPERIENCE_RULES.maxLevel], rarities: { epic: 88, legendary: 12 },
     },
   } satisfies Record<string, ChestRule> as Record<string, ChestRule>,
 } as const;

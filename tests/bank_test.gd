@@ -1,6 +1,6 @@
 extends SceneTree
 ## The banker's windows: the gold in the bank with its interest, and the chests
-## that open with keys.
+## that open with keys. Also what a lost answer leaves in the other windows.
 ## Run: godot --headless --path . --audio-driver Dummy --script res://tests/bank_test.gd
 
 const BANK := {"rules": {"dailyPercent": 1, "dailyMax": 1000, "maxDays": 30}, "bank": 2500, "gold": 700, "interest": 0,
@@ -54,6 +54,24 @@ func _run() -> void:
 	town.find_child("Deposit", true, false).pressed.emit()
 	_check(bank._result.text.contains("quanto ouro"), "asks for an amount")
 	_check(bank.interest_text({"rules": BANK["rules"], "next": {"amount": 0}}).contains("Guarde 100 de ouro"), "says how much is needed to earn")
+
+	town.find_child("BankAmount", true, false).text_changed.emit("75")
+	bank._say("Você não tem ouro suficiente.")
+	bank._refresh()
+	_check(town.find_child("BankAmount", true, false).text == "75", "a refusal keeps the amount typed")
+
+	inv.bag = [{"id": "espada_basica", "qty": 1}]
+	api.forge_rules = {"maxTier": 10}
+	api._leave_active_player()
+	_check(inv.bag.is_empty() and api.forge_rules.is_empty(), "nothing of who left stays for the next character")
+	town.windows.forge.open_forge()
+	await _frames(3)
+	_check(_texts(town.windows.forge._list).contains("Feche e abra"), "the forge says when it could not load, got %s" % _texts(town.windows.forge._list))
+	town.windows.repair.open_repair()
+	await _frames(3)
+	_check(not _texts(town.windows.repair._list).contains("inteiro"), "the repair doesn't claim that all is well")
+	var lost: Dictionary = api._wallet_api._revive_answer({"ok": false, "code": "REVIVE_USED"})
+	_check(lost.ok, "a revive already paid brings the player back")
 
 	api.chest_rules = CHESTS
 	inv.bag = [{"id": "chave_de_prata", "qty": 2}]

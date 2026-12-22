@@ -51,7 +51,7 @@ const CATEGORIES := {
 	"armor": "Defesa",
 	"accessory": "Acessórios",
 	"consumable": "Consumíveis",
-	"material": "Materiais",
+	"material": "Materiais e chaves",
 }
 
 const TYPE_NAMES := {
@@ -238,7 +238,7 @@ static func category(item_id: String) -> String:
 		return "armor"
 	if ["amulet", "ring", "backpack", "trinket"].has(kind):
 		return "accessory"
-	if kind == "material":
+	if kind == "material" or kind == "key":
 		return "material"
 	return "consumable"
 

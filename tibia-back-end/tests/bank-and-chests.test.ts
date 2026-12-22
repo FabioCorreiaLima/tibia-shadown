@@ -4,8 +4,10 @@ import type { FastifyInstance } from "fastify";
 import { buildTestApp } from "./helpers.js";
 import { BANK_RULES, dailyInterest } from "../src/modules/bank/bank.service.js";
 import { CHEST_RULES, chestItems, keyOfStage } from "../src/modules/chests/chest-rules.js";
+import { EXPERIENCE_RULES } from "../src/modules/stages/run-experience.js";
 import { InMemoryContentRepository } from "../src/modules/content/content.memory-repository.js";
 import type { ContentItem } from "../src/modules/content/content.repository.js";
+import type { RaidPay } from "../src/realtime/game-world.js";
 
 let app: FastifyInstance;
 afterEach(async () => app?.close());
@@ -64,11 +66,25 @@ describe("bank", () => {
   });
 });
 
+describe("invasion", () => {
+  it("pays and wears the gear once, even if the server restarts and runs it again", async () => {
+    const { id, gold, wearRepo } = await setup();
+    const { raidPay } = (app.gameWorld as unknown as { deps: { raidPay: RaidPay } }).deps;
+    expect(await raidPay(id, 100, 2, "raid:x")).toMatchObject({ goldBalance: 50_100 });
+    const worn = await wearRepo.list(id);
+    expect(worn.length).toBeGreaterThan(0);
+    expect(await raidPay(id, 100, 2, "raid:x")).toBeNull();
+    expect(await wearRepo.list(id)).toEqual(worn);
+    expect(await gold.balance(id)).toBe(50_100);
+  });
+});
+
 describe("chests", () => {
   it("always hold something each vocation can wear, with odds that add up", () => {
     for (const chest of Object.values(CHEST_RULES.chests)) {
       expect(items[chest.key]?.type).toBe("key");
       expect(Object.values(chest.rarities).reduce((a, b) => a + b, 0)).toBe(100);
+      expect(chest.itemLevels[1]).toBeLessThanOrEqual(EXPERIENCE_RULES.maxLevel);
       for (const rarity of Object.keys(chest.rarities)) {
         for (const vocation of ["knight", "paladin", "sorcerer", "druid"]) {
           expect(chestItems(items, chest, rarity, vocation).length, `${chest.key} ${rarity} ${vocation}`).toBeGreaterThan(3);
@@ -94,6 +110,14 @@ describe("chests", () => {
     expect((await post("chests/open", { chest: "gold" })).error).toBe("BAG_FULL");
     expect((await itemsRepo.load(id)).bag).toEqual(full.bag);
     expect([await gold.balance(id), await dustRepo.balance(id)]).toEqual([51_000, 250]);
+  });
+
+  it("drop nothing when the bag changed since the player saw it", async () => {
+    const { id, post, itemsRepo } = await setup();
+    itemsRepo.byPlayer.set(id, { slots: 20, bag: [{ id: "chave_de_ouro", qty: 2 }], equipment: {}, ammo: 0 });
+    expect((await post("items/discard", { index: 0, item: "espada_basica", quantity: 1 })).error).toBe("ITEM_NOT_IN_BAG");
+    expect((await itemsRepo.load(id)).bag).toEqual([{ id: "chave_de_ouro", qty: 2 }]);
+    expect((await post("items/discard", { index: 0, item: "chave_de_ouro", quantity: 1 })).items.bag).toEqual([{ id: "chave_de_ouro", qty: 1 }]);
   });
 
   it("get their keys from the bosses, likelier with danger", async () => {

@@ -2,6 +2,7 @@ import { randomInt } from "node:crypto";
 import { AppError } from "../../shared/errors.js";
 import type { ContentService } from "../content/content.service.js";
 import { CHEST_RULES, keyOfStage } from "../chests/chest-rules.js";
+import { EXPERIENCE_RULES } from "../stages/run-experience.js";
 import { RARITIES } from "../forge/forge-rules.js";
 import type { PlayerService } from "../players/player.service.js";
 import {
@@ -35,7 +36,8 @@ export const LOOT_RULES = {
   /**
    * The chance that a drop is a legendary from outside the lists: the bosses from
    * one stage on, the monsters from a higher one. It takes legendaries up to
-   * `levelsAbove` the stage; the highest ones stay with the bosses of migration 033.
+   * `levelsAbove` the stage that a character can grow into; the highest ones stay
+   * with the bosses of migration 033.
    */
   legendary: {
     levelsAbove: 150,
@@ -105,9 +107,9 @@ export class PlayerItemsService {
     return { used: result, effect: catalog[result]?.effect ?? "", items: itemsView(items) };
   }
 
-  async discard(accountId: number, playerId: number, index: number, quantity: number) {
+  async discard(accountId: number, playerId: number, index: number, quantity: number, expected?: string) {
     await this.players.getOwned(accountId, playerId);
-    const { items, result } = await this.destroy(playerId, index, quantity);
+    const { items, result } = await this.destroy(playerId, index, quantity, expected);
     return { discarded: result, items };
   }
 
@@ -322,8 +324,9 @@ function withLegendaries(pool: LootTableItem[], catalog: ItemCatalog, stageLevel
     rule: { fromLevel: number; chance: number; perDanger: number }): LootTableItem[] {
   if (stageLevel < rule.fromLevel || pool.length === 0) return pool;
   const listed = new Set(pool.map((i) => i.id));
+  const highest = Math.min(stageLevel + LOOT_RULES.legendary.levelsAbove, EXPERIENCE_RULES.maxLevel);
   const extra = Object.entries(catalog).filter(([id, item]) => item.rarity === "legendary" && item.slot in EQUIPMENT_COLUMNS
-    && item.slot !== "ammo" && (item.level || 1) <= stageLevel + LOOT_RULES.legendary.levelsAbove && !listed.has(id));
+    && item.slot !== "ammo" && (item.level || 1) <= highest && !listed.has(id));
   const chance = rule.chance + rule.perDanger * danger;
   const weight = sumWeights(pool) * chance / (1 - chance) / extra.length;
   return [...pool, ...extra.map(([id]) => ({ id, weight, min: 1, max: 1 }))];

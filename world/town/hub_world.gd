@@ -120,6 +120,13 @@ func _enter_town() -> void:
 	ApiClient.refresh_idle_training()
 
 
+## What changes by the clock: the events and, when the day turns, its creature and boss.
+func _refresh_day() -> void:
+	ApiClient.refresh_timed_events()
+	ApiClient.refresh_daily_creature()
+	ApiClient.refresh_daily_boss()
+
+
 func _load_layout() -> Dictionary:
 	var file := FileAccess.open(LAYOUT_PATH, FileAccess.READ)
 	if file == null:
@@ -197,7 +204,7 @@ func _build_hud() -> void:
 	_town_hud.profile_pressed.connect(_open_screen.bind(PROFILE_SCREEN))
 	_town_hud.talents_pressed.connect(_open_screen.bind(TALENT_SCREEN))
 	_town_hud.chat_pressed.connect(windows.chat.open_chat)
-	_town_hud.events_refresh_due.connect(ApiClient.refresh_timed_events)
+	_town_hud.events_refresh_due.connect(_refresh_day)
 	var idle_training := IdleTraining.new()
 	idle_training.name = "IdleTraining"
 	add_child(idle_training)

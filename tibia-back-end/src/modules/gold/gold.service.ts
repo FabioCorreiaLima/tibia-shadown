@@ -115,6 +115,11 @@ export class GoldService {
     return (await this.gold.grant(playerId, amount, reason, ref)).balance;
   }
 
+  /** Whether this gold was already given or taken. */
+  wasPaid(playerId: number, reason: GoldReason, ref: string) {
+    return this.gold.has(playerId, reason, ref);
+  }
+
   private checkQuantity(quantity: number) {
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > GOLD_RULES.maxQuantity) {
       throw new AppError("Invalid quantity", 422, "INVALID_QUANTITY");

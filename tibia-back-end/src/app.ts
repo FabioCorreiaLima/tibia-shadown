@@ -118,11 +118,15 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   const world = new GameWorld({
     stages: s.stages,
     guilds: s.guilds,
-    raidPay: (playerId, gold, gems, ref) => s.uow.run(async () => ({
-      goldBalance: s.gold && gold > 0 ? await s.gold.grant(playerId, gold, "raid", ref) : null,
-      gemsBalance: gems > 0 ? (await s.gems.reward(playerId, gems, "raid", ref)).balance : null,
-      gear: await s.wear?.spendUse(playerId),
-    })),
+    // A server that restarts in the middle of the event runs the invasion again: that one pays nothing.
+    raidPay: (playerId, gold, gems, ref) => s.uow.run(async () => {
+      if (await s.gold?.wasPaid(playerId, "raid", ref) || await s.gems.wasPaid(playerId, "raid", ref)) return null;
+      return {
+        goldBalance: s.gold && gold > 0 ? await s.gold.grant(playerId, gold, "raid", ref) : null,
+        gemsBalance: gems > 0 ? (await s.gems.reward(playerId, gems, "raid", ref)).balance : null,
+        gear: await s.wear?.spendUse(playerId),
+      };
+    }),
     // A ranked duel the challenged character accepted: fought, saved and paid by the duel service.
     fightDuel: s.duels && ((a, b) => s.duels!.fight(a, b)),
     // The same duels when both fight them by hand, in the arena.

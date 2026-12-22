@@ -34,7 +34,7 @@ func open_market(view: String = "buy") -> void:
 	_status = PixelUI.make_label("", 14, PixelUI.LIGHT_TEXT, true)
 	_status.name = "MarketStatus"
 	body.add_child(_status)
-	_search = PixelUI.make_search("Market", "Nome do item", func(text: String) -> void: show_view("buy", "", text))
+	_search = PixelUI.make_search("Market", "Nome do item", func(_text: String) -> void: show_view("buy"))
 	body.add_child(_search)
 	_body = _add_list(body, "MarketList")
 	_busy = false
@@ -42,14 +42,14 @@ func open_market(view: String = "buy") -> void:
 
 
 ## The message says what just happened (a purchase, a refusal).
-func show_view(view: String, message: String = "", search: String = "") -> void:
+func show_view(view: String, message: String = "") -> void:
 	if not _start_view(message):
 		return
 	PixelUI.mark_tab(_tabs, view)
 	_search.visible = view == "buy"
 	match view:
 		"buy":
-			_show_offers(search)
+			_show_offers()
 		"sell":
 			_show_bag()
 		"mine":
@@ -79,7 +79,7 @@ func _say(text: String) -> void:
 ## Asks the server for a purchase, a sale or a return, one at a time. Then
 ## shows the result in `view`, or only says it
 ## when the player went elsewhere while the server answered.
-func _act(request: Callable, view: String, success_text: String, search: String = "") -> void:
+func _act(request: Callable, view: String, success_text: String) -> void:
 	if _busy:
 		return
 	_busy = true
@@ -88,7 +88,7 @@ func _act(request: Callable, view: String, success_text: String, search: String 
 	_busy = false
 	var message := success_text if answer.ok else str(answer.error)
 	if token == _view_token:
-		show_view(view, message, search)
+		show_view(view, message)
 	else:
 		_say(message)
 
@@ -138,7 +138,9 @@ func _fits_in_bag(listing: Dictionary) -> bool:
 
 
 # ---------------------------------------------------------------- buy
-func _show_offers(search: String) -> void:
+func _show_offers() -> void:
+	var field: LineEdit = _search.get_node("MarketSearch")
+	var search := field.text
 	var data: Dictionary = await _fetch(ApiClient.market_offers.bind(search))
 	if data.is_empty():
 		return
@@ -146,7 +148,7 @@ func _show_offers(search: String) -> void:
 	if offers.is_empty():
 		_add_note("Nenhuma oferta de outros jogadores agora.")
 	for listing: Dictionary in offers:
-		_add_card(_offer_card(listing, "Vende: %s" % listing.get("sellerName", "")), "Comprar", "MarketBuy_%d" % int(listing.get("id", 0)), _buy.bind(listing, search))
+		_add_card(_offer_card(listing, "Vende: %s" % listing.get("sellerName", "")), "Comprar", "MarketBuy_%d" % int(listing.get("id", 0)), _buy.bind(listing))
 
 
 ## Someone else's offer, of an item this version of the game knows.
@@ -154,11 +156,11 @@ func _can_buy(listing: Variant) -> bool:
 	return listing is Dictionary and int(listing.get("sellerId", 0)) != _own_id() and ItemDatabase.has(str(listing.get("itemKey", "")))
 
 
-func _buy(listing: Dictionary, search: String) -> void:
+func _buy(listing: Dictionary) -> void:
 	if not _fits_in_bag(listing):
-		show_view("buy", "Sua mochila não tem espaço para esse item.", search)
+		show_view("buy", "Sua mochila não tem espaço para esse item.")
 		return
-	_act(ApiClient.market_buy.bind(int(listing.get("id", 0))), "buy", "Você comprou %s." % MarketText.offer(listing), search)
+	_act(ApiClient.market_buy.bind(int(listing.get("id", 0))), "buy", "Você comprou %s." % MarketText.offer(listing))
 
 
 # ---------------------------------------------------------------- sell

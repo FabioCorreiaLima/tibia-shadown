@@ -38,12 +38,21 @@ func claim_daily_task(task_key: String) -> Dictionary:
 func revive_in_stage() -> Dictionary:
 	if not NetworkManager.in_stage.is_empty():
 		var reply: Dictionary = await NetworkManager.revive()
-		return {"ok": bool(reply.get("ok", false)), "error": str(reply.get("message", "")), "code": str(reply.get("code", ""))}
+		return _revive_answer({"ok": bool(reply.get("ok", false)), "error": str(reply.get("message", "")), "code": str(reply.get("code", ""))})
 	if _api.stage_run.is_empty():
 		return _api.fail(0, "Esta partida não foi iniciada no servidor.")
 	var result: Dictionary = await _api.player_request("POST", "/stages/%s/revive" % str(_api.stage_run.stage_id), {"runId": _api.stage_run.run_id}, "Entre com sua conta para usar gemas.")
 	if result.ok and result.data is Dictionary:
 		_api.set_gems(int(result.data.get("gems", 0)))
+	return _revive_answer(result)
+
+
+## The game asks for one revive in each run, so "already used" means that the
+## first try was paid and only its answer got lost.
+func _revive_answer(result: Dictionary) -> Dictionary:
+	if not result.ok and str(result.code) == "REVIVE_USED":
+		result["ok"] = true
+		_api.refresh_gems()
 	return result
 
 

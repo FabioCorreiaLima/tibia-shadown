@@ -30,10 +30,7 @@ static func enchantment_effect_text(rule: Dictionary) -> String:
 func open_enchantments() -> void:
 	_open_service("Enchant", "Encantamentos", "Maga Selene encanta a arma ou a armadura que você veste",
 		"Dura %d usos: cada caçada ou invasão com o item vestido gasta 1. Renovar enche de novo." % _most_uses())
-	if _kinds().is_empty():
-		_show_only(_list, LOADING_TEXT)
-		await ApiClient.refresh_enchantments()
-		_refresh()
+	_load(ApiClient.refresh_enchantments, not _kinds().is_empty())
 
 
 func _most_uses() -> int:
@@ -48,7 +45,6 @@ func _kinds() -> Dictionary:
 func _fill_list() -> void:
 	var kinds := _kinds()
 	if kinds.is_empty():
-		_show_only(_list, "Não deu para ler os encantamentos. Feche e abra de novo.")
 		return
 	for slot: String in SLOT_NAMES:
 		_list.add_child(_slot_card(slot))

@@ -8,7 +8,8 @@ const index = z.number().int().min(0).max(999);
 const indexBody = z.object({ index });
 const unequipBody = z.object({ slot: z.string().min(1).max(20).regex(/^[a-z]+$/) });
 const moveBody = z.object({ from: index, to: index });
-const discardBody = z.object({ index, quantity: z.number().int().min(1).max(10_000) });
+// `item` is what the player saw at that place: if the bag changed, nothing is destroyed.
+const discardBody = z.object({ index, item: z.string().min(1).max(64).optional(), quantity: z.number().int().min(1).max(10_000) });
 
 const lockBody = z.union([
   z.object({ index, locked: z.boolean() }),
@@ -44,6 +45,6 @@ export async function playerItemsRoutes(app: FastifyInstance, opts: { items: Pla
 
   app.post("/players/:id/items/discard", async (request) => {
     const body = discardBody.parse(request.body);
-    return items.discard(...who(request), body.index, body.quantity);
+    return items.discard(...who(request), body.index, body.quantity, body.item);
   });
 }

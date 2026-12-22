@@ -118,6 +118,24 @@ func add_text(text: String, color: Color = PixelUI.MUTED_TEXT, font_size: int = 
 	return label
 
 
+## Draws a line of this color around the card.
+func set_outline(color: Color) -> void:
+	var line := Panel.new()
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.draw_center = false
+	style.border_color = color
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(4)
+	# Over the frame of the card, outside its margins.
+	style.expand_margin_left = 13.0
+	style.expand_margin_right = 13.0
+	style.expand_margin_top = 10.0
+	style.expand_margin_bottom = 13.0
+	line.add_theme_stylebox_override("panel", style)
+	add_child(line)
+
+
 func add_detail(control: Control) -> void:
 	_details.add_child(control)
 

@@ -174,8 +174,9 @@ func can_fit(item_id: String, qty: int = 1) -> bool:
 func remove_at(index: int, qty: int = 1) -> void:
 	if index < 0 or index >= bag.size() or is_locked(bag[index]):
 		return
+	var item_id := str(bag[index]["id"])
 	_remove_at_local(index, qty)
-	_tell_server("discard", {"index": index, "quantity": qty})
+	_tell_server("discard", {"index": index, "item": item_id, "quantity": qty})
 
 
 func _remove_at_local(index: int, qty: int) -> void:

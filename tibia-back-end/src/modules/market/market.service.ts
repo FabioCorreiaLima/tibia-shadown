@@ -11,7 +11,8 @@ import type { MarketCurrency, MarketFilter, MarketListing, MarketRepository } fr
 export const MARKET_RULES = {
   maxListings: 10,
   minPrice: 2,
-  maxPrice: 100_000,
+  /** Above what a merchant pays for the dearest item. */
+  maxPrice: 1_000_000,
   maxQuantity: 100,
   currencies: ["gold", "gems"] as const,
   /** Share of the price the market keeps from the seller (at least 1 gold or gem). */

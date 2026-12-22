@@ -2,7 +2,7 @@ class_name ChestsWindow
 extends ServiceWindow
 ## Chests the banker opens with the keys that bosses leave.
 
-const TITLE_COLORS := {"bronze": Color("#E0935A"), "silver": Color("#D3DCE8"), "gold": Color("#FFD766")}
+const COLORS := {"bronze": Color("#FF9650"), "silver": Color("#A9CBF5"), "gold": Color("#FFD22E")}
 
 ## The item that came out of the last chest; "" before the first one.
 var _found := ""
@@ -12,16 +12,12 @@ func open_chests() -> void:
 	_found = ""
 	_open_service("Chests", "Baús", "Banqueira Odete guarda baús que só a chave certa abre",
 		"Cada baú dá ouro, pó e um item que a sua vocação pode usar. As chaves caem dos chefes das fases.")
-	if ApiClient.chest_rules.is_empty():
-		_show_only(_list, LOADING_TEXT)
-		await ApiClient.refresh_chests()
-		_refresh()
+	_load(ApiClient.refresh_chests, not ApiClient.chest_rules.is_empty())
 
 
 func _fill_list() -> void:
 	var chests: Dictionary = ApiClient.chest_rules.get("chests", {})
 	if chests.is_empty():
-		_show_only(_list, "Não deu para ver os baús. Feche e abra de novo.")
 		return
 	if ItemDatabase.has(_found):
 		var prize := IconCard.for_item(_found)
@@ -36,7 +32,9 @@ func _fill_list() -> void:
 
 
 func _chest_card(kind: String, chest: Dictionary, next_level: int) -> IconCard:
-	var card := IconCard.for_art("chest_%s" % kind, str(chest.get("title", kind)), TITLE_COLORS.get(kind, PixelUI.GOLD))
+	var color: Color = COLORS.get(kind, PixelUI.GOLD)
+	var card := IconCard.for_art("chest_%s" % kind, str(chest.get("title", kind)), color)
+	card.set_outline(color)
 	card.name = "Chest_%s" % kind
 	card.add_text("%s de ouro e %s de pó" % [_range(chest.get("gold", [])), _range(chest.get("dust", []))], IconCard.GOOD, 16)
 	card.add_text(odds_text(chest.get("rarities", {})))

@@ -26,9 +26,6 @@ func _process(_delta: float) -> void:
 		arena_difficulty += 1
 		arena_difficulty_increased.emit(arena_difficulty)
 
-func get_time_elapsed() -> float:
-	return timer.wait_time - timer.time_left
-
 ## The clock brings the boss; only its defeat ends the stage. A stage without a
 ## boss ends with the clock.
 func on_timer_timeout() -> void:
