@@ -5,13 +5,16 @@ import type { PlayerRepository } from "./player.repository.js";
 import type { NewPlayer, Player, PlayerProgress } from "./player.types.js";
 import { starterKit } from "../inventory/bag.js";
 import { GOLD_RULES } from "../gold/gold.service.js";
+import { GM_ACCOUNT_TYPE } from "./gm.js";
 import { writePlayerItems } from "../inventory/player-items.pg-repository.js";
 
 const SELECT_PLAYER = `
   select p.id, p.account_id, p.name, p.level, p.experience, p.vocation_id, v.name as vocation_name,
          p.health, p.healthmax, p.mana, p.manamax, p.maglevel, p.skill_attack, p.skill_defense,
-         p.balance, p.sex, p.town_id, p.server_id, p.current_location_id, p.is_online, p.outfit_name
+         p.balance, p.sex, p.town_id, p.server_id, p.current_location_id, p.is_online, p.outfit_name,
+         a.account_type
     from home_player p
+    left join home_account a on a.id = p.account_id
     left join home_vocation v on v.id = p.vocation_id`;
 
 interface PlayerRow {
@@ -36,6 +39,7 @@ interface PlayerRow {
   current_location_id: number | null;
   is_online: boolean;
   outfit_name: string;
+  account_type: number | null;
 }
 
 function toPlayer(r: PlayerRow): Player {
@@ -61,6 +65,7 @@ function toPlayer(r: PlayerRow): Player {
     currentLocationId: r.current_location_id,
     isOnline: r.is_online,
     outfitName: r.outfit_name,
+    isGm: r.account_type === GM_ACCOUNT_TYPE,
   };
 }
 

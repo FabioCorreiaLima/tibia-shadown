@@ -6,7 +6,7 @@ import { mailerFromEnv } from "./shared/mail/mailer.js";
 
 const env = loadEnv();
 const db = createPool(env.DATABASE_URL);
-const app = await buildApp({ env, db, services: createServices(db, mailerFromEnv(env), env.GM_EMAILS) });
+const app = await buildApp({ env, db, services: createServices(db, mailerFromEnv(env)) });
 
 const shutdown = async () => {
   await app.close();

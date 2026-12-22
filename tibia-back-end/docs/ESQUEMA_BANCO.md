@@ -183,13 +183,17 @@ com a lista dos 51 monstros e 19 chefes do jogo e dos 6 do Inferno de Lich que f
 `home_monster`. No Inferno de Lich, as criaturas dos elementos ficam com `quantity = 0` em
 `home_locationmonster`: aparecem pouco e não soltam itens. Desfazer: `migrations/undo/030_undo.sql`.
 
-**Migração 031** (quatro fases novas, ainda não aplicada no Neon): só linhas novas. Em
+**Migração 031 aplicada** em 2026-12-22 (quatro fases novas): só linhas novas. Em
 `home_location`: `bosque_das_ruinas` (nível 18), `templo_em_ruinas` (60), `terra_dos_mortos`
 (100) e `terra_amaldicoada` (120), 23 fases no total. Em `home_monster`: 6 monstros
 (`cultist`, `cursedcultist`, `darkmage`, `skeletonmage`, `vampire`, `vampirenoble`) e 4 chefes
 (`crimson_archmage`, `temple_prophet`, `vampire_lord`, `flesh_warlock`), 57 monstros e 23
 chefes. Em `home_locationmonster`, quem vive em cada fase; em `home_monsterloot`, o que cada
 um solta, pelas regras da 030. Desfazer: `migrations/undo/031_undo.sql`.
+
+**Migração 032** (conta de GM, ainda não aplicada no Neon): `account_type` passa de 1 para 4
+numa única linha de `home_account`, a da conta do personagem Mestre Shadown. Desfazer:
+`migrations/undo/032_undo.sql`.
 
 ## Como ler
 
@@ -249,7 +253,8 @@ id bigint!, password varchar(128)!, last_login timestamptz, is_superuser bool!, 
 
 ### home_account
 Conta do jogo, uma por usuário (VIP, moedas, telefone). `coins` são as gemas do jogo, divididas
-pelos personagens da conta (migração 026); só mudam junto com uma linha em `home_gold_ledger`. API: auth, gems.
+pelos personagens da conta (migração 026); só mudam junto com uma linha em `home_gold_ledger`. `account_type`: 1 = comum, 4 = GM (testa
+o jogo com tudo aberto). API: auth, gems, players.
 - PK(id); UNIQUE(user_id); user_id -> home_customuser
 ```
 id bigint!, vip_time timestamptz, lastday int!, account_type smallint!, coins int!, coins_transferable int!, tournament_coins int!, creation int!, recruiter int!, user_id bigint!, country_code varchar(5)!, phone_number varchar(15)!, state_code varchar(3)!, notify_on_player_attack bool!, notify_on_pve_end bool!, phone_verified_at timestamptz, verification_code varchar(6)!

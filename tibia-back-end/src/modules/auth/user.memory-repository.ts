@@ -15,10 +15,6 @@ export class InMemoryUserRepository implements UserRepository {
     return this.users.find((u) => u.id === id) ?? null;
   }
 
-  async emailOfAccount(accountId: number): Promise<string | null> {
-    return this.users.find((u) => u.accountId === accountId)?.email ?? null;
-  }
-
   async createUser(user: NewUser): Promise<number> {
     const id = this.nextUserId++;
     this.users.push({ id, ...user, isActive: true, banUntil: null, banReason: null, accountId: null });

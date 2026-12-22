@@ -11,7 +11,6 @@ import { InMemoryUserRepository } from "../src/modules/auth/user.memory-reposito
 import { InMemoryGameStateRepository } from "../src/modules/game-state/game-state.memory-repository.js";
 import { GameStateService } from "../src/modules/game-state/game-state.service.js";
 import { InMemoryPlayerRepository } from "../src/modules/players/player.memory-repository.js";
-import { EmailGmList } from "../src/modules/players/gm.js";
 import { PlayerService } from "../src/modules/players/player.service.js";
 import { InMemoryStageRepository } from "../src/modules/stages/stage.memory-repository.js";
 import { StageService } from "../src/modules/stages/stage.service.js";
@@ -52,11 +51,11 @@ import { WorldService } from "../src/modules/world/world.service.js";
 import type { WorldRepository } from "../src/modules/world/world.repository.js";
 
 /** Builds the real app on top of in-memory repositories. */
-export async function buildTestApp(options: { gmEmails?: string[]; authRateLimit?: number; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository; dailyBoss?: boolean; forgeRoll?: () => number; lootRoll?: (max: number) => number; duelRoll?: (max: number) => number } = {}) {
+export async function buildTestApp(options: { authRateLimit?: number; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository; dailyBoss?: boolean; forgeRoll?: () => number; lootRoll?: (max: number) => number; duelRoll?: (max: number) => number } = {}) {
   const uow = new NoopUnitOfWork();
   const users = new InMemoryUserRepository();
   const playerRepo = new InMemoryPlayerRepository(new Map([[1, "Knight"], [2, "Sorcerer"], [3, "Paladin"], [4, "Druid"]]));
-  const players = new PlayerService(playerRepo, uow, new EmailGmList(options.gmEmails ?? [], (id) => users.emailOfAccount(id)));
+  const players = new PlayerService(playerRepo, uow);
   const stageRepo = new InMemoryStageRepository([
     { id: "dark_forest", title: "Floresta Sombria", description: "", levelRequired: 1, sortOrder: 1, available: true },
     { id: "poison_swamp", title: "Pântano Venenoso", description: "", levelRequired: 35, sortOrder: 2, available: true },
