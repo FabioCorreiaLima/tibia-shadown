@@ -181,6 +181,16 @@ static func merchant_name(merchant: String) -> String:
 	return str(_merchants.get(merchant, {}).get("name", "Mercado"))
 
 
+## The names of the NPCs' shops that sell the item.
+static func sellers(item_id: String) -> Array[String]:
+	_ensure_loaded()
+	var names: Array[String] = []
+	for key in _merchants.keys():
+		if (_merchants[key].get("items", []) as Array).has(item_id):
+			names.append(merchant_name(str(key)))
+	return names
+
+
 ## Every item that any NPC sells, without repeats.
 static func all_stock() -> Array[String]:
 	_ensure_loaded()
@@ -246,6 +256,11 @@ static func max_durability(item_id: String) -> int:
 	return int(get_item(item_id).get("durability", 0))
 
 
+## Dust the forge gets from one of the item; 0 when it can't be dismantled.
+static func dust(item_id: String) -> int:
+	return int(get_item(item_id).get("dust", 0))
+
+
 static func vocation_text(item_id: String) -> String:
 	var vocations: Array = get_item(item_id).get("vocations", [])
 	if vocations.is_empty():
@@ -269,6 +284,8 @@ static func key_stat(item_id: String) -> String:
 		return "Armadura %d" % int(item["armor"])
 	if item.has("bonus"):
 		return str(item["bonus"])
+	if item.has("protection"):
+		return "Proteção %s" % str(item["protection"])
 	return str(item.get("effect", ""))
 
 

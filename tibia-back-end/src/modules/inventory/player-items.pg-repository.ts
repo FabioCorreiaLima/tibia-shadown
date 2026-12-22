@@ -1,6 +1,6 @@
 import type { Db, Queryable } from "../../database/pool.js";
 import { BONUS_LIST, BONUS_ZEROS } from "../../shared/item-bonus.js";
-import { BAG_SLOTS, cloneItems, EQUIPMENT_COLUMNS, type PlayerItems } from "./bag.js";
+import { BAG_SLOTS, cloneItems, EQUIPMENT_COLUMNS, type BagStack, type PlayerItems } from "./bag.js";
 import type { PlayerItemsRepository } from "./player-items.repository.js";
 
 
@@ -8,6 +8,7 @@ import type { PlayerItemsRepository } from "./player-items.repository.js";
 const ITEM_BY_KEY = `(select distinct on (game_key) id, game_key from home_item where game_key is not null order by game_key, id)`;
 
 interface Holders {
+  playerId: number;
   inventoryId: number;
   equipmentId: number;
   slots: number;
@@ -29,21 +30,26 @@ async function holders(q: Queryable, playerId: number, lock: boolean): Promise<H
       `insert into home_equipment (player_id) values ($1)
        on conflict (player_id) do update set player_id = excluded.player_id returning id`, [playerId])).rows[0]!;
   }
-  return { inventoryId: inv.id, equipmentId: eq.id, slots: inv.slots };
+  return { playerId, inventoryId: inv.id, equipmentId: eq.id, slots: inv.slots };
 }
 
 async function read(q: Queryable, h: Holders): Promise<PlayerItems> {
-  const bag = await q.query<{ game_key: string; quantity: number }>(
-    `select i.game_key, x.quantity from home_inventoryitem x join home_item i on i.id = x.item_id
+  const bag = await q.query<{ game_key: string; quantity: number; locked: boolean }>(
+    `select i.game_key, x.quantity,
+            exists (select 1 from home_favoriteinventoryitem f where f.inventory_slot_id = x.id) as locked
+       from home_inventoryitem x join home_item i on i.id = x.item_id
       where x.inventory_id = $1 and i.game_key is not null order by x.inventory_slot, x.id`, [h.inventoryId]);
-  const worn = await q.query<{ game_key: string; quantity: number; slot: string }>(
-    `select i.game_key, x.quantity, x.slot from home_equipmentitem x join home_item i on i.id = x.item_id
+  const worn = await q.query<{ game_key: string; quantity: number; slot: string; locked: boolean }>(
+    `select i.game_key, x.quantity, x.slot,
+            exists (select 1 from home_favoriteequipmentitem f where f.equipment_slot_id = x.id) as locked
+       from home_equipmentitem x join home_item i on i.id = x.item_id
       where x.equipment_id = $1 and i.game_key is not null order by x.id`, [h.equipmentId]);
-  const items: PlayerItems = { slots: h.slots || BAG_SLOTS, bag: [], equipment: {}, ammo: 0 };
-  for (const r of bag.rows) items.bag.push({ id: r.game_key, qty: Number(r.quantity) });
+  const items: PlayerItems = { slots: h.slots || BAG_SLOTS, bag: [], equipment: {}, ammo: 0, lockedSlots: [] };
+  for (const r of bag.rows) items.bag.push({ id: r.game_key, qty: Number(r.quantity), ...(r.locked && { locked: true }) });
   for (const r of worn.rows) {
     if (!(r.slot in EQUIPMENT_COLUMNS)) continue;
     items.equipment[r.slot] = r.game_key;
+    if (r.locked) items.lockedSlots!.push(r.slot);
     if (r.slot === "ammo") items.ammo = Number(r.quantity);
   }
   return items;
@@ -52,14 +58,21 @@ async function read(q: Queryable, h: Holders): Promise<PlayerItems> {
 /** Items of the site have no game_key: the game never shows them, so it never deletes them either. */
 const GAME_ITEM = "item_id in (select id from home_item where game_key is not null)";
 
-/** Writes the whole bag and gear over what the character had. Unknown keys are left out. */
+/**
+ * Writes the whole bag and gear over what the character had. Unknown keys are
+ * left out. A locked item is a favourite of the site; its mark points at the
+ * row, so it is taken off and put back with it.
+ */
 async function write(q: Queryable, h: Holders, items: PlayerItems): Promise<void> {
   const old = (await q.query<{ id: number }>(`select id from home_equipmentitem where equipment_id = $1 and ${GAME_ITEM}`, [h.equipmentId])).rows.map((r) => r.id);
   if (old.length > 0) {
     const cleared = Object.values(EQUIPMENT_COLUMNS).map((c) => `${c} = case when ${c} = any($2::bigint[]) then null else ${c} end`);
     await q.query(`update home_equipment set ${cleared.join(", ")} where id = $1`, [h.equipmentId, old]);
+    await q.query("delete from home_favoriteequipmentitem where equipment_slot_id = any($1::bigint[])", [old]);
     await q.query(`delete from home_equipmentitem where id = any($1::bigint[])`, [old]);
   }
+  await q.query(
+    `delete from home_favoriteinventoryitem where inventory_slot_id in (select id from home_inventoryitem where inventory_id = $1 and ${GAME_ITEM})`, [h.inventoryId]);
   await q.query(`delete from home_inventoryitem where inventory_id = $1 and ${GAME_ITEM}`, [h.inventoryId]);
   if (items.bag.length > 0) {
     await q.query(
@@ -69,6 +82,13 @@ async function write(q: Queryable, h: Holders, items: PlayerItems): Promise<void
          join ${ITEM_BY_KEY} i on i.game_key = u.key`,
       [items.bag.map((s) => s.id), items.bag.map((s) => s.qty), items.bag.map((_, i) => i), h.inventoryId],
     );
+    const locked = items.bag.flatMap((s, i) => (s.locked ? [i] : []));
+    if (locked.length > 0) {
+      await q.query(
+        `insert into home_favoriteinventoryitem (favorited_at, inventory_slot_id, player_id)
+         select now(), x.id, $1 from home_inventoryitem x where x.inventory_id = $2 and x.inventory_slot = any($3::int[]) and x.${GAME_ITEM}`,
+        [h.playerId, h.inventoryId, locked]);
+    }
   }
   const worn = Object.entries(items.equipment).filter(([slot]) => slot in EQUIPMENT_COLUMNS);
   if (worn.length === 0) return;
@@ -83,6 +103,12 @@ async function write(q: Queryable, h: Holders, items: PlayerItems): Promise<void
   if (rows.length === 0) return;
   const sets = rows.map((r, i) => `${EQUIPMENT_COLUMNS[r.slot]} = $${i + 2}`).join(", ");
   await q.query(`update home_equipment set ${sets} where id = $1`, [h.equipmentId, ...rows.map((r) => r.id)]);
+  const kept = rows.filter((r) => items.lockedSlots?.includes(r.slot)).map((r) => r.id);
+  if (kept.length > 0) {
+    await q.query(
+      "insert into home_favoriteequipmentitem (favorited_at, equipment_slot_id, player_id) select now(), id, $1 from unnest($2::bigint[]) as id",
+      [h.playerId, kept]);
+  }
 }
 
 /** Gives a character a bag and gear inside a transaction already open (a new character's starter kit). */
@@ -107,6 +133,16 @@ export class PgPlayerItemsRepository implements PlayerItemsRepository {
       const result = change(items);
       if (JSON.stringify(items) !== before) await write(client, h, items);
       return { items: cloneItems(items), result };
+    });
+  }
+
+  destroy(playerId: number, change: (items: PlayerItems) => BagStack, nameOf: (key: string) => string) {
+    return this.db.transaction(async (client) => {
+      const done = await this.update(playerId, change);
+      await client.query(
+        "insert into home_itemdestroylog (item_name, quantity, destroyed_at, player_id) values ($1, $2, now(), $3)",
+        [nameOf(done.result.id).slice(0, 100), done.result.qty, playerId]);
+      return done;
     });
   }
 }

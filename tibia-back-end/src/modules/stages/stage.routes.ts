@@ -18,6 +18,8 @@ const startBody = z.object({ danger: z.number().int().min(0).max(20).default(0) 
 export async function stageRoutes(app: FastifyInstance, opts: { stages: StageService }) {
   app.get("/stages", async () => ({ items: await opts.stages.list() }));
 
+  app.get("/stages/drops", async () => ({ stages: await opts.stages.drops() }));
+
   app.get("/stages/:stageId/info", async (request) => {
     const { stageId: id } = z.object({ stageId }).parse(request.params);
     return opts.stages.info(id);

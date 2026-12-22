@@ -10,6 +10,11 @@ const unequipBody = z.object({ slot: z.string().min(1).max(20).regex(/^[a-z]+$/)
 const moveBody = z.object({ from: index, to: index });
 const discardBody = z.object({ index, quantity: z.number().int().min(1).max(10_000) });
 
+const lockBody = z.union([
+  z.object({ index, locked: z.boolean() }),
+  z.object({ slot: unequipBody.shape.slot, locked: z.boolean() }),
+]);
+
 /** The bag and gear as the game plays them; each change is checked on the server. */
 export async function playerItemsRoutes(app: FastifyInstance, opts: { items: PlayerItemsService }) {
   app.addHook("preHandler", requireAuth);
@@ -31,6 +36,11 @@ export async function playerItemsRoutes(app: FastifyInstance, opts: { items: Pla
 
   app.post("/players/:id/items/use", async (request) =>
     items.use(...who(request), indexBody.parse(request.body).index));
+
+  app.post("/players/:id/items/lock", async (request) => {
+    const { locked, ...where } = lockBody.parse(request.body);
+    return items.lock(...who(request), where, locked);
+  });
 
   app.post("/players/:id/items/discard", async (request) => {
     const body = discardBody.parse(request.body);

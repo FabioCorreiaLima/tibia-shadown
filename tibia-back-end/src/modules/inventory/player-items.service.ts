@@ -3,7 +3,7 @@ import { AppError } from "../../shared/errors.js";
 import type { ContentService } from "../content/content.service.js";
 import type { PlayerService } from "../players/player.service.js";
 import {
-  addItem, canFit, countOf, equip, itemsView, moveInBag, removeAt, removeItem, unequip, useAt,
+  addItem, canFit, countOf, equip, itemsView, lockAt, lockWorn, moveInBag, removeAt, removeItem, unequip, useAt,
   type BagStack, type ItemCatalog, type PlayerItems,
 } from "./bag.js";
 import type { LootTableItem, LootTableRepository, StageCreature } from "./loot-table.repository.js";
@@ -13,6 +13,7 @@ import type { PlayerItemsRepository } from "./player-items.repository.js";
  * How a stage drops items. Each monster has its own list (home_monsterloot);
  * which items of it can fall follows the level of the stage, not of the
  * character: monsters drop items around it, and the boss drops better ones.
+ * The rare prizes of the highest bosses (migration 033) skip that rule.
  * Migration 030 fills the lists with the same level ranges.
  */
 export const LOOT_RULES = {
@@ -87,14 +88,35 @@ export class PlayerItemsService {
 
   async discard(accountId: number, playerId: number, index: number, quantity: number) {
     await this.players.getOwned(accountId, playerId);
-    const { items, result } = await this.items.update(playerId, (it) => removeAt(it, index, quantity));
-    return { discarded: result, items: itemsView(items) };
+    const { items, result } = await this.destroy(playerId, index, quantity);
+    return { discarded: result, items };
+  }
+
+  /** Locks or frees an item, in the bag or worn. */
+  async lock(accountId: number, playerId: number, where: { index: number } | { slot: string }, locked: boolean) {
+    await this.players.getOwned(accountId, playerId);
+    const { items } = await this.items.update(playerId, (it) =>
+      "slot" in where ? lockWorn(it, where.slot, locked) : lockAt(it, where.index, locked));
+    return itemsView(items);
   }
 
   // --- For other services (ownership already checked) -----------------------
 
   load(playerId: number) {
     return this.items.load(playerId);
+  }
+
+  /**
+   * Takes an item out of the bag for good and records it. With `expected`, only
+   * if that is the item there: the bag may have changed since the player looked.
+   */
+  async destroy(playerId: number, index: number, quantity: number, expected?: string) {
+    const catalog = await this.catalog();
+    const { items, result } = await this.items.destroy(playerId, (it) => {
+      if (expected !== undefined && it.bag[index]?.id !== expected) throw new AppError("The bag changed", 409, "ITEM_NOT_IN_BAG");
+      return removeAt(it, index, quantity);
+    }, (key) => catalog[key]?.name ?? key);
+    return { items: itemsView(items), result };
   }
 
   /** Throws unless all of these fit in the bag now. */
@@ -115,7 +137,9 @@ export class PlayerItemsService {
   async take(playerId: number, wanted: BagStack[]) {
     const { items } = await this.items.update(playerId, (it) => {
       for (const { id, qty } of wanted) {
-        if (!removeItem(it, id, qty)) throw new AppError(`Missing ${qty} ${id}`, 422, "ITEM_NOT_IN_BAG");
+        if (removeItem(it, id, qty)) continue;
+        if (countOf(it, id) >= qty) throw new AppError(`${id} is locked`, 422, "ITEM_LOCKED");
+        throw new AppError(`Missing ${qty} ${id}`, 422, "ITEM_NOT_IN_BAG");
       }
     });
     return itemsView(items);
@@ -214,10 +238,12 @@ export class PlayerItemsService {
     const range = creature.boss ? LOOT_RULES.bossLevels : LOOT_RULES.monsterLevels;
     const stageLevel = Math.max(1, stage.levelRequired);
     const level = (i: LootTableItem) => catalog[i.id]!.level || 1;
-    const reachable = creature.items.filter((i) => catalog[i.id] && i.weight > 0 && level(i) <= stageLevel + range.above);
+    const known = creature.items.filter((i) => catalog[i.id] && i.weight > 0);
+    const prizes = known.filter((i) => i.anyLevel);
+    const reachable = known.filter((i) => !i.anyLevel && level(i) <= stageLevel + range.above);
     const near = reachable.filter((i) => level(i) >= stageLevel - range.below);
     // Few items around this level (or none): take whatever is below it.
-    return near.length > 0 ? near : reachable;
+    return [...(near.length > 0 ? near : reachable), ...prizes];
   }
 
   /** One of these at random, the heavier the likelier; null when there are none. */

@@ -83,12 +83,55 @@ describe.skipIf(!SERVER)("with a real database", () => {
     const mine = ["", "/daily-tasks", "/enchantments", "/forge", "/outfits", "/equipment", "/inventory", "/items", "/gold", "/gems", "/state", "/duels",
       "/ranking", "/spells", "/market", "/guild", "/stages", "/stages/danger", "/daily-boss", "/loyalty", "/training"].map((path) => `/players/${p.id}${path}`);
     const shared = ["/auth/me", "/players", "/cities", "/content", "/content/version", "/monsters", "/npcs", "/items", "/items/types", "/spells", "/vocations",
-      "/servers", "/locations", "/guilds", "/market", "/ranking", "/duels", "/events", "/daily-creature", "/stages", "/stages/dark_forest/info",
+      "/servers", "/locations", "/guilds", "/market", "/ranking", "/duels", "/events", "/daily-creature", "/stages", "/stages/drops", "/stages/dark_forest/info",
       "/stages/dark_forest/leaderboard", "/health"];
     for (const url of [...mine, ...shared]) {
       const res = await call(p.token, "GET", url);
       expect(`${url} ${res.status}`).toBe(`${url} 200`);
     }
+  });
+
+  it("has a source for every item: a shop, a monster or a boss", async () => {
+    const p = await newPlayer();
+    const { items, merchants } = (await call(p.token, "GET", "/content")).body;
+    const { stages } = (await call(p.token, "GET", "/stages/drops")).body;
+    const sources = new Set<string>([
+      ...Object.values(merchants as Record<string, { items: string[] }>).flatMap((m) => m.items),
+      ...stages.flatMap((s: { monsters: { items: string[] }[]; boss: string[] }) => [...s.boss, ...s.monsters.flatMap((m) => m.items)]),
+    ]);
+    expect(Object.keys(items).length).toBeGreaterThan(300);
+    expect(Object.keys(items).filter((id) => !sources.has(id))).toEqual([]);
+    expect([...sources].filter((id) => !items[id])).toEqual([]);
+  });
+
+  it("locks, dismantles and forges on the site's own tables", async () => {
+    const p = await newPlayer();
+    const url = (path: string) => `/players/${p.id}/${path}`;
+    const count = async (sql: string) => (await db.query<{ n: number }>(`select count(*)::int as n from ${sql} where player_id = $1`, [p.id])).rows[0]!.n;
+    let bag = (await call(p.token, "GET", url("items"))).body.bag as { id: string; locked?: boolean }[];
+    const at = (id: string) => bag.findIndex((s) => s.id === id);
+    await call(p.token, "POST", url("items/lock"), { index: at("escudo_basico"), locked: true });
+    await call(p.token, "POST", url("items/lock"), { slot: "weapon", locked: true });
+    // Both marks stay when the rows are written again.
+    const moved = (await call(p.token, "POST", url("items/move"), { from: at("escudo_basico"), to: 0 })).body;
+    expect(moved.bag[0]).toEqual({ id: "escudo_basico", qty: 1, locked: true });
+    expect(moved.equipment_locked).toEqual(["weapon"]);
+    expect(await count("home_favoriteinventoryitem")).toBe(1);
+    expect(await count("home_favoriteequipmentitem")).toBe(1);
+    expect((await call(p.token, "POST", url("forge/dismantle"), { index: 0, item: "escudo_basico", quantity: 1 })).body.error).toBe("ITEM_LOCKED");
+
+    bag = moved.bag;
+    const arrows = await call(p.token, "POST", url("forge/dismantle"), { index: at("flecha_basica"), item: "flecha_basica", quantity: 10 });
+    expect(arrows.body).toMatchObject({ gained: 50, dust: 50 });
+    expect((await db.query("select item_name, quantity from home_itemdestroylog where player_id = $1", [p.id])).rows).toEqual([{ item_name: "Flecha Básica", quantity: 10 }]);
+    expect((await call(p.token, "POST", url("forge"), { item: "espada_basica" })).body).toMatchObject({ success: true, spentDust: 20, dust: 30 });
+    expect((await call(p.token, "GET", url("forge"))).body.dust).toBe(30);
+
+    // Five taps at once destroy it once.
+    const twice = await Promise.all([1, 2, 3, 4, 5].map(() =>
+      call(p.token, "POST", url("forge/dismantle"), { index: at("capacete_basico"), item: "capacete_basico", quantity: 1 })));
+    expect(twice.filter((r) => r.status === 200)).toHaveLength(1);
+    expect((await call(p.token, "GET", url("forge"))).body.dust).toBe(35);
   });
 
   it("pays a hunt once, however many times its end arrives", async () => {
@@ -189,6 +232,7 @@ describe.skipIf(!SERVER)("with a real database", () => {
     const buys = await Promise.all([1, 2, 3].map(() => call(p.token, "POST", `/players/${p.id}/outfits/buy`, { outfit: outfit.game_key })));
     expect(buys.filter((b) => b.status === 200)).toHaveLength(1);
     expect((await call(p.token, "GET", `/players/${p.id}/gems`)).body.gems).toBe(1_000 - outfit.price_gems);
+    await db.query("update home_player set dust = 100 where id = $1", [p.id]);
     const { equipment } = (await call(p.token, "GET", `/players/${p.id}/items`)).body as { equipment: Record<string, string> };
     const forged = await call(p.token, "POST", `/players/${p.id}/forge`, { item: equipment.weapon });
     expect(forged.status).toBe(200);

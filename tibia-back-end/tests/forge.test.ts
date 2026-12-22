@@ -1,3 +1,4 @@
+import type { InMemoryDustRepository } from "../src/modules/forge/dust.memory-repository.js";
 import { InMemoryPlayerItemsRepository } from "../src/modules/inventory/player-items.memory-repository.js";
 import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
@@ -19,12 +20,13 @@ const item = (extra: Record<string, unknown>) => ({
 async function setup(rolls: number[]) {
   const content = new InMemoryContentRepository({
     version: 1,
-    items: [["sword_rusty", item({ attack: 10 }) as never], ["potion_health", item({ type: "potion", slot: "" }) as never]],
+    items: [["sword_rusty", item({ attack: 10, dust: 5 }) as never], ["potion_health", item({ type: "potion", slot: "" }) as never]],
     merchants: [],
   });
   let i = 0;
   let itemsRepo!: InMemoryPlayerItemsRepository;
-  ({ app, gold, itemsRepo } = await buildTestApp({ content, forgeRoll: () => rolls[i++ % rolls.length] }));
+  let dustRepo!: InMemoryDustRepository;
+  ({ app, gold, itemsRepo, dustRepo } = await buildTestApp({ content, forgeRoll: () => rolls[i++ % rolls.length] }));
   const reg = await app.inject({
     method: "POST", url: "/auth/register",
     payload: { email: "forja@example.com", password: "senha123", name: "Fabio", character: { name: "Ferreiro", vocation: "Knight" } },
@@ -33,9 +35,10 @@ async function setup(rolls: number[]) {
   const playerId = (await app.inject({ method: "GET", url: "/players", headers: auth(token) })).json().items[0].id as number;
   // Enough gold for +1, +2 and +3 (300 + 600 + 1200 = 2100), not for +4 (2000 more).
   await gold.grant(playerId, STARTING_GOLD, "from_save", "test");
+  await dustRepo.grant(playerId, 1000, "dismantle", null);
   // The forge works on what is worn: the rusty sword, with a spare one in the bag.
   itemsRepo.byPlayer.set(playerId, { slots: 20, bag: [{ id: "sword_rusty", qty: 1 }], equipment: { weapon: "sword_rusty" }, ammo: 0 });
-  return { token, base: `/players/${playerId}/forge`, itemsRepo, playerId };
+  return { token, base: `/players/${playerId}/forge`, itemsRepo, dustRepo, playerId };
 }
 
 describe("forge", () => {
@@ -56,6 +59,31 @@ describe("forge", () => {
     const status = (await app.inject({ method: "GET", url: base, headers: auth(token) })).json();
     expect(status.upgrades).toEqual([{ itemKey: "sword_rusty", tier: 2 }]);
     expect(status.rules.maxTier).toBe(5);
+  });
+
+  it("turns bag items into dust, spends it on every try and records what was destroyed", async () => {
+    const { token, base, itemsRepo, dustRepo, playerId } = await setup([0]);
+    await dustRepo.spend(playerId, 990, "forge", null);
+    const post = (url: string, payload: object) => app.inject({ method: "POST", url, headers: auth(token), payload });
+    const poor = await post(base, { item: "sword_rusty" });
+    expect(poor.json().error).toBe("NOT_ENOUGH_DUST");
+    // The gold of the refused try came back with it.
+    expect(await gold.balance(playerId)).toBe(STARTING_GOLD);
+
+    itemsRepo.byPlayer.set(playerId, {
+      slots: 20, bag: [{ id: "potion_health", qty: 1 }, { id: "sword_rusty", qty: 1, locked: true }, { id: "sword_rusty", qty: 2 }],
+      equipment: { weapon: "sword_rusty" }, ammo: 0,
+    });
+    const dismantle = (index: number, item: string, quantity = 1) => post(`${base}/dismantle`, { index, item, quantity });
+    expect((await dismantle(0, "potion_health")).json().error).toBe("NO_DUST");
+    expect((await dismantle(1, "sword_rusty")).json().error).toBe("ITEM_LOCKED");
+    // The game thought a sword was there, but the bag changed.
+    expect((await dismantle(0, "sword_rusty")).statusCode).toBe(409);
+    const done = (await dismantle(2, "sword_rusty", 2)).json();
+    expect(done).toMatchObject({ gained: 10, dust: 20 });
+    expect(done.items.bag).toEqual([{ id: "potion_health", qty: 1 }, { id: "sword_rusty", qty: 1, locked: true }]);
+    expect(itemsRepo.destroyed).toEqual([{ playerId, name: "x", qty: 2 }]);
+    expect((await post(base, { item: "sword_rusty" })).json()).toMatchObject({ success: true, spentDust: 20, dust: 0 });
   });
 
   it("refuses unknown items, items that can't be forged and tries without gold", async () => {

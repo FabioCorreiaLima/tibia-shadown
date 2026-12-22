@@ -107,7 +107,10 @@ func _show_server_loot(loot: Array, lost: int) -> void:
 	_loot_box.add_child(PixelUI.make_label("Espólio guardado na mochila", 15, PixelUI.GOLD, true))
 	var materials := items.filter(_is_material)
 	for entry: Dictionary in items.filter(func(entry: Dictionary) -> bool: return not _is_material(entry)) + materials:
-		_loot_box.add_child(ItemCard.listing(str(entry["id"]), int(entry.get("qty", 1)), "", false, Callable()))
+		var item_id := str(entry["id"])
+		var card: Array[Control] = []
+		card.append(ItemCard.listing(item_id, int(entry.get("qty", 1)), "", false, func() -> void: ItemInfo.toggle(card[0], item_id)))
+		_loot_box.add_child(card[0])
 	if lost > 0:
 		var text := "1 item ficou para trás: a mochila encheu." if lost == 1 else "%d itens ficaram para trás: a mochila encheu." % lost
 		_loot_box.add_child(PixelUI.make_label(text, 14, PixelUI.MUTED_TEXT, true))

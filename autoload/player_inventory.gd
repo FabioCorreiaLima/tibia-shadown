@@ -12,6 +12,9 @@ var bag: Array = []
 var equipment: Dictionary = {}
 ## How many arrows or bolts are in the ammo slot.
 var ammo_count := 0
+## Slots whose worn item is locked. In the bag the mark is the entry's "locked".
+## A locked item can be worn and used, but not dropped, dismantled, sold or spent.
+var equipment_locked: Array = []
 
 
 func _ready() -> void:
@@ -28,13 +31,15 @@ func apply_server_view(view: Dictionary) -> void:
 		# An item this version doesn't know keeps its place: the bag changes
 		# sent to the server point at places.
 		if entry is Dictionary:
-			bag.append({"id": str(entry.get("id", "")), "qty": int(entry.get("qty", 1))})
+			bag.append(_stack(str(entry.get("id", "")), int(entry.get("qty", 1)), entry.get("locked") == true))
 	equipment = {}
 	var worn: Variant = view.get("equipment", {})
 	if worn is Dictionary:
 		for slot in worn:
 			if ItemDatabase.has(str(worn[slot])):
 				equipment[str(slot)] = str(worn[slot])
+	var locks: Variant = view.get("equipment_locked", [])
+	equipment_locked = locks if locks is Array else []
 	ammo_count = int(view.get("ammo_count", 0)) if equipment.has("ammo") else 0
 	changed.emit()
 
@@ -62,6 +67,23 @@ func count_of(item_id: String) -> int:
 		if entry["id"] == item_id:
 			total += int(entry["qty"])
 	return total
+
+
+## How many can be sold or spent: the locked ones stay.
+func count_free(item_id: String) -> int:
+	var total := 0
+	for entry in bag:
+		if entry["id"] == item_id and not is_locked(entry):
+			total += int(entry["qty"])
+	return total
+
+
+func is_locked(entry: Dictionary) -> bool:
+	return entry.get("locked", false) == true
+
+
+static func _stack(item_id: String, qty: int, locked: bool) -> Dictionary:
+	return {"id": item_id, "qty": qty, "locked": true} if locked else {"id": item_id, "qty": qty}
 
 
 ## Sum of attack, defense and armor of everything worn that the current
@@ -147,7 +169,7 @@ func can_fit(item_id: String, qty: int = 1) -> bool:
 
 # ---------------------------------------------------------------- changes
 func remove_at(index: int, qty: int = 1) -> void:
-	if index < 0 or index >= bag.size():
+	if index < 0 or index >= bag.size() or is_locked(bag[index]):
 		return
 	_remove_at_local(index, qty)
 	_tell_server("discard", {"index": index, "quantity": qty})
@@ -159,6 +181,48 @@ func _remove_at_local(index: int, qty: int) -> void:
 	if int(entry["qty"]) <= 0:
 		bag.remove_at(index)
 	changed.emit()
+
+
+## Locks or frees the item at this place of the bag.
+func lock_bag(index: int, on: bool) -> void:
+	if index < 0 or index >= bag.size():
+		return
+	bag[index] = _stack(bag[index]["id"], int(bag[index]["qty"]), on)
+	changed.emit()
+	_tell_server("lock", {"index": index, "locked": on})
+
+
+func lock_worn(slot: String, on: bool) -> void:
+	if equipped(slot).is_empty():
+		return
+	_set_slot_lock(slot, on)
+	changed.emit()
+	_tell_server("lock", {"slot": slot, "locked": on})
+
+
+## Returns how the slot was before.
+func _set_slot_lock(slot: String, on: bool) -> bool:
+	var was := equipment_locked.has(slot)
+	equipment_locked.erase(slot)
+	if on:
+		equipment_locked.append(slot)
+	return was
+
+
+## Destroys the whole stack for its dust. Only the server does it: returns
+## {gained, error}, with an empty error when it worked.
+func dismantle_at(index: int) -> Dictionary:
+	if index < 0 or index >= bag.size():
+		return {"gained": 0, "error": "Item não encontrado."}
+	var entry: Dictionary = bag[index]
+	# Changes still on their way may move the bag; wait and check it is the same item.
+	await ApiClient.items_idle()
+	if index >= bag.size() or bag[index]["id"] != entry["id"] or int(bag[index]["qty"]) != int(entry["qty"]):
+		return {"gained": 0, "error": ErrorText.of("ITEM_NOT_IN_BAG")}
+	var result: Dictionary = await ApiClient.dismantle_item(index, entry["id"], int(entry["qty"]))
+	if not result.get("ok", false):
+		return {"gained": 0, "error": str(result.error)}
+	return {"gained": int(result.data.get("gained", 0)), "error": ""}
 
 
 ## Moves the bag item at `index` into its slot, swapping out whatever was worn.
@@ -174,9 +238,10 @@ func equip_from_bag(index: int) -> String:
 		return problem
 	var previous := equipped(slot)
 	var qty := int(bag[index]["qty"])
+	var was_locked := _set_slot_lock(slot, is_locked(bag[index]))
 	bag.remove_at(index)
 	if not previous.is_empty():
-		bag.insert(index, {"id": previous, "qty": ammo_count if slot == "ammo" else 1})
+		bag.insert(index, _stack(previous, ammo_count if slot == "ammo" else 1, was_locked))
 	equipment[slot] = item_id
 	if slot == "ammo":
 		ammo_count = qty
@@ -203,7 +268,7 @@ func unequip(slot: String) -> String:
 	if is_full():
 		return "A bolsa está cheia."
 	equipment.erase(slot)
-	bag.append({"id": item_id, "qty": ammo_count if slot == "ammo" else 1})
+	bag.append(_stack(item_id, ammo_count if slot == "ammo" else 1, _set_slot_lock(slot, false)))
 	if slot == "ammo":
 		ammo_count = 0
 	changed.emit()

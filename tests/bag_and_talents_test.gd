@@ -45,8 +45,43 @@ func _bag() -> void:
 	_check(root.find_child("ConfirmYes", true, false) != null, "dropping asks first")
 	_press(screen, "ConfirmYes")
 	_check(inventory.bag.size() == 1 and screen._selection.is_empty(), "the whole stack is dropped")
+	_locks_and_taps(screen, inventory)
 	screen.queue_free()
 	await process_frame
+
+
+## One tap opens an item, another closes it; a locked item can't be destroyed.
+func _locks_and_taps(screen: Node, inventory: Node) -> void:
+	inventory.bag = [{"id": "escudo_basico", "qty": 1}, {"id": "potion_health", "qty": 1}]
+	inventory.equipment = {}
+	screen._selection = {}
+	screen._refresh()
+	_press(screen, "BagSlot0")
+	_check(screen.find_child("DropButton", true, false) != null, "a tap opens the item")
+	_press(screen, "BagSlot0")
+	_check(screen._selection.is_empty(), "a second tap closes it")
+	_press(screen, "BagSlot0")
+	inventory.lock_bag(0, true)
+	screen._refresh()
+	_check(_last(screen, "DropButton").disabled and _last(screen, "DismantleButton").disabled, "a locked item can't be dropped or dismantled")
+	_check(screen._bag_slots[0].locked and not screen._bag_slots[1].locked, "the padlock shows on the locked item")
+	inventory.remove_at(0, 1)
+	_check(inventory.bag.size() == 2 and inventory.count_free("escudo_basico") == 0, "the locked item stays")
+	inventory.equip_from_bag(0)
+	_check(inventory.equipment_locked == ["shield"], "the lock goes with the item")
+	inventory.unequip("shield")
+	_check(inventory.equipment_locked.is_empty() and inventory.is_locked(inventory.bag[-1]), "and comes back with it")
+	inventory.lock_bag(1, false)
+	screen._selection = {"kind": "bag", "index": 1}
+	screen._refresh()
+	_last(screen, "DismantleButton").pressed.emit()
+	_check(root.find_child("ConfirmYes", true, false) != null, "dismantling asks first")
+	root.find_child("ConfirmDialog", true, false).free()
+
+
+## The newest one: the card it replaced leaves the tree at the end of the frame.
+func _last(screen: Node, button_name: String) -> Button:
+	return screen._detail_holder.get_child(-1).find_child(button_name, true, false)
 
 
 func _talents() -> void:

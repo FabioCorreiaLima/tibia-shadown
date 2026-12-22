@@ -112,6 +112,7 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
 | GET | /players/:id/equipment | sim | equipamento |
 | GET | /players/:id/spells | sim | magias aprendidas |
 | GET | /players/:id/stages | sim | progresso nas fases |
+| GET | /stages/drops | não | o que cada monstro e chefe solta em cada fase, para o catálogo de itens |
 | GET | /stages/:stageId/info | não | tempo, ganhos e itens possíveis da fase, com a chance de cada um |
 | POST | /players/:id/stages/:stageId/start | sim | começa uma partida e devolve o `runId`; o servidor marca a hora. Dentro da mesma fase no mundo online, devolve a partida que já está aberta |
 | POST | /players/:id/stages/:stageId/runs | sim | encerra a partida com `{runId, cleared, kills}`; tempo, pontos e itens (`loot`, `lootLost`, `items`) vêm do servidor |
@@ -270,6 +271,8 @@ que se roda à mão.
 | 030 | `home_monsterloot`: o que cada monstro e chefe solta; os 6 monstros que faltavam |
 | 031 | quatro fases novas, com 6 monstros, 4 chefes e o que cada um solta |
 | 032 | a conta do personagem Mestre Shadown vira GM (`account_type` 4) |
+| 033 | as lojas vendem mais 26 itens e os chefes das fases 100 e 120 soltam, raramente, os 78 que não tinham de onde vir |
+| 034 | `home_player.dust`: o pó dos itens desmanchados, gasto na forja |
 
 ### Render com o Blueprint (recomendado)
 

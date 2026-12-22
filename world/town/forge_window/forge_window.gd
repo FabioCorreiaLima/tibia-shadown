@@ -22,7 +22,7 @@ func forge_candidates() -> Array:
 
 func open_forge() -> void:
 	_open_service("Forge", "Forja", "Ferreira Tália sobe o nível do que você veste",
-		"Cada nível dá %d%% a mais de ataque, defesa e armadura do item. Se a forja falhar, o item fica como estava e o ouro é gasto." % _bonus_percent())
+		"Cada nível dá %d%% a mais de ataque, defesa e armadura do item. Se a forja falhar, o item fica como estava, e o ouro e o pó são gastos. Desmanche itens na mochila para ganhar pó." % _bonus_percent())
 
 
 ## What each level adds, by the server's rule.
@@ -32,10 +32,15 @@ func _bonus_percent() -> int:
 
 func _fill_list() -> void:
 	var candidates := forge_candidates()
+	var dust := PixelUI.make_label("Seu pó: %d" % ApiClient.dust, 15, PixelUI.GOLD, false)
+	dust.name = "ForgeDust"
 	if candidates.is_empty():
 		_show_only(_list, "Vista uma arma ou armadura para forjar.")
+	_list.add_child(PixelUI.with_icon("dust", dust))
 	for entry: Dictionary in candidates:
-		_list.add_child(_make_row("%s +%d" % [entry["name"], entry["tier"]], 15, _forge_button(entry)))
+		var row := _make_row("%s +%d" % [entry["name"], entry["tier"]], 15, _forge_button(entry))
+		ItemInfo.add_slot(row, str(entry["id"]))
+		_list.add_child(row)
 
 
 func _forge_button(entry: Dictionary) -> Button:
@@ -48,7 +53,9 @@ func _forge_button(entry: Dictionary) -> Button:
 	if tier >= mini(int(rules.get("maxTier", 5)), mini(costs.size(), chances.size())):
 		button.disabled = true
 		return button
-	button.text = "Forjar: %d ouro, %d%%" % [int(costs[tier]), int(chances[tier])]
+	var dust: Array = rules.get("dust", [])
+	var needs_dust := int(dust[tier]) if tier < dust.size() else 0
+	button.text = "Forjar: %d ouro, %s%d%%" % [int(costs[tier]), "%d pó, " % needs_dust if needs_dust > 0 else "", int(chances[tier])]
 	PixelUI.add_price_icon(button, "gold")
 	button.pressed.connect(_on_forge_pressed.bind(entry, button))
 	return button

@@ -27,6 +27,7 @@ import { InMemoryOutfitRepository } from "../src/modules/outfits/outfit.memory-r
 import { OutfitService } from "../src/modules/outfits/outfit.service.js";
 import { InMemoryLoyaltyRepository } from "../src/modules/loyalty/loyalty.memory-repository.js";
 import { LoyaltyService } from "../src/modules/loyalty/loyalty.service.js";
+import { InMemoryDustRepository } from "../src/modules/forge/dust.memory-repository.js";
 import { InMemoryForgeRepository } from "../src/modules/forge/forge.memory-repository.js";
 import { ForgeService } from "../src/modules/forge/forge.service.js";
 import { InMemoryMarketRepository } from "../src/modules/market/market.memory-repository.js";
@@ -86,6 +87,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const content = new ContentService(options.content ?? new InMemoryContentRepository());
   const goldRepo = new InMemoryGoldRepository(options.clock);
   const itemsRepo = new InMemoryPlayerItemsRepository();
+  const dustRepo = new InMemoryDustRepository();
   const forgeRepo = new InMemoryForgeRepository();
   const enchantmentRepo = new InMemoryEnchantmentRepository();
   const marketRepo = new InMemoryMarketRepository(async (id) => (await playerRepo.findById(id))?.name ?? `#${id}`, options.clock);
@@ -99,7 +101,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const playerItems = new PlayerItemsService(itemsRepo, players, content, lootTables, options.lootRoll);
   const gold = new GoldService(goldRepo, players, content, playerItems, uow, options.clock);
   const gameStates = new InMemoryGameStateRepository();
-  const forge = new ForgeService(forgeRepo, players, gold, content, playerItems, uow, options.forgeRoll);
+  const forge = new ForgeService(forgeRepo, players, gold, dustRepo, content, playerItems, uow, options.forgeRoll);
   // One world and no cities, enough for the game's world list.
   const worldRepo: WorldRepository = {
     listServers: async () => [{ id: 1, name: "Shadown", status: "online", createdAt: new Date(0), recordPlayersOnline: 0 }],
@@ -119,7 +121,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const outfitRepo = new InMemoryOutfitRepository(playerRepo.players);
   const outfits = new OutfitService(outfitRepo, players, gems, uow);
   const dailyCreature = new DailyCreatureService(new InMemoryDailyCreatureRepository(), lootTables, options.clock);
-  stores.push(users, playerRepo, stageRepo, gemRepo, goldRepo, itemsRepo, marketRepo, forgeRepo, enchantmentRepo, guildRepo,
+  stores.push(users, playerRepo, stageRepo, gemRepo, goldRepo, dustRepo, itemsRepo, marketRepo, forgeRepo, enchantmentRepo, guildRepo,
     dailyTaskRepo, trainingRepo, duelRepo, loyaltyRepo, outfitRepo);
   const services: AppServices = {
     uow,
@@ -159,5 +161,5 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     services,
     clock: options.clock,
   });
-  return { app, players, stages: services.stages, lootTables, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, forgeRepo, enchantmentRepo, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, duelRepo, duels, loyaltyRepo, marketRepo };
+  return { app, players, stages: services.stages, lootTables, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, forgeRepo, dustRepo, enchantmentRepo, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, duelRepo, duels, loyaltyRepo, marketRepo };
 }

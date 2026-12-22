@@ -30,6 +30,8 @@ export const DANGER_RULES = {
   gemsPerLevel: 2,
 } as const;
 
+const DROPS_TTL_MS = 5 * 60_000;
+
 export interface StageDeps {
   stages: StageRepository;
   players: PlayerService;
@@ -62,6 +64,7 @@ export class StageService {
   private readonly plans = new LootPlans();
   /** The run each character has open from the online world. */
   private readonly onlineRuns = new Map<number, string>();
+  private allDrops: { at: number; stages: ReturnType<StageService["readDrops"]> } | null = null;
 
   constructor(private readonly deps: StageDeps) {
     this.stages = deps.stages;
@@ -202,6 +205,29 @@ export class StageService {
       firstClearGems: GEM_RULES.firstClear,
       loot: await this.deps.items.possibleLoot(stage),
     };
+  }
+
+  /** Who drops what in every stage, for the item catalogue of the game. Kept for a while: it reads every list. */
+  async drops() {
+    if (!this.allDrops || this.now() - this.allDrops.at > DROPS_TTL_MS) {
+      this.allDrops = { at: this.now(), stages: this.readDrops() };
+      this.allDrops.stages.catch(() => { this.allDrops = null; });
+    }
+    return this.allDrops.stages;
+  }
+
+  private async readDrops() {
+    const stages = [];
+    for (const stage of await this.stages.list()) {
+      if (!stage.available) continue;
+      const { monsters, boss } = await this.deps.items.possibleLoot(stage);
+      stages.push({
+        stageId: stage.id,
+        monsters: monsters.creatures.map((c) => ({ name: c.name, items: c.items.map((i) => i.id) })),
+        boss: [...boss.materials, ...boss.items.map((i) => i.id)],
+      });
+    }
+    return stages;
   }
 
   async leaderboard(stageId: string, limit = 20) {
