@@ -1,14 +1,15 @@
 import { randomInt } from "node:crypto";
 import type { UnitOfWork } from "../../database/unit-of-work.js";
+import { indexAt } from "../../shared/chance.js";
 import { AppError } from "../../shared/errors.js";
-import { gameDay, nextGameDay } from "../../shared/game-day.js";
+import { gameDay } from "../../shared/game-day.js";
 import type { DustRepository } from "../forge/dust.repository.js";
 import type { GemService } from "../gems/gem.service.js";
 import type { GoldService } from "../gold/gold.service.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { PlayerService } from "../players/player.service.js";
 import { experienceForLevel } from "../stages/run-experience.js";
-import { ROULETTE_RULES, sliceAt, type RoulettePrize, type RouletteWheel } from "./roulette-rules.js";
+import { ROULETTE_RULES, type RoulettePrize, type RouletteWheel } from "./roulette-rules.js";
 
 /** What a slice is worth to one character. */
 export interface PrizeView {
@@ -34,15 +35,13 @@ export class RouletteService {
   /** The wheels, with each prize as this character would get it, and the spins left today. */
   async view(accountId: number, playerId: number) {
     const player = await this.players.getOwned(accountId, playerId);
-    const now = this.clock();
-    const used = await this.usedSpins(playerId, gameDay(now));
+    const used = await this.usedSpins(playerId, gameDay(this.clock()));
     return {
       wheels: Object.fromEntries(Object.entries(ROULETTE_RULES.wheels).map(([key, wheel]) => [key, {
         title: wheel.title, cost: wheel.cost, prizes: wheel.prizes.map((p) => prizeFor(p, player.level)),
       }])),
       spinsPerDay: ROULETTE_RULES.spinsPerDay,
       spinsLeft: Math.max(0, ROULETTE_RULES.spinsPerDay - used),
-      nextAt: nextGameDay(now).toISOString(),
     };
   }
 
@@ -59,7 +58,7 @@ export class RouletteService {
       await this.assertPrizesFit(playerId, wheel);
       const ref = `${day}#${used + 1}`;
       await this.gold.spend(playerId, wheel.cost, "roulette", ref, "A spin");
-      const slice = sliceAt(wheel.prizes, this.roll(100));
+      const slice = indexAt(wheel.prizes.map((p) => p.chance), this.roll(100));
       const { level } = await this.players.load(playerId);
       const prize = prizeFor(wheel.prizes[slice]!, level);
       const given = await this.give(playerId, prize, ref);

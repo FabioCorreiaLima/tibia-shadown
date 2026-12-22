@@ -1,4 +1,5 @@
 import { randomInt } from "node:crypto";
+import { indexAt } from "../../shared/chance.js";
 import { AppError } from "../../shared/errors.js";
 import type { ContentService } from "../content/content.service.js";
 import { CHEST_RULES, keyOfStage } from "../chests/chest-rules.js";
@@ -317,12 +318,8 @@ export class PlayerItemsService {
   private pick<T extends { weight: number }>(pool: T[]): T | null {
     if (pool.length === 0) return null;
     // Whole steps of 1/1000 keep the roll an integer.
-    let left = this.roll(Math.round(sumWeights(pool) * 1000)) / 1000;
-    for (const entry of pool) {
-      left -= entry.weight;
-      if (left < 0) return entry;
-    }
-    return pool[pool.length - 1]!;
+    const point = this.roll(Math.round(sumWeights(pool) * 1000)) / 1000;
+    return pool[indexAt(pool.map((entry) => entry.weight), point)]!;
   }
 
   private between(min: number, max: number): number {

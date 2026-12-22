@@ -99,7 +99,7 @@ var enchantment_rules: Dictionary = {}
 var bank: Dictionary = {}
 ## The chests of the banker, from GET /chests.
 var chest_rules: Dictionary = {}
-## The roulette, from GET /players/:id/roulette: {wheels, spinsPerDay, spinsLeft, nextAt}.
+## The roulette, from GET /players/:id/roulette: {wheels, spinsPerDay, spinsLeft}.
 var roulette: Dictionary = {}
 ## Outfits (home_outfit): the catalog, the keys the character owns and the key
 ## they wear ("" or "aventureiro" is the free adventurer's outfit).

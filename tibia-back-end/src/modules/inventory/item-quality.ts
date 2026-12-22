@@ -1,3 +1,4 @@
+import { indexAt } from "../../shared/chance.js";
 import type { ContentItem } from "../content/content.repository.js";
 
 /** Rarities a piece of equipment can have, from the lowest. */
@@ -55,8 +56,7 @@ export function canHaveQuality(item: ContentItem | undefined): boolean {
 export function rollQuality(item: ContentItem | undefined, luck: number, roll: Roll): Quality | undefined {
   if (!canHaveQuality(item)) return undefined;
   const weights = weightsOf(luck);
-  let left = roll(weights.reduce((sum, w) => sum + w, 0));
-  const rank = weights.findIndex((w) => (left -= w) < 0);
+  const rank = indexAt(weights, roll(weights.reduce((sum, w) => sum + w, 0)));
   return qualityOf(item!, RARITIES[rank]!, roll);
 }
 

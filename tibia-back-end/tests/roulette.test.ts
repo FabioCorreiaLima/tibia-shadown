@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { CHEST_RULES, chestItems } from "../src/modules/chests/chest-rules.js";
 import { InMemoryContentRepository } from "../src/modules/content/content.memory-repository.js";
 import type { ContentItem } from "../src/modules/content/content.repository.js";
-import { ROULETTE_RULES, sliceAt } from "../src/modules/roulette/roulette-rules.js";
+import { ROULETTE_RULES } from "../src/modules/roulette/roulette-rules.js";
+import { indexAt } from "../src/shared/chance.js";
 import { buildTestApp } from "./helpers.js";
 
 let app: FastifyInstance;
@@ -98,7 +99,13 @@ describe("roulette", () => {
       expect(prizes.reduce((sum, p) => sum + p.chance, 0)).toBe(100);
       const back = prizes.reduce((sum, p) => sum + (p.chance / 100) * (p.kind === "gold" ? p.amount : p.kind === "item" ? p.amount * worth(p.item) : 0), 0);
       expect(back).toBeLessThan(cost * 0.75);
-      expect([0, 99].map((r) => sliceAt(prizes, r))).toEqual([0, prizes.length - 1]);
     }
+  });
+
+  it("falls in each prize as often as its chance says", () => {
+    const hits = [0, 0, 0];
+    for (let point = 0; point < 100; point++) hits[indexAt([25, 74, 1], point)]!++;
+    expect(hits).toEqual([25, 74, 1]);
+    expect(indexAt([25, 75], 100)).toBe(1);
   });
 });

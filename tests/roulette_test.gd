@@ -70,6 +70,10 @@ func _run() -> void:
 	await window._spin()
 	_check(window._result.visible and not window._busy, "a refused spin says why")
 	_check(window.prize_text({"kind": "item", "item": "potion_health", "amount": 2}).begins_with("2x "), "names the item")
+	window._stopped["simple"] = 2
+	window.open_roulette()
+	await _frames(2)
+	_check(window._wheel.slice_at_pointer() == 2, "opening again keeps the wheel where it stopped")
 	api._roulette_api._receive({"spinsLeft": 0, "gold": 300, "dust": 15})
 	await _frames(2)
 	window._refresh()

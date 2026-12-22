@@ -64,10 +64,3 @@ export const ROULETTE_RULES = {
     },
   } satisfies Record<string, RouletteWheel> as Record<string, RouletteWheel>,
 } as const;
-
-/** The slice where a roll from 0 to 99 stops. */
-export function sliceAt(prizes: readonly RoulettePrize[], roll: number): number {
-  let left = roll;
-  const index = prizes.findIndex((p) => (left -= p.chance) < 0);
-  return index < 0 ? prizes.length - 1 : index;
-}

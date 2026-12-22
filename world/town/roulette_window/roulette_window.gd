@@ -13,7 +13,6 @@ var _stopped := {}
 
 
 func open_roulette() -> void:
-	_stopped = {}
 	_open_service("Roulette", "Roleta da sorte", "Banqueira Odete gira, a sorte decide",
 		"Escolha uma roleta e pague em ouro. A chance de cada prêmio está na lista abaixo da roda.")
 	_load(ApiClient.refresh_roulette, not ApiClient.roulette.is_empty())
@@ -39,8 +38,7 @@ func _fill_list() -> void:
 	_wheel.stop_at(int(_stopped.get(_picked, 0)))
 	_list.add_child(_wheel)
 	_add_spin_button(int(wheel["cost"]))
-	for prize: Dictionary in wheel["prizes"]:
-		_list.add_child(_prize_line(prize))
+	_list.add_child(_odds_card(wheel["prizes"]))
 
 
 func _add_spin_button(cost: int) -> void:
@@ -53,6 +51,18 @@ func _add_spin_button(cost: int) -> void:
 	_list.add_child(button)
 	var note := "Giros de hoje: %d de %d" % [left, int(ApiClient.roulette.get("spinsPerDay", 0))]
 	_list.add_child(PixelUI.make_label(note if left > 0 else "Você já usou os giros de hoje. Volte depois da meia-noite de Brasília.", 14, PixelUI.MUTED_TEXT, true))
+
+
+func _odds_card(prizes: Array) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.name = "RouletteOdds"
+	card.add_theme_stylebox_override("panel", FantasySkin.card_style())
+	var lines := VBoxContainer.new()
+	lines.add_theme_constant_override("separation", 6)
+	card.add_child(lines)
+	for prize: Dictionary in prizes:
+		lines.add_child(_prize_line(prize))
+	return card
 
 
 func _prize_line(prize: Dictionary) -> HBoxContainer:
@@ -87,11 +97,12 @@ func _spin() -> void:
 	var picked := _picked
 	var answer: Dictionary = await ApiClient.spin_roulette(picked)
 	if answer.ok:
-		_stopped[picked] = int(answer.data.get("slice", 0))
+		var slice := int(answer.data.get("slice", 0))
 		if is_instance_valid(_wheel):
-			_wheel.spin_to(_stopped[picked])
+			_wheel.spin_to(slice)
 			# The town's timer: it also ends when the window closes in the middle.
 			await _hub.get_tree().create_timer(PrizeWheel.SPIN_SECONDS + 0.2).timeout
+		_stopped[picked] = slice
 	_busy = false
 	if not is_instance_valid(_result):
 		return

@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import type { UnitOfWork } from "../../database/unit-of-work.js";
+import { indexAt } from "../../shared/chance.js";
 import { AppError } from "../../shared/errors.js";
 import type { ContentService } from "../content/content.service.js";
 import type { DustRepository } from "../forge/dust.repository.js";
@@ -51,13 +52,7 @@ export class ChestService {
   }
 
   private pickRarity(chest: ChestRule): string {
-    let left = this.roll(100);
-    const odds = Object.entries(chest.rarities);
-    for (const [rarity, chance] of odds) {
-      left -= chance;
-      if (left < 0) return rarity;
-    }
-    return odds.at(-1)![0];
+    return Object.keys(chest.rarities)[indexAt(Object.values(chest.rarities), this.roll(100))]!;
   }
 
   private between([low, high]: readonly [number, number]) {

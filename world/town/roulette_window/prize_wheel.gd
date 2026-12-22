@@ -6,7 +6,7 @@ extends Control
 const SIDE := 300.0
 const SPIN_SECONDS := 3.6
 const TURNS := 5
-const ICON := 40.0
+const ICON := 38.0
 const EDGE := Color("#D9A441")
 const LINE := Color("#1A120C")
 const COLORS: Array[Color] = [Color("#7A2E2E"), Color("#2B3F63")]
@@ -63,8 +63,8 @@ func _draw() -> void:
 	draw_circle(center, 20.0, LINE)
 	draw_circle(center, 16.0, EDGE)
 	draw_set_transform(center - Vector2(0, radius))
-	draw_colored_polygon(PackedVector2Array([Vector2(-15, -14), Vector2(15, -14), Vector2(0, 19)]), LINE)
-	draw_colored_polygon(PackedVector2Array([Vector2(-10, -11), Vector2(10, -11), Vector2(0, 12)]), Color.WHITE)
+	draw_colored_polygon(PackedVector2Array([Vector2(-15, -14), Vector2(15, -14), Vector2(0, 17)]), LINE)
+	draw_colored_polygon(PackedVector2Array([Vector2(-10, -11), Vector2(10, -11), Vector2(0, 11)]), Color.WHITE)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -81,9 +81,9 @@ func _draw_slice(center: Vector2, radius: float, index: int) -> void:
 	var icon := slice["icon"] as Texture2D
 	if icon != null:
 		var art := icon.get_size() * (ICON / maxf(icon.get_width(), icon.get_height()))
-		draw_texture_rect(icon, Rect2(Vector2(-art.x / 2.0, -radius * 0.68 - art.y / 2.0), art), false)
+		draw_texture_rect(icon, Rect2(Vector2(-art.x / 2.0, -radius * 0.58 - art.y / 2.0), art), false)
 	var font := get_theme_default_font()
 	var width := radius * 0.7
-	var baseline := Vector2(-width / 2.0, -radius + 24.0)
+	var baseline := Vector2(-width / 2.0, -radius + 36.0)
 	draw_string_outline(font, baseline, str(slice["text"]), HORIZONTAL_ALIGNMENT_CENTER, width, 16, 5, LINE)
 	draw_string(font, baseline, str(slice["text"]), HORIZONTAL_ALIGNMENT_CENTER, width, 16, Color.WHITE)
