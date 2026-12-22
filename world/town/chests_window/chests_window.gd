@@ -5,12 +5,11 @@ extends ServiceWindow
 const COLORS := {"wood": Color("#C08A55"), "iron": Color("#9AA3AD"), "bronze": Color("#FF9650"),
 	"silver": Color("#A9CBF5"), "gold": Color("#FFD22E"), "platinum": Color("#5FF0DC")}
 
-## What came out of the last chest ({item, quality, gold, dust}); empty before the first one.
-var _found: Dictionary = {}
+## The chest being opened, over the window; null with none.
+var _opening: ChestOpening
 
 
 func open_chests() -> void:
-	_found = {}
 	_open_service("Chests", "Baús", "Banqueira Odete guarda baús que só a chave certa abre",
 		"Cada baú dá ouro, pó e um equipamento de qualquer vocação: o que você não usar, venda no mercado. As chaves caem dos chefes das fases.")
 	_load(ApiClient.refresh_chests, not ApiClient.chest_rules.is_empty())
@@ -20,14 +19,6 @@ func _fill_list() -> void:
 	var chests: Dictionary = ApiClient.chest_rules.get("chests", {})
 	if chests.is_empty():
 		return
-	var item_id := str(_found.get("item", ""))
-	if ItemDatabase.has(item_id):
-		var quality: Dictionary = ItemDatabase.quality_of(_found)
-		var prize := IconCard.for_item(item_id, 1, "", quality)
-		prize.name = "ChestPrize"
-		prize.add_text("%s, nível %d" % [ItemDatabase.rarity_name(ItemDatabase.rarity_of(quality)), int(ItemDatabase.get_item(item_id).get("level", 1))])
-		prize.add_text("Saiu do baú e está na mochila", IconCard.GOOD)
-		_list.add_child(prize)
 	var kinds := chests.keys()
 	for i in kinds.size():
 		var next_level := int(chests[kinds[i + 1]].get("fromStageLevel", 0)) if i + 1 < kinds.size() else 0
@@ -48,16 +39,38 @@ func _chest_card(kind: String, chest: Dictionary, next_level: int) -> IconCard:
 	var button := PixelUI.make_button("Abrir", Vector2.ZERO, true)
 	button.name = "OpenChest_%s" % kind
 	button.disabled = PlayerInventory.count_free(key) <= 0
-	button.pressed.connect(func() -> void: _request(button, ApiClient.open_chest.bind(kind), _on_opened))
+	button.pressed.connect(_open.bind(button, kind, chest))
 	card.add_action(button)
 	return card
 
 
-func _on_opened(data: Dictionary) -> String:
-	_found = data.get("found", {})
-	var item_id := str(_found.get("item", ""))
+## The closed chest shows at once and opens when the server says what is inside.
+func _open(button: Button, kind: String, chest: Dictionary) -> void:
+	if _busy:
+		return
+	if not is_instance_valid(_opening):
+		_opening = ChestOpening.new(kind, str(chest.get("title", kind)), COLORS.get(kind, PixelUI.GOLD))
+		_opening.again_pressed.connect(_open.bind(kind, chest))
+		_hub.add_child(_opening)
+	else:
+		_opening.shake()
+	var found := {}
+	await _request(button, ApiClient.open_chest.bind(kind), func(data: Dictionary) -> String:
+		found.merge(data.get("found", {}))
+		return found_text(found))
+	if not is_instance_valid(_opening):
+		return
+	if found.is_empty():
+		# Refused: the window behind says why.
+		_opening.queue_free()
+	else:
+		_opening.reveal(found, PlayerInventory.count_free(str(chest.get("key", ""))))
+
+
+static func found_text(found: Dictionary) -> String:
+	var item_id := str(found.get("item", ""))
 	return "Você ganhou %s, %d de ouro e %d de pó." % [
-		str(ItemDatabase.get_item(item_id).get("name", item_id)), int(_found.get("gold", 0)), int(_found.get("dust", 0))]
+		str(ItemDatabase.get_item(item_id).get("name", item_id)), int(found.get("gold", 0)), int(found.get("dust", 0))]
 
 
 static func _range(limits: Array) -> String:

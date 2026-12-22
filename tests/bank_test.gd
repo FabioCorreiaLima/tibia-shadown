@@ -83,13 +83,66 @@ func _run() -> void:
 	texts = _texts(chests._list)
 	_check(texts.contains("Item: Comum 60%, Raro 40%") and texts.contains("2/1"), "shows the odds and the keys, got %s" % texts)
 	_check(texts.contains("fases até o nível 29") and texts.contains("fases de nível 30 ou mais"), "says where the keys fall, got %s" % texts)
-	var said: String = chests._on_opened({"found": {"item": "espada_basica", "gold": 90, "dust": 12}})
-	chests._refresh()
+	var found := {"item": "espada_basica", "gold": 90, "dust": 12, "quality": {"rarity": "epic", "attack": 3}}
+	var said: String = chests.found_text(found)
 	_check(said.contains("Espada Básica, 90 de ouro e 12 de pó"), "says what was inside, got %s" % said)
-	_check(town.find_child("ChestPrize", true, false) != null, "shows the item that came out")
+	await _check_chest_opening(town, chests, found)
 	var database: GDScript = load("res://items/item_database.gd")
 	for key in ["chave_de_madeira", "chave_de_ferro", "chave_de_bronze", "chave_de_prata", "chave_de_ouro", "chave_de_platina"]:
 		_check(database.icon(key) != null, "%s has a picture" % key)
 	if _failures == 0:
 		print("BANK_TEST_PASSED")
 	quit(mini(_failures, 1))
+
+
+## The chest shakes, opens and shows the item; a refusal takes the show away.
+func _check_chest_opening(town: Node, chests: RefCounted, found: Dictionary) -> void:
+	(town.find_child("OpenChest_silver", true, false) as Button).pressed.emit()
+	await _frames(4)
+	_check(town.find_child("ChestOpening", true, false) == null, "a refused chest doesn't stay on the screen")
+	_check(chests._result.visible, "and the window says why")
+
+	# A server that says yes: built at run time, as a test script can't name the autoloads.
+	var yes := GDScript.new()
+	yes.source_code = """extends "res://autoload/api/bank_api.gd"
+var found := {}
+func open_chest(_chest: String) -> Dictionary: return {"ok": true, "data": {"found": found}}
+"""
+	yes.reload()
+	var api := root.get_node("ApiClient")
+	var real: RefCounted = api._bank_api
+	api._bank_api = yes.new(api)
+	api._bank_api.found = found
+	(town.find_child("OpenChest_silver", true, false) as Button).pressed.emit()
+	await _frames(4)
+	var opened := town.find_child("ChestOpening", true, false)
+	_check(opened != null and _texts(opened).contains("Espada Básica"), "the key opens the chest and shows what came out")
+	_check(opened != null and _texts(opened).contains("Baú de prata"), "it is the chest that was picked")
+	if opened != null:
+		opened.queue_free()
+	api._bank_api = real
+
+	var show: CanvasLayer = load("res://world/town/chests_window/chest_opening.gd").new("silver", "Baú de prata", Color.WHITE)
+	var asked := []
+	show.again_pressed.connect(func(button: Button) -> void: asked.append(button))
+	town.add_child(show)
+	await _frames(2)
+	var again := show.find_child("OpenAnother", true, false) as Button
+	_check(again.disabled, "no button works before the chest opens")
+	await show.reveal(found, 1)
+	show.skip()
+	await _frames(2)
+	_check(_texts(show).contains("Espada Básica") and _texts(show).contains("Épico, nível 1"), "shows the item and its rarity, got %s" % _texts(show))
+	_check(_texts(show).contains("+90") and _texts(show).contains("+12"), "shows the gold and the dust")
+	_check((show.find_child("ChestPrizeIcon", true, false) as TextureRect).texture != null, "shows the picture of the item")
+	_check(again.text == "Abrir outro (1)" and not again.disabled, "another key opens another chest")
+	again.pressed.emit()
+	_check(asked == [again], "asks for another chest")
+	show.shake()
+	await show.reveal(found, 0)
+	show.skip()
+	await _frames(2)
+	_check(again.disabled, "without keys there is no other chest")
+	(show.find_child("ChestBack", true, false) as Button).pressed.emit()
+	await _frames(2)
+	_check(not is_instance_valid(show), "Voltar closes it")
