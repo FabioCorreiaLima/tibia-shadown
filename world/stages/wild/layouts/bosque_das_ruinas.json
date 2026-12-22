@@ -1,0 +1,633 @@
+{
+ "id": "bosque_das_ruinas",
+ "size": [
+  1536,
+  768
+ ],
+ "origin": [
+  -320,
+  -176
+ ],
+ "ground": "res://world/stages/wild/art/bosque_das_ruinas.png",
+ "props": [
+  {
+   "name": "ruins_tower",
+   "x": 850,
+   "y": 400
+  },
+  {
+   "name": "forest_gazebo",
+   "x": 633,
+   "y": 215
+  },
+  {
+   "name": "forest_mega_tree",
+   "x": 1250,
+   "y": 420
+  },
+  {
+   "name": "ruins_overgrown",
+   "x": 1130,
+   "y": 560
+  },
+  {
+   "name": "ruins_circle",
+   "x": 940,
+   "y": 640
+  },
+  {
+   "name": "ruins_white",
+   "x": 1060,
+   "y": 280
+  },
+  {
+   "name": "ruins_white_arch",
+   "x": 800,
+   "y": 230
+  },
+  {
+   "name": "ruins_blue_tree",
+   "x": 160,
+   "y": 430
+  },
+  {
+   "name": "forest_idol_dragon",
+   "x": 480,
+   "y": 650
+  },
+  {
+   "name": "forest_idol_deer",
+   "x": 1420,
+   "y": 300
+  },
+  {
+   "name": "forest_idol_wolf",
+   "x": 760,
+   "y": 610
+  },
+  {
+   "name": "ruins_stairs",
+   "x": 330,
+   "y": 540
+  },
+  {
+   "name": "ruins_totem",
+   "x": 1120,
+   "y": 700
+  },
+  {
+   "name": "forest_swirl",
+   "x": 41,
+   "y": 99
+  },
+  {
+   "name": "forest_luminous_b",
+   "x": 112,
+   "y": 101
+  },
+  {
+   "name": "forest_luminous",
+   "x": 186,
+   "y": 95
+  },
+  {
+   "name": "forest_willow",
+   "x": 269,
+   "y": 105
+  },
+  {
+   "name": "forest_willow",
+   "x": 345,
+   "y": 96
+  },
+  {
+   "name": "forest_blue_tree",
+   "x": 404,
+   "y": 91
+  },
+  {
+   "name": "forest_blue_tree",
+   "x": 487,
+   "y": 92
+  },
+  {
+   "name": "forest_blue_tree",
+   "x": 568,
+   "y": 99
+  },
+  {
+   "name": "forest_blue_tree",
+   "x": 634,
+   "y": 93
+  },
+  {
+   "name": "forest_ent_b",
+   "x": 704,
+   "y": 105
+  },
+  {
+   "name": "forest_blue_tree",
+   "x": 780,
+   "y": 88
+  },
+  {
+   "name": "forest_willow",
+   "x": 853,
+   "y": 87
+  },
+  {
+   "name": "forest_old_tree",
+   "x": 936,
+   "y": 102
+  },
+  {
+   "name": "forest_old_tree",
+   "x": 999,
+   "y": 92
+  },
+  {
+   "name": "forest_blue_tree",
+   "x": 1067,
+   "y": 88
+  },
+  {
+   "name": "forest_swirl",
+   "x": 1146,
+   "y": 101
+  },
+  {
+   "name": "forest_old_tree",
+   "x": 1217,
+   "y": 104
+  },
+  {
+   "name": "forest_curved_b",
+   "x": 1297,
+   "y": 91
+  },
+  {
+   "name": "forest_luminous_b",
+   "x": 1370,
+   "y": 94
+  },
+  {
+   "name": "forest_curved",
+   "x": 1456,
+   "y": 87
+  },
+  {
+   "name": "forest_willow",
+   "x": 50,
+   "y": 180
+  },
+  {
+   "name": "forest_curved_b",
+   "x": 1486,
+   "y": 180
+  },
+  {
+   "name": "forest_ent",
+   "x": 50,
+   "y": 264
+  },
+  {
+   "name": "forest_swirl",
+   "x": 1486,
+   "y": 264
+  },
+  {
+   "name": "forest_willow",
+   "x": 50,
+   "y": 348
+  },
+  {
+   "name": "forest_old_tree",
+   "x": 1486,
+   "y": 348
+  },
+  {
+   "name": "forest_old_tree",
+   "x": 50,
+   "y": 432
+  },
+  {
+   "name": "forest_curved_b",
+   "x": 1486,
+   "y": 432
+  },
+  {
+   "name": "forest_luminous_b",
+   "x": 50,
+   "y": 516
+  },
+  {
+   "name": "forest_blue_tree",
+   "x": 1486,
+   "y": 516
+  },
+  {
+   "name": "forest_swirl",
+   "x": 50,
+   "y": 600
+  },
+  {
+   "name": "forest_ent",
+   "x": 1486,
+   "y": 600
+  },
+  {
+   "name": "forest_old_tree",
+   "x": 50,
+   "y": 684
+  },
+  {
+   "name": "forest_curved",
+   "x": 1486,
+   "y": 684
+  },
+  {
+   "name": "forest_ent_b",
+   "x": 1097,
+   "y": 366
+  },
+  {
+   "name": "forest_ent",
+   "x": 516,
+   "y": 450
+  },
+  {
+   "name": "forest_swirl",
+   "x": 1002,
+   "y": 192
+  },
+  {
+   "name": "forest_luminous",
+   "x": 451,
+   "y": 333
+  },
+  {
+   "name": "forest_curved_b",
+   "x": 664,
+   "y": 510
+  },
+  {
+   "name": "forest_ent",
+   "x": 730,
+   "y": 689
+  },
+  {
+   "name": "forest_luminous_b",
+   "x": 795,
+   "y": 315
+  },
+  {
+   "name": "forest_luminous",
+   "x": 1201,
+   "y": 634
+  },
+  {
+   "name": "forest_lights",
+   "x": 1045,
+   "y": 461
+  },
+  {
+   "name": "forest_curved",
+   "x": 1287,
+   "y": 531
+  },
+  {
+   "name": "forest_blue_tree",
+   "x": 1359,
+   "y": 477
+  },
+  {
+   "name": "forest_luminous",
+   "x": 328,
+   "y": 400
+  },
+  {
+   "name": "forest_lights",
+   "x": 587,
+   "y": 578
+  },
+  {
+   "name": "forest_ent_b",
+   "x": 167,
+   "y": 522
+  },
+  {
+   "name": "forest_curved_b",
+   "x": 991,
+   "y": 394
+  },
+  {
+   "name": "forest_curved",
+   "x": 340,
+   "y": 680
+  },
+  {
+   "name": "forest_lights",
+   "x": 937,
+   "y": 458
+  },
+  {
+   "name": "forest_ent",
+   "x": 1314,
+   "y": 199
+  },
+  {
+   "name": "ruins_white_c",
+   "x": 1232,
+   "y": 299
+  },
+  {
+   "name": "ruins_white_c",
+   "x": 313,
+   "y": 316
+  },
+  {
+   "name": "ruins_white_c",
+   "x": 809,
+   "y": 520
+  },
+  {
+   "name": "ruins_white_d",
+   "x": 555,
+   "y": 328
+  },
+  {
+   "name": "ruins_white_c",
+   "x": 1178,
+   "y": 220
+  },
+  {
+   "name": "ruins_column",
+   "x": 240,
+   "y": 617
+  },
+  {
+   "name": "ruins_white_c",
+   "x": 210,
+   "y": 696
+  },
+  {
+   "name": "ruins_white_d",
+   "x": 454,
+   "y": 540
+  },
+  {
+   "name": "ruins_column",
+   "x": 483,
+   "y": 204
+  },
+  {
+   "name": "ruins_white_d",
+   "x": 908,
+   "y": 267
+  },
+  {
+   "name": "forest_chanterelles",
+   "x": 561,
+   "y": 269
+  },
+  {
+   "name": "forest_chanterelles",
+   "x": 120,
+   "y": 649
+  },
+  {
+   "name": "forest_mushroom_big",
+   "x": 1226,
+   "y": 564
+  },
+  {
+   "name": "forest_mushroom_big",
+   "x": 1052,
+   "y": 597
+  },
+  {
+   "name": "forest_chanterelles",
+   "x": 487,
+   "y": 400
+  },
+  {
+   "name": "forest_chanterelles",
+   "x": 1319,
+   "y": 304
+  },
+  {
+   "name": "forest_mushrooms",
+   "x": 980,
+   "y": 536
+  },
+  {
+   "name": "forest_chanterelles",
+   "x": 534,
+   "y": 522
+  },
+  {
+   "name": "forest_mushroom_big",
+   "x": 779,
+   "y": 149
+  },
+  {
+   "name": "forest_chanterelles",
+   "x": 931,
+   "y": 343
+  },
+  {
+   "name": "forest_mushroom_big",
+   "x": 1116,
+   "y": 183
+  },
+  {
+   "name": "forest_mushroom_big",
+   "x": 254,
+   "y": 470
+  },
+  {
+   "name": "forest_chanterelles",
+   "x": 592,
+   "y": 460
+  },
+  {
+   "name": "forest_mushrooms",
+   "x": 219,
+   "y": 367
+  },
+  {
+   "name": "forest_mushroom_big",
+   "x": 622,
+   "y": 298
+  },
+  {
+   "name": "forest_chanterelles",
+   "x": 728,
+   "y": 389
+  },
+  {
+   "name": "forest_mushroom_big",
+   "x": 1183,
+   "y": 346
+  },
+  {
+   "name": "forest_mushroom_big",
+   "x": 708,
+   "y": 275
+  },
+  {
+   "name": "forest_chanterelles",
+   "x": 324,
+   "y": 476
+  },
+  {
+   "name": "forest_chanterelles",
+   "x": 707,
+   "y": 445
+  },
+  {
+   "name": "forest_chanterelles",
+   "x": 1344,
+   "y": 378
+  },
+  {
+   "name": "forest_mushrooms",
+   "x": 398,
+   "y": 447
+  }
+ ],
+ "walls": [
+  [
+   0,
+   0,
+   1536,
+   16
+  ],
+  [
+   0,
+   752,
+   1536,
+   16
+  ],
+  [
+   0,
+   0,
+   16,
+   768
+  ],
+  [
+   1520,
+   0,
+   16,
+   768
+  ],
+  [
+   240,
+   144,
+   32,
+   16
+  ],
+  [
+   176,
+   160,
+   240,
+   16
+  ],
+  [
+   160,
+   176,
+   272,
+   16
+  ],
+  [
+   144,
+   192,
+   304,
+   16
+  ],
+  [
+   128,
+   208,
+   336,
+   32
+  ],
+  [
+   144,
+   240,
+   304,
+   16
+  ],
+  [
+   176,
+   256,
+   256,
+   16
+  ],
+  [
+   176,
+   272,
+   240,
+   16
+  ],
+  [
+   192,
+   288,
+   208,
+   16
+  ],
+  [
+   1248,
+   608,
+   96,
+   16
+  ],
+  [
+   1360,
+   608,
+   48,
+   16
+  ],
+  [
+   1232,
+   624,
+   208,
+   16
+  ],
+  [
+   1216,
+   640,
+   224,
+   16
+  ],
+  [
+   1200,
+   656,
+   240,
+   16
+  ],
+  [
+   1200,
+   672,
+   256,
+   16
+  ],
+  [
+   1216,
+   688,
+   192,
+   16
+  ],
+  [
+   1312,
+   704,
+   16,
+   16
+  ]
+ ],
+ "tint": [
+  0.94,
+  0.97,
+  0.92
+ ],
+ "particles": "fireflies"
+}

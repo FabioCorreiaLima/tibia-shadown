@@ -73,7 +73,7 @@ def node_name(name):
     return "".join(part.capitalize() for part in re.split(r"[_\W]+", name) if part)
 
 
-def write_scene(name, w, h, foot):
+def write_scene(name, w, h, foot, frames=1):
     ext = [
         f'[ext_resource type="Script" path="res://world/prefabs/prefab_prop.gd" id="1_script"]',
         f'[ext_resource type="Texture2D" path="{RES}/art/{name}.png" id="2_art"]',
@@ -95,8 +95,13 @@ def write_scene(name, w, h, foot):
     if name in SWAY:
         root.append(f"sway = {SWAY[name]}")
         info["sway"] = SWAY[name]
+    if frames > 1:
+        root.append("frame_rate = 8.0")
+        info["frames"] = frames
     nodes = root + ["", '[node name="Sprite" type="Sprite2D" parent="."]', "texture_filter = 1",
                     'texture = ExtResource("2_art")', "centered = false", f"offset = Vector2({-(w // 2)}, {-h})"]
+    if frames > 1:
+        nodes.append(f"hframes = {frames}")
     if foot:
         nodes += ["", '[node name="Solid" type="StaticBody2D" parent="."]', "collision_mask = 0",
                   "", '[node name="Shape" type="CollisionShape2D" parent="Solid"]',
@@ -110,7 +115,9 @@ def write_scene(name, w, h, foot):
 
 def main():
     os.makedirs(ART, exist_ok=True)
-    catalog = {}
+    # The objects cut from packs have their own tool: build_pack_stages.py.
+    with open(os.path.join(OUT, "catalog.json"), encoding="utf-8") as fh:
+        catalog = {name: info for name, info in json.load(fh).items() if "source" in info}
     for table in (church.PROP_ART, wild.PROP_ART, theme.PROP_ART):
         for name, (draw, foot) in table.items():
             assert name not in catalog, f"two props named {name}"

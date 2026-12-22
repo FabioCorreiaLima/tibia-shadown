@@ -19,6 +19,10 @@ const CHURCH_STAGES := {
 	"mina_abandonada": "ore_golem",
 	"caverna_de_cristal": "crystal_spider",
 	"campo_de_cinzas": "ash_phoenix",
+	"bosque_das_ruinas": "crimson_archmage",
+	"templo_em_ruinas": "temple_prophet",
+	"terra_dos_mortos": "vampire_lord",
+	"terra_amaldicoada": "flesh_warlock",
 }
 
 var _failed := false

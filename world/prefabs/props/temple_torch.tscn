@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://world/prefabs/prefab_prop.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://world/prefabs/props/art/temple_torch.png" id="2_art"]
+
+[node name="TempleTorch" type="Node2D"]
+script = ExtResource("1_script")
+light_color = Color(1.0, 0.72, 0.32, 1)
+light_height = 13.0
+light_size = 0.81
+light_flicker = true
+frame_rate = 8.0
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2_art")
+centered = false
+offset = Vector2(-13, -26)
+hframes = 6

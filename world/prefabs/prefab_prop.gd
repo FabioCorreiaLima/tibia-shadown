@@ -20,18 +20,25 @@ class_name PrefabProp
 @export var light_flicker := false
 ## How far the top leans when it sways in the wind; 0 keeps it still.
 @export var sway := 0.0
+## Frames a second when the art is a strip of frames (Sprite.hframes); 0 = still.
+@export var frame_rate := 0.0
 
 static var _glow_texture: Texture2D
 
 
 func is_animated() -> bool:
-	return light_color.a > 0.0 or sway > 0.0
+	return light_color.a > 0.0 or sway > 0.0 or frame_rate > 0.0
 
 
 func _ready() -> void:
 	if light_color.a > 0.0:
 		_add_light()
 	var sprite := get_node_or_null("Sprite") as Sprite2D
+	if frame_rate > 0.0 and sprite != null and sprite.hframes > 1:
+		sprite.frame = randi() % sprite.hframes
+		var frames := sprite.create_tween().set_loops()
+		frames.tween_interval(1.0 / frame_rate)
+		frames.tween_callback(func() -> void: sprite.frame = (sprite.frame + 1) % sprite.hframes)
 	if sway > 0.0 and sprite != null:
 		# The sprite's origin is the foot, so leaning keeps the base still.
 		var time := randf_range(1.6, 2.4)

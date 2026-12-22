@@ -1,0 +1,995 @@
+{
+ "id": "terra_dos_mortos",
+ "size": [
+  1536,
+  768
+ ],
+ "origin": [
+  -320,
+  -176
+ ],
+ "ground": "res://world/stages/wild/art/terra_dos_mortos.png",
+ "props": [
+  {
+   "name": "undead_throne",
+   "x": 633,
+   "y": 210
+  },
+  {
+   "name": "undead_lich",
+   "x": 1180,
+   "y": 460
+  },
+  {
+   "name": "undead_shrine",
+   "x": 390,
+   "y": 420
+  },
+  {
+   "name": "undead_shrine",
+   "x": 880,
+   "y": 430
+  },
+  {
+   "name": "undead_idol",
+   "x": 500,
+   "y": 230
+  },
+  {
+   "name": "undead_idol",
+   "x": 766,
+   "y": 230
+  },
+  {
+   "name": "undead_hill",
+   "x": 200,
+   "y": 480
+  },
+  {
+   "name": "undead_hill_b",
+   "x": 1400,
+   "y": 560
+  },
+  {
+   "name": "undead_hill",
+   "x": 380,
+   "y": 190
+  },
+  {
+   "name": "undead_ruin",
+   "x": 1380,
+   "y": 300
+  },
+  {
+   "name": "undead_ruin_arch",
+   "x": 640,
+   "y": 660
+  },
+  {
+   "name": "undead_ruin",
+   "x": 140,
+   "y": 680
+  },
+  {
+   "name": "undead_grave_b",
+   "x": 1140,
+   "y": 130
+  },
+  {
+   "name": "undead_grave_b",
+   "x": 1140,
+   "y": 170
+  },
+  {
+   "name": "undead_grave_c",
+   "x": 1140,
+   "y": 210
+  },
+  {
+   "name": "undead_grave_b",
+   "x": 1180,
+   "y": 130
+  },
+  {
+   "name": "undead_grave",
+   "x": 1180,
+   "y": 170
+  },
+  {
+   "name": "undead_grave",
+   "x": 1180,
+   "y": 210
+  },
+  {
+   "name": "undead_grave_c",
+   "x": 1220,
+   "y": 130
+  },
+  {
+   "name": "undead_grave",
+   "x": 1220,
+   "y": 170
+  },
+  {
+   "name": "undead_grave",
+   "x": 1220,
+   "y": 210
+  },
+  {
+   "name": "undead_grave",
+   "x": 1260,
+   "y": 130
+  },
+  {
+   "name": "undead_grave_c",
+   "x": 1260,
+   "y": 170
+  },
+  {
+   "name": "undead_grave",
+   "x": 1260,
+   "y": 210
+  },
+  {
+   "name": "undead_grave_b",
+   "x": 1300,
+   "y": 130
+  },
+  {
+   "name": "undead_grave_b",
+   "x": 1300,
+   "y": 170
+  },
+  {
+   "name": "undead_grave",
+   "x": 1300,
+   "y": 210
+  },
+  {
+   "name": "undead_white_tree_b",
+   "x": 1174,
+   "y": 714
+  },
+  {
+   "name": "undead_white_tree_b",
+   "x": 1475,
+   "y": 368
+  },
+  {
+   "name": "undead_tree",
+   "x": 133,
+   "y": 151
+  },
+  {
+   "name": "undead_tree",
+   "x": 869,
+   "y": 306
+  },
+  {
+   "name": "undead_white_tree_b",
+   "x": 277,
+   "y": 552
+  },
+  {
+   "name": "undead_white_tree_b",
+   "x": 1282,
+   "y": 619
+  },
+  {
+   "name": "undead_white_tree",
+   "x": 532,
+   "y": 484
+  },
+  {
+   "name": "undead_tree",
+   "x": 1488,
+   "y": 657
+  },
+  {
+   "name": "undead_tree",
+   "x": 656,
+   "y": 524
+  },
+  {
+   "name": "undead_tree",
+   "x": 1019,
+   "y": 136
+  },
+  {
+   "name": "undead_tree",
+   "x": 703,
+   "y": 129
+  },
+  {
+   "name": "undead_tree",
+   "x": 67,
+   "y": 264
+  },
+  {
+   "name": "undead_tree",
+   "x": 344,
+   "y": 285
+  },
+  {
+   "name": "undead_white_tree_b",
+   "x": 735,
+   "y": 408
+  },
+  {
+   "name": "undead_white_tree_b",
+   "x": 1474,
+   "y": 228
+  },
+  {
+   "name": "undead_white_tree",
+   "x": 272,
+   "y": 127
+  },
+  {
+   "name": "undead_dragon_skull",
+   "x": 911,
+   "y": 547
+  },
+  {
+   "name": "undead_rock",
+   "x": 954,
+   "y": 490
+  },
+  {
+   "name": "undead_skulls",
+   "x": 1057,
+   "y": 569
+  },
+  {
+   "name": "undead_ruin_c",
+   "x": 772,
+   "y": 585
+  },
+  {
+   "name": "undead_skulls",
+   "x": 630,
+   "y": 288
+  },
+  {
+   "name": "undead_rock",
+   "x": 1211,
+   "y": 575
+  },
+  {
+   "name": "undead_dragon_skull",
+   "x": 1295,
+   "y": 355
+  },
+  {
+   "name": "undead_rock",
+   "x": 1123,
+   "y": 356
+  },
+  {
+   "name": "undead_rock_b",
+   "x": 1386,
+   "y": 383
+  },
+  {
+   "name": "undead_ruin_c",
+   "x": 864,
+   "y": 663
+  },
+  {
+   "name": "undead_ruin_c",
+   "x": 258,
+   "y": 704
+  },
+  {
+   "name": "undead_ruin_c",
+   "x": 77,
+   "y": 440
+  },
+  {
+   "name": "undead_skulls",
+   "x": 530,
+   "y": 401
+  },
+  {
+   "name": "undead_dragon_skull",
+   "x": 541,
+   "y": 744
+  },
+  {
+   "name": "undead_dragon_skull",
+   "x": 1454,
+   "y": 138
+  },
+  {
+   "name": "undead_ram_skull",
+   "x": 1322,
+   "y": 447
+  },
+  {
+   "name": "undead_rock_b",
+   "x": 503,
+   "y": 606
+  },
+  {
+   "name": "undead_skulls",
+   "x": 1228,
+   "y": 273
+  },
+  {
+   "name": "undead_dragon_skull",
+   "x": 907,
+   "y": 93
+  },
+  {
+   "name": "undead_ram_skull",
+   "x": 550,
+   "y": 655
+  },
+  {
+   "name": "undead_dragon_skull",
+   "x": 757,
+   "y": 339
+  },
+  {
+   "name": "undead_ruin_c",
+   "x": 296,
+   "y": 479
+  },
+  {
+   "name": "undead_ruin_c",
+   "x": 494,
+   "y": 82
+  },
+  {
+   "name": "undead_rock_b",
+   "x": 993,
+   "y": 284
+  },
+  {
+   "name": "undead_hand_blue",
+   "x": 147,
+   "y": 615
+  },
+  {
+   "name": "undead_hand_green",
+   "x": 118,
+   "y": 563
+  },
+  {
+   "name": "undead_crystal_b",
+   "x": 51,
+   "y": 362
+  },
+  {
+   "name": "undead_crystal",
+   "x": 1485,
+   "y": 442
+  },
+  {
+   "name": "undead_hand_green",
+   "x": 830,
+   "y": 361
+  },
+  {
+   "name": "undead_hand_green",
+   "x": 392,
+   "y": 715
+  },
+  {
+   "name": "undead_arm",
+   "x": 1073,
+   "y": 67
+  },
+  {
+   "name": "undead_hand_blue",
+   "x": 914,
+   "y": 372
+  },
+  {
+   "name": "undead_hand_blue",
+   "x": 278,
+   "y": 367
+  },
+  {
+   "name": "undead_crystal_b",
+   "x": 1225,
+   "y": 376
+  },
+  {
+   "name": "undead_hand_green",
+   "x": 703,
+   "y": 242
+  },
+  {
+   "name": "undead_crystal_b",
+   "x": 1422,
+   "y": 81
+  },
+  {
+   "name": "undead_hand_green",
+   "x": 828,
+   "y": 81
+  },
+  {
+   "name": "undead_hand_green",
+   "x": 354,
+   "y": 93
+  },
+  {
+   "name": "undead_crystal",
+   "x": 785,
+   "y": 460
+  },
+  {
+   "name": "undead_arm",
+   "x": 608,
+   "y": 136
+  },
+  {
+   "name": "undead_hand_green",
+   "x": 1455,
+   "y": 504
+  },
+  {
+   "name": "undead_hand_green",
+   "x": 421,
+   "y": 93
+  },
+  {
+   "name": "undead_thorns",
+   "x": 767,
+   "y": 673
+  },
+  {
+   "name": "undead_bones",
+   "x": 1325,
+   "y": 270
+  },
+  {
+   "name": "undead_grave_b",
+   "x": 334,
+   "y": 384
+  },
+  {
+   "name": "undead_grave_c",
+   "x": 942,
+   "y": 602
+  },
+  {
+   "name": "undead_grave_b",
+   "x": 64,
+   "y": 524
+  },
+  {
+   "name": "undead_plant",
+   "x": 415,
+   "y": 249
+  },
+  {
+   "name": "undead_grave_b",
+   "x": 1398,
+   "y": 511
+  },
+  {
+   "name": "undead_grave_b",
+   "x": 1049,
+   "y": 727
+  },
+  {
+   "name": "undead_grave_b",
+   "x": 455,
+   "y": 405
+  },
+  {
+   "name": "undead_grave_c",
+   "x": 794,
+   "y": 293
+  },
+  {
+   "name": "undead_bones",
+   "x": 499,
+   "y": 353
+  },
+  {
+   "name": "undead_plant",
+   "x": 227,
+   "y": 334
+  },
+  {
+   "name": "undead_bones",
+   "x": 170,
+   "y": 572
+  },
+  {
+   "name": "undead_plant",
+   "x": 449,
+   "y": 505
+  },
+  {
+   "name": "undead_grave",
+   "x": 1272,
+   "y": 687
+  },
+  {
+   "name": "undead_grave",
+   "x": 569,
+   "y": 166
+  },
+  {
+   "name": "undead_bones",
+   "x": 1244,
+   "y": 715
+  },
+  {
+   "name": "undead_grave_c",
+   "x": 82,
+   "y": 191
+  },
+  {
+   "name": "undead_grave",
+   "x": 1347,
+   "y": 211
+  },
+  {
+   "name": "undead_grave_c",
+   "x": 1400,
+   "y": 189
+  },
+  {
+   "name": "undead_grave_b",
+   "x": 449,
+   "y": 313
+  },
+  {
+   "name": "undead_bones",
+   "x": 1270,
+   "y": 517
+  },
+  {
+   "name": "undead_grave_c",
+   "x": 527,
+   "y": 199
+  },
+  {
+   "name": "undead_grave_b",
+   "x": 48,
+   "y": 81
+  },
+  {
+   "name": "undead_grave_b",
+   "x": 1010,
+   "y": 340
+  },
+  {
+   "name": "undead_grave_b",
+   "x": 1439,
+   "y": 406
+  },
+  {
+   "name": "undead_grave",
+   "x": 747,
+   "y": 729
+  },
+  {
+   "name": "undead_grave_b",
+   "x": 1349,
+   "y": 344
+  },
+  {
+   "name": "undead_bones",
+   "x": 365,
+   "y": 475
+  },
+  {
+   "name": "undead_grave_b",
+   "x": 860,
+   "y": 549
+  },
+  {
+   "name": "undead_grave_c",
+   "x": 239,
+   "y": 92
+  },
+  {
+   "name": "undead_grave_c",
+   "x": 1276,
+   "y": 448
+  },
+  {
+   "name": "undead_grave_b",
+   "x": 1116,
+   "y": 394
+  },
+  {
+   "name": "undead_grave_c",
+   "x": 544,
+   "y": 64
+  },
+  {
+   "name": "undead_grave_b",
+   "x": 198,
+   "y": 424
+  },
+  {
+   "name": "undead_grave_b",
+   "x": 1332,
+   "y": 501
+  },
+  {
+   "name": "undead_bones",
+   "x": 580,
+   "y": 570
+  },
+  {
+   "name": "undead_grave_b",
+   "x": 809,
+   "y": 530
+  },
+  {
+   "name": "undead_bones",
+   "x": 148,
+   "y": 354
+  },
+  {
+   "name": "undead_grave_b",
+   "x": 814,
+   "y": 205
+  }
+ ],
+ "walls": [
+  [
+   0,
+   0,
+   1536,
+   16
+  ],
+  [
+   0,
+   752,
+   1536,
+   16
+  ],
+  [
+   0,
+   0,
+   16,
+   768
+  ],
+  [
+   1520,
+   0,
+   16,
+   768
+  ],
+  [
+   0,
+   0,
+   208,
+   16
+  ],
+  [
+   240,
+   0,
+   352,
+   16
+  ],
+  [
+   640,
+   0,
+   752,
+   16
+  ],
+  [
+   1440,
+   0,
+   96,
+   16
+  ],
+  [
+   0,
+   16,
+   160,
+   16
+  ],
+  [
+   288,
+   16,
+   96,
+   16
+  ],
+  [
+   448,
+   16,
+   80,
+   16
+  ],
+  [
+   688,
+   16,
+   112,
+   16
+  ],
+  [
+   896,
+   128,
+   80,
+   16
+  ],
+  [
+   1520,
+   16,
+   16,
+   128
+  ],
+  [
+   864,
+   144,
+   176,
+   16
+  ],
+  [
+   832,
+   160,
+   240,
+   16
+  ],
+  [
+   192,
+   176,
+   32,
+   16
+  ],
+  [
+   816,
+   176,
+   256,
+   16
+  ],
+  [
+   1504,
+   144,
+   32,
+   48
+  ],
+  [
+   144,
+   192,
+   128,
+   16
+  ],
+  [
+   832,
+   192,
+   256,
+   16
+  ],
+  [
+   832,
+   208,
+   240,
+   16
+  ],
+  [
+   1520,
+   192,
+   16,
+   32
+  ],
+  [
+   0,
+   32,
+   32,
+   208
+  ],
+  [
+   128,
+   208,
+   160,
+   32
+  ],
+  [
+   848,
+   224,
+   208,
+   16
+  ],
+  [
+   864,
+   240,
+   32,
+   16
+  ],
+  [
+   944,
+   240,
+   96,
+   16
+  ],
+  [
+   112,
+   240,
+   176,
+   32
+  ],
+  [
+   960,
+   256,
+   16,
+   16
+  ],
+  [
+   128,
+   272,
+   160,
+   16
+  ],
+  [
+   144,
+   288,
+   128,
+   16
+  ],
+  [
+   176,
+   304,
+   48,
+   16
+  ],
+  [
+   1504,
+   224,
+   32,
+   96
+  ],
+  [
+   0,
+   240,
+   16,
+   240
+  ],
+  [
+   0,
+   480,
+   32,
+   80
+  ],
+  [
+   320,
+   576,
+   48,
+   16
+  ],
+  [
+   288,
+   592,
+   176,
+   16
+  ],
+  [
+   0,
+   560,
+   16,
+   64
+  ],
+  [
+   272,
+   608,
+   208,
+   16
+  ],
+  [
+   1008,
+   608,
+   16,
+   16
+  ],
+  [
+   272,
+   624,
+   240,
+   16
+  ],
+  [
+   912,
+   624,
+   176,
+   16
+  ],
+  [
+   272,
+   640,
+   224,
+   32
+  ],
+  [
+   896,
+   640,
+   224,
+   32
+  ],
+  [
+   304,
+   672,
+   192,
+   16
+  ],
+  [
+   912,
+   672,
+   208,
+   16
+  ],
+  [
+   1520,
+   320,
+   16,
+   368
+  ],
+  [
+   400,
+   688,
+   48,
+   16
+  ],
+  [
+   944,
+   688,
+   144,
+   16
+  ],
+  [
+   0,
+   672,
+   16,
+   64
+  ],
+  [
+   1504,
+   688,
+   32,
+   48
+  ],
+  [
+   0,
+   736,
+   48,
+   16
+  ],
+  [
+   208,
+   736,
+   192,
+   16
+  ],
+  [
+   864,
+   736,
+   144,
+   16
+  ],
+  [
+   1392,
+   736,
+   144,
+   16
+  ],
+  [
+   0,
+   752,
+   512,
+   16
+  ],
+  [
+   576,
+   752,
+   960,
+   16
+  ]
+ ],
+ "tint": [
+  0.86,
+  0.92,
+  0.9
+ ],
+ "particles": "souls"
+}

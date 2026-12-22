@@ -1,0 +1,660 @@
+{
+ "id": "templo_em_ruinas",
+ "size": [
+  1536,
+  768
+ ],
+ "origin": [
+  -320,
+  -176
+ ],
+ "ground": "res://world/stages/wild/art/templo_em_ruinas.png",
+ "props": [
+  {
+   "name": "temple_gargoyle",
+   "x": 640,
+   "y": 156
+  },
+  {
+   "name": "temple_altar",
+   "x": 640,
+   "y": 232
+  },
+  {
+   "name": "temple_statue",
+   "x": 320,
+   "y": 280
+  },
+  {
+   "name": "temple_statue_b",
+   "x": 960,
+   "y": 280
+  },
+  {
+   "name": "temple_statue",
+   "x": 320,
+   "y": 580
+  },
+  {
+   "name": "temple_statue_b",
+   "x": 960,
+   "y": 580
+  },
+  {
+   "name": "temple_chest",
+   "x": 1470,
+   "y": 300
+  },
+  {
+   "name": "temple_chest",
+   "x": 1430,
+   "y": 300
+  },
+  {
+   "name": "temple_chest",
+   "x": 144,
+   "y": 262
+  },
+  {
+   "name": "temple_column",
+   "x": 460,
+   "y": 330
+  },
+  {
+   "name": "temple_column",
+   "x": 820,
+   "y": 330
+  },
+  {
+   "name": "temple_column_b",
+   "x": 460,
+   "y": 440
+  },
+  {
+   "name": "temple_column_b",
+   "x": 820,
+   "y": 440
+  },
+  {
+   "name": "temple_column",
+   "x": 460,
+   "y": 640
+  },
+  {
+   "name": "temple_column",
+   "x": 820,
+   "y": 640
+  },
+  {
+   "name": "temple_fire",
+   "x": 540,
+   "y": 190
+  },
+  {
+   "name": "temple_fire",
+   "x": 540,
+   "y": 330
+  },
+  {
+   "name": "temple_fire",
+   "x": 540,
+   "y": 460
+  },
+  {
+   "name": "temple_fire",
+   "x": 540,
+   "y": 600
+  },
+  {
+   "name": "temple_fire",
+   "x": 740,
+   "y": 190
+  },
+  {
+   "name": "temple_fire",
+   "x": 740,
+   "y": 330
+  },
+  {
+   "name": "temple_fire",
+   "x": 740,
+   "y": 460
+  },
+  {
+   "name": "temple_fire",
+   "x": 740,
+   "y": 600
+  },
+  {
+   "name": "temple_torch",
+   "x": 296,
+   "y": 170
+  },
+  {
+   "name": "temple_banner",
+   "x": 380,
+   "y": 178
+  },
+  {
+   "name": "temple_banner",
+   "x": 884,
+   "y": 178
+  },
+  {
+   "name": "temple_torch",
+   "x": 968,
+   "y": 170
+  },
+  {
+   "name": "temple_torch",
+   "x": 488,
+   "y": 90
+  },
+  {
+   "name": "temple_banner",
+   "x": 572,
+   "y": 98
+  },
+  {
+   "name": "temple_torch",
+   "x": 656,
+   "y": 90
+  },
+  {
+   "name": "temple_banner",
+   "x": 740,
+   "y": 98
+  },
+  {
+   "name": "temple_torch",
+   "x": 1128,
+   "y": 266
+  },
+  {
+   "name": "temple_banner",
+   "x": 1212,
+   "y": 274
+  },
+  {
+   "name": "temple_torch",
+   "x": 1296,
+   "y": 266
+  },
+  {
+   "name": "temple_banner",
+   "x": 1380,
+   "y": 274
+  },
+  {
+   "name": "temple_torch",
+   "x": 1464,
+   "y": 266
+  },
+  {
+   "name": "temple_torch",
+   "x": 1128,
+   "y": 554
+  },
+  {
+   "name": "temple_banner",
+   "x": 1212,
+   "y": 562
+  },
+  {
+   "name": "temple_banner",
+   "x": 1380,
+   "y": 562
+  },
+  {
+   "name": "temple_torch",
+   "x": 1464,
+   "y": 554
+  },
+  {
+   "name": "temple_gold",
+   "x": 1440,
+   "y": 330
+  },
+  {
+   "name": "temple_gold",
+   "x": 1390,
+   "y": 310
+  },
+  {
+   "name": "temple_gold",
+   "x": 1480,
+   "y": 340
+  },
+  {
+   "name": "temple_gold",
+   "x": 120,
+   "y": 300
+  },
+  {
+   "name": "temple_gold",
+   "x": 166,
+   "y": 284
+  },
+  {
+   "name": "temple_gold",
+   "x": 1340,
+   "y": 300
+  },
+  {
+   "name": "temple_jars",
+   "x": 689,
+   "y": 602
+  },
+  {
+   "name": "temple_jar",
+   "x": 713,
+   "y": 713
+  },
+  {
+   "name": "temple_jar",
+   "x": 397,
+   "y": 566
+  },
+  {
+   "name": "temple_jars",
+   "x": 335,
+   "y": 418
+  },
+  {
+   "name": "temple_jars",
+   "x": 542,
+   "y": 642
+  },
+  {
+   "name": "temple_jar",
+   "x": 543,
+   "y": 726
+  },
+  {
+   "name": "temple_jar",
+   "x": 518,
+   "y": 296
+  },
+  {
+   "name": "temple_jars",
+   "x": 1153,
+   "y": 469
+  },
+  {
+   "name": "temple_jar",
+   "x": 198,
+   "y": 473
+  },
+  {
+   "name": "temple_jars",
+   "x": 1149,
+   "y": 618
+  },
+  {
+   "name": "temple_jar",
+   "x": 927,
+   "y": 655
+  },
+  {
+   "name": "temple_jars",
+   "x": 566,
+   "y": 155
+  },
+  {
+   "name": "temple_jars",
+   "x": 956,
+   "y": 215
+  },
+  {
+   "name": "temple_jar",
+   "x": 769,
+   "y": 257
+  },
+  {
+   "name": "temple_jar",
+   "x": 811,
+   "y": 155
+  },
+  {
+   "name": "temple_jars",
+   "x": 1134,
+   "y": 691
+  },
+  {
+   "name": "temple_jars",
+   "x": 579,
+   "y": 541
+  },
+  {
+   "name": "temple_jar",
+   "x": 292,
+   "y": 350
+  },
+  {
+   "name": "temple_jars",
+   "x": 942,
+   "y": 369
+  },
+  {
+   "name": "temple_jars",
+   "x": 876,
+   "y": 472
+  },
+  {
+   "name": "temple_jar",
+   "x": 195,
+   "y": 428
+  },
+  {
+   "name": "temple_jar",
+   "x": 1154,
+   "y": 311
+  },
+  {
+   "name": "temple_column_b",
+   "x": 791,
+   "y": 540
+  },
+  {
+   "name": "temple_column_b",
+   "x": 1291,
+   "y": 636
+  },
+  {
+   "name": "temple_rubble",
+   "x": 1292,
+   "y": 434
+  },
+  {
+   "name": "temple_column_b",
+   "x": 1230,
+   "y": 677
+  },
+  {
+   "name": "temple_column_b",
+   "x": 1110,
+   "y": 391
+  },
+  {
+   "name": "temple_rubble",
+   "x": 1205,
+   "y": 414
+  },
+  {
+   "name": "temple_rubble",
+   "x": 147,
+   "y": 521
+  },
+  {
+   "name": "temple_column_b",
+   "x": 475,
+   "y": 552
+  },
+  {
+   "name": "temple_column_b",
+   "x": 369,
+   "y": 669
+  },
+  {
+   "name": "temple_rubble",
+   "x": 1463,
+   "y": 700
+  },
+  {
+   "name": "temple_rubble",
+   "x": 874,
+   "y": 246
+  },
+  {
+   "name": "temple_rubble",
+   "x": 1485,
+   "y": 454
+  },
+  {
+   "name": "temple_column_b",
+   "x": 385,
+   "y": 321
+  },
+  {
+   "name": "temple_rubble",
+   "x": 1325,
+   "y": 506
+  },
+  {
+   "name": "temple_bones",
+   "x": 1007,
+   "y": 425
+  },
+  {
+   "name": "temple_bones",
+   "x": 1271,
+   "y": 381
+  },
+  {
+   "name": "temple_bones",
+   "x": 617,
+   "y": 448
+  },
+  {
+   "name": "temple_bones",
+   "x": 1009,
+   "y": 496
+  },
+  {
+   "name": "temple_bones",
+   "x": 439,
+   "y": 224
+  },
+  {
+   "name": "temple_bones",
+   "x": 273,
+   "y": 516
+  },
+  {
+   "name": "temple_bones",
+   "x": 372,
+   "y": 507
+  },
+  {
+   "name": "temple_bones",
+   "x": 708,
+   "y": 536
+  },
+  {
+   "name": "temple_bones",
+   "x": 1319,
+   "y": 682
+  },
+  {
+   "name": "temple_bones",
+   "x": 874,
+   "y": 709
+  },
+  {
+   "name": "temple_bones",
+   "x": 1456,
+   "y": 393
+  },
+  {
+   "name": "temple_bones",
+   "x": 909,
+   "y": 420
+  },
+  {
+   "name": "temple_bones",
+   "x": 172,
+   "y": 611
+  },
+  {
+   "name": "temple_bones",
+   "x": 592,
+   "y": 703
+  },
+  {
+   "name": "temple_bones",
+   "x": 468,
+   "y": 691
+  },
+  {
+   "name": "temple_bones",
+   "x": 1087,
+   "y": 638
+  },
+  {
+   "name": "temple_bones",
+   "x": 817,
+   "y": 484
+  },
+  {
+   "name": "temple_bones",
+   "x": 277,
+   "y": 623
+  }
+ ],
+ "walls": [
+  [
+   0,
+   0,
+   1536,
+   16
+  ],
+  [
+   0,
+   752,
+   1536,
+   16
+  ],
+  [
+   0,
+   0,
+   16,
+   768
+  ],
+  [
+   1520,
+   0,
+   16,
+   768
+  ],
+  [
+   0,
+   0,
+   1536,
+   96
+  ],
+  [
+   0,
+   96,
+   448,
+   80
+  ],
+  [
+   832,
+   96,
+   704,
+   80
+  ],
+  [
+   0,
+   176,
+   256,
+   48
+  ],
+  [
+   1024,
+   176,
+   512,
+   96
+  ],
+  [
+   1024,
+   272,
+   64,
+   112
+  ],
+  [
+   192,
+   224,
+   64,
+   176
+  ],
+  [
+   1024,
+   464,
+   64,
+   16
+  ],
+  [
+   1504,
+   272,
+   32,
+   208
+  ],
+  [
+   1024,
+   480,
+   240,
+   80
+  ],
+  [
+   1360,
+   480,
+   176,
+   80
+  ],
+  [
+   1024,
+   560,
+   64,
+   64
+  ],
+  [
+   0,
+   224,
+   96,
+   480
+  ],
+  [
+   192,
+   496,
+   64,
+   208
+  ],
+  [
+   1024,
+   688,
+   64,
+   32
+  ],
+  [
+   1504,
+   560,
+   32,
+   160
+  ],
+  [
+   0,
+   704,
+   256,
+   32
+  ],
+  [
+   1024,
+   720,
+   512,
+   16
+  ],
+  [
+   0,
+   736,
+   1536,
+   32
+  ]
+ ],
+ "tint": [
+  0.88,
+  0.82,
+  0.8
+ ],
+ "particles": "dust"
+}

@@ -1,0 +1,833 @@
+{
+ "id": "terra_amaldicoada",
+ "size": [
+  1536,
+  768
+ ],
+ "origin": [
+  -320,
+  -176
+ ],
+ "ground": "res://world/stages/wild/art/terra_amaldicoada.png",
+ "props": [
+  {
+   "name": "cursed_eye",
+   "x": 633,
+   "y": 215
+  },
+  {
+   "name": "cursed_hill",
+   "x": 400,
+   "y": 350
+  },
+  {
+   "name": "cursed_hill",
+   "x": 1180,
+   "y": 210
+  },
+  {
+   "name": "cursed_hill",
+   "x": 300,
+   "y": 560
+  },
+  {
+   "name": "cursed_jaws",
+   "x": 850,
+   "y": 420
+  },
+  {
+   "name": "cursed_jaws",
+   "x": 1160,
+   "y": 430
+  },
+  {
+   "name": "cursed_spikes",
+   "x": 480,
+   "y": 520
+  },
+  {
+   "name": "cursed_spikes",
+   "x": 1240,
+   "y": 660
+  },
+  {
+   "name": "cursed_tentacles",
+   "x": 860,
+   "y": 690
+  },
+  {
+   "name": "cursed_fetus",
+   "x": 1080,
+   "y": 640
+  },
+  {
+   "name": "cursed_veins",
+   "x": 440,
+   "y": 190
+  },
+  {
+   "name": "cursed_veins_b",
+   "x": 1420,
+   "y": 660
+  },
+  {
+   "name": "cursed_veins",
+   "x": 1400,
+   "y": 250
+  },
+  {
+   "name": "cursed_jaws_b",
+   "x": 854,
+   "y": 319
+  },
+  {
+   "name": "cursed_many_eyes",
+   "x": 1484,
+   "y": 424
+  },
+  {
+   "name": "cursed_many_eyes",
+   "x": 1011,
+   "y": 263
+  },
+  {
+   "name": "cursed_eye_plant_b",
+   "x": 106,
+   "y": 615
+  },
+  {
+   "name": "cursed_tentacles_b",
+   "x": 610,
+   "y": 88
+  },
+  {
+   "name": "cursed_tentacles_b",
+   "x": 187,
+   "y": 455
+  },
+  {
+   "name": "cursed_jaws_b",
+   "x": 783,
+   "y": 229
+  },
+  {
+   "name": "cursed_jaws_b",
+   "x": 358,
+   "y": 108
+  },
+  {
+   "name": "cursed_tentacles",
+   "x": 1140,
+   "y": 540
+  },
+  {
+   "name": "cursed_spikes_b",
+   "x": 1080,
+   "y": 741
+  },
+  {
+   "name": "cursed_tentacles",
+   "x": 633,
+   "y": 551
+  },
+  {
+   "name": "cursed_eye_plant_b",
+   "x": 45,
+   "y": 146
+  },
+  {
+   "name": "cursed_jaws_b",
+   "x": 842,
+   "y": 69
+  },
+  {
+   "name": "cursed_tentacles",
+   "x": 1336,
+   "y": 84
+  },
+  {
+   "name": "cursed_tentacles",
+   "x": 735,
+   "y": 348
+  },
+  {
+   "name": "cursed_tentacles_b",
+   "x": 308,
+   "y": 701
+  },
+  {
+   "name": "cursed_eye_plant_b",
+   "x": 476,
+   "y": 741
+  },
+  {
+   "name": "cursed_tentacles_b",
+   "x": 173,
+   "y": 705
+  },
+  {
+   "name": "cursed_eye_plant",
+   "x": 1037,
+   "y": 479
+  },
+  {
+   "name": "cursed_jaws_b",
+   "x": 1066,
+   "y": 382
+  },
+  {
+   "name": "cursed_tentacles",
+   "x": 875,
+   "y": 588
+  },
+  {
+   "name": "cursed_eye_plant_b",
+   "x": 965,
+   "y": 398
+  },
+  {
+   "name": "cursed_tentacles_b",
+   "x": 538,
+   "y": 328
+  },
+  {
+   "name": "cursed_tentacles",
+   "x": 98,
+   "y": 372
+  },
+  {
+   "name": "cursed_many_eyes",
+   "x": 765,
+   "y": 711
+  },
+  {
+   "name": "cursed_eye_plant",
+   "x": 1043,
+   "y": 96
+  },
+  {
+   "name": "cursed_rock_b",
+   "x": 1241,
+   "y": 277
+  },
+  {
+   "name": "cursed_rock_spiked",
+   "x": 172,
+   "y": 123
+  },
+  {
+   "name": "cursed_meat_flower",
+   "x": 905,
+   "y": 228
+  },
+  {
+   "name": "cursed_rock_eyes",
+   "x": 678,
+   "y": 711
+  },
+  {
+   "name": "cursed_rock_b",
+   "x": 707,
+   "y": 74
+  },
+  {
+   "name": "cursed_meat_flower_b",
+   "x": 556,
+   "y": 151
+  },
+  {
+   "name": "cursed_rock_spiked",
+   "x": 956,
+   "y": 650
+  },
+  {
+   "name": "cursed_rock_spiked",
+   "x": 223,
+   "y": 373
+  },
+  {
+   "name": "cursed_meat_flower",
+   "x": 1308,
+   "y": 573
+  },
+  {
+   "name": "cursed_meat_flower",
+   "x": 109,
+   "y": 269
+  },
+  {
+   "name": "cursed_rock",
+   "x": 745,
+   "y": 466
+  },
+  {
+   "name": "cursed_rock_eyes",
+   "x": 1485,
+   "y": 538
+  },
+  {
+   "name": "cursed_rock_spiked",
+   "x": 736,
+   "y": 553
+  },
+  {
+   "name": "cursed_rock",
+   "x": 245,
+   "y": 638
+  },
+  {
+   "name": "cursed_rock",
+   "x": 272,
+   "y": 71
+  },
+  {
+   "name": "cursed_rock_b",
+   "x": 148,
+   "y": 535
+  },
+  {
+   "name": "cursed_meat_flower_b",
+   "x": 949,
+   "y": 477
+  },
+  {
+   "name": "cursed_ruin",
+   "x": 344,
+   "y": 480
+  },
+  {
+   "name": "cursed_meat_flower_b",
+   "x": 47,
+   "y": 676
+  },
+  {
+   "name": "cursed_rock",
+   "x": 1115,
+   "y": 298
+  },
+  {
+   "name": "cursed_ruin",
+   "x": 90,
+   "y": 466
+  },
+  {
+   "name": "cursed_rock_b",
+   "x": 633,
+   "y": 475
+  },
+  {
+   "name": "cursed_meat_flower",
+   "x": 1481,
+   "y": 336
+  },
+  {
+   "name": "cursed_rock_eyes",
+   "x": 1376,
+   "y": 501
+  },
+  {
+   "name": "cursed_bones",
+   "x": 966,
+   "y": 343
+  },
+  {
+   "name": "cursed_pustules",
+   "x": 1093,
+   "y": 238
+  },
+  {
+   "name": "cursed_bones",
+   "x": 542,
+   "y": 709
+  },
+  {
+   "name": "cursed_fetus_b",
+   "x": 180,
+   "y": 302
+  },
+  {
+   "name": "cursed_bones",
+   "x": 1410,
+   "y": 735
+  },
+  {
+   "name": "cursed_bones",
+   "x": 776,
+   "y": 651
+  },
+  {
+   "name": "cursed_pustules",
+   "x": 1223,
+   "y": 487
+  },
+  {
+   "name": "cursed_pustules",
+   "x": 858,
+   "y": 138
+  },
+  {
+   "name": "cursed_bones",
+   "x": 364,
+   "y": 276
+  },
+  {
+   "name": "cursed_pustules",
+   "x": 529,
+   "y": 65
+  },
+  {
+   "name": "cursed_fetus_b",
+   "x": 441,
+   "y": 97
+  },
+  {
+   "name": "cursed_pustules",
+   "x": 1466,
+   "y": 604
+  },
+  {
+   "name": "cursed_bones",
+   "x": 66,
+   "y": 83
+  },
+  {
+   "name": "cursed_bones",
+   "x": 1254,
+   "y": 158
+  },
+  {
+   "name": "cursed_bones",
+   "x": 266,
+   "y": 139
+  },
+  {
+   "name": "cursed_pustules",
+   "x": 1185,
+   "y": 591
+  },
+  {
+   "name": "cursed_pustules",
+   "x": 547,
+   "y": 236
+  },
+  {
+   "name": "cursed_pustules",
+   "x": 407,
+   "y": 460
+  },
+  {
+   "name": "cursed_pustules",
+   "x": 1433,
+   "y": 65
+  },
+  {
+   "name": "cursed_fetus_b",
+   "x": 396,
+   "y": 561
+  },
+  {
+   "name": "cursed_bones",
+   "x": 1308,
+   "y": 273
+  },
+  {
+   "name": "cursed_pustules",
+   "x": 206,
+   "y": 570
+  },
+  {
+   "name": "cursed_bones",
+   "x": 203,
+   "y": 75
+  },
+  {
+   "name": "cursed_fetus_b",
+   "x": 969,
+   "y": 547
+  },
+  {
+   "name": "cursed_bones",
+   "x": 345,
+   "y": 391
+  },
+  {
+   "name": "cursed_pustules",
+   "x": 1354,
+   "y": 144
+  }
+ ],
+ "walls": [
+  [
+   0,
+   0,
+   1536,
+   16
+  ],
+  [
+   0,
+   752,
+   1536,
+   16
+  ],
+  [
+   0,
+   0,
+   16,
+   768
+  ],
+  [
+   1520,
+   0,
+   16,
+   768
+  ],
+  [
+   0,
+   0,
+   368,
+   16
+  ],
+  [
+   512,
+   0,
+   160,
+   16
+  ],
+  [
+   704,
+   0,
+   224,
+   16
+  ],
+  [
+   1040,
+   0,
+   144,
+   16
+  ],
+  [
+   1280,
+   0,
+   256,
+   16
+  ],
+  [
+   0,
+   16,
+   112,
+   16
+  ],
+  [
+   720,
+   16,
+   144,
+   16
+  ],
+  [
+   1072,
+   16,
+   64,
+   16
+  ],
+  [
+   1344,
+   16,
+   96,
+   16
+  ],
+  [
+   0,
+   32,
+   32,
+   96
+  ],
+  [
+   912,
+   112,
+   176,
+   16
+  ],
+  [
+   896,
+   128,
+   224,
+   16
+  ],
+  [
+   144,
+   144,
+   176,
+   16
+  ],
+  [
+   880,
+   144,
+   256,
+   16
+  ],
+  [
+   1520,
+   16,
+   16,
+   144
+  ],
+  [
+   0,
+   128,
+   16,
+   48
+  ],
+  [
+   896,
+   160,
+   240,
+   16
+  ],
+  [
+   928,
+   176,
+   192,
+   16
+  ],
+  [
+   976,
+   192,
+   32,
+   16
+  ],
+  [
+   128,
+   160,
+   208,
+   64
+  ],
+  [
+   1504,
+   160,
+   32,
+   64
+  ],
+  [
+   144,
+   224,
+   192,
+   16
+  ],
+  [
+   144,
+   240,
+   176,
+   16
+  ],
+  [
+   160,
+   256,
+   64,
+   16
+  ],
+  [
+   1520,
+   224,
+   16,
+   64
+  ],
+  [
+   1280,
+   304,
+   96,
+   16
+  ],
+  [
+   1264,
+   320,
+   128,
+   16
+  ],
+  [
+   0,
+   176,
+   32,
+   176
+  ],
+  [
+   1264,
+   336,
+   144,
+   80
+  ],
+  [
+   1504,
+   288,
+   32,
+   128
+  ],
+  [
+   1264,
+   416,
+   128,
+   32
+  ],
+  [
+   1264,
+   448,
+   144,
+   16
+  ],
+  [
+   0,
+   352,
+   16,
+   128
+  ],
+  [
+   1264,
+   464,
+   128,
+   16
+  ],
+  [
+   1520,
+   416,
+   16,
+   64
+  ],
+  [
+   1296,
+   480,
+   64,
+   16
+  ],
+  [
+   1312,
+   496,
+   16,
+   16
+  ],
+  [
+   0,
+   480,
+   32,
+   80
+  ],
+  [
+   496,
+   592,
+   176,
+   16
+  ],
+  [
+   448,
+   608,
+   256,
+   16
+  ],
+  [
+   432,
+   624,
+   272,
+   16
+  ],
+  [
+   400,
+   640,
+   320,
+   16
+  ],
+  [
+   1504,
+   480,
+   32,
+   176
+  ],
+  [
+   400,
+   656,
+   304,
+   16
+  ],
+  [
+   432,
+   672,
+   256,
+   16
+  ],
+  [
+   0,
+   560,
+   16,
+   144
+  ],
+  [
+   640,
+   688,
+   16,
+   16
+  ],
+  [
+   1520,
+   656,
+   16,
+   64
+  ],
+  [
+   0,
+   736,
+   16,
+   16
+  ],
+  [
+   80,
+   736,
+   112,
+   16
+  ],
+  [
+   512,
+   736,
+   112,
+   16
+  ],
+  [
+   1008,
+   736,
+   16,
+   16
+  ],
+  [
+   1312,
+   736,
+   32,
+   16
+  ],
+  [
+   1520,
+   736,
+   16,
+   16
+  ],
+  [
+   0,
+   752,
+   272,
+   16
+  ],
+  [
+   352,
+   752,
+   496,
+   16
+  ],
+  [
+   944,
+   752,
+   592,
+   16
+  ]
+ ],
+ "tint": [
+  0.96,
+  0.88,
+  0.88
+ ],
+ "particles": "embers"
+}
