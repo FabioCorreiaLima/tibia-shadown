@@ -147,6 +147,7 @@ func _spawn_data_boss(entities_layer: Node) -> void:
 		boss.base_max_health *= danger_health
 		boss.current_health = boss.base_max_health
 	boss.global_position = get_spawn_position()
+	boss.arrive()
 	boss.boss_defeated.connect(arena_time_manager.on_boss_defeated)
 	
 func _load_elusion_roster() -> void:

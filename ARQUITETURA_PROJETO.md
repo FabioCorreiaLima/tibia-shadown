@@ -210,7 +210,12 @@ explosões, escudos e auras). No código, o nome começa com `fx/`.
 
 `abilities/base/spell_visuals.gd` diz qual efeito cada magia usa (projétil,
 impacto, anel, aura, `shield` e `status`, que ficam no personagem enquanto a magia
-dura). Magia sem linha própria usa o efeito do seu elemento (`ELEMENT_LOOKS`). O ataque básico de cada vocação é a primeira magia da lista
+dura). Magia sem linha própria usa o efeito do seu elemento (`ELEMENT_LOOKS`), e
+toda magia de dano ganha os toques do elemento (`TOUCHES`: clarão na saída do tiro,
+sobra no chão, marca em quem foi ferido; a marca é só visual, não muda a regra).
+`effects/pixel_effect.gd` toca as folhas; `effects/portal_effects.gd` cuida dos
+portais, do raio de quem viaja e da chegada dos chefes. A cor do portal de cada
+fase é a chave `"portal"` em `StageRegistry`. O ataque básico de cada vocação é a primeira magia da lista
 (`exori hur`, `exori san`, `exori vis`, `exori frigo`): um tiro em linha reta a
 cada 2 s.
 

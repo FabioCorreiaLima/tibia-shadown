@@ -5,6 +5,8 @@ class_name SpellEffect
 const GRENADE_FUSE := 3.0
 ## A chain spell jumps to the next enemy this often (how many times: SpellData.chain_jumps).
 const CHAIN_STEP := 0.18
+## Where a chain's arc touches someone, from the feet.
+const CHEST := Vector2(0, -12)
 
 var spell_data: SpellData
 var caster: EntityBase
@@ -147,6 +149,8 @@ func _process_chain(delta: float) -> void:
 
 func _chain_hit(entity: Node2D) -> void:
 	_apply_to_target(entity)
+	if is_instance_valid(_chain_last):
+		SpellVisuals.link(get_parent(), _look, _chain_last.global_position + CHEST, entity.global_position + CHEST)
 	CombatSfx.play(self, "chain_zap", entity.global_position, _sound_offset())
 	if _look.has("hit"):
 		SpellVisuals.play(get_parent(), _look, _look["hit"], entity.global_position + Vector2(0, -12))
@@ -186,6 +190,7 @@ func _process_grenade() -> void:
 	if _look.has("ring"):
 		SpellVisuals.ring(parent, _look, global_position, spell_data.area_radius * 0.55)
 		SpellVisuals.ring(parent, _look, global_position, spell_data.area_radius * 0.95, 0.03)
+	SpellVisuals.leave_on_ground(parent, _look, global_position, spell_data.area_radius)
 	queue_free()
 
 
@@ -210,6 +215,7 @@ func _apply_to_target(entity: Node2D) -> void:
 			SpellVisuals.play(get_parent(), _look, _look["hit"], entity.global_position + Vector2(0, -12), 0.0, 0.12)
 	if spell_data.damage > 0.0 and entity.has_method("take_damage"):
 		entity.call("take_damage", spell_data.damage * caster.damage_multiplier, spell_data.element)
+		SpellVisuals.mark(entity, _look)
 		if spell_data.cast_type != SpellData.CastType.CHAIN:
 			CombatSfx.play(self, CombatSfx.impact_sound(spell_data), entity.global_position, _sound_offset())
 	if spell_data.taunt_targets and entity.has_method("set_forced_target"):
@@ -289,13 +295,19 @@ func _start_visuals() -> void:
 	if spell_data.cast_type == SpellData.CastType.PROJECTILE and _look.has("projectile"):
 		_projectile_sprite = SpellVisuals.play(self, _look, _look["projectile"], Vector2.ZERO, _projectile_direction.angle(), 0.0, true)
 		if _projectile_sprite != null:
-			_projectile_sprite.position = Vector2(0, -12)
+			_projectile_sprite.position = CHEST
+		if _look.has("flash"):
+			SpellVisuals.play(parent, _look, _look["flash"], global_position + CHEST + _projectile_direction * 12.0, _projectile_direction.angle())
 	var blast_later := spell_data.cast_type == SpellData.CastType.GRENADE
+	if blast_later and _look.has("fuse"):
+		_show_fuse()
 	if _look.has("center") and not blast_later:
 		SpellVisuals.play(parent, _look, _look["center"], global_position + Vector2(0, -10))
 	if spell_data.cast_type == SpellData.CastType.AREA:
 		SpellVisuals.ring(parent, _look, global_position, spell_data.area_radius * 0.55)
 		SpellVisuals.ring(parent, _look, global_position, spell_data.area_radius * 0.95, 0.03)
+	if spell_data.cast_type in [SpellData.CastType.AREA, SpellData.CastType.WAVE]:
+		SpellVisuals.leave_on_ground(parent, _look, global_position, spell_data.area_radius)
 	if _look.has("aura") or _look.has("plus") or _look.has("shield") or _look.has("status"):
 		var who := caster
 		if spell_data.heal_amount > 0.0 and target is Node2D and target != caster \
@@ -303,6 +315,15 @@ func _start_visuals() -> void:
 			who = target as EntityBase if target is EntityBase else caster
 		var lasts := spell_data.cast_type in [SpellData.CastType.BUFF, SpellData.CastType.STANCE] and spell_data.heal_amount <= 0.0
 		SpellVisuals.on_caster(who, _look, spell_data.duration if lasts else SpellVisuals.HEAL_SECONDS)
+
+
+## The rune circle that turns under a grenade until it blows up.
+func _show_fuse() -> void:
+	var circle := PortalEffects.play(self, _look["fuse"], Vector2.ZERO, true)
+	if circle != null:
+		circle.z_index = 0
+		circle.modulate.a = 0.45
+		circle.scale = Vector2.ONE * spell_data.area_radius * 2.0 / circle.sprite_frames.get_frame_texture("default", 0).get_width()
 
 
 func _show_wave_rings(progress: float) -> void:

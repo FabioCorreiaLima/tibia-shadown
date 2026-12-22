@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the hub town (assets/world/hub_map.png) from the project's own
-dungeon tileset (assets/tilemap/Tilemap/tilemap_packed.png), plus the portal
-sprite and data/world/hub_layout.json (walls, NPC spots, portal, spawn).
+dungeon tileset (assets/tilemap/Tilemap/tilemap_packed.png), plus
+data/world/hub_layout.json (walls, NPC spots, portal, spawn).
 
 The tileset has no grass or trees, so those are drawn here in the same
 palette and outline.  The map is laid out on a 16px grid and saved at 2x,
@@ -12,7 +12,6 @@ NPC and character sprites come from tools/sprites/build_character_frames.py.
 """
 import colorsys
 import json
-import math
 import os
 import random
 
@@ -221,20 +220,6 @@ px, py = cx * T + T // 2, 3 * T + T // 2
 
 big = img.resize((W * T * S, H * T * S), Image.NEAREST)
 big.save(os.path.join(ROOT, "world", "town", "art", "hub_map.png"))
-
-# ---------------------------------------------------------------- portal swirl
-p = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-g = ImageDraw.Draw(p)
-for r, col in [(30, c("#4A2A7A", 120)), (25, c("#6A3EB0", 170)), (19, c("#8E5ED8", 210)),
-               (13, c("#B48CF0", 230)), (7, c("#E8D8FF", 255))]:
-    g.ellipse([32 - r, 32 - r, 32 + r, 32 + r], fill=col)
-for a in range(0, 360, 20):
-    for k in range(6):
-        rr = 6 + k * 4
-        ang = math.radians(a + k * 18)
-        g.point((int(32 + math.cos(ang) * rr), int(32 + math.sin(ang) * rr)), fill=c("#F2E8FF"))
-p.save(os.path.join(ROOT, "world", "town", "art", "portal.png"))
-
 
 # ---------------------------------------------------------------- layout (in saved pixels)
 def at(x, y):

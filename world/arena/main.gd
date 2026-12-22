@@ -26,6 +26,7 @@ func _ready():
 	# The online world times the hunt. This second record, kept in the server's
 	# database, saves the result if the connection drops before the end.
 	ApiClient.start_stage_run_for_scene(scene_file_path)
+	PortalEffects.teleport(player.get_parent(), StageRegistry.portal_theme(scene_file_path), player.position)
 
 func _setup_game_hud() -> void:
 	if game_hud_scene == null:
@@ -72,6 +73,7 @@ func _revive_player() -> void:
 	get_tree().paused = false
 	var health: HealthComponent = player.health_component
 	health.revive(health.max_health)
+	PortalEffects.teleport(player.get_parent(), "verdant", player.position)
 	for enemy in get_tree().get_nodes_in_group(Groups.ENEMY):
 		var body := enemy as Node2D
 		if body == null or body.is_in_group(Groups.BOSS):

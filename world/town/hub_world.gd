@@ -373,6 +373,7 @@ func _enter_stage(scene_path: String, stage_id: String, danger: int) -> void:
 	var reply: Dictionary = await NetworkManager.enter_stage(stage_id, danger)
 	if not bool(reply.get("ok", false)):
 		_entering = false
+		_portal.rest()
 		_toast(str(reply.get("message", "Não foi possível entrar na fase.")))
 		return
 	ApiClient.current_danger = danger
@@ -419,4 +420,5 @@ func apply_outfits() -> void:
 func _on_outfit_changed(player_id: int, outfit: String) -> void:
 	if player_id == int(ApiClient.active_player.get("id", 0)):
 		ApiClient.worn_outfit = "" if outfit == Outfits.DEFAULT else outfit
+		PortalEffects.play(player, "prism_blink_blink_in", Vector2(0, -16))
 	apply_outfits()

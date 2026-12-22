@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://nd1230w3n2ff"
-path="res://.godot/imported/portal.png-65a11bd9bfa85e92b18b7572534fde65.ctex"
+uid="uid://dcgvqubcdiwpm"
+path="res://.godot/imported/plasma_charged.png-8c7c9c67d7aff912013b118bdb8cf70e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://world/town/art/portal.png"
-dest_files=["res://.godot/imported/portal.png-65a11bd9bfa85e92b18b7572534fde65.ctex"]
+source_file="res://effects/sprites/spells/plasma_charged.png"
+dest_files=["res://.godot/imported/plasma_charged.png-8c7c9c67d7aff912013b118bdb8cf70e.ctex"]
 
 [params]
 

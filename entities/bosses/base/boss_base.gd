@@ -40,6 +40,17 @@ func _physics_process(delta: float) -> void:
 	_face_target()
 
 
+## The element of the boss's first spell in this phase.
+func element() -> int:
+	var spells: Array = boss_data.phases[maxi(current_phase_index, 0)].spells if boss_data != null and not boss_data.phases.is_empty() else []
+	return spells[0].element if not spells.is_empty() and spells[0] != null else SpellData.Element.PHYSICAL
+
+
+## Comes out of a rift where it stands.
+func arrive() -> void:
+	PortalEffects.boss_arrival(self, element(), figure_size.y)
+
+
 ## An element the boss is immune to counts as a strong resistance.
 func take_damage(amount: float, element: int = -1) -> float:
 	if _is_dead or amount <= 0.0:
@@ -203,4 +214,6 @@ func _update_boss_phase() -> void:
 		spell_caster.configure(phase.spells, self, Groups.PLAYER, boss_data.aggro_range)
 	if _bar != null:
 		_bar.show_phase(phase.phase_name if current_phase_index > 0 else boss_data.title)
+	if current_phase_index > 0:
+		SpellVisuals.gather_power(self, element(), figure_size.y)
 	phase_changed.emit(current_phase_index, phase)

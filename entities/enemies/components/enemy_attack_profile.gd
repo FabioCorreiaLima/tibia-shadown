@@ -152,7 +152,7 @@ func projectile_frames() -> SpriteFrames:
 	if not shared_shot.is_empty():
 		var texture := load(SpellVisuals.SHARED_DIR + shared_shot + ".png") as Texture2D
 		var side := texture.get_height()
-		return _frames(shared_shot, texture, Rect2(0, 0, side, side), Vector2(side, side), int(texture.get_width() / side), SpellVisuals.FPS)
+		return _frames(shared_shot, texture, Rect2(0, 0, side, side), Vector2(side, side), int(texture.get_width() / side), PixelEffect.FPS)
 	match family:
 		"bushsniper":
 			return _frames("sniper_arrow", SNIPER_ARROW_TEXTURE, Rect2(Vector2.ZERO, SNIPER_ARROW_TEXTURE.get_size()), SNIPER_ARROW_TEXTURE.get_size(), 1, 5.0)

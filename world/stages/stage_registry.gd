@@ -1,6 +1,7 @@
 class_name StageRegistry
 ## Every hunting ground the town portal can open.  To add a stage, add a row
 ## here with its scene; rows with an empty scene show as "Em breve".
+## "portal" is the colour of the way there (PortalEffects.THEMES; arcane when left out).
 
 const STAGES := [
 	{
@@ -9,6 +10,7 @@ const STAGES := [
 		"description": "O salão do lich, cercado de fogo das almas. Chefe: Behemoth Abissal.",
 		"scene": "res://world/stages/lich_inferno.tscn",
 		"level": 1,
+		"portal": "ember",
 	},
 	{
 		"id": "dark_forest",
@@ -16,6 +18,7 @@ const STAGES := [
 		"description": "Esqueletos, slimes, arqueiros e magos do mato. Chefe: Matriarca dos Espinhos.",
 		"scene": "res://world/stages/dark_forest.tscn",
 		"level": 1,
+		"portal": "verdant",
 	},
 	{
 		"id": "ancient_ruins",
@@ -30,6 +33,7 @@ const STAGES := [
 		"description": "Criaturas do gelo. Chefe: Colosso Glacial.",
 		"scene": "res://world/stages/ice_caverns.tscn",
 		"level": 1,
+		"portal": "tide",
 	},
 	{
 		"id": "forgotten_crypt",
@@ -44,6 +48,7 @@ const STAGES := [
 		"description": "Slimes venenosos e criaturas do lodo. Chefe: Hidra do Lodo.",
 		"scene": "res://world/stages/poison_swamp.tscn",
 		"level": 35,
+		"portal": "verdant",
 	},
 	{
 		"id": "praca_da_capela",
@@ -86,6 +91,7 @@ const STAGES := [
 		"description": "Areia quente, palmeiras em volta de um lago e tendas de viajantes. Chefe: Escaravelho das Dunas.",
 		"scene": "res://world/stages/oasis_das_dunas.tscn",
 		"level": 5,
+		"portal": "ember",
 	},
 	{
 		"id": "porto_naufragado",
@@ -93,6 +99,7 @@ const STAGES := [
 		"description": "Píeres de madeira sobre o mar, caixotes e um mastro partido na praia. Chefe: Caranguejo Couraçado.",
 		"scene": "res://world/stages/porto_naufragado.tscn",
 		"level": 30,
+		"portal": "tide",
 	},
 	{
 		"id": "forja_vulcanica",
@@ -100,6 +107,7 @@ const STAGES := [
 		"description": "Rios de lava, bigornas e braseiros no chão de basalto. Chefe: Ferreiro de Magma.",
 		"scene": "res://world/stages/forja_vulcanica.tscn",
 		"level": 45,
+		"portal": "ember",
 	},
 	{
 		"id": "bosque_dos_cogumelos",
@@ -107,6 +115,7 @@ const STAGES := [
 		"description": "Um bosque escuro de cogumelos gigantes que brilham. Chefe: Rainha dos Esporos.",
 		"scene": "res://world/stages/bosque_dos_cogumelos.tscn",
 		"level": 55,
+		"portal": "verdant",
 	},
 	{
 		"id": "cidadela_celeste",
@@ -114,6 +123,7 @@ const STAGES := [
 		"description": "Plataformas de pedra sobre as nuvens, ligadas por pontes. Chefe: Grifo da Tempestade.",
 		"scene": "res://world/stages/cidadela_celeste.tscn",
 		"level": 65,
+		"portal": "tide",
 	},
 	{
 		"id": "mina_abandonada",
@@ -128,6 +138,7 @@ const STAGES := [
 		"description": "Uma caverna escura iluminada por cristais roxos em volta de lagos que brilham. Chefe: Aranha de Cristal.",
 		"scene": "res://world/stages/caverna_de_cristal.tscn",
 		"level": 80,
+		"portal": "tide",
 	},
 	{
 		"id": "campo_de_cinzas",
@@ -135,6 +146,7 @@ const STAGES := [
 		"description": "Uma planície queimada, com árvores mortas, colunas de fogo e rachaduras em chamas. Chefe: Fênix de Cinzas.",
 		"scene": "res://world/stages/campo_de_cinzas.tscn",
 		"level": 90,
+		"portal": "ember",
 	},
 	{
 		"id": "bosque_das_ruinas",
@@ -142,6 +154,7 @@ const STAGES := [
 		"description": "Árvores mágicas crescem sobre torres e colunas caídas, e um culto se esconde entre elas. Chefe: Arquimago Rubro.",
 		"scene": "res://world/stages/bosque_das_ruinas.tscn",
 		"level": 18,
+		"portal": "verdant",
 	},
 	{
 		"id": "templo_em_ruinas",
@@ -181,3 +194,11 @@ static func preview(stage_id: String) -> Texture2D:
 static func is_available(stage: Dictionary) -> bool:
 	var scene := str(stage.get("scene", ""))
 	return not scene.is_empty() and ResourceLoader.exists(scene)
+
+
+## The portal's colour for a stage, by its id or its scene.
+static func portal_theme(id_or_scene: String) -> String:
+	for stage in STAGES:
+		if stage["id"] == id_or_scene or stage["scene"] == id_or_scene:
+			return stage.get("portal", PortalEffects.DEFAULT_THEME)
+	return PortalEffects.DEFAULT_THEME
