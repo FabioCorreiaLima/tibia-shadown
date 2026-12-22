@@ -61,6 +61,10 @@ describe("balance between the vocations", () => {
     }
   });
 
+  it.each([1, 5, 10, 15, 20, 25, 30, 34, 50, 70])("sorcerers and druids have a chance at level %i", (level) => {
+    for (const vocation of ["sorcerer", "druid"]) expect(winRate(vocation, level), vocation).toBeGreaterThan(0.33);
+  });
+
   it("lets spells go through more armor than blades", () => {
     const rival = best("knight", 100);
     expect(blockedBy(best("sorcerer", 100), rival)).toBeLessThan(blockedBy(best("knight", 100), rival));

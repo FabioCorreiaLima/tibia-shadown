@@ -245,6 +245,11 @@ Desfazer: `migrations/undo/040_undo.sql`.
 **Migração 041** ("Continuar conectado"): cria `home_remembered_login`. Nada do que o site já tem
 muda. Desfazer: `migrations/undo/041_undo.sql`.
 
+**Migração 042** (armas do começo): muda `equipment_attack` de 16 linhas de `home_item` (armas, flecha e
+virote dos níveis 1 a 90) e `equipment_defense` da espada_de_espinho, para feiticeiros e druidas terem
+chance nos duelos. Nenhuma coluna ou linha nova, e um valor já mudado à mão fica como está. Desfazer:
+`migrations/undo/042_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).
