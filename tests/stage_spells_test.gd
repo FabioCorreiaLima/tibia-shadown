@@ -32,7 +32,12 @@ func _run() -> void:
 	var um = current_scene.get_node("UpgradeManager")
 	var book = um.spell_book
 	_check(book != null, "stage has a spell book")
-	_check(book.order.size() == 1, "starts with one spell")
+	_check(book.order.is_empty(), "starts with no spell")
+	_check(not um.pick_upgrades().is_empty() and um.pick_upgrades().all(func(u): return u is SpellUpgrade and u.kind == SpellUpgrade.Kind.LEARN),
+		"the first choice teaches a spell")
+	await create_timer(3.0).timeout
+	_check(book.caster.spells.is_empty() and current_scene.get_children().all(func(c): return not c is SpellEffect), "no spell comes out before the first choice")
+	book.learn(load("res://abilities/spells/knight/exori_hur.tres"))
 	_check(book.slot_count() == 4, "four spell slots")
 	_check(um.MAX_CHARGES == 38, "bar fills up to 38 times")
 	# Always three cards: with no spells to offer, potions/vigor/speed fill in.
@@ -62,7 +67,6 @@ func _run() -> void:
 	var stars = offers.filter(func(o): return o.kind == SpellUpgrade.Kind.STAR)
 	_check(learn.size() > 0, "offers a new spell")
 	# Exori Hur follows the list's stars: +1 shot, +10% speed, +20% speed and damage, +1 shot.
-	_check(first == "exori hur", "knight starts with Exori Hur")
 	_check(book.learned_spells().size() == 1 and book.learned_spells()[0].spell_name == first, "the choice shows the learned spell in a slot")
 	_check(stars.size() == 1 and offers.filter(func(o): return o.kind == SpellUpgrade.Kind.DAMAGE).is_empty(),
 		"a spell with stars offers only its next star")

@@ -651,7 +651,6 @@ def sheets():
             "heal": aura(P["heal"], kind="ring"),
             "heal_plus": plus(P["heal"]),
             "mana_shield": aura(P["heal"], kind="shield"),
-            "meteor": falling(P["fire"], "fire"),
         },
         "druid": {
             "ice_shard": shard(P["ice"]),

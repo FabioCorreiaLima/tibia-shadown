@@ -1,5 +1,5 @@
 extends SceneTree
-# Every vocation starts a stage with its basic spell (the first one of its
+# Every vocation starts a stage with no spell, and its basic one (the first of its
 # list): a shot with a 2 s recharge. The Exori ring (SpellData.orbit) is still
 # in the game's code, but no vocation spell uses it any more.
 # Run: godot --headless --path . --script res://tests/orbit_spell_test.gd
@@ -24,7 +24,8 @@ func _run() -> void:
 		await create_timer(1.0).timeout
 		var book = current_scene.get_node("UpgradeManager").spell_book
 		var basic: String = BASICS[cls]
-		_check(book.order.size() >= 1 and book.order[0] == basic, "%s starts with %s (got %s)" % [cls, basic, book.order])
+		_check(book.order.is_empty(), "%s starts with no spell, only the weapon's attack (got %s)" % [cls, book.order])
+		book.learn(book._source[basic])
 		var spell: SpellData = book._source[basic]
 		_check(not spell.orbit, "%s: %s is not a ring" % [cls, basic])
 		_check(spell.cast_type == SpellData.CastType.PROJECTILE, "%s: %s is a shot" % [cls, basic])

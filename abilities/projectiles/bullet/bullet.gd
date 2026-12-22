@@ -4,6 +4,7 @@ class_name Bullet
 const SPEED := 350.0
 const MAX_LIFETIME := 2.0
 
+@onready var texture: Sprite2D = $Visuals/Texture
 @onready var hitbox_component: HitboxComponent = $HitboxComponent
 
 var _direction := Vector2.UP
