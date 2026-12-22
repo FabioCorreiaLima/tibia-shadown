@@ -46,12 +46,6 @@ export class PgUserRepository implements UserRepository {
     return rows[0] ? toRecord(rows[0]) : null;
   }
 
-  async emailOfAccount(accountId: number): Promise<string | null> {
-    const { rows } = await this.db.query<{ email: string }>(
-      `select u.email from home_account a join home_customuser u on u.id = a.user_id where a.id = $1`, [accountId]);
-    return rows[0]?.email ?? null;
-  }
-
   async createUser(user: NewUser, tx: Transaction): Promise<number> {
     const { rows } = await (tx ?? this.db).query<{ id: number }>(
       `insert into home_customuser

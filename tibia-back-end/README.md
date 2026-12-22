@@ -149,14 +149,13 @@ console do servidor.
 
 ## Conta de GM (testes)
 
-`GM_EMAILS` lista os e-mails das contas que testam o jogo, separados por vírgula. Fica só
-nas variáveis do servidor (no Render, em **Environment**), nunca no repositório. Crie a conta
-no jogo primeiro e depois ponha o e-mail na lista: o cadastro não confere o e-mail.
+Uma conta com `home_account.account_type = 4` é de GM (o normal é 1). Para marcar ou
+desmarcar outra conta, mude esse número; vale no próximo login, sem reiniciar o servidor.
 
 Os personagens dessa conta jogam no nível 200, com todas as fases e níveis de perigo
 abertos, não perdem vida e batem 10 vezes mais forte. O nível 200 é emprestado: a linha em
-`home_player` guarda o nível real, que não sobe nos testes. Tirar o e-mail da lista desfaz
-tudo. Regras em `src/modules/players/gm.ts`.
+`home_player` guarda o nível real, que não sobe nos testes. Regras em
+`src/modules/players/gm.ts`.
 
 ## Mundo online (/ws)
 
@@ -251,6 +250,7 @@ que se roda à mão.
 | 029 | confere as cópias e apaga as 8 tabelas `game_*` e a `home_stage_danger` |
 | 030 | `home_monsterloot`: o que cada monstro e chefe solta; os 6 monstros que faltavam |
 | 031 | quatro fases novas, com 6 monstros, 4 chefes e o que cada um solta |
+| 032 | a conta do personagem Mestre Shadown vira GM (`account_type` 4) |
 
 ### Render com o Blueprint (recomendado)
 

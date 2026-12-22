@@ -20,8 +20,6 @@ const schema = z.object({
   // answers that the reset is not set up; development prints the code to the console.
   RESEND_API_KEY: optionalText,
   MAIL_FROM: optionalText,
-  // E-mails of the accounts that test the game as GM, separated by commas.
-  GM_EMAILS: z.string().default("").transform((v) => v.split(",").map((e) => e.trim()).filter(Boolean)),
 }).superRefine((env, ctx) => {
   if (env.NODE_ENV === "production" && env.JWT_SECRET.length < 32) {
     ctx.addIssue({ code: "custom", path: ["JWT_SECRET"], message: "use at least 32 characters in production" });

@@ -8,7 +8,7 @@ afterEach(async () => app?.close());
 
 async function setup() {
   let now = 9_000_000;
-  const test = await buildTestApp({ gmEmails: [" Mestre@Example.com "], clock: () => now });
+  const test = await buildTestApp({ clock: () => now });
   app = test.app;
   const signUp = async (email: string, name: string) => {
     const body = (await app.inject({ method: "POST", url: "/auth/register",
@@ -24,7 +24,8 @@ describe("GM", () => {
   it("opens every stage and danger level, and keeps the real level in the character's row", async () => {
     const t = await setup();
     const { player, call } = await t.signUp("mestre@example.com", "Mestre");
-    expect(player).toMatchObject({ isGm: true, level: GM_LEVEL });
+    expect(player.level).toBe(1);
+    t.playerRepo.gmAccounts.add((await t.playerRepo.findById(player.id))!.accountId);
     expect((await call("GET", "")).json().items[0]).toMatchObject({ isGm: true, level: GM_LEVEL });
     const danger = (await call("GET", `/${player.id}/stages/danger`)).json();
     expect(danger.items.every((i: { unlocked: number }) => i.unlocked === danger.rules.maxLevel)).toBe(true);

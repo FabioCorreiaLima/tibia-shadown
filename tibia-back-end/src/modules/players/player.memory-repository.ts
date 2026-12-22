@@ -6,16 +6,23 @@ import type { NewPlayer, Player, PlayerProgress } from "./player.types.js";
 export class InMemoryPlayerRepository implements PlayerRepository {
   readonly players: Player[] = [];
   readonly starterRowsFor: number[] = [];
+  /** Accounts marked as GM, as account_type does in the database. */
+  readonly gmAccounts = new Set<number>();
   private nextId = 1;
 
   constructor(private readonly vocations: Map<number, string> = new Map([[1, "Knight"]])) {}
 
   async listByAccount(accountId: number): Promise<Player[]> {
-    return this.players.filter((p) => p.accountId === accountId);
+    return this.players.filter((p) => p.accountId === accountId).map((p) => this.read(p));
   }
 
   async findById(id: number): Promise<Player | null> {
-    return this.players.find((p) => p.id === id) ?? null;
+    const player = this.players.find((p) => p.id === id);
+    return player ? this.read(player) : null;
+  }
+
+  private read(player: Player): Player {
+    return this.gmAccounts.has(player.accountId) ? { ...player, isGm: true } : player;
   }
 
   async nameExists(name: string): Promise<boolean> {

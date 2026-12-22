@@ -21,7 +21,7 @@ export interface Player {
   currentLocationId: number | null;
   isOnline: boolean;
   outfitName: string;
-  /** Set only for the characters of a GM (see gm.ts). */
+  /** True for the characters of a GM's account (see gm.ts). */
   isGm?: boolean;
 }
 

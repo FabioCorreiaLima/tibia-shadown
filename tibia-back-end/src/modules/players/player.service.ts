@@ -1,7 +1,7 @@
 import { applyExperience } from "../stages/run-experience.js";
 import type { Transaction, UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError, ConflictError, ForbiddenError, NotFoundError } from "../../shared/errors.js";
-import { asGm, type GmList } from "./gm.js";
+import { asPlayed } from "./gm.js";
 import type { PlayerRepository } from "./player.repository.js";
 import type { Player, PlayerProgress } from "./player.types.js";
 
@@ -20,17 +20,10 @@ export class PlayerService {
   constructor(
     private readonly players: PlayerRepository,
     private readonly uow: UnitOfWork,
-    private readonly gms?: GmList,
   ) {}
 
   async list(accountId: number): Promise<Player[]> {
-    const players = await this.players.listByAccount(accountId);
-    return (await this.gms?.isGm(accountId)) ? players.map(asGm) : players;
-  }
-
-  /** A GM's character is handed out at the GM's level; the others as they are. */
-  private async view(player: Player): Promise<Player> {
-    return (await this.gms?.isGm(player.accountId)) ? asGm(player) : player;
+    return (await this.players.listByAccount(accountId)).map(asPlayed);
   }
 
   /** Loads a character and checks that it belongs to the signed-in account. */
@@ -38,7 +31,7 @@ export class PlayerService {
     const player = await this.players.findById(playerId);
     if (!player) throw new NotFoundError("Player");
     if (player.accountId !== accountId) throw new ForbiddenError("This character belongs to another account");
-    return this.view(player);
+    return asPlayed(player);
   }
 
   async create(accountId: number, input: CreatePlayerInput): Promise<Player> {
@@ -78,7 +71,7 @@ export class PlayerService {
   async loadCreated(id: number): Promise<Player> {
     const player = await this.players.findById(id);
     if (!player) throw new NotFoundError("Player");
-    return this.view(player);
+    return asPlayed(player);
   }
 
   async saveProgress(accountId: number, playerId: number, progress: PlayerProgress): Promise<Player> {

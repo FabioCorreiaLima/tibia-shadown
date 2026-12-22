@@ -57,7 +57,6 @@ import { DailyBossService } from "./modules/daily-boss/daily-boss.service.js";
 import { PgContentRepository } from "./modules/content/content.pg-repository.js";
 import { ContentService } from "./modules/content/content.service.js";
 import { GuildService } from "./modules/guilds/guild.service.js";
-import { EmailGmList } from "./modules/players/gm.js";
 import { PgGuildRepository } from "./modules/guilds/guild.pg-repository.js";
 import type { GuildRepository } from "./modules/guilds/guild.repository.js";
 
@@ -101,11 +100,11 @@ export interface AppServices {
 }
 
 /** Wires the PostgreSQL repositories into the services. The only place that knows both. */
-export function createServices(db: Db, mailer: Mailer, gmEmails: readonly string[] = []): AppServices {
+export function createServices(db: Db, mailer: Mailer): AppServices {
   const uow = new PgUnitOfWork(db);
   const users = new PgUserRepository(db);
   const hasher = new DjangoPasswordHasher();
-  const players = new PlayerService(new PgPlayerRepository(db), uow, new EmailGmList(gmEmails, (id) => users.emailOfAccount(id)));
+  const players = new PlayerService(new PgPlayerRepository(db), uow);
   const spells = new PgSpellRepository(db);
   const gems = new GemService(new PgGemRepository(db), players);
   const dailyTasks = new DailyTaskService(new PgDailyTaskRepository(db), players, gems);
