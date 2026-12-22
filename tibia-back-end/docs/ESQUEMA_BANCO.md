@@ -721,6 +721,8 @@ Resultado de cada luta entre jogadores. A API guarda aqui os duelos ranqueados
 (módulo `duels`): `attacker_id` é quem desafiou, `defender_id` quem aceitou,
 `winner` = 1 (quem desafiou venceu), 2 (quem aceitou venceu) ou null (empate).
 Duelo não tira experiência nem gasta munição ou poção, então essas colunas ficam 0 ou null.
+Na luta ao vivo da arena, `combat_detail_json` traz `{arena: {seconds, reason}}` (quanto durou e se acabou por
+vida, tempo ou desistência) no lugar dos turnos.
 `combat_detail_json` guarda os turnos (`{"turns":[{"by","damage","crit","left"}]}`).
 A temporada é o mês no horário de Brasília; pontos: vitória 3, empate 1.
 - PK(id) (identity); attacker_id -> home_player; defender_id -> home_player

@@ -3,11 +3,14 @@ import { consoleLog, type Log } from "../shared/log.js";
 import type { GuildRepository } from "../modules/guilds/guild.repository.js";
 import type { Player } from "../modules/players/player.types.js";
 import type { StageService } from "../modules/stages/stage.service.js";
+import { bracketOfLevel } from "../modules/ranking/ranking.service.js";
+import { ArenaHall, type ArenaDuels } from "./arena-hall.js";
 import { DuelLobby, type DuelRunner } from "./duel-lobby.js";
 import type { Anim, ChatChannel, ClientMessage, Direction, PublicPlayer, ServerMessage } from "./protocol.js";
 import { cleanChatText } from "./rate-window.js";
 import { newSession, publicView, stageRoom, TOWN, type Connection, type Session } from "./session.js";
-import { insideWall, pathBlocked } from "./town-map.js";
+import { tryMove, type Ground } from "./movement.js";
+import { TOWN_LAYOUT } from "./town-map.js";
 import { WORLD_RULES, type WorldRules } from "./world-rules.js";
 import { WorldRaid, type RaidEnd } from "./world-raid.js";
 
@@ -20,6 +23,7 @@ export interface WorldDeps {
   guilds?: GuildRepository;
   raidPay?: RaidPay;
   fightDuel?: DuelRunner;
+  arenaDuels?: ArenaDuels;
   now?: () => number;
   log?: Log;
 }
@@ -32,9 +36,14 @@ export interface WorldDeps {
  */
 export class GameWorld {
   readonly rules: WorldRules = WORLD_RULES;
+  private readonly townGround: Ground = {
+    width: this.rules.town.width, height: this.rules.town.height, walls: TOWN_LAYOUT.walls,
+    maxSpeed: this.rules.maxSpeed, moveSlack: this.rules.moveSlack,
+  };
   private readonly sessions = new Map<number, Session>();
   private readonly raid = new WorldRaid();
   private readonly duels: DuelLobby;
+  private readonly arena: ArenaHall;
   private readonly now: () => number;
   private readonly log: Log;
   /** Work started by a message or a tick and not finished yet, waited for when the server stops. */
@@ -46,9 +55,24 @@ export class GameWorld {
   constructor(private readonly deps: WorldDeps) {
     this.now = deps.now ?? Date.now;
     this.log = deps.log ?? consoleLog;
+    const free = (s: Session | undefined): s is Session => !!s && s.room === TOWN && !s.departing && !s.dueling;
+    const announce = (text: string) => this.broadcast(TOWN, { t: "system", text });
+    this.arena = new ArenaHall({
+      duels: deps.arenaDuels ?? null,
+      isHere: (s) => this.isHere(s),
+      free,
+      enter: (s, room) => this.leaveTown(s, room),
+      backToTown: (s) => this.backToTown(s),
+      announce,
+      bracketOf: (level) => bracketOfLevel(level).key,
+      now: this.now,
+      log: this.log,
+    });
     this.duels = new DuelLobby({
       sessionOf: (id) => this.sessions.get(id),
-      announce: (text) => this.broadcast(TOWN, { t: "system", text }),
+      announce,
+      free,
+      arena: (a, b) => this.arena.begin(a, b),
       fight: deps.fightDuel ?? null,
       inviteSeconds: this.rules.duel.inviteSeconds,
       now: this.now,
@@ -129,8 +153,11 @@ export class GameWorld {
         case "portal_countdown": return this.portalCountdown(s, message.stageId);
         case "portal_cancel": return this.portalCancel(s);
         case "raid_hit": return this.raidHit(s, message.id);
-        case "duel_invite": return this.duels.invite(s, message.to);
+        case "duel_invite": return this.duels.invite(s, message.to, message.arena);
         case "duel_answer": return await this.duels.answer(s, message.from, message.accept);
+        case "arena_look": return message.on ? await this.arena.look(s) : this.arena.stopLooking(s);
+        case "arena_cast": return await this.arena.cast(s, message.spell);
+        case "arena_leave": return await this.arena.leave(s);
         case "ping": return s.conn.send({ t: "pong", at: message.at, serverTime: this.now() });
         case "hello": return s.conn.send({ t: "error", code: "ALREADY_IN", message: "Already connected" });
       }
@@ -159,6 +186,8 @@ export class GameWorld {
   tick() {
     this.raidTick();
     this.duels.expire();
+    for (const closing of this.arena.tick()) this.track(closing);
+    this.track(this.arena.pair());
     const town = [...this.sessions.values()].filter((s) => s.room === TOWN);
     const moved = this.townMoved;
     this.townMoved = false;
@@ -173,27 +202,15 @@ export class GameWorld {
   }
 
   private move(s: Session, x: number, y: number, dir: Direction, anim: Anim) {
+    if (this.arena.has(s.id)) return this.arena.move(s, x, y, dir, anim);
     if (s.room !== TOWN) return;
     const now = this.now();
     if (!s.moves.hit(now)) return;
-    const { town, maxSpeed, moveSlack } = this.rules;
-    // The distance allowed fills up with time and every step uses it, so many
-    // small messages reach no farther than a few big ones.
-    const seconds = Math.max((now - s.lastMoveAt) / 1000, 0);
-    s.reach = Math.min(s.reach + maxSpeed * seconds, maxSpeed + moveSlack);
-    s.lastMoveAt = now;
-    const distance = Math.hypot(x - s.x, y - s.y);
-    const inside = x >= 0 && y >= 0 && x <= town.width && y <= town.height;
     // Walls are checked on the server too, so a changed client can't walk through them.
-    if (!inside || distance > s.reach || insideWall(x, y) || pathBlocked(s.x, s.y, x, y)) {
+    if (!tryMove(s, x, y, dir, anim, now, this.townGround)) {
       s.conn.send({ t: "correction", x: s.x, y: s.y });
       return;
     }
-    s.reach -= distance;
-    s.x = Math.round(x * 10) / 10;
-    s.y = Math.round(y * 10) / 10;
-    s.dir = dir;
-    s.anim = anim;
     this.townMoved = true;
   }
 
@@ -312,13 +329,13 @@ export class GameWorld {
 
   private async enterStage(s: Session, stageId: string, danger: number) {
     if (!this.isHere(s)) return;
+    if (s.dueling) throw new AppError("You are in a duel", 409, "DUEL_NOT_FREE");
     if (s.stage) throw new AppError("Already in a stage", 409, "IN_STAGE");
     if (!s.stageEntries.hit(this.now())) throw new AppError("Wait a moment before entering again", 429, "ENTER_TOO_FAST");
     const { runId, loot } = await this.deps.stages.enterOnline(s.accountId, s.id, stageId, danger);
     if (!this.isHere(s)) return;
-    this.broadcast(s.room, { t: "left", id: s.id }, s.id);
-    s.departing = false;
-    s.room = stageRoom(stageId);
+    this.arena.stopLooking(s);
+    this.leaveTown(s, stageRoom(stageId));
     s.stage = { id: stageId, runId, danger };
     s.conn.send({ t: "stage_entered", stageId, danger, loot });
   }
@@ -362,6 +379,12 @@ export class GameWorld {
     s.conn.send({ t: "revived", gems, spent });
   }
 
+  private leaveTown(s: Session, room: string) {
+    this.broadcast(s.room, { t: "left", id: s.id }, s.id);
+    s.departing = false;
+    s.room = room;
+  }
+
   private backToTown(s: Session) {
     const { town, moveSlack } = this.rules;
     s.stage = null;
@@ -382,6 +405,8 @@ export class GameWorld {
   private remove(s: Session) {
     this.sessions.delete(s.id);
     this.duels.drop(s.id);
+    const closing = this.arena.leave(s);
+    if (closing) this.track(closing);
     this.broadcast(s.room, { t: "left", id: s.id });
   }
 

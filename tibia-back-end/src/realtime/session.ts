@@ -1,5 +1,6 @@
 import type { Player } from "../modules/players/player.types.js";
-import type { Anim, Direction, PublicPlayer, ServerMessage } from "./protocol.js";
+import type { Mover } from "./movement.js";
+import type { PublicPlayer, ServerMessage } from "./protocol.js";
 import { RateWindow } from "./rate-window.js";
 import type { WorldRules } from "./world-rules.js";
 
@@ -18,7 +19,7 @@ export const TOWN = "town";
 export const stageRoom = (stageId: string) => `stage:${stageId}`;
 
 /** A character online now. */
-export interface Session {
+export interface Session extends Mover {
   id: number;
   accountId: number;
   name: string;
@@ -28,13 +29,6 @@ export interface Session {
   level: number;
   conn: Connection;
   room: string;
-  x: number;
-  y: number;
-  dir: Direction;
-  anim: Anim;
-  lastMoveAt: number;
-  /** Pixels the character may still move right now; it refills with time. */
-  reach: number;
   /** True when the last positions didn't reach a connection that was behind. */
   missedState: boolean;
   moves: RateWindow;

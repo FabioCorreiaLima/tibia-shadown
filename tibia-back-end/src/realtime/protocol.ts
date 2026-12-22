@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { ArenaSpell } from "./arena-rules.js";
 import type { LootPlan } from "../modules/inventory/player-items.service.js";
 
 /**
@@ -33,8 +34,11 @@ export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("portal_countdown"), stageId: z.string().min(1).max(64) }).strict(),
   z.object({ t: z.literal("portal_cancel") }).strict(),
   z.object({ t: z.literal("raid_hit"), id: z.number().int().positive() }).strict(),
-  z.object({ t: z.literal("duel_invite"), to: z.number().int().positive() }).strict(),
+  z.object({ t: z.literal("duel_invite"), to: z.number().int().positive(), arena: z.boolean().default(false) }).strict(),
   z.object({ t: z.literal("duel_answer"), from: z.number().int().positive(), accept: z.boolean() }).strict(),
+  z.object({ t: z.literal("arena_look"), on: z.boolean() }).strict(),
+  z.object({ t: z.literal("arena_cast"), spell: z.string().min(1).max(64) }).strict(),
+  z.object({ t: z.literal("arena_leave") }).strict(),
   z.object({ t: z.literal("ping"), at: finite.optional() }).strict(),
 ]);
 
@@ -56,6 +60,15 @@ export interface PublicPlayer {
   dir: Direction;
   anim: Anim;
 }
+
+/** One side of an arena fight right now. */
+export interface ArenaFighterState { x: number; y: number; dir: Direction; anim: Anim; hp: number; max: number; guard: boolean }
+
+/** What happens in an arena fight; `by` and `on` are the sides, 1 or 2. */
+export type ArenaEvent =
+  | { t: "arena_cast"; by: 1 | 2; spell: string; kind: ArenaSpell["kind"]; x: number; y: number; tx: number; ty: number }
+  | { t: "arena_hit"; on: 1 | 2; spell: string; amount: number; crit: boolean; left: number }
+  | { t: "arena_heal"; on: 1 | 2; amount: number; left: number };
 
 /** Messages the server sends back. */
 export type ServerMessage =
@@ -83,10 +96,18 @@ export type ServerMessage =
   | { t: "raid_start"; endsAt: number | null; count: number }
   | { t: "raid_end"; won: boolean }
   | { t: "raid_reward"; gold: number; gems: number; goldBalance: number | null; gemsBalance: number | null; gear?: unknown }
-  | { t: "duel_invited"; from: number; name: string; level: number; expiresAt: number }
+  | { t: "duel_invited"; from: number; name: string; level: number; arena: boolean; expiresAt: number }
   | { t: "duel_sent"; to: number; name: string; expiresAt: number }
   | { t: "duel_declined"; by: number; name: string; reason: string }
   | { t: "duel_cancel"; from: number }
   | { t: "duel_result"; duel: unknown }
+  | { t: "arena_waiting"; waiting: boolean }
+  | { t: "arena_start"; you: 1 | 2; countdownMs: number; fightMs: number; walkSpeed: number;
+      fighters: ({ id: number; name: string; level: number; vocation: string; outfit: string; spells: readonly ArenaSpell[] } & ArenaFighterState)[];
+      map: { width: number; height: number; walls: ReadonlyArray<readonly [number, number, number, number]> } }
+  | { t: "arena_state"; toStart: number; left: number; fighters: ArenaFighterState[] }
+  | ArenaEvent
+  /** `counted` is false when the fight didn't go to the season table; `duel` is what a ranked duel pays. */
+  | { t: "arena_end"; winner: 1 | 2 | null; reason: "ko" | "time" | "left"; counted: boolean; duel: unknown }
   | { t: "error"; code: string; message: string }
   | { t: "pong"; at?: number; serverTime: number };

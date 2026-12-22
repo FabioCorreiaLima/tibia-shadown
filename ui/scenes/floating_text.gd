@@ -10,13 +10,18 @@ const SCENE_PATH := "res://ui/scenes/floating_text.tscn"
 ## Shows a hit's damage at this point of the world. Whole numbers have no
 ## decimals. Does nothing where the scene has no layer over the characters.
 static func show_damage(tree: SceneTree, at: Vector2, amount: float) -> void:
+	show_text(tree, at, "%d" % roundi(amount) if is_equal_approx(amount, roundf(amount)) else "%0.1f" % amount)
+
+
+static func show_text(tree: SceneTree, at: Vector2, words: String, color := Color.WHITE) -> void:
 	var foreground := tree.get_first_node_in_group(Groups.FOREGROUND_LAYER)
 	if foreground == null:
 		return
 	var text: FloatingText = load(SCENE_PATH).instantiate()
 	foreground.add_child(text)
 	text.global_position = at
-	text.start("%d" % roundi(amount) if is_equal_approx(amount, roundf(amount)) else "%0.1f" % amount)
+	text.modulate = color
+	text.start(words)
 
 
 func start(text: String) -> void:

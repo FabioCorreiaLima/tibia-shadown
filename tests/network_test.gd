@@ -76,10 +76,41 @@ func _run(base_url: String) -> void:
 	_check(not bool(_recorded.get("cleared", true)) and int(_recorded.get("kills", 9999)) < 9999, "the server should refuse an instant clear: %s" % str(_recorded))
 	await _until(func() -> bool: return net.in_stage.is_empty(), 3.0, "server did not send us back to town")
 
+	await _fight(net)
+
 	await create_timer(2.0).timeout
 	net.leave()
 	print("NETWORK_TEST_PASSED ", _role)
 	quit(0)
+
+
+## Both look for an opponent and meet in the arena: they walk to each other,
+## "a" hits "b", and "b" gives up.
+func _fight(net: Node) -> void:
+	var seen := {"end": {}, "hits": 0, "state": {}}
+	net.arena_state_changed.connect(func(state: Dictionary) -> void: seen["state"] = state)
+	net.arena_life_changed.connect(func(change: Dictionary) -> void: seen["hits"] += 0 if change["heal"] else 1)
+	net.arena_ended.connect(func(end: Dictionary) -> void: seen["end"] = end)
+	net.look_for_opponent(true)
+	await _until(func() -> bool: return not net.arena.is_empty(), 15.0, "never got into the arena")
+	var side := int(net.arena["you"])
+	var here: Vector2 = net.arena["fighters"][side - 1]["pos"]
+	await _until(func() -> bool: return not seen["state"].is_empty() and seen["state"]["to_start"] <= 0.0, 8.0, "the fight never started")
+	var middle := Vector2(here.x, 288.0 + (20.0 if side == 1 else -20.0))
+	for i in 30:
+		here = here.move_toward(middle, 9.0)
+		net.send_state(here, "walkup" if side == 1 else "walkdown")
+		await create_timer(0.1).timeout
+	if _role == "a":
+		await _until(func() -> bool:
+			net.send_arena_cast("attack")
+			return seen["hits"] > 0, 5.0, "the attack never hit")
+	else:
+		await _until(func() -> bool: return seen["hits"] > 0, 8.0, "never saw the hit")
+		net.leave_arena()
+	await _until(func() -> bool: return not seen["end"].is_empty(), 5.0, "the fight never ended")
+	var won: bool = int(seen["end"]["winner"]) == side
+	_check(won == (_role == "a") and seen["end"]["counted"], "who gives up should lose: %s" % str(seen["end"]))
 
 
 func _until(condition: Callable, seconds: float, failure: String) -> void:

@@ -51,11 +51,18 @@ export interface DuelTurn {
   left: number;
 }
 
-export interface DuelFight {
+export interface DuelTotals { damage: number; crits: number; hits: number }
+
+/** How a duel ended, whoever fought it: the server by itself or the players in the arena. */
+export interface DuelOutcome {
   winner: 1 | 2 | null;
-  turns: DuelTurn[];
   healthLeft: [number, number];
-  totals: [{ damage: number; crits: number; hits: number }, { damage: number; crits: number; hits: number }];
+  /** What each side did. */
+  totals: [DuelTotals, DuelTotals];
+}
+
+export interface DuelFight extends DuelOutcome {
+  turns: DuelTurn[];
 }
 
 /**
@@ -127,7 +134,7 @@ export class DuelService {
     /** Saving a duel and paying its winner are one transaction. */
     private readonly uow: UnitOfWork,
     private readonly now: () => number = Date.now,
-    private readonly roll: (max: number) => number = (max) => randomInt(max),
+    readonly roll: (max: number) => number = (max) => randomInt(max),
   ) {}
 
   /** Level, worn gear, forge tiers and enchantments, read from the server's own records. */
@@ -187,22 +194,46 @@ export class DuelService {
     }
   }
 
-  /** Fights a ranked duel the challenged character accepted, saves it and pays the winner. */
-  async fight(challengerId: number, opponentId: number) {
+  /** Throws when this character fought every ranked duel of the day. */
+  async checkDailyLimit(playerId: number) {
+    if (await this.duels.countSince(playerId, this.dayStart()) >= DUEL_RULES.dailyLimit) {
+      throw new AppError("No ranked duels left today", 422, "DUEL_DAILY_LIMIT");
+    }
+  }
+
+  /** The numbers of both characters; throws when they can't fight each other now. */
+  async prepare(challengerId: number, opponentId: number): Promise<[DuelStats, DuelStats]> {
     const [a, b] = await Promise.all([this.statsOf(challengerId), this.statsOf(opponentId)]);
     await this.checkPair(challengerId, opponentId, a.level, b.level);
+    return [a, b];
+  }
+
+  /** Fights a ranked duel the challenged character accepted, saves it and pays the winner. */
+  async fight(challengerId: number, opponentId: number) {
+    const [a, b] = await this.prepare(challengerId, opponentId);
     const fight = simulateDuel(a, b, this.roll);
+    const paid = await this.settle(a, b, fight, fight.turns.length, { turns: fight.turns });
+    return { ...paid, turns: fight.turns, healthLeft: fight.healthLeft };
+  }
+
+  /** Saves a fight the two played in the arena and pays the winner, as any ranked duel. */
+  async settleArena(a: DuelStats, b: DuelStats, result: DuelOutcome & { seconds: number; reason: string }) {
+    const hits = result.totals[0].hits + result.totals[1].hits;
+    return this.settle(a, b, result, hits, { arena: { seconds: result.seconds, reason: result.reason } });
+  }
+
+  private async settle(a: DuelStats, b: DuelStats, outcome: DuelOutcome, turns: number, detail: unknown) {
     const side = (s: DuelStats, i: 0 | 1) => ({
-      level: s.level, health: s.health, healthLost: s.health - fight.healthLeft[i],
+      level: s.level, health: s.health, healthLost: s.health - outcome.healthLeft[i],
       attack: s.attack, defense: s.defense,
-      totalDamage: fight.totals[i].damage, criticalHits: fight.totals[i].crits,
-      averageDamage: fight.totals[i].hits ? Math.round((fight.totals[i].damage / fight.totals[i].hits) * 10) / 10 : 0,
+      totalDamage: outcome.totals[i].damage, criticalHits: outcome.totals[i].crits,
+      averageDamage: outcome.totals[i].hits ? Math.round((outcome.totals[i].damage / outcome.totals[i].hits) * 10) / 10 : 0,
     });
     const record: DuelRecord = {
-      attackerId: a.playerId, defenderId: b.playerId, winner: fight.winner, at: new Date(this.now()),
-      attacker: side(a, 0), defender: side(b, 1), turns: fight.turns.length, detail: { turns: fight.turns },
+      attackerId: a.playerId, defenderId: b.playerId, winner: outcome.winner, at: new Date(this.now()),
+      attacker: side(a, 0), defender: side(b, 1), turns, detail,
     };
-    const winnerId = fight.winner === 1 ? a.playerId : fight.winner === 2 ? b.playerId : null;
+    const winnerId = outcome.winner === 1 ? a.playerId : outcome.winner === 2 ? b.playerId : null;
     const { id, goldBalance } = await this.uow.run(async () => {
       const id = await this.duels.insert(record);
       const goldBalance = winnerId === null ? null : await this.gold.grant(winnerId, DUEL_RULES.winGold, "duel", `duel:${id}`);
@@ -210,8 +241,7 @@ export class DuelService {
     });
     const pub = (s: DuelStats) => ({ id: s.playerId, name: s.name, level: s.level, vocation: s.vocation, health: s.health, attack: s.attack, defense: s.defense });
     return {
-      id, winner: fight.winner, winnerId, turns: fight.turns, healthLeft: fight.healthLeft,
-      challenger: pub(a), opponent: pub(b),
+      id, winner: outcome.winner, winnerId, challenger: pub(a), opponent: pub(b),
       goldGained: winnerId !== null ? DUEL_RULES.winGold : 0, goldBalance,
       points: { win: DUEL_POINTS.win, draw: DUEL_POINTS.draw },
     };

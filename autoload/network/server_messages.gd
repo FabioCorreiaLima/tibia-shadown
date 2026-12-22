@@ -74,3 +74,84 @@ static func raid(message: Dictionary) -> Dictionary:
 		"endsAt": float(ends) if ends != null else 0.0,
 		"invaders": invaders,
 	}
+
+
+## The live fight as it opens: {you, countdown, seconds, walk_speed, map,
+## fighters: [{name, level, vocation, outfit, spells, pos, anim, hp, max, guard} x2]}.
+## Empty when the message doesn't have two fighters.
+static func arena(message: Dictionary) -> Dictionary:
+	var raw: Variant = message.get("fighters")
+	if not raw is Array or (raw as Array).size() != 2 or not message.get("map") is Dictionary:
+		return {}
+	var fighters: Array = []
+	for fighter: Dictionary in raw:
+		var whole := remote_player(fighter)
+		whole.merge(_arena_fighter(fighter), true)
+		whole["spells"] = fighter["spells"] if fighter.get("spells") is Array else []
+		fighters.append(whole)
+	return {
+		"you": clampi(int(message.get("you", 1)), 1, 2),
+		"countdown": _seconds(message, "countdownMs"),
+		"seconds": _seconds(message, "fightMs"),
+		"walk_speed": float(message.get("walkSpeed", 100)),
+		"map": message["map"],
+		"fighters": fighters,
+	}
+
+
+static func _arena_fighter(fighter: Dictionary) -> Dictionary:
+	return {
+		"pos": position(fighter),
+		"anim": str(fighter.get("anim", "idle")) + str(fighter.get("dir", "down")),
+		"hp": maxi(0, int(fighter.get("hp", 0))),
+		"max": maxi(1, int(fighter.get("max", 1))),
+	}
+
+
+static func _seconds(message: Dictionary, key: String) -> float:
+	return maxf(0.0, float(message.get(key, 0))) / 1000.0
+
+
+## Where the fight is now: {to_start, left, fighters: [{pos, anim, hp, max} x2]}.
+## `opened` is what arena() gave, used when a side is missing.
+static func arena_state(message: Dictionary, opened: Dictionary) -> Dictionary:
+	var fighters: Array = opened["fighters"]
+	var raw: Variant = message.get("fighters")
+	if raw is Array and (raw as Array).size() == 2:
+		fighters = (raw as Array).map(_arena_fighter)
+	return {"to_start": _seconds(message, "toStart"), "left": _seconds(message, "left"), "fighters": fighters}
+
+
+## A spell someone cast: {by, spell, kind, from, to}.
+static func arena_cast(message: Dictionary) -> Dictionary:
+	return {
+		"by": clampi(int(message.get("by", 1)), 1, 2),
+		"spell": text(message, "spell", KEY_LIMIT),
+		"kind": text(message, "kind"),
+		"from": position(message),
+		"to": Vector2(float(message.get("tx", 0)), float(message.get("ty", 0))),
+	}
+
+
+## Life lost to a spell or given back: {on, spell, amount, crit, heal}.
+static func arena_life(message: Dictionary, heal: bool) -> Dictionary:
+	return {
+		"on": clampi(int(message.get("on", 1)), 1, 2),
+		"spell": text(message, "spell", KEY_LIMIT),
+		"amount": maxi(0, int(message.get("amount", 0))),
+		"crit": bool(message.get("crit", false)),
+		"heal": heal,
+	}
+
+
+## How the fight ended: {winner (0 is a draw), reason, counted, gold, points}.
+static func arena_end(message: Dictionary) -> Dictionary:
+	var winner: Variant = message.get("winner")
+	var duel: Dictionary = message["duel"] if message.get("duel") is Dictionary else {}
+	return {
+		"winner": int(winner) if winner != null else 0,
+		"reason": text(message, "reason"),
+		"counted": bool(message.get("counted", false)),
+		"gold": int(duel.get("goldGained", 0)),
+		"points": duel["points"] if duel.get("points") is Dictionary else {},
+	}

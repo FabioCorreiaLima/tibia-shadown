@@ -10,6 +10,7 @@ const INVENTORY_SCREEN := preload("res://ui/scenes/inventory_screen.tscn")
 const MISSIONS_SCREEN := preload("res://ui/scenes/missions_screen.tscn")
 const PROFILE_SCREEN := preload("res://ui/scenes/profile_screen.tscn")
 const TALENT_SCREEN := preload("res://ui/scenes/talent_screen.tscn")
+const ARENA := "res://world/duel_arena/duel_arena.tscn"
 const TALK_DISTANCE := 62.0
 ## Above the town's HUD (3) and the raid banner (5).
 const WINDOW_LAYER := 6
@@ -26,7 +27,7 @@ var _layout: Dictionary = {}
 var _nearby: Dictionary = {}    # what the player can talk to now
 var _send_timer := 0.0
 var _open_windows := 0
-var _entering := false          # waiting for the server to let us into a stage
+var _entering := false          # on the way to a stage or to the arena
 var _npcs: TownNpcs
 var _portal: TownPortal
 var _training: TrainingGround
@@ -71,6 +72,8 @@ func _connect_network() -> void:
 	NetworkManager.duel_declined.connect(windows.duels.on_duel_declined)
 	NetworkManager.duel_cancelled.connect(windows.duels.on_duel_cancelled)
 	NetworkManager.duel_finished.connect(windows.duels.show_duel_result)
+	NetworkManager.arena_started.connect(_enter_arena)
+	NetworkManager.arena_waiting_changed.connect(windows.duels.on_arena_waiting)
 	NetworkManager.outfit_changed.connect(_on_outfit_changed)
 
 
@@ -236,7 +239,7 @@ func _process(delta: float) -> void:
 		return
 	_update_nearby()
 	_send_timer -= delta
-	if _send_timer <= 0.0:
+	if _send_timer <= 0.0 and not _entering:
 		_send_timer = 1.0 / NetworkManager.SEND_RATE
 		var texture := player.get_node_or_null("%PlayerTexture") as AnimatedSprite2D
 		NetworkManager.send_state(player.global_position, str(texture.animation) if texture != null else "")
@@ -398,6 +401,12 @@ func _enter_stage(scene_path: String, stage_id: String, danger: int) -> void:
 		return
 	ApiClient.current_danger = danger
 	ScreenTransition.transition_to_scene(scene_path)
+
+
+## The server put this character in a live fight.
+func _enter_arena() -> void:
+	_entering = true
+	ScreenTransition.transition_to_scene(ARENA)
 
 
 func _on_server_position(pos: Vector2) -> void:

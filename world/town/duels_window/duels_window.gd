@@ -15,6 +15,7 @@ const DUEL_REASONS := {
 }
 var _duel_invite_shell: Dictionary = {}
 var _duel_invite_from := 0
+var _look_button: Button
 
 
 ## Asks before sending a ranked duel invite to a character nearby.
@@ -24,25 +25,33 @@ func open_duel_invite(player_id: int) -> void:
 		return
 	var shell: Dictionary = _hub.open_modal("Duelo ranqueado", "", Vector2(480, 380))
 	var body: VBoxContainer = shell["body"]
-	body.add_child(PixelUI.make_label("Desafiar %s, nível %d, para um duelo ranqueado?" % [str(state.get("name", "")), int(state.get("level", 1))], 15, PixelUI.LIGHT_TEXT, true))
-	body.add_child(PixelUI.make_label("O servidor faz a luta com o nível e o que cada um veste. Quem vence ganha 3 pontos na temporada e 20 de ouro.", 13, PixelUI.MUTED_TEXT, true))
-	var send := PixelUI.make_button("Desafiar", Vector2(0, 46), true)
-	send.name = "SendDuelInvite"
+	body.add_child(PixelUI.make_label("Desafiar %s, nível %d, para um duelo ranqueado?" % [str(state.get("name", "")), int(state.get("level", 1))], 16, PixelUI.LIGHT_TEXT, true))
+	body.add_child(PixelUI.make_label("Quem vence ganha 3 pontos na temporada e 20 de ouro. Quem perde não perde nada.", 16, PixelUI.MUTED_TEXT, true))
+	_add_challenge(body, shell, player_id, true)
+	_add_challenge(body, shell, player_id, false)
+
+
+## One way to fight: live in the arena, or fought by the server.
+func _add_challenge(body: VBoxContainer, shell: Dictionary, player_id: int, live: bool) -> void:
+	var send := PixelUI.make_button("Lutar na arena" if live else "Duelo automático", Vector2(0, 46), live)
+	send.name = "SendArenaInvite" if live else "SendDuelInvite"
 	send.pressed.connect(func() -> void:
-		NetworkManager.send_duel_invite(player_id)
+		NetworkManager.send_duel_invite(player_id, live)
 		shell["close"].call()
 	)
 	body.add_child(send)
+	body.add_child(PixelUI.make_label("Vocês dois andam, atacam e usam magias." if live
+		else "O servidor luta por vocês, com o nível e o que cada um veste.", 16, PixelUI.MUTED_TEXT, true))
 
 
-func on_duel_invited(from_id: int, from_name: String, level: int, seconds: float) -> void:
+func on_duel_invited(from_id: int, from_name: String, level: int, seconds: float, live: bool) -> void:
 	_close_duel_invite()
 	var shell: Dictionary = _hub.open_modal("Convite de duelo", "", Vector2(480, 380))
 	_duel_invite_shell = shell
 	_duel_invite_from = from_id
 	var body: VBoxContainer = shell["body"]
-	body.add_child(PixelUI.make_label("%s, nível %d, desafia você para um duelo ranqueado." % [from_name, level], 15, PixelUI.LIGHT_TEXT, true))
-	body.add_child(PixelUI.make_label("O convite fica aberto por %d segundos." % int(seconds), 13, PixelUI.MUTED_TEXT, true))
+	body.add_child(PixelUI.make_label("%s, nível %d, desafia você para %s." % [from_name, level, "uma luta na arena" if live else "um duelo automático"], 16, PixelUI.LIGHT_TEXT, true))
+	body.add_child(PixelUI.make_label("O convite fica aberto por %d segundos." % int(seconds), 16, PixelUI.MUTED_TEXT, true))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	body.add_child(row)
@@ -115,7 +124,12 @@ func show_duel_result(duel: Dictionary) -> Node:
 func open_duels() -> void:
 	var shell: Dictionary = _hub.open_modal("Duelos ranqueados", "Temporada do mês", Vector2(560, 800))
 	var body: VBoxContainer = shell["body"]
-	body.add_child(PixelUI.make_label("Chegue perto de outro jogador na cidade e toque em Desafiar.", 13, PixelUI.MUTED_TEXT, true))
+	body.add_child(PixelUI.make_label("Toque em Procurar adversário, ou chegue perto de alguém na cidade e toque em Desafiar.", 16, PixelUI.MUTED_TEXT, true))
+	_look_button = PixelUI.make_button("", Vector2(0, 46), true)
+	_look_button.name = "LookForOpponent"
+	_look_button.pressed.connect(func() -> void: NetworkManager.look_for_opponent(not NetworkManager.arena_waiting))
+	body.add_child(_look_button)
+	_refresh_look_button()
 	var mine_label := PixelUI.make_label("", 14, PixelUI.GOLD, true)
 	mine_label.name = "DuelsMine"
 	body.add_child(mine_label)
@@ -131,6 +145,17 @@ func open_duels() -> void:
 		show_duel_table(list, table.data)
 	else:
 		_show_only(list, str(table.error))
+
+
+## The server put this character in the queue for the arena, or took them out.
+func on_arena_waiting(waiting: bool) -> void:
+	_hub.notice("Procurando adversário do seu nível. Pode continuar andando pela cidade." if waiting else "A procura por adversário terminou.")
+	_refresh_look_button()
+
+
+func _refresh_look_button() -> void:
+	if is_instance_valid(_look_button):
+		_look_button.text = "Procurando... toque para parar" if NetworkManager.arena_waiting else "Procurar adversário"
 
 
 static func duels_mine_text(data: Dictionary) -> String:
