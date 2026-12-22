@@ -35,11 +35,6 @@ func _run() -> void:
 	_check(second.ok and second.status == 201, "create second character: %s" % second.error)
 	api.select_player(players.data.items[0])
 
-	var wheels: Dictionary = await api.refresh_roulette()
-	_check(wheels.ok and wheels.data.wheels.size() == 3 and int(api.roulette.spinsLeft) == 10, "the roulette is open: %s" % wheels.error)
-	var spun: Dictionary = await api.spin_roulette("simple")
-	_check(spun.ok and int(api.roulette.spinsLeft) == 9 and api.gold == int(spun.data.gold), "one spin: %s" % spun.error)
-
 	var saves: Node = root.get_node("SaveManager")
 	saves.set_player_stat("level", 999)
 	var synced: Dictionary = await api.sync_active_player("paladin")
@@ -85,6 +80,12 @@ func _run() -> void:
 	var run: Dictionary = await api.report_stage_run("dark_forest", true, 15)
 	# The server timed it at a few seconds, so it can't count as cleared.
 	_check(run.ok and int(run.data.runs) == 1 and int(run.data.clears) == 0, "stage run: %s" % run.error)
+
+	# Last with this character: the prize is drawn and may be an item, gold or experience.
+	var wheels: Dictionary = await api.refresh_roulette()
+	_check(wheels.ok and wheels.data.wheels.size() == 3 and int(api.roulette.spinsLeft) == 10, "the roulette is open: %s" % wheels.error)
+	var spun: Dictionary = await api.spin_roulette("simple")
+	_check(spun.ok and int(api.roulette.spinsLeft) == 9 and api.gold == int(spun.data.gold), "one spin: %s" % spun.error)
 
 	# Forgot password: the server answers the same for any address, and a
 	# wrong code is refused.  The full reset is covered by the API tests.
