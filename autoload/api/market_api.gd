@@ -30,8 +30,10 @@ func my_market() -> Dictionary:
 
 
 ## Puts an offer on the market, priced in "gold" or "gems" as the seller picks.
-func market_sell(item_key: String, quantity: int, price: int, currency: String = "gold") -> Dictionary:
+func market_sell(item_key: String, quantity: int, price: int, currency: String = "gold", index: int = -1) -> Dictionary:
 	var body := {"item": item_key, "quantity": quantity, "price": price, "currency": currency if currency in ["gold", "gems"] else "gold"}
+	if index >= 0:
+		body["index"] = index
 	await _api.items_idle()
 	var result: Dictionary = await _api.player_request("POST", "/market", body)
 	if result.ok and result.data is Dictionary:

@@ -22,7 +22,8 @@ static func hint(text: String) -> PanelContainer:
 
 ## actions: Array of {label, kind ("green"/"red"/"gold"/"navy"), callback, disabled,
 ## price_icon ("gold"/"gem", for a button with a price)}
-static func detail(item_id: String, quantity: int = 1, actions: Array = [], note: String = "") -> PanelContainer:
+## `quality` is what makes this piece better than the ordinary item.
+static func detail(item_id: String, quantity: int = 1, actions: Array = [], note: String = "", quality: Dictionary = {}) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.add_theme_stylebox_override("panel", FantasySkin.card_style())
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -30,13 +31,13 @@ static func detail(item_id: String, quantity: int = 1, actions: Array = [], note
 	content.add_theme_constant_override("separation", 6)
 	card.add_child(content)
 
-	content.add_child(_detail_header(item_id, quantity))
+	content.add_child(_detail_header(item_id, quantity, quality))
 	var line := ColorRect.new()
 	line.custom_minimum_size = Vector2(0, 2)
-	line.color = Color(ItemDatabase.rarity_color(item_id), 0.6)
+	line.color = Color(ItemDatabase.rarity_color(ItemDatabase.rarity_of(quality)), 0.6)
 	content.add_child(line)
-	var worn_id := _worn_instead_of(item_id)
-	content.add_child(_stats_grid(item_id, worn_id))
+	var worn_id := _worn_instead_of(item_id, quality)
+	content.add_child(_stats_grid(item_id, quality, worn_id))
 	if not ItemDatabase.attributes(worn_id).is_empty():
 		content.add_child(PixelUI.make_label("Comparado com %s, que você usa." % str(ItemDatabase.get_item(worn_id).get("name", "")), 12, PixelUI.MUTED_TEXT, false))
 	var description := str(ItemDatabase.get_item(item_id).get("desc", ""))
@@ -50,46 +51,53 @@ static func detail(item_id: String, quantity: int = 1, actions: Array = [], note
 
 
 ## Big slot with the name, the rarity and the type beside it.
-static func _detail_header(item_id: String, quantity: int) -> HBoxContainer:
+static func _detail_header(item_id: String, quantity: int, quality: Dictionary) -> HBoxContainer:
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 10)
-	header.add_child(_item_slot(item_id, quantity, 64.0))
+	header.add_child(_item_slot(item_id, quantity, 64.0, quality))
+	var rarity := ItemDatabase.rarity_of(quality)
 	var names := VBoxContainer.new()
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	names.add_theme_constant_override("separation", 2)
 	names.alignment = BoxContainer.ALIGNMENT_CENTER
 	header.add_child(names)
-	names.add_child(PixelUI.make_label(str(ItemDatabase.get_item(item_id).get("name", "?")), 18, ItemDatabase.rarity_color(item_id), false))
+	names.add_child(PixelUI.make_label(str(ItemDatabase.get_item(item_id).get("name", "?")), 18, ItemDatabase.rarity_color(rarity), false))
+	# Only equipment has rarities; a potion is just a potion.
+	var kind := ItemDatabase.type_name(item_id)
 	names.add_child(PixelUI.make_label(
-		"%s  •  %s" % [ItemDatabase.rarity_name(item_id), ItemDatabase.type_name(item_id)],
+		"%s  •  %s" % [ItemDatabase.rarity_name(rarity), kind] if ItemDatabase.is_equipment(item_id) else kind,
 		13, PixelUI.MUTED_TEXT, false
 	))
 	return header
 
 
 ## The picture of the item; the card around it takes the touches.
-static func _item_slot(item_id: String, quantity: int, side: float) -> ItemSlot:
+static func _item_slot(item_id: String, quantity: int, side: float, quality: Dictionary) -> ItemSlot:
 	var slot := ItemSlot.new(side)
-	slot.set_item(item_id, quantity)
+	slot.set_item(item_id, quantity, "", quality)
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot.focus_mode = Control.FOCUS_NONE
 	return slot
 
 
-## The item the character wears in this one's place, or empty.
-static func _worn_instead_of(item_id: String) -> String:
+## The item the character wears in this one's place, or empty when it is this
+## one or a piece just like it.
+static func _worn_instead_of(item_id: String, quality: Dictionary) -> String:
 	var slot := str(ItemDatabase.get_item(item_id).get("slot", ""))
 	var worn_id := str(PlayerInventory.equipped(slot)) if not slot.is_empty() else ""
-	return worn_id if worn_id != item_id else ""
+	return worn_id if worn_id != item_id or PlayerInventory.equipped_quality(slot) != quality else ""
 
 
-static func _stats_grid(item_id: String, worn_id: String) -> GridContainer:
+static func _stats_grid(item_id: String, quality: Dictionary, worn_id: String) -> GridContainer:
 	var item := ItemDatabase.get_item(item_id)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 14)
 	grid.add_theme_constant_override("v_separation", 3)
-	_add_compared_stats(grid, item, ItemDatabase.attributes(item_id), ItemDatabase.attributes(worn_id) if not worn_id.is_empty() else {})
+	var worn := {}
+	if not worn_id.is_empty():
+		worn = ItemDatabase.attributes(worn_id, PlayerInventory.equipped_quality(str(item.get("slot", ""))))
+	_add_compared_stats(grid, item_id, ItemDatabase.attributes(item_id, quality), worn, quality)
 	if item.has("element"):
 		_stat(grid, "Elemento", str(item["element"]), ELEMENT)
 	if int(item.get("hands", 1)) == 2:
@@ -105,7 +113,7 @@ static func _stats_grid(item_id: String, worn_id: String) -> GridContainer:
 	if ItemDatabase.is_equipment(item_id):
 		_add_requirements(grid, item_id)
 	if ApiClient.forge_tier(item_id) > 0:
-		_stat(grid, "Sua forja", forge_text(item_id), ItemDatabase.rarity_color(item_id, ApiClient.forge_raised(item_id)))
+		_stat(grid, "Sua forja", "+%d" % ApiClient.forge_tier(item_id), GOOD)
 	if ItemDatabase.max_durability(item_id) > 0:
 		_stat(grid, "Usos", uses_text(item_id), BAD if ApiClient.is_broken(item_id) else PixelUI.LIGHT_TEXT)
 	var enchantments := ApiClient.enchantments_using(item_id)
@@ -116,26 +124,25 @@ static func _stats_grid(item_id: String, worn_id: String) -> GridContainer:
 	return grid
 
 
-## "+7", or "+10, Raro" when the forge also raised its rarity.
-static func forge_text(item_id: String) -> String:
-	var raised := ApiClient.forge_raised(item_id)
-	var tier := "+%d" % ApiClient.forge_tier(item_id)
-	return "%s, %s" % [tier, ItemDatabase.rarity_name(item_id, raised)] if raised > 0 else tier
-
-
 ## "32 de 40", or "0 de 40 (consertar)" once it is out of use.
 static func uses_text(item_id: String) -> String:
 	var text := "%d de %d" % [ApiClient.uses_left(item_id), ItemDatabase.max_durability(item_id)]
 	return text + " (consertar)" if ApiClient.is_broken(item_id) else text
 
 
-## Numbers are compared with what is worn in the same slot.
-static func _add_compared_stats(grid: GridContainer, item: Dictionary, mine: Dictionary, worn: Dictionary) -> void:
+## Numbers are compared with what is worn in the same slot. What the piece
+## gained over the ordinary item is in the color of its rarity, on its own line.
+static func _add_compared_stats(grid: GridContainer, item_id: String, mine: Dictionary, worn: Dictionary, quality: Dictionary) -> void:
+	var item := ItemDatabase.get_item(item_id)
 	if item.has("damage"):
 		_stat(grid, "Dano", str(item["damage"]) + _diff_text(mine, worn, "damage"), _diff_color(mine, worn, "damage"))
 	for pair in [["attack", "Ataque"], ["defense", "Defesa"], ["armor", "Armadura"], ["range", "Alcance"]]:
 		if item.has(pair[0]):
-			_stat(grid, pair[1], str(int(item[pair[0]])) + _diff_text(mine, worn, pair[0]), _diff_color(mine, worn, pair[0]))
+			_stat(grid, pair[1], str(int(mine[pair[0]])) + _diff_text(mine, worn, pair[0]), _diff_color(mine, worn, pair[0]))
+			var gained := ItemDatabase.quality_bonus(item_id, quality, pair[0])
+			if gained > 0:
+				var rarity := ItemDatabase.rarity_of(quality)
+				_stat(grid, "", "+%d por ser %s" % [gained, ItemDatabase.rarity_name(rarity).to_lower()], ItemDatabase.rarity_color(rarity))
 
 
 ## Level and vocation, in red when this character does not meet them.
@@ -167,15 +174,15 @@ static func _actions_row(actions: Array) -> GridContainer:
 
 
 ## A compact row: slot, name in rarity colour, key stat, and a price on the right.
-static func listing(item_id: String, quantity: int, price_text: String, selected: bool, on_press: Callable) -> PanelContainer:
+static func listing(item_id: String, quantity: int, price_text: String, selected: bool, on_press: Callable, quality: Dictionary = {}) -> PanelContainer:
 	var card := _listing_card(selected, on_press)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	card.add_child(row)
-	var slot := _item_slot(item_id, quantity, 48.0)
+	var slot := _item_slot(item_id, quantity, 48.0, quality)
 	slot.selected = selected
 	row.add_child(slot)
-	row.add_child(_listing_text(item_id))
+	row.add_child(_listing_text(item_id, quality))
 	if not price_text.is_empty():
 		var price := PixelUI.make_label(price_text, 14, PixelUI.GOLD, false)
 		var price_row := PixelUI.with_icon("gold", price)
@@ -211,13 +218,13 @@ static func _style_listing(card: Control, selected: bool) -> void:
 	card.add_theme_stylebox_override("panel", style)
 
 
-static func _listing_text(item_id: String) -> VBoxContainer:
+static func _listing_text(item_id: String, quality: Dictionary) -> VBoxContainer:
 	var text := VBoxContainer.new()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.alignment = BoxContainer.ALIGNMENT_CENTER
 	text.add_theme_constant_override("separation", 2)
-	text.add_child(_one_line(str(ItemDatabase.get_item(item_id).get("name", "?")), 15, ItemDatabase.rarity_color(item_id)))
-	var stat := ItemDatabase.key_stat(item_id)
+	text.add_child(_one_line(str(ItemDatabase.get_item(item_id).get("name", "?")), 15, ItemDatabase.rarity_color(ItemDatabase.rarity_of(quality))))
+	var stat := ItemDatabase.key_stat(item_id, quality)
 	text.add_child(_one_line(ItemDatabase.type_name(item_id) + ("" if stat.is_empty() else "  •  " + stat), 12, PixelUI.MUTED_TEXT))
 	return text
 

@@ -6,7 +6,8 @@ import type { GoldService } from "../gold/gold.service.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { PlayerService } from "../players/player.service.js";
 import type { DustRepository } from "./dust.repository.js";
-import { FORGE_RULES, nextRarity } from "./forge-rules.js";
+import { nextRarity } from "../inventory/item-quality.js";
+import { FORGE_RULES } from "./forge-rules.js";
 import type { ForgeRepository } from "./forge.repository.js";
 
 export class ForgeService {
@@ -29,7 +30,7 @@ export class ForgeService {
     return { rules: FORGE_RULES, upgrades, dust: await this.dust.balance(playerId) };
   }
 
-  /** What each item of a character gained, for other services (ownership already checked). */
+  /** The tier of each forged item of a character, for other services (ownership already checked). */
   forged(playerId: number) {
     return this.forge.list(playerId);
   }
@@ -59,21 +60,22 @@ export class ForgeService {
     });
   }
 
-  /** Gives an item at the highest tier the next rarity. It always works and the tier stays. */
+  /** Gives the worn piece of an item at the highest tier the next rarity. It always works and the tier stays. */
   async raiseRarity(accountId: number, playerId: number, itemKey: string) {
-    const { item, tier, raised } = await this.wornItem(accountId, playerId, itemKey);
-    const rarity = nextRarity(item.rarity, raised);
+    const { tier, rarity: from } = await this.wornItem(accountId, playerId, itemKey);
+    const rarity = nextRarity(from);
     if (!rarity) throw new AppError("This item is already legendary", 422, "MAX_RARITY");
     if (tier < FORGE_RULES.maxTier) throw new AppError("Forge the item to the highest tier first", 422, "TIER_TOO_LOW");
     const price = FORGE_RULES.rarityCosts[rarity];
     return this.uow.run(async () => {
       const left = await this.pay(playerId, price, `${itemKey}:${rarity}`);
-      if (!(await this.forge.raiseRarity(playerId, itemKey, raised))) throw changedMeanwhile();
-      return { itemKey, rarity, raised: raised + 1, spent: price.gold, spentDust: price.dust, ...left };
+      const done = await this.items.raiseWornRarity(playerId, itemKey, from, rarity);
+      if (!done) throw changedMeanwhile();
+      return { itemKey, rarity, quality: done.quality, items: done.items, spent: price.gold, spentDust: price.dust, ...left };
     });
   }
 
-  /** The item and what it gained; throws unless the forge can work on it. */
+  /** The tier of the item and the rarity of the worn piece; throws unless the forge can work on it. */
   private async wornItem(accountId: number, playerId: number, itemKey: string) {
     await this.players.getOwned(accountId, playerId);
     const item = (await this.content.get()).items[itemKey];
@@ -82,11 +84,13 @@ export class ForgeService {
       throw new AppError("Only weapons and armor can be forged", 422, "NOT_FORGEABLE");
     }
     // The forge works on what the character wears, read from the gear kept on the server.
-    if (!Object.values((await this.items.load(playerId)).equipment).includes(itemKey)) {
+    const { equipment, wornQuality } = await this.items.load(playerId);
+    const slot = Object.keys(equipment).find((s) => equipment[s] === itemKey);
+    if (!slot) {
       throw new AppError("Wear the item to forge it", 422, "ITEM_NOT_WORN");
     }
-    const { tier = 0, raised = 0 } = (await this.forge.list(playerId)).find((u) => u.itemKey === itemKey) ?? {};
-    return { item, tier, raised };
+    const tier = (await this.forge.list(playerId)).find((u) => u.itemKey === itemKey)?.tier ?? 0;
+    return { tier, rarity: wornQuality?.[slot]?.rarity ?? "common" as const };
   }
 
   /** Takes the gold and the dust; the ledgers keep one entry per try, named by `what`. */

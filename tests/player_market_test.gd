@@ -57,6 +57,9 @@ func _run() -> void:
 	var texts: GDScript = load("res://world/town/market_window/market_text.gd")
 	_check(texts.offer({"itemKey": "potion_health", "quantity": 2, "price": 15, "currency": "gems"}).ends_with("x2 por 15 gemas"), "an offer reads with its quantity and price")
 	_check(ErrorText.of("LISTING_GONE") == "Essa oferta já saiu do mercado.", "error text in Portuguese")
+	inventory.bag = [{"id": "espada_basica", "qty": 1}, {"id": "espada_basica", "qty": 1, "quality": {"rarity": "epic", "attack": 3, "defense": 1}}]
+	var pieces: Array = town.windows.market._pieces_for_sale()
+	_check(pieces.map(func(p: Dictionary) -> int: return p["index"]) == [0, 1], "two swords are two offers, each with its place in the bag")
 	inventory.bag = saved_bag
 	if _failures.is_empty():
 		print("PLAYER_MARKET_TEST_PASSED")

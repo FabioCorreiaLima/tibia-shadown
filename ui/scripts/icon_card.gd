@@ -35,14 +35,13 @@ func _init(picture: Control, title: String, title_color: Color = PixelUI.LIGHT_T
 	add_text(title, title_color, 16)
 
 
-## An item, with its name in the color of its rarity. Touching the picture
-## opens its information under the card; `suffix` goes after the name,
-## `raised` is how many rarities the forge gave it.
-static func for_item(item_id: String, quantity: int = 1, suffix: String = "", raised: int = 0) -> IconCard:
-	var slot := item_slot(item_id, quantity, PICTURE)
+## A piece of an item, with its name in the color of its rarity. Touching the
+## picture opens its information under the card; `suffix` goes after the name.
+static func for_item(item_id: String, quantity: int = 1, suffix: String = "", quality: Dictionary = {}) -> IconCard:
+	var slot := item_slot(item_id, quantity, PICTURE, quality)
 	var item_name := str(ItemDatabase.get_item(item_id).get("name", item_id))
-	var card := IconCard.new(slot, item_name + suffix, ItemDatabase.rarity_color(item_id, raised))
-	slot.pressed.connect(func() -> void: ItemInfo.toggle(card, item_id))
+	var card := IconCard.new(slot, item_name + suffix, ItemDatabase.rarity_color(ItemDatabase.rarity_of(quality)))
+	slot.pressed.connect(func() -> void: ItemInfo.toggle(card, item_id, "", quality))
 	return card
 
 
@@ -90,10 +89,10 @@ static func place_color(place: int) -> Color:
 	return MEDALS[place - 1] if place >= 1 and place <= MEDALS.size() else PixelUI.LIGHT_TEXT
 
 
-static func item_slot(item_id: String, quantity: int, side: float) -> ItemSlot:
+static func item_slot(item_id: String, quantity: int, side: float, quality: Dictionary = {}) -> ItemSlot:
 	var slot := ItemSlot.new(side)
 	slot.name = "Info_%s" % item_id
-	slot.set_item(item_id, quantity)
+	slot.set_item(item_id, quantity, "", quality)
 	return slot
 
 

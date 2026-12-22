@@ -85,10 +85,8 @@ describe("chests", () => {
       expect(items[chest.key]?.type).toBe("key");
       expect(Object.values(chest.rarities).reduce((a, b) => a + b, 0)).toBe(100);
       expect(chest.itemLevels[1]).toBeLessThanOrEqual(EXPERIENCE_RULES.maxLevel);
-      for (const rarity of Object.keys(chest.rarities)) {
-        for (const vocation of ["knight", "paladin", "sorcerer", "druid"]) {
-          expect(chestItems(items, chest, rarity, vocation).length, `${chest.key} ${rarity} ${vocation}`).toBeGreaterThan(3);
-        }
+      for (const vocation of ["knight", "paladin", "sorcerer", "druid"]) {
+        expect(chestItems(items, chest, vocation).length, `${chest.key} ${vocation}`).toBeGreaterThan(3);
       }
     }
     expect([1, 29, 30, 59, 60, 120].map(keyOfStage))
@@ -102,8 +100,8 @@ describe("chests", () => {
     itemsRepo.byPlayer.set(id, { slots: 20, bag: [{ id: "chave_de_ouro", qty: 2 }], equipment: {}, ammo: 0 });
     const opened = await post("chests/open", { chest: "gold" });
     expect(opened).toMatchObject({ found: { gold: 1000, dust: 250 }, gold: 51_000, dust: 250 });
-    expect(items[opened.found.item]!.rarity).toBe("legendary");
-    expect(opened.items.bag).toEqual([{ id: "chave_de_ouro", qty: 1 }, { id: opened.found.item, qty: 1 }]);
+    expect(opened.found.quality.rarity).toBe("legendary");
+    expect(opened.items.bag).toEqual([{ id: "chave_de_ouro", qty: 1 }, { id: opened.found.item, qty: 1, quality: opened.found.quality }]);
 
     const full = { slots: 1, bag: [{ id: "chave_de_ouro", qty: 2 }], equipment: {}, ammo: 0 };
     itemsRepo.byPlayer.set(id, structuredClone(full));

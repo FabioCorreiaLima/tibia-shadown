@@ -1,6 +1,7 @@
 import type { Db, Queryable } from "../../database/pool.js";
-import { BONUS_LIST, BONUS_ZEROS } from "../../shared/item-bonus.js";
+import { PIECE_COLUMNS, pieceValues } from "../../shared/item-bonus.js";
 import { BAG_SLOTS, cloneItems, EQUIPMENT_COLUMNS, type BagStack, type PlayerItems } from "./bag.js";
+import type { Quality } from "./item-quality.js";
 import type { PlayerItemsRepository } from "./player-items.repository.js";
 
 
@@ -33,26 +34,40 @@ async function holders(q: Queryable, playerId: number, lock: boolean): Promise<H
   return { playerId, inventoryId: inv.id, equipmentId: eq.id, slots: inv.slots };
 }
 
+interface QualityRow { rarity: Quality["rarity"] | null; attack: number; defense: number }
+const QUALITY = "x.rarity, x.bonus_equipment_attack as attack, x.bonus_equipment_defense as defense";
+const qualityOf = (r: QualityRow): Quality | undefined => (r.rarity ? { rarity: r.rarity, attack: r.attack, defense: r.defense } : undefined);
+
 async function read(q: Queryable, h: Holders): Promise<PlayerItems> {
-  const bag = await q.query<{ game_key: string; quantity: number; locked: boolean }>(
-    `select i.game_key, x.quantity,
+  const bag = await q.query<{ game_key: string; quantity: number; locked: boolean } & QualityRow>(
+    `select i.game_key, x.quantity, ${QUALITY},
             exists (select 1 from home_favoriteinventoryitem f where f.inventory_slot_id = x.id) as locked
        from home_inventoryitem x join home_item i on i.id = x.item_id
       where x.inventory_id = $1 and i.game_key is not null order by x.inventory_slot, x.id`, [h.inventoryId]);
-  const worn = await q.query<{ game_key: string; quantity: number; slot: string; locked: boolean }>(
-    `select i.game_key, x.quantity, x.slot,
+  const worn = await q.query<{ game_key: string; quantity: number; slot: string; locked: boolean } & QualityRow>(
+    `select i.game_key, x.quantity, x.slot, ${QUALITY},
             exists (select 1 from home_favoriteequipmentitem f where f.equipment_slot_id = x.id) as locked
        from home_equipmentitem x join home_item i on i.id = x.item_id
       where x.equipment_id = $1 and i.game_key is not null order by x.id`, [h.equipmentId]);
-  const items: PlayerItems = { slots: h.slots || BAG_SLOTS, bag: [], equipment: {}, ammo: 0, lockedSlots: [] };
-  for (const r of bag.rows) items.bag.push({ id: r.game_key, qty: Number(r.quantity), ...(r.locked && { locked: true }) });
+  const items: PlayerItems = { slots: h.slots || BAG_SLOTS, bag: [], equipment: {}, ammo: 0, lockedSlots: [], wornQuality: {} };
+  for (const r of bag.rows) {
+    const quality = qualityOf(r);
+    items.bag.push({ id: r.game_key, qty: Number(r.quantity), ...(r.locked && { locked: true }), ...(quality && { quality }) });
+  }
   for (const r of worn.rows) {
     if (!(r.slot in EQUIPMENT_COLUMNS)) continue;
     items.equipment[r.slot] = r.game_key;
+    const quality = qualityOf(r);
+    if (quality) items.wornQuality![r.slot] = quality;
     if (r.locked) items.lockedSlots!.push(r.slot);
     if (r.slot === "ammo") items.ammo = Number(r.quantity);
   }
   return items;
+}
+
+/** The rarity, attack and defense of many pieces, one list for each column. */
+function qualityArrays(pieces: (Quality | undefined)[]) {
+  return [pieces.map((q) => q?.rarity ?? null), pieces.map((q) => q?.attack ?? 0), pieces.map((q) => q?.defense ?? 0)];
 }
 
 /** Items of the site have no game_key: the game never shows them, so it never deletes them either. */
@@ -76,11 +91,11 @@ async function write(q: Queryable, h: Holders, items: PlayerItems): Promise<void
   await q.query(`delete from home_inventoryitem where inventory_id = $1 and ${GAME_ITEM}`, [h.inventoryId]);
   if (items.bag.length > 0) {
     await q.query(
-      `insert into home_inventoryitem (quantity, inventory_slot, item_id, inventory_id, ${BONUS_LIST})
-       select u.qty, u.place, i.id, $4, ${BONUS_ZEROS}
-         from unnest($1::text[], $2::bigint[], $3::int[]) as u(key, qty, place)
+      `insert into home_inventoryitem (quantity, inventory_slot, item_id, inventory_id, ${PIECE_COLUMNS})
+       select u.qty, u.place, i.id, $4, ${pieceValues("u.rarity", "u.attack", "u.defense")}
+         from unnest($1::text[], $2::bigint[], $3::int[], $5::text[], $6::int[], $7::int[]) as u(key, qty, place, rarity, attack, defense)
          join ${ITEM_BY_KEY} i on i.game_key = u.key`,
-      [items.bag.map((s) => s.id), items.bag.map((s) => s.qty), items.bag.map((_, i) => i), h.inventoryId],
+      [items.bag.map((s) => s.id), items.bag.map((s) => s.qty), items.bag.map((_, i) => i), h.inventoryId, ...qualityArrays(items.bag.map((s) => s.quality))],
     );
     const locked = items.bag.flatMap((s, i) => (s.locked ? [i] : []));
     if (locked.length > 0) {
@@ -93,12 +108,13 @@ async function write(q: Queryable, h: Holders, items: PlayerItems): Promise<void
   const worn = Object.entries(items.equipment).filter(([slot]) => slot in EQUIPMENT_COLUMNS);
   if (worn.length === 0) return;
   const { rows } = await q.query<{ id: number; slot: string }>(
-    `insert into home_equipmentitem (equipment_id, slot, item_id, quantity, ${BONUS_LIST})
-     select $4, u.slot, i.id, u.qty, ${BONUS_ZEROS}
-       from unnest($1::text[], $2::text[], $3::bigint[]) as u(slot, key, qty)
+    `insert into home_equipmentitem (equipment_id, slot, item_id, quantity, ${PIECE_COLUMNS})
+     select $4, u.slot, i.id, u.qty, ${pieceValues("u.rarity", "u.attack", "u.defense")}
+       from unnest($1::text[], $2::text[], $3::bigint[], $5::text[], $6::int[], $7::int[]) as u(slot, key, qty, rarity, attack, defense)
        join ${ITEM_BY_KEY} i on i.game_key = u.key
      returning id, slot`,
-    [worn.map(([slot]) => slot), worn.map(([, key]) => key), worn.map(([slot]) => (slot === "ammo" ? Math.max(items.ammo, 1) : 1)), h.equipmentId],
+    [worn.map(([slot]) => slot), worn.map(([, key]) => key), worn.map(([slot]) => (slot === "ammo" ? Math.max(items.ammo, 1) : 1)), h.equipmentId,
+      ...qualityArrays(worn.map(([slot]) => items.wornQuality?.[slot]))],
   );
   if (rows.length === 0) return;
   const sets = rows.map((r, i) => `${EQUIPMENT_COLUMNS[r.slot]} = $${i + 2}`).join(", ");

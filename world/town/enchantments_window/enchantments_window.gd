@@ -59,11 +59,11 @@ func _fill_list() -> void:
 func _slot_card(slot: String) -> IconCard:
 	var worn := PlayerInventory.equipped(slot)
 	var picture := ItemSlot.new(IconCard.PICTURE)
-	picture.set_item(worn, 1, slot)
+	picture.set_item(worn, 1, slot, PlayerInventory.equipped_quality(slot))
 	picture.show_own_copy()
 	var card := IconCard.new(picture, SLOT_NAMES[slot], PixelUI.LIGHT_TEXT)
 	card.name = "EnchantSlot_%s" % slot
-	picture.pressed.connect(func() -> void: ItemInfo.toggle(card, worn))
+	picture.pressed.connect(func() -> void: ItemInfo.toggle(card, worn, "", PlayerInventory.equipped_quality(slot)))
 	var kind := enchantment_on(worn)
 	if kind.is_empty():
 		card.add_text("Encantamento: vazio")

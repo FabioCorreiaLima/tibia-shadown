@@ -59,7 +59,7 @@ export class MarketService {
    * Puts an item on sale: it leaves the seller's bag on the server while the
    * offer stands. Taking the item and making the offer are one transaction.
    */
-  async sell(accountId: number, playerId: number, offer: { item: string; quantity: number; price: number; currency?: MarketCurrency }) {
+  async sell(accountId: number, playerId: number, offer: { item: string; quantity: number; price: number; currency?: MarketCurrency; index?: number }) {
     await this.players.getOwned(accountId, playerId);
     const currency = offer.currency ?? "gems";
     const item = (await this.content.get()).items[offer.item];
@@ -68,15 +68,16 @@ export class MarketService {
     if (offer.quantity > (stackable ? Math.min(item.stack!, MARKET_RULES.maxQuantity) : 1)) {
       throw new AppError("Too many of this item in one offer", 422, "INVALID_QUANTITY");
     }
-    const wanted = [{ id: offer.item, qty: offer.quantity }];
     return this.uow.run(async () => {
       // Taking the item first locks the seller's bag, so two offers at once
       // from the same seller are counted one after the other.
-      const bag = await this.items.take(playerId, wanted);
+      const { items: bag, piece } = offer.index !== undefined && offer.quantity === 1
+        ? await this.items.takePiece(playerId, offer.index, offer.item)
+        : { items: await this.items.take(playerId, [{ id: offer.item, qty: offer.quantity }]), piece: undefined };
       if ((await this.market.bySeller(playerId)).length >= MARKET_RULES.maxListings) {
         throw new AppError(`At most ${MARKET_RULES.maxListings} offers at a time`, 422, "TOO_MANY_LISTINGS");
       }
-      const listing = await this.market.create({ sellerId: playerId, itemKey: offer.item, quantity: offer.quantity, price: offer.price, currency, stackable });
+      const listing = await this.market.create({ sellerId: playerId, itemKey: offer.item, quantity: offer.quantity, price: offer.price, currency, stackable, quality: piece?.quality });
       if (!listing) throw new AppError("Unknown item", 404, "ITEM_NOT_FOUND");
       return { listing, fee: marketFee(offer.price), items: bag };
     });
@@ -125,7 +126,7 @@ export class MarketService {
         await pay();
       }
       await this.market.logSale({ itemId: taken.itemId, quantity: taken.quantity, price: taken.price, currency: taken.currency, buyerId: playerId, sellerId: taken.sellerId });
-      const bag = await this.items.give(playerId, [{ id: taken.itemKey!, qty: taken.quantity }]);
+      const bag = await this.items.give(playerId, [{ id: taken.itemKey!, qty: taken.quantity, quality: taken.quality }]);
       return { itemKey: taken.itemKey, quantity: taken.quantity, spent: taken.price, currency: taken.currency, ...(inGold ? { gold: balance } : { gems: balance }), items: bag };
     });
   }
@@ -137,7 +138,7 @@ export class MarketService {
       const taken = await this.market.takeBack(listingId, playerId);
       if (!taken) throw new AppError("This offer is no longer on sale", 404, "LISTING_GONE");
       // A full bag throws here and the offer stays on the market.
-      const bag = taken.itemKey ? await this.items.give(playerId, [{ id: taken.itemKey, qty: taken.quantity }]) : undefined;
+      const bag = taken.itemKey ? await this.items.give(playerId, [{ id: taken.itemKey, qty: taken.quantity, quality: taken.quality }]) : undefined;
       return { itemKey: taken.itemKey, quantity: taken.quantity, items: bag };
     });
   }

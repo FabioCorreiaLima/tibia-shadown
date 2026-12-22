@@ -45,6 +45,7 @@ func _drop(entry: Dictionary, at: Vector2, offset: Vector2) -> void:
 		return
 	var drop := LootDrop.new()
 	drop.item_id = item_id
+	drop.quality = ItemDatabase.quality_of(entry)
 	layer.add_child(drop)
 	var from := layer.to_local(at)
 	drop.setup(item_id, int(entry.get("qty", 1)), from, from + offset)

@@ -57,7 +57,7 @@ describe("forge", () => {
     expect([third.success, third.tier]).toEqual([true, 2]);
 
     const status = (await app.inject({ method: "GET", url: base, headers: auth(token) })).json();
-    expect(status.upgrades).toEqual([{ itemKey: "sword_rusty", tier: 2, raised: 0 }]);
+    expect(status.upgrades).toEqual([{ itemKey: "sword_rusty", tier: 2 }]);
     expect(status.rules.maxTier).toBe(10);
   });
 
@@ -70,11 +70,19 @@ describe("forge", () => {
     for (let t = 1; t <= 10; t++) expect((await post(base)).tier).toBe(t);
     expect((await post(base)).error).toBe("MAX_TIER");
     const before = await gold.balance(playerId);
-    expect(await post(`${base}/rarity`)).toMatchObject({ rarity: "uncommon", raised: 1, spent: 2000, spentDust: 300, gold: before - 2000 });
-    for (const rarity of ["rare", "epic", "legendary"]) expect((await post(`${base}/rarity`)).rarity).toBe(rarity);
+    expect(await post(`${base}/rarity`)).toMatchObject({ rarity: "uncommon", quality: { rarity: "uncommon", defense: 0 }, spent: 2000, spentDust: 300, gold: before - 2000 });
+    let attack = 0;
+    for (const rarity of ["rare", "epic", "legendary"]) {
+      const { quality, items } = await post(`${base}/rarity`);
+      expect(quality.rarity).toBe(rarity);
+      expect(quality.attack).toBeGreaterThan(attack);
+      attack = quality.attack;
+      // Only the worn piece: the spare one in the bag stays ordinary.
+      expect([items.equipment_quality, items.bag]).toEqual([{ weapon: quality }, [{ id: "sword_rusty", qty: 1 }]]);
+    }
     expect((await post(`${base}/rarity`)).error).toBe("MAX_RARITY");
     const status = (await app.inject({ method: "GET", url: base, headers: auth(token) })).json();
-    expect(status.upgrades).toEqual([{ itemKey: "sword_rusty", tier: 10, raised: 4 }]);
+    expect(status.upgrades).toEqual([{ itemKey: "sword_rusty", tier: 10 }]);
   });
 
   it("has a price and a chance for every try, never easier than the one before", () => {
@@ -82,12 +90,12 @@ describe("forge", () => {
     FORGE_RULES.chances.forEach((chance, i) => expect(chance).toBeLessThanOrEqual(FORGE_RULES.chances[i - 1] ?? 100));
   });
 
-  it("adds a tenth of the item for each tier and a quarter for each rarity", () => {
+  it("adds a tenth of the item for each tier", () => {
     expect(forgedValue(40, undefined)).toBe(40);
-    expect(forgedValue(40, { tier: 5, raised: 0 })).toBe(60);
-    expect(forgedValue(40, { tier: 10, raised: 2 })).toBe(100);
-    expect(forgedValue(1, { tier: 1, raised: 0 })).toBe(2);
-    expect(forgedValue(0, { tier: 10, raised: 4 })).toBe(0);
+    expect(forgedValue(40, 5)).toBe(60);
+    expect(forgedValue(40, 10)).toBe(80);
+    expect(forgedValue(1, 1)).toBe(2);
+    expect(forgedValue(0, 10)).toBe(0);
   });
 
   it("turns bag items into dust, spends it on every try and records what was destroyed", async () => {

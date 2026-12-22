@@ -15,7 +15,7 @@ func forge_candidates() -> Array:
 		var item := ItemDatabase.get_item(item_id)
 		if int(item.get("attack", 0)) <= 0 and int(item.get("defense", 0)) <= 0 and int(item.get("armor", 0)) <= 0:
 			continue
-		list.append({"slot": slot, "id": item_id, "name": str(item.get("name", item_id)), "tier": ApiClient.forge_tier(item_id)})
+		list.append({"slot": slot, "id": item_id, "name": str(item.get("name", item_id)), "tier": ApiClient.forge_tier(item_id), "quality": PlayerInventory.equipped_quality(slot)})
 	return list
 
 
@@ -49,36 +49,44 @@ func _fill_list() -> void:
 func _item_card(entry: Dictionary) -> IconCard:
 	var item_id := str(entry["id"])
 	var tier := int(entry["tier"])
-	var raised := ApiClient.forge_raised(item_id)
-	var card := IconCard.for_item(item_id, 1, " +%d" % tier, raised)
+	var quality: Dictionary = entry["quality"]
+	var card := IconCard.for_item(item_id, 1, " +%d" % tier, quality)
 	card.add_detail(_tier_marks(tier))
 	var rules: Dictionary = ApiClient.forge_rules
 	var costs: Array = rules.get("costs", [])
 	var chances: Array = rules.get("chances", [])
 	var dust: Array = rules.get("dust", [])
 	if tier < mini(int(rules.get("maxTier", 0)), mini(costs.size(), mini(chances.size(), dust.size()))):
-		_add_gain(card, item_id, tier + 1, raised)
+		_add_gain(card, entry)
 		_add_offer(card, int(costs[tier]), int(dust[tier]), int(chances[tier]))
 		_add_forge_button(card, "Forjar", "Forge_%s" % item_id, _on_forge_pressed.bind(entry))
 		return card
-	var next := ItemDatabase.rarity(item_id, raised + 1)
+	var next := ItemDatabase.next_rarity(ItemDatabase.rarity_of(quality))
 	var prices: Dictionary = rules.get("rarityCosts", {})
-	if next == ItemDatabase.rarity(item_id, raised) or not prices.has(next):
+	if not prices.has(next):
 		card.add_text("Nível e raridade no máximo" if not prices.is_empty() else "Nível máximo", PixelUI.GOLD)
 		return card
-	card.add_text("Vira %s e continua +%d" % [ItemDatabase.rarity_name(item_id, raised + 1), tier], ItemDatabase.rarity_color(item_id, raised + 1))
-	_add_gain(card, item_id, tier, raised + 1)
+	card.add_text("Vira %s e continua +%d" % [ItemDatabase.rarity_name(next), tier], ItemDatabase.rarity_color(next))
+	card.add_text(_rarity_gain_text(next), IconCard.GOOD)
 	_add_offer(card, int(prices[next]["gold"]), int(prices[next]["dust"]), 100)
 	_add_forge_button(card, "Subir raridade", "Raise_%s" % item_id, _on_raise_pressed.bind(entry))
 	return card
 
 
-## What the item will have, in green only when a number really goes up.
-func _add_gain(card: IconCard, item_id: String, tier: int, raised: int) -> void:
+## "A peça passa a ter de 10% a 20% a mais que o item comum".
+static func _rarity_gain_text(rarity: String) -> String:
+	var share: Array = ApiClient.forge_rules.get("rarityBonus", {}).get(rarity, [])
+	return "A peça passa a ter de %d%% a %d%% a mais que uma comum" % share if share.size() == 2 else "A peça fica melhor"
+
+
+## What the next level gives, in green only when a number really goes up.
+func _add_gain(card: IconCard, entry: Dictionary) -> void:
+	var item_id := str(entry["id"])
+	var tier := int(entry["tier"]) + 1
 	var grows := ["attack", "defense", "armor"].any(func(stat: String) -> bool:
 		var base := int(ItemDatabase.get_item(item_id).get(stat, 0))
-		return ApiClient.forge_bonus_at(tier, raised, base) > ApiClient.forge_bonus(item_id, base))
-	card.add_text(gain_text(item_id, tier, raised), IconCard.GOOD if grows else PixelUI.MUTED_TEXT)
+		return ApiClient.forge_bonus_at(tier, base) > ApiClient.forge_bonus(item_id, base))
+	card.add_text(gain_text(item_id, tier, entry["quality"]), IconCard.GOOD if grows else PixelUI.MUTED_TEXT)
 
 
 func _add_offer(card: IconCard, gold: int, dust: int, chance: int) -> void:
@@ -115,12 +123,13 @@ func _chance_label(chance: int) -> Label:
 
 
 ## "Ataque 11 → 12", for each number the forge raises.
-static func gain_text(item_id: String, tier: int, raised: int) -> String:
+static func gain_text(item_id: String, tier: int, quality: Dictionary) -> String:
 	var parts: Array[String] = []
 	for stat: Array in [["attack", "Ataque"], ["defense", "Defesa"], ["armor", "Armadura"]]:
 		var base := int(ItemDatabase.get_item(item_id).get(stat[0], 0))
 		if base > 0:
-			parts.append("%s %d → %d" % [stat[1], base + ApiClient.forge_bonus(item_id, base), base + ApiClient.forge_bonus_at(tier, raised, base)])
+			var piece := base + ItemDatabase.quality_bonus(item_id, quality, stat[0])
+			parts.append("%s %d → %d" % [stat[1], piece + ApiClient.forge_bonus(item_id, base), piece + ApiClient.forge_bonus_at(tier, base)])
 	return "\n".join(parts)
 
 
@@ -135,4 +144,4 @@ func _forge_result_text(data: Dictionary, entry: Dictionary) -> String:
 
 func _on_raise_pressed(button: Button, entry: Dictionary) -> void:
 	_request(button, ApiClient.raise_rarity.bind(str(entry["id"])), func(data: Dictionary) -> String:
-		return "%s agora é %s." % [entry["name"], ItemDatabase.rarity_name(str(entry["id"]), int(data.get("raised", 0)))])
+		return "%s agora é %s." % [entry["name"], ItemDatabase.rarity_name(ItemDatabase.rarity_of(data))])

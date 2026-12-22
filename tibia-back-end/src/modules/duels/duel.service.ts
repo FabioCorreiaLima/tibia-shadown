@@ -141,9 +141,9 @@ export class DuelService {
   async statsOf(playerId: number): Promise<DuelStats> {
     const player = await this.players.load(playerId);
     const catalog = (await this.content.get()).items;
-    const worn = (await this.items.load(playerId)).equipment;
+    const { equipment: worn, wornQuality } = await this.items.load(playerId);
     const broken = await this.items.broken(playerId);
-    const forged = new Map((await this.forge.forged(playerId)).map((f) => [f.itemKey, f]));
+    const forged = new Map((await this.forge.forged(playerId)).map((f) => [f.itemKey, f.tier]));
     let attack = 10 + player.level * 2;
     let defense = 5 + player.level;
     // Every character is created with the same maximum, so the level has to count here as it does in attack and defense.
@@ -151,9 +151,10 @@ export class DuelService {
     for (const [slot, key] of Object.entries(worn)) {
       const item = catalog[key];
       if (!item || slot === "ammo" || broken.has(key)) continue;
-      const gained = forged.get(key);
-      attack += forgedValue(item.attack ?? 0, gained);
-      defense += forgedValue(item.defense ?? 0, gained) + forgedValue(item.armor ?? 0, gained);
+      const tier = forged.get(key);
+      const quality = wornQuality?.[slot];
+      attack += forgedValue(item.attack ?? 0, tier) + (quality?.attack ?? 0);
+      defense += forgedValue(item.defense ?? 0, tier) + forgedValue(item.armor ?? 0, tier) + (quality?.defense ?? 0);
       if (slot === "weapon") attack += averageOf(item.damage);
     }
     let damagePercent = 0;

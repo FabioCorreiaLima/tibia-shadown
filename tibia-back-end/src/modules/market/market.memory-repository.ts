@@ -50,7 +50,7 @@ export class InMemoryMarketRepository implements MarketRepository, Snapshottable
       sellerId: l.sellerId,
       sellerName: await this.names(l.sellerId),
       createdAt: new Date(this.clock()),
-      bonus: { attack: 0, defense: 0, magic: 0, slots: 0 },
+      quality: l.quality,
     };
     this.listings.set(listing.id, listing);
     return listing;
@@ -58,7 +58,7 @@ export class InMemoryMarketRepository implements MarketRepository, Snapshottable
 
   private remove(l: MarketListing): TakenListing {
     this.listings.delete(l.id);
-    return { id: l.id, itemId: l.item.id, itemKey: l.itemKey!, quantity: l.quantity, price: l.price, currency: l.currency, sellerId: l.sellerId };
+    return { id: l.id, itemId: l.item.id, itemKey: l.itemKey!, quantity: l.quantity, price: l.price, currency: l.currency, sellerId: l.sellerId, quality: l.quality };
   }
 
   async take(listingId: number) {

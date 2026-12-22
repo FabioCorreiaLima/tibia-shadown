@@ -12,7 +12,6 @@ const SLOT_SIZE := 58.0
 const MONSTER_SLOT_SIZE := 46.0
 const KILLS_SHOWN := 100
 const HINT := "Toque em um monstro ou item para ver os detalhes."
-const RARITY_ORDER := ["legendary", "epic", "rare", "uncommon", "common"]
 
 var _hint: Label
 
@@ -59,6 +58,7 @@ func fill(list: VBoxContainer, stage: Dictionary, info: Dictionary) -> void:
 			"%s: vida %d. %s" % [boss.display_name, roundi(boss.max_health), _boss_drop_text(boss_loot)], boss.sprite_tint))
 	if not boss_loot.is_empty():
 		_add_title(list, "Possíveis ganhos (chefe)")
+		_add_rarities(list, boss_loot)
 		_add_items(_flow(list, "BossLoot"), boss_loot.get("items", []), SLOT_SIZE, boss_loot)
 
 
@@ -67,6 +67,7 @@ func _add_monsters(list: VBoxContainer, stage_id: String, loot: Dictionary) -> v
 	_add_title(list, "Monstros e o que cada um solta")
 	if not loot.is_empty():
 		list.add_child(PixelUI.make_label(_monster_drop_text(loot), 13, PixelUI.MUTED_TEXT, true))
+		_add_rarities(list, loot)
 	var items_of: Dictionary = {}
 	for creature in loot.get("creatures", []):
 		items_of[str(creature.get("key", ""))] = creature.get("items", [])
@@ -153,6 +154,20 @@ func _creature(creature_name: String, picture: Texture2D, details: String, tint:
 	return btn
 
 
+## The chance of each rarity for the weapons and armor that fall, in its color.
+func _add_rarities(list: VBoxContainer, loot: Dictionary) -> void:
+	var odds: Variant = loot.get("rarities")
+	if not odds is Dictionary:
+		return
+	list.add_child(PixelUI.make_label("Cada arma e armadura cai com uma raridade sorteada:", 13, PixelUI.LIGHT_TEXT, true))
+	var flow := _flow(list, "Rarities")
+	for rarity: String in ItemDatabase.RARITIES:
+		var text := "%s %s%%" % [ItemDatabase.rarity_name(rarity), _percent(float(odds.get(rarity, 0.0)))]
+		var label := PixelUI.make_label(text, 14, ItemDatabase.rarity_color(rarity), false)
+		label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		flow.add_child(label)
+
+
 ## A grid of item slots, the rarest first. A boss adds the materials it
 ## always leaves and the key of a chest.
 func _add_items(flow: HFlowContainer, items: Array, slot: float, boss_loot: Dictionary = {}) -> void:
@@ -160,9 +175,7 @@ func _add_items(flow: HFlowContainer, items: Array, slot: float, boss_loot: Dict
 		_add_item(flow, slot, str(item_id), "sempre cai, de %d a %d" % [int(boss_loot.get("materialMin", 1)), int(boss_loot.get("materialMax", 1))])
 	if boss_loot.get("key") is Dictionary:
 		_add_item(flow, slot, str(boss_loot["key"]["id"]), "%s%% de chance ao vencer, mais com o perigo; abre um baú com a Banqueira Odete" % _percent(float(boss_loot["key"]["chance"])))
-	var sorted := items.duplicate()
-	sorted.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _rarity_rank(a) < _rarity_rank(b))
-	for entry in sorted:
+	for entry in items:
 		_add_item(flow, slot, str(entry["id"]), "%s%% de cada item que ele solta" % _percent(float(entry["chance"])))
 
 
@@ -170,9 +183,9 @@ func _add_item(flow: HFlowContainer, slot: float, item_id: String, chance: Strin
 	if not ItemDatabase.has(item_id):
 		return
 	var item := ItemDatabase.get_item(item_id)
-	var btn := _touchable(Vector2.ONE * slot, "%s (%s, %s, nível %d): %s." % [
-		item.get("name", item_id), ItemDatabase.type_name(item_id), ItemDatabase.rarity_name(item_id).to_lower(),
-		maxi(1, int(item.get("level", 1))), chance], ItemDatabase.rarity_color(item_id))
+	var btn := _touchable(Vector2.ONE * slot, "%s (%s, nível %d): %s." % [
+		item.get("name", item_id), ItemDatabase.type_name(item_id),
+		maxi(1, int(item.get("level", 1))), chance])
 	btn.name = "Item_%s" % item_id
 	var art := PixelUI.make_icon(ItemDatabase.icon(item_id), slot - 16.0)
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
@@ -208,10 +221,6 @@ func _monster_drop_text(loot: Dictionary) -> String:
 
 func _boss_drop_text(loot: Dictionary) -> String:
 	return "" if loot.is_empty() else "Solta %d itens da lista do chefe e os materiais da fase. Quanto maior o perigo, maior a chance dos itens melhores." % int(loot.get("count", 0))
-
-
-static func _rarity_rank(entry: Dictionary) -> int:
-	return RARITY_ORDER.find(str(ItemDatabase.get_item(str(entry["id"])).get("rarity", "common")))
 
 
 ## 0.0345 -> "3,5"; small chances keep two digits so none reads as zero.

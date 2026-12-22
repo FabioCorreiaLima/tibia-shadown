@@ -1,5 +1,6 @@
 import { AppError } from "../../shared/errors.js";
 import type { ContentItem } from "../content/content.repository.js";
+import { rarityRank, type Quality } from "./item-quality.js";
 
 /**
  * A character's bag and worn gear, in the shape the game keeps them: the bag is
@@ -13,6 +14,8 @@ export interface BagStack {
   qty: number;
   /** Kept by the player: can be worn and used, but not thrown away, dismantled, sold or spent. */
   locked?: boolean;
+  /** What makes this piece better than the ordinary item; missing on a common one. */
+  quality?: Quality;
 }
 
 export interface PlayerItems {
@@ -24,6 +27,8 @@ export interface PlayerItems {
   ammo: number;
   /** The slots whose worn item is locked. */
   lockedSlots?: string[];
+  /** Slot -> what makes the worn piece better than the ordinary item. */
+  wornQuality?: Record<string, Quality>;
 }
 
 export type ItemCatalog = Record<string, ContentItem>;
@@ -59,12 +64,12 @@ export function starterKit(): PlayerItems {
 }
 
 export function cloneItems(items: PlayerItems): PlayerItems {
-  return { slots: items.slots, bag: items.bag.map((s) => ({ ...s })), equipment: { ...items.equipment }, ammo: items.ammo, lockedSlots: [...items.lockedSlots ?? []] };
+  return { slots: items.slots, bag: items.bag.map((s) => ({ ...s })), equipment: { ...items.equipment }, ammo: items.ammo, lockedSlots: [...items.lockedSlots ?? []], wornQuality: { ...items.wornQuality } };
 }
 
 /** What the game reads: the same keys as its save. */
 export function itemsView(items: PlayerItems) {
-  return { slots: items.slots, bag: items.bag.map((s) => ({ ...s })), equipment: { ...items.equipment }, ammo_count: items.ammo, equipment_locked: [...items.lockedSlots ?? []] };
+  return { slots: items.slots, bag: items.bag.map((s) => ({ ...s })), equipment: { ...items.equipment }, ammo_count: items.ammo, equipment_locked: [...items.lockedSlots ?? []], equipment_quality: { ...items.wornQuality } };
 }
 
 export function maxStack(catalog: ItemCatalog, key: string): number {
@@ -85,7 +90,7 @@ export function canFit(items: PlayerItems, catalog: ItemCatalog, key: string, qt
 }
 
 /** Puts items in the bag; false, changing nothing, when they don't fit. */
-export function addItem(items: PlayerItems, catalog: ItemCatalog, key: string, qty = 1): boolean {
+export function addItem(items: PlayerItems, catalog: ItemCatalog, key: string, qty = 1, quality?: Quality): boolean {
   if (!catalog[key] || qty < 1 || !canFit(items, catalog, key, qty)) return false;
   const stack = maxStack(catalog, key);
   if (stack > 1) {
@@ -99,25 +104,27 @@ export function addItem(items: PlayerItems, catalog: ItemCatalog, key: string, q
   let left = qty;
   while (left > 0) {
     const take = Math.min(left, stack);
-    items.bag.push({ id: key, qty: take });
+    items.bag.push(bagStack(key, take, false, quality));
     left -= take;
   }
   return true;
 }
 
-/** Takes `qty` of an item from as many stacks as needed, last first; false, changing nothing, without enough. Locked stacks don't count. */
+/**
+ * Takes `qty` of an item from as many stacks as needed, the most ordinary and
+ * the last ones first; false, changing nothing, without enough. Locked stacks don't count.
+ */
 export function removeItem(items: PlayerItems, key: string, qty = 1): boolean {
-  const free = items.bag.filter((s) => s.id === key && !s.locked).reduce((sum, s) => sum + s.qty, 0);
-  if (qty < 1 || free < qty) return false;
+  const free = items.bag.filter((s) => s.id === key && !s.locked).reverse()
+    .sort((a, b) => rarityRank(a.quality?.rarity ?? "common") - rarityRank(b.quality?.rarity ?? "common"));
+  if (qty < 1 || free.reduce((sum, s) => sum + s.qty, 0) < qty) return false;
   let left = qty;
-  for (let i = items.bag.length - 1; i >= 0 && left > 0; i--) {
-    const entry = items.bag[i]!;
-    if (entry.id !== key || entry.locked) continue;
+  for (const entry of free) {
     const take = Math.min(left, entry.qty);
     entry.qty -= take;
     left -= take;
-    if (entry.qty <= 0) items.bag.splice(i, 1);
   }
+  items.bag = items.bag.filter((s) => s.qty > 0);
   return true;
 }
 
@@ -138,10 +145,23 @@ function takeAt(items: PlayerItems, index: number, qty: number): BagStack {
   if (!Number.isInteger(qty) || qty < 1 || qty > entry.qty) throw new AppError("Invalid quantity", 422, "INVALID_QUANTITY");
   entry.qty -= qty;
   if (entry.qty <= 0) items.bag.splice(index, 1);
-  return { id: entry.id, qty };
+  return bagStack(entry.id, qty, false, entry.quality);
 }
 
-const bagStack = (id: string, qty: number, locked: boolean): BagStack => (locked ? { id, qty, locked } : { id, qty });
+function bagStack(id: string, qty: number, locked: boolean, quality?: Quality): BagStack {
+  return { id, qty, ...(locked && { locked }), ...(quality && { quality }) };
+}
+
+/** Empties the slot and returns what was worn there, ready for the bag; undefined when nothing was. */
+function takeOff(items: PlayerItems, slot: string): BagStack | undefined {
+  const key = items.equipment[slot];
+  if (!key) return undefined;
+  const taken = bagStack(key, slot === "ammo" ? Math.max(items.ammo, 1) : 1, setSlotLock(items, slot, false), items.wornQuality?.[slot]);
+  delete items.equipment[slot];
+  delete items.wornQuality?.[slot];
+  if (slot === "ammo") items.ammo = 0;
+  return taken;
+}
 
 /** Locks or frees what is worn in the slot; returns how it was. */
 function setSlotLock(items: PlayerItems, slot: string, locked: boolean): boolean {
@@ -178,21 +198,18 @@ export function equip(items: PlayerItems, catalog: ItemCatalog, index: number, l
   if (!slot || !(slot in EQUIPMENT_COLUMNS)) throw new AppError("This item can't be worn", 422, "NOT_WEARABLE");
   const problem = equipProblem(catalog, entry.id, level, vocation);
   if (problem) throw new AppError(problem, 422, "CANNOT_WEAR");
-  const previous = items.equipment[slot];
-  items.bag.splice(index, 1);
-  const wasLocked = setSlotLock(items, slot, entry.locked === true);
-  if (previous) items.bag.splice(index, 0, bagStack(previous, slot === "ammo" ? Math.max(items.ammo, 1) : 1, wasLocked));
+  const previous = takeOff(items, slot);
+  items.bag.splice(index, 1, ...(previous ? [previous] : []));
+  setSlotLock(items, slot, entry.locked === true);
   items.equipment[slot] = entry.id;
+  if (entry.quality) items.wornQuality = { ...items.wornQuality, [slot]: entry.quality };
   if (slot === "ammo") items.ammo = entry.qty;
 }
 
 export function unequip(items: PlayerItems, slot: string) {
-  const key = items.equipment[slot];
-  if (!key) throw new AppError("Nothing is worn there", 404, "NOTHING_WORN");
+  if (!items.equipment[slot]) throw new AppError("Nothing is worn there", 404, "NOTHING_WORN");
   if (items.bag.length >= items.slots) throw new AppError("The bag is full", 422, "BAG_FULL");
-  delete items.equipment[slot];
-  items.bag.push(bagStack(key, slot === "ammo" ? Math.max(items.ammo, 1) : 1, setSlotLock(items, slot, false)));
-  if (slot === "ammo") items.ammo = 0;
+  items.bag.push(takeOff(items, slot)!);
 }
 
 /** Drag and drop: puts the stack at `from` in front of `to`. */

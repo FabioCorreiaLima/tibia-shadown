@@ -10,6 +10,9 @@ const BAG_SIZE := 20
 
 var bag: Array = []
 var equipment: Dictionary = {}
+## Slot -> what makes the worn piece better than the ordinary item. In the bag it
+## is the entry's "quality"; a common piece has none.
+var equipment_quality: Dictionary = {}
 ## How many arrows or bolts are in the ammo slot.
 var ammo_count := 0
 ## Slots whose worn item is locked. In the bag the mark is the entry's "locked".
@@ -32,13 +35,17 @@ func apply_server_view(view: Dictionary) -> void:
 		# An item this version doesn't know keeps its place: the bag changes
 		# sent to the server point at places.
 		if entry is Dictionary:
-			bag.append(_stack(str(entry.get("id", "")), int(entry.get("qty", 1)), entry.get("locked") == true))
+			bag.append(_stack(str(entry.get("id", "")), int(entry.get("qty", 1)), entry.get("locked") == true, ItemDatabase.quality_of(entry)))
 	equipment = {}
+	equipment_quality = {}
 	var worn: Variant = view.get("equipment", {})
 	if worn is Dictionary:
 		for slot in worn:
 			if ItemDatabase.has(str(worn[slot])):
 				equipment[str(slot)] = str(worn[slot])
+	var better: Variant = view.get("equipment_quality")
+	if better is Dictionary:
+		equipment_quality = (better as Dictionary).duplicate(true)
 	var locks: Variant = view.get("equipment_locked", [])
 	equipment_locked = locks if locks is Array else []
 	ammo_count = int(view.get("ammo_count", 0)) if equipment.has("ammo") else 0
@@ -62,6 +69,10 @@ func equipped(slot: String) -> String:
 	return str(equipment.get(slot, ""))
 
 
+func equipped_quality(slot: String) -> Dictionary:
+	return equipment_quality.get(slot, {})
+
+
 func count_of(item_id: String) -> int:
 	var total := 0
 	for entry in bag:
@@ -83,8 +94,13 @@ func is_locked(entry: Dictionary) -> bool:
 	return entry.get("locked", false) == true
 
 
-static func _stack(item_id: String, qty: int, locked: bool) -> Dictionary:
-	return {"id": item_id, "qty": qty, "locked": true} if locked else {"id": item_id, "qty": qty}
+static func _stack(item_id: String, qty: int, locked: bool, quality: Dictionary = {}) -> Dictionary:
+	var entry := {"id": item_id, "qty": qty}
+	if locked:
+		entry["locked"] = true
+	if not quality.is_empty():
+		entry["quality"] = quality
+	return entry
 
 
 ## Sum of attack, defense and armor of everything worn that the current
@@ -98,7 +114,7 @@ func totals() -> Dictionary:
 		var item := ItemDatabase.get_item(item_id)
 		for key in result:
 			var base := int(item.get(key, 0))
-			result[key] += base + ApiClient.forge_bonus(item_id, base)
+			result[key] += base + ItemDatabase.quality_bonus(item_id, equipped_quality(slot), key) + ApiClient.forge_bonus(item_id, base)
 	var weapon := ItemDatabase.get_item(equipped("weapon"))
 	if weapon.has("damage") and equip_problem(equipped("weapon")).is_empty():
 		result["attack"] += int(ItemDatabase.attributes(equipped("weapon")).get("damage", 0.0))
@@ -191,7 +207,7 @@ func _remove_at_local(index: int, qty: int) -> void:
 func lock_bag(index: int, on: bool) -> void:
 	if index < 0 or index >= bag.size():
 		return
-	bag[index] = _stack(bag[index]["id"], int(bag[index]["qty"]), on)
+	bag[index] = _stack(bag[index]["id"], int(bag[index]["qty"]), on, ItemDatabase.quality_of(bag[index]))
 	changed.emit()
 	_tell_server("lock", {"index": index, "locked": on})
 
@@ -219,14 +235,20 @@ func dismantle_at(index: int) -> Dictionary:
 	if index < 0 or index >= bag.size():
 		return {"gained": 0, "error": "Item não encontrado."}
 	var entry: Dictionary = bag[index]
-	# Changes still on their way may move the bag; wait and check it is the same item.
-	await ApiClient.items_idle()
-	if index >= bag.size() or bag[index]["id"] != entry["id"] or int(bag[index]["qty"]) != int(entry["qty"]):
+	if not await is_still_at(index, entry):
 		return {"gained": 0, "error": ErrorText.of("ITEM_NOT_IN_BAG")}
 	var result: Dictionary = await ApiClient.dismantle_item(index, entry["id"], int(entry["qty"]))
 	if not result.get("ok", false):
 		return {"gained": 0, "error": str(result.error)}
 	return {"gained": int(result.data.get("gained", 0)), "error": ""}
+
+
+## Waits for the changes on their way and says if this piece is still at that
+## place: the same item, as many and as good. The lock doesn't matter.
+func is_still_at(index: int, piece: Dictionary) -> bool:
+	await ApiClient.items_idle()
+	return index < bag.size() and bag[index]["id"] == piece["id"] \
+		and int(bag[index]["qty"]) == int(piece["qty"]) and ItemDatabase.quality_of(bag[index]) == ItemDatabase.quality_of(piece)
 
 
 ## Moves the bag item at `index` into its slot, swapping out whatever was worn.
@@ -240,18 +262,29 @@ func equip_from_bag(index: int) -> String:
 	var problem := equip_problem(item_id)
 	if not problem.is_empty():
 		return problem
-	var previous := equipped(slot)
-	var qty := int(bag[index]["qty"])
-	var was_locked := _set_slot_lock(slot, is_locked(bag[index]))
+	var piece: Dictionary = bag[index]
 	bag.remove_at(index)
-	if not previous.is_empty():
-		bag.insert(index, _stack(previous, ammo_count if slot == "ammo" else 1, was_locked))
+	if not equipped(slot).is_empty():
+		bag.insert(index, _take_off(slot))
 	equipment[slot] = item_id
+	_set_slot_lock(slot, is_locked(piece))
+	if not ItemDatabase.quality_of(piece).is_empty():
+		equipment_quality[slot] = ItemDatabase.quality_of(piece)
 	if slot == "ammo":
-		ammo_count = qty
+		ammo_count = int(piece["qty"])
 	changed.emit()
 	_tell_server("equip", {"index": index})
 	return ""
+
+
+## Empties the slot and returns what was worn there, ready for the bag.
+func _take_off(slot: String) -> Dictionary:
+	var piece := _stack(equipped(slot), ammo_count if slot == "ammo" else 1, _set_slot_lock(slot, false), equipped_quality(slot))
+	equipment.erase(slot)
+	equipment_quality.erase(slot)
+	if slot == "ammo":
+		ammo_count = 0
+	return piece
 
 
 ## Drag and drop: puts the bag item at `from_index` in front of `to_index`.
@@ -266,15 +299,11 @@ func move_in_bag(from_index: int, to_index: int) -> void:
 
 
 func unequip(slot: String) -> String:
-	var item_id := equipped(slot)
-	if item_id.is_empty():
+	if equipped(slot).is_empty():
 		return "Nada equipado aqui."
 	if is_full():
 		return "A bolsa está cheia."
-	equipment.erase(slot)
-	bag.append(_stack(item_id, ammo_count if slot == "ammo" else 1, _set_slot_lock(slot, false)))
-	if slot == "ammo":
-		ammo_count = 0
+	bag.append(_take_off(slot))
 	changed.emit()
 	_tell_server("unequip", {"slot": slot})
 	return ""
@@ -318,9 +347,13 @@ func sell_at(index: int) -> int:
 	last_sale_error = ""
 	if index < 0 or index >= bag.size():
 		return 0
-	var item_id: String = bag[index]["id"]
+	var piece: Dictionary = bag[index]
+	if not await is_still_at(index, piece):
+		last_sale_error = ErrorText.of("ITEM_NOT_IN_BAG")
+		return 0
+	var item_id: String = piece["id"]
 	var value := int(ItemDatabase.get_item(item_id).get("sell", 0))
-	var result: Dictionary = await ApiClient.shop_sell(item_id, 1)
+	var result: Dictionary = await ApiClient.shop_sell(item_id, 1, index)
 	if not result.get("ok", false):
 		last_sale_error = str(result.error)
 		return 0

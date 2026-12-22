@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../../src/app.js";
 import { loadEnv } from "../../src/config/env.js";
@@ -155,14 +157,41 @@ describe.skipIf(!SERVER)("with a real database", () => {
     // At +10 it can gain a rarity.
     await db.query("update home_forge_upgrade set tier = 10 where player_id = $1", [p.id]);
     await db.query("update home_player set dust = 330, balance = 5000 where id = $1", [p.id]);
-    expect((await call(p.token, "POST", url("forge/rarity"), { item: "espada_basica" })).body).toMatchObject({ rarity: "uncommon", raised: 1, dust: 30, gold: 3000 });
-    expect((await call(p.token, "GET", url("forge"))).body.upgrades).toEqual([{ itemKey: "espada_basica", tier: 10, raised: 1 }]);
+    const raised = (await call(p.token, "POST", url("forge/rarity"), { item: "espada_basica" })).body;
+    expect(raised).toMatchObject({ rarity: "uncommon", quality: { rarity: "uncommon" }, dust: 30, gold: 3000 });
+    expect((await call(p.token, "GET", url("forge"))).body.upgrades).toEqual([{ itemKey: "espada_basica", tier: 10 }]);
+    // The piece keeps it in its row, through every place it goes to.
+    expect((await call(p.token, "GET", url("items"))).body.equipment_quality).toEqual({ weapon: raised.quality });
+    await call(p.token, "POST", url("items/lock"), { slot: "weapon", locked: false });
+    const off = (await call(p.token, "POST", url("items/unequip"), { slot: "weapon" })).body.bag;
+    expect(off.at(-1)).toEqual({ id: "espada_basica", qty: 1, quality: raised.quality });
+    const sale = (await call(p.token, "POST", url("market"), { item: "espada_basica", quantity: 1, price: 10, currency: "gold", index: off.length - 1 })).body;
+    expect(sale.listing.quality).toEqual(raised.quality);
+    const listed = (await call(p.token, "GET", "/market?search=Espada")).body.items.find((l: { id: number }) => l.id === sale.listing.id);
+    expect(listed.quality).toEqual(raised.quality);
+    const back = (await call(p.token, "POST", url(`market/${sale.listing.id}/cancel`))).body.items.bag;
+    expect(back.at(-1).quality).toEqual(raised.quality);
 
     // Five taps at once destroy it once.
     const twice = await Promise.all([1, 2, 3, 4, 5].map(() =>
       call(p.token, "POST", url("forge/dismantle"), { index: at("capacete_basico"), item: "capacete_basico", quantity: 1 })));
     expect(twice.filter((r) => r.status === 200)).toHaveLength(1);
     expect((await call(p.token, "GET", url("forge"))).body.dust).toBe(35);
+  });
+
+  it("moves the rarities raised before 038 to the pieces, and back with its undo", async () => {
+    const p = await newPlayer();
+    const run = async (file: string) => db.transaction(async (client) => client.query(await readFile(join(MIGRATIONS, file), "utf8")));
+    const worn = async () => (await call(p.token, "GET", `/players/${p.id}/items`)).body.equipment_quality;
+    await db.query("insert into home_forge_upgrade (player_id, item_key, tier, rarities_gained) values ($1, 'espada_basica', 10, 2)", [p.id]);
+    await run("038_rarity_of_each_piece.sql");
+    const attack = (await db.query<{ n: number }>("select greatest(1, round(equipment_attack * 0.5))::int as n from home_item where game_key = 'espada_basica'")).rows[0]!.n;
+    const quality = { rarity: "rare", attack };
+    expect((await worn()).weapon).toMatchObject(quality);
+    expect(Object.keys(await worn())).toEqual(["weapon"]);
+    await run("undo/038_undo.sql");
+    await run("038_rarity_of_each_piece.sql");
+    expect((await worn()).weapon).toMatchObject(quality);
   });
 
   it("wears the gear and its enchantment once per hunt, and repairs once", async () => {

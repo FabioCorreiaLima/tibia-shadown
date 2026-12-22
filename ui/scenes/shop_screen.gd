@@ -123,7 +123,7 @@ func _bag_entries() -> Array:
 	for i in PlayerInventory.bag.size():
 		var entry: Dictionary = PlayerInventory.bag[i]
 		if _in_category(entry["id"]):
-			result.append({"id": entry["id"], "qty": int(entry["qty"]), "index": i})
+			result.append({"id": entry["id"], "qty": int(entry["qty"]), "index": i, "quality": ItemDatabase.quality_of(entry)})
 	return result
 
 
@@ -173,7 +173,7 @@ func _refresh_list() -> void:
 	var entries := _entries()
 	for entry in entries:
 		var price := int(ItemDatabase.get_item(entry["id"]).get("price" if _mode == "buy" else "sell", 0))
-		var card := ItemCard.listing(entry["id"], int(entry["qty"]), str(price), _is_selected(entry), _select.bind(entry["id"], int(entry["index"])))
+		var card := ItemCard.listing(entry["id"], int(entry["qty"]), str(price), _is_selected(entry), _select.bind(entry["id"], int(entry["index"])), ItemDatabase.quality_of(entry))
 		card.name = "Item_%s" % entry["id"]
 		card.set_meta("entry", entry)
 		_cards.append(card)
@@ -214,7 +214,7 @@ func _selling_card() -> PanelContainer:
 		"label": "Vender por %d" % int(ItemDatabase.get_item(_selected_id).get("sell", 0)), "kind": "gold", "name": "SellButton",
 		"price_icon": "gold", "callback": _sell.bind(_selected_index), "disabled": _busy or locked,
 	}
-	return ItemCard.detail(_selected_id, int(entry["qty"]), [action], "Travado: destrave na mochila para vender." if locked else "")
+	return ItemCard.detail(_selected_id, int(entry["qty"]), [action], "Travado: destrave na mochila para vender." if locked else "", ItemDatabase.quality_of(entry))
 
 
 func _select(item_id: String, index: int) -> void:

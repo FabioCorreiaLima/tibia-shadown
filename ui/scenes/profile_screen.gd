@@ -101,7 +101,7 @@ func _equipment_card() -> PanelContainer:
 	equip_box.add_child(slots)
 	for slot_name in ItemDatabase.SLOTS:
 		var slot := ItemSlot.new(48.0)
-		slot.set_item(PlayerInventory.equipped(slot_name), 1, slot_name)
+		slot.set_item(PlayerInventory.equipped(slot_name), 1, slot_name, PlayerInventory.equipped_quality(slot_name))
 		slot.show_own_copy()
 		slot.pressed.connect(_show_item.bind(PlayerInventory.equipped(slot_name), slot_name))
 		slots.add_child(slot)
@@ -138,7 +138,7 @@ func _show_item(item_id: String, slot_name: String) -> void:
 	if item_id.is_empty():
 		Toasts.say(self, "Nada equipado em %s." % ItemDatabase.SLOT_NAMES.get(slot_name, ""), PixelUI.MUTED_TEXT)
 		return
-	_detail_holder.add_child(ItemCard.detail(item_id, 1, [], "Equipado em: %s" % ItemDatabase.SLOT_NAMES.get(slot_name, "")))
+	_detail_holder.add_child(ItemCard.detail(item_id, 1, [], "Equipado em: %s" % ItemDatabase.SLOT_NAMES.get(slot_name, ""), PlayerInventory.equipped_quality(slot_name)))
 
 
 func _stats_grid_add(grid: GridContainer, label_text: String, value_text: String, color: Color, picture: String) -> void:
