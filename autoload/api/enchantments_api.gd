@@ -12,9 +12,7 @@ func _init(api: Node) -> void:
 
 
 func refresh_enchantments() -> Dictionary:
-	if not _api.has_active_player():
-		return _api._fail(0, "Offline")
-	var result: Dictionary = await _api.request("GET", "/players/%d/enchantments" % int(_api.active_player.id))
+	var result: Dictionary = await _api.player_request("GET", "/enchantments")
 	if result.ok and result.data is Dictionary:
 		set_enchantments(result.data)
 	return result
@@ -24,12 +22,10 @@ func refresh_enchantments() -> Dictionary:
 ## the worn item and the materials from the bag it keeps, takes the gold and the
 ## materials, and sends the bag back.
 func enchant(kind: String) -> Dictionary:
-	if not _api.has_active_player():
-		return _api._fail(0, "Entre com sua conta para usar encantamentos.")
-	await _api._items_idle()
-	var result: Dictionary = await _api.request("POST", "/players/%d/enchantments" % int(_api.active_player.id), {"kind": kind})
+	await _api.items_idle()
+	var result: Dictionary = await _api.player_request("POST", "/enchantments", {"kind": kind}, "Entre com sua conta para usar encantamentos.")
 	if result.ok and result.data is Dictionary:
-		_api._set_gold(int(result.data.get("gold", _api.gold)))
+		_api.set_gold(int(result.data.get("gold", _api.gold)))
 		_api.apply_items(result.data.get("items"))
 		set_enchantments(result.data)
 	return result

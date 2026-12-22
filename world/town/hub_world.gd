@@ -79,10 +79,8 @@ func _connect_api() -> void:
 	ApiClient.timed_events_changed.connect(_town_hud.on_timed_events)
 	ApiClient.gems_changed.connect(_town_hud.on_gems_changed)
 	PlayerInventory.changed.connect(_refresh_hud)
-	tree_exiting.connect(func() -> void:
-		if PlayerInventory.changed.is_connected(_refresh_hud):
-			PlayerInventory.changed.disconnect(_refresh_hud)
-	)
+	ApiClient.idle_training_changed.connect(func(_status: Dictionary) -> void: _refresh_hud())
+	ApiClient.sync_failed.connect(_toast)
 
 
 ## Shows what is already known, tells the server we are here and asks for news.

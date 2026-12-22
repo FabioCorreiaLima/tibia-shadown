@@ -17,9 +17,7 @@ func ranking(bracket: String = "todos", page_size: int = 30) -> Dictionary:
 
 ## The account's loyalty: days played, level, title and stage experience bonus.
 func loyalty() -> Dictionary:
-	if not _api.has_active_player():
-		return _api._fail(0, "Offline")
-	return await _api.request("GET", "/players/%d/loyalty" % int(_api.active_player.id))
+	return await _api.player_request("GET", "/loyalty")
 
 
 ## The ranked duel table of this season (the game's calendar month).
@@ -29,13 +27,9 @@ func duel_table() -> Dictionary:
 
 ## The active character's place this season, duels left today and latest duels.
 func my_duels() -> Dictionary:
-	if not _api.has_active_player():
-		return _api._fail(0, "Offline")
-	return await _api.request("GET", "/players/%d/duels" % int(_api.active_player.id))
+	return await _api.player_request("GET", "/duels")
 
 
 ## Where the active character stands in their own level range and overall.
 func my_ranking() -> Dictionary:
-	if not _api.has_active_player():
-		return _api._fail(0, "Offline")
-	return await _api.request("GET", "/players/%d/ranking" % int(_api.active_player.id))
+	return await _api.player_request("GET", "/ranking")

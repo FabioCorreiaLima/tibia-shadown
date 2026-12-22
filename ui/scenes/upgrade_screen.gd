@@ -99,9 +99,9 @@ func set_ability_upgrades(upgrades: Array[AbilityUpgrade]) -> void:
 	for old in card_container.get_children():
 		card_container.remove_child(old)
 		old.queue_free()
-	var delay = 0
+	var delay := 0.0
 	for upgrade in upgrades:
-		var card_instance = upgrade_card_scene.instantiate()
+		var card_instance := upgrade_card_scene.instantiate()
 		card_container.add_child(card_instance)
 		card_instance.set_ability_upgrade(upgrade)
 		card_instance.play_in(delay)

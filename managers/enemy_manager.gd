@@ -3,22 +3,9 @@ extends Node
 ## Just past the sides of an upright phone screen (half of 432 px at zoom 1.3 = 166).
 const SPAWN_RADIUS: int = 200
 const ELUSION_ENEMY_SCENE: PackedScene = preload("res://entities/enemies/scenes/animated_enemy.tscn")
-const ELUSION_SPRITE_FRAMES := {
-	"bossenemy": preload("res://entities/bosses/animations/bossenemy.tres"),
-	"bushmage": preload("res://entities/enemies/animations/bushmage.tres"),
-	"bushsniper": preload("res://entities/enemies/animations/bushsniper.tres"),
-	"electricsprite": preload("res://entities/enemies/animations/electricsprite.tres"),
-	"firesprite": preload("res://entities/enemies/animations/firesprite.tres"),
-	"poisonslime": preload("res://entities/enemies/animations/poisonslime.tres"),
-	"skeleton": preload("res://entities/enemies/animations/skeleton.tres"),
-	"skeletonmage": preload("res://entities/enemies/animations/skeletonmage.tres"),
-	"darkmage": preload("res://entities/enemies/animations/darkmage.tres"),
-	"cultist": preload("res://entities/enemies/animations/cultist.tres"),
-	"cursedcultist": preload("res://entities/enemies/animations/cursedcultist.tres"),
-	"vampire": preload("res://entities/enemies/animations/vampire.tres"),
-	"vampirenoble": preload("res://entities/enemies/animations/vampirenoble.tres"),
-}
-const ELUSION_ROSTER_PATH := "res://entities/enemies/data/enemy_roster.json"
+## Above this many monsters alive the timer skips its turn, so a player who only
+## runs away doesn't bring the frame rate down.
+const MAX_ALIVE := 80
 
 @export var basic_enemy_scene: PackedScene
 @export var wizard_enemy_scene: PackedScene
@@ -33,10 +20,10 @@ const ELUSION_ROSTER_PATH := "res://entities/enemies/data/enemy_roster.json"
 @export var data_boss: BossData
 @export var data_boss_scene: PackedScene = preload("res://entities/bosses/base/boss_base.tscn")
 
-@onready var timer = $Timer
+@onready var timer := $Timer
 
-var base_spawn_time = 0
-var enemy_table = WeightedTable.new()
+var base_spawn_time := 0.0
+var enemy_table := WeightedTable.new()
 var _elusion_roster: Array[Dictionary] = []
 var _elusion_profiles_by_id: Dictionary = {}
 var _arena_difficulty := 0
@@ -51,7 +38,7 @@ func _ready() -> void:
 		arena_time_manager.boss_time_started.connect(_on_boss_time_started)
 
 func get_spawn_position() -> Vector2:
-	var player = get_tree().get_first_node_in_group('player') as Node2D
+	var player := get_tree().get_first_node_in_group(Groups.PLAYER) as Node2D
 	if player == null: return Vector2.ZERO
 
 	var origin: Vector2 = player.global_position
@@ -82,7 +69,8 @@ func _spawn_spot_free(space: PhysicsDirectSpaceState2D, origin: Vector2, spot: V
 
 func on_timer_timeout() -> void:
 	timer.start()
-	
+	if get_tree().get_node_count_in_group(Groups.ENEMY) >= MAX_ALIVE:
+		return
 	var entities_layer := get_tree().get_first_node_in_group(Groups.ENTITIES_LAYER) as Node
 	if entities_layer == null:
 		push_error("Cannot spawn an enemy: entities_layer group was not found.")
@@ -140,8 +128,9 @@ func _spawn_data_boss(entities_layer: Node) -> void:
 		arena_time_manager.finish_stage()
 		return
 	boss.boss_data = data_boss
+	boss.danger_damage = ApiClient.danger_damage_multiplier()
 	entities_layer.add_child(boss)
-	# Danger levels make the boss tougher too.
+	# Danger levels make the boss tougher too, and it hits harder.
 	var danger_health: float = ApiClient.danger_health_multiplier()
 	if danger_health > 1.0:
 		boss.base_max_health *= danger_health
@@ -149,29 +138,14 @@ func _spawn_data_boss(entities_layer: Node) -> void:
 	boss.global_position = get_spawn_position()
 	boss.arrive()
 	boss.boss_defeated.connect(arena_time_manager.on_boss_defeated)
-	
+
+
 func _load_elusion_roster() -> void:
-	if not FileAccess.file_exists(ELUSION_ROSTER_PATH):
-		push_error("Elusion enemy roster is missing: %s" % ELUSION_ROSTER_PATH)
-		return
-	var roster_file := FileAccess.open(ELUSION_ROSTER_PATH, FileAccess.READ)
-	if roster_file == null:
-		push_error("Could not open Elusion enemy roster: %s" % ELUSION_ROSTER_PATH)
-		return
-	var parsed_roster: Variant = JSON.parse_string(roster_file.get_as_text())
-	if not parsed_roster is Array:
-		push_error("Elusion enemy roster must contain a JSON array.")
-		return
-	for entry in parsed_roster:
-		if not entry is Dictionary:
-			push_error("Elusion enemy roster contains an invalid entry.")
-			continue
-		var family := str(entry.get("family", ""))
-		if not ELUSION_SPRITE_FRAMES.has(family):
-			push_error("Unknown Elusion enemy family in roster: %s" % family)
-			continue
-		_elusion_roster.append(entry)
-		_elusion_profiles_by_id[str(entry.get("id", ""))] = entry
+	_elusion_profiles_by_id = StageCreatures.roster_by_id()
+	_elusion_roster.assign(_elusion_profiles_by_id.values())
+	if _elusion_roster.is_empty():
+		push_error("The monster roster is missing or empty: %s" % StageCreatures.ROSTER_PATH)
+
 
 func _spawn_elusion_enemy(entities_layer: Node) -> void:
 	var eligible_profiles := _get_eligible_elusion_profiles()
@@ -183,7 +157,7 @@ func _spawn_elusion_enemy(entities_layer: Node) -> void:
 	if enemy == null:
 		push_error("Could not instantiate the imported Elusion enemy scene.")
 		return
-	var sprite_frames := ELUSION_SPRITE_FRAMES[str(profile["family"])] as SpriteFrames
+	var sprite_frames := StageCreatures.frames_for(str(profile["family"]))
 	enemy.configure_imported_profile(profile, sprite_frames)
 	entities_layer.add_child(enemy)
 	enemy.global_position = get_spawn_position()
@@ -211,11 +185,9 @@ func _get_eligible_elusion_profiles() -> Array[Dictionary]:
 
 func on_arena_difficulty_increased(arena_difficulty: int) -> void:
 	_arena_difficulty = arena_difficulty
-	var time_off = (.1 / 12) * arena_difficulty
-	time_off = min(time_off, .7)
-	
+	var time_off := (.1 / 12) * arena_difficulty
+	time_off = minf(time_off, .7)
 	timer.wait_time = base_spawn_time - time_off
-	
 	if arena_difficulty == 6:
 		enemy_table.add_item(wizard_enemy_scene, 15)
 	if arena_difficulty == 12:
@@ -226,4 +198,3 @@ func on_arena_difficulty_increased(arena_difficulty: int) -> void:
 		enemy_table.add_item(demon_enemy_scene, 8)
 	if arena_difficulty == 36:
 		enemy_table.add_item(blood_monster_enemy_scene, 6)
-		

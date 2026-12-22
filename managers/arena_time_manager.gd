@@ -12,18 +12,16 @@ const VICTORY_DELAY := 3.0
 @export var end_screen_scene: PackedScene
 @onready var timer: Timer = $Timer
 
-var arena_difficulty = 0
-var previous_time = 0
+var arena_difficulty := 0
 ## True from the end of the clock until the boss falls.
 var boss_time := false
 var _finished := false
 
 func _ready() -> void:
-	previous_time = timer.wait_time
 	timer.timeout.connect(on_timer_timeout)
 
-func _process(delta):
-	var next_time_target = timer.wait_time - ((arena_difficulty + 1) * DIFFICULTY_INTERVAL)
+func _process(_delta: float) -> void:
+	var next_time_target := timer.wait_time - ((arena_difficulty + 1) * DIFFICULTY_INTERVAL)
 	if timer.time_left <= next_time_target:
 		arena_difficulty += 1
 		arena_difficulty_increased.emit(arena_difficulty)
@@ -33,7 +31,7 @@ func get_time_elapsed() -> float:
 
 ## The clock brings the boss; only its defeat ends the stage. A stage without a
 ## boss ends with the clock.
-func on_timer_timeout():
+func on_timer_timeout() -> void:
 	if boss_time or _finished:
 		return
 	if boss_time_started.get_connections().is_empty():
@@ -55,7 +53,7 @@ func finish_stage() -> void:
 		return
 	_finished = true
 	GameEvents.emit_stage_cleared(StringName(owner.scene_file_path) if owner != null else &"")
-	var end_screen_instance = end_screen_scene.instantiate()
+	var end_screen_instance := end_screen_scene.instantiate()
 	add_child(end_screen_instance)
 	end_screen_instance.play_jingle()
 	SaveManager.save()

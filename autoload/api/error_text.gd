@@ -1,0 +1,95 @@
+class_name ErrorText
+extends RefCounted
+## What to tell the player for each error code of the server, whether it came
+## from the API or from the online world. The server's own messages are in
+## English and only for the logs.
+
+const NO_ANSWER := "Não foi possível falar com o servidor. Confira sua internet e tente de novo."
+const GENERIC := "Não deu agora. Tente de novo em instantes."
+
+const BY_CODE := {
+	# Account and session
+	"UNAUTHORIZED": "Entre de novo com sua conta para continuar.",
+	"FORBIDDEN": "Essa conta não pode fazer isso agora.",
+	"INVALID_CODE": "Código errado ou vencido. Peça outro e tente de novo.",
+	"MAIL_NOT_CONFIGURED": "O envio de e-mail está fora do ar. Tente mais tarde.",
+	"LIMIT_REACHED": "Você já tem o máximo de personagens nesta conta.",
+	"REPLACED": "Seu personagem entrou no jogo em outro aparelho.",
+	"SERVER_FULL": "O mundo está cheio agora. Tente de novo daqui a pouco.",
+	"VALIDATION": "Confira os dados e tente de novo.",
+	# Money
+	"NOT_ENOUGH_GEMS": "Você não tem gemas suficientes.",
+	"NOT_ENOUGH_GOLD": "Você não tem ouro suficiente.",
+	"DAILY_CLAIMED": "Você já pegou a recompensa de hoje.",
+	# Bag, gear and merchants
+	"BAG_FULL": "A bolsa está cheia.",
+	"ITEM_NOT_IN_BAG": "Esse item não está mais na bolsa.",
+	"ITEM_NOT_FOUND": "Esse item não existe mais.",
+	"CANNOT_WEAR": "Seu personagem não pode usar esse item.",
+	"NOT_WEARABLE": "Esse item não pode ser equipado.",
+	"NOT_USABLE": "Esse item não pode ser usado.",
+	"NOTHING_WORN": "Nada equipado aqui.",
+	"NOT_SOLD_HERE": "Este mercador não vende isso.",
+	"NOT_BOUGHT": "Os mercadores não compram isso.",
+	"INVALID_QUANTITY": "Essa quantidade não vale.",
+	# Market
+	"LISTING_GONE": "Essa oferta já saiu do mercado.",
+	"OWN_LISTING": "Essa oferta é sua.",
+	"TOO_MANY_LISTINGS": "Você já tem o máximo de ofertas. Retire uma antes de vender outra.",
+	# Forge, enchantments and outfits
+	"MAX_TIER": "Esse item já está no nível máximo.",
+	"NOT_FORGEABLE": "Só armas e armaduras podem ser forjadas.",
+	"ITEM_NOT_WORN": "Vista o item antes de forjar.",
+	"FORGE_CONFLICT": "O item mudou durante a forja. Tente de novo; o ouro voltou.",
+	"NO_ITEM_IN_SLOT": "Vista a arma ou a armadura que vai receber o encantamento.",
+	"MISSING_MATERIALS": "Faltam materiais. Eles caem nas caçadas de cada fase.",
+	"ENCHANTMENT_FULL": "Esse encantamento já está com o tempo máximo.",
+	"ENCHANTMENT_REPEATED": "Esse encantamento acabou de ser pago.",
+	"OUTFIT_OWNED": "Esse traje já é seu.",
+	"OUTFIT_NOT_OWNED": "Compre esse traje antes de vestir.",
+	# Guilds
+	"NO_GUILD": "Você ainda não está numa guilda.",
+	"GUILD_NOT_FOUND": "Essa guilda não existe mais.",
+	"GUILD_NAME_INVALID": "O nome precisa ter de 3 a 20 letras, números ou espaços.",
+	"GUILD_NAME_TAKEN": "Já existe uma guilda com esse nome.",
+	"GUILD_FULL": "Essa guilda está cheia.",
+	"ALREADY_IN_GUILD": "Esse personagem já está numa guilda.",
+	"NOT_GUILD_LEADER": "Só o líder da guilda pode fazer isso.",
+	"MEMBER_NOT_FOUND": "Esse membro já saiu da guilda.",
+	"REQUEST_EXISTS": "Você já pediu para entrar numa guilda. Cancele o pedido antes de pedir outra.",
+	"REQUEST_NOT_FOUND": "Esse pedido não está mais aberto.",
+	# Stages, tasks and training
+	"LEVEL_TOO_LOW": "Seu nível ainda não basta para essa fase.",
+	"STAGE_LOCKED": "Essa fase ainda não abriu.",
+	"DANGER_LOCKED": "Vença antes o perigo anterior desta fase.",
+	"DANGER_INVALID": "Esse nível de perigo não existe.",
+	"IN_STAGE": "Você já está numa fase.",
+	"NOT_IN_STAGE": "Você não está numa fase.",
+	"RUN_NOT_OPEN": "Essa partida já terminou no servidor.",
+	"REVIVE_USED": "Você já reviveu nesta fase.",
+	"TRAINING_ACTIVE": "Seu personagem está treinando. Termine o treino antes.",
+	"TRAINING_NOT_ACTIVE": "Seu personagem não está treinando.",
+	"TASK_NOT_DONE": "Essa tarefa ainda não terminou.",
+	"TASK_NOT_TODAY": "Essa tarefa não é de hoje.",
+	"TASK_CLAIMED": "Você já recebeu por essa tarefa.",
+	# Town
+	"CHAT_TOO_FAST": "Calma, espere um pouco para mandar mais mensagens.",
+	"DUEL_EXPIRED": "Esse convite de duelo não está mais aberto.",
+	"DUEL_NOT_FREE": "Você só pode duelar na cidade, fora do portal.",
+	"DUEL_SELF": "Você não pode duelar consigo mesmo.",
+	"DUEL_LEVEL_RANGE": "O duelo vale só entre personagens da mesma faixa de nível.",
+	"DUEL_DAILY_LIMIT": "Seus duelos de hoje acabaram.",
+	"DUEL_OPPONENT_LIMIT": "Os duelos de hoje do outro personagem acabaram.",
+	"DUEL_PAIR_LIMIT": "Vocês já duelaram o bastante hoje.",
+	"DUELS_CLOSED": "Os duelos estão fechados agora.",
+}
+
+const BY_STATUS := {
+	0: NO_ANSWER,
+	401: BY_CODE.UNAUTHORIZED,
+	429: "Muitas tentativas. Espere alguns minutos e tente de novo.",
+}
+
+
+static func of(code: String, status: int = -1) -> String:
+	return str(BY_CODE.get(code, BY_STATUS.get(status, GENERIC)))

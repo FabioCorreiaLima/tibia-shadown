@@ -20,10 +20,10 @@ const COLOR_LINE := Color("#A8843E")
 const MIN_PASSWORD := 6
 ## What to say for each error status of the server (0 = no answer).
 const ERRORS := {
-	0: "Não foi possível falar com o servidor. Confira sua internet e tente de novo.",
+	0: ErrorText.NO_ANSWER,
+	403: "Essa conta está bloqueada.",
 	401: "E-mail ou senha incorretos.",
 	409: "Esse e-mail ou nome de personagem já está em uso.",
-	429: "Muitas tentativas. Espere alguns minutos e tente de novo.",
 }
 
 var busy := false

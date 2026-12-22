@@ -10,6 +10,8 @@ const MAX_BLOCKED_SHARE := 0.5
 
 @export var boss_data: BossData
 
+## How much harder it hits at the danger level being played.
+var danger_damage := 1.0
 var current_phase_index: int = -1
 var _bar: BossBar
 var _facing := "down"
@@ -52,10 +54,10 @@ func arrive() -> void:
 
 
 ## An element the boss is immune to counts as a strong resistance.
-func take_damage(amount: float, element: int = -1) -> float:
+func take_damage(amount: float, hit_element: int = -1) -> float:
 	if _is_dead or amount <= 0.0:
 		return 0.0
-	var result := DamageCalculator.calculate(amount, stats.defense, element, stats.immune_elements)
+	var result := DamageCalculator.calculate(amount, stats.defense, hit_element, stats.immune_elements)
 	return apply_damage(maxf(result.total(), amount * (1.0 - MAX_BLOCKED_SHARE)))
 
 
@@ -201,14 +203,14 @@ func _update_boss_phase() -> void:
 	var health_fraction := current_health / base_max_health
 	var desired_phase := -1
 	for index in range(boss_data.phases.size()):
-		var phase := boss_data.phases[index]
-		if phase != null and health_fraction <= phase.minimum_health_fraction:
+		var candidate := boss_data.phases[index]
+		if candidate != null and health_fraction <= candidate.minimum_health_fraction:
 			desired_phase = index
 	if desired_phase < 0 or desired_phase == current_phase_index:
 		return
 	current_phase_index = desired_phase
 	var phase := boss_data.phases[current_phase_index]
-	base_damage_multiplier = maxf(phase.damage_multiplier, 0.0)
+	base_damage_multiplier = maxf(phase.damage_multiplier, 0.0) * danger_damage
 	base_movement_multiplier = maxf(phase.movement_multiplier, 0.0)
 	if spell_caster != null and not phase.spells.is_empty():
 		spell_caster.configure(phase.spells, self, Groups.PLAYER, boss_data.aggro_range)

@@ -5,6 +5,8 @@ extends RefCounted
 ## and forwards to this file.
 
 var _api: Node
+## When the last answer was read, to count on from there with the local clock.
+var _read_at := 0.0
 
 
 func _init(api: Node) -> void:
@@ -13,18 +15,14 @@ func _init(api: Node) -> void:
 
 ## Reads whether the active character is training at the camp and what it earned.
 func refresh_idle_training() -> Dictionary:
-	if not _api.has_active_player():
-		return _api._fail(0, "Offline")
-	var result: Dictionary = await _api.request("GET", "/players/%d/training" % int(_api.active_player.id))
+	var result: Dictionary = await _api.player_request("GET", "/training")
 	if result.ok and result.data is Dictionary:
 		set_idle_training(result.data)
 	return result
 
 
 func start_idle_training() -> Dictionary:
-	if not _api.has_active_player():
-		return _api._fail(0, "Offline")
-	var result: Dictionary = await _api.request("POST", "/players/%d/training/start" % int(_api.active_player.id), {})
+	var result: Dictionary = await _api.player_request("POST", "/training/start", {})
 	if result.ok and result.data is Dictionary:
 		set_idle_training(result.data)
 	return result
@@ -32,9 +30,7 @@ func start_idle_training() -> Dictionary:
 
 ## Ends training; the server gives the experience it earned.
 func claim_idle_training() -> Dictionary:
-	if not _api.has_active_player():
-		return _api._fail(0, "Offline")
-	var result: Dictionary = await _api.request("POST", "/players/%d/training/claim" % int(_api.active_player.id), {})
+	var result: Dictionary = await _api.player_request("POST", "/training/claim", {})
 	if result.ok and result.data is Dictionary:
 		var xp: Variant = result.data.get("experience")
 		if xp is Dictionary:
@@ -46,7 +42,7 @@ func claim_idle_training() -> Dictionary:
 ## Stores the server's answer; public so tests can feed it.
 func set_idle_training(data: Dictionary) -> void:
 	_api.idle_training = data.duplicate()
-	_api._idle_training_read_at = Time.get_unix_time_from_system()
+	_read_at = Time.get_unix_time_from_system()
 	_api.idle_training_changed.emit(_api.idle_training)
 
 
@@ -63,7 +59,7 @@ func idle_training_experience_now() -> int:
 	var per_hour := float(rules.get("experiencePerHour", 6))
 	var max_hours := float(rules.get("maxHours", 12))
 	var min_minutes := float(rules.get("minMinutes", 10))
-	var seconds := float(_api.idle_training.get("elapsedSeconds", 0)) + maxf(0.0, Time.get_unix_time_from_system() - _api._idle_training_read_at)
+	var seconds := float(_api.idle_training.get("elapsedSeconds", 0)) + maxf(0.0, Time.get_unix_time_from_system() - _read_at)
 	if seconds < min_minutes * 60.0:
 		return 0
 	return int(floor(minf(seconds, max_hours * 3600.0) / 3600.0 * per_hour))

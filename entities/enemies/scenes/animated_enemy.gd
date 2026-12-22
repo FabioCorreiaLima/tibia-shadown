@@ -79,9 +79,9 @@ func _ready() -> void:
 	hurtbox_component.hit.connect(on_hit)
 	health_component.health_decreased.connect(on_health_decreased)
 
-func _process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if imported_sprite_frames != null:
-		_process_imported_enemy(_delta)
+		_process_imported_enemy(delta)
 		return
 
 	velocity_component.accelerate_to_player()
@@ -196,15 +196,12 @@ func _process_imported_enemy(delta: float) -> void:
 		sprite.play(animation_name)
 
 ## Turns to where the monster walks; standing still keeps the last facing.
-func _face_movement(velocity: Vector2) -> void:
-	if absf(velocity.x) > absf(velocity.y):
-		if absf(velocity.x) > 0.1:
-			_facing_direction = "right" if velocity.x >= 0.0 else "left"
-	elif absf(velocity.y) > 0.1:
-		_facing_direction = "down" if velocity.y >= 0.0 else "up"
+func _face_movement(direction: Vector2) -> void:
+	if maxf(absf(direction.x), absf(direction.y)) > 0.1:
+		_facing_direction = AnimationComponent.direction_suffix(direction)
 
 func _start_imported_attack(player: Node2D) -> void:
-	_facing_direction = _direction_suffix(player.global_position - global_position)
+	_facing_direction = AnimationComponent.direction_suffix(player.global_position - global_position)
 	var distance := global_position.distance_to(player.global_position)
 	_attack_mode = _profile.mode_for(distance)
 	_attack_animation = _profile.attack_animation(_attack_mode, _facing_direction)
@@ -229,11 +226,7 @@ func _apply_imported_attack() -> void:
 	var distance := global_position.distance_to(player.global_position)
 	if _attack_mode == "melee":
 		if distance <= _profile.attack_range:
-			var health_component := player.get_node_or_null("HealthComponent") as HealthComponent
-			if health_component == null:
-				push_error("Imported enemy attack found a player without a HealthComponent.")
-				return
-			health_component.damage(_attack_damage)
+			strike(player, _attack_damage)
 		return
 
 	var direction := (player.global_position - global_position).normalized()
@@ -286,14 +279,16 @@ func _spawn_imported_projectile(direction: Vector2) -> void:
 			+ direction.orthogonal() * side_offset
 		)
 
+## A monster's blow: the player's armor softens it.
+static func strike(target: Node, damage: float) -> void:
+	if target is Player:
+		(target as Player).take_monster_hit(damage)
+	elif not HealthComponent.hit(target, damage):
+		push_error("A monster hit something that can't be hurt: %s" % target.name)
+
 ## The one the monster chases and attacks: respects forced target (taunt).
 func _target() -> Node2D:
 	return _find_target()
-
-func _direction_suffix(direction: Vector2) -> String:
-	if absf(direction.x) > absf(direction.y):
-		return "right" if direction.x >= 0.0 else "left"
-	return "down" if direction.y >= 0.0 else "up"
 
 func _get_sprite_frames() -> SpriteFrames:
 	var strips: Array[Texture2D] = [

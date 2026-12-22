@@ -146,7 +146,6 @@ func apply_damage(amount: float) -> float:
 		# The HealthComponent reports the change, handles death and the hit effect.
 		_health_node.damage(amount)
 		return amount
-	var previous := current_health
 	current_health = maxf(current_health - amount, 0.0)
 	_update_health_bar()
 	health_changed.emit(current_health, base_max_health)

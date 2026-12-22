@@ -17,6 +17,9 @@ const CLASSIC := [
 	{"id": "bloodmonster", "name": "Monstro de Sangue", "scene": "res://entities/enemies/scenes/blood_monster/blood_monster_enemy.tscn"},
 ]
 
+## The roster file, read once.
+static var _roster: Dictionary = {}
+
 
 ## The stage's monsters: [{id, name, health, picture}].
 static func monsters(stage_id: String) -> Array[Dictionary]:
@@ -48,12 +51,13 @@ static func has_profile(stage_id: String) -> bool:
 
 
 static func roster_by_id() -> Dictionary:
-	var by_id: Dictionary = {}
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(ROSTER_PATH))
-	if parsed is Array:
-		for entry in parsed:
-			by_id[str(entry.get("id", ""))] = entry
-	return by_id
+	if _roster.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(ROSTER_PATH))
+		if parsed is Array:
+			for entry in parsed:
+				if entry is Dictionary:
+					_roster[str(entry.get("id", ""))] = entry
+	return _roster
 
 
 static func frames_for(family: String) -> SpriteFrames:

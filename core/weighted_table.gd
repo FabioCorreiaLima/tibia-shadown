@@ -1,35 +1,24 @@
 class_name WeightedTable
+## A bag of things where some come out more often than others.
 
-var items: Array[Dictionary]= []
-var weight_sum = 0
+var _items: Array[Dictionary] = []   # {item, weight}
 
-func add_item(item, weight: int):
-	items.append({ 'item': item, 'weight': weight })
-	weight_sum += weight
 
-func pick_item(exclude: Array = []):
-	var adjusted_items: Array[Dictionary] = items
-	var adjusted_weight_sum = weight_sum
-	
-	if exclude.size() > 0:
-		adjusted_items = []
-		adjusted_weight_sum = 0
-		for item in items:
-			if item['item'] in exclude:
-				continue
-			adjusted_items.append(item)
-			adjusted_weight_sum += item['weight']
-		
-	var chosen_weight = randi_range(1, adjusted_weight_sum)
-	var iteration_sum = 0
-	
-	for item in adjusted_items:
-		iteration_sum += item['weight']
-		if chosen_weight <= iteration_sum:
-			return item['item']
+func add_item(item: Variant, weight: int) -> void:
+	_items.append({"item": item, "weight": weight})
 
-func remove_item(item_to_remove) -> void:
-	items = items.filter(func (item): return item['item'] != item_to_remove)
-	weight_sum = 0
-	for item in items:
-		weight_sum += item['weight']
+
+## One of them at random, leaving out the excluded ones; null when none is left.
+func pick_item(exclude: Array = []) -> Variant:
+	var candidates := _items.filter(func(entry: Dictionary) -> bool: return not entry["item"] in exclude)
+	var total := 0
+	for entry: Dictionary in candidates:
+		total += int(entry["weight"])
+	if total <= 0:
+		return null
+	var chosen := randi_range(1, total)
+	for entry: Dictionary in candidates:
+		chosen -= int(entry["weight"])
+		if chosen <= 0:
+			return entry["item"]
+	return null

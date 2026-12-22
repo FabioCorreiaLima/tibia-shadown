@@ -51,7 +51,7 @@ func _run() -> void:
 		_check(payout != null and payout.text.contains("9 ouro"), "it shows what the seller receives")
 	var texts: GDScript = load("res://world/town/market_window/market_text.gd")
 	_check(texts.offer({"itemKey": "potion_health", "quantity": 2, "price": 15, "currency": "gems"}).ends_with("x2 por 15 gemas"), "an offer reads with its quantity and price")
-	_check(texts.error({"code": "LISTING_GONE"}) == "Essa oferta já saiu do mercado.", "error text in Portuguese")
+	_check(ErrorText.of("LISTING_GONE") == "Essa oferta já saiu do mercado.", "error text in Portuguese")
 	inventory.bag = saved_bag
 	if _failures.is_empty():
 		print("PLAYER_MARKET_TEST_PASSED")

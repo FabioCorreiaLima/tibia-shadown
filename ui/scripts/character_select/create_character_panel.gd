@@ -9,9 +9,8 @@ signal message(text: String, color: Color)
 
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const CharacterForm = preload("res://ui/scripts/character_form.gd")
-## What to say for each error status of the server (0 = no answer).
+## What to say for this status of the server; the rest have their own text.
 const ERRORS := {
-	0: "Não foi possível falar com o servidor.",
 	409: "Esse nome de personagem já está em uso.",
 }
 

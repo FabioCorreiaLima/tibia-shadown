@@ -1,21 +1,6 @@
 class_name MarketText
 extends RefCounted
-## How the player market says things: offers, prices and the server's refusals.
-
-const ERRORS := {
-	"NOT_ENOUGH_GEMS": "Você não tem gemas suficientes para essa oferta.",
-	"NOT_ENOUGH_GOLD": "Você não tem ouro suficiente para essa oferta.",
-	"LISTING_GONE": "Essa oferta já saiu do mercado.",
-	"OWN_LISTING": "Essa oferta é sua.",
-	"TOO_MANY_LISTINGS": "Você já tem o máximo de ofertas. Retire uma antes de vender outra.",
-	"INVALID_QUANTITY": "Essa quantidade não cabe numa oferta.",
-	"ITEM_NOT_FOUND": "Esse item não pode ser vendido no mercado.",
-}
-
-
-## What to say about a failed answer of the server.
-static func error(answer: Dictionary) -> String:
-	return ERRORS.get(str(answer.get("code", "")), "Não deu agora. Tente de novo em instantes.")
+## How the player market says things: offers and prices.
 
 
 ## "Poção de Vida" or "Poção de Vida x3".

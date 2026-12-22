@@ -488,12 +488,16 @@ func _player_scene() -> void:
 	var life := health.current_health
 	player.movement.start_dash()
 	player.on_body_entered(player)
-	_check(player.number_colliding_bodies == 0 and health.current_health == life, "player: no contact damage during the dash")
+	_check(player.number_colliding_bodies == 1 and health.current_health == life, "player: no contact damage during the dash")
 	for _i in 3:
 		player.movement.step(0.15)
-	player.on_body_entered(player)
-	_check(player.number_colliding_bodies == 1, "player: contact counts again after the dash")
-	_check(_near(health.current_health, life - 1.0, 0.001), "player: contact hurts for 1")
+	player.damage_interval_timer.stop()
+	player.on_damage_interval_timer_timeout()
+	var touch := DamageCalculator.soften(1.0, player.stats.defense)
+	_check(touch >= 0.5 and touch <= 1.0, "player: the armor takes off at most half of a touch")
+	_check(_near(health.current_health, life - touch, 0.001), "player: a monster still touching after the dash hurts")
+	player.on_body_exited(player)
+	_check(player.number_colliding_bodies == 0, "player: the monster that left no longer counts")
 	_check(player.get_node("Visuals").modulate.g < 0.9, "player: the hit flashes the body red")
 
 	# Let the deferred death check run while the player is still in the tree.

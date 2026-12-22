@@ -97,7 +97,7 @@ func _fetch(request: Callable) -> Dictionary:
 	if token != _view_token or not is_instance_valid(_body):
 		return {}
 	if not answer.ok:
-		_add_note(MarketText.error(answer))
+		_add_note(str(answer.error))
 		return {}
 	return answer.data
 
@@ -167,7 +167,7 @@ func _buy(listing: Dictionary, search: String) -> void:
 		return
 	var token := _view_token
 	var answer: Dictionary = await ApiClient.market_buy(int(listing.get("id", 0)))
-	_finish(token, "buy", "Você comprou %s." % MarketText.offer(listing) if answer.ok else MarketText.error(answer), search)
+	_finish(token, "buy", "Você comprou %s." % MarketText.offer(listing) if answer.ok else str(answer.error), search)
 
 
 # ---------------------------------------------------------------- sell
@@ -208,7 +208,7 @@ func _sell(quantity: int, price: int, currency: String, key: String, form: Marke
 	if answer.ok:
 		_finish(token, "mine", "%s está à venda por %s." % [_item_name(key), MarketText.price(price, currency)])
 		return
-	_say(MarketText.error(answer))
+	_say(str(answer.error))
 	if is_instance_valid(form):
 		form.unlock()
 
@@ -233,4 +233,4 @@ func _take_back(listing: Dictionary) -> void:
 		return
 	var token := _view_token
 	var answer: Dictionary = await ApiClient.market_cancel(int(listing.get("id", 0)))
-	_finish(token, "mine", "A oferta saiu do mercado e o item voltou para a mochila." if answer.ok else MarketText.error(answer))
+	_finish(token, "mine", "A oferta saiu do mercado e o item voltou para a mochila." if answer.ok else str(answer.error))

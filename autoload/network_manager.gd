@@ -42,15 +42,20 @@ const CHAT_LOG_LIMIT := 100
 const RECONNECT_SECONDS := 3.0
 const ONLINE_TEXT := "Conectado ao mundo"
 const OFFLINE_TEXT := "Sem conexão com o servidor. Espere reconectar."
-const REPLY_SECONDS := 6.0
+const REPLY_SECONDS := 8.0
+## A connection that has not welcomed us by then is dropped and tried again.
+const CONNECT_SECONDS := 25.0
+const HEARTBEAT_SECONDS := 20.0
 ## Closing codes after which reconnecting would not help.
-const FINAL_CLOSE_CODES := [4001, 4003, 4009]
+const FINAL_CLOSE_CODES := [4003, 4009]
 ## Seconds a ranked duel invite stays open (the server's own number).
 const DUEL_INVITE_SECONDS := 20.0
 
-## Error codes that answer the request to enter a stage or to revive.
-const STAGE_ERRORS := ["LEVEL_TOO_LOW", "STAGE_LOCKED", "IN_STAGE", "NOT_IN_STAGE"]
-const REVIVE_ERRORS := ["NOT_ENOUGH_GEMS", "REVIVE_USED", "NOT_IN_STAGE"]
+## Closing code for a token the server no longer takes.
+const UNAUTHORIZED_CLOSE_CODE := 4001
+## Errors that say nothing about the question waiting for an answer.
+const UNRELATED_ERRORS := ["CHAT_TOO_FAST", "NO_GUILD", "BAD_MESSAGE", "DUEL_EXPIRED", "DUEL_NOT_FREE", "DUEL_SELF",
+	"DUEL_LEVEL_RANGE", "DUEL_DAILY_LIMIT", "DUEL_OPPONENT_LIMIT", "DUEL_PAIR_LIMIT", "DUELS_CLOSED"]
 
 ## server player id -> {name, vocation, level, pos (Vector2), anim, time}
 var remote_players: Dictionary = {}
@@ -74,8 +79,10 @@ var _want_online := false
 var _reconnect_in := -1.0
 var _status := "Desconectado"
 var _last_sent := {}
-## Answers that arrived for _ask(): "stage" or "revive" -> {ok, ...}.
-var _replies: Dictionary = {}
+var _connecting_for := 0.0
+## What _ask() waits for ("stage" or "revive"), and the answer once it comes.
+var _asking := ""
+var _answer: Dictionary = {}
 ## Message type ("t") -> who takes care of it. A new message of the server
 ## needs one line here and its function in the section below.
 var _handlers: Dictionary = {
@@ -151,6 +158,11 @@ func leave() -> void:
 	_want_online = false
 	_reconnect_in = -1.0
 	_close()
+	chat_log.clear()
+	stage_loot = {}
+	guild_name = ""
+	if not raid_view.is_empty():
+		_set_raid({})
 	_set_status("Desconectado")
 
 
@@ -158,6 +170,8 @@ func _open() -> String:
 	_close()
 	_ws = WebSocketPeer.new()
 	_ws.inbound_buffer_size = 256 * 1024
+	_ws.heartbeat_interval = HEARTBEAT_SECONDS
+	_connecting_for = 0.0
 	var err := _ws.connect_to_url(server_url())
 	if err != OK:
 		_ws = null
@@ -193,6 +207,11 @@ func _process(delta: float) -> void:
 			if _reconnect_in < 0.0:
 				_open()
 		return
+	if not _welcomed:
+		_connecting_for += delta
+		if _connecting_for > CONNECT_SECONDS:
+			_on_connection_closed(-1)
+			return
 	_ws.poll()
 	match _ws.get_ready_state():
 		WebSocketPeer.STATE_OPEN:
@@ -219,10 +238,14 @@ func _read_packets() -> void:
 
 
 func _on_connection_closed(code: int) -> void:
-	_ws = null
 	_close()
 	if not raid_view.is_empty():
 		_set_raid({})
+	if code == UNAUTHORIZED_CLOSE_CODE:
+		_want_online = false
+		_set_status("Desconectado")
+		ApiClient.expire_session()
+		return
 	if code in FINAL_CLOSE_CODES:
 		_want_online = false
 	if _want_online:
@@ -345,6 +368,10 @@ func _on_portal_cancel(message: Dictionary) -> void:
 
 
 func _on_stage_entered(message: Dictionary) -> void:
+	if _asking != "stage":
+		# The answer came too late and the player is still in town: undo it.
+		_send({"t": "leave_stage"})
+		return
 	in_stage = str(message.get("stageId", ""))
 	stage_loot = message["loot"] if message.get("loot") is Dictionary else {}
 	_set_raid({})
@@ -365,7 +392,7 @@ func _on_stage_recorded(message: Dictionary) -> void:
 	if message.has("gems"):
 		gems_updated.emit(int(message.get("gems", 0)))
 	if message.get("gold") != null:
-		ApiClient._set_gold(int(message.get("gold", 0)))
+		ApiClient.set_gold(int(message.get("gold", 0)))
 	if message.has("level"):
 		ApiClient.apply_server_level(int(message.get("level", 1)), int(message.get("experience", 0)))
 	ApiClient.apply_items(message.get("items"))
@@ -394,7 +421,7 @@ func _on_raid_end(message: Dictionary) -> void:
 
 func _on_raid_reward(message: Dictionary) -> void:
 	if message.get("goldBalance") != null:
-		ApiClient._set_gold(int(message.get("goldBalance", 0)))
+		ApiClient.set_gold(int(message.get("goldBalance", 0)))
 	if message.get("gemsBalance") != null:
 		gems_updated.emit(int(message.get("gemsBalance", 0)))
 	raid_rewarded.emit(maxi(0, int(message.get("gold", 0))), maxi(0, int(message.get("gems", 0))))
@@ -429,7 +456,7 @@ func _on_duel_result(message: Dictionary) -> void:
 		return
 	var own := int(ApiClient.active_player.get("id", 0)) if ApiClient.has_active_player() else 0
 	if duel.get("goldBalance") != null and own > 0 and int(duel.get("winnerId", 0)) == own:
-		ApiClient._set_gold(int(duel.get("goldBalance", 0)))
+		ApiClient.set_gold(int(duel.get("goldBalance", 0)))
 	duel_finished.emit(duel)
 
 
@@ -437,29 +464,32 @@ func _on_duel_result(message: Dictionary) -> void:
 
 func _on_error(message: Dictionary) -> void:
 	var code := str(message.get("code", ""))
-	var text := ServerMessages.error_text(message)
-	if code in STAGE_ERRORS:
-		_reply("stage", {"ok": false, "message": text})
-	if code in REVIVE_ERRORS:
-		_reply("revive", {"ok": false, "message": text, "code": code})
+	var text := ErrorText.of(code)
+	if not _asking.is_empty() and _answer.is_empty() and not code in UNRELATED_ERRORS:
+		_reply(_asking, {"ok": false, "message": text, "code": code})
+		return
 	server_error.emit(text)
 
 
-## Keeps the first answer of a kind until _ask() takes it.
 func _reply(kind: String, answer: Dictionary) -> void:
-	if not _replies.has(kind):
-		_replies[kind] = answer
+	if kind == _asking and _answer.is_empty():
+		_answer = answer
 
 
 ## Sends a message and waits for its answer: {ok} or {ok: false, message}.
+## One question at a time.
 func _ask(kind: String, message: Dictionary) -> Dictionary:
-	_replies.erase(kind)
+	if not _asking.is_empty():
+		return {"ok": false, "message": "Espere um instante."}
+	_asking = kind
+	_answer = {}
 	_send(message)
 	var waited := 0.0
-	while not _replies.has(kind) and waited < REPLY_SECONDS and is_online():
+	while _answer.is_empty() and waited < REPLY_SECONDS and is_online():
 		await get_tree().process_frame
 		waited += get_process_delta_time()
-	return _replies.get(kind, {"ok": false, "message": "O servidor não respondeu. Tente de novo."})
+	_asking = ""
+	return _answer if not _answer.is_empty() else {"ok": false, "message": "O servidor não respondeu. Tente de novo."}
 
 
 # --------------------------------------------------------- messages of the game

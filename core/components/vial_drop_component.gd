@@ -5,7 +5,7 @@ class_name VialDropComponent
 @export var health_component: Node
 @export var vial_scene: PackedScene
 
-func _ready():
+func _ready() -> void:
 	(health_component as HealthComponent).died.connect(on_died)
 
 func on_died() -> void:
@@ -21,10 +21,10 @@ func on_died() -> void:
 	if vial_scene == null: return
 	if not owner is Node2D: return
 	
-	var spawn_position = (owner as Node2D).global_position
-	var vial_instance = vial_scene.instantiate() as Node2D
+	var spawn_position := (owner as Node2D).global_position
+	var vial_instance := vial_scene.instantiate() as Node2D
 	
-	var entities_layer = get_tree().get_first_node_in_group('entities_layer')
+	var entities_layer := get_tree().get_first_node_in_group(Groups.ENTITIES_LAYER)
 	if multiplier > 1.0 and "amount" in vial_instance:
 		vial_instance.amount = multiplier
 	entities_layer.add_child(vial_instance)

@@ -41,8 +41,8 @@ func release() -> void:
 func get_direction() -> Vector2:
 	return _direction
 
-func _update_direction(position: Vector2) -> void:
-	var displacement := (position - size * 0.5).limit_length(RADIUS)
+func _update_direction(touch: Vector2) -> void:
+	var displacement := (touch - size * 0.5).limit_length(RADIUS)
 	_direction = displacement / RADIUS
 	if _direction.length() < DEADZONE:
 		_direction = Vector2.ZERO

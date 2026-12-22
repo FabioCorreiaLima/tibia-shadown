@@ -123,7 +123,7 @@ func open_duels() -> void:
 
 static func duels_mine_text(data: Dictionary) -> String:
 	var left := int(data.get("duelsLeftToday", 0))
-	var position = data.get("position")
+	var position: Variant = data.get("position")
 	if position == null:
 		return "Você ainda não duelou nesta temporada. Restam %d duelos hoje." % left
 	var s: Dictionary = data.get("standing", {})

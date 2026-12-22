@@ -4,7 +4,7 @@ extends Node
 ## em todo lugar (isso entra nas próximas fases).
 
 # --- Sinais antigos (mantidos) ---
-signal experience_vial_collected(number)
+signal experience_vial_collected(number: float)
 signal ability_upgrade_added(upgrade: AbilityUpgrade, current_upgrades: Dictionary)
 signal player_damaged
 signal enemy_killed

@@ -33,11 +33,11 @@ func _run() -> void:
 	_check(second.ok and second.status == 201, "create second character: %s" % second.error)
 	api.select_player(players.data.items[0])
 
-	var saves: Node = root.get_node("DataPersistenceManager")
-	saves.set_meta_upgrade_currency(999)
+	var saves: Node = root.get_node("SaveManager")
+	saves.set_player_stat("level", 999)
 	var synced: Dictionary = await api.sync_active_player("paladin")
 	_check(synced.ok, "first sync saves a fresh game: %s" % synced.error)
-	_check(saves.get_meta_upgrade_currency() != 999, "a new character must not inherit another save")
+	_check(int(saves.get_player_stat("level")) != 999, "a new character must not inherit another save")
 	_check(saves.get_current_class() == "paladin", "current class should follow the character")
 	var state: Dictionary = await api.request("GET", "/players/%d/state" % int(api.active_player.id))
 	_check(state.ok and state.data.state.has("player"), "server should hold the save")
@@ -55,14 +55,13 @@ func _run() -> void:
 	_check(inv.equip_from_bag(helmet) == "", "equip the helmet")
 	inv.move_in_bag(0, 3)
 	_check(inv.use_at(inv.bag.size() - 1) == "" or true, "use runs")
-	while api._items_busy:
-		await process_frame
+	await api.items_idle()
 	var after: Dictionary = await api.request("GET", "/players/%d/items" % int(api.active_player.id))
 	_check(after.ok and str(after.data.equipment.get("head", "")) == "capacete_basico", "the server has the helmet on")
 	_check(after.ok and after.data.bag.size() == inv.bag.size() and str(after.data.bag[3].id) == str(inv.bag[3]["id"]), "the server bag matches the game's")
 	var bought: String = await inv.buy("potion_health", "general")
 	_check(bought == "" and inv.count_of("potion_health") == 6, "buying puts the potion in the server bag: %s" % bought)
-	var saved: Dictionary = await api._push_state_now()
+	var saved: Dictionary = await api.push_state_now()
 	var again: Dictionary = await api.request("GET", "/players/%d/state" % int(api.active_player.id))
 	_check(saved.ok and again.ok and not (again.data.state.player as Dictionary).has("inventory"), "the save no longer carries the bag")
 

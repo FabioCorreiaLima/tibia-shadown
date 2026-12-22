@@ -23,9 +23,7 @@ func market_offers(search: String = "") -> Dictionary:
 
 ## The active character's own offers, including the ones that are no longer on sale.
 func my_market() -> Dictionary:
-	if not _api.has_active_player():
-		return _api._fail(0, "Offline")
-	var result: Dictionary = await _api.request("GET", "/players/%d/market" % int(_api.active_player.id))
+	var result: Dictionary = await _api.player_request("GET", "/market")
 	if result.ok and result.data is Dictionary and result.data.get("rules") is Dictionary:
 		_api.market_rules = (result.data["rules"] as Dictionary).duplicate()
 	return result
@@ -33,35 +31,29 @@ func my_market() -> Dictionary:
 
 ## Puts an offer on the market, priced in "gold" or "gems" as the seller picks.
 func market_sell(item_key: String, quantity: int, price: int, currency: String = "gold") -> Dictionary:
-	if not _api.has_active_player():
-		return _api._fail(0, "Offline")
 	var body := {"item": item_key, "quantity": quantity, "price": price, "currency": currency if currency in ["gold", "gems"] else "gold"}
-	await _api._items_idle()
-	var result: Dictionary = await _api.request("POST", "/players/%d/market" % int(_api.active_player.id), body)
+	await _api.items_idle()
+	var result: Dictionary = await _api.player_request("POST", "/market", body)
 	if result.ok and result.data is Dictionary:
 		_api.apply_items(result.data.get("items"))
 	return result
 
 
 func market_buy(listing_id: int) -> Dictionary:
-	if not _api.has_active_player():
-		return _api._fail(0, "Offline")
-	await _api._items_idle()
-	var result: Dictionary = await _api.request("POST", "/players/%d/market/%d/buy" % [int(_api.active_player.id), listing_id])
+	await _api.items_idle()
+	var result: Dictionary = await _api.player_request("POST", "/market/%d/buy" % listing_id)
 	if result.ok and result.data is Dictionary:
 		_api.apply_items(result.data.get("items"))
 		if result.data.has("gold"):
-			_api._set_gold(int(result.data.gold))
+			_api.set_gold(int(result.data.gold))
 		if result.data.has("gems"):
-			_api._set_gems(int(result.data.gems))
+			_api.set_gems(int(result.data.gems))
 	return result
 
 
 func market_cancel(listing_id: int) -> Dictionary:
-	if not _api.has_active_player():
-		return _api._fail(0, "Offline")
-	await _api._items_idle()
-	var result: Dictionary = await _api.request("POST", "/players/%d/market/%d/cancel" % [int(_api.active_player.id), listing_id])
+	await _api.items_idle()
+	var result: Dictionary = await _api.player_request("POST", "/market/%d/cancel" % listing_id)
 	if result.ok and result.data is Dictionary:
 		_api.apply_items(result.data.get("items"))
 	return result

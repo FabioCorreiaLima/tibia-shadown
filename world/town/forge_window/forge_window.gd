@@ -24,19 +24,6 @@ func forge_candidates() -> Array:
 	return list
 
 
-## Portuguese text for the forge's error codes from the server.
-static func forge_error_text(code: String) -> String:
-	match code:
-		"NOT_ENOUGH_GOLD":
-			return "Você não tem ouro suficiente para essa forja."
-		"MAX_TIER":
-			return "Esse item já está no nível máximo."
-		"NOT_FORGEABLE":
-			return "Só armas e armaduras podem ser forjadas."
-		"FORGE_CONFLICT":
-			return "O item mudou durante a forja. Tente de novo; o ouro voltou."
-	return "Não deu para forjar agora. Tente de novo em instantes."
-
 
 func open_forge() -> void:
 	var modal: Dictionary = _hub.open_modal("Forja", "Ferreira Tália sobe o nível do que você veste", Vector2(540, 680))
@@ -81,7 +68,7 @@ func _on_forge_pressed(entry: Dictionary, button: Button) -> void:
 	var answer: Dictionary = await ApiClient.forge_item(str(entry["id"]))
 	if not is_instance_valid(_result):
 		return
-	_result.text = _forge_result_text(entry, answer.data) if answer.ok else forge_error_text(str(answer.get("code", "")))
+	_result.text = _forge_result_text(entry, answer.data) if answer.ok else str(answer.error)
 	_refresh()
 
 

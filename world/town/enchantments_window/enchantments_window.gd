@@ -78,7 +78,7 @@ func _on_enchant_pressed(kind: String, rule: Dictionary, button: Button) -> void
 	var answer: Dictionary = await ApiClient.enchant(kind)
 	if not is_instance_valid(_result):
 		return
-	_result.text = "%s está ativo." % str(rule.get("title", kind)) if answer.ok else enchantment_error_text(str(answer.get("code", "")))
+	_result.text = "%s está ativo." % str(rule.get("title", kind)) if answer.ok else str(answer.error)
 	_refresh()
 
 
@@ -104,16 +104,3 @@ static func enchantment_materials_text(rule: Dictionary) -> String:
 	for key in needs:
 		parts.append("%s %d/%d" % [str(ItemDatabase.get_item(str(key)).get("name", key)), PlayerInventory.count_of(str(key)), int(needs[key])])
 	return "Materiais: " + ", ".join(parts)
-
-
-static func enchantment_error_text(code: String) -> String:
-	match code:
-		"NOT_ENOUGH_GOLD":
-			return "Você não tem ouro suficiente para esse encantamento."
-		"NO_ITEM_IN_SLOT":
-			return "Vista a arma ou a armadura que vai receber o encantamento."
-		"MISSING_MATERIALS":
-			return "Faltam materiais. Eles caem nas caçadas de cada fase."
-		"ENCHANTMENT_FULL":
-			return "Esse encantamento já está com o tempo máximo."
-	return "Não deu para encantar agora. Tente de novo em instantes."

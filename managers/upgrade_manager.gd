@@ -3,7 +3,7 @@ extends Node
 @export var experience_manager: ExperienceManager
 @export var upgrade_screen_scene: PackedScene
 
-var current_upgrades = {}
+var current_upgrades := {}
 
 const CHOICES := 3
 ## The stage bar fills from the experience the monsters drop. Each time it
@@ -33,7 +33,7 @@ var rerolls_left := REROLLS_PER_STAGE
 
 var spell_book: StageSpellBook
 
-func _ready():
+func _ready() -> void:
 	add_to_group(Groups.STAGE_CHARGE)
 	GameEvents.experience_vial_collected.connect(_on_experience_collected)
 	_setup_spell_book.call_deferred()
@@ -69,7 +69,7 @@ func _setup_spell_book() -> void:
 
 
 func apply_upgrade(upgrade: AbilityUpgrade) -> void:
-	var has_upgrade = current_upgrades.has(upgrade.id)
+	var has_upgrade := current_upgrades.has(upgrade.id)
 	if !has_upgrade:
 		current_upgrades[upgrade.id] = {
 			'resource': upgrade,
@@ -137,8 +137,8 @@ func on_upgrade_selected(upgrade: AbilityUpgrade) -> void:
 
 
 func open_choice() -> void:
-	var upgrade_screen_instance = upgrade_screen_scene.instantiate()
-	var chosen_upgrades = pick_upgrades()
+	var upgrade_screen_instance := upgrade_screen_scene.instantiate()
+	var chosen_upgrades := pick_upgrades()
 	if chosen_upgrades.is_empty():
 		upgrade_screen_instance.free()
 		return

@@ -35,8 +35,6 @@ CRTV="*res://ui/scenes/crtv.tscn"
 MusicPlayer="*res://autoload/music_player.tscn"
 ScreenTransition="*res://autoload/screen_transition.tscn"
 ClassManager="*res://autoload/class_manager.tscn"
-DatabaseManager="*res://autoload/database_manager.tscn"
-DataPersistenceManager="*res://autoload/data_persistence_manager.tscn"
 PlayerInventory="*res://autoload/player_inventory.tscn"
 NetworkManager="*res://autoload/network_manager.tscn"
 ApiClient="*res://autoload/api_client.tscn"
@@ -44,8 +42,22 @@ ContentService="*res://autoload/content_service.tscn"
 
 [debug]
 
-gdscript/warnings/unused_parameter=0
-gdscript/warnings/unsafe_property_access=1
+gdscript/warnings/confusable_capture_reassignment=1
+gdscript/warnings/confusable_local_declaration=1
+gdscript/warnings/confusable_local_usage=1
+gdscript/warnings/deprecated_keyword=1
+gdscript/warnings/incompatible_ternary=1
+gdscript/warnings/int_as_enum_without_cast=1
+gdscript/warnings/integer_division=0
+gdscript/warnings/narrowing_conversion=1
+gdscript/warnings/shadowed_global_identifier=1
+gdscript/warnings/shadowed_variable=1
+gdscript/warnings/shadowed_variable_base_class=1
+gdscript/warnings/unassigned_variable=1
+gdscript/warnings/untyped_declaration=1
+gdscript/warnings/unused_parameter=1
+gdscript/warnings/unused_private_class_variable=1
+gdscript/warnings/unused_signal=0
 
 [display]
 

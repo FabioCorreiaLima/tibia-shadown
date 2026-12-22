@@ -10,7 +10,7 @@ signal selected
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var hover_animation_player: AnimationPlayer = $HoverAnimationPlayer
 
-var disabled = false
+var disabled := false
 
 func _ready() -> void:
 	gui_input.connect(on_gui_input)
@@ -54,7 +54,7 @@ func select_card() -> void:
 	await animation_player.animation_finished
 	selected.emit()
 
-func set_ability_upgrade(upgrade: AbilityUpgrade):
+func set_ability_upgrade(upgrade: AbilityUpgrade) -> void:
 	name_label.text = upgrade.name
 	description_label.text = upgrade.description
 	_show_icon(upgrade.icon)
@@ -86,10 +86,10 @@ func _show_icon(texture: Texture2D) -> void:
 	box.add_child(icon)
 	box.move_child(icon, 1)
 
-func on_gui_input(event: InputEvent):
+func on_gui_input(event: InputEvent) -> void:
 	if disabled: return
 	if event.is_action_pressed("left_click"): select_card()
 
-func on_mouse_entered():
+func on_mouse_entered() -> void:
 	if disabled: return
 	hover_animation_player.play('hover')

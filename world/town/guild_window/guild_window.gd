@@ -8,24 +8,6 @@ var _guild_acting := false
 var _guild_body: VBoxContainer = null
 
 
-static func guild_error_text(code: String) -> String:
-	match code:
-		"NOT_ENOUGH_GEMS":
-			return "Você não tem gemas suficientes para fundar uma guilda."
-		"GUILD_NAME_INVALID":
-			return "O nome precisa ter de 3 a 20 letras, números ou espaços."
-		"GUILD_NAME_TAKEN":
-			return "Já existe uma guilda com esse nome."
-		"ALREADY_IN_GUILD":
-			return "Esse personagem já está numa guilda."
-		"REQUEST_EXISTS":
-			return "Você já pediu para entrar numa guilda. Cancele o pedido antes de pedir outra."
-		"GUILD_FULL":
-			return "Essa guilda está cheia."
-		"NOT_GUILD_LEADER":
-			return "Só o líder da guilda pode fazer isso."
-	return "Não deu agora. Tente de novo em instantes."
-
 
 func open_guild() -> void:
 	var shell: Dictionary = _hub.open_modal("Guilda", "", Vector2(560, 760))
@@ -48,18 +30,18 @@ func _guild_message(text: String) -> void:
 
 
 ## Runs one guild action; the server answers with the new view, or an error code.
-func _guild_action(call: Callable, status: Label) -> void:
+func _guild_action(action: Callable, status: Label) -> void:
 	if _guild_acting:
 		return
 	_guild_acting = true
-	var answer: Dictionary = await call.call()
+	var answer: Dictionary = await action.call()
 	_guild_acting = false
 	if not is_instance_valid(_guild_body):
 		return
 	if answer.ok and answer.data is Dictionary:
 		show_guild_view(answer.data)
 	elif is_instance_valid(status):
-		status.text = guild_error_text(str(answer.get("code", "")))
+		status.text = str(answer.error)
 
 
 ## Fills the guild window from the server's view of the character's guild.

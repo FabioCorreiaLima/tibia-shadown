@@ -35,6 +35,9 @@ func _ready() -> void:
 	_build_ui()
 	resized.connect(_update_layout)
 	_update_layout.call_deferred()
+	if ApiClient.session_ended:
+		ApiClient.session_ended = false
+		_show_message.call_deferred("Sua sessão terminou. Entre de novo.", PixelUI.LIGHT_TEXT)
 
 
 func _build_ui() -> void:

@@ -125,9 +125,9 @@ func _new_invader(boss_id: String) -> RaidInvader:
 	var data := BossRegistry.find(boss_id)
 	if data == null:
 		return RaidInvader.new()
-	var boss := RaidBoss.new()
-	boss.boss_data = data
-	return boss
+	var leader := RaidBoss.new()
+	leader.boss_data = data
+	return leader
 
 
 func boss() -> RaidBoss:

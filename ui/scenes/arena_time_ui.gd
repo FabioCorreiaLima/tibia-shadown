@@ -7,11 +7,11 @@ signal pause_requested
 @export var arena_time_manager: ArenaTimeManager
 @onready var label: Label = $%Label
 
-func _process(delta) -> void:
+func _process(_delta: float) -> void:
 	if arena_time_manager == null:
 		return
 	
-	var time_elapsed = arena_time_manager.get_time_elapsed()
+	var time_elapsed := arena_time_manager.get_time_elapsed()
 
 	label.text = format_seconds_to_string(time_elapsed)
 
@@ -29,7 +29,6 @@ func _ready() -> void:
 	add_child(pause_button)
 
 func format_seconds_to_string(seconds: float) -> String:
-	var minutes = floor(seconds / 60)
-	var remaining_seconds = seconds - (minutes * 60)
-	
-	return str(minutes) + ":" + ("%02d" % floor(remaining_seconds))
+	var whole := int(seconds)
+	@warning_ignore("integer_division")
+	return "%d:%02d" % [whole / 60, whole % 60]

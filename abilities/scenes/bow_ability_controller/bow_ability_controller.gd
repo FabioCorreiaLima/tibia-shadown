@@ -1,4 +1,6 @@
 extends Node
+## The basic attack of each vocation, by itself at the nearest enemy. Weapon,
+## talents and enchantments raise it like they raise the spells.
 
 const MAX_RANGE := 360.0
 ## Knight: a sword swing at whatever is close, instead of arrows.
@@ -64,7 +66,7 @@ func _mage_bolts(player: Player, target: Node2D, foreground: Node, sound: String
 	if spell == null:
 		push_error("Could not instantiate the mage's ice spell.")
 		return
-	spell.configure(_get_mage_ice_pattern(direction, spacing), MAGE_DAMAGE, {}, 1.0, 0.0, 0.0, sheet, ring)
+	spell.configure(_get_mage_ice_pattern(direction, spacing), roundi(MAGE_DAMAGE * player.damage_multiplier), {}, 1.0, 0.0, 0.0, sheet, ring)
 	foreground.add_child(spell)
 	spell.global_position = player.global_position
 
@@ -80,7 +82,7 @@ func _shoot_arrow(player: Player, target: Node2D, foreground: Node) -> void:
 		arrow_texture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	arrow.global_position = player.global_position + Vector2(0, -20)
 	arrow.speed = ARROW_SPEED
-	arrow.launch(target.global_position - arrow.global_position, ARROW_DAMAGE)
+	arrow.launch(target.global_position - arrow.global_position, ARROW_DAMAGE * player.damage_multiplier)
 	arrow.hit_sound = "arrow_hit"
 	CombatSfx.play(player, "bow_release", player.global_position)
 
@@ -104,7 +106,7 @@ func _knight_swing(player: Player, target: Node2D) -> void:
 		var offset := enemy.global_position - player.global_position
 		if offset.length() > KNIGHT_REACH or (offset.length() > 12.0 and offset.normalized().dot(facing) < 0.0):
 			continue
-		if HealthComponent.hit(enemy, KNIGHT_DAMAGE) and not hit_any:
+		if HealthComponent.hit(enemy, KNIGHT_DAMAGE * player.damage_multiplier) and not hit_any:
 			hit_any = true
 			CombatSfx.play(player, "sword_hit", enemy.global_position)
 

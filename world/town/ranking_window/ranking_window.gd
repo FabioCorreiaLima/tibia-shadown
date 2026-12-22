@@ -46,7 +46,7 @@ static func loyalty_lines(data: Dictionary) -> PackedStringArray:
 	lines.append("1 dia jogado" if days == 1 else "%d dias jogados" % days)
 	var bonus := int(data.get("experienceBonusPercent", 0))
 	lines.append("Ainda sem bônus de experiência nas fases." if bonus == 0 else "Você ganha %d%% a mais de experiência nas fases." % bonus)
-	var next_at = data.get("nextLevelAt")
+	var next_at: Variant = data.get("nextLevelAt")
 	if next_at == null:
 		lines.append("Você chegou ao nível mais alto de fidelidade.")
 	else:
@@ -112,8 +112,8 @@ static func bracket_title(key: String) -> String:
 func show_ranking_mine(data: Dictionary) -> void:
 	if not is_instance_valid(_ranking_mine):
 		return
-	var position = data.get("position")
-	var overall = data.get("overall")
+	var position: Variant = data.get("position")
+	var overall: Variant = data.get("overall")
 	if position == null:
 		_ranking_mine.text = ""
 		return

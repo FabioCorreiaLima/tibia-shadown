@@ -68,7 +68,7 @@ func _on_outfit_pressed(outfit: Dictionary, owned: bool, button: Button) -> void
 	var answer: Dictionary = await ApiClient.wear_outfit(key) if owned else await ApiClient.buy_outfit(key)
 	if not is_instance_valid(_result):
 		return
-	_result.text = ("Você está com o %s." % str(outfit.get("title", key))) if answer.ok else outfit_error_text(str(answer.get("code", "")))
+	_result.text = ("Você está com o %s." % str(outfit.get("title", key))) if answer.ok else str(answer.error)
 	_refresh()
 
 
@@ -81,14 +81,3 @@ static func outfit_row_text(entry: Dictionary, worn: String) -> String:
 	if ApiClient.owned_outfits.has(key):
 		return "%s: seu" % title
 	return "%s: %d gemas" % [title, int(entry.get("priceGems", 0))]
-
-
-static func outfit_error_text(code: String) -> String:
-	match code:
-		"NOT_ENOUGH_GEMS":
-			return "Você não tem gemas suficientes para esse traje."
-		"OUTFIT_OWNED":
-			return "Esse traje já é seu."
-		"OUTFIT_NOT_OWNED":
-			return "Compre esse traje antes de vestir."
-	return "Não deu para trocar de traje agora. Tente de novo em instantes."

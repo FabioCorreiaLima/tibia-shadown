@@ -19,7 +19,7 @@ func _ready() -> void:
 	LegacyMenuLayout.install(self, panel_container, false, 260.0, 470.0)
 	panel_container.resized.connect(_center_pivot)
 	_center_pivot()
-	var tween = create_tween()
+	var tween := create_tween()
 	tween.tween_property(
 		panel_container, 'scale', Vector2.ZERO, 0
 	)
@@ -43,7 +43,7 @@ func set_defeat() -> void:
 	description_label.text = "Você perdeu!"
 	play_jingle(true)
 
-func play_jingle(defeat: bool = false):
+func play_jingle(defeat: bool = false) -> void:
 	if defeat: defeat_stream_player.play()
 	else:
 		victory_stream_player.play()
@@ -87,10 +87,10 @@ func _loot_box(loot: Array, materials: Array, lost: int) -> void:
 ## The only button after a hunt: the upgrades screen became talents, so it
 ## goes straight back to town. The old "Menu principal" button is hidden and
 ## goes to the same place.
-func on_continue_button_pressed():
+func on_continue_button_pressed() -> void:
 	ScreenTransition.transition_to_scene('res://world/town/hub_world.tscn', true)
 
-func on_quit_button_pressed():
+func on_quit_button_pressed() -> void:
 	ScreenTransition.transition_to_scene('res://world/town/hub_world.tscn', true)
 
 

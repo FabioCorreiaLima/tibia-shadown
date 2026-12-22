@@ -20,7 +20,7 @@ func _ready() -> void:
 	_add_ambient_row()
 	update_display()
 
-func update_display():
+func update_display() -> void:
 	window_button.text = "Janela"
 	
 	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
@@ -31,18 +31,18 @@ func update_display():
 	if ambient_slider != null:
 		ambient_slider.value = get_bus_volume_percent('AMBIENT')
 
-func get_bus_volume_percent(bus_name: String):
-	var bus_index = AudioServer.get_bus_index(bus_name)
-	var volume_db = AudioServer.get_bus_volume_db(bus_index)
+func get_bus_volume_percent(bus_name: String) -> float:
+	var bus_index := AudioServer.get_bus_index(bus_name)
+	var volume_db := AudioServer.get_bus_volume_db(bus_index)
 	return db_to_linear(volume_db)
 
 func set_bus_volume_percent(bus_name: String, percent: float) -> void:
-	var bus_index = AudioServer.get_bus_index(bus_name)
-	var volume_db = linear_to_db(percent)
+	var bus_index := AudioServer.get_bus_index(bus_name)
+	var volume_db := linear_to_db(percent)
 	AudioServer.set_bus_volume_db(bus_index, volume_db)
 
-func on_window_button_pressed():
-	var mode = DisplayServer.window_get_mode()
+func on_window_button_pressed() -> void:
+	var mode := DisplayServer.window_get_mode()
 	if mode != DisplayServer.WINDOW_MODE_FULLSCREEN:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	else:
@@ -54,7 +54,7 @@ func on_window_button_pressed():
 func on_audio_slider_changed(value: float, bus_name: String) -> void: 
 	set_bus_volume_percent(bus_name, value)
 
-func on_back_pressed():
+func on_back_pressed() -> void:
 	back_pressed.emit()
 
 

@@ -1,7 +1,7 @@
 extends AudioStreamPlayer
 
 @export var streams: Array[AudioStream]
-@export var randomize_pitch = true
+@export var randomize_pitch := true
 @export var min_pitch: float = .9
 @export var max_pitch: float = 1.1
 

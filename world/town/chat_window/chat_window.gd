@@ -36,7 +36,7 @@ func open_chat(channel: String = "global") -> void:
 	send_btn.name = "SendButton"
 	row.add_child(send_btn)
 
-	var refresh := func(_a = null, _b = null, _c = null) -> void:
+	var refresh := func(_a: Variant = null, _b: Variant = null, _c: Variant = null) -> void:
 		if not is_instance_valid(history):
 			return
 		info.text = _info_text(channel)

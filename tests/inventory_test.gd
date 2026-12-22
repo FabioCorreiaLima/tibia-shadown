@@ -18,7 +18,7 @@ func _run() -> void:
 	var api: Node = root.get_node("ApiClient")
 	inv.bag = [{"id": "escudo_basico", "qty": 1}, {"id": "potion_health", "qty": 2}]
 	inv.equipment = {"weapon": "espada_basica"}
-	api._set_gold(100)
+	api.set_gold(100)
 
 	_check(inv.equip_from_bag(0) == "", "equip shield")
 	_check(inv.equipped("shield") == "escudo_basico", "shield worn")

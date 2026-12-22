@@ -129,8 +129,13 @@ func load_characters() -> void:
 	var found: Array[Dictionary] = []
 	var class_ids: Array[String] = []
 	for player: Dictionary in listed.data.get("items", []):
+		var class_id: String = await ApiClient.class_for_player(player)
+		if class_id.is_empty():
+			_show_players([], [])
+			_show_notice(ErrorText.NO_ANSWER)
+			return
 		found.append(player)
-		class_ids.append(await ApiClient.class_for_player(player))
+		class_ids.append(class_id)
 	_show_players(found, class_ids)
 	_show_notice("Você ainda não tem personagens. Toque em + Criar." if found.is_empty() else "")
 

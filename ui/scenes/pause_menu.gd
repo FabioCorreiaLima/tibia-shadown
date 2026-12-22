@@ -7,7 +7,7 @@ const LegacyMenuLayout = preload("res://ui/scripts/legacy_menu_layout.gd")
 @onready var options_button: Button = %OptionsButton
 @onready var quit_button: Button = %QuitButton
 
-var options_menu_scene = preload("res://ui/scenes/options_menu.tscn")
+var options_menu_scene := preload("res://ui/scenes/options_menu.tscn")
 var is_closing: bool
 
 func _ready() -> void:
@@ -30,7 +30,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func open() -> void:
 	$AnimationPlayer.play('default')
 	
-	var tween = create_tween()
+	var tween := create_tween()
 	
 	tween.tween_property(
 		panel_container, 'scale', Vector2.ZERO, 0
@@ -49,7 +49,7 @@ func close() -> void:
 	is_closing = true
 	$AnimationPlayer.play_backwards('default')
 	
-	var tween = create_tween()
+	var tween := create_tween()
 	tween.tween_property(
 		panel_container, 'scale', Vector2.ONE, 0
 	)
@@ -72,7 +72,7 @@ func on_resume_pressed() -> void:
 func on_options_pressed() -> void:
 	ScreenTransition.transition()
 	await ScreenTransition.transitioned_halfway
-	var options_menu_instance = options_menu_scene.instantiate()
+	var options_menu_instance := options_menu_scene.instantiate()
 	add_child(options_menu_instance)
 	
 	options_menu_instance.back_pressed.connect(on_options_back_pressed.bind(options_menu_instance))
@@ -80,7 +80,7 @@ func on_options_pressed() -> void:
 func on_quit_pressed() -> void:
 	ScreenTransition.transition_to_scene('res://world/town/hub_world.tscn', true)
 
-func on_options_back_pressed(options_menu: Node):
+func on_options_back_pressed(options_menu: Node) -> void:
 	ScreenTransition.transition()
 	await ScreenTransition.transitioned_halfway
 	options_menu.queue_free()
