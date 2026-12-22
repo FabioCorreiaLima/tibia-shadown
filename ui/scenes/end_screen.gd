@@ -1,41 +1,39 @@
 extends CanvasLayer
+## The end of a hunt: how it went and the loot, as the server recorded it.
 
 const LegacyMenuLayout = preload("res://ui/scripts/legacy_menu_layout.gd")
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
+const TOWN_SCENE := "res://world/town/hub_world.tscn"
+## How long the online world may take to record the hunt.
+const RECORD_SECONDS := 12.0
+## Tries over HTTP, and the wait between them, when the online world did not record it.
+const TRIES := 3
+const RETRY_SECONDS := 2.0
 
-var _loot_shown := false
 var _defeated := false
+var _recorded := false
+## True once the online world said it could not record the hunt.
+var _refused := false
+## The loot, or how the recording of the hunt is going.
+var _loot_box: VBoxContainer
 
-@onready var panel_container: PanelContainer = %PanelContainer
 @onready var title_label: Label = %TitleLabel
 @onready var description_label: Label = %DescriptionLabel
-@onready var victory_stream_player: AudioStreamPlayer = $VictoryStreamPlayer
-@onready var defeat_stream_player: AudioStreamPlayer = $DefeatStreamPlayer
 @onready var continue_button: Button = %ContinueButton
-@onready var quit_button: Button = %QuitButton
 
 
 func _ready() -> void:
-	LegacyMenuLayout.install(self, panel_container, false, 260.0, 470.0)
-	panel_container.resized.connect(_center_pivot)
-	_center_pivot()
-	var tween = create_tween()
-	tween.tween_property(
-		panel_container, 'scale', Vector2.ZERO, 0
-	)
-	tween.tween_property(
-		panel_container, 'scale', Vector2.ONE, .3
-	).set_ease(
-		Tween.EASE_OUT
-	).set_trans(
-		Tween.TRANS_BACK
-	)
-	
 	get_tree().paused = true
-	continue_button.pressed.connect(on_continue_button_pressed)
-	quit_button.pressed.connect(on_quit_button_pressed)
+	LegacyMenuLayout.install(self, %PanelContainer, false, 260.0, 470.0).open()
+	continue_button.pressed.connect(ScreenTransition.transition_to_scene.bind(TOWN_SCENE, true))
+	continue_button.grab_focus.call_deferred(true)
+	_loot_box = VBoxContainer.new()
+	_loot_box.name = "LootBox"
+	_loot_box.add_theme_constant_override("separation", 4)
+	description_label.add_sibling(_loot_box)
 	# set_defeat() runs right after this node enters the tree, so report on the next frame.
-	call_deferred("_report_run")
+	_report_run.call_deferred()
+
 
 func set_defeat() -> void:
 	_defeated = true
@@ -43,88 +41,82 @@ func set_defeat() -> void:
 	description_label.text = "Você perdeu!"
 	play_jingle(true)
 
-func play_jingle(defeat: bool = false):
-	if defeat: defeat_stream_player.play()
-	else:
-		victory_stream_player.play()
 
-
-## The loot the server put in the bag: [{id, qty}, ...].
-func _show_server_loot(loot: Variant, lost: int) -> void:
-	if _loot_shown or not is_inside_tree():
-		return
-	_loot_shown = true
-	var items: Array = []
-	var materials: Array = []
-	if loot is Array:
-		for entry in loot:
-			if entry is Dictionary and ItemDatabase.has(str(entry.get("id", ""))):
-				var key := str(entry.get("id", ""))
-				if str(ItemDatabase.get_item(key).get("type", "")) == "material":
-					materials.append([key, int(entry.get("qty", 1))])
-				else:
-					items.append(key)
-	_loot_box(items, materials, lost)
-
-
-func _loot_box(loot: Array, materials: Array, lost: int) -> void:
-	var box := VBoxContainer.new()
-	box.name = "LootBox"
-	box.add_theme_constant_override("separation", 4)
-	description_label.get_parent().add_child(box)
-	description_label.get_parent().move_child(box, description_label.get_index() + 1)
-	if loot.is_empty() and materials.is_empty():
-		box.add_child(PixelUI.make_label("Sem espólio: a mochila está cheia." if lost > 0 else "Nenhum item caiu desta vez.", 14, PixelUI.MUTED_TEXT, true))
-		return
-	box.add_child(PixelUI.make_label("Espólio guardado na mochila", 15, PixelUI.GOLD, true))
-	for item_id in loot:
-		box.add_child(ItemCard.listing(str(item_id), 1, "", false, Callable()))
-	for entry in materials:
-		box.add_child(ItemCard.listing(str(entry[0]), int(entry[1]), "", false, Callable()))
-	if lost > 0:
-		box.add_child(PixelUI.make_label("%d ficaram para trás: a mochila encheu." % lost, 14, PixelUI.MUTED_TEXT, true))
-
-## The only button after a hunt: the upgrades screen became talents, so it
-## goes straight back to town. The old "Menu principal" button is hidden and
-## goes to the same place.
-func on_continue_button_pressed():
-	ScreenTransition.transition_to_scene('res://world/town/hub_world.tscn', true)
-
-func on_quit_button_pressed():
-	ScreenTransition.transition_to_scene('res://world/town/hub_world.tscn', true)
-
-
-func _center_pivot() -> void:
-	panel_container.pivot_offset = panel_container.size / 2
+func play_jingle(defeat: bool = false) -> void:
+	($DefeatStreamPlayer if defeat else $VictoryStreamPlayer).play()
 
 
 ## Sends the result of this hunt to the server.
 func _report_run() -> void:
-	var stage_id := _current_stage_id()
+	var scene := get_tree().current_scene
+	var stage_id := StageRegistry.id_of_scene(scene.scene_file_path) if scene != null else ""
 	if stage_id.is_empty():
 		return
+	_say("Registrando a caçada...")
 	var cleared := not _defeated
 	# Online, the server measures the run itself; this only says how it ended.
-	if not NetworkManager.stage_recorded.is_connected(_on_stage_recorded):
-		NetworkManager.stage_recorded.connect(_on_stage_recorded, CONNECT_ONE_SHOT)
 	if NetworkManager.report_stage_result(cleared, GameEvents.stage_kills):
-		return
-	NetworkManager.stage_recorded.disconnect(_on_stage_recorded)
-	# The connection dropped during the hunt: use the run opened with the stage.
-	var result: Dictionary = await ApiClient.report_stage_run(stage_id, cleared, GameEvents.stage_kills)
-	if result.get("ok", false) and result.data is Dictionary:
-		_show_server_loot(result.data.get("loot", []), int(result.data.get("lootLost", 0)))
+		NetworkManager.stage_recorded.connect(_on_stage_recorded, CONNECT_ONE_SHOT)
+		NetworkManager.server_error.connect(_on_server_error, CONNECT_ONE_SHOT)
+		var deadline := Time.get_ticks_msec() + int(RECORD_SECONDS * 1000.0)
+		while not _recorded and not _refused and NetworkManager.is_online() and Time.get_ticks_msec() < deadline:
+			await get_tree().create_timer(0.2).timeout
+		if _recorded:
+			return
+	await _report_over_http(stage_id, cleared)
+
+
+## The online world did not record the hunt: send the same run, opened with the
+## stage, over HTTP. The server pays it once, whichever way it arrives.
+func _report_over_http(stage_id: String, cleared: bool) -> void:
+	var result: Dictionary = {}
+	for attempt in TRIES:
+		if attempt > 0:
+			await get_tree().create_timer(RETRY_SECONDS).timeout
+		result = await ApiClient.report_stage_run(stage_id, cleared, GameEvents.stage_kills)
+		# The answer of the online world may still arrive while this waits.
+		if _recorded:
+			return
+		if result.ok or (int(result.status) > 0 and int(result.status) < 500):
+			break
+	if result.ok and result.data is Dictionary:
+		_on_stage_recorded(result.data)
+	elif str(result.code) == "RUN_NOT_OPEN":
+		_say("O servidor já encerrou esta caçada. Confira a mochila na cidade.")
+	else:
+		_say("A caçada não foi registrada. %s" % str(result.error))
+
+
+func _on_server_error(_message: String) -> void:
+	_refused = true
 
 
 func _on_stage_recorded(result: Dictionary) -> void:
-	_show_server_loot(result.get("loot", []), int(result.get("lootLost", 0)))
+	_recorded = true
+	var loot: Variant = result.get("loot", [])
+	_show_server_loot(loot if loot is Array else [], int(result.get("lootLost", 0)))
 
 
-func _current_stage_id() -> String:
-	var scene := get_tree().current_scene
-	if scene == null:
-		return ""
-	for stage in StageRegistry.all():
-		if str(stage.get("scene", "")) == scene.scene_file_path:
-			return str(stage.get("id", ""))
-	return ""
+## The loot the server put in the bag: [{id, qty}, ...], equipment first.
+func _show_server_loot(loot: Array, lost: int) -> void:
+	PixelUI.clear(_loot_box)
+	var items := loot.filter(func(entry: Variant) -> bool: return entry is Dictionary and ItemDatabase.has(str(entry.get("id", ""))))
+	if items.is_empty():
+		_say("Sem espólio: a mochila está cheia." if lost > 0 else "Nenhum item caiu desta vez.")
+		return
+	_loot_box.add_child(PixelUI.make_label("Espólio guardado na mochila", 15, PixelUI.GOLD, true))
+	var materials := items.filter(_is_material)
+	for entry: Dictionary in items.filter(func(entry: Dictionary) -> bool: return not _is_material(entry)) + materials:
+		_loot_box.add_child(ItemCard.listing(str(entry["id"]), int(entry.get("qty", 1)), "", false, Callable()))
+	if lost > 0:
+		var text := "1 item ficou para trás: a mochila encheu." if lost == 1 else "%d itens ficaram para trás: a mochila encheu." % lost
+		_loot_box.add_child(PixelUI.make_label(text, 14, PixelUI.MUTED_TEXT, true))
+
+
+static func _is_material(entry: Dictionary) -> bool:
+	return str(ItemDatabase.get_item(str(entry["id"])).get("type", "")) == "material"
+
+
+func _say(text: String) -> void:
+	PixelUI.clear(_loot_box)
+	_loot_box.add_child(PixelUI.make_label(text, 14, PixelUI.MUTED_TEXT, true))

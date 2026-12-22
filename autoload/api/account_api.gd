@@ -5,6 +5,8 @@ extends RefCounted
 ## and forwards to this file.
 
 var _api: Node
+## Vocation id on the server by lower-case name; read once.
+var _vocations_by_name: Dictionary = {}
 
 
 func _init(api: Node) -> void:
@@ -13,7 +15,7 @@ func _init(api: Node) -> void:
 
 func login(email: String, password: String) -> Dictionary:
 	var result: Dictionary = await _api.request("POST", "/auth/login", {"email": email, "password": password}, false)
-	_api._apply_session(result)
+	_api.apply_session(result)
 	return result
 
 
@@ -28,9 +30,9 @@ func register(email: String, password: String, character_name: String, class_id:
 		character["serverId"] = server_id
 	var body := {"email": email.strip_edges(), "password": password, "character": character}
 	var result: Dictionary = await _api.request("POST", "/auth/register", body, false)
-	_api._apply_session(result)
+	_api.apply_session(result)
 	if result.ok and result.data is Dictionary and result.data.get("player") is Dictionary:
-		_api.active_player = result.data.player
+		_api.select_player(result.data.player)
 	return result
 
 
@@ -55,29 +57,31 @@ func list_servers() -> Dictionary:
 func create_player(character_name: String, class_id: String, server_id: int = 0) -> Dictionary:
 	var vocation_id := await _vocation_id_for(class_id)
 	if vocation_id <= 0:
-		return _api._fail(404, "Essa vocação não existe no servidor.")
+		return _api.fail(404, "Essa vocação não existe no servidor.")
 	var body := {"name": character_name.strip_edges(), "vocationId": vocation_id}
 	if server_id > 0:
 		body["serverId"] = server_id
 	return await _api.request("POST", "/players", body)
 
 
-## The game class for a character from the server, by its vocation.
+## The game class for a character from the server, by its vocation; empty when
+## the server's vocations could not be read.
 func class_for_player(player: Dictionary) -> String:
-	await _vocation_id_for("knight")
+	if await _vocation_id_for("knight") == 0:
+		return ""
 	var raw: Variant = player.get("vocationId")
 	var vocation_id := int(raw) if raw is int or raw is float else 0
 	for class_id in ["knight", "paladin", "sorcerer", "druid"]:
-		if int(_api._vocations_by_name.get(str(_api.CLASS_TO_VOCATION[class_id]).to_lower(), -1)) == vocation_id:
+		if int(_vocations_by_name.get(str(_api.CLASS_TO_VOCATION[class_id]).to_lower(), -1)) == vocation_id:
 			return class_id
 	return "knight"
 
 
 func _vocation_id_for(class_id: String) -> int:
-	if _api._vocations_by_name.is_empty():
+	if _vocations_by_name.is_empty():
 		var listed: Dictionary = await _api.request("GET", "/vocations", null, false)
-		if listed.ok:
+		if listed.ok and listed.data is Dictionary:
 			for v in listed.data.get("items", []):
-				_api._vocations_by_name[str(v.get("name", "")).to_lower()] = int(v.get("id", 0))
+				_vocations_by_name[str(v.get("name", "")).to_lower()] = int(v.get("id", 0))
 	var wanted := str(_api.CLASS_TO_VOCATION.get(class_id, class_id)).to_lower()
-	return int(_api._vocations_by_name.get(wanted, 0))
+	return int(_vocations_by_name.get(wanted, 0))

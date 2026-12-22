@@ -14,5 +14,5 @@ experience_cost = 10
 vocation_data = ExtResource("2_vocation")
 max_health = 90.0
 move_speed = 78
-title = "Druid"
+title = "Druida"
 description = "Curandeiro e conjurador de gelo e terra."

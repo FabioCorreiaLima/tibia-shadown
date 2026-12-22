@@ -15,10 +15,9 @@ var ammo_count := 0
 
 
 func _ready() -> void:
-	var api := get_node_or_null("/root/ApiClient")
-	if api != null:
-		api.gold_changed.connect(func(_gold: int) -> void: changed.emit())
-		api.items_changed.connect(apply_server_view)
+	# ApiClient enters the tree after this autoload, but it already exists.
+	ApiClient.gold_changed.connect(func(_gold: int) -> void: changed.emit())
+	ApiClient.items_changed.connect(apply_server_view)
 
 
 # ---------------------------------------------------------------- server
@@ -26,8 +25,10 @@ func _ready() -> void:
 func apply_server_view(view: Dictionary) -> void:
 	bag = []
 	for entry in view.get("bag", []):
-		if entry is Dictionary and ItemDatabase.has(str(entry.get("id", ""))):
-			bag.append({"id": str(entry["id"]), "qty": int(entry.get("qty", 1))})
+		# An item this version doesn't know keeps its place: the bag changes
+		# sent to the server point at places.
+		if entry is Dictionary:
+			bag.append({"id": str(entry.get("id", "")), "qty": int(entry.get("qty", 1))})
 	equipment = {}
 	var worn: Variant = view.get("equipment", {})
 	if worn is Dictionary:
@@ -74,21 +75,13 @@ func totals() -> Dictionary:
 		var item := ItemDatabase.get_item(item_id)
 		for key in result:
 			var base := int(item.get(key, 0))
-			result[key] += base + _forge_bonus(item_id, base)
+			result[key] += base + ApiClient.forge_bonus(item_id, base)
 	var weapon := ItemDatabase.get_item(equipped("weapon"))
 	if weapon.has("damage") and equip_problem(equipped("weapon")).is_empty():
 		result["attack"] += int(ItemDatabase.attributes(equipped("weapon")).get("damage", 0.0))
 	if str(weapon.get("type", "")) == "distance" and not equipped("ammo").is_empty():
 		result["attack"] += int(ItemDatabase.get_item(equipped("ammo")).get("attack", 0)) / 5
 	return result
-
-
-## Extra from the forge for one number of an item.
-func _forge_bonus(item_id: String, base: int) -> int:
-	var api := get_node_or_null("/root/ApiClient")
-	if api == null:
-		return 0
-	return int(api.forge_bonus(item_id, base))
 
 
 ## What the equipment adds to a character in a hunt or battle.
@@ -112,23 +105,17 @@ func combat_bonuses() -> Dictionary:
 			bonus["max_health"] += float(number) if not text.contains("%") else 0.0
 		elif text.contains("dano") and text.contains("%"):
 			bonus["damage_multiplier"] += float(number) / 100.0
-	var api := get_node_or_null("/root/ApiClient")
-	if api != null:
-		var magic: Dictionary = api.enchantment_bonuses()
-		bonus["damage_multiplier"] += float(magic["damage_percent"]) / 100.0
-		bonus["defense"] += float(magic["defense"])
-		bonus["max_health"] += float(magic["max_health"])
+	var magic: Dictionary = ApiClient.enchantment_bonuses()
+	bonus["damage_multiplier"] += float(magic["damage_percent"]) / 100.0
+	bonus["defense"] += float(magic["defense"])
+	bonus["max_health"] += float(magic["max_health"])
 	return bonus
 
 
 # ---------------------------------------------------------------- who wears it
 func vocation_id() -> String:
-	var manager := get_node_or_null("/root/ClassManager")
-	if manager != null and manager.get("current_class") != null:
-		var current: Variant = manager.current_class
-		if current != null and current.get("id") != null and not str(current.id).is_empty():
-			return str(current.id)
-	return "knight"
+	var id := str(ClassManager.current_class.id)
+	return id if not id.is_empty() else "knight"
 
 
 func player_level() -> int:
@@ -214,7 +201,7 @@ func unequip(slot: String) -> String:
 	if item_id.is_empty():
 		return "Nada equipado aqui."
 	if is_full():
-		return "A mochila está cheia."
+		return "A bolsa está cheia."
 	equipment.erase(slot)
 	bag.append({"id": item_id, "qty": ammo_count if slot == "ammo" else 1})
 	if slot == "ammo":
@@ -248,9 +235,9 @@ func buy(item_id: String, merchant: String = "") -> String:
 	if gold() < price:
 		return "Ouro insuficiente."
 	if not can_fit(item_id):
-		return "A mochila está cheia."
+		return "A bolsa está cheia."
 	var result: Dictionary = await ApiClient.shop_buy(merchant, item_id, 1)
-	return "" if result.get("ok", false) else _gold_error(result, "Não deu para comprar agora.")
+	return "" if result.get("ok", false) else str(result.error)
 
 
 ## Sells one of the item at this bag slot. Returns the gold received (0 when
@@ -266,31 +253,10 @@ func sell_at(index: int) -> int:
 	var value := int(ItemDatabase.get_item(item_id).get("sell", 0))
 	var result: Dictionary = await ApiClient.shop_sell(item_id, 1)
 	if not result.get("ok", false):
-		last_sale_error = _gold_error(result, "Não deu para vender agora.")
+		last_sale_error = str(result.error)
 		return 0
 	return int(result.data.get("earned", value)) if result.data is Dictionary else value
 
 
-func _gold_error(result: Dictionary, fallback: String) -> String:
-	match str(result.get("code", "")):
-		"NOT_ENOUGH_GOLD":
-			return "Ouro insuficiente."
-		"NOT_SOLD_HERE":
-			return "Este mercador não vende isso."
-		"NOT_BOUGHT":
-			return "Os mercadores não compram isso."
-		"BAG_FULL":
-			return "A mochila está cheia."
-		"ITEM_NOT_IN_BAG":
-			return "Esse item não está mais na mochila."
-	return fallback
-
-
 ## Daily reward from the mission giver in town: once per calendar day.
 const DAILY_REWARD := 100
-
-
-## Asks the server for the daily prize; 0 when it was already taken today.
-func claim_daily() -> int:
-	var result: Dictionary = await ApiClient.claim_daily_gold()
-	return int(result.data.get("gained", 0)) if result.get("ok", false) and result.data is Dictionary else 0

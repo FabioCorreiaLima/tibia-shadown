@@ -62,7 +62,7 @@ func add_modifier(damage_mult: float = 1.0, defense_add: float = 0.0, speed_mult
 	}
 	_recalculate()
 	if duration > 0.0 and is_inside_tree():
-		get_tree().create_timer(duration).timeout.connect(remove_modifier.bind(modifier_id))
+		get_tree().create_timer(duration, false).timeout.connect(remove_modifier.bind(modifier_id))
 	return modifier_id
 
 

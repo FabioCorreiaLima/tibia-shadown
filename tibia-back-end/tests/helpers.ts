@@ -5,7 +5,8 @@ import { PlayerItemsService } from "../src/modules/inventory/player-items.servic
 import { InMemoryLootTableRepository } from "../src/modules/inventory/loot-table.memory-repository.js";
 import { GoldService } from "../src/modules/gold/gold.service.js";
 import type { AppServices } from "../src/container.js";
-import { MemoryUnitOfWork, NoopUnitOfWork } from "../src/database/unit-of-work.js";
+import { silentLog } from "../src/shared/log.js";
+import { MemoryUnitOfWork, type Snapshottable } from "../src/database/unit-of-work.js";
 import { AuthService } from "../src/modules/auth/auth.service.js";
 import { InMemoryUserRepository } from "../src/modules/auth/user.memory-repository.js";
 import { InMemoryGameStateRepository } from "../src/modules/game-state/game-state.memory-repository.js";
@@ -51,8 +52,10 @@ import { WorldService } from "../src/modules/world/world.service.js";
 import type { WorldRepository } from "../src/modules/world/world.repository.js";
 
 /** Builds the real app on top of in-memory repositories. */
-export async function buildTestApp(options: { authRateLimit?: number; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository; dailyBoss?: boolean; forgeRoll?: () => number; lootRoll?: (max: number) => number; duelRoll?: (max: number) => number } = {}) {
-  const uow = new NoopUnitOfWork();
+export async function buildTestApp(options: { authRateLimit?: number; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository; dailyBoss?: boolean; forgeRoll?: () => number; lootRoll?: (max: number) => number; duelRoll?: (max: number) => number; stageFamily?: string } = {}) {
+  // Every change that takes more than one step undoes them all on failure, as one database transaction would.
+  const stores: Snapshottable[] = [];
+  const uow = new MemoryUnitOfWork(stores);
   const users = new InMemoryUserRepository();
   const playerRepo = new InMemoryPlayerRepository(new Map([[1, "Knight"], [2, "Sorcerer"], [3, "Paladin"], [4, "Druid"]]));
   const players = new PlayerService(playerRepo, uow);
@@ -75,8 +78,9 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const gemRepo = new InMemoryGemRepository((id) => playerRepo.players.find((p) => p.id === id)?.accountId ?? -id);
   const gems = new GemService(gemRepo, players);
   const dailyTaskRepo = new InMemoryDailyTaskRepository();
-  const dailyTasks = new DailyTaskService(dailyTaskRepo, players, gems, options.clock);
-  const idleTraining = new IdleTrainingService(new InMemoryIdleTrainingRepository(), players, options.clock);
+  const dailyTasks = new DailyTaskService(dailyTaskRepo, players, gems, uow, options.clock);
+  const trainingRepo = new InMemoryIdleTrainingRepository();
+  const idleTraining = new IdleTrainingService(trainingRepo, players, stageRepo, uow, options.clock);
   const dailyBoss = new DailyBossService(stageRepo, players, gems, options.clock);
   const guildRepo = new InMemoryGuildRepository();
   const content = new ContentService(options.content ?? new InMemoryContentRepository());
@@ -85,19 +89,17 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const forgeRepo = new InMemoryForgeRepository();
   const enchantmentRepo = new InMemoryEnchantmentRepository();
   const marketRepo = new InMemoryMarketRepository(async (id) => (await playerRepo.findById(id))?.name ?? `#${id}`, options.clock);
-  // Each composite change (market, shop, forge, enchantment, guild) undoes all its steps on failure, as one database transaction would.
-  const marketUow = new MemoryUnitOfWork([marketRepo, goldRepo, gemRepo, itemsRepo, forgeRepo, enchantmentRepo, guildRepo]);
   // Every item in every list: the level of the stage alone decides what falls.
   const anyItem = Object.entries((await content.get()).items).filter(([, i]) => i.type !== "material" && i.type !== "backpack")
     .map(([id]) => ({ id, weight: 1, min: 1, max: 1 }));
   const lootTables = new InMemoryLootTableRepository([
-    { key: "skeleton", name: "Esqueleto", boss: false, quantity: 1, items: anyItem },
-    { key: "thorn_matriarch", name: "Matriarca dos Espinhos", boss: true, quantity: 1, items: anyItem },
+    { key: "skeleton", name: "Esqueleto", family: options.stageFamily ?? "", boss: false, quantity: 1, items: anyItem },
+    { key: "thorn_matriarch", name: "Matriarca dos Espinhos", family: "boss", boss: true, quantity: 1, items: anyItem },
   ]);
   const playerItems = new PlayerItemsService(itemsRepo, players, content, lootTables, options.lootRoll);
-  const gold = new GoldService(goldRepo, players, content, options.clock, playerItems, marketUow);
+  const gold = new GoldService(goldRepo, players, content, playerItems, uow, options.clock);
   const gameStates = new InMemoryGameStateRepository();
-  const forge = new ForgeService(forgeRepo, players, gold, content, options.forgeRoll, playerItems, marketUow);
+  const forge = new ForgeService(forgeRepo, players, gold, content, playerItems, uow, options.forgeRoll);
   // One world and no cities, enough for the game's world list.
   const worldRepo: WorldRepository = {
     listServers: async () => [{ id: 1, name: "Shadown", status: "online", createdAt: new Date(0), recordPlayersOnline: 0 }],
@@ -106,40 +108,47 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     findLocation: async () => null,
     listLocationMonsters: async () => [],
   };
-  const enchantments = new EnchantmentService(enchantmentRepo, players, gold, playerItems, options.clock, marketUow);
+  const enchantments = new EnchantmentService(enchantmentRepo, players, gold, playerItems, uow, options.clock);
   const duelRepo = new InMemoryDuelRepository((id) => {
     const p = playerRepo.players.find((x) => x.id === id);
     return { name: p?.name ?? `#${id}`, level: p?.level ?? 1, vocation: p?.vocationName ?? null };
   });
-  const duels = new DuelService(duelRepo, players, playerItems, content, gold, forge, enchantments, options.clock, options.duelRoll);
+  const duels = new DuelService(duelRepo, players, playerItems, content, gold, forge, enchantments, uow, options.clock, options.duelRoll);
   const loyaltyRepo = new InMemoryLoyaltyRepository();
   const loyalty = new LoyaltyService(loyaltyRepo, players, options.clock);
-  const outfits = new OutfitService(new InMemoryOutfitRepository(playerRepo.players), players, gems);
+  const outfitRepo = new InMemoryOutfitRepository(playerRepo.players);
+  const outfits = new OutfitService(outfitRepo, players, gems, uow);
+  const dailyCreature = new DailyCreatureService(new InMemoryDailyCreatureRepository(), lootTables, options.clock);
+  stores.push(users, playerRepo, stageRepo, gemRepo, goldRepo, itemsRepo, marketRepo, forgeRepo, enchantmentRepo, guildRepo,
+    dailyTaskRepo, trainingRepo, duelRepo, loyaltyRepo, outfitRepo);
   const services: AppServices = {
-    auth: new AuthService(users, hasher, uow),
-    resets: new PasswordResetService(users, resetCodes, hasher, mailer, uow, options.clock),
+    uow,
+    auth: new AuthService(users, hasher, uow, () => new Date((options.clock ?? Date.now)())),
+    resets: new PasswordResetService(users, resetCodes, hasher, mailer, uow, options.clock, silentLog),
     players,
     gameState: new GameStateService(gameStates, players),
-    stages: new StageService(stageRepo, players, gems, options.clock, dailyTasks, idleTraining, options.dailyBoss ? dailyBoss : undefined, gold, playerItems, loyalty),
+    stages: new StageService({
+      stages: stageRepo, players, gems, gold, items: playerItems, dailyTasks, dailyCreature, training: idleTraining, loyalty,
+      dailyBoss: options.dailyBoss ? dailyBoss : undefined, uow, now: options.clock, log: silentLog,
+    }),
     gems,
     gold,
     dailyTasks,
-    dailyCreature: new DailyCreatureService(new InMemoryDailyCreatureRepository(), options.clock),
+    dailyCreature,
     idleTraining,
     dailyBoss,
     vocations,
     content,
     forge,
-    clock: options.clock,
     ranking: new RankingService(new InMemoryRankingRepository(() => playerRepo.players), players),
-    market: new MarketService(marketRepo, players, gems, content, options.clock, gold, playerItems, marketUow),
+    market: new MarketService(marketRepo, players, gems, gold, playerItems, content, uow, options.clock),
     enchantments,
     duels,
     outfits,
     loyalty,
     playerItems,
     guilds: guildRepo,
-    guildService: new GuildService(guildRepo, players, gems, marketUow),
+    guildService: new GuildService(guildRepo, players, gems, uow),
     world: new WorldService(worldRepo),
   };
   const app = await buildApp({
@@ -150,5 +159,5 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     services,
     clock: options.clock,
   });
-  return { app, lootTables, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, forgeRepo, enchantmentRepo, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, duelRepo, duels, loyaltyRepo, marketRepo };
+  return { app, players, stages: services.stages, lootTables, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, forgeRepo, enchantmentRepo, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, duelRepo, duels, loyaltyRepo, marketRepo };
 }

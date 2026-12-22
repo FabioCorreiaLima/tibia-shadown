@@ -1,11 +1,8 @@
 extends CanvasLayer
 class_name MobileControls
 
-const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
-
 @onready var joystick: MobileVirtualJoystick = $Controls/Joystick
 @onready var dash_button: Button = $Controls/DashButton
-@onready var pause_button: Button = $Controls/PauseButton
 @onready var controls: Control = $Controls
 
 func _ready() -> void:
@@ -19,8 +16,6 @@ func _ready() -> void:
 
 	dash_button.button_down.connect(_send_action.bind("dash", true))
 	dash_button.button_up.connect(_send_action.bind("dash", false))
-	pause_button.button_down.connect(_send_action.bind("pause", true))
-	pause_button.button_up.connect(_send_action.bind("pause", false))
 
 ## Hides the joystick and buttons while a window is open or the game is
 ## paused, so they don't cover the window's buttons.
@@ -34,7 +29,7 @@ func _process(_delta: float) -> void:
 
 
 func _window_open() -> bool:
-	for backdrop in get_tree().get_nodes_in_group(PixelUI.MODAL_GROUP):
+	for backdrop in get_tree().get_nodes_in_group(ModalBackdrop.GROUP):
 		if backdrop is CanvasItem and backdrop.is_visible_in_tree():
 			return true
 	return false
@@ -42,9 +37,6 @@ func _window_open() -> bool:
 
 func get_movement_vector() -> Vector2:
 	return joystick.get_direction()
-
-func set_pause_button_visible(value: bool) -> void:
-	pause_button.visible = value
 
 func set_dash_button_visible(value: bool) -> void:
 	dash_button.visible = value

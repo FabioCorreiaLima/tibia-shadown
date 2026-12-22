@@ -1,12 +1,11 @@
-import type { Transaction } from "../../database/unit-of-work.js";
 import type { NewUser, UserRecord } from "./auth.types.js";
 
 /** Storage contract for logins (home_customuser) and accounts (home_account). */
 export interface UserRepository {
   findByEmail(email: string): Promise<UserRecord | null>;
   findById(id: number): Promise<UserRecord | null>;
-  createUser(user: NewUser, tx: Transaction): Promise<number>;
-  createAccount(userId: number, tx: Transaction): Promise<number>;
+  createUser(user: NewUser): Promise<number>;
+  createAccount(userId: number): Promise<number>;
   touchLastLogin(userId: number): Promise<void>;
-  updatePassword(userId: number, passwordHash: string, tx: Transaction): Promise<void>;
+  updatePassword(userId: number, passwordHash: string): Promise<void>;
 }

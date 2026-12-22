@@ -1,6 +1,6 @@
 [gd_scene load_steps=23 format=3 uid="uid://b505dt1cwkrrq"]
 
-[ext_resource type="Script" path="res://entities/enemies/scenes/bat_enemy/bat_enemy.gd" id="1_pmti0"]
+[ext_resource type="Script" path="res://entities/enemies/scenes/walking_enemy.gd" id="1_pmti0"]
 [ext_resource type="PackedScene" uid="uid://dmegso3kjij1s" path="res://core/components/health_component.tscn" id="2_t3f1w"]
 [ext_resource type="PackedScene" uid="uid://ch0udsxsqb14i" path="res://core/components/velocity_component.tscn" id="3_rbi00"]
 [ext_resource type="PackedScene" uid="uid://monloi3v6fr6" path="res://core/components/vial_drop_component.tscn" id="4_6gjnu"]

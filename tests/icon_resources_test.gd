@@ -1,14 +1,14 @@
 extends SceneTree
-# Checks that every player spell, level-up upgrade and permanent upgrade
+# Checks that every player spell and level-up upgrade
 # points to an icon that loads as a 64x64 texture.
 # Run: godot --headless --path . --script res://tests/icon_resources_test.gd
 
 const DIRS := [
 	"res://abilities/spells/knight/", "res://abilities/spells/paladin/",
 	"res://abilities/spells/sorcerer/", "res://abilities/spells/druid/",
-	"res://abilities/upgrades/", "res://abilities/meta_upgrades/",
+	"res://abilities/upgrades/",
 ]
-const EXPECTED := 59  # 50 spell files (39 in use, 11 kept unused), 7 level-up cards, 2 permanent upgrades
+const EXPECTED := 54  # 50 spell files (39 in use, 11 kept unused), 4 level-up cards
 
 func _init() -> void:
 	var checked := 0

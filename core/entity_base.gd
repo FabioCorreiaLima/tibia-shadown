@@ -37,7 +37,6 @@ signal entity_died(entity: EntityBase)
 		return mana.regeneration_per_second
 	set(value):
 		mana.regeneration_per_second = value
-@export var faction: StringName = &"neutral"
 @export var immune_elements: PackedInt32Array = PackedInt32Array():
 	get:
 		return stats.immune_elements
@@ -146,7 +145,6 @@ func apply_damage(amount: float) -> float:
 		# The HealthComponent reports the change, handles death and the hit effect.
 		_health_node.damage(amount)
 		return amount
-	var previous := current_health
 	current_health = maxf(current_health - amount, 0.0)
 	_update_health_bar()
 	health_changed.emit(current_health, base_max_health)

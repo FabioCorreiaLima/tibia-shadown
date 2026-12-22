@@ -19,6 +19,8 @@ var _grid: GridContainer
 var _notice: Label
 var _play_button: Button
 var _create_panel: CreateCharacterPanel
+## True while the chosen character loads: nothing else can be picked.
+var _loading := false
 
 
 func _ready() -> void:
@@ -81,16 +83,10 @@ func _build_list(content: VBoxContainer) -> void:
 	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_notice.visible = false
 	content.add_child(_notice)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	content.add_child(scroll)
 	_grid = GridContainer.new()
-	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_grid.add_theme_constant_override("h_separation", 10)
 	_grid.add_theme_constant_override("v_separation", 10)
-	scroll.add_child(_grid)
+	content.add_child(TouchScroll.new(0, _grid))
 
 
 func _build_footer(content: VBoxContainer) -> void:
@@ -129,8 +125,13 @@ func load_characters() -> void:
 	var found: Array[Dictionary] = []
 	var class_ids: Array[String] = []
 	for player: Dictionary in listed.data.get("items", []):
+		var class_id: String = await ApiClient.class_for_player(player)
+		if class_id.is_empty():
+			_show_players([], [])
+			_show_notice(ErrorText.NO_ANSWER)
+			return
 		found.append(player)
-		class_ids.append(await ApiClient.class_for_player(player))
+		class_ids.append(class_id)
 	_show_players(found, class_ids)
 	_show_notice("Você ainda não tem personagens. Toque em + Criar." if found.is_empty() else "")
 
@@ -149,8 +150,8 @@ func _show_players(found: Array[Dictionary], class_ids: Array[String]) -> void:
 	for index in players.size():
 		var player_class := load(ClassManager.PLAYER_CLASSES[_class_ids[index]]) as PlayerClass
 		var card := CharacterCard.new(str(players[index].get("name", "Personagem")), player_class)
-		card.pressed.connect(select.bind(index))
-		card.double_pressed.connect(play)
+		card.picked.connect(select.bind(index))
+		card.picked_twice.connect(play)
 		_grid.add_child(card)
 		_cards.append(card)
 	# Keeps the choice when the list is read again.
@@ -159,6 +160,8 @@ func _show_players(found: Array[Dictionary], class_ids: Array[String]) -> void:
 
 ## Marks a card; -1 is none.
 func select(index: int) -> void:
+	if _loading:
+		return
 	_selected = index
 	for i in _cards.size():
 		_cards[i].set_selected(i == index)
@@ -167,18 +170,20 @@ func select(index: int) -> void:
 
 ## Loads the chosen character's save from the server and enters the town.
 func play() -> void:
-	if _selected < 0 or _play_button.disabled:
+	if _selected < 0 or _loading:
 		return
+	_loading = true
 	var player := players[_selected]
 	var class_id := _class_ids[_selected]
 	_play_button.disabled = true
-	_say("Carregando personagem do servidor...", PixelUI.PEACH)
+	_say("Carregando personagem do servidor...", PixelUI.LIGHT_TEXT)
 	ApiClient.select_player(player)
 	ClassManager.set_class(class_id)
 	var synced: Dictionary = await ApiClient.sync_active_player(class_id)
 	if not synced.get("ok", false):
+		_loading = false
 		_play_button.disabled = false
-		_say("Não foi possível carregar o personagem: %s" % str(synced.get("error", "")), PixelUI.TERRACOTTA)
+		_say("Não foi possível carregar o personagem: %s" % str(synced.get("error", "")), PixelUI.ERROR_TEXT)
 		return
 	SaveManager.set_player_name(str(player.get("name", "")))
 	get_tree().change_scene_to_file(HUB_SCENE)
@@ -186,7 +191,7 @@ func play() -> void:
 
 # ---------------------------------------------------------------- new character
 func open_create_panel() -> void:
-	if is_instance_valid(_create_panel):
+	if _loading or is_instance_valid(_create_panel):
 		return
 	_create_panel = CreateCharacterPanel.new()
 	_create_panel.message.connect(_say)
@@ -203,9 +208,17 @@ func _on_created(player_id: int) -> void:
 
 
 func _say(text: String, color: Color) -> void:
-	PixelUI.show_toast(self, text, color)
+	Toasts.say(self, text, color)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_leave()
 
 
 func _leave() -> void:
+	if _loading:
+		return
 	ApiClient.logout()
 	get_tree().change_scene_to_file(LOGIN_SCENE)

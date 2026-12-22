@@ -1,0 +1,265 @@
+import { randomUUID } from "node:crypto";
+import type { FastifyInstance } from "fastify";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { buildApp } from "../../src/app.js";
+import { loadEnv } from "../../src/config/env.js";
+import { createServices, type AppServices } from "../../src/container.js";
+import { applyMigrations } from "../../src/database/migrations.js";
+import { createPool, type Database } from "../../src/database/pool.js";
+import { GEM_RULES } from "../../src/modules/gems/gem.service.js";
+import { MemoryMailer } from "../../src/shared/mail/mailer.js";
+import { MIGRATIONS, siteSchemaSql } from "./site-schema.js";
+
+/**
+ * The migrations and every PostgreSQL repository against a real database. Runs
+ * when TEST_DATABASE_URL names a server where databases can be created (the CI
+ * has one); each run makes its own database and removes it at the end.
+ */
+const SERVER = process.env.TEST_DATABASE_URL;
+
+describe.skipIf(!SERVER)("with a real database", () => {
+  const name = `game_test_${randomUUID().replaceAll("-", "")}`;
+  const mailer = new MemoryMailer();
+  let admin: Database;
+  let db: Database;
+  let app: FastifyInstance;
+  let services: AppServices;
+  let people = 0;
+
+  beforeAll(async () => {
+    admin = createPool(SERVER!);
+    await admin.query(`create database ${name}`);
+    const url = new URL(SERVER!);
+    url.pathname = `/${name}`;
+    db = createPool(url.href);
+    await db.query(await siteSchemaSql());
+    await db.query("insert into home_server (name, creation_date, status, energy_to_revive, record_players_online) values ('Shadown', now(), 'online', 0, 0)");
+    // Two servers starting at once: each file is applied by only one of them.
+    const applied = await Promise.all([applyMigrations(db, MIGRATIONS), applyMigrations(db, MIGRATIONS)]);
+    expect(new Set(applied.flat()).size).toBe(applied.flat().length);
+    expect(applied.flat().length).toBeGreaterThan(30);
+    const env = loadEnv({ NODE_ENV: "test", DATABASE_URL: url.href, JWT_SECRET: "a-secret-only-for-tests-0123456789abcdef", AUTH_RATE_LIMIT: "1000" });
+    services = createServices(db, mailer);
+    app = await buildApp({ env, db, services });
+  }, 60_000);
+
+  afterAll(async () => {
+    await app?.close();
+    await db?.end();
+    await admin?.query(`drop database if exists ${name}`);
+    await admin?.end();
+  });
+
+  async function call(token: string, method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", url: string, payload?: object) {
+    const res = await app.inject({ method, url, headers: { authorization: `Bearer ${token}` }, payload });
+    return { status: res.statusCode, body: res.json() };
+  }
+
+  async function newPlayer(vocation = "Knight") {
+    const email = `p${++people}@example.com`;
+    const res = await app.inject({
+      method: "POST", url: "/auth/register",
+      payload: { email, password: "senha123", character: { name: `Heroi ${"abcdefghijklmnopqrstuvwxyz"[people]}`, vocation } },
+    });
+    expect(res.body).toContain("token");
+    const { token, player } = res.json();
+    return { email, token: token as string, id: player.id as number };
+  }
+
+  const setGold = (id: number, gold: number) => db.query("update home_player set balance = $2 where id = $1", [id, gold]);
+  /** After the welcome gems, which come on the first look at the wallet. */
+  const setGems = async (id: number, gems: number) => {
+    await services.gems.ensureWelcome(id);
+    await db.query("update home_account set coins = $2 where id = (select account_id from home_player where id = $1)", [id, gems]);
+  };
+  const statuses = (all: { status: number }[]) => all.map((r) => r.status).sort();
+
+  it("has nothing left to apply after the first time", async () => {
+    expect(await applyMigrations(db, MIGRATIONS)).toEqual([]);
+  });
+
+  it("answers every page a character reads", async () => {
+    const p = await newPlayer();
+    const mine = ["", "/daily-tasks", "/enchantments", "/forge", "/outfits", "/equipment", "/inventory", "/items", "/gold", "/gems", "/state", "/duels",
+      "/ranking", "/spells", "/market", "/guild", "/stages", "/stages/danger", "/daily-boss", "/loyalty", "/training"].map((path) => `/players/${p.id}${path}`);
+    const shared = ["/auth/me", "/players", "/cities", "/content", "/content/version", "/monsters", "/npcs", "/items", "/items/types", "/spells", "/vocations",
+      "/servers", "/locations", "/guilds", "/market", "/ranking", "/duels", "/events", "/daily-creature", "/stages", "/stages/dark_forest/info",
+      "/stages/dark_forest/leaderboard", "/health"];
+    for (const url of [...mine, ...shared]) {
+      const res = await call(p.token, "GET", url);
+      expect(`${url} ${res.status}`).toBe(`${url} 200`);
+    }
+  });
+
+  it("pays a hunt once, however many times its end arrives", async () => {
+    const p = await newPlayer();
+    const { body: run } = await call(p.token, "POST", `/players/${p.id}/stages/dark_forest/start`, {});
+    await db.query("update home_activepvecombat set start_time = start_time - interval '310 seconds' where run_id = $1", [run.runId]);
+    const end = () => call(p.token, "POST", `/players/${p.id}/stages/dark_forest/runs`, { runId: run.runId, cleared: true, kills: 100 });
+    const answers = await Promise.all([end(), end(), end(), end(), end()]);
+    expect(statuses(answers)).toEqual([201, 409, 409, 409, 409]);
+    const paid = answers.find((a) => a.status === 201)!.body;
+    expect(paid).toMatchObject({ runs: 1, clears: 1, run: { cleared: true, kills: 100 } });
+    expect(paid.gold.gained).toBeGreaterThan(0);
+    const { rows } = await db.query("select currency, reason from home_gold_ledger where player_id = $1 and ref like $2 order by reason", [p.id, `%${run.runId}%`]);
+    expect(rows.filter((r) => r.currency === "gold")).toHaveLength(1);
+    const items = (await call(p.token, "GET", `/players/${p.id}/items`)).body;
+    expect(items).toEqual(paid.items);
+  });
+
+  it("undoes the whole hunt when one of its parts fails", async () => {
+    const p = await newPlayer();
+    const { body: run } = await call(p.token, "POST", `/players/${p.id}/stages/dark_forest/start`, {});
+    await db.query("update home_activepvecombat set start_time = start_time - interval '310 seconds' where run_id = $1", [run.runId]);
+    const items = services.playerItems!;
+    const grant = items.grantLoot;
+    items.grantLoot = async () => { throw new Error("the last step failed"); };
+    const end = () => call(p.token, "POST", `/players/${p.id}/stages/dark_forest/runs`, { runId: run.runId, cleared: true, kills: 50 });
+    try {
+      expect((await end()).status).toBe(500);
+    } finally {
+      items.grantLoot = grant;
+    }
+    expect((await db.query("select 1 from home_pvecombatlog where player_id = $1", [p.id])).rowCount).toBe(0);
+    // Nothing was lost: the same end can be sent again.
+    expect((await end()).body).toMatchObject({ runs: 1, clears: 1 });
+  });
+
+  it("counts every experience gain that arrives at the same time", async () => {
+    const p = await newPlayer();
+    await Promise.all(Array.from({ length: 8 }, () => services.players.grantExperience(p.id, 5)));
+    const { rows } = await db.query("select experience, level from home_player where id = $1", [p.id]);
+    const once = await newPlayer();
+    await services.players.grantExperience(once.id, 40);
+    expect(rows).toEqual((await db.query("select experience, level from home_player where id = $1", [once.id])).rows);
+  });
+
+  it("never lets an account pass its number of characters", async () => {
+    const p = await newPlayer();
+    const made = await Promise.all(Array.from({ length: 12 }, (_, i) =>
+      call(p.token, "POST", "/players", { name: `Lotado ${"abcdefghijkl"[i]}`, vocationId: 1 })));
+    expect(made.filter((m) => m.status === 201)).toHaveLength(9);
+    expect(made.filter((m) => m.status === 422)).toHaveLength(3);
+  });
+
+  it("gives a name to only one of two characters asking for it at once", async () => {
+    const [a, b] = [await newPlayer(), await newPlayer()];
+    const ask = (p: { token: string }) => call(p.token, "POST", "/players", { name: "Disputado", vocationId: 1 });
+    expect(statuses(await Promise.all([ask(a), ask(b)]))).toEqual([201, 409]);
+  });
+
+  it("sells an offer to one buyer, and pays the seller once", async () => {
+    const seller = await newPlayer();
+    const buyers = [await newPlayer(), await newPlayer()];
+    const bag = (await call(seller.token, "GET", `/players/${seller.id}/items`)).body.bag as { id: string }[];
+    const item = bag[0]!.id;
+    for (const b of buyers) await setGold(b.id, 1_000);
+    const before = (await call(seller.token, "GET", `/players/${seller.id}/gold`)).body.gold;
+    const offer = await call(seller.token, "POST", `/players/${seller.id}/market`, { item, quantity: 1, price: 100, currency: "gold" });
+    expect(offer.status).toBe(200);
+    const listing = (await db.query<{ id: number }>("select id from home_marketitem where seller_id = $1", [seller.id])).rows[0]!.id;
+    const bought = await Promise.all(buyers.map((b) => call(b.token, "POST", `/players/${b.id}/market/${listing}/buy`)));
+    expect(bought.filter((b) => b.status === 200)).toHaveLength(1);
+    const gold = await db.query<{ balance: number }>("select balance from home_player where id = any($1::bigint[]) order by balance", [buyers.map((b) => b.id)]);
+    expect(gold.rows.map((r) => r.balance)).toEqual([900, 1_000]);
+    const after = (await call(seller.token, "GET", `/players/${seller.id}/gold`)).body.gold;
+    expect(after - before).toBeGreaterThan(0);
+    expect(after - before).toBeLessThanOrEqual(100);
+  });
+
+  it("founds a guild, takes a member in and closes it", async () => {
+    const [leader, member] = [await newPlayer(), await newPlayer()];
+    await setGems(leader.id, 100);
+    expect((await call(leader.token, "POST", `/players/${leader.id}/guild`, { name: "Os Primeiros" })).status).toBe(201);
+    const guild = (await db.query<{ id: number }>("select id from home_guild where name = 'Os Primeiros'")).rows[0]!.id;
+    expect((await call(member.token, "POST", `/players/${member.id}/guild/requests`, { guildId: guild })).status).toBe(200);
+    const request = (await db.query<{ id: number }>("select id from home_guildjoinrequest where player_id = $1", [member.id])).rows[0]!.id;
+    expect((await call(leader.token, "POST", `/players/${leader.id}/guild/requests/${request}/accept`)).status).toBe(200);
+    // Both leave at once: the guild ends with no member and closed, never with a lost leader.
+    const left = await Promise.all([leader, member].map((p) => call(p.token, "POST", `/players/${p.id}/guild/leave`)));
+    expect(statuses(left)).toEqual([200, 200]);
+    expect((await db.query("select is_deleted from home_guild where id = $1", [guild])).rows).toEqual([{ is_deleted: true }]);
+  });
+
+  it("takes the gold and the gems of what is bought, once", async () => {
+    const p = await newPlayer();
+    await setGold(p.id, 5_000);
+    await setGems(p.id, 1_000);
+    const outfit = (await db.query<{ game_key: string; price_gems: number }>("select game_key, price_gems from home_outfit where price_gems > 0 order by game_order limit 1")).rows[0]!;
+    const buys = await Promise.all([1, 2, 3].map(() => call(p.token, "POST", `/players/${p.id}/outfits/buy`, { outfit: outfit.game_key })));
+    expect(buys.filter((b) => b.status === 200)).toHaveLength(1);
+    expect((await call(p.token, "GET", `/players/${p.id}/gems`)).body.gems).toBe(1_000 - outfit.price_gems);
+    const { equipment } = (await call(p.token, "GET", `/players/${p.id}/items`)).body as { equipment: Record<string, string> };
+    const forged = await call(p.token, "POST", `/players/${p.id}/forge`, { item: equipment.weapon });
+    expect(forged.status).toBe(200);
+    const spent = await db.query<{ total: number; left: number }>(
+      `select sum(l.amount)::int as total, min(p.balance)::int as left from home_gold_ledger l join home_player p on p.id = l.player_id
+        where p.id = $1 and l.currency = 'gold' and l.reason = 'forge'`, [p.id]);
+    expect(spent.rows[0]!.total).toBeLessThan(0);
+    expect(spent.rows[0]!.left).toBe(5_000 + spent.rows[0]!.total);
+  });
+
+  it("never makes the changes of one character wait on each other in a circle", async () => {
+    const p = await newPlayer();
+    await setGold(p.id, 50_000);
+    await setGems(p.id, 1_000);
+    const merchants = (await call(p.token, "GET", "/content")).body.merchants as Record<string, { items: string[] }>;
+    const prices = await db.query<{ game_key: string }>(
+      "select game_key from home_item where game_key = any($1) and price_to_sell > 0 and price_to_buy between 1 and 100 and stackable limit 1",
+      [Object.values(merchants).flatMap((m) => m.items)]);
+    const item = prices.rows[0]!.game_key;
+    const buy = () => call(p.token, "POST", `/players/${p.id}/shop/buy`, { item, quantity: 2 });
+    const sell = () => call(p.token, "POST", `/players/${p.id}/shop/sell`, { item, quantity: 1 });
+    expect((await buy()).status).toBe(200);
+    for (let round = 0; round < 6; round++) {
+      const { body: run } = await call(p.token, "POST", `/players/${p.id}/stages/dark_forest/start`, {});
+      await db.query("update home_activepvecombat set start_time = start_time - interval '310 seconds' where run_id = $1", [run.runId]);
+      const all = await Promise.all([
+        call(p.token, "POST", `/players/${p.id}/stages/dark_forest/runs`, { runId: run.runId, cleared: true, kills: 20 }).then((r) => r.status),
+        services.gems.reward(p.id, 5, "raid", `raid:test:${round}`).then((r) => r.gained),
+        services.gems.spendRevive(p.id, randomUUID()).then((r) => r.spent),
+        buy().then((r) => r.status), sell().then((r) => r.status), buy().then((r) => r.status), sell().then((r) => r.status),
+      ]);
+      expect(all).toEqual([201, 5, GEM_RULES.revive, 200, 200, 200, 200]);
+    }
+  });
+
+  it("fights a ranked duel and puts both in the season", async () => {
+    const [a, b] = [await newPlayer("Knight"), await newPlayer("Sorcerer")];
+    const duel = await services.duels!.fight(a.id, b.id);
+    const mine = (await call(a.token, "GET", `/players/${a.id}/duels`)).body;
+    expect(mine.position).toBeGreaterThan(0);
+    const table = (await call(a.token, "GET", "/duels")).body;
+    expect(JSON.stringify(table)).toContain(duel.challenger.name);
+    expect(JSON.stringify(table)).toContain(duel.opponent.name);
+  });
+
+  it("closes the open hunt when the character starts training", async () => {
+    const p = await newPlayer();
+    const { body: run } = await call(p.token, "POST", `/players/${p.id}/stages/dark_forest/start`, {});
+    expect((await call(p.token, "POST", `/players/${p.id}/training/start`)).status).toBeLessThan(300);
+    expect((await call(p.token, "POST", `/players/${p.id}/stages/dark_forest/runs`, { runId: run.runId, cleared: false, kills: 5 })).status).toBe(409);
+    expect((await call(p.token, "POST", `/players/${p.id}/stages/dark_forest/start`, {})).body.error).toBe("TRAINING_ACTIVE");
+    const claims = await Promise.all([1, 2].map(() => call(p.token, "POST", `/players/${p.id}/training/claim`)));
+    expect(statuses(claims)).toEqual([200, 409]);
+  });
+
+  it("changes the password with one code, one time, and ends the older login", async () => {
+    const p = await newPlayer();
+    expect((await call(p.token, "POST", "/auth/forgot-password", { email: p.email })).status).toBe(202);
+    await expect.poll(() => mailer.sent.at(-1)?.to).toBe(p.email);
+    const code = /(\d{6})/.exec(mailer.sent.at(-1)!.text)![1]!;
+    const reset = (password: string) => call(p.token, "POST", "/auth/reset-password", { email: p.email, code, password });
+    expect(statuses(await Promise.all([reset("nova-senha-1"), reset("nova-senha-2")]))).toEqual([200, 400]);
+    expect((await call(p.token, "GET", "/auth/me")).status).toBe(401);
+  });
+
+  it("keeps the talents and the welcome gems", async () => {
+    const p = await newPlayer();
+    const gems = await Promise.all([1, 2, 3].map(() => call(p.token, "GET", `/players/${p.id}/gems`)));
+    for (const g of gems) expect(g.body.gems).toBe(GEM_RULES.welcome);
+    const block = { player: { classes: { knight: { spent_talents: ["vigor"] } } } };
+    const saved = await call(p.token, "PUT", `/players/${p.id}/state`, { state: block });
+    expect(saved.status).toBe(200);
+  });
+});

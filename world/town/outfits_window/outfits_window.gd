@@ -1,38 +1,22 @@
 class_name OutfitsWindow
-extends TownWindow
+extends ServiceWindow
 ## Outfits window: buy looks with gems and wear them.
-
-## The parts of the open window that change.
-var _balance: Label
-var _list: VBoxContainer
-var _result: Label
 
 
 ## Outfits from the traveler Caio: each one is bought once with gems and can be
 ## worn again at any time. They only change the colors of the clothes.
 func open_outfits() -> void:
-	var modal: Dictionary = _hub.open_modal("Trajes", "Viajante Caio trouxe tecidos de todas as terras do portal", Vector2(560, 660))
-	var body: VBoxContainer = modal["body"]
-	_balance = PixelUI.make_label("", 15, PixelUI.GOLD, false)
-	_balance.name = "OutfitGems"
-	body.add_child(PixelUI.with_icon("gem", _balance))
-	body.add_child(PixelUI.make_label("Os trajes só mudam a cor da roupa, na cidade e nas fases. Todos os jogadores online veem.", 13, PixelUI.MUTED_TEXT, true))
-	_list = _add_list(body, "OutfitList")
-	_result = PixelUI.make_label("", 15, PixelUI.LIGHT_TEXT, true)
-	_result.name = "OutfitResult"
-	body.add_child(_result)
-	_refresh()
+	_open_service("Outfit", "Trajes", "Viajante Caio trouxe tecidos de todas as terras do portal",
+		"Os trajes só mudam a cor da roupa, na cidade e nas fases. Todos os jogadores online veem.", "gem")
+	if ApiClient.outfit_catalog.is_empty():
+		_show_only(_list, LOADING_TEXT)
 	await ApiClient.refresh_outfits()
 	_refresh()
 
 
-func _refresh() -> void:
-	if not is_instance_valid(_list):
-		return
-	_balance.text = "Suas gemas: %d" % maxi(ApiClient.gems, 0)
-	_clear(_list)
+func _fill_list() -> void:
 	if ApiClient.outfit_catalog.is_empty():
-		_list.add_child(PixelUI.make_label("Entre com sua conta para ver os trajes.", 14, PixelUI.MUTED_TEXT, true))
+		_show_only(_list, "Não deu para ler os trajes. Feche e abra de novo.")
 		return
 	var worn := Outfits.DEFAULT if ApiClient.worn_outfit.is_empty() else ApiClient.worn_outfit
 	for outfit in ApiClient.outfit_catalog:
@@ -63,13 +47,10 @@ func _outfit_button(outfit: Dictionary) -> Button:
 
 
 func _on_outfit_pressed(outfit: Dictionary, owned: bool, button: Button) -> void:
-	button.disabled = true
 	var key := str(outfit.get("key", ""))
-	var answer: Dictionary = await ApiClient.wear_outfit(key) if owned else await ApiClient.buy_outfit(key)
-	if not is_instance_valid(_result):
-		return
-	_result.text = ("Você está com o %s." % str(outfit.get("title", key))) if answer.ok else outfit_error_text(str(answer.get("code", "")))
-	_refresh()
+	var request := ApiClient.wear_outfit if owned else ApiClient.buy_outfit
+	_request(button, request.bind(key), func(_data: Dictionary) -> String:
+		return "Você está com o %s." % str(outfit.get("title", key)))
 
 
 ## "Traje rubi: 25 gemas", "Traje rubi: seu", "Traje rubi: você está usando".
@@ -81,14 +62,3 @@ static func outfit_row_text(entry: Dictionary, worn: String) -> String:
 	if ApiClient.owned_outfits.has(key):
 		return "%s: seu" % title
 	return "%s: %d gemas" % [title, int(entry.get("priceGems", 0))]
-
-
-static func outfit_error_text(code: String) -> String:
-	match code:
-		"NOT_ENOUGH_GEMS":
-			return "Você não tem gemas suficientes para esse traje."
-		"OUTFIT_OWNED":
-			return "Esse traje já é seu."
-		"OUTFIT_NOT_OWNED":
-			return "Compre esse traje antes de vestir."
-	return "Não deu para trocar de traje agora. Tente de novo em instantes."

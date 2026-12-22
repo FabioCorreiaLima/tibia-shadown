@@ -51,7 +51,7 @@ func _ready() -> void:
 	var circle := _collision_shape.shape.duplicate() as CircleShape2D
 	circle.radius = _hit_radius
 	_collision_shape.shape = circle
-	get_tree().create_timer(lifetime).timeout.connect(queue_free)
+	get_tree().create_timer(lifetime, false).timeout.connect(queue_free)
 
 func _physics_process(delta: float) -> void:
 	global_position += _direction * _speed * delta
@@ -63,9 +63,5 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 
 	_spent = true
-	var health_component := body.get_node_or_null("HealthComponent") as HealthComponent
-	if health_component == null:
-		push_error("Enemy projectile hit a player without a HealthComponent.")
-	else:
-		health_component.damage(_damage)
+	AnimatedEnemy.strike(body, _damage)
 	queue_free()

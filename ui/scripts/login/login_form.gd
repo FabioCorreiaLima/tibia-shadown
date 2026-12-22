@@ -20,10 +20,10 @@ const COLOR_LINE := Color("#A8843E")
 const MIN_PASSWORD := 6
 ## What to say for each error status of the server (0 = no answer).
 const ERRORS := {
-	0: "Não foi possível falar com o servidor. Confira sua internet e tente de novo.",
+	0: ErrorText.NO_ANSWER,
+	403: "Essa conta está bloqueada.",
 	401: "E-mail ou senha incorretos.",
 	409: "Esse e-mail ou nome de personagem já está em uso.",
-	429: "Muitas tentativas. Espere alguns minutos e tente de novo.",
 }
 
 var busy := false
@@ -55,7 +55,7 @@ func set_busy(on: bool) -> void:
 
 # ---------------------------------------------------------------- messages
 func warn(text: String) -> void:
-	message.emit(text, PixelUI.TERRACOTTA)
+	message.emit(text, PixelUI.ERROR_TEXT)
 
 
 func show_error(result: Dictionary) -> void:
@@ -185,7 +185,7 @@ static func make_link(text: String, align: HorizontalAlignment, action: Callable
 	btn.add_theme_color_override("font_color", PixelUI.GOLD)
 	btn.add_theme_color_override("font_outline_color", Color("#140A10"))
 	btn.add_theme_constant_override("outline_size", 2)
-	btn.add_theme_color_override("font_hover_color", PixelUI.TERRACOTTA)
+	btn.add_theme_color_override("font_hover_color", PixelUI.LIGHT_TEXT)
 	btn.add_theme_color_override("font_pressed_color", PixelUI.SELECTED)
 	btn.pressed.connect(action)
 	return btn

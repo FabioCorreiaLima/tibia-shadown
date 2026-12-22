@@ -42,6 +42,8 @@ func _bag() -> void:
 	await process_frame
 	_press(screen, "BagSlot0")
 	_press(screen, "DropButton")
+	_check(root.find_child("ConfirmYes", true, false) != null, "dropping asks first")
+	_press(screen, "ConfirmYes")
 	_check(inventory.bag.size() == 1 and screen._selection.is_empty(), "the whole stack is dropped")
 	screen.queue_free()
 	await process_frame

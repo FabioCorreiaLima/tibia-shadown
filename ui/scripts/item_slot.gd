@@ -16,7 +16,12 @@ var selected := false:
 
 ## Drag and drop: what this slot holds ({} = nothing to drag), and who
 ## handles an item dropped on it (called with the dragged slot's drag_source).
-var drag_source: Dictionary = {}
+var drag_source: Dictionary = {}:
+	set(value):
+		drag_source = value
+		# An item in hand is dragged by itself; an empty slot lets the finger
+		# scroll the list it is in.
+		mouse_filter = Control.MOUSE_FILTER_PASS if value.is_empty() else Control.MOUSE_FILTER_STOP
 var drop_target: Callable = Callable()
 
 var _icon: TextureRect
@@ -38,7 +43,7 @@ func _init(slot_size: float = 56.0) -> void:
 	var hover := style.duplicate() as StyleBoxTexture
 	hover.modulate_color = Color(1.35, 1.25, 1.1)
 	add_theme_stylebox_override("hover", hover)
-	add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	add_theme_stylebox_override("focus", _focus_ring())
 
 	_icon = TextureRect.new()
 	_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -64,6 +69,14 @@ func _init(slot_size: float = 56.0) -> void:
 	_qty_label.add_theme_constant_override("outline_size", 4)
 	_qty_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_qty_label)
+
+
+static func _focus_ring() -> StyleBoxFlat:
+	var ring := StyleBoxFlat.new()
+	ring.draw_center = false
+	ring.border_color = Color("#F2D27A")
+	ring.set_border_width_all(2)
+	return ring
 
 
 func set_item(new_item_id: String, new_quantity: int = 1, new_placeholder: String = "") -> void:

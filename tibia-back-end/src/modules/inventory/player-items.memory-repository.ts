@@ -1,3 +1,4 @@
+import { snapshotOf } from "../../database/snapshot.js";
 import type { Snapshottable } from "../../database/unit-of-work.js";
 import { cloneItems, starterKit, type PlayerItems } from "./bag.js";
 import type { PlayerItemsRepository } from "./player-items.repository.js";
@@ -7,11 +8,7 @@ export class InMemoryPlayerItemsRepository implements PlayerItemsRepository, Sna
   readonly byPlayer = new Map<number, PlayerItems>();
 
   snapshot() {
-    const saved = new Map([...this.byPlayer].map(([id, items]) => [id, cloneItems(items)]));
-    return () => {
-      this.byPlayer.clear();
-      for (const [id, items] of saved) this.byPlayer.set(id, items);
-    };
+    return snapshotOf(this.byPlayer);
   }
 
   async load(playerId: number): Promise<PlayerItems> {

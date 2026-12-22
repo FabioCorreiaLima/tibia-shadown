@@ -1,3 +1,4 @@
+import { snapshotOf } from "../../database/snapshot.js";
 import type { Snapshottable } from "../../database/unit-of-work.js";
 import type { ForgeRepository } from "./forge.repository.js";
 
@@ -5,11 +6,7 @@ export class InMemoryForgeRepository implements ForgeRepository, Snapshottable {
   private readonly tiers = new Map<string, number>();
 
   snapshot() {
-    const copy = new Map(this.tiers);
-    return () => {
-      this.tiers.clear();
-      for (const [k, v] of copy) this.tiers.set(k, v);
-    };
+    return snapshotOf(this.tiers);
   }
 
   async list(playerId: number) {

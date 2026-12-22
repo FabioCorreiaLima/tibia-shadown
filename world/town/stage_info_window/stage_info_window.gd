@@ -20,15 +20,7 @@ func open_stage_info(stage: Dictionary) -> void:
 	var stage_id := str(stage["id"])
 	var shell: Dictionary = _hub.open_modal(str(stage["title"]), "Nível %d ou mais" % int(stage.get("level", 1)), Vector2(560, 820))
 	var body: VBoxContainer = shell["body"]
-	var scroll := ScrollContainer.new()
-	scroll.name = "StageInfo"
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	body.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 8)
-	scroll.add_child(list)
+	var list := _add_list(body, "StageInfo")
 	_hint = PixelUI.make_label("Toque em um monstro ou item para ver os detalhes.", 13, PixelUI.LIGHT_TEXT, true)
 	_hint.name = "Hint"
 	_hint.custom_minimum_size.y = 38
@@ -103,7 +95,6 @@ static func make_preview(stage_id: String) -> TextureRect:
 	picture.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	picture.mouse_filter = Control.MOUSE_FILTER_PASS
 	return picture
 
 
@@ -124,7 +115,10 @@ func _add_fact(list: VBoxContainer, what: String, value: String, icon: String = 
 	row.add_child(left)
 	var right := PixelUI.make_label(value, 14, PixelUI.GOLD, false)
 	right.autowrap_mode = TextServer.AUTOWRAP_OFF
-	row.add_child(right if icon.is_empty() else PixelUI.with_icon(icon, right))
+	var value_cell: Control = right
+	if not icon.is_empty():
+		value_cell = PixelUI.with_icon(icon, right)
+	row.add_child(value_cell)
 
 
 func _add_title(list: VBoxContainer, text: String) -> void:
@@ -187,7 +181,6 @@ func _touchable(tile_size: Vector2, details: String, border: Color = Color("#5A4
 	var btn := Button.new()
 	btn.custom_minimum_size = tile_size
 	btn.tooltip_text = details
-	btn.mouse_filter = Control.MOUSE_FILTER_PASS
 	for state in ["normal", "hover", "pressed", "focus"]:
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color("#241A1C") if state == "normal" else Color("#3A2A2A")

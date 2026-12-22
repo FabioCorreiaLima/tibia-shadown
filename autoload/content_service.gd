@@ -23,9 +23,15 @@ var _refreshing := false
 
 func _ready() -> void:
 	load_cache()
+	check_for_updates.call_deferred()
+
+
+## Asks at start and again on entering the town, because the server may still
+## be waking up the first time. One small request when nothing changed.
+func check_for_updates() -> void:
 	# Headless runs are tests and tools: they must not depend on the network.
 	if DisplayServer.get_name() != "headless":
-		refresh.call_deferred()
+		await refresh()
 
 
 ## Uses the copy saved on this device, if there is a good one.

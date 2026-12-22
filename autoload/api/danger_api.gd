@@ -13,9 +13,7 @@ func _init(api: Node) -> void:
 
 ## Reads which danger level each stage is open to for the active character.
 func refresh_danger_levels() -> Dictionary:
-	if not _api.has_active_player():
-		return _api._fail(0, "Offline")
-	var result: Dictionary = await _api.request("GET", "/players/%d/stages/danger" % int(_api.active_player.id))
+	var result: Dictionary = await _api.player_request("GET", "/stages/danger")
 	if result.ok and result.data is Dictionary:
 		set_danger_levels(result.data)
 	return result

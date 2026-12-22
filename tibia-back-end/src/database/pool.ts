@@ -1,7 +1,5 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import pg from "pg";
-
-export type Db = pg.Pool;
-export type Queryable = pg.Pool | pg.PoolClient;
 
 // bigint (int8) columns come back as strings by default. Ids, levels and gold
 // fit in a JS number, so turn them into numbers and keep a string only if a
@@ -12,27 +10,79 @@ pg.types.setTypeParser(pg.types.builtins.INT8, (value) => {
 });
 pg.types.setTypeParser(pg.types.builtins.NUMERIC, (value) => Number(value));
 
-export function createPool(connectionString: string): Db {
-  return new pg.Pool({
+/** Something that runs SQL: the database itself or one connection of it. */
+export interface Queryable {
+  query<R extends pg.QueryResultRow = pg.QueryResultRow>(text: string, values?: unknown[]): Promise<pg.QueryResult<R>>;
+}
+
+/** Told about a connection that broke outside any request. */
+export type ConnectionErrorHandler = (error: Error) => void;
+
+interface OpenTransaction {
+  client: pg.PoolClient;
+  /** False once it ended: work left running after it goes back to the pool. */
+  open: boolean;
+}
+
+/**
+ * The database. Inside `transaction`, every query of every repository runs on
+ * the transaction's own connection by itself, however deep the call is, so a
+ * service can join several repositories in one change without passing anything
+ * along, and no step can wait for a second connection while holding the first.
+ */
+export class Database implements Queryable {
+  private readonly current = new AsyncLocalStorage<OpenTransaction>();
+
+  constructor(private readonly pool: pg.Pool, private readonly onError: ConnectionErrorHandler = (e) => console.error("database connection lost:", e.message)) {
+    // Without a listener, one idle connection dropped by the host would end the process.
+    pool.on("error", this.onError);
+  }
+
+  query<R extends pg.QueryResultRow = pg.QueryResultRow>(text: string, values?: unknown[]): Promise<pg.QueryResult<R>> {
+    const tx = this.current.getStore();
+    return (tx?.open ? tx.client : this.pool).query<R>(text, values);
+  }
+
+  /** Runs `work` in one transaction and undoes it all if it throws. Inside another one, joins it. */
+  async transaction<T>(work: (client: Queryable) => Promise<T>): Promise<T> {
+    const outer = this.current.getStore();
+    if (outer?.open) return work(outer.client);
+    const client = await this.pool.connect();
+    const tx: OpenTransaction = { client, open: true };
+    let broken: Error | undefined;
+    const lost = (error: Error) => {
+      broken = error;
+      this.onError(error);
+    };
+    client.on("error", lost);
+    try {
+      await client.query("BEGIN");
+      const result = await this.current.run(tx, () => work(client));
+      await client.query("COMMIT");
+      return result;
+    } catch (error) {
+      // A dead connection can't roll back, and must not hide the first error.
+      await client.query("ROLLBACK").catch((e: Error) => { broken ??= e; });
+      throw error;
+    } finally {
+      tx.open = false;
+      client.off("error", lost);
+      client.release(broken);
+    }
+  }
+
+  end(): Promise<void> {
+    return this.pool.end();
+  }
+}
+
+export type Db = Database;
+
+export function createPool(connectionString: string, onError?: ConnectionErrorHandler): Database {
+  return new Database(new pg.Pool({
     connectionString,
     max: 10,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 10_000,
-  });
-}
-
-/** Runs `work` inside one transaction and rolls back if it throws. */
-export async function withTransaction<T>(db: Db, work: (client: pg.PoolClient) => Promise<T>): Promise<T> {
-  const client = await db.connect();
-  try {
-    await client.query("BEGIN");
-    const result = await work(client);
-    await client.query("COMMIT");
-    return result;
-  } catch (error) {
-    await client.query("ROLLBACK");
-    throw error;
-  } finally {
-    client.release();
-  }
+  }), onError);
 }

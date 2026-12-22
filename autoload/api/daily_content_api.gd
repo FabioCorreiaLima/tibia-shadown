@@ -24,7 +24,6 @@ func refresh_daily_creature() -> Dictionary:
 func set_daily_creature(data: Dictionary) -> void:
 	var creature: Variant = data.get("creature")
 	_api.daily_creature = creature if creature is Dictionary else {}
-	_api._daily_creature_day = str(data.get("day", ""))
 	_api.daily_creature_changed.emit(_api.daily_creature)
 
 
@@ -62,9 +61,7 @@ func timed_event_text(events: Dictionary) -> String:
 
 ## Reads which stage boss pays a bonus today for the active character.
 func refresh_daily_boss() -> Dictionary:
-	if not _api.has_active_player():
-		return _api._fail(0, "Offline")
-	var result: Dictionary = await _api.request("GET", "/players/%d/daily-boss" % int(_api.active_player.id))
+	var result: Dictionary = await _api.player_request("GET", "/daily-boss")
 	if result.ok and result.data is Dictionary:
 		set_daily_boss(result.data)
 	return result

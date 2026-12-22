@@ -6,6 +6,7 @@ import rateLimit from "@fastify/rate-limit";
 import type { Env } from "./config/env.js";
 import type { Db } from "./database/pool.js";
 import type { AppServices } from "./container.js";
+import type { SessionClaims } from "./modules/auth/auth.service.js";
 import { errorHandler } from "./shared/http/error-handler.js";
 import { healthRoutes } from "./modules/health/health.routes.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
@@ -36,9 +37,7 @@ import { rankingRoutes } from "./modules/ranking/ranking.routes.js";
 import { duelRoutes } from "./modules/duels/duel.routes.js";
 import { eventRoutes } from "./modules/events/events.routes.js";
 import { goldRoutes } from "./modules/gold/gold.routes.js";
-import { GameWorld, type DuelRunner, type RaidPay } from "./realtime/game-world.js";
-import { WORLD_RULES } from "./realtime/world-rules.js";
-
+import { GameWorld } from "./realtime/game-world.js";
 import { realtimeRoutes } from "./realtime/realtime.routes.js";
 
 export interface AppDeps {
@@ -49,6 +48,9 @@ export interface AppDeps {
   clock?: () => number;
 }
 
+/** Believes only the nearest `hops` proxies about where a request came from. */
+const trustHops = (hops: number) => (_address: string, hop: number) => hop < hops;
+
 /** Builds the HTTP app. Services come in from outside so tests can swap them. */
 export async function buildApp({ env, services: s, db, clock }: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({
@@ -57,7 +59,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
       redact: ["req.headers.authorization", "req.body.password"],
     },
     bodyLimit: 512 * 1024,
-    trustProxy: env.TRUST_PROXY,
+    trustProxy: typeof env.TRUST_PROXY === "number" ? trustHops(env.TRUST_PROXY) : env.TRUST_PROXY,
   });
   const origins = env.CORS_ORIGIN.split(",").map((o) => o.trim());
   await app.register(helmet, { global: true });
@@ -72,6 +74,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   await app.register(rateLimit, { global: true, max: env.NODE_ENV === "test" ? 10_000 : 300, timeWindow: "1 minute" });
   await app.register(jwt, { secret: env.JWT_SECRET, sign: { expiresIn: "24h", algorithm: "HS256" }, verify: { algorithms: ["HS256"] } });
   app.setErrorHandler(errorHandler);
+  app.decorate("checkSession", (claims: SessionClaims) => s.auth.assertSession(claims));
 
   await app.register(healthRoutes, { db });
   await app.register(authRoutes, {
@@ -100,20 +103,30 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   if (s.market) await app.register(marketRoutes, { market: s.market });
   if (s.ranking) await app.register(rankingRoutes, { ranking: s.ranking });
   if (s.duels) await app.register(duelRoutes, { duels: s.duels });
-  await app.register(eventRoutes, { clock: s.clock });
+  await app.register(eventRoutes, { clock });
   if (s.gold) await app.register(goldRoutes, { gold: s.gold });
   if (s.content) await app.register(contentRoutes, { content: s.content });
 
   // The online world lives in the same process, behind the same login.
   // Everyone who fought a world invasion gets gold, and gems on a win, once per invasion.
-  const raidPay: RaidPay = async (playerId, gold, gems, ref) => ({
-    goldBalance: s.gold && gold > 0 ? await s.gold.grant(playerId, gold, "raid", ref) : null,
-    gemsBalance: gems > 0 ? (await s.gems.rewardRaid(playerId, ref, gems)).balance : null,
+  const world = new GameWorld({
+    stages: s.stages,
+    guilds: s.guilds,
+    raidPay: (playerId, gold, gems, ref) => s.uow.run(async () => ({
+      goldBalance: s.gold && gold > 0 ? await s.gold.grant(playerId, gold, "raid", ref) : null,
+      gemsBalance: gems > 0 ? (await s.gems.reward(playerId, gems, "raid", ref)).balance : null,
+    })),
+    // A ranked duel the challenged character accepted: fought, saved and paid by the duel service.
+    fightDuel: s.duels && ((a, b) => s.duels!.fight(a, b)),
+    now: clock,
+    log: app.log,
   });
-  // A ranked duel the challenged character accepted: fought, saved and paid by the duel service.
-  const duelRunner: DuelRunner | null = s.duels ? (a, b) => s.duels!.fight(a, b) : null;
-  const world = new GameWorld(s.stages, clock, WORLD_RULES, s.guilds, raidPay, undefined, duelRunner);
   app.decorate("gameWorld", world);
+  // A new password ends every older login, here and in the online world.
+  if (s.resets) s.resets.onPasswordChanged = (userId, accountId) => {
+    s.auth.forget(userId);
+    if (accountId !== null) world.signOut(accountId);
+  };
   // A new outfit shows at once on the character, for everyone in the same room.
   if (s.outfits) s.outfits.onChange = (playerId, outfit) => world.setOutfit(playerId, outfit);
   if (s.guildService) {
@@ -123,6 +136,6 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   }
   await app.register(realtimeRoutes, { world, players: s.players, loyalty: s.loyalty });
   app.addHook("onReady", async () => world.start());
-  app.addHook("preClose", async () => world.stop());
+  app.addHook("preClose", () => world.stop());
   return app;
 }

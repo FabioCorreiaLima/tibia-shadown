@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { NoopUnitOfWork, type UnitOfWork } from "../../database/unit-of-work.js";
+import type { UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
 import type { ContentService } from "../content/content.service.js";
 import type { GoldService } from "../gold/gold.service.js";
@@ -24,11 +24,11 @@ export class ForgeService {
     private readonly players: PlayerService,
     private readonly gold: GoldService,
     private readonly content: ContentService,
+    private readonly items: PlayerItemsService,
+    /** Paying and raising the tier are one transaction: both happen or neither. */
+    private readonly uow: UnitOfWork,
     /** Returns 0..99; replaced in tests. */
     private readonly roll: () => number = () => randomInt(100),
-    private readonly items?: PlayerItemsService,
-    /** Paying and raising the tier are one transaction: both happen or neither. */
-    private readonly uow: UnitOfWork = new NoopUnitOfWork(),
   ) {}
 
   async status(accountId: number, playerId: number) {
@@ -50,7 +50,7 @@ export class ForgeService {
       throw new AppError("Only weapons and armor can be forged", 422, "NOT_FORGEABLE");
     }
     // The forge works on what the character wears, read from the gear kept on the server.
-    if (this.items && !Object.values((await this.items.load(playerId)).equipment).includes(itemKey)) {
+    if (!Object.values((await this.items.load(playerId)).equipment).includes(itemKey)) {
       throw new AppError("Wear the item to forge it", 422, "ITEM_NOT_WORN");
     }
     const tier = (await this.forge.list(playerId)).find((u) => u.itemKey === itemKey)?.tier ?? 0;
@@ -58,10 +58,10 @@ export class ForgeService {
     const cost = FORGE_RULES.costs[tier];
     // The gold ledger keeps one entry per try; the ref names the item and the tier tried.
     const ref = `${itemKey}:${tier + 1}:${Date.now()}:${randomInt(1_000_000)}`;
-    return this.uow.run(async (tx) => {
-      const balance = await this.gold.spend(playerId, cost, "forge", ref, "This try", tx);
+    return this.uow.run(async () => {
+      const balance = await this.gold.spend(playerId, cost, "forge", ref, "This try");
       const success = this.roll() < FORGE_RULES.chances[tier];
-      if (success && !(await this.forge.raise(playerId, itemKey, tier, tx))) {
+      if (success && !(await this.forge.raise(playerId, itemKey, tier))) {
         // Another try changed the item at the same moment: nothing is kept, so the gold stays.
         throw new AppError("The item changed while forging; try again", 409, "FORGE_CONFLICT");
       }

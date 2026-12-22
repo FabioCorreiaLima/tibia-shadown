@@ -9,9 +9,8 @@ signal message(text: String, color: Color)
 
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const CharacterForm = preload("res://ui/scripts/character_form.gd")
-## What to say for each error status of the server (0 = no answer).
+## What to say for this status of the server; the rest have their own text.
 const ERRORS := {
-	0: "Não foi possível falar com o servidor.",
 	409: "Esse nome de personagem já está em uso.",
 }
 
@@ -22,21 +21,14 @@ var _confirm: Button
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.6)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(shade)
-
-	var scroll := ScrollContainer.new()
-	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(scroll)
-	var window := get_viewport_rect().size
+	add_child(ModalBackdrop.new(_close))
 	var center := CenterContainer.new()
-	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var window := get_viewport_rect().size
 	center.custom_minimum_size = window
-	scroll.add_child(center)
+	var scroll := TouchScroll.new(0, center)
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(scroll)
 
 	var panel := PixelUI.make_panel(PixelUI.PEACH, Vector2(clampf(window.x - 28.0, 260.0, 440.0), 0), PixelUI.INK)
 	center.add_child(panel)
@@ -55,7 +47,7 @@ func _build_buttons() -> HBoxContainer:
 	row.add_theme_constant_override("separation", 10)
 	_cancel = PixelUI.make_button("Cancelar", Vector2(0, 46))
 	_cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_cancel.pressed.connect(queue_free)
+	_cancel.pressed.connect(_close)
 	row.add_child(_cancel)
 	_confirm = PixelUI.make_button("Criar", Vector2(0, 46), true)
 	_confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -64,19 +56,24 @@ func _build_buttons() -> HBoxContainer:
 	return row
 
 
+## Not while the server answers: the list wouldn't learn about the character.
+func _close() -> void:
+	if not _cancel.disabled:
+		queue_free()
+
+
 func submit() -> void:
 	var problem: String = form.problem()
 	if not problem.is_empty():
-		message.emit(problem, PixelUI.TERRACOTTA)
+		message.emit(problem, PixelUI.ERROR_TEXT)
 		return
-	# No leaving halfway: the list wouldn't learn about the new character.
 	_confirm.disabled = true
 	_cancel.disabled = true
 	var result: Dictionary = await ApiClient.create_player(form.character_name(), form.selected_class, form.server_id())
 	_confirm.disabled = false
 	_cancel.disabled = false
 	if not result.get("ok", false):
-		message.emit(ERRORS.get(int(result.get("status", 0)), str(result.get("error", ""))), PixelUI.TERRACOTTA)
+		message.emit(ERRORS.get(int(result.get("status", 0)), str(result.get("error", ""))), PixelUI.ERROR_TEXT)
 		return
 	message.emit("Personagem criado!", PixelUI.GREEN)
 	created.emit(int(result.data.get("id", 0)))

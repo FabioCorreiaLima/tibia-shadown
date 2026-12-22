@@ -48,15 +48,15 @@ export async function stageRoutes(app: FastifyInstance, opts: { stages: StageSer
   app.post("/players/:id/stages/:stageId/runs", { preHandler: requireAuth }, async (request, reply) => {
     const params = idParam.extend({ stageId }).parse(request.params);
     const body = runBody.parse(request.body);
-    const { result, progress, gems, gold, experience, dailyBossGems, events, loot, lootLost, items } = await opts.stages.finishRun(
+    const { result, progress, ...earned } = await opts.stages.finishRun(
       currentUser(request).accountId, params.id, params.stageId, body.runId, body.cleared, body.kills);
-    return reply.status(201).send({ ...progress, run: result, gems, gold, experience, dailyBossGems, events, loot, lootLost, items });
+    return reply.status(201).send({ ...progress, run: result, ...earned });
   });
 
   // Getting back up after falling costs gems; the server checks the run and the balance.
   app.post("/players/:id/stages/:stageId/revive", { preHandler: requireAuth }, async (request) => {
     const params = idParam.extend({ stageId }).parse(request.params);
     const body = z.object({ runId: z.string().uuid() }).parse(request.body);
-    return opts.stages.reviveRun(currentUser(request).accountId, params.id, params.stageId, body.runId);
+    return opts.stages.revive(currentUser(request).accountId, params.id, params.stageId, body.runId);
   });
 }

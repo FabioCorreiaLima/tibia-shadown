@@ -21,7 +21,7 @@ export class PgLootTableRepository implements LootTableRepository {
     for (const r of rows) {
       let creature = creatures.get(r.key);
       if (!creature) {
-        creature = { key: r.key, name: r.name, boss: r.race === "boss", quantity: r.quantity, items: [] };
+        creature = { key: r.key, name: r.name, family: r.race ?? "", boss: r.race === "boss", quantity: r.quantity, items: [] };
         creatures.set(r.key, creature);
       }
       if (r.item !== null) creature.items.push({ id: r.item, weight: r.drop_chance, min: r.drop_min, max: r.drop_max });

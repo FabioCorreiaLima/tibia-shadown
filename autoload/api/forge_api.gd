@@ -13,9 +13,7 @@ func _init(api: Node) -> void:
 
 ## Reads how far the active character forged each item.
 func refresh_forge() -> Dictionary:
-	if not _api.has_active_player():
-		return _api._fail(0, "Offline")
-	var result: Dictionary = await _api.request("GET", "/players/%d/forge" % int(_api.active_player.id))
+	var result: Dictionary = await _api.player_request("GET", "/forge")
 	if result.ok and result.data is Dictionary:
 		set_forge(result.data)
 	return result
@@ -23,11 +21,9 @@ func refresh_forge() -> Dictionary:
 
 ## One try at the next tier; the server rolls and takes the gems.
 func forge_item(item_key: String) -> Dictionary:
-	if not _api.has_active_player():
-		return _api._fail(0, "Entre com sua conta para usar a forja.")
-	var result: Dictionary = await _api.request("POST", "/players/%d/forge" % int(_api.active_player.id), {"item": item_key})
+	var result: Dictionary = await _api.player_request("POST", "/forge", {"item": item_key}, "Entre com sua conta para usar a forja.")
 	if result.ok and result.data is Dictionary:
-		_api._set_gold(int(result.data.get("gold", _api.gold)))
+		_api.set_gold(int(result.data.get("gold", _api.gold)))
 		_api.forge_tiers[item_key] = int(result.data.get("tier", forge_tier(item_key)))
 		_api.forge_changed.emit(_api.forge_tiers)
 	return result

@@ -12,9 +12,7 @@ func _init(api: Node) -> void:
 
 
 func refresh_outfits() -> Dictionary:
-	if not _api.has_active_player():
-		return _api._fail(0, "Offline")
-	var result: Dictionary = await _api.request("GET", "/players/%d/outfits" % int(_api.active_player.id))
+	var result: Dictionary = await _api.player_request("GET", "/outfits")
 	if result.ok and result.data is Dictionary:
 		set_outfits(result.data)
 	return result
@@ -22,9 +20,7 @@ func refresh_outfits() -> Dictionary:
 
 ## Buys an outfit with gems (once) and puts it on.
 func buy_outfit(key: String) -> Dictionary:
-	if not _api.has_active_player():
-		return _api._fail(0, "Entre com sua conta para comprar trajes.")
-	var result: Dictionary = await _api.request("POST", "/players/%d/outfits/buy" % int(_api.active_player.id), {"outfit": key})
+	var result: Dictionary = await _api.player_request("POST", "/outfits/buy", {"outfit": key}, "Entre com sua conta para comprar trajes.")
 	if result.ok and result.data is Dictionary:
 		set_outfits(result.data)
 	return result
@@ -32,9 +28,7 @@ func buy_outfit(key: String) -> Dictionary:
 
 ## Puts on an outfit the character owns.
 func wear_outfit(key: String) -> Dictionary:
-	if not _api.has_active_player():
-		return _api._fail(0, "Entre com sua conta para vestir trajes.")
-	var result: Dictionary = await _api.request("POST", "/players/%d/outfits/wear" % int(_api.active_player.id), {"outfit": key})
+	var result: Dictionary = await _api.player_request("POST", "/outfits/wear", {"outfit": key}, "Entre com sua conta para vestir trajes.")
 	if result.ok and result.data is Dictionary:
 		set_outfits(result.data)
 	return result
@@ -52,5 +46,5 @@ func set_outfits(data: Dictionary) -> void:
 		if not _api.active_player.is_empty():
 			_api.active_player["outfitName"] = _api.worn_outfit
 	if data.has("gems"):
-		_api._set_gems(int(data["gems"]))
+		_api.set_gems(int(data["gems"]))
 	_api.outfits_changed.emit()

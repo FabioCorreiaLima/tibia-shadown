@@ -1,90 +1,60 @@
 extends CanvasLayer
+## The pause of a hunt: go on, options or back to the town.
 
 const LegacyMenuLayout = preload("res://ui/scripts/legacy_menu_layout.gd")
+const OPTIONS_MENU := preload("res://ui/scenes/options_menu.tscn")
+const TOWN_SCENE := "res://world/town/hub_world.tscn"
 
-@onready var panel_container: PanelContainer = %PanelContainer
+var _layout: Node
+## True while it closes or the options open: the next tap waits.
+var _busy := false
+
 @onready var resume_button: Button = %ResumeButton
 @onready var options_button: Button = %OptionsButton
 @onready var quit_button: Button = %QuitButton
 
-var options_menu_scene = preload("res://ui/scenes/options_menu.tscn")
-var is_closing: bool
 
 func _ready() -> void:
 	get_tree().paused = true
-	LegacyMenuLayout.install(self, panel_container, false, 260.0, 360.0)
-	panel_container.resized.connect(_center_pivot)
-	_center_pivot()
-	
-	resume_button.pressed.connect(on_resume_pressed)
-	options_button.pressed.connect(on_options_pressed)
-	quit_button.pressed.connect(on_quit_pressed)
-	
-	open()
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed('pause'):
-		close()
-		get_tree().root.set_input_as_handled()
-
-func open() -> void:
+	_layout = LegacyMenuLayout.install(self, %PanelContainer, false, 260.0, 360.0)
+	resume_button.pressed.connect(close)
+	options_button.pressed.connect(_open_options)
+	quit_button.pressed.connect(ScreenTransition.transition_to_scene.bind(TOWN_SCENE, true))
 	$AnimationPlayer.play('default')
-	
-	var tween = create_tween()
-	
-	tween.tween_property(
-		panel_container, 'scale', Vector2.ZERO, 0
-	)
-	tween.tween_property(
-		panel_container, 'scale', Vector2.ONE, .3
-	).set_ease(
-		Tween.EASE_OUT
-	).set_trans(
-		Tween.TRANS_BACK
-	)
+	_layout.open()
+	resume_button.grab_focus.call_deferred(true)
+
+
+## The options, when open, are above and hear the key first.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		close()
+
 
 func close() -> void:
-	if is_closing: return
-	
-	is_closing = true
+	if _busy:
+		return
+	_busy = true
 	$AnimationPlayer.play_backwards('default')
-	
-	var tween = create_tween()
-	tween.tween_property(
-		panel_container, 'scale', Vector2.ONE, 0
-	)
-	tween.tween_property(
-		panel_container, 'scale', Vector2.ZERO, .3
-	).set_ease(
-		Tween.EASE_IN
-	).set_trans(
-		Tween.TRANS_BACK
-	)
-	
-	await tween.finished
-	
+	await _layout.close()
 	get_tree().paused = false
 	queue_free()
 
-func on_resume_pressed() -> void:
-	close()
 
-func on_options_pressed() -> void:
+func _open_options() -> void:
+	if _busy:
+		return
+	_busy = true
 	ScreenTransition.transition()
 	await ScreenTransition.transitioned_halfway
-	var options_menu_instance = options_menu_scene.instantiate()
-	add_child(options_menu_instance)
-	
-	options_menu_instance.back_pressed.connect(on_options_back_pressed.bind(options_menu_instance))
+	var options := OPTIONS_MENU.instantiate()
+	options.back_pressed.connect(_close_options.bind(options), CONNECT_ONE_SHOT)
+	add_child(options)
 
-func on_quit_pressed() -> void:
-	ScreenTransition.transition_to_scene('res://world/town/hub_world.tscn', true)
 
-func on_options_back_pressed(options_menu: Node):
+func _close_options(options: Node) -> void:
 	ScreenTransition.transition()
 	await ScreenTransition.transitioned_halfway
-	options_menu.queue_free()
-
-
-func _center_pivot() -> void:
-	panel_container.pivot_offset = panel_container.size / 2
+	options.queue_free()
+	_busy = false

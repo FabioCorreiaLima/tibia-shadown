@@ -3,8 +3,11 @@ extends TownWindow
 ## The player market window: buy offers from other players, put bag items on
 ## sale and take back your own offers.
 
-const TABS := [["Comprar", "MarketTabBuy", "buy"], ["Vender", "MarketTabSell", "sell"], ["Minhas ofertas", "MarketTabMine", "mine"]]
+const TABS := [["buy", "Comprar"], ["sell", "Vender"], ["mine", "Minhas ofertas"]]
 
+var _tabs: HBoxContainer
+## The search field, only for the offers of the others.
+var _search: Control
 var _body: VBoxContainer
 var _status: Label
 var _gold_label: Label
@@ -12,26 +15,29 @@ var _gems_label: Label
 ## Grows every time a view starts, so an answer that arrives after the player
 ## moved to another tab is dropped instead of drawn into the wrong one.
 var _view_token := 0
+## True while a purchase, a sale or a return waits for the server.
+var _busy := false
 
 
 ## Opens the market on "buy", "sell" or "mine".
 func open_market(view: String = "buy") -> void:
 	var shell: Dictionary = _hub.open_modal("Mercado dos jogadores", "Compre e venda itens por ouro ou gemas", Vector2(580, 800))
 	var body: VBoxContainer = shell["body"]
-	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 6)
-	body.add_child(tabs)
-	for tab in TABS:
-		var button := PixelUI.make_button(tab[0], Vector2(0, 42), false)
-		button.name = tab[1]
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.pressed.connect(show_view.bind(tab[2]))
-		tabs.add_child(button)
-	body.add_child(_build_balance())
+	_tabs = PixelUI.make_tabs(TABS, view, "MarketTab", show_view)
+	body.add_child(_tabs)
+	var balance := HBoxContainer.new()
+	balance.name = "MarketBalance"
+	balance.add_theme_constant_override("separation", 18)
+	body.add_child(balance)
+	_gold_label = _add_balance(balance, "gold", "MarketGold")
+	_gems_label = _add_balance(balance, "gem", "MarketGems")
 	_status = PixelUI.make_label("", 14, PixelUI.LIGHT_TEXT, true)
 	_status.name = "MarketStatus"
 	body.add_child(_status)
+	_search = PixelUI.make_search("Market", "Nome do item", func(text: String) -> void: show_view("buy", "", text))
+	body.add_child(_search)
 	_body = _add_list(body, "MarketList")
+	_busy = false
 	show_view(view)
 
 
@@ -39,6 +45,8 @@ func open_market(view: String = "buy") -> void:
 func show_view(view: String, message: String = "", search: String = "") -> void:
 	if not _start_view(message):
 		return
+	PixelUI.mark_tab(_tabs, view)
+	_search.visible = view == "buy"
 	match view:
 		"buy":
 			_show_offers(search)
@@ -49,24 +57,12 @@ func show_view(view: String, message: String = "", search: String = "") -> void:
 
 
 # ---------------------------------------------------------------- the window
-## Gold and gems of the character, always in sight.
-func _build_balance() -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.name = "MarketBalance"
-	row.add_theme_constant_override("separation", 18)
-	_gold_label = PixelUI.make_label("", 15, PixelUI.GOLD, false)
-	row.add_child(PixelUI.with_icon("gold", _gold_label))
-	_gems_label = PixelUI.make_label("", 15, PixelUI.GOLD, false)
-	row.add_child(PixelUI.with_icon("gem", _gems_label))
-	return row
-
-
 ## Empties the list for a new view; false when the window is already closed.
 func _start_view(message: String = "") -> bool:
 	_view_token += 1
 	if not is_instance_valid(_body):
 		return false
-	_clear(_body)
+	PixelUI.clear(_body)
 	_say(message)
 	return true
 
@@ -76,13 +72,21 @@ func _say(text: String) -> void:
 		return
 	_status.text = text
 	_status.visible = not text.is_empty()
-	_gold_label.text = "Seu ouro: %d" % PlayerInventory.gold()
-	_gems_label.text = "Suas gemas: %d" % maxi(ApiClient.gems, 0)
+	_gold_label.text = _gold_text()
+	_gems_label.text = _gems_text()
 
 
-## After an action: shows its result in `view`, or only says it when the
-## player went elsewhere while the server answered.
-func _finish(token: int, view: String, message: String, search: String = "") -> void:
+## Asks the server for a purchase, a sale or a return, one at a time. Then
+## shows the result in `view`, or only says it
+## when the player went elsewhere while the server answered.
+func _act(request: Callable, view: String, success_text: String, search: String = "") -> void:
+	if _busy:
+		return
+	_busy = true
+	var token := _view_token
+	var answer: Dictionary = await request.call()
+	_busy = false
+	var message := success_text if answer.ok else str(answer.error)
 	if token == _view_token:
 		show_view(view, message, search)
 	else:
@@ -93,11 +97,13 @@ func _finish(token: int, view: String, message: String, search: String = "") -> 
 ## list says so) or the player already left the view.
 func _fetch(request: Callable) -> Dictionary:
 	var token := _view_token
+	_show_only(_body, LOADING_TEXT)
 	var answer: Dictionary = await request.call()
 	if token != _view_token or not is_instance_valid(_body):
 		return {}
+	PixelUI.clear(_body)
 	if not answer.ok:
-		_add_note(MarketText.error(answer))
+		_add_note(str(answer.error))
 		return {}
 	return answer.data
 
@@ -113,10 +119,8 @@ func _add_row(text: String, button_text: String, button_name: String, action: Ca
 		row.add_child(PixelUI.make_pixel_icon("gem" if currency == "gems" else "gold", Vector2(18, 18)))
 	var button := PixelUI.make_button(button_text, Vector2(130, 40), false)
 	button.name = button_name
-	button.pressed.connect(func() -> void:
-		button.disabled = true
-		action.call()
-	)
+	button.pressed.connect(action)
+	_dock(button)
 	row.add_child(button)
 	_body.add_child(row)
 
@@ -127,7 +131,6 @@ func _fits_in_bag(listing: Dictionary) -> bool:
 
 # ---------------------------------------------------------------- buy
 func _show_offers(search: String) -> void:
-	_add_search(search)
 	var data: Dictionary = await _fetch(ApiClient.market_offers.bind(search))
 	if data.is_empty():
 		return
@@ -144,30 +147,11 @@ func _can_buy(listing: Variant) -> bool:
 	return listing is Dictionary and int(listing.get("sellerId", 0)) != _own_id() and ItemDatabase.has(str(listing.get("itemKey", "")))
 
 
-func _add_search(search: String) -> void:
-	var row := HBoxContainer.new()
-	var input := LineEdit.new()
-	input.name = "MarketSearch"
-	input.placeholder_text = "Nome do item"
-	input.max_length = 40
-	input.text = search
-	input.custom_minimum_size = Vector2(0, 42)
-	input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(input)
-	var find := PixelUI.make_button("Buscar", Vector2(100, 42), false)
-	find.name = "MarketFind"
-	find.pressed.connect(func() -> void: show_view("buy", "", input.text))
-	row.add_child(find)
-	_body.add_child(row)
-
-
 func _buy(listing: Dictionary, search: String) -> void:
 	if not _fits_in_bag(listing):
 		show_view("buy", "Sua mochila não tem espaço para esse item.", search)
 		return
-	var token := _view_token
-	var answer: Dictionary = await ApiClient.market_buy(int(listing.get("id", 0)))
-	_finish(token, "buy", "Você comprou %s." % MarketText.offer(listing) if answer.ok else MarketText.error(answer), search)
+	_act(ApiClient.market_buy.bind(int(listing.get("id", 0))), "buy", "Você comprou %s." % MarketText.offer(listing), search)
 
 
 # ---------------------------------------------------------------- sell
@@ -203,12 +187,20 @@ func _sell(quantity: int, price: int, currency: String, key: String, form: Marke
 	if PlayerInventory.count_of(key) < quantity:
 		show_view("sell", "Você não tem mais esse item na mochila.")
 		return
+	if _busy:
+		return
+	_busy = true
 	var token := _view_token
 	var answer: Dictionary = await ApiClient.market_sell(key, quantity, price, currency)
+	_busy = false
 	if answer.ok:
-		_finish(token, "mine", "%s está à venda por %s." % [_item_name(key), MarketText.price(price, currency)])
+		var done := "%s está à venda por %s." % [_item_name(key), MarketText.price(price, currency)]
+		if token == _view_token:
+			show_view("mine", done)
+		else:
+			_say(done)
 		return
-	_say(MarketText.error(answer))
+	_say(str(answer.error))
 	if is_instance_valid(form):
 		form.unlock()
 
@@ -231,6 +223,4 @@ func _take_back(listing: Dictionary) -> void:
 	if not _fits_in_bag(listing):
 		show_view("mine", "Libere espaço na mochila para retirar a oferta.")
 		return
-	var token := _view_token
-	var answer: Dictionary = await ApiClient.market_cancel(int(listing.get("id", 0)))
-	_finish(token, "mine", "A oferta saiu do mercado e o item voltou para a mochila." if answer.ok else MarketText.error(answer))
+	_act(ApiClient.market_cancel.bind(int(listing.get("id", 0))), "mine", "A oferta saiu do mercado e o item voltou para a mochila.")

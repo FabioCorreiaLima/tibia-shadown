@@ -17,8 +17,8 @@ func _check(ok: bool, label: String) -> void:
 func _run() -> void:
 	await process_frame
 	var api: Node = root.get_node("ApiClient")
-	var data: Node = root.get_node("DataPersistenceManager")
-	data.replace_player_data({}, false)
+	var data: Node = root.get_node("SaveManager")
+	data.replace_player_data({})
 	data.ensure_class("knight")
 	data.set_current_class("knight")
 	data.set_class_stat("knight", "level", 2)
@@ -40,7 +40,7 @@ func _run() -> void:
 	_check(int(api.active_player.level) == 6, "a broken level is ignored")
 	api.active_player = {}
 	api.token = ""
-	data.replace_player_data({}, false)
+	data.replace_player_data({})
 	await process_frame
 	if _failures.is_empty():
 		print("SERVER_LEVEL_TEST_PASSED")

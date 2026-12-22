@@ -13,7 +13,13 @@ signal dash_requested
 ## Pediu um ataque numa posição do mundo. Só sai com attack_action preenchida.
 signal attack_requested(target_position: Vector2)
 
-@export var enabled: bool = true
+## Desligado, o jogador para onde está (uma janela aberta, por exemplo).
+@export var enabled: bool = true:
+	set(value):
+		if enabled and not value:
+			movement_vector = Vector2.ZERO
+			move_requested.emit(Vector2.ZERO)
+		enabled = value
 @export var move_left_action: StringName = &"move_left"
 @export var move_right_action: StringName = &"move_right"
 @export var move_up_action: StringName = &"move_up"

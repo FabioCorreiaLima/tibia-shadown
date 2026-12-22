@@ -16,6 +16,11 @@ enum Element {
 }
 
 
+## Com esta defesa, soften() tiraria metade do golpe; nunca tira mais que SOFTEN_LIMIT.
+const SOFTEN_HALF := 25.0
+const SOFTEN_LIMIT := 0.5
+
+
 ## Resultado de um cálculo, para a entidade saber o que mostrar e o que aplicar.
 class DamageResult:
 	var raw_damage: float = 0.0
@@ -55,6 +60,13 @@ static func calculate(
 		damage *= maxf(critical_multiplier, 1.0)
 	result.final_damage = maxf(damage - maxf(defense, 0.0), 0.0)
 	return result
+
+
+## Armadura contra golpes pequenos de monstro (1 a 3 de dano): a defesa tira uma
+## parte do golpe em vez de um número fixo, que anularia todos eles.
+static func soften(damage: float, defense: float) -> float:
+	var guard := maxf(defense, 0.0)
+	return damage * (1.0 - minf(guard / (guard + SOFTEN_HALF), SOFTEN_LIMIT))
 
 
 ## Cura que de fato cabe na vida que falta.

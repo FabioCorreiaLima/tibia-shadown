@@ -112,7 +112,7 @@ func _add_sprite_sheet(animation_name: StringName, sheet: Texture2D, frame_size:
 
 	for y in range(0, sheet.get_height(), frame_height):
 		for x in range(0, sheet.get_width(), frame_width):
-			var frame := AtlasTexture.new()
-			frame.atlas = sheet
-			frame.region = Rect2(x, y, frame_width, frame_height)
-			sprite_frames.add_frame(animation_name, frame)
+			var piece := AtlasTexture.new()
+			piece.atlas = sheet
+			piece.region = Rect2(x, y, frame_width, frame_height)
+			sprite_frames.add_frame(animation_name, piece)

@@ -3,7 +3,7 @@ extends RefCounted
 ## Reads the messages of the game server: keeps only the fields the game uses,
 ## cut to sane sizes. Nothing here changes the state; NetworkManager does.
 
-const NAME_LIMIT := 24
+const NAME_LIMIT := 32
 const KEY_LIMIT := 64
 const OUTFIT_LIMIT := 32
 const CHAT_LIMIT := 120
@@ -12,25 +12,6 @@ const GUILD_LIMIT := 20
 const REASON_LIMIT := 40
 const RAID_INVADERS_LIMIT := 40
 const PORTAL_SECONDS_LIMIT := 10.0
-
-const ERROR_TEXT := {
-	"LEVEL_TOO_LOW": "Seu nível ainda não basta para essa fase.",
-	"STAGE_LOCKED": "Essa fase ainda não abriu.",
-	"CHAT_TOO_FAST": "Calma, espere um pouco para mandar mais mensagens.",
-	"NO_GUILD": "Você ainda não está numa guilda.",
-	"REPLACED": "Seu personagem entrou no jogo em outro aparelho.",
-	"UNAUTHORIZED": "Entre de novo com sua conta para jogar online.",
-	"FORBIDDEN": "Esse personagem não é da sua conta.",
-	"SERVER_FULL": "O mundo está cheio agora. Tente de novo daqui a pouco.",
-	"IN_STAGE": "Você já está numa fase.",
-	"NOT_IN_STAGE": "Você não está numa fase.",
-	"NOT_ENOUGH_GEMS": "Você não tem gemas suficientes para reviver.",
-	"REVIVE_USED": "Você já reviveu nesta fase.",
-	"DUEL_EXPIRED": "Esse convite de duelo não está mais aberto.",
-	"DUEL_NOT_FREE": "Você só pode duelar na cidade, fora do portal.",
-	"DUEL_SELF": "Você não pode duelar consigo mesmo.",
-	"DUELS_CLOSED": "Os duelos estão fechados agora.",
-}
 
 
 ## A text field, never longer than the limit.
@@ -93,9 +74,3 @@ static func raid(message: Dictionary) -> Dictionary:
 		"endsAt": float(ends) if ends != null else 0.0,
 		"invaders": invaders,
 	}
-
-
-## What to tell the player about an error the server answered.
-static func error_text(message: Dictionary) -> String:
-	var code := str(message.get("code", ""))
-	return str(ERROR_TEXT.get(code, "O servidor recusou: %s" % str(message.get("message", code))))

@@ -6,8 +6,6 @@ signal enemy_defeated(enemy: EnemyBase, experience_reward: float)
 @export var enemy_data: EnemyData
 @export var spell_caster: SpellCasterComponent
 @export var character_sprite: AnimatedSprite2D
-@onready var combat_handler: EnemyCombatHandler = get_node_or_null("EnemyCombatHandler") as EnemyCombatHandler
-@onready var animation_controller: EnemyAnimationController = get_node_or_null("EnemyAnimationController") as EnemyAnimationController
 
 var _generic_attack_cooldown_remaining: float = 0.0
 var _target_group: StringName = Groups.PLAYER
@@ -116,7 +114,7 @@ func set_forced_target(target: Node2D, duration: float) -> void:
 		return
 	_forced_target = target
 	_forced_target_generation += 1
-	get_tree().create_timer(duration).timeout.connect(
+	get_tree().create_timer(duration, false).timeout.connect(
 		_clear_forced_target.bind(_forced_target_generation)
 	)
 

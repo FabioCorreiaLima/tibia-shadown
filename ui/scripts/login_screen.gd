@@ -35,6 +35,9 @@ func _ready() -> void:
 	_build_ui()
 	resized.connect(_update_layout)
 	_update_layout.call_deferred()
+	if ApiClient.session_ended:
+		ApiClient.session_ended = false
+		_show_message.call_deferred("Sua sessão terminou. Entre de novo.", PixelUI.LIGHT_TEXT)
 
 
 func _build_ui() -> void:
@@ -50,17 +53,11 @@ func _build_ui() -> void:
 	root_vbox.add_theme_constant_override("separation", 6)
 	safe_area.add_child(root_vbox)
 
-	_scroll = ScrollContainer.new()
-	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_center_holder = CenterContainer.new()
+	_center_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll = TouchScroll.new(0, _center_holder)
 	_scroll.resized.connect(_update_layout)
 	root_vbox.add_child(_scroll)
-
-	_center_holder = CenterContainer.new()
-	_center_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_center_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_scroll.add_child(_center_holder)
 
 	_content_box = VBoxContainer.new()
 	_content_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -71,8 +68,6 @@ func _build_ui() -> void:
 	_build_logo()
 	_build_card()
 	show_mode("login")
-	_let_touch_drags_scroll(_content_box)
-	get_tree().node_added.connect(_on_node_added)
 
 	var version := PixelUI.make_label("v1.7.1", 12, PixelUI.LIGHT_TEXT, false)
 	version.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -100,7 +95,6 @@ func _build_card() -> void:
 	# Extra room under the card on the sign-up form, so "Iniciar jogo" can be
 	# scrolled up clear of a phone browser's bottom bar.
 	_bottom_room = Control.new()
-	_bottom_room.mouse_filter = Control.MOUSE_FILTER_PASS
 	_content_box.add_child(_bottom_room)
 
 	var stack := VBoxContainer.new()
@@ -135,7 +129,7 @@ func show_mode(mode: String) -> void:
 
 # ---------------------------------------------------------------- forms
 func _show_message(text: String, color: Color) -> void:
-	PixelUI.show_toast(self, text, color)
+	Toasts.say(self, text, color)
 
 
 func _set_busy(on: bool) -> void:
@@ -158,28 +152,22 @@ func _on_password_changed(email: String) -> void:
 	_show_message("Senha trocada. Entre com a senha nova.", PixelUI.GREEN)
 
 
+## Back returns to the sign-in form and, from there, leaves the game.
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	get_viewport().set_input_as_handled()
+	if _mode != "login":
+		show_mode("login")
+	elif OS.has_feature("mobile"):
+		get_tree().quit()
+
+
 func _go_to(scene: String) -> void:
 	get_tree().change_scene_to_file(scene)
 
 
 # ---------------------------------------------------------------- layout
-## On a phone a finger drag that starts on the card, a field, a button or a
-## vocation card has to reach the ScrollContainer, or the sign-up form can't
-## be scrolled to "Iniciar jogo". Controls that stop pointer events are set to
-## pass them on; they still get the tap first, and the ScrollContainer
-## cancels a button's press once the drag turns into a scroll.
-func _let_touch_drags_scroll(node: Node) -> void:
-	if node is Control and (node as Control).mouse_filter == Control.MOUSE_FILTER_STOP:
-		(node as Control).mouse_filter = Control.MOUSE_FILTER_PASS
-	for child in node.get_children():
-		_let_touch_drags_scroll(child)
-
-
-func _on_node_added(node: Node) -> void:
-	if node is Control and _content_box.is_ancestor_of(node):
-		_let_touch_drags_scroll(node)
-
-
 func _update_layout() -> void:
 	var window := get_viewport_rect().size
 	if window.x <= 0.0 or window.y <= 0.0 or _laying_out:

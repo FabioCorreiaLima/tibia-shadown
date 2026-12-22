@@ -53,9 +53,9 @@ func _add_light() -> void:
 	var glow := Sprite2D.new()
 	glow.name = "Glow"
 	glow.texture = _glow()
-	var material := CanvasItemMaterial.new()
-	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	glow.material = material
+	var additive := CanvasItemMaterial.new()
+	additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	glow.material = additive
 	glow.modulate = Color(light_color.r, light_color.g, light_color.b, 0.55)
 	glow.position = Vector2(0, -light_height)
 	glow.scale = Vector2.ONE * light_size

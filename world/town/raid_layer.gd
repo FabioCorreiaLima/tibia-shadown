@@ -18,34 +18,15 @@ var _banner: Label
 var _knocked_out := false
 
 
-func setup(player_node: Node2D, training_ground: TrainingGround) -> void:
+## `banner` is the line of the town's HUD that tells how the invasion goes.
+func setup(player_node: Node2D, training_ground: TrainingGround, banner: Label) -> void:
+	_banner = banner
 	player = player_node
 	training = training_ground
 	var health := _player_health()
 	if health != null:
 		health.hold_death = true
 		health.downed.connect(_on_player_downed)
-	var layer := CanvasLayer.new()
-	layer.name = "RaidBanner"
-	layer.layer = 5
-	add_child(layer)
-	_banner = Label.new()
-	_banner.name = "Banner"
-	_banner.add_theme_font_size_override("font_size", 16)
-	_banner.add_theme_color_override("font_color", Color("#FFD27A"))
-	_banner.add_theme_color_override("font_outline_color", Color("#1A0B05"))
-	_banner.add_theme_constant_override("outline_size", 6)
-	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_banner.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	# Below the town panel and its buttons; wraps on an upright phone.
-	_banner.offset_left = 12
-	_banner.offset_right = -12
-	_banner.offset_top = 124
-	_banner.offset_bottom = 168
-	_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_banner.visible = false
-	layer.add_child(_banner)
 
 
 func _player_health() -> HealthComponent:
@@ -125,9 +106,9 @@ func _new_invader(boss_id: String) -> RaidInvader:
 	var data := BossRegistry.find(boss_id)
 	if data == null:
 		return RaidInvader.new()
-	var boss := RaidBoss.new()
-	boss.boss_data = data
-	return boss
+	var leader := RaidBoss.new()
+	leader.boss_data = data
+	return leader
 
 
 func boss() -> RaidBoss:
@@ -176,8 +157,6 @@ func _process(_delta: float) -> void:
 
 
 func _refresh_banner() -> void:
-	if _banner == null:
-		return
 	_banner.visible = _active
 	if not _active:
 		return

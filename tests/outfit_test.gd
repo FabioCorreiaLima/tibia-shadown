@@ -94,7 +94,7 @@ func _check_outfits(town: Node) -> void:
 		texts.append(town.windows.outfits.outfit_row_text(entry, "aventureiro"))
 	if texts != ["Traje de aventureiro: você está usando", "Traje rubi: seu", "Traje safira: 25 gemas"]:
 		_fail("os textos dos trajes vieram errados: %s" % str(texts))
-	if town.windows.outfits.outfit_error_text("NOT_ENOUGH_GEMS").is_empty():
+	if ErrorText.of("NOT_ENOUGH_GEMS").is_empty():
 		_fail("faltou o texto para quando não há gemas")
 
 

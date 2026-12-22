@@ -14,36 +14,14 @@ func open_portal(mode: String = "hunt") -> void:
 	var body: VBoxContainer = shell["body"]
 	var modes := portal_modes()
 	if modes.size() > 1:
-		body.add_child(_mode_tabs(modes, mode, shell["close"]))
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	body.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 8)
-	scroll.add_child(list)
+		body.add_child(PixelUI.make_tabs(modes.map(func(entry: Dictionary) -> Array: return [entry["id"], entry["title"]]), mode, "Mode", func(picked: String) -> void:
+			shell["close"].call()
+			open_portal(picked)
+		))
+	var list := _add_list(body, "StageList")
 	for stage in StageRegistry.all():
 		if _stage_mode(stage) == mode:
 			list.add_child(_stage_card(stage, shell["close"]))
-
-
-func _mode_tabs(modes: Array, current: String, close: Callable) -> HBoxContainer:
-	var tabs := HBoxContainer.new()
-	tabs.name = "PortalModes"
-	tabs.add_theme_constant_override("separation", 6)
-	for entry in modes:
-		var tab := Button.new()
-		tab.name = "Mode_%s" % entry["id"]
-		tab.text = entry["title"]
-		tab.custom_minimum_size = Vector2(120, 40)
-		FantasySkin.apply_button(tab, "gold" if entry["id"] == current else "navy", 15)
-		tab.pressed.connect(func() -> void:
-			close.call()
-			open_portal(entry["id"])
-		)
-		tabs.add_child(tab)
-	return tabs
 
 
 ## One stage: title, description, danger level (once unlocked) and the way in.
@@ -156,8 +134,9 @@ static func _stage_mode(stage: Dictionary) -> String:
 func danger_label(level: int) -> String:
 	if level <= 0:
 		return "Perigo: normal"
-	return "Perigo %d: monstros +%d%%, experiência +%d%%" % [
+	return "Perigo %d: vida dos monstros +%d%%, dano +%d%%, experiência +%d%%" % [
 		level,
 		roundi(float(ApiClient.danger_rules.get("monsterHealthPerLevel", 0.3)) * 100.0 * level),
+		roundi(float(ApiClient.danger_rules.get("monsterDamagePerLevel", 0.15)) * 100.0 * level),
 		roundi(float(ApiClient.danger_rules.get("experiencePerLevel", 0.25)) * 100.0 * level),
 	]

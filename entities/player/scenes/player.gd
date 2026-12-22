@@ -10,13 +10,14 @@ class_name Player
 @export var town_mode: bool = false
 
 @onready var player_texture: PlayerTexture = %PlayerTexture
-@onready var damage_interval_timer = $DamageIntervalTimer as Timer
-@onready var health_component = $HealthComponent as HealthComponent
-@onready var abilities = $Abilities
+@onready var damage_interval_timer := $DamageIntervalTimer as Timer
+@onready var health_component := $HealthComponent as HealthComponent
 @onready var mobile_controls: MobileControls = $MobileControls
 
 ## How much harder a GM hits, so a whole stage can be tested without gear.
 const GM_DAMAGE := 10.0
+const CONTACT_DAMAGE := 1.0
+const REGENERATION_SECONDS := 5.0
 
 var number_colliding_bodies: int = 0
 
@@ -40,14 +41,12 @@ func _ready() -> void:
 		health_component.invulnerable = true
 		base_damage_multiplier *= GM_DAMAGE
 	health_component.current_health = health_component.max_health
-	# The stage HUD has its own pause button, and a stage has no dash: the
-	# touch controls keep only the joystick there.
-	mobile_controls.set_pause_button_visible(false)
+	# A stage has no dash: the touch controls keep only the joystick there.
 	mobile_controls.set_dash_button_visible(town_mode)
 
 	health_bar.visible = !town_mode
 	if not town_mode:
-		arena_time_manager.arena_difficulty_increased.connect(on_arena_difficulty_increased)
+		_start_regeneration()
 
 	hurtbox_area.body_entered.connect(on_body_entered)
 	hurtbox_area.body_exited.connect(on_body_exited)
@@ -75,19 +74,21 @@ func _apply_skin(player_class: PlayerClass, vocation: VocationData) -> void:
 
 
 # Dano por contato: a regra antiga, 1 de dano a cada meio segundo enquanto um
-# monstro encosta. Sai na fase 4, quando o monstro bater pelo AttackComponent.
+# monstro encosta, menos durante o dash. Sai na fase 4, quando o monstro bater pelo AttackComponent.
 func check_deal_damage() -> void:
-	if number_colliding_bodies == 0 || !damage_interval_timer.is_stopped(): return
-
-	health_component.damage(1)
+	if number_colliding_bodies == 0 or not damage_interval_timer.is_stopped():
+		return
 	damage_interval_timer.start()
+	if not movement.dashing:
+		take_monster_hit(CONTACT_DAMAGE)
+
+
+## A monster's blow or touch, softened by the armor.
+func take_monster_hit(damage: float) -> void:
+	apply_damage(DamageCalculator.soften(damage, stats.defense))
 
 
 func on_body_entered(_body: Node2D) -> void:
-	# Durante o dash o jogador não leva dano de contato.
-	if movement.dashing:
-		return
-
 	number_colliding_bodies += 1
 	check_deal_damage()
 
@@ -108,20 +109,22 @@ func on_health_decreased() -> void:
 
 
 func on_ability_upgrade_added(ability_upgrade: AbilityUpgrade, current_upgrades: Dictionary) -> void:
-	if ability_upgrade is Ability:
-		var ability = ability_upgrade as Ability
-		abilities.add_child(ability.ability_controller_scene.instantiate())
-	elif ability_upgrade.id == 'player_speed':
+	if ability_upgrade.id == 'player_speed':
 		# Cada melhoria soma 10% à velocidade, por cima de talentos e equipamento.
 		base_movement_multiplier = 1.0 + 0.1 * float(current_upgrades["player_speed"]["quantity"])
 
 
-## The arena clock ticks every ArenaTimeManager.DIFFICULTY_INTERVAL seconds;
-## the Regeneração talent gives back life on each tick (its bonus is life per second).
-func on_arena_difficulty_increased(_difficulty: int):
+## The Regeneração talent gives back life (its bonus is life per second) for the
+## whole stage, the boss included.
+func _start_regeneration() -> void:
 	var per_second := float(TalentTree.current_bonuses().get("health_regen", 0.0))
-	if per_second > 0.0:
-		health_component.heal(per_second * float(ArenaTimeManager.DIFFICULTY_INTERVAL))
+	if per_second <= 0.0:
+		return
+	var clock := Timer.new()
+	clock.wait_time = REGENERATION_SECONDS
+	clock.autostart = true
+	clock.timeout.connect(func() -> void: health_component.heal(per_second * REGENERATION_SECONDS))
+	add_child(clock)
 
 
 ## Soma o que os talentos dão a este personagem.
@@ -137,10 +140,7 @@ func _apply_talent_bonuses() -> void:
 
 ## Adds what the worn equipment gives (bag screen) to this character.
 func _apply_equipment_bonuses() -> void:
-	var inventory := get_node_or_null("/root/PlayerInventory")
-	if inventory == null:
-		return
-	var bonus: Dictionary = inventory.combat_bonuses()
+	var bonus: Dictionary = PlayerInventory.combat_bonuses()
 	health_component.max_health += float(bonus.get("max_health", 0.0))
 	base_movement_speed = maxf(base_movement_speed + float(bonus.get("speed", 0.0)) * 0.5, 10.0)
 	base_defense += float(bonus.get("defense", 0.0))

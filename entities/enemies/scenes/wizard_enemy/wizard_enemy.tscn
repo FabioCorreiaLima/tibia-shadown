@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://dmegso3kjij1s" path="res://core/components/health_component.tscn" id="1_hj65g"]
 [ext_resource type="Texture2D" uid="uid://dfnvwq55bbcsj" path="res://entities/enemies/scenes/wizard_enemy/wizard_enemy.png" id="1_mxvyy"]
-[ext_resource type="Script" path="res://entities/enemies/scenes/wizard_enemy/wizard_enemy.gd" id="1_oyyxi"]
+[ext_resource type="Script" path="res://entities/enemies/scenes/walking_enemy.gd" id="1_oyyxi"]
 [ext_resource type="PackedScene" uid="uid://ch0udsxsqb14i" path="res://core/components/velocity_component.tscn" id="2_5pjsd"]
 [ext_resource type="PackedScene" uid="uid://cf7bhpjr84lm5" path="res://core/components/death_component.tscn" id="2_7gcwh"]
 [ext_resource type="PackedScene" uid="uid://monloi3v6fr6" path="res://core/components/vial_drop_component.tscn" id="4_fducc"]
@@ -136,6 +136,7 @@ radius = 4.0
 collision_layer = 8
 collision_mask = 9
 script = ExtResource("1_oyyxi")
+walks_in_steps = true
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 autoplay = "walk"

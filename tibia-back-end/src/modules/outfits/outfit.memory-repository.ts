@@ -1,3 +1,5 @@
+import { snapshotOf } from "../../database/snapshot.js";
+import type { Snapshottable } from "../../database/unit-of-work.js";
 import type { Player } from "../players/player.types.js";
 import type { Outfit, OutfitRepository } from "./outfit.repository.js";
 
@@ -13,11 +15,15 @@ export const DEFAULT_OUTFITS: Outfit[] = [
   { key: "ouro_real", title: "Traje de ouro real", priceGems: 60, tint: "#ffd95a", strength: 0.9 },
 ];
 
-export class InMemoryOutfitRepository implements OutfitRepository {
+export class InMemoryOutfitRepository implements OutfitRepository, Snapshottable {
   private readonly owns = new Map<number, Set<string>>();
 
   /** `players` is the player list of the in-memory player repository, so the outfit worn shows on the character. */
   constructor(private readonly players: Player[], private readonly outfits: Outfit[] = DEFAULT_OUTFITS) {}
+
+  snapshot() {
+    return snapshotOf(this.owns);
+  }
 
   async catalog() {
     return this.outfits;

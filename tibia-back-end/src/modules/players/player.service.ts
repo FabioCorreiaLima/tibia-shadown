@@ -1,5 +1,5 @@
 import { applyExperience } from "../stages/run-experience.js";
-import type { Transaction, UnitOfWork } from "../../database/unit-of-work.js";
+import type { UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError, ConflictError, ForbiddenError, NotFoundError } from "../../shared/errors.js";
 import { asPlayed } from "./gm.js";
 import type { PlayerRepository } from "./player.repository.js";
@@ -35,13 +35,17 @@ export class PlayerService {
   }
 
   async create(accountId: number, input: CreatePlayerInput): Promise<Player> {
-    const existing = await this.players.listByAccount(accountId);
-    if (existing.length >= PlayerService.MAX_PLAYERS_PER_ACCOUNT) {
-      throw new AppError(`An account can have at most ${PlayerService.MAX_PLAYERS_PER_ACCOUNT} characters`, 422, "LIMIT_REACHED");
-    }
     await this.checkNew(input);
-    const id = await this.uow.run((tx) => this.insert(accountId, input, tx));
-    return this.loadCreated(id);
+    const id = await this.uow.run(async () => {
+      // Locked, so two requests at once can't both take the last place.
+      await this.players.lockAccount(accountId);
+      const existing = await this.players.listByAccount(accountId);
+      if (existing.length >= PlayerService.MAX_PLAYERS_PER_ACCOUNT) {
+        throw new AppError(`An account can have at most ${PlayerService.MAX_PLAYERS_PER_ACCOUNT} characters`, 422, "LIMIT_REACHED");
+      }
+      return this.insert(accountId, input);
+    });
+    return this.load(id);
   }
 
   /** Checks a new character's name and vocation before anything is written. */
@@ -51,7 +55,7 @@ export class PlayerService {
   }
 
   /** Writes a checked character inside a transaction the caller already opened. */
-  async insert(accountId: number, input: CreatePlayerInput, tx: Transaction): Promise<number> {
+  async insert(accountId: number, input: CreatePlayerInput): Promise<number> {
     const id = await this.players.create(
       {
         accountId,
@@ -61,14 +65,13 @@ export class PlayerService {
         townId: input.townId ?? null,
         serverId: input.serverId ?? null,
       },
-      tx,
     );
-    await this.players.createStarterRows(id, tx);
+    await this.players.createStarterRows(id);
     return id;
   }
 
-  /** Loads a character right after it was created. */
-  async loadCreated(id: number): Promise<Player> {
+  /** Loads a character without checking the account; for the server's own use. */
+  async load(id: number): Promise<Player> {
     const player = await this.players.findById(id);
     if (!player) throw new NotFoundError("Player");
     return asPlayed(player);
@@ -76,8 +79,6 @@ export class PlayerService {
 
   async saveProgress(accountId: number, playerId: number, progress: PlayerProgress): Promise<Player> {
     const player = await this.getOwned(accountId, playerId);
-    // A GM's level is only lent: it never reaches the character's row.
-    if (player.isGm) progress = { ...progress, level: undefined, experience: undefined };
     const health = progress.health ?? player.health;
     const healthMax = progress.healthMax ?? player.healthMax;
     const mana = progress.mana ?? player.mana;
@@ -85,11 +86,9 @@ export class PlayerService {
     if (health > healthMax || mana > manaMax) {
       throw new AppError("Health and mana can't be above their maximum", 422, "INVALID_PROGRESS");
     }
-    if (progress.level !== undefined && progress.level < player.level - 1) {
-      throw new AppError("Level can drop by at most one per save", 422, "INVALID_PROGRESS");
-    }
     // Growth (level, experience, gold, skills, maximum health and mana) only
-    // comes from the server, so the game may keep or lower these, never raise them.
+    // comes from the server: raising them is refused, and a lower value is only an
+    // old copy the game still had, so it is not written either.
     const granted = [
       ["level", player.level], ["experience", player.experience], ["balance", player.balance],
       ["magicLevel", player.magicLevel], ["skillAttack", player.skillAttack],
@@ -101,8 +100,8 @@ export class PlayerService {
         throw new AppError(`${field} can only be raised by the server`, 422, "GRANTED_BY_SERVER");
       }
     }
-    await this.players.updateProgress(playerId, progress);
-    return this.loadCreated(playerId);
+    await this.players.updateProgress(playerId, { health: progress.health, mana: progress.mana, currentLocationId: progress.currentLocationId });
+    return this.load(playerId);
   }
 
   /**
@@ -110,13 +109,23 @@ export class PlayerService {
    * finished run. This is the one way level and experience go up.
    */
   async grantExperience(playerId: number, gained: number) {
-    const player = await this.loadCreated(playerId);
-    if (player.isGm) {
-      // Tests don't grow the character, so they don't climb the ranking either.
-      return { gained: Math.max(0, Math.floor(gained)), level: player.level, experience: player.experience, levelsGained: 0 };
-    }
-    const next = applyExperience(player.level, player.experience, gained);
-    if (gained > 0) await this.players.updateProgress(playerId, { level: next.level, experience: next.experience });
-    return { gained: Math.max(0, Math.floor(gained)), ...next };
+    const amount = Math.max(0, Math.floor(gained));
+    return this.uow.run(async () => {
+      // Locked, so two rewards at once both count.
+      await this.players.lock(playerId);
+      const player = await this.load(playerId);
+      if (player.isGm) {
+        // Tests don't grow the character, so they don't climb the ranking either.
+        return { gained: amount, level: player.level, experience: player.experience, levelsGained: 0 };
+      }
+      const next = applyExperience(player.level, player.experience, amount);
+      if (amount > 0) await this.players.updateProgress(playerId, { level: next.level, experience: next.experience });
+      return { gained: amount, ...next };
+    });
+  }
+
+  /** Makes other changes to this character wait until the current unit of work ends. */
+  lock(playerId: number) {
+    return this.players.lock(playerId);
   }
 }

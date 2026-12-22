@@ -6,6 +6,8 @@ export interface StageCreature {
   /** The game's key of the monster (home_monster.game_key). */
   key: string;
   name: string;
+  /** The kind of monster ("skeleton"), as in the creature of the day. */
+  family: string;
   boss: boolean;
   /** How common it is in the stage; 0 for one that only passes by and drops nothing. */
   quantity: number;

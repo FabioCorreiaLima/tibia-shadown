@@ -45,16 +45,14 @@ func _run() -> void:
 	_check(town.find_child("GuildCreate", true, false) != null, "without a guild, one can be founded")
 	_check(town.find_child("GuildSearch", true, false) != null, "without a guild, guilds can be searched")
 	var results: VBoxContainer = town.find_child("GuildResults", true, false)
-	var status := Label.new()
-	town.windows.guild.show_guild_results(results, [{"id": 4, "name": "Lobos", "members": 2}], status)
+	town.windows.guild.show_guild_results(results, [{"id": 4, "name": "Lobos", "members": 2}])
 	await _frames(2)
 	_check(town.find_child("GuildAsk_4", true, false) != null, "each result can be asked to join")
-	status.free()
 
 	town.windows.guild.show_guild_view({"rules": rules, "guild": null, "pendingRequest": {"id": 7, "guildName": "Lobos"}})
 	await _frames(2)
 	_check(town.find_child("GuildCancelRequest", true, false) != null, "a pending request can be cancelled")
-	_check(town.windows.guild.guild_error_text("GUILD_NAME_TAKEN") == "Já existe uma guilda com esse nome.", "error text in Portuguese")
+	_check(ErrorText.of("GUILD_NAME_TAKEN") == "Já existe uma guilda com esse nome.", "error text in Portuguese")
 	if _failures.is_empty():
 		print("GUILDS_TEST_PASSED")
 		quit(0)

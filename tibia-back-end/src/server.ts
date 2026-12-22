@@ -4,15 +4,30 @@ import { createServices } from "./container.js";
 import { buildApp } from "./app.js";
 import { mailerFromEnv } from "./shared/mail/mailer.js";
 
+/** Longest wait for what is under way; hosts kill the process some time after asking it to stop. */
+const SHUTDOWN_MS = 20_000;
+
 const env = loadEnv();
 const db = createPool(env.DATABASE_URL);
 const app = await buildApp({ env, db, services: createServices(db, mailerFromEnv(env)) });
 
-const shutdown = async () => {
-  await app.close();
-  await db.end();
-  process.exit(0);
-};
+let stopping = false;
+async function shutdown() {
+  if (stopping) return;
+  stopping = true;
+  setTimeout(() => {
+    app.log.error("shutdown took too long");
+    process.exit(1);
+  }, SHUTDOWN_MS).unref();
+  try {
+    await app.close();
+    await db.end();
+    process.exit(0);
+  } catch (error) {
+    app.log.error(error);
+    process.exit(1);
+  }
+}
 process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);
 

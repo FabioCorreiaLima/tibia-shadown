@@ -48,11 +48,11 @@ func _run() -> void:
 	# Entered online: the stage still opens the record used if the connection drops.
 	var api: Node = root.get_node("ApiClient")
 	api.base_url = "http://127.0.0.1:9"
-	api._run = {"stage_id": "old", "run_id": "old"}
+	api.stage_run = {"stage_id": "old", "run_id": "old"}
 	net.in_stage = "dark_forest"
 	_check(change_scene_to_file(STAGE["scene"]) == OK, "stage opens")
 	await _frames(4)
-	_check(api._run.is_empty(), "the stage asks the server for a new record")
+	_check(api.stage_run.is_empty(), "the stage asks the server for a new record")
 	net.in_stage = ""
 	if _failures.is_empty():
 		print("ONLINE_ONLY_TEST_PASSED")

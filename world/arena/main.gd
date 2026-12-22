@@ -5,19 +5,18 @@ extends Node
 
 @onready var player: Player = %Player
 
-var pause_menu_scene = preload('res://ui/scenes/pause_menu.tscn')
+var pause_menu_scene := preload('res://ui/scenes/pause_menu.tscn')
 const RevivePopup = preload("res://ui/scenes/revive_popup.gd")
 ## Monsters this close are knocked out when the player gets back up.
 const REVIVE_CLEAR_RADIUS := 220.0
 
 var _revive_used := false
 
-func _ready():
+func _ready() -> void:
 	player.health_component.died.connect(on_player_died)
 	player.health_component.hold_death = true
 	player.health_component.downed.connect(_on_player_downed)
 	GameEvents.emit_stage_started(StringName(scene_file_path))
-	$ArenaTimeUI.connect("pause_requested", _open_pause_menu)
 	_setup_game_hud()
 	var loot := StageLoot.new()
 	loot.name = "StageLoot"
@@ -34,17 +33,13 @@ func _setup_game_hud() -> void:
 	# The HUD looks the managers up by group.
 	$ExperienceManager.add_to_group(Groups.EXPERIENCE_MANAGER)
 	$ArenaTimeManager.add_to_group(Groups.ARENA_TIME_MANAGER)
-	var hud = game_hud_scene.instantiate()
+	var hud := game_hud_scene.instantiate()
 	add_child(hud)
 	if hud.has_signal("pause_requested"):
 		hud.pause_requested.connect(_open_pause_menu)
-	# The HUD already shows the timer, the pause button and the XP bar,
-	# so hide the older widgets instead of drawing them twice.
-	$ArenaTimeUI.visible = false
-	$ExperienceBar.visible = false
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed('pause'):
+	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
 		_open_pause_menu()
 		get_viewport().set_input_as_handled()
 
@@ -89,9 +84,9 @@ func _give_up() -> void:
 	player.health_component.finish_death()
 
 
-func on_player_died():
+func on_player_died() -> void:
 	GameEvents.emit_player_died(player)
-	var end_screen_instance = end_screen_scene.instantiate()
+	var end_screen_instance := end_screen_scene.instantiate()
 	add_child(end_screen_instance)
 	end_screen_instance.set_defeat()
 	SaveManager.save()

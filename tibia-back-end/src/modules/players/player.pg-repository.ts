@@ -1,5 +1,4 @@
 import type { Queryable } from "../../database/pool.js";
-import type { Transaction } from "../../database/unit-of-work.js";
 import { NEW_PLAYER_DEFAULTS, STARTER_BAG_SLOTS } from "./player.defaults.js";
 import type { PlayerRepository } from "./player.repository.js";
 import type { NewPlayer, Player, PlayerProgress } from "./player.types.js";
@@ -97,6 +96,14 @@ export class PgPlayerRepository implements PlayerRepository {
     return rows[0] ? toPlayer(rows[0]) : null;
   }
 
+  async lock(playerId: number): Promise<void> {
+    await this.db.query("select 1 from home_player where id = $1 for no key update", [playerId]);
+  }
+
+  async lockAccount(accountId: number): Promise<void> {
+    await this.db.query("select 1 from home_account where id = $1 for no key update", [accountId]);
+  }
+
   async nameExists(name: string): Promise<boolean> {
     const { rowCount } = await this.db.query(`select 1 from home_player where lower(name) = lower($1) limit 1`, [name]);
     return (rowCount ?? 0) > 0;
@@ -107,7 +114,7 @@ export class PgPlayerRepository implements PlayerRepository {
     return (rowCount ?? 0) > 0;
   }
 
-  async create(player: NewPlayer, tx: Transaction): Promise<number> {
+  async create(player: NewPlayer): Promise<number> {
     const values: Record<string, unknown> = {
       ...NEW_PLAYER_DEFAULTS,
       name: player.name,
@@ -120,21 +127,20 @@ export class PgPlayerRepository implements PlayerRepository {
     };
     const columns = Object.keys(values);
     const placeholders = columns.map((_, i) => `$${i + 1}`).join(", ");
-    const { rows } = await (tx ?? this.db).query<{ id: number }>(
+    const { rows } = await this.db.query<{ id: number }>(
       `insert into home_player (${columns.join(", ")}) values (${placeholders}) returning id`,
       Object.values(values),
     );
     return rows[0]!.id;
   }
 
-  async createStarterRows(playerId: number, tx: Transaction): Promise<void> {
-    const q = tx ?? this.db;
-    await q.query(`insert into home_inventory (slots, player_id) values ($1, $2)`, [STARTER_BAG_SLOTS, playerId]);
-    await q.query(`insert into home_equipment (player_id) values ($1)`, [playerId]);
+  async createStarterRows(playerId: number): Promise<void> {
+    await this.db.query(`insert into home_inventory (slots, player_id) values ($1, $2)`, [STARTER_BAG_SLOTS, playerId]);
+    await this.db.query(`insert into home_equipment (player_id) values ($1)`, [playerId]);
     // The starter kit is a new character's first bag and gear, kept on the server from the start.
-    await writePlayerItems(q, playerId, starterKit());
+    await writePlayerItems(this.db, playerId, starterKit());
     // And the first gold, written in the ledger like any other gold.
-    await q.query(
+    await this.db.query(
       `with g as (update home_player set balance = balance + $2 where id = $1 returning balance)
        insert into home_gold_ledger (player_id, amount, reason, ref, balance_after)
        select $1, $2, 'starter', 'new-character', g.balance from g`, [playerId, GOLD_RULES.starter]);

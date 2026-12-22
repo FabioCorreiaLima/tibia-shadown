@@ -40,12 +40,12 @@ func _build_options() -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_theme_constant_override("separation", 6)
-	var remember_check := CheckButton.new()
+	var remember_check := CheckBox.new()
+	FantasySkin.apply_check_box(remember_check)
 	remember_check.text = "Lembrar-me"
 	remember_check.button_pressed = _remember_me
 	remember_check.toggled.connect(func(pressed: bool) -> void: _remember_me = pressed)
 	remember_check.add_theme_font_size_override("font_size", 18)
-	remember_check.add_theme_color_override("font_color", PixelUI.INK)
 	remember_check.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(remember_check)
 	var forgot_link := make_link("Esqueceu a senha?", HORIZONTAL_ALIGNMENT_RIGHT,
@@ -82,7 +82,7 @@ func submit() -> void:
 		warn("Preencha e-mail e senha.")
 		return
 	busy_changed.emit(true)
-	message.emit("Conectando ao servidor...", PixelUI.PEACH)
+	message.emit("Conectando ao servidor...", PixelUI.LIGHT_TEXT)
 	var result: Dictionary = await ApiClient.login(email, password_field.text)
 	busy_changed.emit(false)
 	if not result.get("ok", false):

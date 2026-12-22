@@ -38,14 +38,14 @@ func _draw() -> void:
 	for i in stars_max:
 		var center := Vector2(x + i * (STAR_SIZE + GAP) + STAR_SIZE * 0.5, size.y * 0.5)
 		var fill := EMPTY
-		var scale := 1.0
+		var growth := 1.0
 		if i < stars_now:
 			fill = GOLD
 		elif i < stars_next:
 			var glow := 0.5 + 0.5 * sin(_time * 6.0)
 			fill = GOLD.lerp(Color.WHITE, 0.45 * glow)
-			scale = 1.0 + 0.18 * glow
-		_draw_star(center, STAR_SIZE * 0.5 * scale, fill)
+			growth = 1.0 + 0.18 * glow
+		_draw_star(center, STAR_SIZE * 0.5 * growth, fill)
 
 
 func _draw_star(center: Vector2, radius: float, fill: Color) -> void:

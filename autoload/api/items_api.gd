@@ -5,6 +5,9 @@ extends RefCounted
 ## and forwards to this file.
 
 var _api: Node
+## Bag changes on their way, in the order they were made: [action, body].
+var _queue: Array[Array] = []
+var _busy := false
 
 
 func _init(api: Node) -> void:
@@ -13,10 +16,8 @@ func _init(api: Node) -> void:
 
 ## Reads the bag and the worn items the server keeps.
 func refresh_items() -> Dictionary:
-	if not _api.has_active_player():
-		return _api._fail(0, "Offline")
-	await _items_idle()
-	var result: Dictionary = await _api.request("GET", "/players/%d/items" % int(_api.active_player.id))
+	await items_idle()
+	var result: Dictionary = await _api.player_request("GET", "/items")
 	if result.ok and result.data is Dictionary:
 		apply_items(result.data)
 	return result
@@ -27,39 +28,46 @@ func refresh_items() -> Dictionary:
 func apply_items(view: Variant) -> void:
 	if not (view is Dictionary) or not (view as Dictionary).has("bag"):
 		return
-	if _api._items_busy or not _api._items_queue.is_empty():
+	if _busy or not _queue.is_empty():
 		return
 	_api.items_changed.emit(view)
 
 
 ## Sends one bag change ("equip", "unequip", "move", "use" or "discard"). Changes
-## go out one at a time in order. When the server refuses one, the game takes
-## the server's bag again.
+## go out one at a time in order. They point at places in the bag, so when the
+## server refuses one the rest is dropped and the game takes the server's bag.
 func items_action(action: String, body: Dictionary) -> void:
 	if not _api.has_active_player():
 		return
-	_api._items_queue.append([action, body])
-	if _api._items_busy:
+	_queue.append([action, body])
+	if _busy:
 		return
-	_api._items_busy = true
+	_busy = true
 	var last: Dictionary = {}
-	var refused := false
-	while not _api._items_queue.is_empty():
-		var next: Array = _api._items_queue.pop_front()
-		var result: Dictionary = await _api.request("POST", "/players/%d/items/%s" % [int(_api.active_player.id), str(next[0])], next[1])
+	var failed: Dictionary = {}
+	while not _queue.is_empty():
+		var next: Array = _queue.pop_front()
+		var result: Dictionary = await _api.player_request("POST", "/items/%s" % str(next[0]), next[1])
 		if result.ok and result.data is Dictionary:
 			var data: Dictionary = result.data
-			last = data.get("items", data) if data.get("items") is Dictionary else data
-		else:
-			refused = true
-			_api.sync_failed.emit(str(result.get("error", "")))
-	_api._items_busy = false
-	if refused or last.is_empty():
+			last = data["items"] if data.get("items") is Dictionary else data
+		elif result.code != _api.OTHER_CHARACTER:
+			failed = result
+			_queue.clear()
+	_busy = false
+	if not failed.is_empty():
+		_api.sync_failed.emit(str(failed.error))
 		refresh_items()
-	else:
+	elif not last.is_empty():
 		apply_items(last)
 
 
-func _items_idle() -> void:
-	while _api._items_busy:
+## Drops the changes not sent yet; they were for a character no longer played.
+func forget_queue() -> void:
+	_queue.clear()
+
+
+## Waits until no bag change is on its way.
+func items_idle() -> void:
+	while _busy:
 		await _api.get_tree().process_frame

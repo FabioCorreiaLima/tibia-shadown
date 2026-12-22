@@ -42,7 +42,7 @@ as cenas, scripts, dados, sprites e animações do mesmo assunto.
 | `entities/bosses/` | Chefões: `base/` (BossBase, BossData, BossPhaseData), `data/` (um `BossData` por chefão), `data/phases/` (fases), `animations/`, `sprites/`, `portraits/` e `boss_registry.gd`. |
 | `entities/npcs/` | Moradores da cidade: `animations/` (SpriteFrames e folhas) e `portraits/` (rosto do diálogo). Quem são e onde ficam está em `world/town/data/hub_layout.json`. |
 | `items/` | `item_database.gd`, `data/items.json` e as figuras separadas em `weapons/`, `equipment/` e `consumables/`; `pickups/` tem o frasco de experiência. |
-| `abilities/` | `base/` (SpellData, SpellCasterComponent, SpellEffect), `spells/` (magias das vocações, `enemies/` e `bosses/`), `scenes/` (habilidades antigas), `upgrades/`, `meta_upgrades/` e `projectiles/`. |
+| `abilities/` | `base/` (SpellData, SpellCasterComponent, SpellEffect), `spells/` (magias das vocações, `enemies/` e `bosses/`), `scenes/` (efeitos em cena), `talents/`, `upgrades/`, `icons/` e `projectiles/`. |
 | `world/` | `town/` (cidade online, mapa e dados), `arena/` (cena principal de caçada), `stages/` (uma cena por fase, `stage_registry.gd` e `profiles/`), `objects/` (lojas, portas, baú) e `tiles/`. |
 | `ui/` | `scenes/` e `scripts/` das telas, `art/` (molduras, botões, fontes e imagens) e `theme/`. |
 | `effects/` | `sprites/`, `scenes/` e `shaders/` de efeitos visuais. |
@@ -50,7 +50,7 @@ as cenas, scripts, dados, sprites e animações do mesmo assunto.
 | `core/` | `entity_base.gd`, `components/` (vida, dano, hit flash e os componentes de uma pasta cada: stats, mana, barra de vida, entrada, movimento, animação e ataque), `camera/` e utilidades. |
 | `managers/` | Gerentes da partida: inimigos, tempo, experiência e upgrades. |
 | `autoload/` | Autoloads registrados em `project.godot` (rede, save, inventário, classes, chat). |
-| `data/` | Só o `database.json` provisório. |
+| `data/` | Folhas de origem dos itens e a árvore de talentos (`data/talents/`). |
 | `tools/` | Scripts Python que geram arte e dados (itens, mapa da cidade, personagens, chefões). |
 | `tests/` | Testes automáticos do jogo. |
 | `third_party/` | Pacotes de arte baixados, guardados como vieram. |
@@ -391,9 +391,10 @@ hub_world.tscn
 
 | Autoload | Caminho | Uso na UI |
 |----------|---------|-----------|
-| `SaveManager` | `autoload/save_manager.gd` | Moeda, upgrades, classes (nível/XP), stats do jogador, login ("Lembrar-me"). |
+| `SaveManager` | `autoload/save_manager.gd` | Cópia local do progresso de cada personagem, até o próximo envio ao servidor, e o e-mail do "Lembrar-me". |
 | `ClassManager` | `autoload/class_manager.gd` | Classe/vocação equipada atualmente. |
 | `GameEvents` | `autoload/game_events.gd` | Sinais de experiência coletada, dano do jogador e upgrade de habilidade. |
+| `GameSettings` | `autoload/game_settings.gd` | Volumes e modo de janela, guardados em `user://settings.cfg`; o botão Voltar do Android fecha a janela de cima. |
 | `ScreenTransition` | `autoload/screen_transition.tscn` | Transições entre cenas/modais. |
 
 ### Paleta de cores (tema pixel)
@@ -406,7 +407,17 @@ hub_world.tscn
 - `BLUE` `#70B9D2` — mana.
 - `RED` `#B85354` — dano/derrota.
 
-Todos os helpers de UI estão em `ui/scripts/pixel_ui.gd` (`prepare_screen`, `make_panel`, `make_button`, `make_label`, `make_dark_panel`, `style_line_edit`) e os ícones pixel em `ui/scripts/pixel_icon.gd`.
+Botões, textos, painéis, abas e busca saem de `ui/scripts/pixel_ui.gd`, e os ícones pixel de `ui/scripts/pixel_icon.gd`. As peças maiores têm um arquivo cada em `ui/scripts/`:
+
+| Peça | Para quê |
+|---|---|
+| `ModalShell` | Janela inteira pronta: fundo, moldura, título, corpo e Voltar, dentro da área segura do celular. |
+| `ModalBackdrop` | Fundo escuro; Esc ou Voltar do Android fecha só a janela de cima. |
+| `TouchScroll` | Lista que rola com o dedo mesmo por cima dos botões. |
+| `ListAndDetail` | Lista com o cartão do que foi escolhido: embaixo em pé, ao lado deitado. |
+| `TapCard` | Cartão clicável por toque, mouse e teclado. |
+| `Toasts` | Avisos curtos que somem: `Toasts.say(self, "texto", cor)`. |
+| `ConfirmDialog` | Pergunta antes do que não tem volta (largar item, sair da guilda). |
 
 ### Balanceamento de magias
 
@@ -478,38 +489,6 @@ Nova cena `ui/scenes/game_hud.tscn` (CanvasLayer) que reúne em uma única inter
 - Botão de pausa: emite `pause_requested`, e a fase abre o `pause_menu.tscn`.
 
 O `main.gd` instancia o HUD automaticamente ao carregar a cena principal (`_setup_game_hud`). Se o `game_hud_scene` não for atribuído no Inspector, o jogo segue sem o HUD (sem quebrar o fluxo existente).
-
-### Prioridade de Implementação
-
-O modo dupla é uma funcionalidade **opcional** que pode ser ativada a partir do hub.
-
-### Banco de Dados Provisório (JSON)
-
-Como todos os dados de magias, vocações, talentos e progressão futura irão para um banco de dados real, foi criado um banco provisório em JSON:
-
-- **Caminho:** `data/database.json` (390 linhas)
-- **Autoload:** `DatabaseManager` (`autoload/database_manager.gd`, registrado em `project.godot`)
-
-**Conteúdo do banco:**
-
-| Tabela | Descrição |
-|--------|-----------|
-| `vocations` | 4 vocações com atributos (vida, mana, defesa, velocidade, etc.) e lista de magias |
-| `spells` | Magias organizadas por vocação, com dano, cura, mana, cooldown, nível requerido |
-| `talents` | Árvore de talentos com categoria, nível, custo, título, descrição e efeito |
-| `default_save` | Estrutura padrão do save do jogador |
-
-**Métodos do `DatabaseManager`:**
-
-- `get_vocations()` / `get_vocation(id)` — dados de vocações
-- `get_spells_for_vocation(id)` / `get_spell(vocation, name)` — dados de magias
-- `get_talents()` / `get_talent(id)` — dados de talentos
-- `get_default_save()` — estrutura padrão de save
-- `save_vocation_data()` / `save_spell_data()` — placeholders para futura migração para banco real
-
-O `DatabaseManager` emite sinais `database_loaded`, `vocation_data_loaded` e `spell_data_loaded` para notificar quando os dados estão prontos.
-
-**Migração futura:** Quando o banco de dados real estiver disponível, basta substituir a implementação de `load_database()` no `DatabaseManager` para consumir a API/DB real, mantendo a mesma interface para o resto do jogo.
 
 ## Equipamentos, cidade e modo online
 

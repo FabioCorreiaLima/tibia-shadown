@@ -1,11 +1,17 @@
+import { snapshotOf } from "../../database/snapshot.js";
+import type { Snapshottable } from "../../database/unit-of-work.js";
 import { DUEL_POINTS, rankStandings, type DuelHistoryEntry, type DuelRecord, type DuelRepository, type DuelStanding } from "./duel.repository.js";
 
 /** Duels kept in memory, for tests. */
-export class InMemoryDuelRepository implements DuelRepository {
+export class InMemoryDuelRepository implements DuelRepository, Snapshottable {
   readonly duels: Array<DuelRecord & { id: number }> = [];
 
   constructor(private readonly names: (playerId: number) => { name: string; level: number; vocation: string | null } =
     (id) => ({ name: `Personagem ${id}`, level: 1, vocation: null })) {}
+
+  snapshot() {
+    return snapshotOf(this.duels);
+  }
 
   async insert(duel: DuelRecord) {
     const id = this.duels.length + 1;
@@ -42,6 +48,12 @@ export class InMemoryDuelRepository implements DuelRepository {
     }
     for (const l of lines.values()) l.points = l.wins * DUEL_POINTS.win + l.draws * DUEL_POINTS.draw;
     return rankStandings([...lines.values()], limit);
+  }
+
+  async standingOf(playerId: number, from: Date, to: Date) {
+    const all = await this.standings(from, to, Infinity);
+    const index = all.findIndex((l) => l.playerId === playerId);
+    return index < 0 ? null : { position: index + 1, standing: all[index]! };
   }
 
   async history(playerId: number, limit: number): Promise<DuelHistoryEntry[]> {

@@ -5,6 +5,9 @@ const VINE_TEXTURE: Texture2D = preload("res://entities/enemies/sprites/bushmage
 const VINE_FRAME_SIZE := Vector2i(150, 150)
 const DAMAGE_FRAME := 4
 
+## Cut from the sheet once and shared by every vine.
+static var _vine_frames: SpriteFrames
+
 var _direction := "down"
 var _damage := 1
 var _tint := Color.WHITE
@@ -13,14 +16,16 @@ var _has_damaged := false
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 func configure(direction: Vector2, damage: int, tint: Color) -> void:
-	_direction = _direction_suffix(direction)
+	_direction = AnimationComponent.direction_suffix(direction)
 	_damage = damage
 	_tint = tint
 
 func _ready() -> void:
 	collision_layer = 0
 	collision_mask = 2
-	_sprite.sprite_frames = _make_vine_frames()
+	if _vine_frames == null:
+		_vine_frames = _make_vine_frames()
+	_sprite.sprite_frames = _vine_frames
 	_sprite.modulate = _tint
 	_sprite.scale = Vector2.ONE * 0.7
 	_sprite.frame_changed.connect(_on_frame_changed)
@@ -32,15 +37,10 @@ func _on_frame_changed() -> void:
 		return
 	_has_damaged = true
 	for body in get_overlapping_bodies():
-		if not body.is_in_group(Groups.PLAYER):
-			continue
-		var health_component := body.get_node_or_null("HealthComponent") as HealthComponent
-		if health_component == null:
-			push_error("Vine attack found a player without a HealthComponent.")
-			continue
-		health_component.damage(_damage)
+		if body.is_in_group(Groups.PLAYER):
+			AnimatedEnemy.strike(body, _damage)
 
-func _make_vine_frames() -> SpriteFrames:
+static func _make_vine_frames() -> SpriteFrames:
 	var frames := SpriteFrames.new()
 	frames.remove_animation("default")
 	var row_by_direction := {
@@ -64,8 +64,3 @@ func _make_vine_frames() -> SpriteFrames:
 			)
 			frames.add_frame(animation_name, frame)
 	return frames
-
-func _direction_suffix(direction: Vector2) -> String:
-	if absf(direction.x) > absf(direction.y):
-		return "right" if direction.x >= 0.0 else "left"
-	return "down" if direction.y >= 0.0 else "up"

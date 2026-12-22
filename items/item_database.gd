@@ -227,23 +227,6 @@ static func category(item_id: String) -> String:
 	return "consumable"
 
 
-static func is_material(item_id: String) -> bool:
-	return str(get_item(item_id).get("type", "")) == "material"
-
-
-## Materials that drop after a won hunt in this stage (drops_in in the item data).
-static func stage_materials(stage_id: String) -> Array[String]:
-	_ensure_loaded()
-	var found: Array[String] = []
-	if stage_id.is_empty():
-		return found
-	for item_id in _order:
-		var stages: Variant = _items[item_id].get("drops_in", [])
-		if str(_items[item_id].get("type", "")) == "material" and stages is Array and (stages as Array).has(stage_id):
-			found.append(item_id)
-	return found
-
-
 static func is_equipment(item_id: String) -> bool:
 	return not str(get_item(item_id).get("slot", "")).is_empty()
 

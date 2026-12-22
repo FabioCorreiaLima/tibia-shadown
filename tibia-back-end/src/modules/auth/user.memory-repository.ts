@@ -1,11 +1,17 @@
+import { snapshotOf } from "../../database/snapshot.js";
+import type { Snapshottable } from "../../database/unit-of-work.js";
 import type { NewUser, UserRecord } from "./auth.types.js";
 import type { UserRepository } from "./user.repository.js";
 
 /** In-memory version for tests and for running without a database. */
-export class InMemoryUserRepository implements UserRepository {
+export class InMemoryUserRepository implements UserRepository, Snapshottable {
   readonly users: UserRecord[] = [];
   private nextUserId = 1;
   private nextAccountId = 1;
+
+  snapshot() {
+    return snapshotOf(this.users);
+  }
 
   async findByEmail(email: string): Promise<UserRecord | null> {
     return this.users.find((u) => u.email.toLowerCase() === email.toLowerCase()) ?? null;

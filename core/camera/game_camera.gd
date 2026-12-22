@@ -14,7 +14,7 @@ const PORTRAIT_RATIO := 1.2
 ## Screen pixels kept free above the map, so the panels at the top of the
 ## screen never cover the player at the map's upper edge.
 const TOP_PANEL_HEIGHT := 150.0
-var target_position = Vector2.ZERO
+var target_position := Vector2.ZERO
 var _bounds := Rect2()
 
 func _ready() -> void:
@@ -57,8 +57,8 @@ func _process(delta: float) -> void:
 	acquire_target()
 	global_position = global_position.lerp(target_position, 1.0 - exp(-delta * SMOOTHNESS))
 	
-func acquire_target():
-	var player_nodes = get_tree().get_nodes_in_group('player')
+func acquire_target() -> void:
+	var player_nodes := get_tree().get_nodes_in_group(Groups.PLAYER)
 	if player_nodes.size() > 0:
-		var player = player_nodes[0] as Node2D
+		var player := player_nodes[0] as Node2D
 		target_position = player.global_position

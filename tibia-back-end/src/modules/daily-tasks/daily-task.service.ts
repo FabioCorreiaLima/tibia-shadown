@@ -1,6 +1,8 @@
-import { createHash } from "node:crypto";
+import type { UnitOfWork } from "../../database/unit-of-work.js";
+import { dailyOrder } from "../../shared/daily-pick.js";
 import { AppError, NotFoundError } from "../../shared/errors.js";
 import type { PlayerService } from "../players/player.service.js";
+import type { Player } from "../players/player.types.js";
 import type { GemService } from "../gems/gem.service.js";
 import type { StageRunResult } from "../stages/stage.repository.js";
 import type { DailyTaskRepository } from "./daily-task.repository.js";
@@ -17,6 +19,8 @@ export class DailyTaskService {
     private readonly tasks: DailyTaskRepository,
     private readonly players: PlayerService,
     private readonly gems: GemService,
+    /** Marking a task as claimed and paying it are one transaction. */
+    private readonly uow: UnitOfWork,
     private readonly now: () => number = Date.now,
   ) {}
 
@@ -48,25 +52,24 @@ export class DailyTaskService {
     if (!progress) throw new AppError("This task is not one of today's", 422, "TASK_NOT_TODAY");
     if (progress.claimed) throw new AppError("This task was already claimed", 409, "TASK_CLAIMED");
     if (progress.progress < definition.target) throw new AppError("This task is not finished yet", 422, "TASK_NOT_DONE");
-    if (!(await this.tasks.claim(playerId, day, key))) {
-      throw new AppError("This task was already claimed", 409, "TASK_CLAIMED");
-    }
-    const reward = await this.gems.rewardDailyTask(playerId, `${day}:${key}`, definition.rewardGems);
+    const reward = await this.uow.run(async () => {
+      if (!(await this.tasks.claim(playerId, day, key))) {
+        throw new AppError("This task was already claimed", 409, "TASK_CLAIMED");
+      }
+      return this.gems.reward(playerId, definition.rewardGems, "daily_task", `${day}:${key}`);
+    });
     return { key, gained: reward.gained, gems: reward.balance };
   }
 
-  /** Counts a finished run toward the day's tasks. Never fails the run itself. */
-  async recordRun(accountId: number, playerId: number, result: StageRunResult) {
-    try {
-      const player = await this.players.getOwned(accountId, playerId);
-      const day = this.today();
-      await this.ensureDrawn(playerId, player.level, day);
-      await this.tasks.addProgress(playerId, day, "runs", 1);
-      if (result.kills > 0) await this.tasks.addProgress(playerId, day, "kills", result.kills);
-      if (result.cleared) await this.tasks.addProgress(playerId, day, "clears", 1);
-    } catch {
-      // The run is already saved; a missed count only costs this run's progress.
-    }
+  /** Counts a finished run toward the day's tasks. */
+  async recordRun(player: Player, result: StageRunResult) {
+    const day = this.today();
+    await this.uow.run(async () => {
+      await this.ensureDrawn(player.id, player.level, day);
+      await this.tasks.addProgress(player.id, day, "runs", 1);
+      if (result.kills > 0) await this.tasks.addProgress(player.id, day, "kills", result.kills);
+      if (result.cleared) await this.tasks.addProgress(player.id, day, "clears", 1);
+    });
   }
 
   /** The day's date (YYYY-MM-DD) in the game's time zone. */
@@ -83,11 +86,7 @@ export class DailyTaskService {
     if (drawn.length > 0) return drawn;
     const pool = (await this.tasks.definitions()).filter((d) => d.minLevel <= level);
     // Same character and day always draw the same tasks; another day draws others.
-    const order = (key: string) => createHash("sha256").update(`${day}:${playerId}:${key}`).digest("hex");
-    const picked = pool.map((d) => ({ key: d.key, rank: order(d.key) }))
-      .sort((a, b) => a.rank.localeCompare(b.rank))
-      .slice(0, DAILY_TASK_RULES.perDay)
-      .map((d) => d.key);
+    const picked = dailyOrder(pool, `${day}:${playerId}`, (d) => d.key).slice(0, DAILY_TASK_RULES.perDay).map((d) => d.key);
     await this.tasks.draw(playerId, day, picked);
     drawn = await this.tasks.day(playerId, day);
     return drawn;

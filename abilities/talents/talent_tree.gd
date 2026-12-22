@@ -48,14 +48,6 @@ static func spent_points(spent: Array) -> int:
 	return total
 
 
-static func children_of(node_id: String) -> Array:
-	var out: Array = []
-	for n in nodes():
-		if str(n["parent"]) == node_id:
-			out.append(n)
-	return out
-
-
 ## Why a node can't be taken now, or "" when it can.
 static func block_reason(node_id: String, spent: Array, level: int) -> String:
 	var n := get_node_def(node_id)

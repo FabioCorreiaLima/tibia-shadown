@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://b77mhupv1haof"]
+[gd_scene load_steps=11 format=3 uid="uid://b77mhupv1haof"]
 
 [ext_resource type="PackedScene" uid="uid://b7q446vpryiir" path="res://managers/experience_manager.tscn" id="1_11hov"]
 [ext_resource type="PackedScene" uid="uid://dermboxi5ld4" path="res://entities/player/scenes/player.tscn" id="1_gavi6"]
@@ -8,8 +8,6 @@
 [ext_resource type="PackedScene" uid="uid://7cd586fgw8tr" path="res://core/camera/game_camera.tscn" id="1_v5cwt"]
 [ext_resource type="PackedScene" uid="uid://fnic0d2ck04a" path="res://managers/arena_time_manager.tscn" id="1_wq8vl"]
 [ext_resource type="PackedScene" uid="uid://db5t6gqtfj2wd" path="res://ui/scenes/end_screen.tscn" id="2_2d85d"]
-[ext_resource type="PackedScene" uid="uid://brmpb23qmsgks" path="res://ui/scenes/experience_bar.tscn" id="3_2fgjv"]
-[ext_resource type="PackedScene" uid="uid://bwme5dww0vuv5" path="res://ui/scenes/arena_time_ui.tscn" id="5_ee817"]
 [ext_resource type="PackedScene" uid="uid://3at5o01vqjdb" path="res://managers/upgrade_manager.tscn" id="6_ia88c"]
 [ext_resource type="PackedScene" path="res://ui/scenes/game_hud.tscn" id="7_gamehud"]
 
@@ -17,12 +15,6 @@
 script = ExtResource("1_rmc4a")
 end_screen_scene = ExtResource("2_2d85d")
 game_hud_scene = ExtResource("7_gamehud")
-
-[node name="ExperienceBar" parent="." node_paths=PackedStringArray("experience_manager") instance=ExtResource("3_2fgjv")]
-experience_manager = NodePath("../ExperienceManager")
-
-[node name="ArenaTimeUI" parent="." node_paths=PackedStringArray("arena_time_manager") instance=ExtResource("5_ee817")]
-arena_time_manager = NodePath("../ArenaTimeManager")
 
 [node name="GameCamera" parent="." instance=ExtResource("1_v5cwt")]
 zoom_vector = Vector2(1.3, 1.3)

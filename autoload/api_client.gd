@@ -5,8 +5,6 @@ extends Node
 ## through the server: the account, the characters and the save all live
 ## in the remote database, and the local save is just a copy of it.
 
-signal logged_in(user: Dictionary)
-signal logged_out
 signal sync_failed(message: String)
 ## The active character's gems, as the server counts them.
 signal gems_changed(gems: int)
@@ -27,6 +25,11 @@ const CONFIG_PATH := "user://api.cfg"
 const DEFAULT_BASE_URL := "https://tibia-back-end.onrender.com"
 const TIMEOUT_SECONDS := 8.0
 const SAVE_DEBOUNCE_SECONDS := 2.0
+## Wait before sending again a save the server did not take.
+const SAVE_RETRY_SECONDS := 15.0
+const LOGIN_SCENE := "res://ui/scenes/LoginScreen.tscn"
+## Code of an answer that came after the player picked another character.
+const OTHER_CHARACTER := "OTHER_CHARACTER"
 
 ## Vocation name on the server for each class id in the game.
 const CLASS_TO_VOCATION := {
@@ -44,9 +47,16 @@ var active_player: Dictionary = {}
 ## True when the last call could not reach the server.
 var offline := false
 
+## The session ended by itself; the login screen tells the player and clears it.
+var session_ended := false
+## The server's save is already loaded, so changes made here may be sent.
+var save_synced := false
+
 var _save_timer: Timer
-var _vocations_by_name: Dictionary = {}
-var _run: Dictionary = {}
+## Grows each time another character is picked, to know late answers.
+var _character_turn := 0
+## The hunt the server is timing over HTTP: {stage_id, run_id}; empty when none.
+var stage_run: Dictionary = {}
 ## Gems of the active character, read from the server; -1 until known.
 var gems := -1
 ## Gold lives on the server; -1 until the first answer.
@@ -60,16 +70,14 @@ var revive_cost := 15
 var daily_creature: Dictionary = {}
 ## Last answer of GET /events: {active: [...], upcoming: [...]}, each with title, description and when.
 var timed_events: Dictionary = {}
-var _daily_creature_day := ""
 ## Danger levels: what the server allows per stage and the level of the trip
 ## being played (0 = normal). The rules mirror the server's DANGER_RULES.
 var danger_rules := {"maxLevel": 5, "monsterHealthPerLevel": 0.3, "monsterDamagePerLevel": 0.15, "experiencePerLevel": 0.25, "gemsPerLevel": 2}
 var danger_unlocked: Dictionary = {}
 var current_danger := 0
 ## Idle training from the server: {training, elapsedSeconds, experienceReady,
-## rules}. _idle_training_read_at is when it was read, to count on locally.
+## rules}.
 var idle_training: Dictionary = {}
-var _idle_training_read_at := 0.0
 ## Today's boss for the active character: {day, bonusGems, stage: {id, title,
 ## levelRequired} or null, claimed}. Empty until known.
 var daily_boss: Dictionary = {}
@@ -87,9 +95,6 @@ var owned_outfits: Array = ["aventureiro"]
 var worn_outfit: String = ""
 ## The item (key) each running enchantment is on; its bonus counts only while worn.
 var enchantment_items: Dictionary = {}
-## Bag changes go to the server one at a time, in the order they were made here.
-var _items_busy := false
-var _items_queue: Array = []
 var forge_rules := {"maxTier": 5, "costs": [300, 600, 1200, 2000, 3000], "chances": [100, 85, 70, 55, 40], "bonusPerTier": 0.1}
 
 
@@ -98,13 +103,10 @@ func _ready() -> void:
 	_save_timer = Timer.new()
 	_save_timer.one_shot = true
 	_save_timer.wait_time = SAVE_DEBOUNCE_SECONDS
-	_save_timer.timeout.connect(_push_state_now)
+	_save_timer.timeout.connect(push_state_now)
 	add_child(_save_timer)
-	if DataPersistenceManager != null:
-		DataPersistenceManager.player_data_saved.connect(_on_local_save)
-	var network := get_node_or_null("/root/NetworkManager")
-	if network != null and network.has_signal("gems_updated"):
-		network.gems_updated.connect(_set_gems)
+	SaveManager.saved.connect(_on_local_save)
+	NetworkManager.gems_updated.connect(set_gems)
 
 
 func is_logged_in() -> bool:
@@ -161,31 +163,56 @@ func class_for_player(player: Dictionary) -> String:
 	return await _account_api.class_for_player(player)
 
 
-func _vocation_id_for(class_id: String) -> int:
-	return await _account_api._vocation_id_for(class_id)
-
-
+## Makes this the character being played. The save of the one before is sent
+## first and its connection to the town closed, so nothing of it lands here.
 func select_player(player: Dictionary) -> void:
+	_leave_active_player()
 	active_player = player
-	set_forge({"upgrades": []})
-	set_enchantments({"active": []})
-	owned_outfits = ["aventureiro"]
 	worn_outfit = str(player.get("outfitName", ""))
 	refresh_outfits()
-	_set_gems(-1)
 	refresh_gems()
-	gold_wallet = {}
-	_set_gold(-1)
 	refresh_gold()
 	refresh_items()
 
 
 func logout() -> void:
+	_leave_active_player()
 	token = ""
 	user = {}
+
+
+## The server no longer takes this token: back to the login screen, which
+## says why.
+func expire_session() -> void:
+	if not is_logged_in():
+		return
+	logout()
+	session_ended = true
+	get_tree().paused = false
+	get_tree().change_scene_to_file.call_deferred(LOGIN_SCENE)
+
+
+func _leave_active_player() -> void:
+	if not _save_timer.is_stopped():
+		_save_timer.stop()
+		push_state_now()
+	NetworkManager.leave()
+	_items_api.forget_queue()
+	_character_turn += 1
 	active_player = {}
-	_set_gems(-1)
-	logged_out.emit()
+	save_synced = false
+	stage_run = {}
+	danger_unlocked = {}
+	current_danger = 0
+	owned_outfits = ["aventureiro"]
+	worn_outfit = ""
+	gold_wallet = {}
+	set_forge({})
+	set_enchantments({})
+	set_idle_training({})
+	set_daily_boss({})
+	set_gems(-1)
+	set_gold(-1)
 
 
 # --- Characters -------------------------------------------------------------
@@ -203,18 +230,10 @@ func sync_active_player(class_id: String = "") -> Dictionary:
 	return await _character_api.sync_active_player(class_id)
 
 
-func _prepare_class(class_id: String) -> void:
-	_character_api._prepare_class(class_id)
-
-
 ## The server is what grows a character's level. The save may show more (from
 ## before the server counted experience), but it never stays below the server.
 func apply_server_level(level: int, experience: int) -> void:
 	_character_api.apply_server_level(level, experience)
-
-
-func _adopt_server_level(class_id: String) -> void:
-	_character_api._adopt_server_level(class_id)
 
 
 ## Asks the server to start timing a stage run. The server keeps the clock,
@@ -234,8 +253,9 @@ func report_stage_run(stage_id: String, cleared: bool, kills: int = 0) -> Dictio
 	return await _character_api.report_stage_run(stage_id, cleared, kills)
 
 
-func _push_state_now() -> Dictionary:
-	return await _character_api._push_state_now()
+## Sends the save now instead of waiting for the pause after the last change.
+func push_state_now() -> Dictionary:
+	return await _character_api.push_state_now()
 
 
 # --- Creature of the day ---------------------------------------------------
@@ -284,10 +304,6 @@ func set_daily_boss(data: Dictionary) -> void:
 func daily_boss_stage_id() -> String:
 	return _daily_content_api.daily_boss_stage_id()
 
-
-# --- Timed events ----------------------------------------------------------
-
-# --- Daily boss --------------------------------------------------------------
 
 # --- Forge -------------------------------------------------------------------
 
@@ -473,10 +489,6 @@ func enchantment_bonuses() -> Dictionary:
 	return _enchantments_api.enchantment_bonuses()
 
 
-func _enchanted_item_worn(kind: String, slot: String) -> bool:
-	return _enchantments_api._enchanted_item_worn(kind, slot)
-
-
 # --- Idle training -----------------------------------------------------------
 
 var _idle_training_api := IdleTrainingApi.new(self)
@@ -582,8 +594,8 @@ func set_gold_wallet(data: Dictionary) -> void:
 	_wallet_api.set_gold_wallet(data)
 
 
-func daily_gold_available() -> bool:
-	return _wallet_api.daily_gold_available()
+func daily_gold_taken() -> bool:
+	return _wallet_api.daily_gold_taken()
 
 
 func claim_daily_gold() -> Dictionary:
@@ -600,7 +612,7 @@ func shop_sell(item_key: String, quantity: int = 1) -> Dictionary:
 	return await _wallet_api.shop_sell(item_key, quantity)
 
 
-func _set_gems(value: int) -> void:
+func set_gems(value: int) -> void:
 	if value == gems:
 		return
 	gems = value
@@ -612,7 +624,7 @@ func _set_gems(value: int) -> void:
 # server for every change: merchant purchases and sales, the daily prize, the
 # forge, enchantments and guild founding.
 
-func _set_gold(value: int) -> void:
+func set_gold(value: int) -> void:
 	if value == gold:
 		return
 	gold = value
@@ -642,8 +654,9 @@ func items_action(action: String, body: Dictionary) -> void:
 	await _items_api.items_action(action, body)
 
 
-func _items_idle() -> void:
-	await _items_api._items_idle()
+## Waits until no bag change is on its way to the server.
+func items_idle() -> void:
+	await _items_api.items_idle()
 
 
 # --- Low level --------------------------------------------------------------
@@ -652,24 +665,41 @@ func request(method: String, path: String, body: Variant = null, with_auth: bool
 	var auth := token if with_auth and is_logged_in() else ""
 	var result: Dictionary = await ApiHttp.send(self, base_url.trim_suffix("/") + path, method, body, auth, TIMEOUT_SECONDS)
 	offline = int(result.get("status", 0)) == 0
+	if int(result.get("status", 0)) == 401 and not auth.is_empty() and auth == token:
+		expire_session()
 	return result
 
 
-func _apply_session(result: Dictionary) -> void:
+## A call about the active character: path comes after /players/:id. Without a
+## character it answers offline_message and nothing is sent.
+func player_request(method: String, path: String, body: Variant = null, offline_message: String = "Offline") -> Dictionary:
+	if not has_active_player():
+		return fail(0, offline_message)
+	var played := _character_turn
+	var result: Dictionary = await request(method, "/players/%d%s" % [int(active_player.id), path], body)
+	# A late answer about the character left behind must not touch this one.
+	return result if played == _character_turn else fail(0, ErrorText.GENERIC, OTHER_CHARACTER)
+
+
+func apply_session(result: Dictionary) -> void:
 	if result.ok and result.data is Dictionary:
 		token = str(result.data.get("token", ""))
 		user = result.data.get("user", {})
-		active_player = {}
-		logged_in.emit(user)
 
 
+## Sends a while after the first change, so steady changes still get through.
 func _on_local_save() -> void:
-	if has_active_player():
-		_save_timer.start()
+	if has_active_player() and save_synced and _save_timer.is_stopped():
+		_save_timer.start(SAVE_DEBOUNCE_SECONDS)
 
 
-func _fail(status: int, message: String) -> Dictionary:
-	return ApiHttp.fail(status, message)
+func retry_save_later() -> void:
+	if has_active_player() and _save_timer.is_stopped():
+		_save_timer.start(SAVE_RETRY_SECONDS)
+
+
+func fail(status: int, message: String, code: String = "") -> Dictionary:
+	return ApiHttp.fail(status, message, code)
 
 
 func _load_config() -> void:
@@ -680,4 +710,17 @@ func _load_config() -> void:
 		base_url = from_settings
 	var cfg := ConfigFile.new()
 	if cfg.load(CONFIG_PATH) == OK:
-		base_url = str(cfg.get_value("api", "base_url", base_url))
+		var chosen := str(cfg.get_value("api", "base_url", base_url))
+		if is_safe_url(chosen):
+			base_url = chosen
+		else:
+			push_warning("O endereço em api.cfg precisa ser https (ou deste computador).")
+
+
+## The password and the token travel in the calls, so only https will do,
+## except for a server on this computer.
+static func is_safe_url(url: String) -> bool:
+	if url.begins_with("https://"):
+		return true
+	var host := url.trim_prefix("http://").get_slice("/", 0).get_slice(":", 0)
+	return url.begins_with("http://") and host in ["localhost", "127.0.0.1"]

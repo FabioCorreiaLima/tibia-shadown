@@ -1,4 +1,5 @@
-import type { Transaction, UnitOfWork } from "../../database/unit-of-work.js";
+import { createHash } from "node:crypto";
+import type { UnitOfWork } from "../../database/unit-of-work.js";
 import { ConflictError, ForbiddenError, UnauthorizedError } from "../../shared/errors.js";
 import type { PasswordHasher } from "../../shared/security/django-password.js";
 import type { Session, UserRecord } from "./auth.types.js";
@@ -11,10 +12,34 @@ export interface RegisterInput {
 }
 
 /** Extra work that must happen in the same transaction as the new account. */
-export type WithNewAccount<T> = (accountId: number, tx: Transaction) => Promise<T>;
+export type WithNewAccount<T> = (accountId: number) => Promise<T>;
+
+/** What a login token carries. */
+export interface SessionClaims {
+  sub: string;
+  accountId: number;
+  /** Changes with the password, so a new password ends every older login. */
+  pwd: string;
+}
+
+/** A login that just worked, with what its token has to carry. */
+export interface SignedIn {
+  session: Session;
+  claims: SessionClaims;
+}
+
+/** How long a session is trusted before its user is read again; bans and passwords changed on the site take at most this. */
+const RECHECK_MS = 30_000;
+const MAX_CHECKED = 10_000;
 
 /** Login and sign-up rules. Knows nothing about HTTP or SQL. */
 export class AuthService {
+  /** Goes up on every `forget`, so a read that began before it is not kept. */
+  private forgotten = 0;
+  private readonly checked = new Map<number, { user: UserRecord | null; until: number }>();
+  /** Compared against when the e-mail has no account, so both answers take the same time. */
+  private dummyHash: Promise<string> | null = null;
+
   constructor(
     private readonly users: UserRepository,
     private readonly hasher: PasswordHasher,
@@ -22,8 +47,8 @@ export class AuthService {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
-  async register(input: RegisterInput): Promise<Session> {
-    return (await this.registerWith(input)).session;
+  register(input: RegisterInput): Promise<SignedIn> {
+    return this.registerWith(input);
   }
 
   /**
@@ -31,29 +56,31 @@ export class AuthService {
    * example the first character) in the same transaction, so a failure
    * leaves nothing half made.
    */
-  async registerWith<T>(input: RegisterInput, withAccount?: WithNewAccount<T>): Promise<{ session: Session; extra?: T }> {
+  async registerWith<T>(input: RegisterInput, withAccount?: WithNewAccount<T>): Promise<SignedIn & { extra?: T }> {
     if (await this.users.findByEmail(input.email)) {
       throw new ConflictError("This email already has an account");
     }
     const passwordHash = await this.hasher.hash(input.password);
-    const { userId, accountId, extra } = await this.uow.run(async (tx) => {
-      const userId = await this.users.createUser({ email: input.email, passwordHash, firstName: input.name }, tx);
-      const accountId = await this.users.createAccount(userId, tx);
-      const extra = withAccount ? await withAccount(accountId, tx) : undefined;
+    const { userId, accountId, extra } = await this.uow.run(async () => {
+      const userId = await this.users.createUser({ email: input.email, passwordHash, firstName: input.name });
+      const accountId = await this.users.createAccount(userId);
+      const extra = withAccount ? await withAccount(accountId) : undefined;
       return { userId, accountId, extra };
     });
-    return { session: { userId, accountId, email: input.email, name: input.name }, extra };
+    return { ...signedIn({ userId, accountId, email: input.email, name: input.name }, passwordHash), extra };
   }
 
-  async login(email: string, password: string): Promise<Session> {
+  async login(email: string, password: string): Promise<SignedIn> {
     const user = await this.users.findByEmail(email);
     // Same message for a wrong email and a wrong password, so emails can't be probed.
-    if (!user || !(await this.hasher.verify(password, user.passwordHash))) {
+    const passwordHash = user?.passwordHash ?? (await (this.dummyHash ??= this.hasher.hash("no such account")));
+    if (!(await this.hasher.verify(password, passwordHash)) || !user) {
       throw new UnauthorizedError("Wrong email or password");
     }
     this.assertCanPlay(user);
     await this.users.touchLastLogin(user.id);
-    return this.toSession(user);
+    // Marked with the password that was checked, even if it changed meanwhile.
+    return signedIn(this.toSession(user), passwordHash);
   }
 
   async me(userId: number): Promise<Session> {
@@ -61,6 +88,35 @@ export class AuthService {
     if (!user) throw new UnauthorizedError("Account no longer exists");
     this.assertCanPlay(user);
     return this.toSession(user);
+  }
+
+  /** Throws unless this token's user still exists, may play and has the same password as when it was issued. */
+  async assertSession(claims: SessionClaims): Promise<void> {
+    const user = await this.checkedUser(Number(claims.sub));
+    if (!user || user.accountId !== claims.accountId || passwordMark(user.passwordHash) !== claims.pwd) {
+      throw new UnauthorizedError("Sign in again");
+    }
+    this.assertCanPlay(user);
+  }
+
+  /** Reads this user again on the next request, after a change made here. */
+  forget(userId: number) {
+    this.forgotten++;
+    this.checked.delete(userId);
+  }
+
+  private async checkedUser(userId: number): Promise<UserRecord | null> {
+    const now = this.now().getTime();
+    const known = this.checked.get(userId);
+    if (known && known.until > now) return known.user;
+    const before = this.forgotten;
+    const user = await this.users.findById(userId);
+    if (before !== this.forgotten) return this.checkedUser(userId);
+    // Oldest first out, so the memory used never grows past the cap.
+    this.checked.delete(userId);
+    if (this.checked.size >= MAX_CHECKED) this.checked.delete(this.checked.keys().next().value!);
+    this.checked.set(userId, { user, until: now + RECHECK_MS });
+    return user;
   }
 
   private assertCanPlay(user: UserRecord): void {
@@ -74,4 +130,12 @@ export class AuthService {
   private toSession(user: UserRecord): Session {
     return { userId: user.id, accountId: user.accountId!, email: user.email, name: user.firstName };
   }
+}
+
+function signedIn(session: Session, passwordHash: string): SignedIn {
+  return { session, claims: { sub: String(session.userId), accountId: session.accountId, pwd: passwordMark(passwordHash) } };
+}
+
+function passwordMark(passwordHash: string): string {
+  return createHash("sha256").update(passwordHash).digest("base64url").slice(0, 16);
 }

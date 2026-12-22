@@ -9,39 +9,39 @@ extends Node2D
 var amount := 1.0
 
 
-func _ready():
+func _ready() -> void:
 	area_range.area_entered.connect(on_area_entered)
 	if amount > 1.0:
 		texture.modulate = Color(1.0, 0.85, 0.35)
 		texture.scale *= 1.25
 
-func tween_collect(percent: float, start_position: Vector2):
-	var player = get_tree().get_first_node_in_group('player')
+func tween_collect(percent: float, start_position: Vector2) -> void:
+	var player := get_tree().get_first_node_in_group(Groups.PLAYER) as Node2D
 	if player == null:
 		return
 	
 	
 	global_position = start_position.lerp(player.global_position, percent)
-	var direction_from_start = player.global_position - start_position
+	var direction_from_start := player.global_position - start_position
 	
-	var target_rotation = direction_from_start.angle() + deg_to_rad(90)
+	var target_rotation := direction_from_start.angle() + deg_to_rad(90)
 	rotation = lerp_angle(rotation, target_rotation, 1 - exp(-2 * get_process_delta_time()))
 
 
-func collect():
+func collect() -> void:
 	GameEvents.emit_experience_vial_collected(amount)
 	queue_free()
 
 
-func disable_collision():
+func disable_collision() -> void:
 	collision.disabled = true
 
 
-func on_area_entered(area: Area2D) -> void:
+func on_area_entered(_area: Area2D) -> void:
 	Callable(disable_collision).call_deferred()
 	Callable($ShadowComponent.queue_free).call_deferred()
 	
-	var tween = create_tween() 
+	var tween := create_tween() 
 	tween.set_parallel()
 	tween.tween_method(
 		tween_collect.bind(global_position),

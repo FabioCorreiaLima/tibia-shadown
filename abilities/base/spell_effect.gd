@@ -60,7 +60,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if spell_data == null or caster == null:
+	# The caster died with the spell still on its way.
+	if not is_instance_valid(caster):
+		queue_free()
 		return
 	_elapsed += delta
 	match spell_data.cast_type:

@@ -1,8 +1,8 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { currentUser, requireAuth } from "../../shared/http/auth.js";
-import type { Session } from "./auth.types.js";
-import type { AuthService } from "./auth.service.js";
+import { AttemptLimiter } from "../../shared/attempt-limiter.js";
+import type { AuthService, SignedIn } from "./auth.service.js";
 import type { PasswordResetService } from "./password-reset.service.js";
 import { CHARACTER_NAME } from "../players/player.routes.js";
 import type { PlayerService } from "../players/player.service.js";
@@ -52,10 +52,15 @@ export async function authRoutes(app: FastifyInstance, opts: AuthRouteOptions) {
   // Slows down password guessing: few tries per address, then 429 for a while.
   const limited = { config: { rateLimit: { max: opts.attemptsPer15Min, timeWindow: "15 minutes" } } };
 
-  const issue = (session: Session) => ({
-    token: app.jwt.sign({ sub: String(session.userId), accountId: session.accountId }),
-    user: session,
-  });
+  // And per e-mail, for guesses that come from many addresses.
+  const perEmail = (attempts: number) => new AttemptLimiter(attempts, 15 * 60_000);
+  // Far above what one address may try, so nobody keeps a player out with a few wrong passwords.
+  const logins = perEmail(100);
+  const forgets = perEmail(5);
+  const resets = perEmail(10);
+  const keyOf = (email: string) => email.toLowerCase();
+
+  const issue = ({ session, claims }: SignedIn) => ({ token: app.jwt.sign(claims), user: session });
 
   app.post("/auth/register", limited, async (request, reply) => {
     const body = registerBody.parse(request.body);
@@ -73,12 +78,12 @@ export async function authRoutes(app: FastifyInstance, opts: AuthRouteOptions) {
     // Name and vocation are checked before the account exists, so a taken
     // name doesn't leave an account with no character behind.
     await players.checkNew(character);
-    const { session, extra: playerId } = await opts.auth.registerWith(
+    const { extra: playerId, ...signedIn } = await opts.auth.registerWith(
       { email: body.email, password: body.password, name },
-      (accountId, tx) => players.insert(accountId, character, tx),
+      (accountId) => players.insert(accountId, character),
     );
-    const player: Player = await players.loadCreated(playerId!);
-    return reply.status(201).send({ ...issue(session), player });
+    const player: Player = await players.load(playerId!);
+    return reply.status(201).send({ ...issue(signedIn), player });
   });
 
   async function resolveVocation(c: { vocationId?: number; vocation?: string }): Promise<number> {
@@ -98,13 +103,17 @@ export async function authRoutes(app: FastifyInstance, opts: AuthRouteOptions) {
 
   app.post("/auth/login", limited, async (request) => {
     const body = credentials.parse(request.body);
-    return issue(await opts.auth.login(body.email, body.password));
+    logins.hit(keyOf(body.email));
+    const signedIn = await opts.auth.login(body.email, body.password);
+    logins.forget(keyOf(body.email));
+    return issue(signedIn);
   });
 
   // Always 202 for a valid address, whether or not it has an account.
   app.post("/auth/forgot-password", limited, async (request, reply) => {
     if (!opts.resets) throw new AppError("Password reset is not available here", 501, "NOT_AVAILABLE");
     const body = forgotBody.parse(request.body);
+    forgets.hit(keyOf(body.email));
     await opts.resets.request(body.email);
     return reply.status(202).send({ ok: true });
   });
@@ -112,7 +121,9 @@ export async function authRoutes(app: FastifyInstance, opts: AuthRouteOptions) {
   app.post("/auth/reset-password", limited, async (request) => {
     if (!opts.resets) throw new AppError("Password reset is not available here", 501, "NOT_AVAILABLE");
     const body = resetBody.parse(request.body);
+    resets.hit(keyOf(body.email));
     await opts.resets.reset(body.email, body.code, body.password);
+    logins.forget(keyOf(body.email));
     return { ok: true };
   });
 
