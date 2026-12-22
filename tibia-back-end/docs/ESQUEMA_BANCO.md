@@ -191,7 +191,7 @@ com a lista dos 51 monstros e 19 chefes do jogo e dos 6 do Inferno de Lich que f
 chefes. Em `home_locationmonster`, quem vive em cada fase; em `home_monsterloot`, o que cada
 um solta, pelas regras da 030. Desfazer: `migrations/undo/031_undo.sql`.
 
-**Migração 032** (conta de GM, ainda não aplicada no Neon): `account_type` passa de 1 para 4
+**Migração 032** (conta de GM, aplicada no Neon em 22/12/2026): `account_type` passa de 1 para 4
 numa única linha de `home_account`, a da conta do personagem Mestre Shadown. Desfazer:
 `migrations/undo/032_undo.sql`.
 

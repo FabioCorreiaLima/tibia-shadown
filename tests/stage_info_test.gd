@@ -24,6 +24,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# Nobody listens on this port, so the game finds no server.
+	root.get_node("ApiClient").base_url = "http://127.0.0.1:9"
 	change_scene_to_file("res://world/town/hub_world.tscn")
 	for i in 6:
 		await process_frame
@@ -80,7 +82,8 @@ func _check_window(town: Node) -> void:
 		return
 	# Nobody answers here: the window says so and still lists the creatures.
 	info_button.pressed.emit()
-	for i in 200:
+	var give_up := Time.get_ticks_msec() + 10000
+	while Time.get_ticks_msec() < give_up:
 		await process_frame
 		if town.find_child("Monsters", true, false) != null:
 			break
