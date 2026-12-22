@@ -16,7 +16,11 @@ export interface ChestRule {
   rarities: Readonly<Record<string, number>>;
 }
 
-/** The chests of the banker. Each opening gives gold, dust and one item the character's vocation can wear. */
+/**
+ * The chests of the banker. Each opening gives gold, dust and one piece of
+ * equipment of any vocation and level of the chest: what the character can't
+ * wear is for the players' market.
+ */
 export const CHEST_RULES = {
   /** Chance in percent that a boss leaves the key of its stage's chest, and what each danger level adds. */
   keyChance: 30,
@@ -43,13 +47,12 @@ export function keyOfStage(level: number): string {
   return (open.at(-1) ?? CHEST_RULES.chests.bronze!).key;
 }
 
-/** The equipment this chest can hold for a vocation. */
-export function chestItems(items: Record<string, ContentItem>, chest: ChestRule, vocation: string): string[] {
+/** The equipment this chest can hold. */
+export function chestItems(items: Record<string, ContentItem>, chest: ChestRule): string[] {
   const [low, high] = chest.itemLevels;
   return Object.keys(items).filter((id) => {
     const item = items[id]!;
     const level = item.level || 1;
-    return canHaveQuality(item)
-      && level >= low && level <= high && (item.vocations.length === 0 || item.vocations.includes(vocation));
+    return canHaveQuality(item) && level >= low && level <= high;
   });
 }

@@ -11,7 +11,7 @@ var _found: Dictionary = {}
 func open_chests() -> void:
 	_found = {}
 	_open_service("Chests", "Baús", "Banqueira Odete guarda baús que só a chave certa abre",
-		"Cada baú dá ouro, pó e um item que a sua vocação pode usar. As chaves caem dos chefes das fases.")
+		"Cada baú dá ouro, pó e um equipamento de qualquer vocação: o que você não usar, venda no mercado. As chaves caem dos chefes das fases.")
 	_load(ApiClient.refresh_chests, not ApiClient.chest_rules.is_empty())
 
 
