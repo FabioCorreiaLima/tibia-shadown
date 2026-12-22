@@ -1,6 +1,7 @@
 extends Node
 class_name StageSpellBook
-## The spells the player picked during one stage. Each pick teaches a spell
+## The spells the player picked during one stage, none at the start: until the
+## first pick the character only has the attack of the weapon. Each pick teaches a spell
 ## or raises its rank. Spells with stars (the list's power-ups, see
 ## SpellData.star_effects) go up one star per pick, star 5 at most; the others
 ## get more damage, a bigger area or a faster recharge. Learned spells are
@@ -47,9 +48,6 @@ func setup(player_node: Node2D) -> void:
 	caster.configure(empty, player as EntityBase, &"enemy", 420.0)
 	for spell in vocation_spells():
 		_source[spell.spell_name] = spell
-	var first := _starting_spell()
-	if first != null:
-		learn(first)
 
 
 ## Stops every spell this book started: the Exori rings and the caster's list.
@@ -95,17 +93,6 @@ func vocation_spells() -> Array[SpellData]:
 		if spell != null and spell.has_stars() and spell.level_required <= level:
 			out.append(spell)
 	return out
-
-
-func _starting_spell() -> SpellData:
-	# The first damage spell the vocation has, so every stage opens with one attack.
-	for spell in vocation_spells():
-		if spell.damage > 0.0 and spell.cast_type in [
-			SpellData.CastType.AREA, SpellData.CastType.TARGET,
-			SpellData.CastType.PROJECTILE, SpellData.CastType.WAVE,
-			SpellData.CastType.CHAIN, SpellData.CastType.GRENADE]:
-			return spell
-	return null
 
 
 func learn(spell: SpellData) -> void:

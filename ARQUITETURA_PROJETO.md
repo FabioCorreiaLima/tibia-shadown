@@ -215,9 +215,14 @@ toda magia de dano ganha os toques do elemento (`TOUCHES`: clarão na saída do 
 sobra no chão, marca em quem foi ferido; a marca é só visual, não muda a regra).
 `effects/pixel_effect.gd` toca as folhas; `effects/portal_effects.gd` cuida dos
 portais, do raio de quem viaja e da chegada dos chefes. A cor do portal de cada
-fase é a chave `"portal"` em `StageRegistry`. O ataque básico de cada vocação é a primeira magia da lista
-(`exori hur`, `exori san`, `exori vis`, `exori frigo`): um tiro em linha reta a
-cada 2 s.
+fase é a chave `"portal"` em `StageRegistry`.
+
+A fase começa sem nenhuma magia: o personagem só tem o ataque da arma
+(`abilities/scenes/bow_ability_controller/`), sozinho no inimigo mais perto. O
+cavaleiro golpeia de perto, o paladino solta uma flecha, o feiticeiro e o druida
+um tiro da varinha ou do cajado. As magias entram só quando o jogador escolhe
+uma carta. A primeira magia da lista (`exori hur`, `exori san`, `exori vis`,
+`exori frigo`) é um tiro em linha reta a cada 2 s.
 
 As magias de ataque vêm da lista `tools/content/data/tibia_spells.json` (Tibia
 Chronicles). Para mudar uma delas, edite o JSON ou as tabelas de

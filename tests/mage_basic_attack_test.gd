@@ -1,12 +1,11 @@
 extends SceneTree
-## The mages' basic attack stays a small cone of bolts toward the enemy: no
-## ring around the character and no field of bolts covering the screen.
+## The mages' basic attack is one bolt from the wand or rod at the nearest enemy,
+## which hurts it, and never something that looks like a spell.
 ##
 ## Run: godot --headless --path . --audio-driver Dummy --script res://tests/mage_basic_attack_test.gd
 ## Prints "MAGE_BASIC_ATTACK_TEST_PASSED" and exits 0 on success.
 
 const TOWN := "res://world/town/hub_world.tscn"
-const MAX_BOLTS := 12
 
 var _failures: Array[String] = []
 
@@ -43,29 +42,31 @@ func _check_class(class_id: String) -> void:
 	if controller == null:
 		_fail("%s: personagem sem o ataque básico" % class_id)
 		return
-	# Several shots in a row: every one of them has to stay small.
-	for _shot in 4:
-		controller._on_timer_timeout()
-		await _frames(1)
-	var spells := _mage_spells(town)
-	if spells.is_empty():
-		_fail("%s: o ataque básico não soltou nenhuma magia perto dos bonecos" % class_id)
-	for spell in spells:
-		if spell._ring_radius > 0.0:
-			_fail("%s: o ataque básico desenhou um círculo de %.0f px" % [class_id, spell._ring_radius])
-		if spell._impact_offsets.size() > MAX_BOLTS:
-			_fail("%s: o ataque básico soltou %d bolas de uma vez" % [class_id, spell._impact_offsets.size()])
-	for spell in spells:
-		spell.queue_free()
-	await _frames(2)
+	controller.timer.stop()
+	for bullet in _bullets(town):
+		bullet.queue_free()
+	await _frames(1)
+	var dummies: Array[Node] = get_nodes_in_group(&"training_dummy")
+	var before := _damage_of(dummies)
+	controller._on_timer_timeout()
+	var bullets := _bullets(town)
+	if bullets.size() != 1:
+		_fail("%s: o ataque básico soltou %d tiros de uma vez" % [class_id, bullets.size()])
+		return
+	var bolt := bullets[0].find_children("*", "AnimatedSprite2D", true, false)
+	if bolt.is_empty() or bullets[0].texture.visible:
+		_fail("%s: o tiro não tem o desenho da varinha" % class_id)
+	await create_timer(1.5).timeout
+	if _damage_of(dummies) <= before:
+		_fail("%s: o tiro não machucou ninguém" % class_id)
 
 
-func _mage_spells(from: Node) -> Array:
-	var found: Array = []
-	for node in from.find_children("*", "Node2D", true, false):
-		if node is MageIceSpell:
-			found.append(node)
-	return found
+func _damage_of(dummies: Array[Node]) -> float:
+	return dummies.reduce(func(sum: float, dummy: Node) -> float: return sum + dummy.recent_damage(), 0.0)
+
+
+func _bullets(from: Node) -> Array[Node]:
+	return from.find_children("*", "Bullet", true, false)
 
 
 func _fail(text: String) -> void:
