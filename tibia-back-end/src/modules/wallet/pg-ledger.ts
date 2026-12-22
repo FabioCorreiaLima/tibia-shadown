@@ -41,6 +41,8 @@ export class PgLedger<Reason extends string> implements Ledger<Reason> {
   /** One locked read-check-write on the row that holds the balance, so two requests can't spend the same money. */
   private change(playerId: number, amount: number, reason: Reason, ref: string | null): Promise<LedgerChange> {
     return this.db.transaction(async (client) => {
+      // The character first, then the account or the bag: the order every change follows, so none waits in a circle.
+      await client.query("select 1 from home_player where id = $1 for no key update", [playerId]);
       const { rows } = await client.query<{ holder: number; balance: number }>(this.wallet.select(true), [playerId]);
       const row = rows[0];
       if (!row) return { done: false, repeated: false, balance: 0 };

@@ -44,7 +44,7 @@ describe("stage runs", () => {
   it("show the same drops when the character walks out and in again", async () => {
     const t = await start();
     const first = await t.stages.enterOnline(t.accountId, t.id, "dark_forest");
-    await t.stages.leaveRun(t.id);
+    await t.stages.leaveRun(t.id, first.runId);
     const second = await t.stages.enterOnline(t.accountId, t.id, "dark_forest");
     expect(second.loot).toEqual(first.loot);
     now += 310_000;

@@ -97,11 +97,11 @@ export class PgPlayerRepository implements PlayerRepository {
   }
 
   async lock(playerId: number): Promise<void> {
-    await this.db.query("select 1 from home_player where id = $1 for update", [playerId]);
+    await this.db.query("select 1 from home_player where id = $1 for no key update", [playerId]);
   }
 
   async lockAccount(accountId: number): Promise<void> {
-    await this.db.query("select 1 from home_account where id = $1 for update", [accountId]);
+    await this.db.query("select 1 from home_account where id = $1 for no key update", [accountId]);
   }
 
   async nameExists(name: string): Promise<boolean> {

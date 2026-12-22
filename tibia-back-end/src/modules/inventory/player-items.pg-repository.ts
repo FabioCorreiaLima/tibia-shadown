@@ -99,6 +99,8 @@ export class PgPlayerItemsRepository implements PlayerItemsRepository {
 
   update<T>(playerId: number, change: (items: PlayerItems) => T) {
     return this.db.transaction(async (client) => {
+      // The character before the bag, the same order as when gold moves with it.
+      await client.query("select 1 from home_player where id = $1 for no key update", [playerId]);
       const h = await holders(client, playerId, true);
       const items = await read(client, h);
       const before = JSON.stringify(items);

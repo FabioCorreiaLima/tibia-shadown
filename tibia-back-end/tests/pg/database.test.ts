@@ -199,6 +199,31 @@ describe.skipIf(!SERVER)("with a real database", () => {
     expect(spent.rows[0]!.left).toBe(5_000 + spent.rows[0]!.total);
   });
 
+  it("never makes the changes of one character wait on each other in a circle", async () => {
+    const p = await newPlayer();
+    await setGold(p.id, 50_000);
+    await setGems(p.id, 1_000);
+    const merchants = (await call(p.token, "GET", "/content")).body.merchants as Record<string, { items: string[] }>;
+    const prices = await db.query<{ game_key: string }>(
+      "select game_key from home_item where game_key = any($1) and price_to_sell > 0 and price_to_buy between 1 and 100 and stackable limit 1",
+      [Object.values(merchants).flatMap((m) => m.items)]);
+    const item = prices.rows[0]!.game_key;
+    const buy = () => call(p.token, "POST", `/players/${p.id}/shop/buy`, { item, quantity: 2 });
+    const sell = () => call(p.token, "POST", `/players/${p.id}/shop/sell`, { item, quantity: 1 });
+    expect((await buy()).status).toBe(200);
+    for (let round = 0; round < 6; round++) {
+      const { body: run } = await call(p.token, "POST", `/players/${p.id}/stages/dark_forest/start`, {});
+      await db.query("update home_activepvecombat set start_time = start_time - interval '310 seconds' where run_id = $1", [run.runId]);
+      const all = await Promise.all([
+        call(p.token, "POST", `/players/${p.id}/stages/dark_forest/runs`, { runId: run.runId, cleared: true, kills: 20 }).then((r) => r.status),
+        services.gems.reward(p.id, 5, "raid", `raid:test:${round}`).then((r) => r.gained),
+        services.gems.spendRevive(p.id, randomUUID()).then((r) => r.spent),
+        buy().then((r) => r.status), sell().then((r) => r.status), buy().then((r) => r.status), sell().then((r) => r.status),
+      ]);
+      expect(all).toEqual([201, 5, GEM_RULES.revive, 200, 200, 200, 200]);
+    }
+  });
+
   it("fights a ranked duel and puts both in the season", async () => {
     const [a, b] = [await newPlayer("Knight"), await newPlayer("Sorcerer")];
     const duel = await services.duels!.fight(a.id, b.id);

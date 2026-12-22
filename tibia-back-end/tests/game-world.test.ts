@@ -93,6 +93,26 @@ describe("game world", () => {
     expect(stopped).toBe(true);
   });
 
+  it("keeps the run of who disconnects, and never shows them in town again", async () => {
+    let finish = () => {};
+    let left = 0;
+    const { world, a, b } = town({
+      enterOnline: async () => ({ runId: "r", loot: {} }) as never,
+      finishRun: () => new Promise((resolve) => { finish = () => resolve({ experience: { level: 1 } } as never); }),
+      leaveRun: async () => { left++; },
+    });
+    await world.handle(1, { t: "enter_stage", stageId: "dark_forest", danger: 0 });
+    const result = world.handle(1, { t: "stage_result", cleared: true, kills: 1 });
+    const leave = world.handle(1, { t: "leave_stage" });
+    await new Promise((r) => setTimeout(r));
+    world.leave(1, a);
+    b.got.length = 0;
+    finish();
+    await Promise.all([result, leave]);
+    expect(b.got).toEqual([]);
+    expect(left).toBe(0);
+  });
+
   it("slows down who keeps entering and leaving a stage", async () => {
     let entries = 0;
     const { world, a } = town({

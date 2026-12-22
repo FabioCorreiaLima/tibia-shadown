@@ -6,9 +6,14 @@ const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const TOWN_SCENE := "res://world/town/hub_world.tscn"
 ## How long the online world may take to record the hunt.
 const RECORD_SECONDS := 12.0
+## Tries over HTTP, and the wait between them, when the online world did not record it.
+const TRIES := 3
+const RETRY_SECONDS := 2.0
 
 var _defeated := false
 var _recorded := false
+## True once the online world said it could not record the hunt.
+var _refused := false
 ## The loot, or how the recording of the hunt is going.
 var _loot_box: VBoxContainer
 
@@ -52,16 +57,38 @@ func _report_run() -> void:
 	# Online, the server measures the run itself; this only says how it ended.
 	if NetworkManager.report_stage_result(cleared, GameEvents.stage_kills):
 		NetworkManager.stage_recorded.connect(_on_stage_recorded, CONNECT_ONE_SHOT)
-		await get_tree().create_timer(RECORD_SECONDS).timeout
-		if not _recorded:
-			_say("O servidor não confirmou a caçada. Confira a mochila na cidade.")
-		return
-	# The connection dropped during the hunt: use the run opened with the stage.
-	var result: Dictionary = await ApiClient.report_stage_run(stage_id, cleared, GameEvents.stage_kills)
+		NetworkManager.server_error.connect(_on_server_error, CONNECT_ONE_SHOT)
+		var deadline := Time.get_ticks_msec() + int(RECORD_SECONDS * 1000.0)
+		while not _recorded and not _refused and NetworkManager.is_online() and Time.get_ticks_msec() < deadline:
+			await get_tree().create_timer(0.2).timeout
+		if _recorded:
+			return
+	await _report_over_http(stage_id, cleared)
+
+
+## The online world did not record the hunt: send the same run, opened with the
+## stage, over HTTP. The server pays it once, whichever way it arrives.
+func _report_over_http(stage_id: String, cleared: bool) -> void:
+	var result: Dictionary = {}
+	for attempt in TRIES:
+		if attempt > 0:
+			await get_tree().create_timer(RETRY_SECONDS).timeout
+		result = await ApiClient.report_stage_run(stage_id, cleared, GameEvents.stage_kills)
+		# The answer of the online world may still arrive while this waits.
+		if _recorded:
+			return
+		if result.ok or (int(result.status) > 0 and int(result.status) < 500):
+			break
 	if result.ok and result.data is Dictionary:
 		_on_stage_recorded(result.data)
+	elif str(result.code) == "RUN_NOT_OPEN":
+		_say("O servidor já encerrou esta caçada. Confira a mochila na cidade.")
 	else:
 		_say("A caçada não foi registrada. %s" % str(result.error))
+
+
+func _on_server_error(_message: String) -> void:
+	_refused = true
 
 
 func _on_stage_recorded(result: Dictionary) -> void:

@@ -91,10 +91,10 @@ export class StageService {
     return { runId: run.id, loot };
   }
 
-  /** Forgets the character's open run: they walked out before the end. */
-  async leaveRun(playerId: number) {
-    this.onlineRuns.delete(playerId);
-    await this.stages.dropRuns(playerId);
+  /** Forgets this run, unpaid: the character walked out before the end. */
+  async leaveRun(playerId: number, runId: string) {
+    if (this.onlineRuns.get(playerId) === runId) this.onlineRuns.delete(playerId);
+    await this.stages.takeRun(runId);
   }
 
   private async openRun(accountId: number, playerId: number, stageId: string, danger: number): Promise<OpenStageRun> {

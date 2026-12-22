@@ -122,6 +122,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   stores.push(users, playerRepo, stageRepo, gemRepo, goldRepo, itemsRepo, marketRepo, forgeRepo, enchantmentRepo, guildRepo,
     dailyTaskRepo, trainingRepo, duelRepo, loyaltyRepo, outfitRepo);
   const services: AppServices = {
+    uow,
     auth: new AuthService(users, hasher, uow, () => new Date((options.clock ?? Date.now)())),
     resets: new PasswordResetService(users, resetCodes, hasher, mailer, uow, options.clock, silentLog),
     players,

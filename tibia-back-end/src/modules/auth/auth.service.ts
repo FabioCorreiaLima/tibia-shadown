@@ -22,12 +22,20 @@ export interface SessionClaims {
   pwd: string;
 }
 
+/** A login that just worked, with what its token has to carry. */
+export interface SignedIn {
+  session: Session;
+  claims: SessionClaims;
+}
+
 /** How long a session is trusted before its user is read again; bans and passwords changed on the site take at most this. */
 const RECHECK_MS = 30_000;
 const MAX_CHECKED = 10_000;
 
 /** Login and sign-up rules. Knows nothing about HTTP or SQL. */
 export class AuthService {
+  /** Goes up on every `forget`, so a read that began before it is not kept. */
+  private forgotten = 0;
   private readonly checked = new Map<number, { user: UserRecord | null; until: number }>();
   /** Compared against when the e-mail has no account, so both answers take the same time. */
   private dummyHash: Promise<string> | null = null;
@@ -39,8 +47,8 @@ export class AuthService {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
-  async register(input: RegisterInput): Promise<Session> {
-    return (await this.registerWith(input)).session;
+  register(input: RegisterInput): Promise<SignedIn> {
+    return this.registerWith(input);
   }
 
   /**
@@ -48,7 +56,7 @@ export class AuthService {
    * example the first character) in the same transaction, so a failure
    * leaves nothing half made.
    */
-  async registerWith<T>(input: RegisterInput, withAccount?: WithNewAccount<T>): Promise<{ session: Session; extra?: T }> {
+  async registerWith<T>(input: RegisterInput, withAccount?: WithNewAccount<T>): Promise<SignedIn & { extra?: T }> {
     if (await this.users.findByEmail(input.email)) {
       throw new ConflictError("This email already has an account");
     }
@@ -59,10 +67,10 @@ export class AuthService {
       const extra = withAccount ? await withAccount(accountId) : undefined;
       return { userId, accountId, extra };
     });
-    return { session: { userId, accountId, email: input.email, name: input.name }, extra };
+    return { ...signedIn({ userId, accountId, email: input.email, name: input.name }, passwordHash), extra };
   }
 
-  async login(email: string, password: string): Promise<Session> {
+  async login(email: string, password: string): Promise<SignedIn> {
     const user = await this.users.findByEmail(email);
     // Same message for a wrong email and a wrong password, so emails can't be probed.
     const passwordHash = user?.passwordHash ?? (await (this.dummyHash ??= this.hasher.hash("no such account")));
@@ -71,7 +79,8 @@ export class AuthService {
     }
     this.assertCanPlay(user);
     await this.users.touchLastLogin(user.id);
-    return this.toSession(user);
+    // Marked with the password that was checked, even if it changed meanwhile.
+    return signedIn(this.toSession(user), passwordHash);
   }
 
   async me(userId: number): Promise<Session> {
@@ -79,14 +88,6 @@ export class AuthService {
     if (!user) throw new UnauthorizedError("Account no longer exists");
     this.assertCanPlay(user);
     return this.toSession(user);
-  }
-
-  /** What the token of this session has to carry. */
-  async claims(session: Session): Promise<SessionClaims> {
-    this.forget(session.userId);
-    const user = await this.checkedUser(session.userId);
-    if (!user) throw new UnauthorizedError("Account no longer exists");
-    return { sub: String(session.userId), accountId: session.accountId, pwd: passwordMark(user.passwordHash) };
   }
 
   /** Throws unless this token's user still exists, may play and has the same password as when it was issued. */
@@ -100,14 +101,17 @@ export class AuthService {
 
   /** Reads this user again on the next request, after a change made here. */
   forget(userId: number) {
+    this.forgotten++;
     this.checked.delete(userId);
   }
 
-  private async checkedUser(userId: number) {
+  private async checkedUser(userId: number): Promise<UserRecord | null> {
     const now = this.now().getTime();
     const known = this.checked.get(userId);
     if (known && known.until > now) return known.user;
+    const before = this.forgotten;
     const user = await this.users.findById(userId);
+    if (before !== this.forgotten) return this.checkedUser(userId);
     // Oldest first out, so the memory used never grows past the cap.
     this.checked.delete(userId);
     if (this.checked.size >= MAX_CHECKED) this.checked.delete(this.checked.keys().next().value!);
@@ -126,6 +130,10 @@ export class AuthService {
   private toSession(user: UserRecord): Session {
     return { userId: user.id, accountId: user.accountId!, email: user.email, name: user.firstName };
   }
+}
+
+function signedIn(session: Session, passwordHash: string): SignedIn {
+  return { session, claims: { sub: String(session.userId), accountId: session.accountId, pwd: passwordMark(passwordHash) } };
 }
 
 function passwordMark(passwordHash: string): string {

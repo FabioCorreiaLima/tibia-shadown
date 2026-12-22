@@ -69,6 +69,12 @@ func _run() -> void:
 	_check(not unstarted.ok, "a run that was not started should not count")
 	var started: Dictionary = await api.start_stage_run("dark_forest")
 	_check(started.ok, "start run: %s" % started.error)
+	# The server is out at the end of the hunt: the same run can be sent again.
+	var address: String = api.base_url
+	api.base_url = "http://127.0.0.1:9"
+	var lost: Dictionary = await api.report_stage_run("dark_forest", true, 15)
+	api.base_url = address
+	_check(not lost.ok and not api.stage_run.is_empty(), "a run nobody answered stays open")
 	var run: Dictionary = await api.report_stage_run("dark_forest", true, 15)
 	# The server timed it at a few seconds, so it can't count as cleared.
 	_check(run.ok and int(run.data.runs) == 1 and int(run.data.clears) == 0, "stage run: %s" % run.error)

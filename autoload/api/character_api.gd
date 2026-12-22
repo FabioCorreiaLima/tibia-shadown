@@ -96,8 +96,10 @@ func report_stage_run(stage_id: String, cleared: bool, kills: int = 0) -> Dictio
 	if _api.stage_run.is_empty() or str(_api.stage_run.get("stage_id", "")) != stage_id:
 		return _api.fail(0, "Esta partida não foi iniciada no servidor")
 	var body := {"runId": _api.stage_run.run_id, "cleared": cleared, "kills": max(kills, 0)}
-	_api.stage_run = {}
 	var result: Dictionary = await _api.player_request("POST", "/stages/%s/runs" % stage_id, body)
+	# Without an answer the run stays open on the server, so it can be sent again; it pays only once.
+	if result.ok or str(result.code) == "RUN_NOT_OPEN":
+		_api.stage_run = {}
 	if result.ok and result.data is Dictionary and result.data.get("gems") is Dictionary:
 		_api.set_gems(int(result.data.gems.get("balance", _api.gems)))
 	if result.ok and result.data is Dictionary and result.data.get("gold") is Dictionary:

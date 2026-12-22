@@ -311,6 +311,7 @@ export class GameWorld {
   }
 
   private async enterStage(s: Session, stageId: string, danger: number) {
+    if (!this.isHere(s)) return;
     if (s.stage) throw new AppError("Already in a stage", 409, "IN_STAGE");
     if (!s.stageEntries.hit(this.now())) throw new AppError("Wait a moment before entering again", 429, "ENTER_TOO_FAST");
     const { runId, loot } = await this.deps.stages.enterOnline(s.accountId, s.id, stageId, danger);
@@ -323,9 +324,11 @@ export class GameWorld {
   }
 
   private async leaveStage(s: Session) {
-    if (!s.stage) return;
+    // Whoever disconnected keeps the run, to end it over HTTP.
+    if (!s.stage || !this.isHere(s)) return;
+    const { runId } = s.stage;
     this.backToTown(s);
-    await this.deps.stages.leaveRun(s.id);
+    await this.deps.stages.leaveRun(s.id, runId);
   }
 
   /** The clock and the kill count are checked by the stage service, never taken on the game's word. */

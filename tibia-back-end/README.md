@@ -72,6 +72,8 @@ Ao escrever um passo novo:
 - Não use `Promise.all` com consultas dentro de `uow.run`: é uma conexão só.
 - Um erro engolido dentro da transação já a perdeu. O que nunca pode desfazer o
   resto (tarefa do dia, chefe do dia) roda depois, na sua própria transação.
+- A ordem das travas é sempre personagem, depois conta ou mochila; outra ordem
+  faz duas mudanças esperarem uma pela outra.
 - Trave o que vai contar ou somar antes de ler (`players.lock`,
   `players.lockAccount`, `guilds.lock`). As carteiras dos dois lados de uma
   venda são travadas na ordem do id. Se o Postgres ainda desfizer uma transação
@@ -349,7 +351,7 @@ docker run --env-file .env -p 3333:3333 tibia-back-end
 - Cada personagem, save, bolsa e partida só pode ser lido ou alterado pela
   conta dona dele (403 para os outros).
 - Login e cadastro: no máximo 10 tentativas a cada 15 minutos por endereço
-  (`AUTH_RATE_LIMIT`). Por e-mail, venha de onde vier: 20 logins, 5 pedidos de
+  (`AUTH_RATE_LIMIT`). Por e-mail, venha de onde vier: 100 logins, 5 pedidos de
   código e 10 trocas de senha a cada 15 minutos. Demais rotas: 300 por minuto.
 - Toda entrada é validada com zod; campos desconhecidos no progresso são recusados.
 - Todo SQL usa parâmetros (`$1`, `$2`), nunca texto colado, contra SQL injection.

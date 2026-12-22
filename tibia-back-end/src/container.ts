@@ -1,5 +1,5 @@
 import type { Db } from "./database/pool.js";
-import { PgUnitOfWork } from "./database/unit-of-work.js";
+import { PgUnitOfWork, type UnitOfWork } from "./database/unit-of-work.js";
 import { DjangoPasswordHasher } from "./shared/security/django-password.js";
 import { AuthService } from "./modules/auth/auth.service.js";
 import { PgUserRepository } from "./modules/auth/user.pg-repository.js";
@@ -65,6 +65,8 @@ import type { GuildRepository } from "./modules/guilds/guild.repository.js";
  * the catalog parts are optional so tests can build only what they check.
  */
 export interface AppServices {
+  /** Joins changes of more than one service, such as the gold and gems of an invasion. */
+  uow: UnitOfWork;
   auth: AuthService;
   resets?: PasswordResetService;
   players: PlayerService;
@@ -120,6 +122,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const loyalty = new LoyaltyService(new PgLoyaltyRepository(db), players);
   const forge = new ForgeService(new PgForgeRepository(db), players, gold, content, playerItems, uow);
   return {
+    uow,
     auth: new AuthService(users, hasher, uow),
     resets: new PasswordResetService(users, new PgPasswordResetRepository(db), hasher, mailer, uow),
     players,

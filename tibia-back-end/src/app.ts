@@ -112,10 +112,10 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   const world = new GameWorld({
     stages: s.stages,
     guilds: s.guilds,
-    raidPay: async (playerId, gold, gems, ref) => ({
+    raidPay: (playerId, gold, gems, ref) => s.uow.run(async () => ({
       goldBalance: s.gold && gold > 0 ? await s.gold.grant(playerId, gold, "raid", ref) : null,
       gemsBalance: gems > 0 ? (await s.gems.reward(playerId, gems, "raid", ref)).balance : null,
-    }),
+    })),
     // A ranked duel the challenged character accepted: fought, saved and paid by the duel service.
     fightDuel: s.duels && ((a, b) => s.duels!.fight(a, b)),
     now: clock,

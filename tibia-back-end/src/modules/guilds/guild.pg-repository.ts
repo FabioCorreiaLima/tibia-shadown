@@ -49,7 +49,7 @@ export class PgGuildRepository implements GuildRepository {
   }
 
   async lock(guildId: number) {
-    await this.db.query("select 1 from home_guild where id = $1 for update", [guildId]);
+    await this.db.query("select 1 from home_guild where id = $1 for no key update", [guildId]);
   }
 
   async find(guildId: number) {

@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { setTimeout } from "node:timers/promises";
 import type { Database } from "./pool.js";
 
 /**
@@ -27,6 +28,8 @@ export class PgUnitOfWork implements UnitOfWork {
       } catch (error) {
         const code = (error as { code?: string } | null)?.code;
         if (attempt >= ATTEMPTS || !code || !RETRYABLE.has(code)) throw error;
+        // A different wait for each, or the same ones would meet again at once.
+        await setTimeout(attempt * (10 + Math.random() * 40));
       }
     }
   }

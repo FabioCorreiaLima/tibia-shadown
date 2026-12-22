@@ -31,6 +31,35 @@ describe("sessions", () => {
     expect(await t.me(token)).toBe(200);
   });
 
+  it("don't start from an old password that was still being checked when it changed", async () => {
+    const t = await start();
+    await t.post("/auth/forgot-password", { email });
+    const code = /(\d{6})/.exec((t.mailer as MemoryMailer).sent.at(-1)!.text)![1]!;
+    const touch = t.users.touchLastLogin.bind(t.users);
+    t.users.touchLastLogin = async () => {
+      t.users.touchLastLogin = touch;
+      await t.post("/auth/reset-password", { email, code, password: "outra-senha" });
+      return touch();
+    };
+    const { token } = (await t.post("/auth/login", { email, password: "senha123" })).json();
+    expect(await t.me(token)).toBe(401);
+  });
+
+  it("aren't kept alive by a read that began before the password changed", async () => {
+    const t = await start();
+    await t.post("/auth/forgot-password", { email });
+    const code = /(\d{6})/.exec((t.mailer as MemoryMailer).sent.at(-1)!.text)![1]!;
+    const find = t.users.findById.bind(t.users);
+    t.users.findById = async (id) => {
+      t.users.findById = find;
+      const old = { ...(await find(id))! };
+      await t.post("/auth/reset-password", { email, code, password: "outra-senha" });
+      return old;
+    };
+    expect(await t.me()).toBe(401);
+    expect(await t.me()).toBe(401);
+  });
+
   it("end within a minute for an account banned on the site", async () => {
     const t = await start();
     expect(await t.me()).toBe(200);
@@ -51,11 +80,11 @@ describe("attempts", () => {
   it("run out for one e-mail even when each comes from another address", async () => {
     const t = await start();
     const answers: number[] = [];
-    for (let i = 0; i < 21; i++) {
+    for (let i = 0; i < 101; i++) {
       answers.push((await app.inject({ method: "POST", url: "/auth/login", remoteAddress: `10.0.0.${i}`, payload: { email, password: "errada" } })).statusCode);
     }
-    expect(answers.slice(0, 20).every((s) => s === 401)).toBe(true);
-    expect(answers[20]).toBe(429);
+    expect(answers.slice(0, 100).every((s) => s === 401)).toBe(true);
+    expect(answers[100]).toBe(429);
     expect((await t.post("/auth/login", { email: "outra@example.com", password: "errada" })).statusCode).toBe(401);
   });
 

@@ -91,6 +91,8 @@ export async function realtimeRoutes(app: FastifyInstance, opts: { world: GameWo
       try {
         await app.checkSession(claims);
         const player = await players.getOwned(claims.accountId, message.playerId);
+        // Again, for a password changed while the character was loading.
+        await app.checkSession(claims);
         if (socket.readyState !== socket.OPEN) return;
         clearTimeout(helloTimer);
         playerId = player.id;

@@ -44,7 +44,7 @@ const BY_CODE := {
 	"NO_ITEM_IN_SLOT": "Vista a arma ou a armadura que vai receber o encantamento.",
 	"MISSING_MATERIALS": "Faltam materiais. Eles caem nas caçadas de cada fase.",
 	"ENCHANTMENT_FULL": "Esse encantamento já está com o tempo máximo.",
-	"ENCHANTMENT_REPEATED": "Esse encantamento acabou de ser pago.",
+	"CONFLICT": "Isso já existe. Escolha outro nome ou e-mail.",
 	"OUTFIT_OWNED": "Esse traje já é seu.",
 	"OUTFIT_NOT_OWNED": "Compre esse traje antes de vestir.",
 	# Guilds
