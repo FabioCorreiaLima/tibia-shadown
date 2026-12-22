@@ -357,7 +357,7 @@ godot --headless --path . --audio-driver Dummy --script res://tests/player_compo
 
 | Cena | Caminho | Responsabilidade |
 |------|---------|------------------|
-| Login | `ui/scenes/LoginScreen.tscn` | Entrar, criar conta com o primeiro personagem, "Esqueci a senha" e "Lembrar-me" (persistido em `SaveManager`). Ícones em `ui/art/icons/`. |
+| Login | `ui/scenes/LoginScreen.tscn` | Entrar, criar conta com o primeiro personagem, "Esqueci a senha" e "Lembrar-me" (persistido em `SaveManager`). Ícones em `ui/art/icons/`. A tela (`ui/scripts/login_screen.gd`) cuida do cartão e da troca de cena; cada formulário fica em `ui/scripts/login/`, com a base `LoginForm`. |
 | Seleção de personagem | `ui/scenes/CharacterSelectScreen.tscn` | Escolhe classe/vocação e salva em `selected_character` na raiz da árvore. |
 | Cidade | `world/town/hub_world.tscn` | Praça online com NPCs, portal das fases e a barra de Mochila, Personagem, Talentos e Chat. |
 | Opções | `ui/scenes/options_menu.tscn` | Janela/cheia, volume SFX/Música. |
