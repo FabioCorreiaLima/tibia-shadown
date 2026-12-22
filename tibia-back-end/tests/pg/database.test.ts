@@ -182,6 +182,18 @@ describe.skipIf(!SERVER)("with a real database", () => {
     expect((await call(p.token, "GET", url("forge"))).body.dust).toBe(35);
   });
 
+  it("counts the spins of the roulette, even two at once", async () => {
+    const p = await newPlayer();
+    await setGold(p.id, 100_000);
+    const spin = () => call(p.token, "POST", `/players/${p.id}/roulette/spin`, { wheel: "simple" });
+    const spins = await Promise.all(Array.from({ length: 12 }, spin));
+    expect(spins.filter((s) => s.status === 200).length).toBe(10);
+    expect(spins.filter((s) => s.body.error === "NO_SPINS_LEFT").length).toBe(2);
+    const paid = await db.query("select count(*)::int as n from home_gold_ledger where player_id = $1 and currency = 'gold' and reason = 'roulette'", [p.id]);
+    expect(paid.rows[0].n).toBe(10);
+    expect((await call(p.token, "GET", `/players/${p.id}/roulette`)).body.spinsLeft).toBe(0);
+  });
+
   it("keeps a device signed in, at most five of them, until it signs out", async () => {
     const p = await newPlayer();
     const post = async (path: string, payload: object) => {

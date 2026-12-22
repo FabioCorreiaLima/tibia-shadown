@@ -672,18 +672,18 @@ player_id bigint!, item_key varchar(64)!, uses_left int!, updated_at timestamptz
 
 ### home_gold_ledger
 Histórico do ouro e das gemas de cada personagem: cada ganho ou gasto, com o saldo depois.
-`currency` diz a moeda (`gold`, `gems`, `dust` ou `bank`, migrações 026, 034 e 037; o pó tem `reason` `dismantle`, `forge` ou
-`chest`; o ouro guardado no banco tem `deposit`, `withdraw` ou `interest`, este com `ref` = o dia). O saldo atual fica em
+`currency` diz a moeda (`gold`, `gems`, `dust` ou `bank`, migrações 026, 034 e 037; o pó tem `reason` `dismantle`, `forge`,
+`chest` ou `roulette`; o ouro guardado no banco tem `deposit`, `withdraw` ou `interest`, este com `ref` = o dia). O saldo atual fica em
 `home_player.balance` (ouro, por personagem) e `home_account.coins` (gemas, por conta; nas
 linhas de antes da 026 o `balance_after` das gemas é o saldo só daquele personagem). `reason` do ouro: `from_save`, `stage_run`, `daily`,
-`bank_deposit`, `bank_withdraw`, `chest` (baú aberto), `npc_buy`, `npc_sale`, `npc_refund`, `market_buy`, `market_sale`, `market_refund`, `forge`,
+`bank_deposit`, `bank_withdraw`, `chest` (baú aberto), `roulette` (giro pago, `ref` = `<dia>#<número do giro>`, que conta os giros do dia), `roulette_prize` (ouro ganho na roleta), `npc_buy`, `npc_sale`, `npc_refund`, `market_buy`, `market_sale`, `market_refund`, `forge`,
 `forge_refund`, `enchantment`, `enchantment_refund`, `starter` (300 para cada
 personagem novo, `ref = 'new-character'`), `duel` (20 de ouro para quem vence um duelo ranqueado,
 `ref = 'duel:<id em home_pvpcombatlog>'`), `raid` (prêmio da invasão da cidade,
 `ref = 'raid:<evento>:<início>'`, uma vez por invasão). Um `ref` repetido para o mesmo motivo não
 paga duas vezes. Migração 019. API: gold, gems.
 
-`reason` das gemas: site_coins (moedas que a conta já tinha no site), welcome (uma vez por conta), stage_clear, first_clear, revive, daily_task, daily_boss (`ref` = o dia, então paga uma vez por dia), forge (tentativa de forja), forge_refund (gemas de uma forja que não salvou) enchantment (encantamento da maga), guild_create (fundar guilda), guild_refund (gemas de uma guilda que não foi criada), market_buy (compra no mercado, `ref` = a oferta), market_refund (compra que outro jogador fez antes) market_sale (pagamento ao vendedor, já sem a taxa de 5%) raid (3 gemas para quem ajudou a vencer a invasão da cidade, uma vez por invasão) e outfit (compra de um traje, `ref` = `outfit:<traje>`, então cada traje se paga uma vez).
+`reason` das gemas: site_coins (moedas que a conta já tinha no site), welcome (uma vez por conta), stage_clear, first_clear, revive, daily_task, daily_boss (`ref` = o dia, então paga uma vez por dia), forge (tentativa de forja), forge_refund (gemas de uma forja que não salvou) enchantment (encantamento da maga), guild_create (fundar guilda), guild_refund (gemas de uma guilda que não foi criada), market_buy (compra no mercado, `ref` = a oferta), market_refund (compra que outro jogador fez antes) market_sale (pagamento ao vendedor, já sem a taxa de 5%) raid (3 gemas para quem ajudou a vencer a invasão da cidade, uma vez por invasão) e outfit (compra de um traje, `ref` = `outfit:<traje>`, então cada traje se paga uma vez) e roulette (gemas ganhas na roleta).
 
 - PK(id); player_id -> home_player (cascade); UNIQUE(player_id, currency, reason, ref) quando `ref` não é nulo
 ```

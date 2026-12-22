@@ -1,3 +1,4 @@
+import { RouletteService } from "../src/modules/roulette/roulette.service.js";
 import { InMemoryRememberedLoginRepository } from "../src/modules/auth/remembered-login.memory-repository.js";
 import { RememberedLoginService } from "../src/modules/auth/remembered-login.service.js";
 import { buildApp } from "../src/app.js";
@@ -60,7 +61,7 @@ import { WorldService } from "../src/modules/world/world.service.js";
 import type { WorldRepository } from "../src/modules/world/world.repository.js";
 
 /** Builds the real app on top of in-memory repositories. */
-export async function buildTestApp(options: { authRateLimit?: number; trustProxy?: boolean; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository; dailyBoss?: boolean; forgeRoll?: () => number; chestRoll?: (max: number) => number; lootRoll?: (max: number) => number; duelRoll?: (max: number) => number; stageFamily?: string } = {}) {
+export async function buildTestApp(options: { authRateLimit?: number; trustProxy?: boolean; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository; dailyBoss?: boolean; forgeRoll?: () => number; chestRoll?: (max: number) => number; rouletteRoll?: (max: number) => number; lootRoll?: (max: number) => number; duelRoll?: (max: number) => number; stageFamily?: string } = {}) {
   // Every change that takes more than one step undoes them all on failure, as one database transaction would.
   const stores: Snapshottable[] = [];
   const uow = new MemoryUnitOfWork(stores);
@@ -150,6 +151,7 @@ export async function buildTestApp(options: { authRateLimit?: number; trustProxy
     gold,
     bank: new BankService(bankRepo, players, gold, uow, options.clock),
     chests: new ChestService(players, content, playerItems, gold, dustRepo, uow, options.chestRoll),
+    roulette: new RouletteService(players, playerItems, gold, gems, dustRepo, uow, options.clock, options.rouletteRoll),
     dailyTasks,
     dailyCreature,
     idleTraining,

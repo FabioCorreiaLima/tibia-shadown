@@ -109,6 +109,8 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
 | GET | /players | sim | personagens da conta |
 | POST | /players | sim | cria personagem com bolsa e equipamento vazios |
 | GET | /players/:id | sim | um personagem |
+| GET | /players/:id/roulette | sim | roletas, prêmios com chances e giros que restam hoje |
+| POST | /players/:id/roulette/spin | sim | paga um giro (`wheel`) e recebe o prêmio sorteado |
 | PATCH | /players/:id/progress | sim | salva vida, mana e lugar; o resto é do servidor: valor maior é recusado (422) e valor menor é ignorado |
 | GET/PUT | /players/:id/state | sim | o save, montado das tabelas do personagem; o PUT só grava os talentos (`home_player_talent`) |
 | GET | /players/:id/inventory | sim | bolsa |

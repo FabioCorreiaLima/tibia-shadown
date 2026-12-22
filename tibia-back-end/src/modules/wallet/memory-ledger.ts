@@ -34,6 +34,10 @@ export class MemoryLedger<Reason extends string> implements Ledger<Reason>, Snap
     return this.ledger.some((l) => same(l.playerId) && l.reason === reason && l.ref === ref);
   }
 
+  async count(playerId: number, reason: Reason, refPrefix: string): Promise<number> {
+    return this.ledger.filter((l) => l.playerId === playerId && l.reason === reason && l.ref?.startsWith(refPrefix)).length;
+  }
+
   private async change(playerId: number, amount: number, reason: Reason, ref: string | null): Promise<LedgerChange> {
     const holder = this.holderOf(playerId);
     const balance = this.wallets.get(holder) ?? 0;

@@ -8,6 +8,8 @@ const _PICTURES := {
 	"trade": "res://ui/art/icons/bar_bag.png",
 	"gold": "res://ui/art/gold/coin.png",
 	"gem": "res://ui/art/gems/gem.png",
+	"dust": "res://ui/art/icons/dust.png",
+	"roulette": "res://ui/art/icons/roulette.png",
 	"chest_wood": "res://ui/art/icons/chest_wood.png",
 	"chest_iron": "res://ui/art/icons/chest_iron.png",
 	"chest_bronze": "res://ui/art/icons/chest_bronze.png",

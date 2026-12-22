@@ -22,6 +22,8 @@ const BY_CODE := {
 	"NOT_ENOUGH_GOLD": "Você não tem ouro suficiente.",
 	"NOT_ENOUGH_IN_BANK": "Você não tem tanto ouro guardado no banco.",
 	"NO_KEY": "Falta a chave desse baú. Ela cai dos chefes das fases.",
+	"NO_SPINS_LEFT": "Você já usou os giros de hoje. Volte amanhã.",
+	"WHEEL_NOT_FOUND": "Essa roleta não existe mais. Feche e abra de novo.",
 	"DAILY_CLAIMED": "Você já pegou a recompensa de hoje.",
 	# Bag, gear and merchants
 	"BAG_FULL": "A bolsa está cheia.",
