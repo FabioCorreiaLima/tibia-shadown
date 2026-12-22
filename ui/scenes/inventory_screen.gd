@@ -8,6 +8,7 @@ signal back_pressed
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const SLOT_SIZE := 56.0
 const BAG_COLUMNS := 5
+const LOCKED_NOTE := "Travado: não pode ser largado, desmanchado, vendido nem gasto."
 
 var _subtitle: Label
 var _detail_holder: Container
@@ -18,6 +19,8 @@ var _bag_label: Label
 ## {"kind": "bag" or "equip", "index": int, "slot": String}
 var _selection := {}
 var _refresh_queued := false
+## True while the server dismantles an item, so two taps don't ask twice.
+var _busy := false
 
 
 func _ready() -> void:
@@ -75,7 +78,7 @@ func _refresh_soon() -> void:
 func _refresh() -> void:
 	_refresh_queued = false
 	var bag: Array = PlayerInventory.bag
-	_subtitle.text = "Espaços: %d / %d" % [bag.size(), PlayerInventory.BAG_SIZE]
+	_subtitle.text = "Espaços: %d / %d   •   Pó: %d" % [bag.size(), PlayerInventory.BAG_SIZE, ApiClient.dust]
 	_bag_label.text = "Bolsa  (%d/%d)" % [bag.size(), PlayerInventory.BAG_SIZE]
 	var selected_index := int(_selection["index"]) if _selection.get("kind") == "bag" else -1
 	for i in _bag_slots.size():
@@ -84,26 +87,31 @@ func _refresh() -> void:
 		slot.set_item(bag[i]["id"] if filled else "", int(bag[i]["qty"]) if filled else 0)
 		slot.drag_source = {"kind": "bag", "index": i} if filled else {}
 		slot.selected = i == selected_index
+		slot.locked = filled and PlayerInventory.is_locked(bag[i])
 	_paperdoll.refresh(str(_selection["slot"]) if _selection.get("kind") == "equip" else "")
 	_refresh_detail()
 
 
 func _refresh_detail() -> void:
 	PixelUI.clear(_detail_holder)
-	var hint := "Toque em um item para ver os detalhes."
+	var hint := "Toque em um item para ver os detalhes. Toque de novo para fechar."
 	match _selection.get("kind", ""):
 		"bag":
 			var index := int(_selection["index"])
 			if index < PlayerInventory.bag.size():
 				var entry: Dictionary = PlayerInventory.bag[index]
-				_detail_holder.add_child(ItemCard.detail(entry["id"], int(entry["qty"]), _bag_actions(index)))
+				_detail_holder.add_child(ItemCard.detail(entry["id"], int(entry["qty"]), _bag_actions(index), LOCKED_NOTE if PlayerInventory.is_locked(entry) else ""))
 				return
 			_selection = {}
 		"equip":
 			var slot_name := str(_selection["slot"])
 			var worn := PlayerInventory.equipped(slot_name)
 			if not worn.is_empty():
-				var actions := [{"label": "Desequipar", "kind": "gold", "name": "UnequipButton", "callback": _unequip.bind(slot_name)}]
+				var locked: bool = PlayerInventory.equipment_locked.has(slot_name)
+				var actions := [
+					{"label": "Desequipar", "kind": "gold", "name": "UnequipButton", "callback": _unequip.bind(slot_name)},
+					_lock_action(locked, PlayerInventory.lock_worn.bind(slot_name, not locked)),
+				]
 				_detail_holder.add_child(ItemCard.detail(worn, 1, actions, "Equipado em: %s" % ItemDatabase.SLOT_NAMES[slot_name]))
 				return
 			hint = "Nada equipado em %s." % ItemDatabase.SLOT_NAMES.get(slot_name, "")
@@ -119,21 +127,31 @@ func _bag_actions(index: int) -> Array:
 		actions.append({"label": "Equipar" if worn.is_empty() else "Trocar", "kind": "green", "name": "EquipButton", "callback": _equip.bind(index)})
 	elif ItemDatabase.is_usable(item_id):
 		actions.append({"label": "Usar", "kind": "green", "name": "UseButton", "callback": _use.bind(index)})
-	actions.append({"label": "Largar", "kind": "red", "name": "DropButton", "callback": _ask_drop.bind(index)})
+	var entry: Dictionary = PlayerInventory.bag[index]
+	var locked := PlayerInventory.is_locked(entry)
+	actions.append(_lock_action(locked, PlayerInventory.lock_bag.bind(index, not locked)))
+	if ItemDatabase.dust(item_id) > 0:
+		actions.append({"label": "Desmanchar", "kind": "red", "name": "DismantleButton", "callback": _ask_dismantle.bind(index), "disabled": locked or _busy})
+	actions.append({"label": "Largar", "kind": "red", "name": "DropButton", "callback": _ask_drop.bind(index), "disabled": locked})
 	return actions
+
+
+func _lock_action(locked: bool, action: Callable) -> Dictionary:
+	return {"label": "Destravar" if locked else "Travar", "kind": "navy", "name": "LockButton", "callback": action}
 
 
 # ---------------------------------------------------------------- actions
 func _select_bag(index: int) -> void:
-	if index >= PlayerInventory.bag.size():
-		_selection = {}
-	else:
-		_selection = {"kind": "bag", "index": index}
-	_refresh()
+	_toggle({"kind": "bag", "index": index} if index < PlayerInventory.bag.size() else {})
 
 
 func _select_equip(slot_name: String) -> void:
-	_selection = {"kind": "equip", "slot": slot_name}
+	_toggle({"kind": "equip", "slot": slot_name})
+
+
+## A tap shows the item; another tap on the same one closes it.
+func _toggle(picked: Dictionary) -> void:
+	_selection = {} if picked == _selection else picked
 	_refresh()
 
 
@@ -186,6 +204,33 @@ func _drop(index: int, item_id: String) -> void:
 	_selection = {}
 	_refresh()
 	Toasts.say(self, "Largou: %s" % item_name, PixelUI.MUTED_TEXT)
+
+
+func _ask_dismantle(index: int) -> void:
+	var entry: Dictionary = PlayerInventory.bag[index]
+	var item_id := str(entry["id"])
+	var qty := int(entry["qty"])
+	var item_name := str(ItemDatabase.get_item(item_id)["name"])
+	var what := item_name if qty == 1 else "%d %s" % [qty, item_name]
+	ConfirmDialog.ask(self, "Desmanchar item", "Desmanchar %s? O item some para sempre e vira %d de pó para a forja." % [what, ItemDatabase.dust(item_id) * qty],
+		"Desmanchar", _dismantle.bind(index, item_id))
+
+
+func _dismantle(index: int, item_id: String) -> void:
+	# The bag may have changed while the question was open.
+	if _busy or index >= PlayerInventory.bag.size() or PlayerInventory.bag[index]["id"] != item_id:
+		return
+	_busy = true
+	var result: Dictionary = await PlayerInventory.dismantle_at(index)
+	_busy = false
+	if not is_inside_tree():
+		return
+	if str(result["error"]).is_empty():
+		_selection = {}
+		Toasts.say(self, "Você ganhou %d de pó." % int(result["gained"]), PixelUI.GREEN)
+	else:
+		Toasts.say(self, str(result["error"]), PixelUI.ERROR_TEXT)
+	_refresh()
 
 
 ## Drag and drop between bag slots and the character's equipment.

@@ -7,9 +7,9 @@ export class PgLootTableRepository implements LootTableRepository {
   async forStage(stageId: string): Promise<StageCreature[]> {
     const { rows } = await this.db.query<{
       key: string; name: string; race: string | null; quantity: number;
-      item: string | null; drop_chance: number; drop_min: number; drop_max: number;
+      item: string | null; drop_chance: number; drop_min: number; drop_max: number; any_level: boolean | null;
     }>(
-      `select m.game_key as key, m.name, m.race, lm.quantity, i.game_key as item, x.drop_chance, x.drop_min, x.drop_max
+      `select m.game_key as key, m.name, m.race, lm.quantity, i.game_key as item, x.drop_chance, x.drop_min, x.drop_max, x.any_level
          from home_location l
          join home_locationmonster lm on lm.location_id = l.id
          join home_monster m on m.id = lm.monster_id and m.game_key is not null and m.status
@@ -24,7 +24,9 @@ export class PgLootTableRepository implements LootTableRepository {
         creature = { key: r.key, name: r.name, family: r.race ?? "", boss: r.race === "boss", quantity: r.quantity, items: [] };
         creatures.set(r.key, creature);
       }
-      if (r.item !== null) creature.items.push({ id: r.item, weight: r.drop_chance, min: r.drop_min, max: r.drop_max });
+      if (r.item !== null) {
+        creature.items.push({ id: r.item, weight: r.drop_chance, min: r.drop_min, max: r.drop_max, anyLevel: r.any_level === true });
+      }
     }
     return [...creatures.values()];
   }

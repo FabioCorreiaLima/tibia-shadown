@@ -84,6 +84,8 @@ var daily_boss: Dictionary = {}
 ## Forged tiers of the active character's items, by item key ({"faca": 2}),
 ## and the forge rules from the server (costs, chances, bonusPerTier, maxTier).
 var forge_tiers: Dictionary = {}
+## Dust of the active character: dismantled items leave it, the forge spends it.
+var dust := 0
 ## Active enchantments by kind, each with the unix time it ends, and the rules
 ## from the server (kinds with title, cost and what each adds).
 var enchantments: Dictionary = {}
@@ -325,6 +327,10 @@ func set_forge(data: Dictionary) -> void:
 	_forge_api.set_forge(data)
 
 
+func dismantle_item(index: int, item_key: String, quantity: int) -> Dictionary:
+	return await _forge_api.dismantle_item(index, item_key, quantity)
+
+
 func forge_tier(item_key: String) -> int:
 	return _forge_api.forge_tier(item_key)
 
@@ -531,6 +537,11 @@ var _danger_api := DangerApi.new(self)
 ## Reads which danger level each stage is open to for the active character.
 func refresh_danger_levels() -> Dictionary:
 	return await _danger_api.refresh_danger_levels()
+
+
+## What every stage's monsters and boss drop, for the item catalogue.
+func stage_drops() -> Dictionary:
+	return await request("GET", "/stages/drops", null, false)
 
 
 ## What a stage pays and can drop, for the portal's info window.

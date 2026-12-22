@@ -19,13 +19,23 @@ func refresh_forge() -> Dictionary:
 	return result
 
 
-## One try at the next tier; the server rolls and takes the gems.
+## One try at the next tier; the server rolls and takes the gold and the dust.
 func forge_item(item_key: String) -> Dictionary:
 	var result: Dictionary = await _api.player_request("POST", "/forge", {"item": item_key}, "Entre com sua conta para usar a forja.")
 	if result.ok and result.data is Dictionary:
 		_api.set_gold(int(result.data.get("gold", _api.gold)))
+		_api.dust = int(result.data.get("dust", _api.dust))
 		_api.forge_tiers[item_key] = int(result.data.get("tier", forge_tier(item_key)))
 		_api.forge_changed.emit(_api.forge_tiers)
+	return result
+
+
+## Destroys an item of the bag; the server answers with the dust and the new bag.
+func dismantle_item(index: int, item_key: String, quantity: int) -> Dictionary:
+	var result: Dictionary = await _api.player_request("POST", "/forge/dismantle", {"index": index, "item": item_key, "quantity": quantity})
+	if result.ok and result.data is Dictionary:
+		_api.dust = int(result.data.get("dust", _api.dust))
+		_api.apply_items(result.data.get("items"))
 	return result
 
 
@@ -37,6 +47,7 @@ func set_forge(data: Dictionary) -> void:
 	for entry in data.get("upgrades", []):
 		if entry is Dictionary:
 			_api.forge_tiers[str(entry.get("itemKey", ""))] = int(entry.get("tier", 0))
+	_api.dust = int(data.get("dust", 0))
 	_api.forge_changed.emit(_api.forge_tiers)
 
 

@@ -83,6 +83,27 @@ describe("player items on the server", () => {
     expect((await itemsRepo.load(id)).bag.some((s) => s.id === "potion_health")).toBe(false);
   });
 
+  it("keeps a locked item: worn and used, never thrown away or spent, and the lock goes with it", async () => {
+    const { id, post, services } = await setup();
+    expect((await post("lock", { index: 0, locked: true })).json().bag[0]).toEqual({ id: "sword_rusty", qty: 1, locked: true });
+    expect((await post("discard", { index: 0, quantity: 1 })).json().error).toBe("ITEM_LOCKED");
+    await expect(services.playerItems.take(id, [{ id: "sword_rusty", qty: 1 }])).rejects.toMatchObject({ code: "ITEM_LOCKED" });
+    const worn = (await post("equip", { index: 0 })).json();
+    expect(worn.equipment_locked).toEqual(["weapon"]);
+    expect(worn.bag[0]).toEqual({ id: "sword_short", qty: 1 });
+    const off = (await post("unequip", { slot: "weapon" })).json();
+    expect(off.equipment_locked).toEqual([]);
+    expect(off.bag.at(-1)).toEqual({ id: "sword_rusty", qty: 1, locked: true });
+    await post("lock", { index: 1, locked: true });
+    expect((await post("use", { index: 1 })).json().items.bag[1]).toEqual({ id: "potion_health", qty: 2, locked: true });
+    expect((await post("lock", { slot: "body", locked: true })).json().equipment_locked).toEqual(["body"]);
+    expect((await post("lock", { slot: "body", locked: false })).json().equipment_locked).toEqual([]);
+    expect((await post("lock", { slot: "ring", locked: true })).json().error).toBe("NOTHING_WORN");
+    // Only the free ones are sold when one of the stacks is locked.
+    itemsRepo.byPlayer.set(id, { slots: 20, bag: [{ id: "axe_war", qty: 1 }, { id: "axe_war", qty: 1, locked: true }], equipment: {}, ammo: 0 });
+    expect((await services.playerItems.take(id, [{ id: "axe_war", qty: 1 }])).bag).toEqual([{ id: "axe_war", qty: 1, locked: true }]);
+  });
+
   it("refuses to unequip into a full bag", async () => {
     const { id, post } = await setup();
     itemsRepo.byPlayer.set(id, {
@@ -142,6 +163,27 @@ describe("player items on the server", () => {
     expect(plan.drops.every((d) => d.monster === "mage" && d.id === "wand_spark")).toBe(true);
     services.lootTables.creatures = [];
     expect((await services.playerItems.rollLoot(stage)).drops).toEqual([]);
+  });
+
+  it("lets a boss leave a rare prize far above the stage", async () => {
+    const { services } = await setup();
+    services.lootTables.creatures = [
+      { key: "king", name: "Rei", family: "", boss: true, quantity: 1, items: [
+        { id: "sword_rusty", weight: 3, min: 1, max: 1 }, { id: "axe_war", weight: 1, min: 1, max: 1, anyLevel: true }] },
+    ];
+    const { boss } = await services.playerItems.possibleLoot({ id: "x", levelRequired: 1 });
+    expect(boss.items).toEqual([{ id: "axe_war", chance: 0.25 }, { id: "sword_rusty", chance: 0.75 }]);
+  });
+
+  it("tells who drops what in every stage", async () => {
+    const { services } = await setup();
+    const res = await services.app.inject({ method: "GET", url: "/stages/drops" });
+    expect(res.statusCode).toBe(200);
+    const { stages } = res.json();
+    expect(stages.map((s: { stageId: string }) => s.stageId)).toEqual(["dark_forest", "poison_swamp"]);
+    // The level 30 axe is near the swamp (35) and out of reach of the forest (1).
+    expect(stages[0].monsters.flatMap((m: { items: string[] }) => m.items)).not.toContain("axe_war");
+    expect(stages[1].monsters.flatMap((m: { items: string[] }) => m.items)).toContain("axe_war");
   });
 
   it("counts what didn't fit in the bag", async () => {

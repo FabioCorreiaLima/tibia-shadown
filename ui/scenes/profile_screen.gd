@@ -11,6 +11,8 @@ const CHARACTER_SELECT := "res://ui/scenes/CharacterSelectScreen.tscn"
 const EXPERIENCE_PER_LEVEL_STEP := 5
 
 var _detail_holder: VBoxContainer
+## The slot whose item is open below the equipment.
+var _shown_slot := ""
 
 
 func _ready() -> void:
@@ -140,6 +142,10 @@ func _actions_row() -> HBoxContainer:
 
 func _show_item(item_id: String, slot_name: String) -> void:
 	PixelUI.clear(_detail_holder)
+	# A second tap on the same item closes its card.
+	_shown_slot = slot_name if slot_name != _shown_slot and not item_id.is_empty() else ""
+	if not item_id.is_empty() and _shown_slot.is_empty():
+		return
 	if item_id.is_empty():
 		Toasts.say(self, "Nada equipado em %s." % ItemDatabase.SLOT_NAMES.get(slot_name, ""), PixelUI.MUTED_TEXT)
 		return

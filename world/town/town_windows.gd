@@ -12,6 +12,7 @@ var duels: DuelsWindow
 var enchantments: EnchantmentsWindow
 var forge: ForgeWindow
 var guild: GuildWindow
+var items: ItemCatalogWindow
 var market: MarketWindow
 var outfits: OutfitsWindow
 var portal: PortalWindow
@@ -28,6 +29,7 @@ func _init(hub: Node) -> void:
 	enchantments = EnchantmentsWindow.new(hub)
 	forge = ForgeWindow.new(hub)
 	guild = GuildWindow.new(hub)
+	items = ItemCatalogWindow.new(hub)
 	market = MarketWindow.new(hub)
 	outfits = OutfitsWindow.new(hub)
 	portal = PortalWindow.new(hub)

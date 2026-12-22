@@ -4,6 +4,7 @@ extends Button
 ## a rarity-coloured edge and the stack count.  Empty equipment slots show a
 ## faint silhouette of what goes there.
 
+const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const SLOT_TEXTURE: Texture2D = preload("res://ui/art/fantasy/item_slot.png")
 
 var item_id := ""
@@ -13,6 +14,12 @@ var selected := false:
 	set(value):
 		selected = value
 		queue_redraw()
+
+## Shows the padlock of an item the player locked.
+var locked := false:
+	set(value):
+		locked = value
+		_lock_mark.visible = value
 
 ## Drag and drop: what this slot holds ({} = nothing to drag), and who
 ## handles an item dropped on it (called with the dragged slot's drag_source).
@@ -26,6 +33,7 @@ var drop_target: Callable = Callable()
 
 var _icon: TextureRect
 var _qty_label: Label
+var _lock_mark: Control
 
 
 func _init(slot_size: float = 56.0) -> void:
@@ -69,6 +77,12 @@ func _init(slot_size: float = 56.0) -> void:
 	_qty_label.add_theme_constant_override("outline_size", 4)
 	_qty_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_qty_label)
+
+	_lock_mark = PixelUI.make_pixel_icon("lock", Vector2(16, 16))
+	_lock_mark.name = "Lock"
+	_lock_mark.position = Vector2(4, 4)
+	_lock_mark.visible = false
+	add_child(_lock_mark)
 
 
 static func _focus_ring() -> StyleBoxFlat:

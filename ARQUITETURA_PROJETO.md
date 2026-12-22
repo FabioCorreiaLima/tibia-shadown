@@ -372,6 +372,7 @@ godot --headless --path . --audio-driver Dummy --script res://tests/player_compo
 | **Missões** | `ui/scenes/missions_screen.tscn` | Lista de missões com progresso e recompensa em moeda. |
 | **Mercado** | `ui/scenes/shop_screen.tscn` | Itens compráveis (poções, impulso de XP) com débito da moeda do save. |
 | **Mochila** | `ui/scenes/inventory_screen.tscn` | Inventário de itens com quantidade e descrição. O equipamento vestido fica em `ui/scripts/inventory/paperdoll.gd`. |
+| **Catálogo de itens** | `world/town/item_catalog_window/` | Todos os itens, com busca, atributos e onde conseguir cada um (loja, monstro ou chefe, de `GET /stages/drops`). Aberto pelo Mercador Bruno e pelo Caçador Davi. |
 | **Bestiário** | `world/town/bestiary_window/` | Chefões com vida, elemento e história, abertos pelo NPC da cidade. |
 
 ### Fluxo de navegação
@@ -494,6 +495,8 @@ O `main.gd` instancia o HUD automaticamente ao carregar a cena principal (`_setu
 
 - **Itens:** `items/data/items.json` traz 107 itens (espadas, machados, clavas, arcos, bestas, lanças, munição, varinhas, bastões, escudos, grimórios, capacetes, armaduras, calças, botas, amuletos, anéis e consumíveis), com nível, vocação, raridade, atributos e durabilidade. A lista e os ícones são gerados por `python3 tools/items/build_items.py`; para criar um item, acrescente uma linha lá. `ItemDatabase` lê o JSON.
 - **Mochila e equipamento:** `PlayerInventory` (autoload) guarda bolsa, equipamento, munição, banco e recompensa diária. Itens de outra vocação ou de nível acima não podem ser equipados. Os atributos equipados entram na caçada (`player.gd` e as habilidades de espada e machado), e a vitória dá espólio.
+- **Travar e desmanchar:** na mochila, um item travado (cadeado) não pode ser largado, desmanchado, vendido nem gasto. Desmanchar destrói o item e dá o pó dele (`dust` em `items.json`), que a forja gasta junto com o ouro (`FORGE_RULES.dust`).
+- **Detalhes de um item:** um toque abre, outro fecha. Numa lista, use `ItemInfo.toggle()` ou `ItemInfo.add_slot()` (`ui/scripts/item_info.gd`).
 - **Cidade:** `world/town/hub_world.tscn` abre depois da escolha do personagem. Tem Mercador, Ferreira, Maga (lojas com estoques diferentes), Banqueira, Mestra de missões (recompensa diária) e um portal. O mapa e os NPCs são gerados por `python3 tools/world/build_hub_map.py` (`world/town/data/hub_layout.json`).
   - `hub_world.gd` só monta a cidade, liga os sinais e repassa pedidos. Cada parte tem a própria pasta em `world/town/`: `town_map/` (chão, paredes e camadas), `town_npcs/` (moradores), `town_portal/` (portal e contagem da saída), `idle_training/` (botão do treino parado), `town_hud/` (painel e outros jogadores), `npc_window/` (conversa) e uma `<nome>_window/` por janela.
   - **Janelas:** toda janela herda de `TownWindow` (`town_window.gd`) e tem uma linha em `TownWindows` (`town_windows.gd`). Abra com `windows`, por exemplo `town.windows.market.open_market("sell")`; de dentro de uma janela, `_hub.windows.guild.open_guild()`. Quem abre a partir da conversa fecha a conversa antes (`_close_then` em `npc_window.gd`).

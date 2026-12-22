@@ -11,6 +11,7 @@ const SLOT_SIZE := 58.0
 ## Smaller, so four fit beside a monster.
 const MONSTER_SLOT_SIZE := 46.0
 const KILLS_SHOWN := 100
+const HINT := "Toque em um monstro ou item para ver os detalhes."
 const RARITY_ORDER := ["legendary", "epic", "rare", "uncommon", "common"]
 
 var _hint: Label
@@ -21,7 +22,7 @@ func open_stage_info(stage: Dictionary) -> void:
 	var shell: Dictionary = _hub.open_modal(str(stage["title"]), "Nível %d ou mais" % int(stage.get("level", 1)), Vector2(560, 820))
 	var body: VBoxContainer = shell["body"]
 	var list := _add_list(body, "StageInfo")
-	_hint = PixelUI.make_label("Toque em um monstro ou item para ver os detalhes.", 13, PixelUI.LIGHT_TEXT, true)
+	_hint = PixelUI.make_label(HINT, 13, PixelUI.LIGHT_TEXT, true)
 	_hint.name = "Hint"
 	_hint.custom_minimum_size.y = 38
 	body.add_child(_hint)
@@ -190,7 +191,7 @@ func _touchable(tile_size: Vector2, details: String, border: Color = Color("#5A4
 		btn.add_theme_stylebox_override(state, style)
 	btn.pressed.connect(func() -> void:
 		if is_instance_valid(_hint):
-			_hint.text = details
+			_hint.text = HINT if _hint.text == details else details
 	)
 	return btn
 

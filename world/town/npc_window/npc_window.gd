@@ -54,7 +54,10 @@ func _options(data: Dictionary, shell: Dictionary, speech: Control) -> Array:
 				["Fidelidade", "LoyaltyButton", _close_then(shell, _hub.windows.ranking.open_loyalty)],
 			]
 		"bestiary":
-			return [["Ver os chefões", "BestiaryButton", _close_then(shell, _hub.windows.bestiary.open_bestiary)]]
+			return [
+				["Ver os chefões", "BestiaryButton", _close_then(shell, _hub.windows.bestiary.open_bestiary)],
+				["Catálogo de itens", "CatalogButton", _close_then(shell, _hub.windows.items.open_catalog)],
+			]
 		"lore":
 			var options := [["Contar mais", "LoreButton", _tell_next_line.bind(data, speech)]]
 			if str(data["id"]) == "traveler":
@@ -70,6 +73,7 @@ func _shop_options(merchant: String, shell: Dictionary) -> Array:
 	match merchant:
 		"general":
 			options.append(["Mercado dos jogadores", "PlayerMarketButton", _close_then(shell, _hub.windows.market.open_market)])
+			options.append(["Catálogo de itens", "CatalogButton", _close_then(shell, _hub.windows.items.open_catalog)])
 		"smith":
 			options.append(["Forjar equipamento", "ForgeButton", _close_then(shell, _hub.windows.forge.open_forge)])
 		"magic":

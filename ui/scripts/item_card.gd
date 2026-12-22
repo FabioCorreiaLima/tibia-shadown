@@ -104,6 +104,8 @@ static func _stats_grid(item_id: String, worn_id: String) -> GridContainer:
 		_stat(grid, "Encantos", str(int(item["imbuement_slots"])), PixelUI.LIGHT_TEXT)
 	if ItemDatabase.is_equipment(item_id):
 		_add_requirements(grid, item_id)
+	if ItemDatabase.dust(item_id) > 0:
+		_stat(grid, "Vira pó", str(ItemDatabase.dust(item_id)), PixelUI.LIGHT_TEXT)
 	return grid
 
 
@@ -123,12 +125,16 @@ static func _add_requirements(grid: GridContainer, item_id: String) -> void:
 	_stat(grid, "Vocação", ItemDatabase.vocation_text(item_id), BAD if problem.begins_with("Só") else PixelUI.LIGHT_TEXT)
 
 
-static func _actions_row(actions: Array) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+## Side by side; more than three go two to a line, so the words fit on a phone.
+static func _actions_row(actions: Array) -> GridContainer:
+	var row := GridContainer.new()
+	row.columns = 2 if actions.size() > 3 else maxi(actions.size(), 1)
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 6)
 	for action in actions:
 		var button := PixelUI.make_button(str(action.get("label", "")), Vector2(0, 42))
 		PixelUI.skin_button(button, str(action.get("kind", "red")))
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.disabled = bool(action.get("disabled", false))
 		button.name = str(action.get("name", "Action"))
 		if action.has("price_icon"):
@@ -191,7 +197,8 @@ static func _listing_text(item_id: String) -> VBoxContainer:
 	text.alignment = BoxContainer.ALIGNMENT_CENTER
 	text.add_theme_constant_override("separation", 2)
 	text.add_child(_one_line(str(ItemDatabase.get_item(item_id).get("name", "?")), 15, ItemDatabase.rarity_color(item_id)))
-	text.add_child(_one_line("%s  •  %s" % [ItemDatabase.type_name(item_id), ItemDatabase.key_stat(item_id)], 12, PixelUI.MUTED_TEXT))
+	var stat := ItemDatabase.key_stat(item_id)
+	text.add_child(_one_line(ItemDatabase.type_name(item_id) + ("" if stat.is_empty() else "  •  " + stat), 12, PixelUI.MUTED_TEXT))
 	return text
 
 

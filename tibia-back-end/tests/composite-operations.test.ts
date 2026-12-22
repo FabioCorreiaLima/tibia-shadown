@@ -56,6 +56,7 @@ async function setup() {
   await t.gold.grant(ana.id, 3000, "from_save", "test");
   const state = async () => ({
     gold: await t.goldRepo.balance(ana.id),
+    dust: await t.dustRepo.balance(ana.id),
     gems: await t.gemRepo.balance(ana.id),
     items: JSON.stringify(await t.itemsRepo.load(ana.id)),
     tiers: JSON.stringify(await t.forgeRepo.list(ana.id)),
@@ -71,6 +72,7 @@ describe("composite operations", () => {
   it("forge: a failure on the tier step gives the gold back, and the next try works", async () => {
     const t = await setup();
     t.itemsRepo.byPlayer.set(t.ana.id, { slots: 20, bag: [], equipment: { weapon: "sword_rusty" }, ammo: 0 });
+    await t.dustRepo.grant(t.ana.id, 100, "dismantle", null);
     const before = await t.state();
     failOnce(t.forgeRepo, "raise");
     expect((await t.post("forge", { item: "sword_rusty" })).statusCode).toBe(500);

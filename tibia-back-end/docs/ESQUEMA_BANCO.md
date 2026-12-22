@@ -195,6 +195,15 @@ um solta, pelas regras da 030. Desfazer: `migrations/undo/031_undo.sql`.
 numa única linha de `home_account`, a da conta do personagem Mestre Shadown. Desfazer:
 `migrations/undo/032_undo.sql`.
 
+**Migração 033** (todo item tem de onde vir): em `home_npcitemssells`, 26 itens comuns, incomuns e
+raros entram no fim das listas do Mercado, do Ferreiro e da Loja de Magia. Em `home_monsterloot`,
+coluna nova `any_level` e 78 linhas: os itens que ninguém soltava viram prêmio raro do Lorde Vampiro
+(até o nível 200) e do Feiticeiro da Carne (acima disso). Desfazer: `migrations/undo/033_undo.sql`.
+
+**Migração 034** (pó da forja): coluna nova `home_player.dust`. Travar item e o registro de itens
+destruídos usam as tabelas que o site já tinha (`home_favoriteinventoryitem`,
+`home_favoriteequipmentitem` e `home_itemdestroylog`). Desfazer: `migrations/undo/034_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).
@@ -268,10 +277,11 @@ colunas `*_minimized` e `tutorial_*` são só da tela do site. `balance` é o ou
 do personagem desde a migração 019; só muda junto com uma linha em
 `home_gold_ledger`. `outfit_name` é o traje que o personagem veste (chave de
 `home_outfit`; vazio = traje de aventureiro), desde a migração 022; antes
-estava vazio para todos. API: players, market, stages, gold, outfits.
+estava vazio para todos. `dust` é o pó de itens desmanchados, gasto na forja (vazio = 0, migração
+034). API: players, market, stages, gold, outfits, forge.
 - PK(id); UNIQUE(name); account_id -> home_account; vocation_id -> home_vocation; server_id -> home_server; town_id -> home_city; current_location_id -> home_location; destination_id -> home_location; potion_to_heal_id -> home_item; potion_to_mana_id -> home_item
 ```
-id bigint!, name varchar(255)!, level int!, health int!, healthmax int!, experience bigint!, lookprimary int!, looksecondary int!, lookhead int!, lookdetail int!, maglevel int!, mana int!, manamax int!, percentage_heal float8!, percentage_mana float8!, pos int!, conditions bytea!, sex int!, lastlogin bigint!, firstlogin bool!, lastip int!, skull smallint!, skulltime bigint!, lastlogout bigint!, onlinetime int!, balance bigint!, stamina_amount int!, stamina_updated_at timestamptz!, skill_attack int!, skill_defense int!, skill_fishing int!, xpboost_stamina int, xpboost_value int, task_points bigint!, boss_points int!, in_combat bool!, is_online bool!, travel_end_time timestamptz, movement_speed_to_travel int!, energy_to_travel int!, inventory_minimized bool!, travel_minimized bool!, monsters_minimized bool!, combatpvelog_minimized bool!, playerinfo_minimized bool!, equipment_minimized bool!, npc_minimized bool!, profile_minimized bool!, spells_minimized bool!, players_minimized bool!, account_id bigint!, current_location_id bigint, destination_id bigint, potion_to_heal_id bigint, potion_to_mana_id bigint, town_id bigint, server_id bigint, vocation_id bigint, lookaddon1 bool!, lookaddon2 bool!, outfit_name varchar(255)!, mount_name varchar(255)!, chat_minimized bool!, atualizacoes_minimized bool!, combatpvplog_minimized bool!, toppvp_minimized bool!, last_death_at timestamptz, map_minimized bool!, tutorial_001 bool!, tutorial_002 bool!, tutorial_003 bool!, tutorial_004 bool!, energy_to_travel_reduction int!, movement_speed_to_travel_reduction int!, monstersdead_minimized bool!, auto_organize bool!, hide_empty_slots bool!, globalcombatpvelog_minimized bool!, pvp_mode bool!, allow_game_sound bool!, topbestiary_minimized bool!, friends_minimized bool!, monsterskilled_minimized bool!, stamina int!, stamina_last_change int!, staminamax int!, travel_start_time timestamptz, npc_company timestamptz
+id bigint!, name varchar(255)!, level int!, health int!, healthmax int!, experience bigint!, lookprimary int!, looksecondary int!, lookhead int!, lookdetail int!, maglevel int!, mana int!, manamax int!, percentage_heal float8!, percentage_mana float8!, pos int!, conditions bytea!, sex int!, lastlogin bigint!, firstlogin bool!, lastip int!, skull smallint!, skulltime bigint!, lastlogout bigint!, onlinetime int!, balance bigint!, stamina_amount int!, stamina_updated_at timestamptz!, skill_attack int!, skill_defense int!, skill_fishing int!, xpboost_stamina int, xpboost_value int, task_points bigint!, boss_points int!, in_combat bool!, is_online bool!, travel_end_time timestamptz, movement_speed_to_travel int!, energy_to_travel int!, inventory_minimized bool!, travel_minimized bool!, monsters_minimized bool!, combatpvelog_minimized bool!, playerinfo_minimized bool!, equipment_minimized bool!, npc_minimized bool!, profile_minimized bool!, spells_minimized bool!, players_minimized bool!, account_id bigint!, current_location_id bigint, destination_id bigint, potion_to_heal_id bigint, potion_to_mana_id bigint, town_id bigint, server_id bigint, vocation_id bigint, lookaddon1 bool!, lookaddon2 bool!, outfit_name varchar(255)!, mount_name varchar(255)!, chat_minimized bool!, atualizacoes_minimized bool!, combatpvplog_minimized bool!, toppvp_minimized bool!, last_death_at timestamptz, map_minimized bool!, tutorial_001 bool!, tutorial_002 bool!, tutorial_003 bool!, tutorial_004 bool!, energy_to_travel_reduction int!, movement_speed_to_travel_reduction int!, monstersdead_minimized bool!, auto_organize bool!, hide_empty_slots bool!, globalcombatpvelog_minimized bool!, pvp_mode bool!, allow_game_sound bool!, topbestiary_minimized bool!, friends_minimized bool!, monsterskilled_minimized bool!, stamina int!, stamina_last_change int!, staminamax int!, travel_start_time timestamptz, npc_company timestamptz, dust bigint
 ```
 
 ### home_vocation
@@ -359,11 +369,12 @@ id bigint!, name varchar(100)!, health int!, attack int, defense int, energy int
 ### home_monsterloot
 O que cada monstro deixa cair. Nos do jogo (migração 030), `drop_chance` é um peso: quanto o
 item sai em relação aos outros da mesma lista. O nível da fase decide quais itens da lista
-podem cair nela (`LOOT_RULES` em `player-items.service.ts`); as colunas de bônus são do site e
+podem cair nela (`LOOT_RULES` em `player-items.service.ts`), menos nas linhas com `any_level`
+verdadeiro, que são prêmios raros e caem em qualquer nível (migração 033); as colunas de bônus são do site e
 ficam em 0. API: monsters, inventory (sorteio da caçada).
 - PK(id); UNIQUE(item_id, monster_id); item_id -> home_item; monster_id -> home_monster
 ```
-id bigint!, drop_chance float8!, drop_min int!, drop_max int!, item_id bigint!, monster_id bigint!, max_bonus_attack int!, max_bonus_defense int!, max_bonus_food_heal_amount int!, max_bonus_food_mana_amount int!, max_bonus_magic int!, max_bonus_potion_attack_amount int!, max_bonus_potion_defense_amount int!, max_bonus_potion_effect_duration int!, max_bonus_potion_heal_amount int!, max_bonus_potion_mana_amount int!, max_bonus_movement_speed_to_travel int!, max_bonus_slot int!, bonus_attack_chance float8!, bonus_defense_chance float8!, bonus_food_heal_amount_chance float8!, bonus_food_mana_amount_chance float8!, bonus_magic_chance float8!, bonus_potion_attack_amount_chance float8!, bonus_potion_defense_amount_chance float8!, bonus_potion_effect_duration_chance float8!, bonus_potion_heal_amount_chance float8!, bonus_potion_mana_amount_chance float8!, bonus_movement_speed_to_travel_chance float8!, bonus_slot_chance float8!, bonus_potion_magic_amount_chance float8!, bonus_potion_movement_speed_to_travel_amount_chance float8!, max_bonus_potion_magic_amount int!, max_bonus_potion_movement_speed_to_travel_amount int!
+id bigint!, drop_chance float8!, drop_min int!, drop_max int!, item_id bigint!, monster_id bigint!, max_bonus_attack int!, max_bonus_defense int!, max_bonus_food_heal_amount int!, max_bonus_food_mana_amount int!, max_bonus_magic int!, max_bonus_potion_attack_amount int!, max_bonus_potion_defense_amount int!, max_bonus_potion_effect_duration int!, max_bonus_potion_heal_amount int!, max_bonus_potion_mana_amount int!, max_bonus_movement_speed_to_travel int!, max_bonus_slot int!, bonus_attack_chance float8!, bonus_defense_chance float8!, bonus_food_heal_amount_chance float8!, bonus_food_mana_amount_chance float8!, bonus_magic_chance float8!, bonus_potion_attack_amount_chance float8!, bonus_potion_defense_amount_chance float8!, bonus_potion_effect_duration_chance float8!, bonus_potion_heal_amount_chance float8!, bonus_potion_mana_amount_chance float8!, bonus_movement_speed_to_travel_chance float8!, bonus_slot_chance float8!, bonus_potion_magic_amount_chance float8!, bonus_potion_movement_speed_to_travel_amount_chance float8!, max_bonus_potion_magic_amount int!, max_bonus_potion_movement_speed_to_travel_amount int!, any_level bool
 ```
 
 ### home_city
@@ -472,7 +483,8 @@ id bigint!, equipment_id bigint, bonus_equipment_attack int!, bonus_equipment_de
 ```
 
 ### home_favoriteequipmentitem / home_favoriteinventoryitem
-Itens marcados como favoritos. Sem API.
+Itens marcados como favoritos. No jogo é o item travado: não dá para largar, desmanchar, vender nem
+gastar. A API apaga e refaz a marca junto com a linha do item. API: player-items.
 - favoriteequipmentitem: PK(id); UNIQUE(equipment_slot_id, player_id); equipment_slot_id -> home_equipmentitem; player_id -> home_player
 - favoriteinventoryitem: PK(id); UNIQUE(inventory_slot_id, player_id); inventory_slot_id -> home_inventoryitem; player_id -> home_player
 ```
@@ -502,7 +514,7 @@ id bigint!, total_used bigint!, item_id bigint!, player_id bigint!
 ```
 
 ### home_itemdestroylog
-Registro de itens destruídos. Sem API.
+Registro de itens destruídos: os largados e os desmanchados em pó. API: player-items, forge.
 - PK(id); player_id -> home_player
 ```
 id bigint!, item_name varchar(100)!, quantity bigint!, destroyed_at timestamptz!, player_id bigint!
@@ -583,7 +595,7 @@ player_id bigint!, item_key varchar(64)!, tier smallint! (padrão 0), updated_at
 
 ### home_gold_ledger
 Histórico do ouro e das gemas de cada personagem: cada ganho ou gasto, com o saldo depois.
-`currency` diz a moeda (`gold` ou `gems`, migração 026). O saldo atual fica em
+`currency` diz a moeda (`gold`, `gems` ou `dust`, migrações 026 e 034; o pó tem `reason` `dismantle` ou `forge`). O saldo atual fica em
 `home_player.balance` (ouro, por personagem) e `home_account.coins` (gemas, por conta; nas
 linhas de antes da 026 o `balance_after` das gemas é o saldo só daquele personagem). `reason` do ouro: `from_save`, `stage_run`, `daily`,
 `npc_buy`, `npc_sale`, `npc_refund`, `market_buy`, `market_sale`, `market_refund`, `forge`,

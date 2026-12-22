@@ -33,7 +33,7 @@ func apply_items(view: Variant) -> void:
 	_api.items_changed.emit(view)
 
 
-## Sends one bag change ("equip", "unequip", "move", "use" or "discard"). Changes
+## Sends one bag change ("equip", "unequip", "move", "use", "lock" or "discard"). Changes
 ## go out one at a time in order. They point at places in the bag, so when the
 ## server refuses one the rest is dropped and the game takes the server's bag.
 func items_action(action: String, body: Dictionary) -> void:

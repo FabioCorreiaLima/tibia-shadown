@@ -112,9 +112,11 @@ func _add_note(text: String, font_size := 14, centered := true) -> void:
 	_body.add_child(PixelUI.make_label(text, font_size, PixelUI.MUTED_TEXT, centered))
 
 
-## currency ("gold" or "gems") shows its picture beside an offer.
-func _add_row(text: String, button_text: String, button_name: String, action: Callable, currency: String = "") -> void:
+## Touching the item's picture opens its details. currency ("gold" or "gems")
+## shows its picture beside an offer.
+func _add_row(text: String, button_text: String, button_name: String, action: Callable, item_id: String, currency: String = "") -> void:
 	var row := _make_row(text, 14)
+	ItemInfo.add_slot(row, item_id)
 	if not currency.is_empty():
 		row.add_child(PixelUI.make_pixel_icon("gem" if currency == "gems" else "gold", Vector2(18, 18)))
 	var button := PixelUI.make_button(button_text, Vector2(130, 40), false)
@@ -139,7 +141,7 @@ func _show_offers(search: String) -> void:
 		_add_note("Nenhuma oferta de outros jogadores agora.")
 	for listing: Dictionary in offers:
 		var text := "%s, de %s" % [MarketText.offer(listing), listing.get("sellerName", "")]
-		_add_row(text, "Comprar", "MarketBuy_%d" % int(listing.get("id", 0)), _buy.bind(listing, search), str(listing.get("currency", "gold")))
+		_add_row(text, "Comprar", "MarketBuy_%d" % int(listing.get("id", 0)), _buy.bind(listing, search), str(listing.get("itemKey", "")), str(listing.get("currency", "gold")))
 
 
 ## Someone else's offer, of an item this version of the game knows.
@@ -161,11 +163,12 @@ func _show_bag() -> void:
 	# The same item may take more than one slot of the bag.
 	var counts := {}
 	for entry in PlayerInventory.bag:
-		counts[str(entry["id"])] = PlayerInventory.count_of(str(entry["id"]))
+		if not PlayerInventory.is_locked(entry):
+			counts[str(entry["id"])] = PlayerInventory.count_free(str(entry["id"]))
 	if counts.is_empty():
-		_add_note("Sua mochila está vazia.")
+		_add_note("Nada para vender na mochila. Itens travados não aparecem aqui.")
 	for key: String in counts:
-		_add_row(MarketText.item(_item_name(key), counts[key]), "Vender", "MarketSellItem_%s" % key, _show_sell_form.bind(key))
+		_add_row(MarketText.item(_item_name(key), counts[key]), "Vender", "MarketSellItem_%s" % key, _show_sell_form.bind(key), key)
 
 
 func _item_name(key: String) -> String:
@@ -176,7 +179,7 @@ func _show_sell_form(key: String) -> void:
 	if not _start_view():
 		return
 	var rules: Dictionary = ApiClient.market_rules
-	var most := mini(PlayerInventory.count_of(key), mini(ItemDatabase.max_stack(key), int(rules.get("maxQuantity", 100))))
+	var most := mini(PlayerInventory.count_free(key), mini(ItemDatabase.max_stack(key), int(rules.get("maxQuantity", 100))))
 	var form := MarketSellForm.new(_item_name(key), most, rules)
 	form.confirmed.connect(_sell.bind(key, form))
 	form.cancelled.connect(show_view.bind("sell"))
@@ -184,7 +187,7 @@ func _show_sell_form(key: String) -> void:
 
 
 func _sell(quantity: int, price: int, currency: String, key: String, form: MarketSellForm) -> void:
-	if PlayerInventory.count_of(key) < quantity:
+	if PlayerInventory.count_free(key) < quantity:
 		show_view("sell", "Você não tem mais esse item na mochila.")
 		return
 	if _busy:
@@ -216,7 +219,7 @@ func _show_own_offers() -> void:
 		_add_note("Você não tem ofertas no mercado.")
 	for listing: Dictionary in listings:
 		var text := MarketText.offer(listing) + (" (venceu)" if bool(listing.get("expired", false)) else "")
-		_add_row(text, "Retirar", "MarketCancel_%d" % int(listing.get("id", 0)), _take_back.bind(listing), str(listing.get("currency", "gold")))
+		_add_row(text, "Retirar", "MarketCancel_%d" % int(listing.get("id", 0)), _take_back.bind(listing), str(listing.get("itemKey", "")), str(listing.get("currency", "gold")))
 
 
 func _take_back(listing: Dictionary) -> void:

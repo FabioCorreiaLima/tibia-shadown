@@ -14,7 +14,7 @@ const GEM_TEXTURE := preload("res://ui/art/gems/gem.png")
 	"mail", "rank", "clan", "friends", "event",
 	"energy", "gem", "gold", "person", "bag", "battle", "shield", "items",
 	"talent", "chat", "skull", "events", "potion", "mana", "antidote",
-	"rope", "torch"
+	"rope", "torch", "lock", "dust"
 ) var icon_name := "stats"
 
 func _ready() -> void:
@@ -88,6 +88,10 @@ func _draw() -> void:
 			_rope()
 		"torch":
 			_torch()
+		"lock":
+			_lock()
+		"dust":
+			_dust()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _pixel(x: int, y: int, width: int, height: int, color: Color) -> void:
@@ -276,3 +280,20 @@ func _torch() -> void:
 	_pixel(7, 6, 2, 1, Color("#7D551A"))
 	_pixel(7, 8, 2, 7, INK)
 	_pixel(7, 8, 1, 6, Color("#8B5A2B"))
+
+
+func _lock() -> void:
+	draw_rect(Rect2(2, 6, 12, 10), INK)
+	draw_rect(Rect2(4, 1, 8, 7), INK)
+	draw_rect(Rect2(6, 3, 4, 4), PAPER)
+	draw_rect(Rect2(3, 7, 10, 8), GOLD)
+	draw_rect(Rect2(7, 9, 2, 4), INK)
+
+
+func _dust() -> void:
+	draw_rect(Rect2(1, 12, 14, 3), INK)
+	draw_rect(Rect2(3, 9, 10, 4), INK)
+	draw_rect(Rect2(2, 12, 12, 2), Color("#B9A7D9"))
+	draw_rect(Rect2(4, 10, 8, 2), Color("#D8CBEF"))
+	for spark: Vector2 in [Vector2(3, 5), Vector2(8, 2), Vector2(12, 6), Vector2(7, 6)]:
+		draw_rect(Rect2(spark, Vector2(2, 2)), LIGHT)

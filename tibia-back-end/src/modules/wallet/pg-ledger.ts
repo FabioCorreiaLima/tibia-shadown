@@ -3,7 +3,7 @@ import type { Ledger, LedgerChange } from "./ledger.js";
 
 /** Where a currency's balance is kept. */
 export interface PgWallet<Reason extends string> {
-  currency: "gold" | "gems";
+  currency: "gold" | "gems" | "dust";
   /** Reads the balance of character $1, as `holder` (the row's id) and `balance`; locks the row when asked. */
   select(lock: boolean): string;
   /** Sets the balance of the row $1 to $2. */

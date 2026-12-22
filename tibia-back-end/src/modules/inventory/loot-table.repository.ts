@@ -1,5 +1,12 @@
 /** One item of a monster's list; the weight is how often it comes out compared with the others. */
-export interface LootTableItem { id: string; weight: number; min: number; max: number }
+export interface LootTableItem {
+  id: string;
+  weight: number;
+  min: number;
+  max: number;
+  /** A rare prize: it falls whatever the level of the stage. */
+  anyLevel?: boolean;
+}
 
 /** A monster of a stage and what it can drop at any level. */
 export interface StageCreature {

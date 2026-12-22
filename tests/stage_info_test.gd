@@ -101,6 +101,8 @@ func _check_window(town: Node) -> void:
 	_check(list.find_child("BossLoot", true, false).get_child_count() == 2, "the boss leaves an item and a material")
 	(list.find_child("Item_potion_health", true, false) as Button).pressed.emit()
 	_check("75,0% de cada item que ele solta" in town.windows.stage_info._hint.text, "touching an item shows its odds, got %s" % town.windows.stage_info._hint.text)
+	(list.find_child("Item_potion_health", true, false) as Button).pressed.emit()
+	_check(town.windows.stage_info._hint.text == town.windows.stage_info.HINT, "a second touch closes the details")
 
 
 func _check(ok: bool, text: String) -> void:

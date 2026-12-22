@@ -47,6 +47,7 @@ import { PgOutfitRepository } from "./modules/outfits/outfit.pg-repository.js";
 import { OutfitService } from "./modules/outfits/outfit.service.js";
 import { PgLoyaltyRepository } from "./modules/loyalty/loyalty.pg-repository.js";
 import { LoyaltyService } from "./modules/loyalty/loyalty.service.js";
+import { PgDustRepository } from "./modules/forge/dust.pg-repository.js";
 import { PgForgeRepository } from "./modules/forge/forge.pg-repository.js";
 import { ForgeService } from "./modules/forge/forge.service.js";
 import { PgDuelRepository } from "./modules/duels/duel.pg-repository.js";
@@ -120,7 +121,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const guildRepo = new PgGuildRepository(db);
   const enchantments = new EnchantmentService(new PgEnchantmentRepository(db), players, gold, playerItems, uow);
   const loyalty = new LoyaltyService(new PgLoyaltyRepository(db), players);
-  const forge = new ForgeService(new PgForgeRepository(db), players, gold, content, playerItems, uow);
+  const forge = new ForgeService(new PgForgeRepository(db), players, gold, new PgDustRepository(db), content, playerItems, uow);
   return {
     uow,
     auth: new AuthService(users, hasher, uow),

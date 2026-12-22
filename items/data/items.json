@@ -5525,7 +5525,14 @@
     "potion_antidote",
     "scroll_xp",
     "rope",
-    "torch"
+    "torch",
+    "tocha_acesa",
+    "espelho_lunar",
+    "ocarina_escaravelho",
+    "trompa_de_concha",
+    "violino_osseo",
+    "capturador_de_sol",
+    "anel_da_natureza"
    ]
   },
   "smith": {
@@ -5596,7 +5603,23 @@
     "botas_vermelhas",
     "chapeu_magico_nobre",
     "capacete_real",
-    "escudo_real"
+    "escudo_real",
+    "espada_hyliana",
+    "armadura_de_dragao",
+    "calcas_verdes",
+    "calcas_vermelhas",
+    "calcas_de_dragao",
+    "botas_de_escamas_de_dragao",
+    "capacete_de_terra",
+    "chapeu_de_dragao",
+    "capacete_de_dragao",
+    "escudo_de_dragao",
+    "escudo_de_escamas_de_dragao",
+    "manto_da_terra",
+    "presa_dilacerante",
+    "machado_de_ferro",
+    "calcas_demoniacas",
+    "calcas_douradas"
    ]
   },
   "magic": {
@@ -5623,7 +5646,11 @@
     "potion_health",
     "potion_mana",
     "potion_antidote",
-    "scroll_xp"
+    "scroll_xp",
+    "cajado_de_gelo",
+    "varinha_do_dragao",
+    "livro_da_alma",
+    "anel_da_natureza"
    ]
   },
   "alchemy": {

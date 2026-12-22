@@ -55,7 +55,7 @@ func _build_categories(body: VBoxContainer) -> void:
 		chip.text = ItemDatabase.CATEGORIES[key]
 		chip.name = "Cat_%s" % key
 		chip.custom_minimum_size = Vector2(0, 40)
-		FantasySkin.apply_button(chip, "navy", 13)
+		FantasySkin.apply_button(chip, "navy", 16)
 		chip.pressed.connect(_set_category.bind(key))
 		chips.add_child(chip)
 		_category_buttons[key] = chip
@@ -159,7 +159,7 @@ func _refresh() -> void:
 	_refresh_queued = false
 	_currency_label.text = "Seu ouro: %d" % PlayerInventory.gold()
 	for key in _category_buttons:
-		FantasySkin.apply_button(_category_buttons[key], "gold" if key == _category else "navy", 13)
+		FantasySkin.apply_button(_category_buttons[key], "gold" if key == _category else "navy", 16)
 	if _mode == "sell" and _selected_index >= PlayerInventory.bag.size():
 		_selected_index = -1
 		_selected_id = ""
@@ -208,16 +208,20 @@ func _buying_card() -> PanelContainer:
 
 
 func _selling_card() -> PanelContainer:
+	var entry: Dictionary = PlayerInventory.bag[_selected_index]
+	var locked := PlayerInventory.is_locked(entry)
 	var action := {
 		"label": "Vender por %d" % int(ItemDatabase.get_item(_selected_id).get("sell", 0)), "kind": "gold", "name": "SellButton",
-		"price_icon": "gold", "callback": _sell.bind(_selected_index), "disabled": _busy,
+		"price_icon": "gold", "callback": _sell.bind(_selected_index), "disabled": _busy or locked,
 	}
-	return ItemCard.detail(_selected_id, int(PlayerInventory.bag[_selected_index]["qty"]), [action])
+	return ItemCard.detail(_selected_id, int(entry["qty"]), [action], "Travado: destrave na mochila para vender." if locked else "")
 
 
 func _select(item_id: String, index: int) -> void:
-	_selected_id = item_id
-	_selected_index = index
+	# A second tap on the same item closes its card.
+	var again := item_id == _selected_id and index == _selected_index
+	_selected_id = "" if again else item_id
+	_selected_index = -1 if again else index
 	for card in _cards:
 		ItemCard.mark(card, _is_selected(card.get_meta("entry")))
 	_refresh_detail()

@@ -89,5 +89,5 @@ static func enchantment_materials_text(rule: Dictionary) -> String:
 		return ""
 	var parts: Array[String] = []
 	for key in needs:
-		parts.append("%s %d/%d" % [str(ItemDatabase.get_item(str(key)).get("name", key)), PlayerInventory.count_of(str(key)), int(needs[key])])
+		parts.append("%s %d/%d" % [str(ItemDatabase.get_item(str(key)).get("name", key)), PlayerInventory.count_free(str(key)), int(needs[key])])
 	return "Materiais: " + ", ".join(parts)
