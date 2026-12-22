@@ -114,6 +114,7 @@ func _equipment_card() -> PanelContainer:
 	for slot_name in ItemDatabase.SLOTS:
 		var slot := ItemSlot.new(48.0)
 		slot.set_item(PlayerInventory.equipped(slot_name), 1, slot_name)
+		slot.show_wear()
 		slot.pressed.connect(_show_item.bind(PlayerInventory.equipped(slot_name), slot_name))
 		slots.add_child(slot)
 

@@ -7,6 +7,9 @@ extends Button
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const SLOT_TEXTURE: Texture2D = preload("res://ui/art/fantasy/item_slot.png")
 
+const WEAR_GOOD := Color("#8EE08A")
+const WEAR_LOW := Color("#F07A6A")
+
 var item_id := ""
 var quantity := 0
 var placeholder := ""
@@ -20,6 +23,12 @@ var locked := false:
 	set(value):
 		locked = value
 		_lock_mark.visible = value
+
+## Bar at the bottom with the uses left, from 0 to 1; hidden while as good as new.
+var wear := 1.0:
+	set(value):
+		wear = value
+		queue_redraw()
 
 ## Drag and drop: what this slot holds ({} = nothing to drag), and who
 ## handles an item dropped on it (called with the dragged slot's drag_source).
@@ -112,6 +121,12 @@ func set_item(new_item_id: String, new_quantity: int = 1, new_placeholder: Strin
 	queue_redraw()
 
 
+## Shows how worn down the character's own copy is.
+func show_wear() -> void:
+	var most := ItemDatabase.max_durability(item_id)
+	wear = float(ApiClient.uses_left(item_id)) / most if most > 0 else 1.0
+
+
 func _draw() -> void:
 	var rect := Rect2(Vector2(3, 3), size - Vector2(6, 6))
 	if not item_id.is_empty():
@@ -119,9 +134,19 @@ func _draw() -> void:
 		draw_rect(rect, Color(rarity, 0.14), true)
 		if str(ItemDatabase.get_item(item_id).get("rarity", "common")) != "common":
 			draw_rect(rect, Color(rarity, 0.85), false, 2.0)
+	if not item_id.is_empty() and wear < 1.0:
+		_draw_wear_bar()
 	if selected:
 		draw_rect(Rect2(Vector2(1, 1), size - Vector2(2, 2)), Color("#F2D27A"), false, 3.0)
 
+
+
+## Red all the way when nothing is left, so a broken item stands out.
+func _draw_wear_bar() -> void:
+	var bar := Rect2(5, size.y - 8, size.x - 10, 4)
+	draw_rect(bar, Color("#1A0F0A") if wear > 0.0 else WEAR_LOW)
+	bar.size.x *= wear
+	draw_rect(bar, WEAR_GOOD if wear > 0.25 else WEAR_LOW)
 
 
 func _get_drag_data(_at_position: Vector2) -> Variant:

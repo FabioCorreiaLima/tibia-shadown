@@ -1,6 +1,6 @@
 class_name EnchantmentsApi
 extends RefCounted
-## Timed enchantments on the worn weapon or armor and the bonuses they give.
+## Enchantments on the worn weapon or armor and the bonuses they give.
 ## The numbers and signals stay on ApiClient, which keeps the public names
 ## and forwards to this file.
 
@@ -31,18 +31,16 @@ func enchant(kind: String) -> Dictionary:
 	return result
 
 
-## Stores the server's answer; public so tests can feed it. Times left are
-## turned into the local clock, so they count down without asking again.
+## Stores the server's answer; public so tests can feed it.
 func set_enchantments(data: Dictionary) -> void:
 	if data.get("rules") is Dictionary:
 		_api.enchantment_rules = (data["rules"] as Dictionary).duplicate(true)
-	var now := Time.get_unix_time_from_system()
 	_api.enchantments = {}
 	_api.enchantment_items = {}
 	for entry in data.get("active", []):
 		if entry is Dictionary:
 			var kind := str(entry.get("kind", ""))
-			_api.enchantments[kind] = now + float(entry.get("secondsLeft", 0))
+			_api.enchantments[kind] = int(entry.get("usesLeft", 0))
 			_api.enchantment_items[kind] = str(entry.get("itemKey", ""))
 	_api.enchantments_changed.emit(_api.enchantments)
 
@@ -52,20 +50,30 @@ func enchantment_item(kind: String) -> String:
 	return str(_api.enchantment_items.get(kind, ""))
 
 
-## Seconds left of one enchantment; 0 when it is not running.
-func enchantment_seconds_left(kind: String) -> int:
-	return maxi(0, int(float(_api.enchantments.get(kind, 0.0)) - Time.get_unix_time_from_system()))
+## Uses left of one enchantment; 0 when it is not running.
+func enchantment_uses_left(kind: String) -> int:
+	return maxi(0, int(_api.enchantments.get(kind, 0)))
+
+
+func enchantment_title(kind: String) -> String:
+	var rule: Variant = _kinds().get(kind)
+	return str(rule.get("title", kind)) if rule is Dictionary else kind
+
+
+func _kinds() -> Dictionary:
+	var kinds: Variant = _api.enchantment_rules.get("kinds")
+	return kinds if kinds is Dictionary else {}
 
 
 ## What the running enchantments add: damage_percent, defense and max_health.
 func enchantment_bonuses() -> Dictionary:
 	var bonus := {"damage_percent": 0.0, "defense": 0.0, "max_health": 0.0}
-	var kinds: Dictionary = _api.enchantment_rules.get("kinds", {}) if _api.enchantment_rules.get("kinds") is Dictionary else {}
+	var kinds := _kinds()
 	for kind in _api.enchantments:
-		if enchantment_seconds_left(kind) <= 0 or not kinds.get(kind) is Dictionary:
+		if enchantment_uses_left(kind) <= 0 or not kinds.get(kind) is Dictionary:
 			continue
 		var rule: Dictionary = kinds[kind]
-		if not _enchanted_item_worn(kind, str(rule.get("slot", ""))):
+		if not _enchanted_item_works(kind, str(rule.get("slot", ""))):
 			continue
 		bonus["damage_percent"] += float(rule.get("damagePercent", 0))
 		bonus["defense"] += float(rule.get("defense", 0))
@@ -73,9 +81,10 @@ func enchantment_bonuses() -> Dictionary:
 	return bonus
 
 
-func _enchanted_item_worn(kind: String, slot: String) -> bool:
+## Worn, and not waiting for a repair.
+func _enchanted_item_works(kind: String, slot: String) -> bool:
 	var item_key := enchantment_item(kind)
 	var inventory: Node = _api.get_node_or_null("/root/PlayerInventory")
 	if item_key.is_empty() or slot.is_empty() or inventory == null:
 		return false
-	return inventory.equipped(slot) == item_key
+	return inventory.equipped(slot) == item_key and not _api.is_broken(item_key)

@@ -21,6 +21,7 @@ func _ready() -> void:
 	# ApiClient enters the tree after this autoload, but it already exists.
 	ApiClient.gold_changed.connect(func(_gold: int) -> void: changed.emit())
 	ApiClient.items_changed.connect(apply_server_view)
+	ApiClient.wear_changed.connect(changed.emit)
 
 
 # ---------------------------------------------------------------- server
@@ -155,6 +156,8 @@ func equip_problem(item_id: String) -> String:
 	var level := int(item.get("level", 1))
 	if player_level() < level:
 		return "Requer nível %d." % level
+	if ApiClient.is_broken(item_id):
+		return ErrorText.of("ITEM_BROKEN")
 	return ""
 
 

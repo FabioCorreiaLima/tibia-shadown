@@ -109,6 +109,7 @@ func _enter_town() -> void:
 	ApiClient.refresh_daily_boss()
 	ApiClient.refresh_timed_events()
 	ApiClient.refresh_forge()
+	ApiClient.refresh_wear()
 	ApiClient.refresh_enchantments()
 	ApiClient.refresh_items()
 	ApiClient.refresh_gems()
@@ -417,11 +418,11 @@ func notice(message: String) -> void:
 	_town_hud.notice(message)
 
 
-func _on_raid_reward(gold: int, gems: int) -> void:
+func _on_raid_reward(gold: int, gems: int, gear: Dictionary) -> void:
 	var text := "Pela invasão: %d de ouro" % gold
 	if gems > 0:
 		text += " e " + TownHud.PixelUI.count_text(gems, "gema", "gemas")
-	notice(text)
+	notice("\n".join([text] + GearNews.lines(gear)))
 
 
 func _toast(message: String) -> void:

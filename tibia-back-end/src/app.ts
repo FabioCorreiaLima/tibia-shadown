@@ -16,6 +16,7 @@ import { stageRoutes } from "./modules/stages/stage.routes.js";
 import { gemRoutes } from "./modules/gems/gem.routes.js";
 import { dailyTaskRoutes } from "./modules/daily-tasks/daily-task.routes.js";
 import { dailyCreatureRoutes } from "./modules/daily-creature/daily-creature.routes.js";
+import { wearRoutes } from "./modules/wear/wear.routes.js";
 import { enchantmentRoutes } from "./modules/enchantments/enchantment.routes.js";
 import { outfitRoutes } from "./modules/outfits/outfit.routes.js";
 import { loyaltyRoutes } from "./modules/loyalty/loyalty.routes.js";
@@ -88,6 +89,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   if (s.dailyCreature) await app.register(dailyCreatureRoutes, { dailyCreature: s.dailyCreature });
   if (s.idleTraining) await app.register(idleTrainingRoutes, { idleTraining: s.idleTraining });
   if (s.forge) await app.register(forgeRoutes, { forge: s.forge });
+  if (s.wear) await app.register(wearRoutes, { wear: s.wear });
   if (s.enchantments) await app.register(enchantmentRoutes, { enchantments: s.enchantments });
   if (s.outfits) await app.register(outfitRoutes, { outfits: s.outfits });
   if (s.loyalty) await app.register(loyaltyRoutes, { loyalty: s.loyalty });
@@ -115,6 +117,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
     raidPay: (playerId, gold, gems, ref) => s.uow.run(async () => ({
       goldBalance: s.gold && gold > 0 ? await s.gold.grant(playerId, gold, "raid", ref) : null,
       gemsBalance: gems > 0 ? (await s.gems.reward(playerId, gems, "raid", ref)).balance : null,
+      gear: await s.wear?.spendUse(playerId),
     })),
     // A ranked duel the challenged character accepted: fought, saved and paid by the duel service.
     fightDuel: s.duels && ((a, b) => s.duels!.fight(a, b)),

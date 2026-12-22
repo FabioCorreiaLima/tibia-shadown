@@ -135,6 +135,7 @@ export class DuelService {
     const player = await this.players.load(playerId);
     const catalog = (await this.content.get()).items;
     const worn = (await this.items.load(playerId)).equipment;
+    const broken = await this.items.broken(playerId);
     const tiers = new Map((await this.forge.tiers(playerId)).map((t) => [t.itemKey, t.tier]));
     let attack = 10 + player.level * 2;
     let defense = 5 + player.level;
@@ -142,7 +143,7 @@ export class DuelService {
     let health = Math.max(player.healthMax, 150 + (player.level - 1) * 10);
     for (const [slot, key] of Object.entries(worn)) {
       const item = catalog[key];
-      if (!item || slot === "ammo") continue;
+      if (!item || slot === "ammo" || broken.has(key)) continue;
       const tier = tiers.get(key) ?? 0;
       const withForge = (base: number) => base + (base > 0 && tier > 0 ? Math.max(1, Math.round(base * FORGE_RULES.bonusPerTier * tier)) : 0);
       attack += withForge(item.attack ?? 0);
@@ -152,7 +153,7 @@ export class DuelService {
     let damagePercent = 0;
     for (const e of await this.enchantments.active(playerId)) {
       const rule = ENCHANTMENT_RULES.kinds[e.kind as EnchantmentKind] as Record<string, unknown> | undefined;
-      if (!rule || worn[String(rule.slot)] !== e.itemKey) continue;
+      if (!rule || worn[String(rule.slot)] !== e.itemKey || broken.has(e.itemKey)) continue;
       damagePercent += Number(rule.damagePercent ?? 0);
       defense += Number(rule.defense ?? 0);
       health += Number(rule.maxHealth ?? 0);

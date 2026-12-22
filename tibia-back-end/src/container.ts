@@ -42,6 +42,8 @@ import { DailyTaskService } from "./modules/daily-tasks/daily-task.service.js";
 import { PgDailyCreatureRepository } from "./modules/daily-creature/daily-creature.pg-repository.js";
 import { DailyCreatureService } from "./modules/daily-creature/daily-creature.service.js";
 import { PgEnchantmentRepository } from "./modules/enchantments/enchantment.pg-repository.js";
+import { PgWearRepository } from "./modules/wear/wear.pg-repository.js";
+import { WearService } from "./modules/wear/wear.service.js";
 import { EnchantmentService } from "./modules/enchantments/enchantment.service.js";
 import { PgOutfitRepository } from "./modules/outfits/outfit.pg-repository.js";
 import { OutfitService } from "./modules/outfits/outfit.service.js";
@@ -81,6 +83,7 @@ export interface AppServices {
   dailyBoss?: DailyBossService;
   forge?: ForgeService;
   enchantments?: EnchantmentService;
+  wear?: WearService;
   outfits?: OutfitService;
   loyalty?: LoyaltyService;
   inventory?: InventoryService;
@@ -114,12 +117,14 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const dailyBoss = new DailyBossService(stageRepo, players, gems);
   const content = new ContentService(new PgContentRepository(db));
   const lootTables = new PgLootTableRepository(db);
-  const playerItems = new PlayerItemsService(new PgPlayerItemsRepository(db), players, content, lootTables);
+  const wearRepo = new PgWearRepository(db);
+  const playerItems = new PlayerItemsService(new PgPlayerItemsRepository(db), players, content, lootTables, wearRepo);
   const dailyCreature = new DailyCreatureService(new PgDailyCreatureRepository(db), lootTables);
   const gold = new GoldService(new PgGoldRepository(db), players, content, playerItems, uow);
   const gameStates = new PgGameStateRepository(db);
   const guildRepo = new PgGuildRepository(db);
   const enchantments = new EnchantmentService(new PgEnchantmentRepository(db), players, gold, playerItems, uow);
+  const wear = new WearService(wearRepo, players, content, playerItems, gold, enchantments, uow);
   const loyalty = new LoyaltyService(new PgLoyaltyRepository(db), players);
   const forge = new ForgeService(new PgForgeRepository(db), players, gold, new PgDustRepository(db), content, playerItems, uow);
   return {
@@ -129,7 +134,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     players,
     gameState: new GameStateService(gameStates, players),
     stages: new StageService({
-      stages: stageRepo, players, gems, gold, items: playerItems, dailyTasks, dailyCreature, dailyBoss, training: idleTraining, loyalty, uow,
+      stages: stageRepo, players, gems, gold, items: playerItems, wear, dailyTasks, dailyCreature, dailyBoss, training: idleTraining, loyalty, uow,
     }),
     gems,
     gold,
@@ -138,6 +143,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     idleTraining,
     dailyBoss,
     enchantments,
+    wear,
     forge,
     loyalty,
     outfits: new OutfitService(new PgOutfitRepository(db), players, gems, uow),

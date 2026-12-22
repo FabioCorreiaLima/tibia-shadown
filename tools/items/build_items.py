@@ -189,7 +189,7 @@ MERCHANTS = {
 # Durability of a new copy of worn gear, by rarity. Rings, amulets, ammo,
 # backpacks and consumables never wear, so they get none.
 WEARS = ("weapon", "shield", "head", "body", "legs", "boots")
-DURABILITY = {"common": 100, "uncommon": 150, "rare": 200, "epic": 300, "legendary": 400}
+DURABILITY = 40
 
 
 def sell_price(price):
@@ -222,7 +222,7 @@ def main():
         }
         entry.update(stats)
         if entry["slot"] in WEARS and kind != "ammo":
-            entry["durability"] = DURABILITY[rarity]
+            entry["durability"] = DURABILITY
         items[item_id] = entry
         recipe().save(os.path.join(ROOT, "items", icon_folder(entry["slot"]), f"{item_id}.png"))
 

@@ -22,7 +22,7 @@ func _run() -> void:
 	ItemDatabase.use_bundled_file()
 	_check(ItemDatabase.content_version() == 0, "starts from the bundled file")
 	_check(ItemDatabase.all_ids().size() == 327, "bundled file has 327 items (319 of the sheet + 8 potions and tools)")
-	_check(ItemDatabase.max_durability("espada_basica") == 100, "common sword wears from 100")
+	_check(ItemDatabase.max_durability("espada_basica") == 40, "common sword has 40 uses")
 	_check(ItemDatabase.max_durability("potion_health") == 0, "potion never wears")
 
 	var service: Node = root.get_node("ContentService")

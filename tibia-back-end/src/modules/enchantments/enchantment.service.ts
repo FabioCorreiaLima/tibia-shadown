@@ -8,13 +8,14 @@ import type { EnchantmentRepository } from "./enchantment.repository.js";
 /**
  * Enchantments from the mage Selene. Each one goes on the item the character
  * wears in one slot (the weapon, or the body armor), costs gold and materials,
- * and lasts some hours of real time. Its bonus only counts while that item is
- * worn. An item holds one enchantment.
+ * and lasts some uses: each finished hunt or invasion with the item worn is one
+ * (WearService). Its bonus only counts while that item is worn. An item holds
+ * one enchantment. Its uses are counted apart from the item's: on a broken item
+ * it waits, and works again once the item is repaired.
  */
 export const ENCHANTMENT_RULES = {
-  durationHours: 6,
-  /** Renewing adds the hours to what is left, up to this many hours in total. */
-  maxHours: 12,
+  /** Renewing puts it back to this many. */
+  uses: 40,
   /** Slots that can hold an enchantment: only weapons and body armor, for now. */
   slots: ["weapon", "body"],
   kinds: {
@@ -34,8 +35,6 @@ export const ENCHANTMENT_RULES = {
 } as const;
 
 export type EnchantmentKind = keyof typeof ENCHANTMENT_RULES.kinds;
-
-const HOUR = 3_600_000;
 
 export class EnchantmentService {
   constructor(
@@ -68,55 +67,64 @@ export class EnchantmentService {
     if (!itemKey) {
       throw new AppError(rule.slot === "weapon" ? "Wear a weapon first" : "Wear a body armor first", 422, "NO_ITEM_IN_SLOT");
     }
-    // Looked at once without locking so the player gets the clearest error; the
-    // time left is read again below, after the gold is taken (which locks the wallet).
-    await this.timeLeft(playerId, kind, itemKey);
+    // Looked at once without locking so the player gets the clearest error; it is
+    // checked again below, after the gold is taken (which locks the wallet).
+    await this.assertNotFull(playerId, kind, itemKey);
     const counts = await this.items.counts(playerId, Object.keys(rule.materials));
     const missing = Object.entries(rule.materials).filter(([key, qty]) => (counts[key] ?? 0) < qty);
     if (missing.length > 0) {
       throw new AppError(`Missing materials: ${missing.map(([key]) => key).join(", ")}`, 422, "MISSING_MATERIALS");
     }
 
-    const now = this.now();
-    const ref = `${kind}:${itemKey}:${now}`;
+    const ref = `${kind}:${itemKey}:${this.now()}`;
     return this.uow.run(async () => {
       const paid = await this.gold.spend(playerId, rule.cost, "enchantment", ref, "This enchantment");
       // Two applies at once for one character wait here for each other, so the
-      // second sees the time the first added.
-      const { left, all } = await this.timeLeft(playerId, kind, itemKey);
+      // second sees what the first did.
+      const all = await this.assertNotFull(playerId, kind, itemKey);
       const items = await this.items.take(playerId, Object.entries(rule.materials).map(([id, qty]) => ({ id, qty })));
       // One enchantment per item: another kind on the same item comes off.
       for (const other of all) {
         if (other.kind !== kind && other.itemKey === itemKey) await this.enchantments.remove(playerId, other.kind);
       }
-      const expiresAt = new Date(now + left + ENCHANTMENT_RULES.durationHours * HOUR);
-      await this.enchantments.set(playerId, kind, expiresAt, itemKey);
+      await this.enchantments.set(playerId, kind, ENCHANTMENT_RULES.uses, itemKey);
       return {
-        kind, itemKey, expiresAt: expiresAt.toISOString(), spent: rule.cost, gold: paid,
+        kind, itemKey, usesLeft: ENCHANTMENT_RULES.uses, spent: rule.cost, gold: paid,
         materials: rule.materials, active: await this.active(playerId), items,
       };
     });
   }
 
-  /** Milliseconds left on this kind when it is on the same item (renewing only adds time then); throws when full. */
-  private async timeLeft(playerId: number, kind: string, itemKey: string) {
+  /** Throws when this kind is already on the same item with every use left. */
+  private async assertNotFull(playerId: number, kind: string, itemKey: string) {
     const all = await this.enchantments.list(playerId);
-    const current = all.find((e) => e.kind === kind);
-    const left = current && current.itemKey === itemKey ? Math.max(0, current.expiresAt.getTime() - this.now()) : 0;
-    if (left + ENCHANTMENT_RULES.durationHours * HOUR > ENCHANTMENT_RULES.maxHours * HOUR) {
-      throw new AppError("This enchantment already lasts as long as it can", 422, "ENCHANTMENT_FULL");
+    if (all.some((e) => e.kind === kind && e.itemKey === itemKey && e.usesLeft >= ENCHANTMENT_RULES.uses)) {
+      throw new AppError("This enchantment still has every use", 422, "ENCHANTMENT_FULL");
     }
-    return { left, all };
+    return all;
   }
 
-  /** The ones still running, with the item they are on and the seconds left (ownership already checked). */
+  /**
+   * Spends one use of each enchantment on these items and takes off the ones
+   * that ran out. Returns the kinds that ended.
+   */
+  async spendUse(playerId: number, items: Set<string>) {
+    const ended: string[] = [];
+    for (const e of await this.active(playerId)) {
+      if (!items.has(e.itemKey)) continue;
+      if (e.usesLeft > 1) {
+        await this.enchantments.set(playerId, e.kind, e.usesLeft - 1, e.itemKey);
+        continue;
+      }
+      await this.enchantments.remove(playerId, e.kind);
+      ended.push(e.kind);
+    }
+    return ended;
+  }
+
+  /** The ones with uses left and the item they are on (ownership already checked). */
   async active(playerId: number) {
-    const now = this.now();
     return (await this.enchantments.list(playerId))
-      .filter((e) => e.expiresAt.getTime() > now && e.itemKey)
-      .map((e) => ({
-        kind: e.kind, itemKey: e.itemKey, expiresAt: e.expiresAt.toISOString(),
-        secondsLeft: Math.floor((e.expiresAt.getTime() - now) / 1000),
-      }));
+      .flatMap((e) => (e.usesLeft > 0 && e.itemKey ? [{ kind: e.kind, itemKey: e.itemKey, usesLeft: e.usesLeft }] : []));
   }
 }

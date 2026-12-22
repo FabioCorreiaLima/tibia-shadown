@@ -14,7 +14,7 @@
    "sell": 6,
    "attack": 1,
    "dust": 5,
-   "durability": 100
+   "durability": 40
   },
   "espada_basica": {
    "name": "Espada Básica",
@@ -30,7 +30,7 @@
    "sell": 6,
    "attack": 10,
    "dust": 5,
-   "durability": 100
+   "durability": 40
   },
   "flecha_basica": {
    "name": "Flecha Básica",
@@ -79,7 +79,7 @@
    "attack": 4,
    "range": 5,
    "dust": 5,
-   "durability": 100
+   "durability": 40
   },
   "varinha_basica": {
    "name": "Varinha Básica",
@@ -96,7 +96,7 @@
    "attack": 5,
    "range": 5,
    "dust": 5,
-   "durability": 100
+   "durability": 40
   },
   "arco_basico": {
    "name": "Arco Básico",
@@ -112,7 +112,7 @@
    "sell": 6,
    "range": 5,
    "dust": 5,
-   "durability": 100
+   "durability": 40
   },
   "besta_basica": {
    "name": "Besta Básica",
@@ -128,7 +128,7 @@
    "sell": 6,
    "range": 5,
    "dust": 5,
-   "durability": 100
+   "durability": 40
   },
   "camiseta_basica": {
    "name": "Camiseta Básica",
@@ -142,7 +142,7 @@
    "sell": 6,
    "armor": 1,
    "dust": 5,
-   "durability": 100
+   "durability": 40
   },
   "calcas_basicas": {
    "name": "Calças Básicas",
@@ -156,7 +156,7 @@
    "sell": 6,
    "armor": 1,
    "dust": 5,
-   "durability": 100
+   "durability": 40
   },
   "botas_basicas": {
    "name": "Botas Básicas",
@@ -170,7 +170,7 @@
    "sell": 6,
    "armor": 1,
    "dust": 5,
-   "durability": 100
+   "durability": 40
   },
   "capacete_basico": {
    "name": "Capacete Básico",
@@ -184,7 +184,7 @@
    "sell": 6,
    "armor": 1,
    "dust": 5,
-   "durability": 100
+   "durability": 40
   },
   "escudo_basico": {
    "name": "Escudo Básico",
@@ -198,7 +198,7 @@
    "sell": 6,
    "defense": 5,
    "dust": 5,
-   "durability": 100
+   "durability": 40
   },
   "pena_eterea": {
    "name": "Pena Etérea",
@@ -692,7 +692,7 @@
    "attack": 21,
    "defense": 6,
    "dust": 5,
-   "durability": 100
+   "durability": 40
   },
   "maca": {
    "name": "Maça",
@@ -709,7 +709,7 @@
    "attack": 16,
    "defense": 11,
    "dust": 5,
-   "durability": 100
+   "durability": 40
   },
   "capacete_de_caveira": {
    "name": "Capacete de Caveira",
@@ -723,7 +723,7 @@
    "sell": 36,
    "armor": 2,
    "dust": 5,
-   "durability": 100
+   "durability": 40
   },
   "amuleto_de_bronze": {
    "name": "Amuleto de Bronze",
@@ -803,7 +803,7 @@
    "sell": 130,
    "armor": 5,
    "dust": 10,
-   "durability": 150
+   "durability": 40
   },
   "calcas_de_minotauro": {
    "name": "Calças de Minotauro",
@@ -820,7 +820,7 @@
    "sell": 130,
    "armor": 4,
    "dust": 10,
-   "durability": 150
+   "durability": 40
   },
   "botas_de_minotauro": {
    "name": "Botas de Minotauro",
@@ -834,7 +834,7 @@
    "sell": 130,
    "armor": 2,
    "dust": 10,
-   "durability": 150
+   "durability": 40
   },
   "escudo_de_ossos": {
    "name": "Escudo de Ossos",
@@ -848,7 +848,7 @@
    "sell": 130,
    "defense": 15,
    "dust": 10,
-   "durability": 150
+   "durability": 40
   },
   "colar_de_aco": {
    "name": "Colar de Aço",
@@ -892,7 +892,7 @@
    "attack": 24,
    "defense": 23,
    "dust": 10,
-   "durability": 150
+   "durability": 40
   },
   "espada_de_madeira": {
    "name": "Espada de Madeira",
@@ -909,7 +909,7 @@
    "attack": 28,
    "defense": 12,
    "dust": 15,
-   "durability": 150
+   "durability": 40
   },
   "cajado_da_alma": {
    "name": "Cajado da Alma",
@@ -926,7 +926,7 @@
    "attack": 9,
    "range": 6,
    "dust": 15,
-   "durability": 150
+   "durability": 40
   },
   "varinha_da_alma": {
    "name": "Varinha da Alma",
@@ -943,7 +943,7 @@
    "attack": 12,
    "range": 6,
    "dust": 15,
-   "durability": 150
+   "durability": 40
   },
   "armadura_de_minotauro": {
    "name": "Armadura de Minotauro",
@@ -959,7 +959,7 @@
    "sell": 286,
    "armor": 7,
    "dust": 15,
-   "durability": 150
+   "durability": 40
   },
   "armadura_de_linho": {
    "name": "Armadura de Linho",
@@ -976,7 +976,7 @@
    "armor": 6,
    "bonus": "+1 habilidade",
    "dust": 15,
-   "durability": 150
+   "durability": 40
   },
   "capacete_de_minotauro": {
    "name": "Capacete de Minotauro",
@@ -993,7 +993,7 @@
    "sell": 286,
    "armor": 3,
    "dust": 15,
-   "durability": 150
+   "durability": 40
   },
   "chapeu_central": {
    "name": "Chapéu Central",
@@ -1011,7 +1011,7 @@
    "armor": 3,
    "bonus": "+1 habilidade",
    "dust": 15,
-   "durability": 150
+   "durability": 40
   },
   "colar_do_dragao": {
    "name": "Colar do Dragão",
@@ -1041,7 +1041,7 @@
    "attack": 28,
    "defense": 21,
    "dust": 20,
-   "durability": 150
+   "durability": 40
   },
   "lanca": {
    "name": "Lança",
@@ -1058,7 +1058,7 @@
    "attack": 30,
    "range": 9,
    "dust": 20,
-   "durability": 150
+   "durability": 40
   },
   "arco_de_linho": {
    "name": "Arco de Linho",
@@ -1075,7 +1075,7 @@
    "range": 6,
    "bonus": "+1 habilidade",
    "dust": 20,
-   "durability": 150
+   "durability": 40
   },
   "tunica_magica_de_minotauro": {
    "name": "Túnica Mágica de Minotauro",
@@ -1093,7 +1093,7 @@
    "armor": 6,
    "bonus": "+1 habilidade",
    "dust": 20,
-   "durability": 150
+   "durability": 40
   },
   "calcas_de_linho": {
    "name": "Calças de Linho",
@@ -1109,7 +1109,7 @@
    "sell": 505,
    "armor": 6,
    "dust": 20,
-   "durability": 150
+   "durability": 40
   },
   "calcas_magicas_de_minotauro": {
    "name": "Calças Mágicas de Minotauro",
@@ -1128,7 +1128,7 @@
    "bonus": "+1 habilidade",
    "protection": "1 %",
    "dust": 20,
-   "durability": 150
+   "durability": 40
   },
   "botas_de_linho": {
    "name": "Botas de Linho",
@@ -1146,7 +1146,7 @@
    "speed": 5,
    "bonus": "+5 velocidade",
    "dust": 20,
-   "durability": 150
+   "durability": 40
   },
   "botas_magicas_de_minotauro": {
    "name": "Botas Mágicas de Minotauro",
@@ -1165,7 +1165,7 @@
    "speed": 5,
    "bonus": "+5 velocidade",
    "dust": 20,
-   "durability": 150
+   "durability": 40
   },
   "chapeu_de_linho": {
    "name": "Chapéu de Linho",
@@ -1182,7 +1182,7 @@
    "armor": 3,
    "bonus": "+1 habilidade",
    "dust": 20,
-   "durability": 150
+   "durability": 40
   },
   "capacete_magico_de_minotauro": {
    "name": "Capacete Mágico de Minotauro",
@@ -1201,7 +1201,7 @@
    "bonus": "+1 habilidade",
    "protection": "3 %",
    "dust": 20,
-   "durability": 150
+   "durability": 40
   },
   "capacete_de_aco": {
    "name": "Capacete de Aço",
@@ -1217,7 +1217,7 @@
    "sell": 505,
    "armor": 5,
    "dust": 20,
-   "durability": 150
+   "durability": 40
   },
   "escudo_de_minotauro": {
    "name": "Escudo de Minotauro",
@@ -1231,7 +1231,7 @@
    "sell": 505,
    "defense": 20,
    "dust": 20,
-   "durability": 150
+   "durability": 40
   },
   "amuleto_azul": {
    "name": "Amuleto Azul",
@@ -1358,7 +1358,7 @@
    "attack": 33,
    "defense": 12,
    "dust": 25,
-   "durability": 150
+   "durability": 40
   },
   "espada_larga": {
    "name": "Espada Larga",
@@ -1375,7 +1375,7 @@
    "attack": 31,
    "defense": 13,
    "dust": 25,
-   "durability": 150
+   "durability": 40
   },
   "armadura_de_aco": {
    "name": "Armadura de Aço",
@@ -1391,7 +1391,7 @@
    "sell": 786,
    "armor": 10,
    "dust": 25,
-   "durability": 150
+   "durability": 40
   },
   "calcas_de_aco": {
    "name": "Calças de Aço",
@@ -1407,7 +1407,7 @@
    "sell": 786,
    "armor": 6,
    "dust": 25,
-   "durability": 150
+   "durability": 40
   },
   "botas_de_aco": {
    "name": "Botas de Aço",
@@ -1424,7 +1424,7 @@
    "sell": 786,
    "armor": 3,
    "dust": 25,
-   "durability": 150
+   "durability": 40
   },
   "arco_de_aco": {
    "name": "Arco de Aço",
@@ -1442,7 +1442,7 @@
    "range": 6,
    "bonus": "+1 habilidade",
    "dust": 30,
-   "durability": 200
+   "durability": 40
   },
   "armadura_real": {
    "name": "Armadura Real",
@@ -1459,7 +1459,7 @@
    "armor": 7,
    "protection": "2 %",
    "dust": 30,
-   "durability": 200
+   "durability": 40
   },
   "mascara_represiva": {
    "name": "Máscara Represiva",
@@ -1478,7 +1478,7 @@
    "bonus": "+1 habilidade",
    "protection": "4 %",
    "dust": 30,
-   "durability": 200
+   "durability": 40
   },
   "escudo_de_aco": {
    "name": "Escudo de Aço",
@@ -1492,7 +1492,7 @@
    "sell": 1130,
    "defense": 25,
    "dust": 30,
-   "durability": 200
+   "durability": 40
   },
   "livro_magico_nobre": {
    "name": "Livro Mágico Nobre",
@@ -1511,7 +1511,7 @@
    "bonus": "+1 habilidade",
    "protection": "5 %",
    "dust": 30,
-   "durability": 200
+   "durability": 40
   },
   "amuleto_da_salvacao": {
    "name": "Amuleto da Salvação",
@@ -1632,7 +1632,7 @@
    "attack": 33,
    "defense": 22,
    "dust": 35,
-   "durability": 200
+   "durability": 40
   },
   "cajado_magico_nobre": {
    "name": "Cajado Mágico Nobre",
@@ -1649,7 +1649,7 @@
    "attack": 23,
    "range": 6,
    "dust": 35,
-   "durability": 200
+   "durability": 40
   },
   "varinha_magica_nobre": {
    "name": "Varinha Mágica Nobre",
@@ -1666,7 +1666,7 @@
    "attack": 28,
    "range": 6,
    "dust": 35,
-   "durability": 200
+   "durability": 40
   },
   "botas_de_terra": {
    "name": "Botas de Terra",
@@ -1684,7 +1684,7 @@
    "armor": 2,
    "protection": "5 % -5 %",
    "dust": 35,
-   "durability": 200
+   "durability": 40
   },
   "escudo_de_anao": {
    "name": "Escudo de Anão",
@@ -1698,7 +1698,7 @@
    "sell": 1536,
    "defense": 27,
    "dust": 35,
-   "durability": 200
+   "durability": 40
   },
   "flecha_energizada": {
    "name": "Flecha Energizada",
@@ -1779,7 +1779,7 @@
    "attack": 35,
    "range": 8,
    "dust": 40,
-   "durability": 200
+   "durability": 40
   },
   "besta_de_aco": {
    "name": "Besta de Aço",
@@ -1797,7 +1797,7 @@
    "range": 5,
    "bonus": "+1 habilidade",
    "dust": 40,
-   "durability": 200
+   "durability": 40
   },
   "tunica_magica_nobre": {
    "name": "Túnica Mágica Nobre",
@@ -1816,7 +1816,7 @@
    "bonus": "+2 habilidade",
    "protection": "4 %",
    "dust": 40,
-   "durability": 200
+   "durability": 40
   },
   "calcas_magicas_nobres": {
    "name": "Calças Mágicas Nobres",
@@ -1835,7 +1835,7 @@
    "bonus": "+1 habilidade",
    "protection": "2 %",
    "dust": 40,
-   "durability": 200
+   "durability": 40
   },
   "calcas_reais": {
    "name": "Calças Reais",
@@ -1852,7 +1852,7 @@
    "armor": 7,
    "protection": "3 %",
    "dust": 40,
-   "durability": 200
+   "durability": 40
   },
   "calcas_de_terra": {
    "name": "Calças de Terra",
@@ -1870,7 +1870,7 @@
    "armor": 8,
    "protection": "6 % -6 %",
    "dust": 40,
-   "durability": 200
+   "durability": 40
   },
   "calcas_azuis": {
    "name": "Calças Azuis",
@@ -1884,7 +1884,7 @@
    "sell": 2005,
    "armor": 8,
    "dust": 40,
-   "durability": 200
+   "durability": 40
   },
   "botas_da_velocidade": {
    "name": "Botas da Velocidade",
@@ -1900,7 +1900,7 @@
    "speed": 15,
    "bonus": "+15 velocidade",
    "dust": 40,
-   "durability": 200
+   "durability": 40
   },
   "botas_magicas_nobres": {
    "name": "Botas Mágicas Nobres",
@@ -1918,7 +1918,7 @@
    "armor": 3,
    "bonus": "+2 habilidade",
    "dust": 40,
-   "durability": 200
+   "durability": 40
   },
   "botas_reais": {
    "name": "Botas Reais",
@@ -1934,7 +1934,7 @@
    "sell": 2005,
    "armor": 5,
    "dust": 40,
-   "durability": 200
+   "durability": 40
   },
   "botas_vermelhas": {
    "name": "Botas Vermelhas",
@@ -1952,7 +1952,7 @@
    "armor": 5,
    "protection": "5 %",
    "dust": 40,
-   "durability": 200
+   "durability": 40
   },
   "chapeu_magico_nobre": {
    "name": "Chapéu Mágico Nobre",
@@ -1970,7 +1970,7 @@
    "armor": 5,
    "bonus": "+1 habilidade",
    "dust": 40,
-   "durability": 200
+   "durability": 40
   },
   "capacete_real": {
    "name": "Capacete Real",
@@ -1986,7 +1986,7 @@
    "sell": 2005,
    "armor": 5,
    "dust": 40,
-   "durability": 200
+   "durability": 40
   },
   "escudo_real": {
    "name": "Escudo Real",
@@ -2000,7 +2000,7 @@
    "sell": 2005,
    "defense": 28,
    "dust": 40,
-   "durability": 200
+   "durability": 40
   },
   "espada_hyliana": {
    "name": "Espada Hyliana",
@@ -2017,7 +2017,7 @@
    "attack": 34,
    "defense": 14,
    "dust": 45,
-   "durability": 200
+   "durability": 40
   },
   "cajado_de_gelo": {
    "name": "Cajado de Gelo",
@@ -2034,7 +2034,7 @@
    "attack": 33,
    "range": 6,
    "dust": 50,
-   "durability": 200
+   "durability": 40
   },
   "varinha_do_dragao": {
    "name": "Varinha do Dragão",
@@ -2051,7 +2051,7 @@
    "attack": 38,
    "range": 6,
    "dust": 50,
-   "durability": 200
+   "durability": 40
   },
   "armadura_de_dragao": {
    "name": "Armadura de Dragão",
@@ -2068,7 +2068,7 @@
    "sell": 3130,
    "armor": 12,
    "dust": 50,
-   "durability": 200
+   "durability": 40
   },
   "calcas_verdes": {
    "name": "Calças Verdes",
@@ -2086,7 +2086,7 @@
    "armor": 7,
    "bonus": "+1 habilidade",
    "dust": 50,
-   "durability": 200
+   "durability": 40
   },
   "calcas_vermelhas": {
    "name": "Calças Vermelhas",
@@ -2104,7 +2104,7 @@
    "armor": 7,
    "protection": "6 %",
    "dust": 50,
-   "durability": 200
+   "durability": 40
   },
   "calcas_de_dragao": {
    "name": "Calças de Dragão",
@@ -2122,7 +2122,7 @@
    "bonus": "+1 habilidade",
    "protection": "3 %",
    "dust": 50,
-   "durability": 200
+   "durability": 40
   },
   "botas_de_escamas_de_dragao": {
    "name": "Botas de Escamas de Dragão",
@@ -2141,7 +2141,7 @@
    "bonus": "+1 habilidade",
    "protection": "2 %",
    "dust": 50,
-   "durability": 200
+   "durability": 40
   },
   "capacete_de_terra": {
    "name": "Capacete de Terra",
@@ -2160,7 +2160,7 @@
    "bonus": "+1 habilidade",
    "protection": "5 % -5 %",
    "dust": 50,
-   "durability": 200
+   "durability": 40
   },
   "chapeu_de_dragao": {
    "name": "Chapéu de Dragão",
@@ -2178,7 +2178,7 @@
    "armor": 5,
    "protection": "3 %",
    "dust": 50,
-   "durability": 200
+   "durability": 40
   },
   "capacete_de_dragao": {
    "name": "Capacete de Dragão",
@@ -2195,7 +2195,7 @@
    "armor": 6,
    "protection": "3 %",
    "dust": 50,
-   "durability": 200
+   "durability": 40
   },
   "escudo_de_dragao": {
    "name": "Escudo de Dragão",
@@ -2209,7 +2209,7 @@
    "sell": 3130,
    "defense": 30,
    "dust": 50,
-   "durability": 200
+   "durability": 40
   },
   "escudo_de_escamas_de_dragao": {
    "name": "Escudo de Escamas de Dragão",
@@ -2226,7 +2226,7 @@
    "defense": 30,
    "protection": "10 %",
    "dust": 50,
-   "durability": 200
+   "durability": 40
   },
   "livro_da_alma": {
    "name": "Livro da Alma",
@@ -2245,7 +2245,7 @@
    "bonus": "+2 habilidade",
    "protection": "5 %",
    "dust": 50,
-   "durability": 200
+   "durability": 40
   },
   "anel_da_natureza": {
    "name": "Anel da Natureza",
@@ -2277,7 +2277,7 @@
    "bonus": "+1 habilidade",
    "protection": "8 % -8 %",
    "dust": 50,
-   "durability": 200
+   "durability": 40
   },
   "presa_dilacerante": {
    "name": "Presa Dilacerante",
@@ -2294,7 +2294,7 @@
    "attack": 35,
    "defense": 17,
    "dust": 55,
-   "durability": 200
+   "durability": 40
   },
   "machado_de_ferro": {
    "name": "Machado de Ferro",
@@ -2311,7 +2311,7 @@
    "attack": 36,
    "defense": 16,
    "dust": 55,
-   "durability": 200
+   "durability": 40
   },
   "calcas_demoniacas": {
    "name": "Calças Demoníacas",
@@ -2326,7 +2326,7 @@
    "armor": 9,
    "protection": "5 %",
    "dust": 55,
-   "durability": 200
+   "durability": 40
   },
   "calcas_douradas": {
    "name": "Calças Douradas",
@@ -2343,7 +2343,7 @@
    "sell": 3786,
    "armor": 9,
    "dust": 55,
-   "durability": 200
+   "durability": 40
   },
   "machado_de_fogo": {
    "name": "Machado de Fogo",
@@ -2360,7 +2360,7 @@
    "attack": 40,
    "defense": 17,
    "dust": 60,
-   "durability": 300
+   "durability": 40
   },
   "espada_do_farao": {
    "name": "Espada do Faraó",
@@ -2377,7 +2377,7 @@
    "attack": 41,
    "defense": 22,
    "dust": 60,
-   "durability": 300
+   "durability": 40
   },
   "flecha_de_escama_de_dragao": {
    "name": "Flecha de Escama de Dragão",
@@ -2426,7 +2426,7 @@
    "attack": 40,
    "range": 9,
    "dust": 60,
-   "durability": 300
+   "durability": 40
   },
   "arco_matador_de_dragoes": {
    "name": "Arco Matador de Dragões",
@@ -2444,7 +2444,7 @@
    "range": 6,
    "bonus": "+1 habilidade",
    "dust": 60,
-   "durability": 300
+   "durability": 40
   },
   "tunica_vermelha": {
    "name": "Túnica Vermelha",
@@ -2462,7 +2462,7 @@
    "armor": 7,
    "protection": "5 %",
    "dust": 60,
-   "durability": 300
+   "durability": 40
   },
   "capa_verde": {
    "name": "Capa Verde",
@@ -2480,7 +2480,7 @@
    "armor": 7,
    "bonus": "+2 habilidade",
    "dust": 60,
-   "durability": 300
+   "durability": 40
   },
   "calcas_do_trovao": {
    "name": "Calças do Trovão",
@@ -2498,7 +2498,7 @@
    "bonus": "+1 habilidade",
    "protection": "3 %",
    "dust": 60,
-   "durability": 300
+   "durability": 40
   },
   "botas_de_relampago": {
    "name": "Botas de Relâmpago",
@@ -2514,7 +2514,7 @@
    "speed": 20,
    "bonus": "+20 velocidade",
    "dust": 60,
-   "durability": 300
+   "durability": 40
   },
   "botas_do_trovao": {
    "name": "Botas do Trovão",
@@ -2532,7 +2532,7 @@
    "speed": 5,
    "bonus": "+5 velocidade",
    "dust": 60,
-   "durability": 300
+   "durability": 40
   },
   "capacete_do_trovao": {
    "name": "Capacete do Trovão",
@@ -2550,7 +2550,7 @@
    "bonus": "+2 habilidade",
    "protection": "5 %",
    "dust": 60,
-   "durability": 300
+   "durability": 40
   },
   "amuleto_de_pedra_preta": {
    "name": "Amuleto de Pedra Preta",
@@ -2644,7 +2644,7 @@
    "range": 5,
    "bonus": "+1 habilidade",
    "dust": 65,
-   "durability": 300
+   "durability": 40
   },
   "machado_real": {
    "name": "Machado Real",
@@ -2661,7 +2661,7 @@
    "attack": 47,
    "defense": 25,
    "dust": 70,
-   "durability": 300
+   "durability": 40
   },
   "cajado_necrotico": {
    "name": "Cajado Necrótico",
@@ -2679,7 +2679,7 @@
    "range": 6,
    "bonus": "+2 habilidade",
    "dust": 70,
-   "durability": 300
+   "durability": 40
   },
   "varinha_do_trovao": {
    "name": "Varinha do Trovão",
@@ -2697,7 +2697,7 @@
    "range": 6,
    "bonus": "+2 habilidade",
    "dust": 70,
-   "durability": 300
+   "durability": 40
   },
   "armadura_de_escamas_de_dragao": {
    "name": "Armadura de Escamas de Dragão",
@@ -2713,7 +2713,7 @@
    "sell": 6130,
    "armor": 13,
    "dust": 70,
-   "durability": 300
+   "durability": 40
   },
   "capa_do_trovao": {
    "name": "Capa do Trovão",
@@ -2731,7 +2731,7 @@
    "bonus": "+2 habilidade",
    "protection": "4 %",
    "dust": 70,
-   "durability": 300
+   "durability": 40
   },
   "escudo_matador_de_dragoes": {
    "name": "Escudo Matador de Dragões",
@@ -2748,7 +2748,7 @@
    "defense": 30,
    "protection": "10 %",
    "dust": 70,
-   "durability": 300
+   "durability": 40
   },
   "machado_cristalino": {
    "name": "Machado Cristalino",
@@ -2765,7 +2765,7 @@
    "attack": 49,
    "defense": 25,
    "dust": 75,
-   "durability": 300
+   "durability": 40
   },
   "placa_divina": {
    "name": "Placa Divina",
@@ -2782,7 +2782,7 @@
    "armor": 13,
    "protection": "10 % -10 %",
    "dust": 75,
-   "durability": 300
+   "durability": 40
   },
   "armadura_de_placa_magica": {
    "name": "Armadura de Placa Mágica",
@@ -2799,7 +2799,7 @@
    "sell": 7036,
    "armor": 17,
    "dust": 75,
-   "durability": 300
+   "durability": 40
   },
   "espada_magica": {
    "name": "Espada Mágica",
@@ -2816,7 +2816,7 @@
    "attack": 48,
    "defense": 24,
    "dust": 80,
-   "durability": 300
+   "durability": 40
   },
   "flecha_explosiva": {
    "name": "Flecha Explosiva",
@@ -2865,7 +2865,7 @@
    "attack": 55,
    "range": 8,
    "dust": 80,
-   "durability": 300
+   "durability": 40
   },
   "arco_do_trovao": {
    "name": "Arco do Trovão",
@@ -2883,7 +2883,7 @@
    "range": 6,
    "bonus": "+1 habilidade",
    "dust": 80,
-   "durability": 300
+   "durability": 40
   },
   "capa_de_vampiro": {
    "name": "Capa de Vampiro",
@@ -2902,7 +2902,7 @@
    "bonus": "+2 habilidade",
    "protection": "5 %",
    "dust": 80,
-   "durability": 300
+   "durability": 40
   },
   "calcas_matadoras_de_dragao": {
    "name": "Calças Matadoras de Dragão",
@@ -2920,7 +2920,7 @@
    "bonus": "+2 habilidade",
    "protection": "5 %",
    "dust": 80,
-   "durability": 300
+   "durability": 40
   },
   "calcas_sagradas": {
    "name": "Calças Sagradas",
@@ -2938,7 +2938,7 @@
    "bonus": "+2 habilidade",
    "protection": "5 %",
    "dust": 80,
-   "durability": 300
+   "durability": 40
   },
   "calcas_de_vampiro": {
    "name": "Calças de Vampiro",
@@ -2957,7 +2957,7 @@
    "bonus": "+1 habilidade",
    "protection": "5 %",
    "dust": 80,
-   "durability": 300
+   "durability": 40
   },
   "botas_matadoras_de_dragao": {
    "name": "Botas Matadoras de Dragão",
@@ -2975,7 +2975,7 @@
    "bonus": "+2 habilidade",
    "protection": "3 %",
    "dust": 80,
-   "durability": 300
+   "durability": 40
   },
   "botas_de_vampiro": {
    "name": "Botas de Vampiro",
@@ -2994,7 +2994,7 @@
    "bonus": "+2 habilidade",
    "protection": "5 %",
    "dust": 80,
-   "durability": 300
+   "durability": 40
   },
   "capacete_matador_de_dragao": {
    "name": "Capacete Matador de Dragão",
@@ -3012,7 +3012,7 @@
    "bonus": "+2 habilidade",
    "protection": "3 %",
    "dust": 80,
-   "durability": 300
+   "durability": 40
   },
   "capacete_de_vampiro": {
    "name": "Capacete de Vampiro",
@@ -3031,7 +3031,7 @@
    "bonus": "+2 habilidade",
    "protection": "2 %",
    "dust": 80,
-   "durability": 300
+   "durability": 40
   },
   "capacete_demoniaco": {
    "name": "Capacete Demoníaco",
@@ -3045,7 +3045,7 @@
    "sell": 8005,
    "armor": 10,
    "dust": 80,
-   "durability": 300
+   "durability": 40
   },
   "escudo_demoniaco": {
    "name": "Escudo Demoníaco",
@@ -3060,7 +3060,7 @@
    "defense": 33,
    "protection": "5 % 5 %",
    "dust": 80,
-   "durability": 300
+   "durability": 40
   },
   "escudo_de_vampiro": {
    "name": "Escudo de Vampiro",
@@ -3075,7 +3075,7 @@
    "defense": 32,
    "protection": "10 %",
    "dust": 80,
-   "durability": 300
+   "durability": 40
   },
   "livro_cristalino": {
    "name": "Livro Cristalino",
@@ -3094,7 +3094,7 @@
    "bonus": "+2 habilidade",
    "protection": "8 % 8 %",
    "dust": 80,
-   "durability": 300
+   "durability": 40
   },
   "colar_vampiro": {
    "name": "Colar Vampiro",
@@ -3177,7 +3177,7 @@
    "attack": 52,
    "defense": 22,
    "dust": 85,
-   "durability": 300
+   "durability": 40
   },
   "quebra_ossos": {
    "name": "Quebra-Ossos",
@@ -3194,7 +3194,7 @@
    "attack": 50,
    "defense": 23,
    "dust": 85,
-   "durability": 300
+   "durability": 40
   },
   "armadura_da_morte": {
    "name": "Armadura da Morte",
@@ -3211,7 +3211,7 @@
    "armor": 15,
    "protection": "5 % -5 %",
    "dust": 85,
-   "durability": 300
+   "durability": 40
   },
   "espada_amaldicoada": {
    "name": "Espada Amaldiçoada",
@@ -3228,7 +3228,7 @@
    "attack": 60,
    "defense": 32,
    "dust": 90,
-   "durability": 300
+   "durability": 40
   },
   "cajado_tempestade_de_gelo": {
    "name": "Cajado Tempestade de Gelo",
@@ -3246,7 +3246,7 @@
    "range": 6,
    "bonus": "+2 habilidade",
    "dust": 90,
-   "durability": 300
+   "durability": 40
   },
   "besta_do_trovao": {
    "name": "Besta do Trovão",
@@ -3264,7 +3264,7 @@
    "range": 5,
    "bonus": "+1 habilidade",
    "dust": 90,
-   "durability": 300
+   "durability": 40
   },
   "armadura_matadora_de_dragoes": {
    "name": "Armadura Matadora de Dragões",
@@ -3281,7 +3281,7 @@
    "armor": 15,
    "protection": "5 % 4 %",
    "dust": 90,
-   "durability": 300
+   "durability": 40
   },
   "colar_de_chamas": {
    "name": "Colar de Chamas",
@@ -3325,7 +3325,7 @@
    "defense": 25,
    "imbuement_slots": 1,
    "dust": 100,
-   "durability": 300
+   "durability": 40
   },
   "lanca_encantada": {
    "name": "Lança Encantada",
@@ -3343,7 +3343,7 @@
    "range": 9,
    "imbuement_slots": 1,
    "dust": 100,
-   "durability": 300
+   "durability": 40
   },
   "flecha_sagrada": {
    "name": "Flecha Sagrada",
@@ -3379,7 +3379,7 @@
    "bonus": "+2 habilidade",
    "imbuement_slots": 1,
    "dust": 100,
-   "durability": 300
+   "durability": 40
   },
   "capa_central": {
    "name": "Capa Central",
@@ -3399,7 +3399,7 @@
    "protection": "3 %",
    "imbuement_slots": 1,
    "dust": 100,
-   "durability": 300
+   "durability": 40
   },
   "capa_real": {
    "name": "Capa Real",
@@ -3418,7 +3418,7 @@
    "protection": "5 %",
    "imbuement_slots": 1,
    "dust": 100,
-   "durability": 300
+   "durability": 40
   },
   "botas_demoniacas": {
    "name": "Botas Demoníacas",
@@ -3435,7 +3435,7 @@
    "protection": "5 %",
    "imbuement_slots": 1,
    "dust": 100,
-   "durability": 300
+   "durability": 40
   },
   "capacete_sagrado": {
    "name": "Capacete Sagrado",
@@ -3454,7 +3454,7 @@
    "protection": "2 %",
    "imbuement_slots": 1,
    "dust": 100,
-   "durability": 300
+   "durability": 40
   },
   "livro_dos_misterios": {
    "name": "Livro dos Mistérios",
@@ -3473,7 +3473,7 @@
    "bonus": "+3 habilidade",
    "protection": "8 %",
    "dust": 100,
-   "durability": 300
+   "durability": 40
   },
   "colar_de_pedra_de_gelo": {
    "name": "Colar de Pedra de Gelo",
@@ -3532,7 +3532,7 @@
    "defense": 27,
    "imbuement_slots": 1,
    "dust": 105,
-   "durability": 300
+   "durability": 40
   },
   "cajado_pretator": {
    "name": "Cajado Pretator",
@@ -3551,7 +3551,7 @@
    "bonus": "+2 habilidade",
    "imbuement_slots": 1,
    "dust": 110,
-   "durability": 300
+   "durability": 40
   },
   "varinha_vodu": {
    "name": "Varinha Vodu",
@@ -3570,7 +3570,7 @@
    "bonus": "+3 habilidade",
    "imbuement_slots": 1,
    "dust": 110,
-   "durability": 300
+   "durability": 40
   },
   "calcas_do_guardabosque_cristalino": {
    "name": "Calças do Guardabosque Cristalino",
@@ -3589,7 +3589,7 @@
    "protection": "5 %",
    "imbuement_slots": 1,
    "dust": 110,
-   "durability": 300
+   "durability": 40
   },
   "botas_da_corrupcao": {
    "name": "Botas da Corrupção",
@@ -3609,7 +3609,7 @@
    "protection": "5 %",
    "imbuement_slots": 1,
    "dust": 110,
-   "durability": 300
+   "durability": 40
   },
   "casco_cristalino": {
    "name": "Casco Cristalino",
@@ -3628,7 +3628,7 @@
    "protection": "5 %",
    "imbuement_slots": 1,
    "dust": 110,
-   "durability": 300
+   "durability": 40
   },
   "capacete_cristalino": {
    "name": "Capacete Cristalino",
@@ -3647,7 +3647,7 @@
    "protection": "3 %",
    "imbuement_slots": 1,
    "dust": 110,
-   "durability": 300
+   "durability": 40
   },
   "chapeu_cristalino": {
    "name": "Chapéu Cristalino",
@@ -3667,7 +3667,7 @@
    "protection": "3 %",
    "imbuement_slots": 1,
    "dust": 110,
-   "durability": 300
+   "durability": 40
   },
   "capacete_de_corrupcao": {
    "name": "Capacete de Corrupção",
@@ -3685,7 +3685,7 @@
    "protection": "5 %",
    "imbuement_slots": 1,
    "dust": 110,
-   "durability": 300
+   "durability": 40
   },
   "escudo_cristalino": {
    "name": "Escudo Cristalino",
@@ -3702,7 +3702,7 @@
    "defense": 33,
    "protection": "10 %",
    "dust": 110,
-   "durability": 300
+   "durability": 40
   },
   "botas_sagradas": {
    "name": "Botas Sagradas",
@@ -3722,7 +3722,7 @@
    "protection": "5 %",
    "imbuement_slots": 1,
    "dust": 110,
-   "durability": 300
+   "durability": 40
   },
   "alabarda": {
    "name": "Alabarda",
@@ -3740,7 +3740,7 @@
    "defense": 28,
    "imbuement_slots": 1,
    "dust": 120,
-   "durability": 300
+   "durability": 40
   },
   "estrela_assassina": {
    "name": "Estrela Assassina",
@@ -3758,7 +3758,7 @@
    "range": 8,
    "imbuement_slots": 1,
    "dust": 120,
-   "durability": 300
+   "durability": 40
   },
   "virote_de_escama_de_dragao": {
    "name": "Virote de Escama de Dragão",
@@ -3793,7 +3793,7 @@
    "range": 8,
    "imbuement_slots": 1,
    "dust": 120,
-   "durability": 300
+   "durability": 40
   },
   "besta_lendaria": {
    "name": "Besta Lendária",
@@ -3812,7 +3812,7 @@
    "bonus": "+2 habilidade",
    "imbuement_slots": 1,
    "dust": 120,
-   "durability": 300
+   "durability": 40
   },
   "calcas_cristalina": {
    "name": "Calças Cristalina",
@@ -3832,7 +3832,7 @@
    "protection": "5 %",
    "imbuement_slots": 1,
    "dust": 120,
-   "durability": 300
+   "durability": 40
   },
   "anel_prismatico": {
    "name": "Anel Prismático",
@@ -3864,7 +3864,7 @@
    "bonus": "+2 habilidade",
    "imbuement_slots": 1,
    "dust": 130,
-   "durability": 300
+   "durability": 40
   },
   "tunica_azul": {
    "name": "Túnica Azul",
@@ -3884,7 +3884,7 @@
    "protection": "8 %",
    "imbuement_slots": 1,
    "dust": 130,
-   "durability": 300
+   "durability": 40
   },
   "armadura_demoniaca": {
    "name": "Armadura Demoníaca",
@@ -3900,7 +3900,7 @@
    "protection": "8 %",
    "imbuement_slots": 1,
    "dust": 130,
-   "durability": 300
+   "durability": 40
   },
   "calcas_cristalinas": {
    "name": "Calças Cristalinas",
@@ -3919,7 +3919,7 @@
    "protection": "5 % 2 %",
    "imbuement_slots": 1,
    "dust": 130,
-   "durability": 300
+   "durability": 40
   },
   "livro_do_controle": {
    "name": "Livro do Controle",
@@ -3938,7 +3938,7 @@
    "bonus": "+3 habilidade",
    "protection": "8 %",
    "dust": 130,
-   "durability": 300
+   "durability": 40
   },
   "colar_de_chamas_forte": {
    "name": "Colar de Chamas Forte",
@@ -4012,7 +4012,7 @@
    "bonus": "+3 habilidade",
    "imbuement_slots": 1,
    "dust": 140,
-   "durability": 300
+   "durability": 40
   },
   "varinha_da_tempestade": {
    "name": "Varinha da Tempestade",
@@ -4031,7 +4031,7 @@
    "bonus": "+3 habilidade",
    "imbuement_slots": 1,
    "dust": 140,
-   "durability": 300
+   "durability": 40
   },
   "colar_forte": {
    "name": "Colar Forte",
@@ -4063,7 +4063,7 @@
    "defense": 29,
    "imbuement_slots": 1,
    "dust": 150,
-   "durability": 400
+   "durability": 40
   },
   "espada_da_corrupcao": {
    "name": "Espada da Corrupção",
@@ -4081,7 +4081,7 @@
    "defense": 33,
    "imbuement_slots": 1,
    "dust": 150,
-   "durability": 400
+   "durability": 40
   },
   "flecha_de_diamante": {
    "name": "Flecha de Diamante",
@@ -4117,7 +4117,7 @@
    "protection": "5 %",
    "imbuement_slots": 1,
    "dust": 150,
-   "durability": 400
+   "durability": 40
   },
   "tunica_negra": {
    "name": "Túnica Negra",
@@ -4137,7 +4137,7 @@
    "protection": "8 % 8 %",
    "imbuement_slots": 1,
    "dust": 150,
-   "durability": 400
+   "durability": 40
   },
   "livro_glacial_mistico": {
    "name": "Livro Glacial Místico",
@@ -4156,7 +4156,7 @@
    "bonus": "+3 habilidade",
    "protection": "12 % 5 %",
    "dust": 150,
-   "durability": 400
+   "durability": 40
   },
   "colar_prismatico": {
    "name": "Colar Prismático",
@@ -4252,7 +4252,7 @@
    "range": 8,
    "imbuement_slots": 1,
    "dust": 160,
-   "durability": 400
+   "durability": 40
   },
   "besta_real": {
    "name": "Besta Real",
@@ -4271,7 +4271,7 @@
    "bonus": "+3 habilidade",
    "imbuement_slots": 1,
    "dust": 160,
-   "durability": 400
+   "durability": 40
   },
   "cajado_glacial_mistico": {
    "name": "Cajado Glacial Místico",
@@ -4290,7 +4290,7 @@
    "bonus": "+3 habilidade",
    "imbuement_slots": 1,
    "dust": 170,
-   "durability": 400
+   "durability": 40
   },
   "varinha_glacial_mistica": {
    "name": "Varinha Glacial Mística",
@@ -4309,7 +4309,7 @@
    "bonus": "+3 habilidade",
    "imbuement_slots": 1,
    "dust": 170,
-   "durability": 400
+   "durability": 40
   },
   "arco_glacial_mistico": {
    "name": "Arco Glacial Místico",
@@ -4328,7 +4328,7 @@
    "bonus": "+3 habilidade",
    "imbuement_slots": 1,
    "dust": 170,
-   "durability": 400
+   "durability": 40
   },
   "armadura_viva": {
    "name": "Armadura Viva",
@@ -4348,7 +4348,7 @@
    "protection": "12 % -5 %",
    "imbuement_slots": 1,
    "dust": 180,
-   "durability": 400
+   "durability": 40
   },
   "calcas_da_corrupcao": {
    "name": "Calças da Corrupção",
@@ -4367,7 +4367,7 @@
    "protection": "3 %",
    "imbuement_slots": 1,
    "dust": 180,
-   "durability": 400
+   "durability": 40
   },
   "amuleto_de_plasma_azul": {
    "name": "Amuleto de Plasma Azul",
@@ -4432,7 +4432,7 @@
    "defense": 30,
    "imbuement_slots": 2,
    "dust": 200,
-   "durability": 400
+   "durability": 40
   },
   "machado_amaldicoado": {
    "name": "Machado Amaldiçoado",
@@ -4450,7 +4450,7 @@
    "defense": 34,
    "imbuement_slots": 2,
    "dust": 200,
-   "durability": 400
+   "durability": 40
   },
   "espada_dourada": {
    "name": "Espada Dourada",
@@ -4468,7 +4468,7 @@
    "defense": 33,
    "imbuement_slots": 2,
    "dust": 200,
-   "durability": 400
+   "durability": 40
   },
   "virote_infernal": {
    "name": "Virote Infernal",
@@ -4504,7 +4504,7 @@
    "bonus": "+4 habilidade",
    "imbuement_slots": 2,
    "dust": 200,
-   "durability": 400
+   "durability": 40
   },
   "besta_glacial_mistica": {
    "name": "Besta Glacial Mística",
@@ -4523,7 +4523,7 @@
    "bonus": "+3 habilidade",
    "imbuement_slots": 2,
    "dust": 200,
-   "durability": 400
+   "durability": 40
   },
   "armadura_da_corrupcao": {
    "name": "Armadura da Corrupção",
@@ -4542,7 +4542,7 @@
    "protection": "5 %",
    "imbuement_slots": 2,
    "dust": 200,
-   "durability": 400
+   "durability": 40
   },
   "escudo_glacial_mistico": {
    "name": "Escudo Glacial Místico",
@@ -4559,7 +4559,7 @@
    "defense": 35,
    "protection": "10 %",
    "dust": 200,
-   "durability": 400
+   "durability": 40
   },
   "livro_da_corrupcao": {
    "name": "Livro da Corrupção",
@@ -4578,7 +4578,7 @@
    "bonus": "+4 habilidade",
    "protection": "8 % 5 %",
    "dust": 200,
-   "durability": 400
+   "durability": 40
   },
   "cajado_energizado": {
    "name": "Cajado Energizado",
@@ -4597,7 +4597,7 @@
    "bonus": "+4 habilidade",
    "imbuement_slots": 2,
    "dust": 200,
-   "durability": 400
+   "durability": 40
   },
   "arco_da_corrupcao": {
    "name": "Arco da Corrupção",
@@ -4616,7 +4616,7 @@
    "bonus": "+3 habilidade",
    "imbuement_slots": 2,
    "dust": 210,
-   "durability": 400
+   "durability": 40
   },
   "besta_da_corrupcao": {
    "name": "Besta da Corrupção",
@@ -4635,7 +4635,7 @@
    "bonus": "+3 habilidade",
    "imbuement_slots": 2,
    "dust": 220,
-   "durability": 400
+   "durability": 40
   },
   "virote_espectral": {
    "name": "Virote Espectral",
@@ -4671,7 +4671,7 @@
    "protection": "5 % 3 %",
    "imbuement_slots": 2,
    "dust": 250,
-   "durability": 400
+   "durability": 40
   },
   "capacete_de_arqueiro_maldito": {
    "name": "Capacete de Arqueiro Maldito",
@@ -4690,7 +4690,7 @@
    "protection": "5 % 3 %",
    "imbuement_slots": 2,
    "dust": 250,
-   "durability": 400
+   "durability": 40
   },
   "chapeu_de_curandeiro_maldito": {
    "name": "Chapéu de Curandeiro Maldito",
@@ -4709,7 +4709,7 @@
    "protection": "7 %",
    "imbuement_slots": 2,
    "dust": 250,
-   "durability": 400
+   "durability": 40
   },
   "chapeu_de_mago_maldito": {
    "name": "Chapéu de Mago Maldito",
@@ -4728,7 +4728,7 @@
    "protection": "7 %",
    "imbuement_slots": 2,
    "dust": 250,
-   "durability": 400
+   "durability": 40
   },
   "livro_umbral": {
    "name": "Livro Umbral",
@@ -4747,7 +4747,7 @@
    "bonus": "+4 habilidade",
    "protection": "8 % 8 % 8 % 8 %",
    "dust": 250,
-   "durability": 400
+   "durability": 40
   },
   "machado_da_corrupcao": {
    "name": "Machado da Corrupção",
@@ -4765,7 +4765,7 @@
    "defense": 35,
    "imbuement_slots": 3,
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "espada_do_falcao": {
    "name": "Espada do Falcão",
@@ -4783,7 +4783,7 @@
    "defense": 32,
    "imbuement_slots": 3,
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "cajado_amaldicoado": {
    "name": "Cajado Amaldiçoado",
@@ -4802,7 +4802,7 @@
    "bonus": "+5 habilidade",
    "imbuement_slots": 3,
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "varinha_amaldicoada": {
    "name": "Varinha Amaldiçoada",
@@ -4821,7 +4821,7 @@
    "bonus": "+5 habilidade",
    "imbuement_slots": 3,
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "arco_amaldicoado": {
    "name": "Arco Amaldiçoado",
@@ -4840,7 +4840,7 @@
    "bonus": "+4 habilidade",
    "imbuement_slots": 3,
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "besta_amaldicoada": {
    "name": "Besta Amaldiçoada",
@@ -4859,7 +4859,7 @@
    "bonus": "+4 habilidade",
    "imbuement_slots": 3,
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "tunica_amaldicoada": {
    "name": "Túnica Amaldiçoada",
@@ -4878,7 +4878,7 @@
    "protection": "12 % 8 %",
    "imbuement_slots": 3,
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "capa_amaldicoada": {
    "name": "Capa Amaldiçoada",
@@ -4897,7 +4897,7 @@
    "protection": "12 % 8 %",
    "imbuement_slots": 3,
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "placa_amaldicoada": {
    "name": "Placa Amaldiçoada",
@@ -4916,7 +4916,7 @@
    "protection": "10 %",
    "imbuement_slots": 3,
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "armadura_amaldicoada": {
    "name": "Armadura Amaldiçoada",
@@ -4935,7 +4935,7 @@
    "protection": "10 %",
    "imbuement_slots": 3,
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "calcas_malditas": {
    "name": "Calças Malditas",
@@ -4954,7 +4954,7 @@
    "protection": "5 % 5 %",
    "imbuement_slots": 3,
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "calcas_maldita": {
    "name": "Calças Maldita",
@@ -4973,7 +4973,7 @@
    "protection": "7 % 8 %",
    "imbuement_slots": 3,
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "caminhante_maldito": {
    "name": "Caminhante Maldito",
@@ -4992,7 +4992,7 @@
    "protection": "12 %",
    "imbuement_slots": 3,
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "canelas_malditas": {
    "name": "Canelas Malditas",
@@ -5011,7 +5011,7 @@
    "protection": "12 %",
    "imbuement_slots": 3,
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "botas_de_arqueiro_malditas": {
    "name": "Botas de Arqueiro Malditas",
@@ -5031,7 +5031,7 @@
    "protection": "5 % 5 %",
    "imbuement_slots": 3,
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "botas_de_guerreiro_malditas": {
    "name": "Botas de Guerreiro Malditas",
@@ -5051,7 +5051,7 @@
    "protection": "5 % 7 %",
    "imbuement_slots": 3,
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "botas_de_mago_malditas": {
    "name": "Botas de Mago Malditas",
@@ -5071,7 +5071,7 @@
    "protection": "10 %",
    "imbuement_slots": 3,
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "botas_de_curandeiro_malditas": {
    "name": "Botas de Curandeiro Malditas",
@@ -5091,7 +5091,7 @@
    "protection": "10 %",
    "imbuement_slots": 3,
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "coroa_do_falcao": {
    "name": "Coroa do Falcão",
@@ -5111,7 +5111,7 @@
    "protection": "10 %",
    "imbuement_slots": 3,
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "escudo_maldito": {
    "name": "Escudo Maldito",
@@ -5128,7 +5128,7 @@
    "defense": 38,
    "protection": "10 % 10 %",
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "escudo_da_corrupcao": {
    "name": "Escudo da Corrupção",
@@ -5143,7 +5143,7 @@
    "defense": 40,
    "protection": "12 %",
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "livro_maldito": {
    "name": "Livro Maldito",
@@ -5161,7 +5161,7 @@
    "bonus": "+5 habilidade",
    "protection": "12 % -8 %",
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "ombreira_maldita": {
    "name": "Ombreira Maldita",
@@ -5179,7 +5179,7 @@
    "bonus": "+5 habilidade",
    "protection": "12 % -8 %",
    "dust": 300,
-   "durability": 400
+   "durability": 40
   },
   "espada_longa_magica": {
    "name": "Espada Longa Mágica",
@@ -5197,7 +5197,7 @@
    "defense": 40,
    "imbuement_slots": 3,
    "dust": 400,
-   "durability": 400
+   "durability": 40
   },
   "machado_de_batalha_do_falcao": {
    "name": "Machado de Batalha do Falcão",
@@ -5215,7 +5215,7 @@
    "defense": 35,
    "imbuement_slots": 3,
    "dust": 400,
-   "durability": 400
+   "durability": 40
   },
   "cajado_do_falcao": {
    "name": "Cajado do Falcão",
@@ -5234,7 +5234,7 @@
    "bonus": "+5 habilidade",
    "imbuement_slots": 3,
    "dust": 400,
-   "durability": 400
+   "durability": 40
   },
   "varinha_do_falcao": {
    "name": "Varinha do Falcão",
@@ -5253,7 +5253,7 @@
    "bonus": "+5 habilidade",
    "imbuement_slots": 3,
    "dust": 400,
-   "durability": 400
+   "durability": 40
   },
   "arco_do_falcao": {
    "name": "Arco do Falcão",
@@ -5272,7 +5272,7 @@
    "bonus": "+5 habilidade",
    "imbuement_slots": 3,
    "dust": 400,
-   "durability": 400
+   "durability": 40
   },
   "besta_forjada": {
    "name": "Besta Forjada",
@@ -5291,7 +5291,7 @@
    "bonus": "+5 habilidade",
    "imbuement_slots": 3,
    "dust": 400,
-   "durability": 400
+   "durability": 40
   },
   "armadura_do_falcao": {
    "name": "Armadura do Falcão",
@@ -5310,7 +5310,7 @@
    "protection": "12 %",
    "imbuement_slots": 3,
    "dust": 400,
-   "durability": 400
+   "durability": 40
   },
   "calcas_do_falcao": {
    "name": "Calças do Falcão",
@@ -5330,7 +5330,7 @@
    "protection": "7 % 7 %",
    "imbuement_slots": 3,
    "dust": 400,
-   "durability": 400
+   "durability": 40
   },
   "capacete_do_falcao": {
    "name": "Capacete do Falcão",
@@ -5350,7 +5350,7 @@
    "protection": "10 % 3 %",
    "imbuement_slots": 3,
    "dust": 400,
-   "durability": 400
+   "durability": 40
   },
   "escudo_do_falcao": {
    "name": "Escudo do Falcão",
@@ -5368,7 +5368,7 @@
    "defense": 39,
    "protection": "6 % 10 %",
    "dust": 400,
-   "durability": 400
+   "durability": 40
   },
   "escudo_emblematico_de_falcao": {
    "name": "Escudo Emblemático de Falcão",
@@ -5386,7 +5386,7 @@
    "defense": 40,
    "protection": "7 % 15 %",
    "dust": 400,
-   "durability": 400
+   "durability": 40
   },
   "potion_health": {
    "name": "Poção de Vida",

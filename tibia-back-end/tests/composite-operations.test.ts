@@ -34,7 +34,7 @@ async function setup() {
   const content = new InMemoryContentRepository({
     version: 1,
     items: [
-      ["sword_rusty", item({ attack: 10, price: 150, sell: 40 }) as never],
+      ["sword_rusty", item({ attack: 10, price: 150, sell: 40, durability: 40 }) as never],
       ["potion_health", item({ type: "potion", slot: "", stack: 20, price: 30, sell: 8 }) as never],
     ],
     merchants: [["ferreira", { name: "Tália", items: ["sword_rusty"] }]],
@@ -111,6 +111,17 @@ describe("composite operations", () => {
     failOnce(t.itemsRepo, "update");
     expect((await t.post("enchantments", { kind: "lamina_ardente" })).statusCode).toBe(500);
     expect(await t.state()).toEqual(before);
+  });
+
+  it("repair: a failure on fixing the item keeps the gold", async () => {
+    const t = await setup();
+    t.itemsRepo.byPlayer.set(t.ana.id, { slots: 20, bag: [], equipment: { weapon: "sword_rusty" }, ammo: 0 });
+    await t.wearRepo.set(t.ana.id, "sword_rusty", 10);
+    const before = await t.state();
+    failOnce(t.wearRepo, "clear");
+    expect((await t.post("wear/repair", {})).statusCode).toBe(500);
+    expect(await t.state()).toEqual(before);
+    expect((await t.post("wear/repair", {})).json()).toMatchObject({ spent: 30, gold: before.gold - 30, wear: [] });
   });
 
   it("shop buy: a failure on delivering the item keeps the gold", async () => {

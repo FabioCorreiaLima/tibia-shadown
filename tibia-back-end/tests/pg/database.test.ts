@@ -80,7 +80,7 @@ describe.skipIf(!SERVER)("with a real database", () => {
 
   it("answers every page a character reads", async () => {
     const p = await newPlayer();
-    const mine = ["", "/daily-tasks", "/enchantments", "/forge", "/outfits", "/equipment", "/inventory", "/items", "/gold", "/gems", "/state", "/duels",
+    const mine = ["", "/daily-tasks", "/enchantments", "/wear", "/forge", "/outfits", "/equipment", "/inventory", "/items", "/gold", "/gems", "/state", "/duels",
       "/ranking", "/spells", "/market", "/guild", "/stages", "/stages/danger", "/daily-boss", "/loyalty", "/training"].map((path) => `/players/${p.id}${path}`);
     const shared = ["/auth/me", "/players", "/cities", "/content", "/content/version", "/monsters", "/npcs", "/items", "/items/types", "/spells", "/vocations",
       "/servers", "/locations", "/guilds", "/market", "/ranking", "/duels", "/events", "/daily-creature", "/stages", "/stages/drops", "/stages/dark_forest/info",
@@ -132,6 +132,34 @@ describe.skipIf(!SERVER)("with a real database", () => {
       call(p.token, "POST", url("forge/dismantle"), { index: at("capacete_basico"), item: "capacete_basico", quantity: 1 })));
     expect(twice.filter((r) => r.status === 200)).toHaveLength(1);
     expect((await call(p.token, "GET", url("forge"))).body.dust).toBe(35);
+  });
+
+  it("wears the gear and its enchantment once per hunt, and repairs once", async () => {
+    const p = await newPlayer();
+    await setGold(p.id, 1000);
+    const { rows: [sword] } = await db.query("select max_durability from home_item where game_key = 'espada_basica'");
+    expect(sword.max_durability).toBe(40);
+    await services.playerItems!.give(p.id, [{ id: "espada_basica", qty: 1 }]);
+    const bag = (await call(p.token, "GET", `/players/${p.id}/items`)).body.bag as { id: string }[];
+    const worn = await call(p.token, "POST", `/players/${p.id}/items/equip`, { index: bag.findIndex((b) => b.id === "espada_basica") });
+    expect(worn.body.equipment.weapon).toBe("espada_basica");
+    await services.playerItems!.give(p.id, [{ id: "cristal_flamejante", qty: 5 }, { id: "marfim_afiado", qty: 3 }]);
+    expect((await call(p.token, "POST", `/players/${p.id}/enchantments`, { kind: "lamina_ardente" })).body.active)
+      .toEqual([{ kind: "lamina_ardente", itemKey: "espada_basica", usesLeft: 40 }]);
+
+    const { body: run } = await call(p.token, "POST", `/players/${p.id}/stages/dark_forest/start`, {});
+    const end = () => call(p.token, "POST", `/players/${p.id}/stages/dark_forest/runs`, { runId: run.runId, cleared: false, kills: 0 });
+    expect(statuses(await Promise.all([end(), end(), end()]))).toEqual([201, 409, 409]);
+    const left = async () => (await call(p.token, "GET", `/players/${p.id}/wear`)).body.wear.find((w: { itemKey: string }) => w.itemKey === "espada_basica")?.usesLeft;
+    expect(await left()).toBe(39);
+    // Several at once are counted one after the other.
+    await Promise.all(Array.from({ length: 5 }, () => services.uow.run(() => services.wear!.spendUse(p.id))));
+    expect(await left()).toBe(34);
+    expect((await call(p.token, "GET", `/players/${p.id}/enchantments`)).body.active[0].usesLeft).toBe(34);
+
+    const fix = () => call(p.token, "POST", `/players/${p.id}/wear/repair`, { item: "espada_basica" });
+    expect(statuses(await Promise.all([fix(), fix(), fix()]))).toEqual([200, 422, 422]);
+    expect(await left()).toBeUndefined();
   });
 
   it("pays a hunt once, however many times its end arrives", async () => {

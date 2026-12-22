@@ -95,6 +95,8 @@ func _on_stage_recorded(result: Dictionary) -> void:
 	_recorded = true
 	var loot: Variant = result.get("loot", [])
 	_show_server_loot(loot if loot is Array else [], int(result.get("lootLost", 0)))
+	for line in GearNews.lines(result.get("gear")):
+		_loot_box.add_child(PixelUI.make_label(line, 15, PixelUI.GOLD, true))
 
 
 ## The loot the server put in the bag: [{id, qty}, ...], equipment first.

@@ -109,6 +109,8 @@ describe("online world", () => {
     const reward = await a.sock.next("raid_reward");
     expect(reward).toMatchObject({ gold: 60, gems: 0 });
     expect(reward.goldBalance).toBeGreaterThanOrEqual(60);
+    // The fight spends a use of what they wear; this character wears nothing.
+    expect(reward.gear).toMatchObject({ broken: [], endedEnchantments: [] });
   });
 
   it("runs a ranked duel: invite, answer, a fight on the server and the result for both", async () => {

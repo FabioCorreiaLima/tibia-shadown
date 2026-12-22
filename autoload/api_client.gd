@@ -16,6 +16,7 @@ signal idle_training_changed(status: Dictionary)
 signal daily_boss_changed(boss: Dictionary)
 signal forge_changed(tiers: Dictionary)
 signal enchantments_changed(active: Dictionary)
+signal wear_changed
 ## The outfits the character owns or the one they wear changed.
 signal outfits_changed
 ## The bag and gear the server keeps for the active character (GET /players/:id/items).
@@ -86,7 +87,11 @@ var daily_boss: Dictionary = {}
 var forge_tiers: Dictionary = {}
 ## Dust of the active character: dismantled items leave it, the forge spends it.
 var dust := 0
-## Active enchantments by kind, each with the unix time it ends, and the rules
+## Uses left by kind of item ({"faca": 12}; missing: as good as new) and what the
+## smith charges for each lost use, by rarity.
+var wear: Dictionary = {}
+var wear_rules: Dictionary = {}
+## Active enchantments by kind, each with the uses left, and the rules
 ## from the server (kinds with title, cost and what each adds).
 var enchantments: Dictionary = {}
 var enchantment_rules: Dictionary = {}
@@ -210,6 +215,7 @@ func _leave_active_player() -> void:
 	worn_outfit = ""
 	gold_wallet = {}
 	set_forge({})
+	set_wear({})
 	set_enchantments({})
 	set_idle_training({})
 	set_daily_boss({})
@@ -458,6 +464,42 @@ func set_outfits(data: Dictionary) -> void:
 	_outfits_api.set_outfits(data)
 
 
+# --- Wear and repair ---------------------------------------------------------
+
+var _wear_api := WearApi.new(self)
+
+
+func refresh_wear() -> Dictionary:
+	return await _wear_api.refresh_wear()
+
+
+## Repairs one item, or everything worn down when `item_key` is empty.
+func repair(item_key: String = "") -> Dictionary:
+	return await _wear_api.repair(item_key)
+
+
+## Stores the server's answer; public so tests can feed it.
+func set_wear(data: Dictionary) -> void:
+	_wear_api.set_wear(data)
+
+
+## Takes in what a finished hunt or invasion spent of the gear.
+func apply_gear(gear: Variant) -> void:
+	_wear_api.apply_gear(gear)
+
+
+func uses_left(item_key: String) -> int:
+	return _wear_api.uses_left(item_key)
+
+
+func is_broken(item_key: String) -> bool:
+	return _wear_api.is_broken(item_key)
+
+
+func repair_cost(item_key: String) -> int:
+	return _wear_api.repair_cost(item_key)
+
+
 # --- Enchantments ------------------------------------------------------------
 
 var _enchantments_api := EnchantmentsApi.new(self)
@@ -474,8 +516,7 @@ func enchant(kind: String) -> Dictionary:
 	return await _enchantments_api.enchant(kind)
 
 
-## Stores the server's answer; public so tests can feed it. Times left are
-## turned into the local clock, so they count down without asking again.
+## Stores the server's answer; public so tests can feed it.
 func set_enchantments(data: Dictionary) -> void:
 	_enchantments_api.set_enchantments(data)
 
@@ -485,9 +526,13 @@ func enchantment_item(kind: String) -> String:
 	return _enchantments_api.enchantment_item(kind)
 
 
-## Seconds left of one enchantment; 0 when it is not running.
-func enchantment_seconds_left(kind: String) -> int:
-	return _enchantments_api.enchantment_seconds_left(kind)
+## Uses left of one enchantment; 0 when it is not running.
+func enchantment_uses_left(kind: String) -> int:
+	return _enchantments_api.enchantment_uses_left(kind)
+
+
+func enchantment_title(kind: String) -> String:
+	return _enchantments_api.enchantment_title(kind)
 
 
 ## What the running enchantments add: damage_percent, defense and max_health.

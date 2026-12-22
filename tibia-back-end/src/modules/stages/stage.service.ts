@@ -12,6 +12,7 @@ import type { IdleTrainingService } from "../idle-training/idle-training.service
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { LoyaltyService } from "../loyalty/loyalty.service.js";
 import type { PlayerService } from "../players/player.service.js";
+import type { WearService } from "../wear/wear.service.js";
 import { LootPlans } from "./loot-plans.js";
 import { EXPERIENCE_RULES, runExperience } from "./run-experience.js";
 import { HUNT_SECONDS, RUN_TTL_MS, settleRun } from "./stage-run.js";
@@ -38,6 +39,7 @@ export interface StageDeps {
   gems: GemService;
   gold: GoldService;
   items: PlayerItemsService;
+  wear: WearService;
   dailyTasks: DailyTaskService;
   dailyCreature: DailyCreatureService;
   training: IdleTrainingService;
@@ -162,7 +164,9 @@ export class StageService {
       const experience = await this.players.grantExperience(playerId, result.experienceGained);
       const gold = await this.deps.gold.rewardRun(playerId, runId, result.kills, danger);
       const earned = await this.deps.items.grantLoot(playerId, plan, result.kills, result.cleared);
-      return { player, result, progress, gems, experience, gold, ...earned };
+      // Win or lose, the hunt spends one use of what the character wore.
+      const gear = await this.deps.wear.spendUse(playerId);
+      return { player, result, progress, gems, experience, gold, ...earned, gear };
     });
     this.onlineRuns.delete(playerId);
     if (done.result.cleared || plan.drops.some((d) => d.kill <= done.result.kills)) this.plans.spend(playerId, stageId);
