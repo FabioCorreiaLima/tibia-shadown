@@ -97,6 +97,7 @@ export async function realtimeRoutes(app: FastifyInstance, opts: { world: GameWo
         clearTimeout(helloTimer);
         playerId = player.id;
         world.join(player, conn);
+        keepChecking(claims);
       } catch (err) {
         if (!(err instanceof AppError)) {
           // Not the player's fault: the game tries again by itself after this code.
@@ -118,7 +119,19 @@ export async function realtimeRoutes(app: FastifyInstance, opts: { world: GameWo
     }, rules.pingMs);
     keepAlive.unref();
 
+    let sessionCheck: NodeJS.Timeout | undefined;
+    const keepChecking = (claims: SessionClaims) => {
+      sessionCheck = setInterval(() => {
+        app.checkSession(claims).catch((err) => {
+          if (err instanceof AppError) refuse(err.code, err.message, err.statusCode === 401 ? 4001 : 4003);
+          else app.log.error(err);
+        });
+      }, rules.sessionCheckMs);
+      sessionCheck.unref();
+    };
+
     socket.on("close", () => {
+      clearInterval(sessionCheck);
       openSockets--;
       clearInterval(keepAlive);
       clearTimeout(helloTimer);

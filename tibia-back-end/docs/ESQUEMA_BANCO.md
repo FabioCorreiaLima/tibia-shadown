@@ -124,7 +124,7 @@ saíram do jogo ficam com `status = false`, nenhuma linha é apagada. Linhas do 
 (`game_key` nulo) não mudam. Os tipos de lançamento `chain` e `grenade` são novos valores de
 `group`. Sobe `home_content_version`. Desfazer: `migrations/undo/024_undo.sql`.
 
-**Migração 025** (itens da planilha do Fabio, ainda não aplicada no Neon): acrescenta
+**Migração 025** (itens da planilha do Fabio): acrescenta
 `home_item.dust int` (o "dust" da planilha) e põe os 319 itens da planilha em `home_item`,
 usando as colunas que já existiam (`imbuing_slots`, `protecao`, `alcance`, `bonus`,
 `equipment_movement_speed_to_travel`, `dropa_de`...). Cada item que um personagem tem na
@@ -305,7 +305,17 @@ As 4 vocações (knight, paladin, sorcerer, druid; ids 1 a 4). `description`
 guarda o título ("Knight"). API: players, vocations.
 - PK(id)
 ```
-id bigint!, name varchar(50)!, description text!
+id bigint!, name varchar(50)!, description text!, start_health float8, start_mana float8, mana_regeneration float8, movement_speed float8, defense float8, selection_text text
+```
+
+### home_talent_tree / home_talent_node
+A árvore de talentos (migração 009): o tamanho da grade e cada talento, com o bônus em `bonus`.
+Os que cada personagem comprou ficam em `home_player_talent`. API: content, game-state.
+- tree: PK(game_key)
+- node: PK(game_key); tree_key -> home_talent_tree; parent_key -> home_talent_node
+```
+home_talent_tree: game_key varchar(32)!, columns smallint!, rows smallint!, points_per_levels smallint!
+home_talent_node: game_key varchar(64)!, tree_key varchar(32)!, game_order int!, title varchar(80)!, description varchar(200)!, col smallint!, row smallint!, parent_key varchar(64), level smallint!, cost smallint!, branch varchar(16)!, bonus jsonb!
 ```
 
 ### home_server

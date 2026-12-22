@@ -93,7 +93,7 @@ func _run() -> void:
 	# the extra shots leave the caster as separate effects
 	var effects_before := current_scene.get_children().filter(func(c): return c is SpellEffect).size()
 	var shot: SpellData = book._copies[first]
-	book.caster._cooldown_remaining.erase(shot)
+	book.caster._cooldown_remaining.erase(shot.spell_name)
 	var enemy := Node2D.new()
 	enemy.add_to_group(&"enemy")
 	current_scene.add_child(enemy)
@@ -101,6 +101,9 @@ func _run() -> void:
 	book.caster.cast_spell(shot, enemy)
 	var effects_after := current_scene.get_children().filter(func(c): return c is SpellEffect).size()
 	_check(effects_after - effects_before == 3, "star 5 Exori Hur fires three shots")
+	var wait: float = book.cooldown_seconds(first)
+	book._refresh(first)
+	_check(wait > 0.0 and is_equal_approx(book.cooldown_seconds(first), wait), "a better copy of the spell keeps the wait")
 	enemy.queue_free()
 	book.apply_upgrade(learn[0])
 	_check(book.order.size() == 2, "learned a second spell")
@@ -125,6 +128,13 @@ func _run() -> void:
 	var hit: float = player.take_damage(5.0 + player.base_defense + player.bonus_defense)
 	_check(is_equal_approx(health.current_health, life_before - hit), "take_damage lowers the HealthComponent")
 	_check(is_equal_approx(player.heal(hit), hit) and is_equal_approx(health.current_health, life_before), "heal raises the HealthComponent")
+	var saves: Node = root.get_node("SaveManager")
+	var level_before: Variant = saves.get_class_stat("knight", "level", 1)
+	var hunt = current_scene.get_node("ExperienceManager")
+	for i in 30:
+		hunt.increment_experience(1.0)
+	_check(hunt.current_level > 1 and saves.get_class_stat("knight", "level", 1) == level_before, "the vials of a hunt don't change the level of the character")
+	paused = false
 	health.damage(health.current_health + 10.0)
 	await process_frame
 	var popup: Node = null

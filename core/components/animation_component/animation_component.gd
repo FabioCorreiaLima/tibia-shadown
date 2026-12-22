@@ -103,6 +103,8 @@ func play_attack(target_position: Vector2) -> bool:
 		if side != 0.0:
 			visuals.scale = Vector2(side, 1.0)
 	_is_attacking = true
+	# The blow cuts the hurt animation, which then never says it ended.
+	_is_hurt = false
 	if animation_player != null:
 		animation_player.stop()
 	sprite.position = Vector2.ZERO

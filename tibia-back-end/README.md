@@ -371,10 +371,9 @@ docker run --env-file .env -p 3333:3333 tibia-back-end
 
 - O combate das fases roda no aparelho: um jogador que altere o jogo pode dizer
   que venceu sem lutar, dentro dos limites de tempo e de abates acima.
-- `TRUST_PROXY=true` acredita em qualquer endereço que o pedido diga ter, e um
-  robô poderia trocar de endereço para fugir do limite por endereço (o limite por
-  e-mail continua valendo). Sabendo quantos proxies a hospedagem usa, troque
-  `true` por esse número.
+- O limite por endereço usa o cabeçalho `CF-Connecting-IP`, que o Cloudflare na
+  frente do Render escreve e o pedido não consegue inventar. Numa hospedagem sem
+  Cloudflare, ponha em `TRUST_PROXY` o número de proxies em vez de `true`.
 - Os limites por e-mail ficam na memória: zeram quando o servidor reinicia e não
   são divididos entre cópias. O mundo online também é de um processo só.
 - Mudanças que ajudariam no banco e dependem do sim do Fabio: índice único em

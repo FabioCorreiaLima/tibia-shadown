@@ -7,6 +7,8 @@ signal boss_defeated(boss: BossBase)
 ## Defense, guard spells and element resistance never stop more than this share
 ## of a hit, so every vocation can bring any boss down.
 const MAX_BLOCKED_SHARE := 0.5
+## How far the area weapons hit goes past the circle that stops arrows.
+const HURTBOX_MARGIN := 4.0
 
 @export var boss_data: BossData
 
@@ -23,6 +25,7 @@ func _ready() -> void:
 	if boss_data != null:
 		enemy_data = boss_data
 	super._ready()
+	max_blocked_share = MAX_BLOCKED_SHARE
 	health_changed.connect(_on_life_changed)
 	add_to_group(Groups.BOSS)
 	if boss_data != null:
@@ -51,14 +54,6 @@ func element() -> int:
 ## Comes out of a rift where it stands.
 func arrive() -> void:
 	PortalEffects.boss_arrival(self, element(), figure_size.y)
-
-
-## An element the boss is immune to counts as a strong resistance.
-func take_damage(amount: float, hit_element: int = -1) -> float:
-	if _is_dead or amount <= 0.0:
-		return 0.0
-	var result := DamageCalculator.calculate(amount, stats.defense, hit_element, stats.immune_elements)
-	return apply_damage(maxf(result.total(), amount * (1.0 - MAX_BLOCKED_SHARE)))
 
 
 ## Weapon hits reach the HealthComponent directly, so the bar and the phases
@@ -161,15 +156,19 @@ func _fit_collision() -> void:
 	collision.shape = circle
 
 
-## The area weapons hit covers the drawn figure.
+## The area weapons hit covers the drawn figure and the whole circle that stops
+## arrows, or the ones shot from below would end before reaching it.
 func _fit_hurtbox() -> void:
 	var hurt_shape := get_node_or_null("HurtboxComponent/Collision") as CollisionShape2D
-	if hurt_shape == null or figure_size == Vector2.ZERO:
+	var collision := get_node_or_null("Collision") as CollisionShape2D
+	if hurt_shape == null or collision == null or not collision.shape is CircleShape2D or figure_size == Vector2.ZERO:
 		return
 	var rect := RectangleShape2D.new()
-	rect.size = Vector2(maxf(figure_size.x * 0.8, 24.0), maxf(figure_size.y, 24.0))
+	var reach := (collision.shape as CircleShape2D).radius + HURTBOX_MARGIN
+	var height := maxf(figure_size.y, reach)
+	rect.size = Vector2(maxf(figure_size.x * 0.8, reach * 2.0), height + reach)
 	hurt_shape.shape = rect
-	hurt_shape.position = Vector2(0.0, -rect.size.y * 0.5)
+	hurt_shape.position = Vector2(0.0, (reach - height) * 0.5)
 
 
 func _refresh_bar() -> void:

@@ -24,6 +24,8 @@ var number_colliding_bodies: int = 0
 
 func _ready() -> void:
 	super._ready()
+	# Armor weakens the spells of bosses, but never cancels them.
+	max_blocked_share = 0.5
 	var player_class := ClassManager.current_class
 	var vocation := player_class.vocation_data
 	if vocation != null:

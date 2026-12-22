@@ -44,6 +44,8 @@ export const WORLD_RULES = {
   stuckBytes: 1024 * 1024,
   /** Between pings. Hosting proxies drop quiet connections; one that missed a whole turn is gone. */
   pingMs: 25_000,
+  /** How often the login of who is online is checked again (a ban, a password changed on the site). */
+  sessionCheckMs: 60_000,
 } as const;
 
 export type WorldRules = typeof WORLD_RULES;

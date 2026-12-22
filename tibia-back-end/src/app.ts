@@ -7,6 +7,7 @@ import type { Env } from "./config/env.js";
 import type { Db } from "./database/pool.js";
 import type { AppServices } from "./container.js";
 import type { SessionClaims } from "./modules/auth/auth.service.js";
+import { clientAddress } from "./shared/http/client-address.js";
 import { errorHandler } from "./shared/http/error-handler.js";
 import { healthRoutes } from "./modules/health/health.routes.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
@@ -74,7 +75,8 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   });
   // Every route: at most 300 requests a minute per address. Login and sign-up
   // set a much lower limit of their own to slow down password guessing.
-  await app.register(rateLimit, { global: true, max: env.NODE_ENV === "test" ? 10_000 : 300, timeWindow: "1 minute" });
+  await app.register(rateLimit, { global: true, max: env.NODE_ENV === "test" ? 10_000 : 300, timeWindow: "1 minute",
+    keyGenerator: (request) => clientAddress(request, Boolean(env.TRUST_PROXY)) });
   await app.register(jwt, { secret: env.JWT_SECRET, sign: { expiresIn: "24h", algorithm: "HS256" }, verify: { algorithms: ["HS256"] } });
   app.setErrorHandler(errorHandler);
   app.decorate("checkSession", (claims: SessionClaims) => s.auth.assertSession(claims));
@@ -142,6 +144,8 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   };
   // A new outfit shows at once on the character, for everyone in the same room.
   if (s.outfits) s.outfits.onChange = (playerId, outfit) => world.setOutfit(playerId, outfit);
+  // Experience earned in town (idle training) counts at once in the invasion and the arena.
+  s.players.onLevel = (playerId, level) => world.setLevel(playerId, level);
   if (s.guildService) {
     // Joining or leaving updates the guild chat of a character who is online.
     s.guildService.onMembershipChange = (playerId) => world.refreshGuild(playerId);

@@ -2,10 +2,14 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import WebSocket from "ws";
 import { buildTestApp } from "./helpers.js";
+import type { InMemoryUserRepository } from "../src/modules/auth/user.memory-repository.js";
+import type { PlayerService } from "../src/modules/players/player.service.js";
 import type { InMemoryGuildRepository } from "../src/modules/guilds/guild.memory-repository.js";
 
 let app: FastifyInstance;
 let guilds: InMemoryGuildRepository;
+let users: InMemoryUserRepository;
+let players: PlayerService;
 let base = "";
 let now = 1_000_000;
 const clock = () => now;
@@ -20,7 +24,7 @@ async function start() {
   // 15:00 in Brasília, outside every timed event: the server ticks by itself and
   // would start an invasion in the middle of a test.
   now = Date.UTC(2026, 11, 18, 18, 0);
-  ({ app, guildRepo: guilds } = await buildTestApp({ clock }));
+  ({ app, guildRepo: guilds, users, players } = await buildTestApp({ clock }));
   const address = await app.listen({ port: 0, host: "127.0.0.1" });
   base = address.replace("http", "ws");
 }
@@ -79,6 +83,38 @@ async function online(email: string, name: string, guild?: { id: number; name: s
 }
 
 describe("online world", () => {
+  it("puts out who was banned while online", async () => {
+    await start();
+    const rules = app.gameWorld.rules as { sessionCheckMs: number };
+    const usual = rules.sessionCheckMs;
+    rules.sessionCheckMs = 30;
+    try {
+      const a = await online("ban@example.com", "Rui");
+      users.users.find((u) => u.email === "ban@example.com")!.isActive = false;
+      now += 60_000;
+      expect((await a.sock.closed()).code).toBe(4003);
+    } finally {
+      rules.sessionCheckMs = usual;
+    }
+  });
+
+  it("a refused trip leaves the character free for a duel, at the level earned in town", async () => {
+    await start();
+    const a = await online("recusa1@example.com", "Lia");
+    const b = await online("recusa2@example.com", "Teo");
+    await b.sock.send({ t: "portal_countdown", stageId: "catedral_profanada" });
+    await a.sock.next("portal_countdown");
+    await b.sock.send({ t: "enter_stage", stageId: "catedral_profanada", danger: 0 });
+    await b.sock.next("error");
+    await a.sock.next("portal_cancel");
+    await a.sock.send({ t: "duel_invite", to: b.playerId });
+    expect((await b.sock.next("duel_invited")).from).toBe(a.playerId);
+
+    await players.grantExperience(a.playerId, 5);
+    const sessions = (app.gameWorld as unknown as { sessions: Map<number, { level: number }> }).sessions;
+    expect(sessions.get(a.playerId)!.level).toBe(2);
+  });
+
   it("runs a world invasion: the server checks each hit and pays the helpers when it ends", async () => {
     await start();
     // Join first: an invasion that starts before the socket is in town sends its

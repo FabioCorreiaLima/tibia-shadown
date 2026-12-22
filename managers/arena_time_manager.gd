@@ -40,6 +40,10 @@ func on_timer_timeout() -> void:
 
 func on_boss_defeated(_boss: Node = null) -> void:
 	boss_time = false
+	# The stage is won: what is left of the hunt can't turn it into a defeat.
+	var player := get_tree().get_first_node_in_group(Groups.PLAYER) as EntityBase
+	if player != null:
+		(player.get_node("HealthComponent") as HealthComponent).invulnerable = true
 	await get_tree().create_timer(VICTORY_DELAY, false).timeout
 	finish_stage()
 

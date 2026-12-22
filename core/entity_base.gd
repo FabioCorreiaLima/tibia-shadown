@@ -92,10 +92,16 @@ var bonus_defense: float:
 	get:
 		return stats.bonus_defense
 
+## The most defense and immunities take from a blow, from 0 to 1 (all of it).
+var max_blocked_share := 1.0
+
 var _is_dead: bool = false
 var _health_node: HealthComponent = null
 var _own_health: float = 0.0
 var _own_max_health: float = 100.0
+var _hit_flash: Tween = null
+## The color to go back to after the flash.
+var _color_at_rest := Color.WHITE
 
 
 func _init() -> void:
@@ -133,7 +139,7 @@ func take_damage(amount: float, element: int = -1) -> float:
 	if _is_dead or amount <= 0.0:
 		return 0.0
 	var result := DamageCalculator.calculate(amount, stats.defense, element, stats.immune_elements)
-	return apply_damage(result.total())
+	return apply_damage(maxf(result.total(), amount * (1.0 - max_blocked_share)))
 
 
 ## Removes damage that was already calculated (defense and immunities done).
@@ -246,7 +252,11 @@ func _update_health_bar() -> void:
 func _play_hit_feedback() -> void:
 	if visual_root == null:
 		return
-	var original_modulate := visual_root.modulate
-	var tween := create_tween()
-	tween.tween_property(visual_root, "modulate", Color(1.0, 0.45, 0.45), 0.06)
-	tween.tween_property(visual_root, "modulate", original_modulate, 0.12)
+	# Hit again while still red: the color at rest is the one from before.
+	if _hit_flash != null and _hit_flash.is_running():
+		_hit_flash.kill()
+	else:
+		_color_at_rest = visual_root.modulate
+	_hit_flash = create_tween()
+	_hit_flash.tween_property(visual_root, "modulate", Color(1.0, 0.45, 0.45), 0.06)
+	_hit_flash.tween_property(visual_root, "modulate", _color_at_rest, 0.12)

@@ -17,6 +17,9 @@ export interface CreatePlayerInput {
 export class PlayerService {
   static readonly MAX_PLAYERS_PER_ACCOUNT = 10;
 
+  /** Called when a character reaches another level; the online world listens. */
+  onLevel: (playerId: number, level: number) => void = () => {};
+
   constructor(
     private readonly players: PlayerRepository,
     private readonly uow: UnitOfWork,
@@ -120,6 +123,7 @@ export class PlayerService {
       }
       const next = applyExperience(player.level, player.experience, amount);
       if (amount > 0) await this.players.updateProgress(playerId, { level: next.level, experience: next.experience });
+      if (next.levelsGained > 0) this.onLevel(playerId, next.level);
       return { gained: amount, ...next };
     });
   }

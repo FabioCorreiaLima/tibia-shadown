@@ -104,6 +104,11 @@ describe.skipIf(!SERVER)("with a real database", () => {
     expect([...sources].filter((id) => !items[id])).toEqual([]);
   });
 
+  it("answers that a text with a zero byte is invalid", async () => {
+    const p = await newPlayer();
+    expect((await call(p.token, "GET", "/guilds?search=%00")).status).toBe(400);
+  });
+
   it("keeps gold in the bank with its interest, and opens a chest", async () => {
     const p = await newPlayer();
     await setGold(p.id, 5000);

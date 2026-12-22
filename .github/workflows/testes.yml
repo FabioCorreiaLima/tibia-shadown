@@ -48,6 +48,8 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: tibia-back-end/package-lock.json
+      - name: Arquivos e código sem uso
+        run: python3 tools/ci/check_leftovers.py
       - name: Godot
         run: |
           curl -fsSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
