@@ -35,6 +35,11 @@ func _run() -> void:
 	_check(second.ok and second.status == 201, "create second character: %s" % second.error)
 	api.select_player(players.data.items[0])
 
+	var wheels: Dictionary = await api.refresh_roulette()
+	_check(wheels.ok and wheels.data.wheels.size() == 3 and int(api.roulette.spinsLeft) == 10, "the roulette is open: %s" % wheels.error)
+	var spun: Dictionary = await api.spin_roulette("simple")
+	_check(spun.ok and int(api.roulette.spinsLeft) == 9 and api.gold == int(spun.data.gold), "one spin: %s" % spun.error)
+
 	var saves: Node = root.get_node("SaveManager")
 	saves.set_player_stat("level", 999)
 	var synced: Dictionary = await api.sync_active_player("paladin")

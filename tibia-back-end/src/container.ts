@@ -61,6 +61,7 @@ import { IdleTrainingService } from "./modules/idle-training/idle-training.servi
 import { DailyBossService } from "./modules/daily-boss/daily-boss.service.js";
 import { PgBankRepository } from "./modules/bank/bank.pg-repository.js";
 import { BankService } from "./modules/bank/bank.service.js";
+import { RouletteService } from "./modules/roulette/roulette.service.js";
 import { ChestService } from "./modules/chests/chest.service.js";
 import { PgContentRepository } from "./modules/content/content.pg-repository.js";
 import { ContentService } from "./modules/content/content.service.js";
@@ -85,6 +86,7 @@ export interface AppServices {
   gold?: GoldService;
   bank?: BankService;
   chests?: ChestService;
+  roulette?: RouletteService;
   dailyTasks?: DailyTaskService;
   dailyCreature?: DailyCreatureService;
   idleTraining?: IdleTrainingService;
@@ -151,6 +153,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     gold,
     bank: new BankService(new PgBankRepository(db), players, gold, uow),
     chests: new ChestService(players, content, playerItems, gold, dust, uow),
+    roulette: new RouletteService(players, playerItems, gold, gems, dust, uow),
     dailyTasks,
     dailyCreature,
     idleTraining,

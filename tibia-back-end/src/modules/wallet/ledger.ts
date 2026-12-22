@@ -16,4 +16,6 @@ export interface Ledger<Reason extends string> {
   spend(playerId: number, amount: number, reason: Reason, ref: string | null): Promise<LedgerChange>;
   /** Whether a change with this reason and ref already happened. */
   has(playerId: number, reason: Reason, ref: string): Promise<boolean>;
+  /** How many changes with this reason have a ref that begins like this. */
+  count(playerId: number, reason: Reason, refPrefix: string): Promise<number>;
 }

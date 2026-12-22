@@ -19,6 +19,7 @@ import { gemRoutes } from "./modules/gems/gem.routes.js";
 import { dailyTaskRoutes } from "./modules/daily-tasks/daily-task.routes.js";
 import { dailyCreatureRoutes } from "./modules/daily-creature/daily-creature.routes.js";
 import { bankRoutes } from "./modules/bank/bank.routes.js";
+import { rouletteRoutes } from "./modules/roulette/roulette.routes.js";
 import { chestRoutes } from "./modules/chests/chest.routes.js";
 import { wearRoutes } from "./modules/wear/wear.routes.js";
 import { enchantmentRoutes } from "./modules/enchantments/enchantment.routes.js";
@@ -99,6 +100,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   if (s.forge) await app.register(forgeRoutes, { forge: s.forge });
   if (s.bank) await app.register(bankRoutes, { bank: s.bank });
   if (s.chests) await app.register(chestRoutes, { chests: s.chests });
+  if (s.roulette) await app.register(rouletteRoutes, { roulette: s.roulette });
   if (s.wear) await app.register(wearRoutes, { wear: s.wear });
   if (s.enchantments) await app.register(enchantmentRoutes, { enchantments: s.enchantments });
   if (s.outfits) await app.register(outfitRoutes, { outfits: s.outfits });

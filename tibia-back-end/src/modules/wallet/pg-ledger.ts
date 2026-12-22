@@ -38,6 +38,14 @@ export class PgLedger<Reason extends string> implements Ledger<Reason> {
     return (rowCount ?? 0) > 0;
   }
 
+  async count(playerId: number, reason: Reason, refPrefix: string): Promise<number> {
+    const { rows } = await this.db.query<{ count: number }>(
+      `select count(*)::int as count from home_gold_ledger
+        where player_id = $1 and currency = $2 and reason = $3 and starts_with(ref, $4)`,
+      [playerId, this.wallet.currency, reason, refPrefix]);
+    return rows[0]!.count;
+  }
+
   /** One locked read-check-write on the row that holds the balance, so two requests can't spend the same money. */
   private change(playerId: number, amount: number, reason: Reason, ref: string | null): Promise<LedgerChange> {
     return this.db.transaction(async (client) => {

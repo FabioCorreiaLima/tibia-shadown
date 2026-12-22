@@ -14,6 +14,7 @@ const PICTURES := {
 	"EnchantButton": "enchant",
 	"BankButton": "gold",
 	"ChestsButton": "chest_gold",
+	"RouletteButton": "roulette",
 	"MissionsButton": "tasks",
 	"RankingButton": "ranking",
 	"DuelsButton": "duel",
@@ -69,6 +70,7 @@ func _options(data: Dictionary, shell: Dictionary, speech: Control) -> Array:
 			return [
 				["Abrir o banco", "BankButton", _close_then(shell, _hub.windows.bank.open_bank)],
 				["Baús com chave", "ChestsButton", _close_then(shell, _hub.windows.chests.open_chests)],
+				["Roleta da sorte", "RouletteButton", _close_then(shell, _hub.windows.roulette.open_roulette)],
 			]
 		"quests":
 			return [

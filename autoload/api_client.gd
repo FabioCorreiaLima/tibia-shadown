@@ -99,6 +99,8 @@ var enchantment_rules: Dictionary = {}
 var bank: Dictionary = {}
 ## The chests of the banker, from GET /chests.
 var chest_rules: Dictionary = {}
+## The roulette, from GET /players/:id/roulette: {wheels, spinsPerDay, spinsLeft, nextAt}.
+var roulette: Dictionary = {}
 ## Outfits (home_outfit): the catalog, the keys the character owns and the key
 ## they wear ("" or "aventureiro" is the free adventurer's outfit).
 var outfit_catalog: Array = []
@@ -236,6 +238,7 @@ func _leave_active_player() -> void:
 	worn_outfit = ""
 	gold_wallet = {}
 	set_bank({})
+	roulette = {}
 	forge_rules = {}
 	wear_rules = {}
 	enchantment_rules = {}
@@ -686,6 +689,18 @@ func refresh_chests() -> Dictionary:
 ## Spends one key of the banker's chest ("wood", "iron", "bronze", "silver", "gold" or "platinum").
 func open_chest(chest: String) -> Dictionary:
 	return await _bank_api.open_chest(chest)
+
+
+var _roulette_api := RouletteApi.new(self)
+
+
+func refresh_roulette() -> Dictionary:
+	return await _roulette_api.refresh()
+
+
+## Pays for one spin of a wheel ("simple", "grand" or "royal").
+func spin_roulette(wheel: String) -> Dictionary:
+	return await _roulette_api.spin(wheel)
 
 
 func refresh_gems() -> Dictionary:

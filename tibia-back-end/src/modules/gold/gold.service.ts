@@ -122,6 +122,11 @@ export class GoldService {
     return this.gold.has(playerId, reason, ref);
   }
 
+  /** How many times this gold was given or taken with a ref that begins like this. */
+  timesPaid(playerId: number, reason: GoldReason, refPrefix: string) {
+    return this.gold.count(playerId, reason, refPrefix);
+  }
+
   private checkQuantity(quantity: number) {
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > GOLD_RULES.maxQuantity) {
       throw new AppError("Invalid quantity", 422, "INVALID_QUANTITY");
