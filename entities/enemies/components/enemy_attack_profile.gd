@@ -10,16 +10,62 @@ const POISON_BALL_TEXTURE: Texture2D = preload("res://entities/enemies/sprites/s
 const POISON_ARROW_TEXTURE: Texture2D = preload("res://entities/enemies/sprites/slime2.png")
 const SNIPER_ARROW_TEXTURE: Texture2D = preload("res://entities/enemies/sprites/arrow.png")
 const DEFAULT_SPRITE_Y := -25.0
-## Families whose shot is one of the shared effect sheets (32 px, drawn
-## pointing right).
-const SHARED_SHOTS := {
-	"electricsprite": "spark_orb",
-	"firesprite": "fireball",
-	"darkmage": "fireball",
-	"skeletonmage": "plasma_projectile",
-	"cultist": "arcane_missile",
-	"cursedcultist": "void_projectile",
-	"vampirenoble": "void_projectile",
+## Closer than this, the families that also shoot hit by hand instead.
+const CLOSE_RANGE := 48.0
+## What each family changes from the defaults below. "small" holds what its
+## small monsters change on top.
+const FAMILIES := {
+	"bushmage": {
+		"attack_range": 66.0, "cooldown": 1.2, "sprite_y": -6.0, "close_mode": "vine", "far_mode": "vine", "hit_frame": 3,
+		"projectile_scale": 0.32, "projectile_hit_radius": 12.0, "projectile_speed": 170.0,
+	},
+	"bushsniper": {
+		"attack_range": 200.0, "cooldown": 2.0, "sprite_y": -18.0, "hit_frame": 5,
+		"projectile_scale": 0.8, "projectile_hit_radius": 3.0, "projectile_speed": 300.0,
+	},
+	"electricsprite": {
+		"attack_range": 240.0, "cooldown": 2.5, "hit_frame": 5, "shared_shot": "spark_orb",
+		"projectile_scale": 1.0, "projectile_hit_radius": 12.0, "projectile_speed": 300.0, "projectile_spread": [-0.09, 0.09],
+	},
+	"firesprite": {
+		"attack_range": 220.0, "cooldown": 2.0, "hit_frame": 5, "shared_shot": "fireball",
+		"projectile_scale": 1.0, "projectile_hit_radius": 12.0, "projectile_speed": 280.0, "projectile_spread": [-0.24, 0.24],
+	},
+	"poisonslime": {
+		"attack_range": 170.0, "cooldown": 2.2, "sprite_y": -19.0, "hit_frame": 5,
+		"projectile_scale": 0.55, "projectile_hit_radius": 5.0, "projectile_speed": 160.0,
+		"small": {"attack_range": 150.0, "cooldown": 2.6, "hit_frame": 14, "projectile_speed": 190.0},
+	},
+	"skeleton": {
+		"attack_range": 36.0, "cooldown": 1.8, "sprite_y": -17.0, "close_mode": "melee", "far_mode": "melee", "hit_frame": 6,
+	},
+	"bossenemy": {
+		"attack_range": 120.0, "cooldown": 1.5, "close_mode": "melee", "hit_frame": 7, "melee_hit_frame": 4,
+		"projectile_scale": 0.32, "projectile_hit_radius": 9.0, "projectile_speed": 180.0,
+	},
+	"darkmage": {
+		"attack_range": 190.0, "cooldown": 2.4, "sprite_y": -28.0, "hit_frame": 8, "shared_shot": "fireball",
+		"projectile_scale": 1.0, "projectile_hit_radius": 9.0, "projectile_speed": 240.0,
+	},
+	"skeletonmage": {
+		"attack_range": 200.0, "cooldown": 2.2, "sprite_y": -21.0, "hit_frame": 6, "shared_shot": "plasma_projectile",
+		"projectile_scale": 1.0, "projectile_hit_radius": 8.0, "projectile_speed": 260.0,
+	},
+	"cultist": {
+		"attack_range": 170.0, "cooldown": 2.6, "sprite_y": -11.0, "hit_frame": 7, "shared_shot": "arcane_missile",
+		"projectile_scale": 0.8, "projectile_hit_radius": 7.0, "projectile_speed": 200.0,
+	},
+	"cursedcultist": {
+		"attack_range": 170.0, "cooldown": 2.6, "sprite_y": -11.0, "hit_frame": 7, "shared_shot": "void_projectile",
+		"projectile_scale": 0.8, "projectile_hit_radius": 7.0, "projectile_speed": 200.0,
+	},
+	"vampire": {
+		"attack_range": 38.0, "cooldown": 1.6, "sprite_y": -14.0, "close_mode": "melee", "far_mode": "melee", "hit_frame": 7,
+	},
+	"vampirenoble": {
+		"attack_range": 150.0, "cooldown": 2.0, "sprite_y": -14.0, "close_mode": "melee", "hit_frame": 7, "shared_shot": "void_projectile",
+		"projectile_scale": 0.9, "projectile_hit_radius": 8.0, "projectile_speed": 220.0,
+	},
 }
 
 static var _frames_cache: Dictionary = {}
@@ -32,6 +78,15 @@ var attack_range := 0.0
 var cooldown := 1.0
 ## Where the sprite sits above the monster's feet.
 var sprite_y := DEFAULT_SPRITE_Y
+## "melee", "vine" or "projectile", up to CLOSE_RANGE and beyond it.
+var close_mode := "projectile"
+var far_mode := "projectile"
+## The attack animation frame where the hit or the shot happens; melee_hit_frame
+## is for a family whose hit by hand has another animation (-1 = the same).
+var hit_frame := 0
+var melee_hit_frame := -1
+## The shared effect sheet of its shot (32 px, drawn pointing right), if any.
+var shared_shot := ""
 var projectile_scale := 0.35
 var projectile_hit_radius := 6.0
 var projectile_speed := 230.0
@@ -43,85 +98,19 @@ static func for_family(family_name: String, is_small: bool) -> EnemyAttackProfil
 	var p := EnemyAttackProfile.new()
 	p.family = family_name
 	p.small = is_small
-	match family_name:
-		"bushmage":
-			p.attack_range = 66.0
-			p.cooldown = 1.2
-			p.sprite_y = -6.0
-			p.projectile_scale = 0.32
-			p.projectile_hit_radius = 12.0
-			p.projectile_speed = 170.0
-		"bushsniper":
-			p.attack_range = 200.0
-			p.cooldown = 2.0
-			p.sprite_y = -18.0
-			p.projectile_scale = 0.8
-			p.projectile_hit_radius = 3.0
-			p.projectile_speed = 300.0
-		"electricsprite":
-			p.attack_range = 240.0
-			p.cooldown = 2.5
-			p.projectile_scale = 1.0
-			p.projectile_hit_radius = 12.0
-			p.projectile_speed = 300.0
-			p.projectile_spread = [-0.09, 0.09]
-		"firesprite":
-			p.attack_range = 220.0
-			p.cooldown = 2.0
-			p.projectile_scale = 1.0
-			p.projectile_hit_radius = 12.0
-			p.projectile_speed = 280.0
-			p.projectile_spread = [-0.24, 0.24]
-		"poisonslime":
-			p.attack_range = 150.0 if is_small else 170.0
-			p.cooldown = 2.6 if is_small else 2.2
-			p.sprite_y = -19.0
-			p.projectile_scale = 0.55
-			p.projectile_hit_radius = 5.0
-			p.projectile_speed = 190.0 if is_small else 160.0
-		"skeleton":
-			p.attack_range = 36.0
-			p.cooldown = 1.8
-			p.sprite_y = -17.0
-		"bossenemy":
-			p.attack_range = 120.0
-			p.cooldown = 1.5
-			p.projectile_scale = 0.32
-			p.projectile_hit_radius = 9.0
-			p.projectile_speed = 180.0
-		"darkmage":
-			p.attack_range = 190.0
-			p.cooldown = 2.4
-			p.sprite_y = -28.0
-			p.projectile_scale = 1.0
-			p.projectile_hit_radius = 9.0
-			p.projectile_speed = 240.0
-		"skeletonmage":
-			p.attack_range = 200.0
-			p.cooldown = 2.2
-			p.sprite_y = -21.0
-			p.projectile_scale = 1.0
-			p.projectile_hit_radius = 8.0
-			p.projectile_speed = 260.0
-		"cultist", "cursedcultist":
-			p.attack_range = 170.0
-			p.cooldown = 2.6
-			p.sprite_y = -11.0
-			p.projectile_scale = 0.8
-			p.projectile_hit_radius = 7.0
-			p.projectile_speed = 200.0
-		"vampire":
-			p.attack_range = 38.0
-			p.cooldown = 1.6
-			p.sprite_y = -14.0
-		"vampirenoble":
-			p.attack_range = 150.0
-			p.cooldown = 2.0
-			p.sprite_y = -14.0
-			p.projectile_scale = 0.9
-			p.projectile_hit_radius = 8.0
-			p.projectile_speed = 220.0
+	var numbers: Dictionary = FAMILIES.get(family_name, {})
+	p._apply(numbers)
+	if is_small:
+		p._apply(numbers.get("small", {}))
 	return p
+
+
+func _apply(numbers: Dictionary) -> void:
+	for key: String in numbers:
+		if key == "projectile_spread":
+			projectile_spread.assign(numbers[key])
+		elif key != "small":
+			set(key, numbers[key])
 
 
 ## True when the player is close enough and the cooldown is over.
@@ -131,38 +120,11 @@ func wants_to_attack(distance: float, cooldown_left: float) -> bool:
 
 ## "melee", "vine" or "projectile" for a player this far away.
 func mode_for(distance: float) -> String:
-	match family:
-		"bushmage":
-			return "vine"
-		"skeleton", "vampire":
-			return "melee"
-		"bossenemy", "vampirenoble":
-			return "melee" if distance <= 48.0 else "projectile"
-	return "projectile"
+	return close_mode if distance <= CLOSE_RANGE else far_mode
 
 
-## The attack animation frame where the hit or the shot happens.
 func impact_frame(mode: String) -> int:
-	match family:
-		"bushmage":
-			return 3
-		"bushsniper", "electricsprite", "firesprite":
-			return 5
-		"poisonslime":
-			return 14 if small else 5
-		"skeleton":
-			return 6
-		"bossenemy":
-			return 4 if mode == "melee" else 7
-		"darkmage":
-			return 8
-		"skeletonmage":
-			return 6
-		"cultist", "cursedcultist":
-			return 7
-		"vampire", "vampirenoble":
-			return 7
-	return 0
+	return melee_hit_frame if mode == "melee" and melee_hit_frame >= 0 else hit_frame
 
 
 ## The animation to play for an attack facing this way ("down", "left"...).
@@ -180,17 +142,17 @@ func shot_directions(direction: Vector2) -> Array[Vector2]:
 	return out
 
 
+## True when the shot art points where it flies.
 func projectile_turns() -> bool:
-	return SHARED_SHOTS.has(family)
+	return not shared_shot.is_empty()
 
 
 ## The flying animation of this family's projectile (shared, built once).
 func projectile_frames() -> SpriteFrames:
-	if SHARED_SHOTS.has(family):
-		var sheet: String = SHARED_SHOTS[family]
-		var texture := load(SpellVisuals.SHARED_DIR + sheet + ".png") as Texture2D
+	if not shared_shot.is_empty():
+		var texture := load(SpellVisuals.SHARED_DIR + shared_shot + ".png") as Texture2D
 		var side := texture.get_height()
-		return _frames(sheet, texture, Rect2(0, 0, side, side), Vector2(side, side), int(texture.get_width() / side), SpellVisuals.FPS)
+		return _frames(shared_shot, texture, Rect2(0, 0, side, side), Vector2(side, side), int(texture.get_width() / side), SpellVisuals.FPS)
 	match family:
 		"bushsniper":
 			return _frames("sniper_arrow", SNIPER_ARROW_TEXTURE, Rect2(Vector2.ZERO, SNIPER_ARROW_TEXTURE.get_size()), SNIPER_ARROW_TEXTURE.get_size(), 1, 5.0)
