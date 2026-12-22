@@ -84,8 +84,6 @@ func _add_monsters(list: VBoxContainer, stage_id: String, loot: Dictionary) -> v
 		tile.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		row.add_child(tile)
 		_add_items(_flow(row, "Items", FlowContainer.ALIGNMENT_BEGIN), items_of.get(monster["id"], []), MONSTER_SLOT_SIZE)
-	if not StageCreatures.has_profile(stage_id):
-		list.add_child(PixelUI.make_label("Criaturas dos elementos também aparecem aqui, mas não soltam itens.", 13, PixelUI.MUTED_TEXT, true))
 
 
 ## The stage's picture, cut to a strip. The portal cards use it too.

@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = "bosque_das_ruinas"
 title = "Bosque das Ruínas"
 description = "Cultistas e magos das trevas entre esqueletos, arqueiros e magos do mato."
-enemy_profile_ids = PackedStringArray("cultist", "skeleton", "bushsniper", "bushmage", "skeletonsoldier", "darkmage")
+enemy_profile_ids = PackedStringArray("cultist", "skeleton", "bushsniper", "bushmage", "skeletonsoldier", "darkmage", "shadowwolf")

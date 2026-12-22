@@ -1,6 +1,6 @@
 class_name EnemyAttackProfile
 extends RefCounted
-## How a monster family attacks: reach, cooldown, melee/vine/projectile, the
+## How a monster family walks and attacks: reach, cooldown, melee/vine/projectile, the
 ## animation frame where the hit lands and what its projectile looks like.
 ## AnimatedEnemy asks this object and only plays the result, so every number
 ## for a family lives here, in one place.
@@ -10,6 +10,7 @@ const POISON_BALL_TEXTURE: Texture2D = preload("res://entities/enemies/sprites/s
 const POISON_ARROW_TEXTURE: Texture2D = preload("res://entities/enemies/sprites/slime2.png")
 const SNIPER_ARROW_TEXTURE: Texture2D = preload("res://entities/enemies/sprites/arrow.png")
 const DEFAULT_SPRITE_Y := -25.0
+const DEFAULT_SPEED := 38
 ## Closer than this, the families that also shoot hit by hand instead.
 const CLOSE_RANGE := 48.0
 ## What each family changes from the defaults below. "small" holds what its
@@ -34,7 +35,7 @@ const FAMILIES := {
 	"poisonslime": {
 		"attack_range": 170.0, "cooldown": 2.2, "sprite_y": -19.0, "hit_frame": 5,
 		"projectile_scale": 0.55, "projectile_hit_radius": 5.0, "projectile_speed": 160.0,
-		"small": {"attack_range": 150.0, "cooldown": 2.6, "hit_frame": 14, "projectile_speed": 190.0},
+		"small": {"attack_range": 150.0, "cooldown": 2.6, "hit_frame": 14, "projectile_speed": 190.0, "speed": 34},
 	},
 	"skeleton": {
 		"attack_range": 36.0, "cooldown": 1.8, "sprite_y": -17.0, "close_mode": "melee", "far_mode": "melee", "hit_frame": 6,
@@ -66,6 +67,25 @@ const FAMILIES := {
 		"attack_range": 150.0, "cooldown": 2.0, "sprite_y": -14.0, "close_mode": "melee", "hit_frame": 7, "shared_shot": "void_projectile",
 		"projectile_scale": 0.9, "projectile_hit_radius": 8.0, "projectile_speed": 220.0,
 	},
+	"shadowwolf": {
+		"attack_range": 40.0, "cooldown": 1.5, "sprite_y": -24.0, "sprite_scale": 0.7, "speed": 50,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"skeletonwarrior": {
+		"attack_range": 40.0, "cooldown": 1.7, "sprite_y": -20.0, "close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"reapermage": {
+		"attack_range": 200.0, "cooldown": 2.4, "sprite_y": -20.0, "sprite_scale": 0.85, "hit_frame": 4, "shared_shot": "void_projectile",
+		"projectile_scale": 1.0, "projectile_hit_radius": 8.0, "projectile_speed": 230.0,
+	},
+	"bonedragon": {
+		"attack_range": 170.0, "cooldown": 2.6, "sprite_y": -31.0, "speed": 32, "hit_frame": 4, "shared_shot": "fireball",
+		"projectile_scale": 1.2, "projectile_hit_radius": 12.0, "projectile_speed": 210.0,
+	},
+	"shadowdragon": {
+		"attack_range": 170.0, "cooldown": 2.6, "sprite_y": -31.0, "speed": 32, "hit_frame": 4, "shared_shot": "fireball",
+		"projectile_scale": 1.2, "projectile_hit_radius": 12.0, "projectile_speed": 210.0, "projectile_spread": [-0.2, 0.2],
+	},
 }
 
 static var _frames_cache: Dictionary = {}
@@ -78,6 +98,10 @@ var attack_range := 0.0
 var cooldown := 1.0
 ## Where the sprite sits above the monster's feet.
 var sprite_y := DEFAULT_SPRITE_Y
+## How big its art is shown.
+var sprite_scale := 1.0
+## How fast it walks.
+var speed := DEFAULT_SPEED
 ## "melee", "vine" or "projectile", up to CLOSE_RANGE and beyond it.
 var close_mode := "projectile"
 var far_mode := "projectile"

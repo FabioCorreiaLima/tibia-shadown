@@ -44,7 +44,7 @@ func _photograph(stage: Dictionary) -> void:
 	var creatures: GDScript = load("res://entities/enemies/stage_creatures/stage_creatures.gd")
 	var monsters: Array = creatures.monsters(str(stage["id"]))
 	for i in mini(monsters.size(), SPOTS.size()):
-		_stand(layer, monsters[i]["picture"], center + SPOTS[i], 1.0, Color.WHITE)
+		_stand(layer, monsters[i]["picture"], center + SPOTS[i], monsters[i]["scale"], Color.WHITE)
 	var boss: Resource = load("res://entities/bosses/boss_registry.gd").for_stage(stage)
 	if boss != null:
 		_stand(layer, creatures.picture(boss.sprite_frames), center + BOSS_SPOT, boss.sprite_scale, boss.sprite_tint)

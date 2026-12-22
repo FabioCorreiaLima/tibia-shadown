@@ -1,0 +1,120 @@
+"""Finds the true pixels of pixel art that came enlarged and slightly crooked,
+as image generators draw it: blocks of about N pixels that are not quite even.
+
+The grid lines are chosen together (dynamic programming): each one falls where
+the colour changes most, and none strays far from the usual step.
+
+The result is a still for build_puppet_mobs.py: the same figures in equal cells,
+each at the bottom left of its own. The picture itself stays out of the repository.
+
+Usage: python3 tools/sprites/native_pixels.py <picture> <rows> <columns> <N> <still.png>
+"""
+import sys
+
+import numpy as np
+from PIL import Image
+
+from build_behemoth_sheet import parts
+
+OUTLINE = (12, 10, 16)
+COLOURS = 96
+EVENNESS = 0.35  # how much a line pays for each pixel off the usual step
+
+
+def is_paper(rgb):
+    """The flat magenta the pictures come on, and its blends with the outline."""
+    r, g, b = (rgb[..., i].astype(int) for i in range(3))
+    light = np.minimum(r, b)
+    return (light > 110) & (g < light * 0.3) & (np.abs(r - b) < 45)
+
+
+def _without_rim(pixels):
+    """The outline without the magenta that leaked into it, all one near black."""
+    r, g, b = (pixels[..., i].astype(int) for i in range(3))
+    leaked = (np.minimum(r, b) > g * 2 + 12) & (np.abs(r - b) < 30) & (np.maximum(r, b) < 130)
+    pixels[(leaked | (pixels[..., :3].max(axis=2) < 34)) & (pixels[..., 3] > 0), :3] = OUTLINE
+    return pixels
+
+
+def _lines(change, step):
+    """Where the grid lines fall along one side."""
+    low, high = max(2, round(step * 0.7)), round(step * 1.35)
+    n = len(change)
+    change = np.concatenate([change, np.zeros(high)])
+    price = change[:n].mean() * EVENNESS
+    best = np.full(n + high, -np.inf)
+    best[:high] = change[:high]
+    before = np.full(n + high, -1)
+    for i in range(1, n + high):
+        for gap in range(low, min(high, i) + 1):
+            worth = best[i - gap] + change[i] - abs(gap - step) * price
+            if worth > best[i]:
+                best[i], before[i] = worth, i - gap
+    at = n + int(np.argmax(best[n:]))
+    found = [at]
+    while before[at] >= 0:
+        at = before[at]
+        found.append(at)
+    return found[::-1]
+
+
+def native(rgb, step):
+    """The drawing with one pixel per block and the paper see-through."""
+    a = rgb.astype(float)
+    grid = []
+    for axis in (1, 0):
+        edge = np.minimum(np.abs(np.diff(a, axis=axis)).sum(axis=2), 200).sum(axis=1 - axis)
+        grid.append(_lines(np.concatenate([[0], edge]), step))
+    xs, ys = grid
+    out = np.zeros((len(ys) - 1, len(xs) - 1, 4), np.uint8)
+    for r, (top, bottom) in enumerate(zip(ys, ys[1:])):
+        for c, (left, right) in enumerate(zip(xs, xs[1:])):
+            block = a[top + 1:bottom - 1, left + 1:right - 1].reshape(-1, 3)
+            if len(block):
+                out[r, c] = (*np.median(block, axis=0).round(), 255)
+    out[is_paper(out[..., :3])] = 0
+    return Image.fromarray(_without_rim(out))
+
+
+def figures(path, rows, columns, step):
+    """The rows x columns figures of a picture, as lists of native drawings. A
+    figure that crosses into its neighbour's space is still told apart."""
+    rgb = np.array(Image.open(path).convert("RGB"))
+    height, width = rgb.shape[:2]
+    rim = round(step * 2)
+    owner = np.full((height, width), -1)
+    for part in parts(~is_paper(rgb), round(step * step)):
+        ys, xs = np.nonzero(part)
+        owner[part] = int(ys.mean() * rows / height) * columns + int(xs.mean() * columns / width)
+    found = []
+    for i in range(rows * columns):
+        mine = owner == i
+        ys, xs = np.nonzero(mine)
+        area = slice(max(ys.min() - rim, 0), ys.max() + rim), slice(max(xs.min() - rim, 0), xs.max() + rim)
+        drawing = native(np.where(mine[area][..., None], rgb[area], (255, 0, 255)), step)
+        found.append(drawing.crop(drawing.getbbox()))
+    return [found[r * columns:(r + 1) * columns] for r in range(rows)]
+
+
+def _few_colours(sheet):
+    """One palette for all the figures, so no colour flickers between two frames."""
+    solid = np.array(sheet)
+    few = np.array(sheet.convert("RGB").quantize(COLOURS, method=Image.Quantize.MAXCOVERAGE, dither=Image.Dither.NONE).convert("RGB"))
+    solid[..., :3] = np.where(solid[..., 3:] > 0, few, 0)
+    return Image.fromarray(solid)
+
+
+def main(picture, rows, columns, step, target):
+    drawings = figures(picture, int(rows), int(columns), float(step))
+    wide = max(d.width for row in drawings for d in row)
+    high = max(d.height for row in drawings for d in row)
+    sheet = Image.new("RGBA", (wide * int(columns), high * int(rows)))
+    for r, row in enumerate(drawings):
+        for c, drawing in enumerate(row):
+            sheet.paste(drawing, (c * wide, (r + 1) * high - drawing.height))
+    _few_colours(sheet).save(target, optimize=True)
+    print(target, sheet.size)
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

@@ -1,5 +1,18 @@
 [
   {
+    "id": "bonedragon",
+    "name": "Dragão de Ossos",
+    "family": "bonedragon",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 4200,
+    "projectile_damage": 62,
+    "xp_reward": 1560,
+    "small": false,
+    "boss": false,
+    "weight": 3
+  },
+  {
     "id": "bossenemy",
     "name": "Olho Coroado",
     "family": "bossenemy",
@@ -444,6 +457,43 @@
     "boss": false
   },
   {
+    "id": "reapermage",
+    "name": "Mago Ceifador",
+    "family": "reapermage",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 1300,
+    "projectile_damage": 46,
+    "xp_reward": 480,
+    "small": false,
+    "boss": false
+  },
+  {
+    "id": "shadowdragon",
+    "name": "Dragão Sombrio",
+    "family": "shadowdragon",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 4800,
+    "projectile_damage": 66,
+    "xp_reward": 1780,
+    "small": false,
+    "boss": false,
+    "weight": 3
+  },
+  {
+    "id": "shadowwolf",
+    "name": "Lobo Sombrio",
+    "family": "shadowwolf",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 160,
+    "projectile_damage": 12,
+    "xp_reward": 40,
+    "small": false,
+    "boss": false
+  },
+  {
     "id": "skeleton",
     "name": "Esqueleto",
     "family": "skeleton",
@@ -488,6 +538,18 @@
     "max_hp": 700,
     "projectile_damage": 30,
     "xp_reward": 260,
+    "small": false,
+    "boss": false
+  },
+  {
+    "id": "skeletonwarrior",
+    "name": "Esqueleto Guerreiro",
+    "family": "skeletonwarrior",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 1100,
+    "projectile_damage": 34,
+    "xp_reward": 410,
     "small": false,
     "boss": false
   },

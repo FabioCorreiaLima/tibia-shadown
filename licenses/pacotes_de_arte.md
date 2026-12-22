@@ -10,4 +10,5 @@ ficam fora dele.
 | Free Vampire 4-Direction Pixel Character (208004) | CraftPix | vampiro, vampiro nobre e lorde vampiro | Licença de arquivos grátis da CraftPix, a conferir no site |
 | Free Forest Objects (505052), Free Top-Down Ruins (934618), Free Ruined Temple (160005), Free Undead Tileset (695666), Free Cursed Land (958568) | CraftPix | `world/stages/wild/art/`, `world/prefabs/props/art/` | Licença de arquivos grátis da CraftPix, a conferir no site |
 
-Mago das trevas, esqueleto mago e cultistas vieram das imagens enviadas pelo Fabio.
+Mago das trevas, esqueleto mago e cultistas vieram das imagens enviadas pelo Fabio. Lobo sombrio,
+esqueleto guerreiro, mago ceifador, dragão de ossos e dragão sombrio também: ele os gerou no GPT.
