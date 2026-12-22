@@ -7,7 +7,8 @@ the colour changes most, and none strays far from the usual step.
 The result is a still for build_puppet_mobs.py: the same figures in equal cells,
 each at the bottom left of its own. The picture itself stays out of the repository.
 
-Usage: python3 tools/sprites/native_pixels.py <picture> <rows> <columns> <N> <still.png>
+Usage: python3 tools/sprites/native_pixels.py <picture> <rows> <columns> <N> <still.png> [fine]
+("fine" for a picture whose pixels are too small for the game: N of them make one.)
 """
 import sys
 
@@ -76,7 +77,30 @@ def native(rgb, step):
     return Image.fromarray(_without_rim(out))
 
 
-def figures(path, rows, columns, step):
+def shrunk(rgb, step):
+    """For pictures drawn too fine for the game: each square of `step` pixels
+    becomes one, the average of what in it isn't paper."""
+    step = round(step)
+    high, wide = (n // step * step for n in rgb.shape[:2])
+    a = rgb[:high, :wide].astype(float)
+    solid = ~_near_paper(rgb[:high, :wide])
+
+    def squares(values):
+        return values.reshape(high // step, step, wide // step, step, -1).sum(axis=(1, 3))
+    count = squares(solid)
+    colour = squares(a * solid[..., None]) / np.maximum(count, 1)
+    out = np.dstack([colour.round(), np.where(count[..., 0] * 2 >= step * step, 255, 0)]).astype(np.uint8)
+    out[out[..., 3] == 0] = 0
+    return Image.fromarray(_without_rim(out))
+
+
+def _near_paper(rgb):
+    """The paper and the blurred pixels where the drawing meets it."""
+    r, g, b = (rgb[..., i].astype(int) for i in range(3))
+    return is_paper(rgb) | ((np.minimum(r, b) > g * 2 + 30) & (np.abs(r - b) < 45) & (np.minimum(r, b) > 70))
+
+
+def figures(path, rows, columns, step, fine=False):
     """The rows x columns figures of a picture, as lists of native drawings. A
     figure that crosses into its neighbour's space is still told apart."""
     rgb = np.array(Image.open(path).convert("RGB"))
@@ -91,7 +115,7 @@ def figures(path, rows, columns, step):
         mine = owner == i
         ys, xs = np.nonzero(mine)
         area = slice(max(ys.min() - rim, 0), ys.max() + rim), slice(max(xs.min() - rim, 0), xs.max() + rim)
-        drawing = native(np.where(mine[area][..., None], rgb[area], (255, 0, 255)), step)
+        drawing = (shrunk if fine else native)(np.where(mine[area][..., None], rgb[area], (255, 0, 255)), step)
         found.append(drawing.crop(drawing.getbbox()))
     return [found[r * columns:(r + 1) * columns] for r in range(rows)]
 
@@ -104,8 +128,8 @@ def _few_colours(sheet):
     return Image.fromarray(solid)
 
 
-def main(picture, rows, columns, step, target):
-    drawings = figures(picture, int(rows), int(columns), float(step))
+def main(picture, rows, columns, step, target, fine=""):
+    drawings = figures(picture, int(rows), int(columns), float(step), fine == "fine")
     wide = max(d.width for row in drawings for d in row)
     high = max(d.height for row in drawings for d in row)
     sheet = Image.new("RGBA", (wide * int(columns), high * int(rows)))

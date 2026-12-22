@@ -1,5 +1,5 @@
-"""The dragons walk and breathe fire. Seen from the front and from behind there
-is no drawing of the fire: they draw back and lunge, and the shot does the rest."""
+"""The dragons walk and breathe fire. Seen from the front and from behind they
+lunge, and the shot does the rest."""
 from puppet_mobs.mob import DrawnMob, wave
 
 
@@ -8,15 +8,6 @@ class Dragon(DrawnMob):
     GROUND = (64, 98)
     SPEED = DrawnMob.SPEED | {"walk": 8.0}
     WALK = (0, 1, 2, 3, 0, 1, 2, 3)
-    # Slide towards the viewer, size and drawing in each moment of the breath.
-    BREATH = ((-1, 0.98, 0), (-3, 0.95, 1), (-4, 0.94, 1), (0, 1.0, 2), (4, 1.07, 3), (5, 1.08, 3), (3, 1.03, 3), (1, 1.0, 0))
-
-    def facing_attack(self, side, i):
-        slide, size, drawing = self.BREATH[i]
-        towards = 1 if side == "down" else -1
-        if towards < 0:
-            size = 2 - size
-        return self.poses[side][drawing].draw(self, scale=(size, size), by=(0, slide * towards))
 
     def walk(self, side, turn):
         pose = self.poses[side][self.WALK[int(turn * 8)]]

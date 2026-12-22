@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://entities/bosses/base/boss_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://entities/bosses/base/boss_phase_data.gd" id="2_phase_script"]
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="3_spell_script"]
-[ext_resource type="SpriteFrames" path="res://entities/enemies/animations/mage.tres" id="4_frames"]
+[ext_resource type="SpriteFrames" path="res://entities/bosses/animations/teal_king.tres" id="4_frames"]
 [ext_resource type="Texture2D" path="res://entities/bosses/portraits/profane_archbishop.png" id="5_portrait"]
 [ext_resource type="Resource" path="res://entities/bosses/data/phases/profane_archbishop_1.tres" id="p0"]
 [ext_resource type="Resource" path="res://entities/bosses/data/phases/profane_archbishop_2.tres" id="p1"]
@@ -14,8 +14,8 @@ script = ExtResource("1_script")
 title = "Senhor da Catedral Profanada"
 lore = "O arcebispo trocou a fé por fogo verde e tomou a catedral para si. A morte não o atinge, e ele se cura com o que sobra das velas apagadas."
 stage_id = "catedral_profanada"
-sprite_scale = 2.1
-sprite_tint = Color(0.7529, 0.549, 1, 1)
+sprite_scale = 1
+sprite_tint = Color(1, 1, 1, 1)
 portrait = ExtResource("5_portrait")
 phases = Array[ExtResource("2_phase_script")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2")])
 enemy_id = "profane_archbishop"

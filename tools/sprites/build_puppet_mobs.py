@@ -16,13 +16,15 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).parent))
 from build_boss_frames import ROOT, grid_frames  # noqa: E402
 from puppet_mobs.dragons import BoneDragon, ShadowDragon  # noqa: E402
+from puppet_mobs.mages import LichMage, ReaperMage  # noqa: E402
 from puppet_mobs.mob import DIRS  # noqa: E402
-from puppet_mobs.reaper_mage import ReaperMage  # noqa: E402
+from puppet_mobs.shadow_mantis import ShadowMantis  # noqa: E402
 from puppet_mobs.shadow_wolf import ShadowWolf  # noqa: E402
-from puppet_mobs.skeleton_warrior import SkeletonWarrior  # noqa: E402
+from puppet_mobs.skeletons import HornedSkeleton, SkeletonArcher, SkeletonWarrior  # noqa: E402
 
 MOBS = {"shadowwolf": ShadowWolf, "skeletonwarrior": SkeletonWarrior, "reapermage": ReaperMage,
-        "bonedragon": BoneDragon, "shadowdragon": ShadowDragon}
+        "bonedragon": BoneDragon, "shadowdragon": ShadowDragon,
+        "hornedskeleton": HornedSkeleton, "skeletonarcher": SkeletonArcher, "lich": LichMage, "shadowmantis": ShadowMantis}
 
 
 def main():

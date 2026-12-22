@@ -277,6 +277,18 @@
     "boss": false
   },
   {
+    "id": "hornedskeleton",
+    "name": "Esqueleto Bárbaro",
+    "family": "hornedskeleton",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 1200,
+    "projectile_damage": 36,
+    "xp_reward": 450,
+    "small": false,
+    "boss": false
+  },
+  {
     "id": "iceboss",
     "name": "Olho Coroado de Gelo",
     "family": "bossenemy",
@@ -359,6 +371,19 @@
     "xp_reward": 125,
     "small": false,
     "boss": false
+  },
+  {
+    "id": "lich",
+    "name": "Lich Coroado",
+    "family": "lich",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 2000,
+    "projectile_damage": 42,
+    "xp_reward": 740,
+    "small": false,
+    "boss": false,
+    "weight": 4
   },
   {
     "id": "lightboss",
@@ -482,6 +507,19 @@
     "weight": 3
   },
   {
+    "id": "shadowmantis",
+    "name": "Louva-a-Deus Sombrio",
+    "family": "shadowmantis",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 1450,
+    "projectile_damage": 36,
+    "xp_reward": 540,
+    "small": false,
+    "boss": false,
+    "weight": 6
+  },
+  {
     "id": "shadowwolf",
     "name": "Lobo Sombrio",
     "family": "shadowwolf",
@@ -502,6 +540,18 @@
     "max_hp": 100,
     "projectile_damage": 10,
     "xp_reward": 25,
+    "small": false,
+    "boss": false
+  },
+  {
+    "id": "skeletonarcher",
+    "name": "Esqueleto Arqueiro",
+    "family": "skeletonarcher",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 900,
+    "projectile_damage": 38,
+    "xp_reward": 350,
     "small": false,
     "boss": false
   },

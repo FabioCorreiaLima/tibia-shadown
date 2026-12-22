@@ -74,9 +74,24 @@ const FAMILIES := {
 	"skeletonwarrior": {
 		"attack_range": 40.0, "cooldown": 1.7, "sprite_y": -20.0, "close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
 	},
+	"hornedskeleton": {
+		"attack_range": 42.0, "cooldown": 1.8, "sprite_y": -20.0, "sprite_scale": 0.65, "close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"skeletonarcher": {
+		"attack_range": 210.0, "cooldown": 2.2, "sprite_y": -20.0, "sprite_scale": 0.63, "hit_frame": 5,
+		"projectile_scale": 0.8, "projectile_hit_radius": 4.0, "projectile_speed": 300.0,
+	},
 	"reapermage": {
 		"attack_range": 200.0, "cooldown": 2.4, "sprite_y": -20.0, "sprite_scale": 0.85, "hit_frame": 4, "shared_shot": "void_projectile",
 		"projectile_scale": 1.0, "projectile_hit_radius": 8.0, "projectile_speed": 230.0,
+	},
+	"lich": {
+		"attack_range": 200.0, "cooldown": 2.4, "sprite_y": -24.0, "sprite_scale": 0.75, "hit_frame": 4, "shared_shot": "plasma_projectile",
+		"projectile_scale": 1.2, "projectile_hit_radius": 10.0, "projectile_speed": 230.0,
+	},
+	"shadowmantis": {
+		"attack_range": 46.0, "cooldown": 1.8, "sprite_y": -26.0, "sprite_scale": 0.75, "speed": 42,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
 	},
 	"bonedragon": {
 		"attack_range": 170.0, "cooldown": 2.6, "sprite_y": -31.0, "speed": 32, "hit_frame": 4, "shared_shot": "fireball",
@@ -87,6 +102,9 @@ const FAMILIES := {
 		"projectile_scale": 1.2, "projectile_hit_radius": 12.0, "projectile_speed": 210.0, "projectile_spread": [-0.2, 0.2],
 	},
 }
+
+## The families that shoot arrows.
+const ARCHERS: Array[String] = ["bushsniper", "skeletonarcher"]
 
 static var _frames_cache: Dictionary = {}
 
@@ -168,7 +186,7 @@ func shot_directions(direction: Vector2) -> Array[Vector2]:
 
 ## True when the shot art points where it flies.
 func projectile_turns() -> bool:
-	return not shared_shot.is_empty()
+	return not shared_shot.is_empty() or family in ARCHERS
 
 
 ## The flying animation of this family's projectile (shared, built once).
@@ -177,13 +195,12 @@ func projectile_frames() -> SpriteFrames:
 		var texture := load(SpellVisuals.SHARED_DIR + shared_shot + ".png") as Texture2D
 		var side := texture.get_height()
 		return _frames(shared_shot, texture, Rect2(0, 0, side, side), Vector2(side, side), int(texture.get_width() / side), PixelEffect.FPS)
-	match family:
-		"bushsniper":
-			return _frames("sniper_arrow", SNIPER_ARROW_TEXTURE, Rect2(Vector2.ZERO, SNIPER_ARROW_TEXTURE.get_size()), SNIPER_ARROW_TEXTURE.get_size(), 1, 5.0)
-		"poisonslime":
-			if small:
-				return _frames("poison_arrow", POISON_ARROW_TEXTURE, Rect2(0, 384, 48, 48), Vector2(48, 48), 1, 5.0)
-			return _frames("poison_ball", POISON_BALL_TEXTURE, Rect2(0, 240, 48, 48), Vector2(48, 48), 1, 5.0)
+	if family in ARCHERS:
+		return _frames("sniper_arrow", SNIPER_ARROW_TEXTURE, Rect2(Vector2.ZERO, SNIPER_ARROW_TEXTURE.get_size()), SNIPER_ARROW_TEXTURE.get_size(), 1, 5.0)
+	if family == "poisonslime":
+		if small:
+			return _frames("poison_arrow", POISON_ARROW_TEXTURE, Rect2(0, 384, 48, 48), Vector2(48, 48), 1, 5.0)
+		return _frames("poison_ball", POISON_BALL_TEXTURE, Rect2(0, 240, 48, 48), Vector2(48, 48), 1, 5.0)
 	return _frames("boss_projectile", BOSS_PROJECTILE_TEXTURE, Rect2(0, 192, 64, 64), Vector2(64, 64), 5, 10.0)
 
 

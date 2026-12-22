@@ -80,7 +80,7 @@ class View:
             pixels = _twice(pixels)
         return pixels
 
-    def pose(self, moves, order, size, feet, ground):
+    def pose(self, moves, order, size, feet, ground, crumb=CRUMB):
         """A frame of size x size with the pieces drawn in `order`; the drawing's
         point `feet` lands on the frame's point `ground`."""
         frame = np.zeros((size, size, 4), np.uint8)
@@ -97,7 +97,7 @@ class View:
             seen = found[..., 3] > 0
             frame[seen] = found[seen]
         for bit in parts(frame[..., 3] > 0, 1):
-            if bit.sum() < CRUMB:
+            if bit.sum() < crumb:
                 frame[bit] = 0
         return Image.fromarray(frame)
 

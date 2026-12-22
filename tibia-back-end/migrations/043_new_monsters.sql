@@ -1,4 +1,4 @@
--- 043: five new monsters drawn for the game, where they live and what each drops.
+-- 043: nine new monsters drawn for the game, where they live and what each drops.
 -- Only new rows in home_monster, home_locationmonster and home_monsterloot;
 -- nothing that was there changes. The lists follow 030 and 031: what a family
 -- carries, and the level of the stage.
@@ -11,6 +11,10 @@ select v.game_key, v.name, v.health, v.attack, null, v.experience, v.game_key, v
   ('shadowwolf', 'Lobo Sombrio', 160, 12, 40, 'Caça em silêncio entre as árvores e só mostra os olhos amarelos quando já é tarde.'),
   ('skeletonwarrior', 'Esqueleto Guerreiro', 1100, 34, 410, 'Morreu de armadura e continua de guarda. Ninguém avisou que a guerra acabou.'),
   ('reapermage', 'Mago Ceifador', 1300, 46, 480, 'A luz do cajado é feita das almas que ele recolheu, e ainda cabe mais uma.'),
+  ('hornedskeleton', 'Esqueleto Bárbaro', 1200, 36, 450, 'O escudo já era velho quando ele morreu. O gosto por briga continua novo.'),
+  ('skeletonarcher', 'Esqueleto Arqueiro', 900, 38, 350, 'Sem olhos e sem pressa, ele ainda acerta de longe.'),
+  ('lich', 'Lich Coroado', 2000, 42, 740, 'Foi rei, foi mago e não aceitou deixar de ser nenhum dos dois.'),
+  ('shadowmantis', 'Louva-a-Deus Sombrio', 1450, 36, 540, 'Fica imóvel na névoa até alguém passar perto demais das garras.'),
   ('bonedragon', 'Dragão de Ossos', 4200, 62, 1560, 'O lich juntou os ossos um por um. O fogo voltou sozinho.'),
   ('shadowdragon', 'Dragão Sombrio', 4800, 66, 1780, 'Dorme em cima dos tronos vazios e acorda com fome.')
   ) as v(game_key, name, health, attack, experience, description)
@@ -23,13 +27,20 @@ select 1, l.id, m.id
   ('dark_forest', 'shadowwolf'),
   ('bosque_das_ruinas', 'shadowwolf'),
   ('lich_inferno', 'skeletonwarrior'),
+  ('lich_inferno', 'hornedskeleton'),
+  ('lich_inferno', 'skeletonarcher'),
+  ('lich_inferno', 'lich'),
   ('lich_inferno', 'reapermage'),
   ('lich_inferno', 'bonedragon'),
   ('lich_inferno', 'shadowdragon'),
   ('terra_dos_mortos', 'skeletonwarrior'),
+  ('terra_dos_mortos', 'hornedskeleton'),
+  ('terra_dos_mortos', 'skeletonarcher'),
   ('terra_dos_mortos', 'reapermage'),
   ('terra_dos_mortos', 'bonedragon'),
-  ('terra_dos_mortos', 'shadowdragon')
+  ('terra_dos_mortos', 'shadowdragon'),
+  ('terra_amaldicoada', 'lich'),
+  ('terra_amaldicoada', 'shadowmantis')
   ) as v(stage, monster)
   join home_location l on l.game_key = v.stage
   join home_monster m on m.game_key = v.monster
@@ -41,6 +52,10 @@ insert into carries values
   ('shadowwolf', 'boots', null), ('shadowwolf', 'legs', null), ('shadowwolf', 'amulet', null), ('shadowwolf', 'ring', null), ('shadowwolf', 'distance', null),
   ('skeletonwarrior', 'sword', null), ('skeletonwarrior', 'axe', null), ('skeletonwarrior', 'shield', null), ('skeletonwarrior', 'body', 'knight'), ('skeletonwarrior', 'head', 'knight'), ('skeletonwarrior', 'legs', 'knight'), ('skeletonwarrior', 'boots', 'knight'),
   ('reapermage', 'wand', null), ('reapermage', 'rod', null), ('reapermage', 'spellbook', null), ('reapermage', 'ring', null), ('reapermage', 'body', 'sorcerer'), ('reapermage', 'head', 'sorcerer'), ('reapermage', 'legs', 'druid'), ('reapermage', 'boots', 'druid'),
+  ('hornedskeleton', 'axe', null), ('hornedskeleton', 'club', null), ('hornedskeleton', 'shield', null), ('hornedskeleton', 'head', 'knight'), ('hornedskeleton', 'body', 'knight'), ('hornedskeleton', 'boots', 'knight'),
+  ('skeletonarcher', 'distance', null), ('skeletonarcher', 'ammo', null), ('skeletonarcher', 'head', 'paladin'), ('skeletonarcher', 'body', 'paladin'), ('skeletonarcher', 'legs', 'paladin'), ('skeletonarcher', 'boots', 'paladin'),
+  ('lich', 'wand', null), ('lich', 'rod', null), ('lich', 'spellbook', null), ('lich', 'amulet', null), ('lich', 'trinket', null), ('lich', 'head', 'sorcerer'), ('lich', 'body', 'druid'), ('lich', 'legs', 'sorcerer'),
+  ('shadowmantis', 'sword', null), ('shadowmantis', 'boots', null), ('shadowmantis', 'legs', null), ('shadowmantis', 'amulet', null), ('shadowmantis', 'ring', null),
   ('bonedragon', 'club', null), ('bonedragon', 'distance', null), ('bonedragon', 'ammo', null), ('bonedragon', 'amulet', null), ('bonedragon', 'body', 'paladin'), ('bonedragon', 'legs', 'paladin'),
   ('shadowdragon', 'sword', null), ('shadowdragon', 'wand', null), ('shadowdragon', 'ring', null), ('shadowdragon', 'trinket', null), ('shadowdragon', 'head', null), ('shadowdragon', 'shield', null);
 
@@ -49,6 +64,10 @@ insert into carries_item values
   ('shadowwolf', 'potion_health'),
   ('skeletonwarrior', 'potion_health'), ('skeletonwarrior', 'torch'),
   ('reapermage', 'potion_mana'), ('reapermage', 'potion_strong_mana'), ('reapermage', 'scroll_xp'),
+  ('hornedskeleton', 'potion_health'), ('hornedskeleton', 'torch'),
+  ('skeletonarcher', 'potion_health'),
+  ('lich', 'potion_strong_mana'), ('lich', 'scroll_xp'),
+  ('shadowmantis', 'potion_strong_health'),
   ('bonedragon', 'potion_strong_health'), ('bonedragon', 'scroll_xp'),
   ('shadowdragon', 'potion_strong_health'), ('shadowdragon', 'potion_strong_mana'), ('shadowdragon', 'scroll_xp');
 

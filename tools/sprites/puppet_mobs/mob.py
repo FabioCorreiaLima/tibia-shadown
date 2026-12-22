@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps
 
-from puppet import Move, View, flash
+from puppet import CRUMB, Move, View, flash
 
 STILLS = Path(__file__).parent.parent / "stills"
 DIRS = ("down", "left", "right", "up")
@@ -43,6 +43,7 @@ class Mob:
     GROUND = (48, 70)  # where the feet are in the frame
     COUNT = {"idle": 6, "walk": 8, "attack": 8, "hitflash": 3}
     SPEED = {"idle": 6.0, "walk": 11.0, "attack": 12.0, "hitflash": 14.0}
+    CRUMB = CRUMB  # 0 for a drawing with loose bits of its own
     HIT_LIGHT = (0.75, 0.45, 0.15)
     AWAY = {"down": (0, -1), "right": (-1, 0), "up": (0, 1)}  # where a blow pushes it
 
@@ -74,7 +75,7 @@ class Pose:
         """The pieces named in `pieces` move along with the body."""
         body = Move(self.feet, lean, scale, by)
         moves = {"body": body} | {name: move.then(body) for name, move in pieces.items()}
-        return self.view.pose({name: moves.get(name, body) for name in order}, order, mob.SIZE, self.feet, mob.GROUND)
+        return self.view.pose({name: moves.get(name, body) for name in order}, order, mob.SIZE, self.feet, mob.GROUND, mob.CRUMB)
 
 
 class DrawnMob(Mob):
@@ -86,11 +87,19 @@ class DrawnMob(Mob):
     ATTACK_MIDDLE = (0.0, 0.0, 0.0, 0.0)
     WALK = (0, 1, 2, 3)  # the order of the drawings
     ATTACK = (0, 0, 1, 1, 2, 3, 3, 0)
+    # Seen from the front and from behind there is no drawing of the attack: it
+    # draws back and lunges. Slide towards the viewer, size and drawing.
+    LUNGE = ((-1, 0.98, 0), (-3, 0.95, 1), (-4, 0.94, 1), (0, 1.0, 2), (4, 1.07, 3), (5, 1.08, 3), (3, 1.03, 3), (1, 1.0, 0))
 
     def __init__(self):
-        front, side, back, attack = drawings(self.STILL, 4, 4)
+        front, side, back, attack = self.repaired(*drawings(self.STILL, 4, 4))
         self.poses = {name: self.aligned(row, self.MIDDLE[name]) for name, row in (("down", front), ("right", side), ("up", back))}
         self.attack_poses = [Pose(image, (x, image.height)) for image, x in zip(attack, self.ATTACK_MIDDLE)]
+
+    @staticmethod
+    def repaired(*rows):
+        """A place to fix or trade a drawing that came out wrong."""
+        return rows
 
     @staticmethod
     def aligned(row, middle):
@@ -113,7 +122,11 @@ class DrawnMob(Mob):
         return self.facing_attack(side, i)
 
     def facing_attack(self, side, i):
-        raise NotImplementedError
+        slide, size, drawing = self.LUNGE[i]
+        towards = 1 if side == "down" else -1
+        if towards < 0:
+            size = 2 - size
+        return self.poses[side][drawing].draw(self, scale=(size, size), by=(0, slide * towards))
 
     def hit(self, side, push):
         x, y = self.AWAY[side]

@@ -250,9 +250,11 @@ virote dos níveis 1 a 90) e `equipment_defense` da espada_de_espinho, para feit
 chance nos duelos. Nenhuma coluna ou linha nova, e um valor já mudado à mão fica como está. Desfazer:
 `migrations/undo/042_undo.sql`.
 
-**Migração 043** (monstros novos): só linhas novas. Em `home_monster`, 5 monstros (`shadowwolf`,
-`skeletonwarrior`, `reapermage`, `bonedragon`, `shadowdragon`), 62 no total. Em `home_locationmonster`, 10 linhas: o lobo em
-`dark_forest` e `bosque_das_ruinas`; os outros quatro em `lich_inferno` e `terra_dos_mortos`. Em
+**Migração 043** (monstros novos): só linhas novas. Em `home_monster`, 9 monstros (`shadowwolf`,
+`skeletonwarrior`, `hornedskeleton`, `skeletonarcher`, `reapermage`, `lich`, `shadowmantis`, `bonedragon`,
+`shadowdragon`), 66 no total. Em `home_locationmonster`, 17 linhas: o lobo em `dark_forest` e
+`bosque_das_ruinas`; os esqueletos, o ceifador e os dragões em `lich_inferno` e `terra_dos_mortos`; o lich em
+`lich_inferno` e `terra_amaldicoada`; o louva-a-deus só em `terra_amaldicoada`. Em
 `home_monsterloot`, o que cada um solta, pelas regras da 030. As criaturas dos elementos não aparecem
 mais no Inferno de Lich; as linhas delas (`quantity = 0`) ficam sem uso. Desfazer: `migrations/undo/043_undo.sql`.
 

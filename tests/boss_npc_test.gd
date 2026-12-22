@@ -27,6 +27,8 @@ const STAGE_BOSSES := {
 	"terra_dos_mortos": "vampire_lord",
 	"terra_amaldicoada": "flesh_warlock",
 }
+## The common monsters are up to 60 pixels tall on the screen.
+const BOSS_HEIGHT := 60.0
 const NEW_NPCS := ["hunter", "alchemist", "traveler", "priest"]
 
 var _failed := false
@@ -62,7 +64,7 @@ func _run() -> void:
 		# direction, and not every sheet has attack or death rows.
 		for anim in ["idle", "walk"]:
 			_check(data.sprite_frames.has_animation(anim) or data.sprite_frames.has_animation(anim + "down"), "%s has %s" % [boss_id, anim])
-		_check(data.sprite_scale > 1.0, "%s is drawn bigger than the monster" % boss_id)
+		_check(_height_on_screen(data) >= BOSS_HEIGHT, "%s is drawn bigger than a monster" % boss_id)
 		_check(data.portrait != null, "%s has a portrait" % boss_id)
 
 	# Every stage scene spawns its own boss.
@@ -87,7 +89,7 @@ func _run() -> void:
 	boss.boss_data = load("res://entities/bosses/data/glacial_colossus.tres") as BossData
 	holder.add_child(boss)
 	await process_frame
-	_check(boss.boss_data.sprite_scale > 1.0 and is_equal_approx((boss.get_node("Visuals") as Node2D).scale.x, boss.boss_data.sprite_scale), "boss drawn bigger")
+	_check(boss.figure_size.y >= BOSS_HEIGHT and is_equal_approx((boss.get_node("Visuals") as Node2D).scale.x, boss.boss_data.sprite_scale), "boss drawn bigger")
 	_check(boss.get_node_or_null("BossBar") != null, "boss bar shown")
 	_check(boss.current_phase_index == 0, "starts in first phase")
 	boss.take_damage(boss.base_max_health * 0.5)
@@ -117,6 +119,11 @@ func _run() -> void:
 	if not _failed:
 		print("BOSS_NPC_TEST_PASSED")
 		quit(0)
+
+
+func _height_on_screen(data: BossData) -> float:
+	var idle := "idle" if data.sprite_frames.has_animation("idle") else "idledown"
+	return data.sprite_frames.get_frame_texture(idle, 0).get_image().get_used_rect().size.y * data.sprite_scale
 
 
 func _stage(stage_id: String) -> Dictionary:

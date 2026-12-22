@@ -11,4 +11,6 @@ ficam fora dele.
 | Free Forest Objects (505052), Free Top-Down Ruins (934618), Free Ruined Temple (160005), Free Undead Tileset (695666), Free Cursed Land (958568) | CraftPix | `world/stages/wild/art/`, `world/prefabs/props/art/` | Licença de arquivos grátis da CraftPix, a conferir no site |
 
 Mago das trevas, esqueleto mago e cultistas vieram das imagens enviadas pelo Fabio. Lobo sombrio,
-esqueleto guerreiro, mago ceifador, dragão de ossos e dragão sombrio também: ele os gerou no GPT.
+esqueletos guerreiro, bárbaro e arqueiro, mago ceifador, lich coroado, louva-a-deus sombrio, dragão de
+ossos, dragão sombrio e o desenho de cinco chefões (gárgula, colosso glacial, rei ossário, arcebispo e
+cavaleiro do vitral) também: ele os gerou no GPT.
