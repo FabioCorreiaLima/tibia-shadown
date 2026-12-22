@@ -551,7 +551,11 @@ func enchantment_title(kind: String) -> String:
 	return _enchantments_api.enchantment_title(kind)
 
 
-## What the running enchantments add: damage_percent, defense and max_health.
+func enchantments_using(item_key: String) -> Array[String]:
+	return _enchantments_api.enchantments_using(item_key)
+
+
+## What the running enchantments add: damage_percent, defense, max_health and "stage".
 func enchantment_bonuses() -> Dictionary:
 	return _enchantments_api.enchantment_bonuses()
 

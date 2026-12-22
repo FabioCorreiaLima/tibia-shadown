@@ -29,7 +29,9 @@ func _run() -> void:
 	var rules := {"uses": 40, "kinds": {
 		"lamina_ardente": {"title": "Lâmina ardente", "slot": "weapon", "cost": 6, "damagePercent": 10, "materials": {"cristal_flamejante": 5, "marfim_afiado": 3}},
 		"pele_de_pedra": {"title": "Pele de pedra", "slot": "body", "cost": 6, "defense": 3, "materials": {"cerne_petreo": 5}},
-		"sangue_forte": {"title": "Sangue forte", "slot": "body", "cost": 6, "maxHealth": 40, "materials": {"seiva_apodrecida": 5}}}}
+		"sangue_forte": {"title": "Sangue forte", "slot": "body", "cost": 6, "maxHealth": 40, "materials": {"seiva_apodrecida": 5}},
+		"passo_leve": {"title": "Passo leve", "slot": "body", "cost": 6, "stageBonus": {"move_speed": 0.1}, "materials": {"pena_eterea": 3}},
+		"bencao_vital": {"title": "Bênção vital", "slot": "body", "cost": 6, "stageBonus": {"health_regen": 1}, "materials": {"orvalho_glacial": 3}}}}
 	inv.equipment["weapon"] = "espada_basica"
 	inv.equipment["body"] = "camiseta_basica"
 	api.set_enchantments({"rules": rules, "active": []})
@@ -44,6 +46,13 @@ func _run() -> void:
 	_check(is_equal_approx(inv.combat_bonuses()["defense"], before["defense"]), "an ended enchantment adds nothing")
 	api.set_enchantments({"rules": rules, "active": [{"kind": "lamina_ardente", "usesLeft": 20, "itemKey": "faca"}]})
 	_check(is_equal_approx(inv.combat_bonuses()["damage_multiplier"], before["damage_multiplier"]), "an enchantment on an item not worn adds nothing")
+
+	# What only helps in a stage joins the talents of the same name.
+	var stage_bonuses: GDScript = load("res://entities/player/stage_bonuses.gd")
+	var speed := float(stage_bonuses.current().get("move_speed", 0.0))
+	api.set_enchantments({"rules": rules, "active": [{"kind": "passo_leve", "usesLeft": 9, "itemKey": "camiseta_basica"}]})
+	_check(is_equal_approx(stage_bonuses.current().get("move_speed", 0.0), speed + 0.1), "passo leve adds 10% speed")
+	_check(api.enchantments_using("pena_eterea") == ["Passo leve"], "a material says what it is for")
 
 	# A broken item keeps its enchantment, but it waits for the repair.
 	api.set_enchantments({"rules": rules, "active": [{"kind": "lamina_ardente", "usesLeft": 20, "itemKey": "espada_basica"}]})
@@ -75,6 +84,7 @@ func _run() -> void:
 			for label in list.find_children("*", "Label", true, false):
 				texts += (label as Label).text + "\n"
 		_check(town.find_child("Info_cristal_flamejante", true, false) != null and texts.contains("0/5"), "the card shows the materials, got %s" % texts)
+		_check(texts.contains("+10% de velocidade nas fases") and texts.contains("Recupera 1 de vida por segundo"), "each effect is written, got %s" % texts)
 		_check(texts.contains("Vai na arma"), "the row says which item gets it")
 		_check(texts.contains("Arma\nEncantamento: vazio") and texts.contains("Armadura\nSangue forte\n33 de 40"), "each slot says what it holds, got %s" % texts)
 	api.set_enchantments({"active": []})

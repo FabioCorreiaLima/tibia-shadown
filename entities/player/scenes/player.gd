@@ -36,7 +36,7 @@ func _ready() -> void:
 	else:
 		base_movement_speed = float(player_class.move_speed)
 	_apply_equipment_bonuses()
-	_apply_talent_bonuses()
+	_apply_stage_bonuses()
 	if ApiClient.is_gm():
 		health_component.invulnerable = true
 		base_damage_multiplier *= GM_DAMAGE
@@ -114,10 +114,10 @@ func on_ability_upgrade_added(ability_upgrade: AbilityUpgrade, current_upgrades:
 		base_movement_multiplier = 1.0 + 0.1 * float(current_upgrades["player_speed"]["quantity"])
 
 
-## The Regeneração talent gives back life (its bonus is life per second) for the
-## whole stage, the boss included.
+## Gives back life for the whole stage, the boss included: so much per second, from
+## the Regeneração talent and the Bênção vital enchantment.
 func _start_regeneration() -> void:
-	var per_second := float(TalentTree.current_bonuses().get("health_regen", 0.0))
+	var per_second := float(StageBonuses.current().get("health_regen", 0.0))
 	if per_second <= 0.0:
 		return
 	var clock := Timer.new()
@@ -127,9 +127,9 @@ func _start_regeneration() -> void:
 	add_child(clock)
 
 
-## Soma o que os talentos dão a este personagem.
-func _apply_talent_bonuses() -> void:
-	var bonus := TalentTree.current_bonuses()
+## Soma o que os talentos e os encantamentos de fase dão a este personagem.
+func _apply_stage_bonuses() -> void:
+	var bonus := StageBonuses.current()
 	if bonus.is_empty():
 		return
 	health_component.max_health += float(bonus.get("max_health", 0.0))

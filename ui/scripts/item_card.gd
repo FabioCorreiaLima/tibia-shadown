@@ -108,6 +108,9 @@ static func _stats_grid(item_id: String, worn_id: String) -> GridContainer:
 		_stat(grid, "Sua forja", forge_text(item_id), ItemDatabase.rarity_color(item_id, ApiClient.forge_raised(item_id)))
 	if ItemDatabase.max_durability(item_id) > 0:
 		_stat(grid, "Usos", uses_text(item_id), BAD if ApiClient.is_broken(item_id) else PixelUI.LIGHT_TEXT)
+	var enchantments := ApiClient.enchantments_using(item_id)
+	if not enchantments.is_empty():
+		_stat(grid, "Encanta", ", ".join(enchantments), GOOD)
 	if ItemDatabase.dust(item_id) > 0:
 		_stat(grid, "Vira pó", str(ItemDatabase.dust(item_id)), PixelUI.LIGHT_TEXT)
 	return grid

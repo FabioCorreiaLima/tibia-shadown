@@ -30,14 +30,14 @@ var learned: Dictionary = {}          # spell_name -> {"damage": n, "area": n, "
 var order: Array[String] = []         # spell_name in the order they were learned
 var _source: Dictionary = {}          # spell_name -> original SpellData
 var _copies: Dictionary = {}          # spell_name -> improved SpellData in use
-var _talents: Dictionary = {}
+var _bonuses: Dictionary = {}
 var _check_left := 0.0
 var _orbits: Dictionary = {}          # spell_name -> OrbitSpell spinning round the player
 
 
 func setup(player_node: Node2D) -> void:
 	player = player_node
-	_talents = TalentTree.current_bonuses()
+	_bonuses = StageBonuses.current()
 	caster = player.get("spell_caster") as SpellCasterComponent
 	if caster == null:
 		caster = SpellCasterComponent.new()
@@ -73,7 +73,7 @@ func learned_spells() -> Array[SpellData]:
 
 
 func slot_count() -> int:
-	return BASE_SLOTS + int(_talents.get("spell_slots", 0.0))
+	return BASE_SLOTS + int(_bonuses.get("spell_slots", 0.0))
 
 
 func character_level() -> int:
@@ -191,7 +191,7 @@ func apply_upgrade(upgrade: SpellUpgrade) -> void:
 				improve(key, "stars")
 
 
-## A copy of the spell with its improvements and the talent bonuses applied.
+## A copy of the spell with its improvements and the talent and enchantment bonuses applied.
 ## Spells in a stage cost no mana; their recharge time limits them.
 func improved_copy(spell: SpellData, ups: Dictionary) -> SpellData:
 	if spell.has_stars():
@@ -199,35 +199,35 @@ func improved_copy(spell: SpellData, ups: Dictionary) -> SpellData:
 	var s := spell.duplicate() as SpellData
 	var dmg := 1.0 + DAMAGE_STEP * float(ups.get("damage", 0))
 	s.mana_cost = 0.0
-	s.damage = spell.damage * dmg * (1.0 + float(_talents.get("spell_damage", 0.0)))
-	s.heal_amount = spell.heal_amount * dmg * (1.0 + float(_talents.get("heal", 0.0)))
+	s.damage = spell.damage * dmg * (1.0 + float(_bonuses.get("spell_damage", 0.0)))
+	s.heal_amount = spell.heal_amount * dmg * (1.0 + float(_bonuses.get("heal", 0.0)))
 	if spell.orbit:
 		var full := screen_radius()
 		s.area_radius = minf(full, (spell.area_radius + ORBIT_AREA_STEP * full * float(ups.get("area", 0))) \
-			* (1.0 + float(_talents.get("spell_area", 0.0))))
+			* (1.0 + float(_bonuses.get("spell_area", 0.0))))
 	else:
 		s.area_radius = spell.area_radius * (1.0 + AREA_STEP * float(ups.get("area", 0))) \
-			* (1.0 + float(_talents.get("spell_area", 0.0)))
+			* (1.0 + float(_bonuses.get("spell_area", 0.0)))
 	var cd := spell.cooldown - COOLDOWN_STEP * float(ups.get("cooldown", 0))
-	cd *= 1.0 - minf(0.5, float(_talents.get("cooldown", 0.0)))
+	cd *= 1.0 - minf(0.5, float(_bonuses.get("cooldown", 0.0)))
 	s.cooldown = maxf(minf(MIN_COOLDOWN, spell.cooldown), cd)
 	return s
 
 
 ## A copy of a spell with stars: what stars 2 to `stars` add, summed on the
-## base values (two stars of +10% damage = +20%), plus the talent bonuses.
+## base values (two stars of +10% damage = +20%), plus the talent and enchantment bonuses.
 func _starred_copy(spell: SpellData, stars: int) -> SpellData:
 	var total := star_totals(spell, stars)
 	var s := spell.duplicate() as SpellData
 	s.mana_cost = 0.0
-	s.damage = spell.damage * (1.0 + float(total["damage"])) * (1.0 + float(_talents.get("spell_damage", 0.0)))
-	s.heal_amount = spell.heal_amount * (1.0 + float(_talents.get("heal", 0.0)))
-	s.area_radius = spell.area_radius * (1.0 + float(_talents.get("spell_area", 0.0)))
+	s.damage = spell.damage * (1.0 + float(total["damage"])) * (1.0 + float(_bonuses.get("spell_damage", 0.0)))
+	s.heal_amount = spell.heal_amount * (1.0 + float(_bonuses.get("heal", 0.0)))
+	s.area_radius = spell.area_radius * (1.0 + float(_bonuses.get("spell_area", 0.0)))
 	s.projectile_count = spell.projectile_count + int(total["projectiles"])
 	s.projectile_speed = spell.projectile_speed * (1.0 + float(total["speed"]))
 	s.chain_jumps = spell.chain_jumps + int(total["chain_hits"])
 	var cd := spell.cooldown - float(total["cooldown"])
-	cd *= 1.0 - minf(0.5, float(_talents.get("cooldown", 0.0)))
+	cd *= 1.0 - minf(0.5, float(_bonuses.get("cooldown", 0.0)))
 	s.cooldown = maxf(minf(MIN_COOLDOWN, spell.cooldown), cd)
 	return s
 

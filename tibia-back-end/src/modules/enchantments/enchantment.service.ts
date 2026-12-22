@@ -3,38 +3,8 @@ import { AppError } from "../../shared/errors.js";
 import type { GoldService } from "../gold/gold.service.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { PlayerService } from "../players/player.service.js";
+import { ENCHANTMENT_RULES, type EnchantmentKind } from "./enchantment-rules.js";
 import type { EnchantmentRepository } from "./enchantment.repository.js";
-
-/**
- * Enchantments from the mage Selene. Each one goes on the item the character
- * wears in one slot (the weapon, or the body armor), costs gold and materials,
- * and lasts some uses: each finished hunt or invasion with the item worn is one
- * (WearService). Its bonus only counts while that item is worn. An item holds
- * one enchantment. Its uses are counted apart from the item's: on a broken item
- * it waits, and works again once the item is repaired.
- */
-export const ENCHANTMENT_RULES = {
-  /** Renewing puts it back to this many. */
-  uses: 40,
-  /** Slots that can hold an enchantment: only weapons and body armor, for now. */
-  slots: ["weapon", "body"],
-  kinds: {
-    lamina_ardente: {
-      title: "Lâmina ardente", slot: "weapon", cost: 400, damagePercent: 10,
-      materials: { cristal_flamejante: 5, marfim_afiado: 3 },
-    },
-    pele_de_pedra: {
-      title: "Pele de pedra", slot: "body", cost: 400, defense: 3,
-      materials: { cerne_petreo: 5, quitina_refrataria: 3 },
-    },
-    sangue_forte: {
-      title: "Sangue forte", slot: "body", cost: 400, maxHealth: 40,
-      materials: { seiva_apodrecida: 5, calice_abencoado: 3 },
-    },
-  },
-} as const;
-
-export type EnchantmentKind = keyof typeof ENCHANTMENT_RULES.kinds;
 
 export class EnchantmentService {
   constructor(
