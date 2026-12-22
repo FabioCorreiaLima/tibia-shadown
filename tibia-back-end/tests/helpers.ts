@@ -21,6 +21,8 @@ import { InMemoryDailyTaskRepository } from "../src/modules/daily-tasks/daily-ta
 import { DailyTaskService } from "../src/modules/daily-tasks/daily-task.service.js";
 import { InMemoryDailyCreatureRepository } from "../src/modules/daily-creature/daily-creature.memory-repository.js";
 import { DailyCreatureService } from "../src/modules/daily-creature/daily-creature.service.js";
+import { InMemoryWearRepository } from "../src/modules/wear/wear.memory-repository.js";
+import { WearService } from "../src/modules/wear/wear.service.js";
 import { InMemoryEnchantmentRepository } from "../src/modules/enchantments/enchantment.memory-repository.js";
 import { EnchantmentService } from "../src/modules/enchantments/enchantment.service.js";
 import { InMemoryOutfitRepository } from "../src/modules/outfits/outfit.memory-repository.js";
@@ -98,7 +100,8 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     { key: "skeleton", name: "Esqueleto", family: options.stageFamily ?? "", boss: false, quantity: 1, items: anyItem },
     { key: "thorn_matriarch", name: "Matriarca dos Espinhos", family: "boss", boss: true, quantity: 1, items: anyItem },
   ]);
-  const playerItems = new PlayerItemsService(itemsRepo, players, content, lootTables, options.lootRoll);
+  const wearRepo = new InMemoryWearRepository();
+  const playerItems = new PlayerItemsService(itemsRepo, players, content, lootTables, wearRepo, options.lootRoll);
   const gold = new GoldService(goldRepo, players, content, playerItems, uow, options.clock);
   const gameStates = new InMemoryGameStateRepository();
   const forge = new ForgeService(forgeRepo, players, gold, dustRepo, content, playerItems, uow, options.forgeRoll);
@@ -111,6 +114,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     listLocationMonsters: async () => [],
   };
   const enchantments = new EnchantmentService(enchantmentRepo, players, gold, playerItems, uow, options.clock);
+  const wear = new WearService(wearRepo, players, content, playerItems, gold, enchantments, uow);
   const duelRepo = new InMemoryDuelRepository((id) => {
     const p = playerRepo.players.find((x) => x.id === id);
     return { name: p?.name ?? `#${id}`, level: p?.level ?? 1, vocation: p?.vocationName ?? null };
@@ -121,7 +125,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const outfitRepo = new InMemoryOutfitRepository(playerRepo.players);
   const outfits = new OutfitService(outfitRepo, players, gems, uow);
   const dailyCreature = new DailyCreatureService(new InMemoryDailyCreatureRepository(), lootTables, options.clock);
-  stores.push(users, playerRepo, stageRepo, gemRepo, goldRepo, dustRepo, itemsRepo, marketRepo, forgeRepo, enchantmentRepo, guildRepo,
+  stores.push(users, playerRepo, stageRepo, gemRepo, goldRepo, dustRepo, itemsRepo, marketRepo, forgeRepo, enchantmentRepo, wearRepo, guildRepo,
     dailyTaskRepo, trainingRepo, duelRepo, loyaltyRepo, outfitRepo);
   const services: AppServices = {
     uow,
@@ -130,7 +134,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     players,
     gameState: new GameStateService(gameStates, players),
     stages: new StageService({
-      stages: stageRepo, players, gems, gold, items: playerItems, dailyTasks, dailyCreature, training: idleTraining, loyalty,
+      stages: stageRepo, players, gems, gold, items: playerItems, wear, dailyTasks, dailyCreature, training: idleTraining, loyalty,
       dailyBoss: options.dailyBoss ? dailyBoss : undefined, uow, now: options.clock, log: silentLog,
     }),
     gems,
@@ -145,6 +149,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     ranking: new RankingService(new InMemoryRankingRepository(() => playerRepo.players), players),
     market: new MarketService(marketRepo, players, gems, gold, playerItems, content, uow, options.clock),
     enchantments,
+    wear,
     duels,
     outfits,
     loyalty,
@@ -161,5 +166,5 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     services,
     clock: options.clock,
   });
-  return { app, players, stages: services.stages, lootTables, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, forgeRepo, dustRepo, enchantmentRepo, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, duelRepo, duels, loyaltyRepo, marketRepo };
+  return { app, players, stages: services.stages, lootTables, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, forgeRepo, dustRepo, enchantmentRepo, wearRepo, wear, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, duelRepo, duels, loyaltyRepo, marketRepo };
 }

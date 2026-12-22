@@ -75,14 +75,14 @@ export type ServerMessage =
       goldGained: number; gold: number | null;
       experienceGained: number; level: number; experience: number; levelsGained: number; dailyBossGems: number; events: string[];
       /** What the hunt earned, how many drops didn't fit, and the bag after it, all from the server. */
-      loot: unknown[]; lootLost: number; items: unknown }
+      loot: unknown[]; lootLost: number; items: unknown; gear: unknown }
   | { t: "revived"; gems: number; spent: number }
   | { t: "portal_countdown"; id: number; name: string; stageId: string; seconds: number }
   | { t: "portal_cancel"; id: number }
   | { t: "raid_state"; active: boolean; endsAt: number | null; invaders: { id: number; x: number; y: number; hp: number; max: number; boss?: string }[] }
   | { t: "raid_start"; endsAt: number | null; count: number }
   | { t: "raid_end"; won: boolean }
-  | { t: "raid_reward"; gold: number; gems: number; goldBalance: number | null; gemsBalance: number | null }
+  | { t: "raid_reward"; gold: number; gems: number; goldBalance: number | null; gemsBalance: number | null; gear?: unknown }
   | { t: "duel_invited"; from: number; name: string; level: number; expiresAt: number }
   | { t: "duel_sent"; to: number; name: string; expiresAt: number }
   | { t: "duel_declined"; by: number; name: string; reason: string }

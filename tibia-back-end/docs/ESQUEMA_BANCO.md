@@ -204,6 +204,11 @@ coluna nova `any_level` e 78 linhas: os itens que ninguém soltava viram prêmio
 destruídos usam as tabelas que o site já tinha (`home_favoriteinventoryitem`,
 `home_favoriteequipmentitem` e `home_itemdestroylog`). Desfazer: `migrations/undo/034_undo.sql`.
 
+**Migração 035** (desgaste): cria `home_equipmentwear`, os usos que restam de cada item gasto de
+cada personagem; coluna nova `home_enchantment.uses_left` (os encantamentos ativos ganham 40);
+`home_item.max_durability`, que veio da 008 e ninguém usava, passa a 40 em todos os itens que
+têm durabilidade. Desfazer: `migrations/undo/035_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).
@@ -593,6 +598,17 @@ na API (FORGE_RULES). Migração 017. API: forge.
 player_id bigint!, item_key varchar(64)!, tier smallint! (padrão 0), updated_at timestamptz! (padrão now())
 ```
 
+### home_equipmentwear
+Usos que restam de cada item gasto do personagem, pela chave do item no jogo (como a forja,
+vale para o tipo do item). Sem linha, o item está inteiro: o máximo é
+`home_item.max_durability`. Cada caçada terminada e cada invasão em que o personagem lutou
+gasta 1 uso do que ele veste; em 0 o item não serve até o conserto, que apaga a linha. O preço
+fica na API (WEAR_RULES) e o ouro sai com `reason` `repair`. Migração 035. API: wear.
+- PK(player_id, item_key); player_id -> home_player (cascade); CHECK uses_left >= 0
+```
+player_id bigint!, item_key varchar(64)!, uses_left int!, updated_at timestamptz! (padrão now())
+```
+
 ### home_gold_ledger
 Histórico do ouro e das gemas de cada personagem: cada ganho ou gasto, com o saldo depois.
 `currency` diz a moeda (`gold`, `gems` ou `dust`, migrações 026 e 034; o pó tem `reason` `dismantle` ou `forge`). O saldo atual fica em
@@ -650,17 +666,18 @@ account_id bigint!, day date!
 ```
 
 ### home_enchantment
-Quando termina cada encantamento de cada personagem, e em qual item está
-(`item_key`, migração 020). Os tipos, custos e bônus ficam na API
+Quantos usos restam de cada encantamento de cada personagem (`uses_left`, migração 035) e em
+qual item está (`item_key`, migração 020). `expires_at` é de quando duravam horas e ninguém
+mais lê. Os tipos, custos e bônus ficam na API
 (ENCHANTMENT_RULES), 400 de ouro e materiais cada: Lâmina ardente na arma (+10% de
 dano; 5 cristal_flamejante e 3 marfim_afiado), Pele de pedra na armadura (+3 de defesa; 5
 cerne_petreo e 3 quitina_refrataria) e Sangue forte na armadura (+40 de vida
 máxima; 5 seiva_apodrecida e 3 calice_abencoado). Até a migração 025 eram os 6 materiais
 antigos. O bônus só vale enquanto o item está
-vestido. 6 horas cada, até 12 somando. Migração 018. API: enchantments.
+vestido e inteiro. 40 usos cada; ao zerar, a linha é apagada. Migração 018. API: enchantments.
 - PK(player_id, kind); player_id -> home_player (cascade)
 ```
-player_id bigint!, kind varchar(32)!, expires_at timestamptz!, item_key varchar(64)
+player_id bigint!, kind varchar(32)!, expires_at timestamptz!, item_key varchar(64), uses_left int
 ```
 
 ## Combate e viagem do site (`home_*`, sem API)

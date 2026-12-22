@@ -26,7 +26,7 @@ signal portal_cancelled(player_id: int)
 signal raid_changed(view: Dictionary)
 signal raid_started(count: int)
 signal raid_ended(won: bool)
-signal raid_rewarded(gold: int, gems: int)
+signal raid_rewarded(gold: int, gems: int, gear: Dictionary)
 ## Ranked duels: an invite came in, ours went out, an answer or a result arrived.
 signal duel_invited(from_id: int, from_name: String, level: int, seconds: float)
 signal duel_sent(to_id: int, to_name: String)
@@ -396,6 +396,7 @@ func _on_stage_recorded(message: Dictionary) -> void:
 	if message.has("level"):
 		ApiClient.apply_server_level(int(message.get("level", 1)), int(message.get("experience", 0)))
 	ApiClient.apply_items(message.get("items"))
+	ApiClient.apply_gear(message.get("gear"))
 	stage_recorded.emit(message)
 
 
@@ -424,7 +425,9 @@ func _on_raid_reward(message: Dictionary) -> void:
 		ApiClient.set_gold(int(message.get("goldBalance", 0)))
 	if message.get("gemsBalance") != null:
 		gems_updated.emit(int(message.get("gemsBalance", 0)))
-	raid_rewarded.emit(maxi(0, int(message.get("gold", 0))), maxi(0, int(message.get("gems", 0))))
+	var gear: Variant = message.get("gear")
+	ApiClient.apply_gear(gear)
+	raid_rewarded.emit(maxi(0, int(message.get("gold", 0))), maxi(0, int(message.get("gems", 0))), gear if gear is Dictionary else {})
 
 
 func _set_raid(view: Dictionary) -> void:

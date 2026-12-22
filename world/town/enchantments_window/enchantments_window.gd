@@ -1,12 +1,9 @@
 class_name EnchantmentsWindow
 extends ServiceWindow
-## Enchantments window: timed bonuses for the worn weapon or armor.
+## Enchantments window: bonuses for the worn weapon or armor that last
+## some uses. Each slot holds one, and is empty when its uses end.
 
-## "2 h 05 min" for a time left in seconds.
-static func time_left_text(seconds: int) -> String:
-	var hours := seconds / 3600
-	var minutes := (seconds % 3600) / 60
-	return "%d h %02d min" % [hours, minutes] if hours > 0 else "%d min" % maxi(1, minutes)
+const SLOT_NAMES := {"weapon": "Arma", "body": "Armadura"}
 
 
 static func enchantment_effect_text(rule: Dictionary) -> String:
@@ -20,14 +17,16 @@ static func enchantment_effect_text(rule: Dictionary) -> String:
 
 
 func open_enchantments() -> void:
-	var hours := int(ApiClient.enchantment_rules.get("durationHours", 6))
-	var most := int(ApiClient.enchantment_rules.get("maxHours", 12))
 	_open_service("Enchant", "Encantamentos", "Maga Selene encanta a arma ou a armadura que você veste",
-		"Cada encantamento dura %d horas, contando mesmo com o jogo fechado. Renovar soma mais %d horas, até %d no total." % [hours, hours, most])
+		"Cada encantamento dura %d usos. Cada caçada ou invasão com o item vestido gasta 1. Renovar volta para %d. Se o item quebrar, o encantamento espera o conserto." % [_most_uses(), _most_uses()])
 	if _kinds().is_empty():
 		_show_only(_list, LOADING_TEXT)
 		await ApiClient.refresh_enchantments()
 		_refresh()
+
+
+func _most_uses() -> int:
+	return int(ApiClient.enchantment_rules.get("uses", 40))
 
 
 func _kinds() -> Dictionary:
@@ -40,23 +39,40 @@ func _fill_list() -> void:
 	if kinds.is_empty():
 		_show_only(_list, "Não deu para ler os encantamentos. Feche e abra de novo.")
 		return
+	for slot in SLOT_NAMES:
+		var label := PixelUI.make_label(slot_text(slot), 15, PixelUI.GOLD, true)
+		label.name = "EnchantSlot_%s" % slot
+		_list.add_child(label)
 	for kind: String in kinds:
 		_list.add_child(_make_row(_enchantment_text(kind, kinds[kind]), 14, _enchantment_button(kind, kinds[kind])))
 
 
-## Effect and time left, the item it goes on and the materials, one per line.
+## What the slot of the worn weapon or armor holds now.
+static func slot_text(slot: String) -> String:
+	var worn := PlayerInventory.equipped(slot)
+	for kind: String in ApiClient.enchantments:
+		if not worn.is_empty() and ApiClient.enchantment_item(kind) == worn and ApiClient.enchantment_uses_left(kind) > 0:
+			return "%s: %s, %s" % [SLOT_NAMES[slot], ApiClient.enchantment_title(kind), uses_left_text(ApiClient.enchantment_uses_left(kind))]
+	return "%s: vazio" % SLOT_NAMES[slot]
+
+
+static func uses_left_text(uses: int) -> String:
+	return "falta 1 uso" if uses == 1 else "faltam %d usos" % uses
+
+
+## Effect and uses left, the item it goes on and the materials, one per line.
 func _enchantment_text(kind: String, rule: Dictionary) -> String:
-	var left := ApiClient.enchantment_seconds_left(kind)
+	var left := ApiClient.enchantment_uses_left(kind)
 	var text := "%s: %s" % [str(rule.get("title", kind)), enchantment_effect_text(rule)]
 	if left > 0:
-		text += " (falta %s)" % time_left_text(left)
+		text += " (%s)" % uses_left_text(left)
 	text += "\n" + enchantment_item_text(rule, ApiClient.enchantment_item(kind) if left > 0 else "")
 	var needs := enchantment_materials_text(rule)
 	return text if needs.is_empty() else text + "\n" + needs
 
 
 func _enchantment_button(kind: String, rule: Dictionary) -> Button:
-	var running := ApiClient.enchantment_seconds_left(kind) > 0
+	var running := ApiClient.enchantment_uses_left(kind) > 0
 	var button := PixelUI.make_button("%s: %d ouro" % ["Renovar" if running else "Encantar", int(rule.get("cost", 0))], Vector2(190, 42), false)
 	button.name = "Enchant_%s" % kind
 	PixelUI.add_price_icon(button, "gold")

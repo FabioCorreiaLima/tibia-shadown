@@ -552,9 +552,10 @@ um item aumenta esse número.
   `GameEvents.content_updated`.
 - `ItemDatabase` lê o que o `ContentService` entrega. Sem servidor e sem cópia,
   usa `items/data/items.json`, que continua indo com o jogo.
-- `durability` (coluna `max_durability`) é a durabilidade de um item novo; anéis,
-  amuletos, munição e consumíveis não têm. O desgaste de cada item do jogador e o
-  conserto no ferreiro ainda não existem.
+- `durability` (coluna `max_durability`) é quantos usos um item novo tem (40); anéis,
+  amuletos, mochilas, munição e consumíveis não têm. Cada caçada e cada invasão gasta 1
+  uso do que está vestido e 1 do encantamento dele, em contas separadas. Quem conta é
+  a API (`src/modules/wear`); o jogo mostra (`WearApi`, `RepairWindow`, `GearNews`).
 - `tools/content/build_items_migration.py` gera a migração a partir do
   `items.json`; `migrations/undo/008_undo.sql` desfaz tudo à mão.
 

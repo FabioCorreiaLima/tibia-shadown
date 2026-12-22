@@ -76,6 +76,7 @@ func _shop_options(merchant: String, shell: Dictionary) -> Array:
 			options.append(["Catálogo de itens", "CatalogButton", _close_then(shell, _hub.windows.items.open_catalog)])
 		"smith":
 			options.append(["Forjar equipamento", "ForgeButton", _close_then(shell, _hub.windows.forge.open_forge)])
+			options.append(["Consertar equipamento", "RepairButton", _close_then(shell, _hub.windows.repair.open_repair)])
 		"magic":
 			options.append(["Encantamentos", "EnchantButton", _close_then(shell, _hub.windows.enchantments.open_enchantments)])
 	return options

@@ -17,6 +17,7 @@ var market: MarketWindow
 var outfits: OutfitsWindow
 var portal: PortalWindow
 var ranking: RankingWindow
+var repair: RepairWindow
 var stage_info: StageInfoWindow
 
 
@@ -34,4 +35,5 @@ func _init(hub: Node) -> void:
 	outfits = OutfitsWindow.new(hub)
 	portal = PortalWindow.new(hub)
 	ranking = RankingWindow.new(hub)
+	repair = RepairWindow.new(hub)
 	stage_info = StageInfoWindow.new(hub)

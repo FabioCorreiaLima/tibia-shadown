@@ -7,6 +7,7 @@ import {
   type BagStack, type ItemCatalog, type PlayerItems,
 } from "./bag.js";
 import type { LootTableItem, LootTableRepository, StageCreature } from "./loot-table.repository.js";
+import type { WearRepository } from "../wear/wear.repository.js";
 import type { PlayerItemsRepository } from "./player-items.repository.js";
 
 /**
@@ -51,6 +52,7 @@ export class PlayerItemsService {
     private readonly players: PlayerService,
     private readonly content: ContentService,
     private readonly lootTables: LootTableRepository,
+    private readonly wear: WearRepository,
     private readonly roll: (max: number) => number = (max) => randomInt(max),
   ) {}
 
@@ -62,8 +64,11 @@ export class PlayerItemsService {
   async equip(accountId: number, playerId: number, index: number) {
     const player = await this.players.getOwned(accountId, playerId);
     const catalog = await this.catalog();
-    const { items } = await this.items.update(playerId, (it) =>
-      equip(it, catalog, index, player.level, (player.vocationName ?? "").toLowerCase()));
+    const broken = await this.broken(playerId);
+    const { items } = await this.items.update(playerId, (it) => {
+      if (broken.has(it.bag[index]?.id ?? "")) throw new AppError("Repair the item first", 422, "ITEM_BROKEN");
+      equip(it, catalog, index, player.level, (player.vocationName ?? "").toLowerCase());
+    });
     return itemsView(items);
   }
 
@@ -104,6 +109,11 @@ export class PlayerItemsService {
 
   load(playerId: number) {
     return this.items.load(playerId);
+  }
+
+  /** The items with no uses left: they give nothing and can't be put on until repaired. */
+  async broken(playerId: number) {
+    return new Set((await this.wear.list(playerId)).filter((w) => w.usesLeft <= 0).map((w) => w.itemKey));
   }
 
   /**

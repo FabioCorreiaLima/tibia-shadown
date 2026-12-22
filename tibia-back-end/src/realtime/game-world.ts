@@ -11,9 +11,9 @@ import { insideWall, pathBlocked } from "./town-map.js";
 import { WORLD_RULES, type WorldRules } from "./world-rules.js";
 import { WorldRaid, type RaidEnd } from "./world-raid.js";
 
-/** Pays one helper of a finished invasion; `ref` keeps it to once per invasion. */
+/** Pays one helper of a finished invasion and wears down their gear; `ref` keeps it to once per invasion. */
 export type RaidPay = (playerId: number, gold: number, gems: number, ref: string) =>
-  Promise<{ goldBalance: number | null; gemsBalance: number | null }>;
+  Promise<{ goldBalance: number | null; gemsBalance: number | null; gear?: unknown }>;
 
 export interface WorldDeps {
   stages: StageService;
@@ -344,13 +344,13 @@ export class GameWorld {
       throw err;
     }
     if (!this.isHere(s)) return;
-    const { result, gems, gold, experience, dailyBossGems, events, loot, lootLost, items } = done;
+    const { result, gems, gold, experience, dailyBossGems, events, loot, lootLost, items, gear } = done;
     s.level = experience.level;
     s.conn.send({
       t: "stage_recorded", stageId: stage.id, cleared: result.cleared, timeSeconds: result.timeSeconds, score: result.score, kills: result.kills,
       gemsGained: gems.gained, gems: gems.balance, goldGained: gold.gained, gold: gold.balance,
       experienceGained: experience.gained, level: experience.level, experience: experience.experience, levelsGained: experience.levelsGained,
-      dailyBossGems, events, loot, lootLost, items,
+      dailyBossGems, events, loot, lootLost, items, gear,
     });
     this.backToTown(s);
   }

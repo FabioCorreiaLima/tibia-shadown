@@ -273,6 +273,7 @@ que se roda à mão.
 | 032 | a conta do personagem Mestre Shadown vira GM (`account_type` 4) |
 | 033 | as lojas vendem mais 26 itens e os chefes das fases 100 e 120 soltam, raramente, os 78 que não tinham de onde vir |
 | 034 | `home_player.dust`: o pó dos itens desmanchados, gasto na forja |
+| 035 | equipamento e encantamento duram 40 usos: cria `home_equipmentwear` e a coluna `home_enchantment.uses_left` |
 
 ### Render com o Blueprint (recomendado)
 

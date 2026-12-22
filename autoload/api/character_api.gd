@@ -109,6 +109,7 @@ func report_stage_run(stage_id: String, cleared: bool, kills: int = 0) -> Dictio
 		apply_server_level(int(xp.get("level", 1)), int(xp.get("experience", 0)))
 	if result.ok and result.data is Dictionary:
 		_api.apply_items(result.data.get("items"))
+		_api.apply_gear(result.data.get("gear"))
 	return result
 
 
