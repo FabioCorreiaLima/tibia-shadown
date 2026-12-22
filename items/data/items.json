@@ -5532,6 +5532,42 @@
    "sell": 100,
    "desc": "Abre um baú de ouro com a Banqueira Odete.",
    "stack": 50
+  },
+  "chave_de_madeira": {
+   "name": "Chave de Madeira",
+   "type": "key",
+   "slot": "",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [],
+   "price": 0,
+   "sell": 3,
+   "desc": "Abre um baú de madeira com a Banqueira Odete.",
+   "stack": 50
+  },
+  "chave_de_ferro": {
+   "name": "Chave de Ferro",
+   "type": "key",
+   "slot": "",
+   "rarity": "common",
+   "level": 1,
+   "vocations": [],
+   "price": 0,
+   "sell": 5,
+   "desc": "Abre um baú de ferro com a Banqueira Odete.",
+   "stack": 50
+  },
+  "chave_de_platina": {
+   "name": "Chave de Platina",
+   "type": "key",
+   "slot": "",
+   "rarity": "legendary",
+   "level": 1,
+   "vocations": [],
+   "price": 0,
+   "sell": 300,
+   "desc": "Abre um baú de platina com a Banqueira Odete.",
+   "stack": 50
   }
  },
  "merchants": {

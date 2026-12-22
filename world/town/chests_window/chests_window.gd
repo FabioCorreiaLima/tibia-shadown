@@ -2,7 +2,8 @@ class_name ChestsWindow
 extends ServiceWindow
 ## Chests the banker opens with the keys that bosses leave.
 
-const COLORS := {"bronze": Color("#FF9650"), "silver": Color("#A9CBF5"), "gold": Color("#FFD22E")}
+const COLORS := {"wood": Color("#C08A55"), "iron": Color("#9AA3AD"), "bronze": Color("#FF9650"),
+	"silver": Color("#A9CBF5"), "gold": Color("#FFD22E"), "platinum": Color("#5FF0DC")}
 
 ## What came out of the last chest ({item, quality, gold, dust}); empty before the first one.
 var _found: Dictionary = {}
@@ -39,8 +40,9 @@ func _chest_card(kind: String, chest: Dictionary, next_level: int) -> IconCard:
 	card.set_outline(color)
 	card.name = "Chest_%s" % kind
 	card.add_text("%s de ouro e %s de pó" % [_range(chest.get("gold", [])), _range(chest.get("dust", []))], IconCard.GOOD, 16)
+	card.add_text("Itens de nível %s" % _range(chest.get("itemLevels", [])), color, 16)
 	card.add_text(odds_text(chest.get("rarities", {})))
-	card.add_text(source_text(int(chest.get("fromStageLevel", 1)), next_level, int(ApiClient.chest_rules.get("keyChance", 0))))
+	card.add_text(source_text(int(chest.get("fromStageLevel", 1)), next_level, int(chest.get("keyChance", 0))))
 	var key := str(chest.get("key", ""))
 	card.add_foot(card.item_count(key, 1))
 	var button := PixelUI.make_button("Abrir", Vector2.ZERO, true)

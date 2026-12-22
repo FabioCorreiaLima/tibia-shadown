@@ -28,7 +28,7 @@ describe("ranking by level range", () => {
 
     const all = (await app.inject({ method: "GET", url: "/ranking" })).json();
     expect(all.items.map((p: { name: string; position: number }) => `${p.position}:${p.name}`)).toEqual(["1:Duda", "2:Bia", "3:Ana", "4:Caio"]);
-    expect(all.brackets.map((b: { key: string }) => b.key)).toEqual(["todos", "1-9", "10-29", "30-59", "60+"]);
+    expect(all.brackets.map((b: { key: string }) => b.key)).toEqual(["todos", "1-9", "10-29", "30-49", "50-100", "101-200", "201-300", "301-400"]);
 
     const mid = (await app.inject({ method: "GET", url: "/ranking?bracket=10-29" })).json();
     expect(mid.items.map((p: { name: string }) => p.name)).toEqual(["Bia", "Ana"]);
@@ -47,6 +47,7 @@ describe("ranking by level range", () => {
   });
 
   it("puts each level in one range", () => {
-    expect([1, 9, 10, 29, 30, 59, 60, 400].map((l) => bracketOfLevel(l).key)).toEqual(["1-9", "1-9", "10-29", "10-29", "30-59", "30-59", "60+", "60+"]);
+    expect([1, 9, 10, 29, 30, 49, 50, 100, 101, 200, 201, 300, 301, 400].map((l) => bracketOfLevel(l).key)).toEqual(
+      ["1-9", "10-29", "30-49", "50-100", "101-200", "201-300", "301-400"].flatMap((key) => [key, key]));
   });
 });

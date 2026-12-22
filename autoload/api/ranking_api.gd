@@ -10,7 +10,7 @@ func _init(api: Node) -> void:
 	_api = api
 
 
-## Characters by level in one level range ("todos", "1-9", "10-29", "30-59", "60+").
+## Characters by level in one level range ("todos", "1-9", "10-29", "30-49", "50-100"...).
 func ranking(bracket: String = "todos", page_size: int = 30) -> Dictionary:
 	return await _api.request("GET", "/ranking?bracket=%s&pageSize=%d" % [bracket.uri_encode(), page_size], null, false)
 

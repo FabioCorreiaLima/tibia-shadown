@@ -5,9 +5,9 @@ extends SceneTree
 
 const BANK := {"rules": {"dailyPercent": 1, "dailyMax": 1000, "maxDays": 30}, "bank": 2500, "gold": 700, "interest": 0,
 	"next": {"amount": 25}}
-const CHESTS := {"keyChance": 30, "keyChancePerDanger": 6, "chests": {
-	"bronze": {"title": "Baú de bronze", "key": "chave_de_bronze", "fromStageLevel": 1, "gold": [50, 150], "dust": [10, 30], "rarities": {"common": 60, "rare": 40}},
-	"silver": {"title": "Baú de prata", "key": "chave_de_prata", "fromStageLevel": 30, "gold": [150, 400], "dust": [40, 100], "rarities": {"epic": 100}}}}
+const CHESTS := {"chests": {
+	"bronze": {"title": "Baú de bronze", "key": "chave_de_bronze", "fromStageLevel": 1, "keyChance": 30, "itemLevels": [1, 49], "gold": [50, 150], "dust": [10, 30], "rarities": {"common": 60, "rare": 40}},
+	"silver": {"title": "Baú de prata", "key": "chave_de_prata", "fromStageLevel": 30, "keyChance": 30, "itemLevels": [50, 100], "gold": [150, 400], "dust": [40, 100], "rarities": {"epic": 100}}}}
 
 var _failures := 0
 
@@ -88,7 +88,7 @@ func _run() -> void:
 	_check(said.contains("Espada Básica, 90 de ouro e 12 de pó"), "says what was inside, got %s" % said)
 	_check(town.find_child("ChestPrize", true, false) != null, "shows the item that came out")
 	var database: GDScript = load("res://items/item_database.gd")
-	for key in ["chave_de_bronze", "chave_de_prata", "chave_de_ouro"]:
+	for key in ["chave_de_madeira", "chave_de_ferro", "chave_de_bronze", "chave_de_prata", "chave_de_ouro", "chave_de_platina"]:
 		_check(database.icon(key) != null, "%s has a picture" % key)
 	if _failures == 0:
 		print("BANK_TEST_PASSED")

@@ -5,7 +5,7 @@ extends TownWindow
 
 const TABS := [["buy", "Comprar"], ["sell", "Vender"], ["mine", "Minhas ofertas"]]
 
-var _tabs: HBoxContainer
+var _tabs: HFlowContainer
 ## The search field, only for the offers of the others.
 var _search: Control
 var _body: VBoxContainer

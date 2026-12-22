@@ -9,7 +9,7 @@ const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 var _currency_label: Label
 var _list: GridContainer
 var _detail_holder: Container
-var _tabs: HBoxContainer
+var _tabs: HFlowContainer
 var _category_buttons := {}
 var _cards: Array[Control] = []
 var _refresh_queued := false

@@ -38,7 +38,7 @@ func _run() -> void:
 	# Wait for the real ranking answer (a test API may answer) before feeding our rows.
 	await town.windows.ranking.open_ranking("todos")
 	await _frames(2)
-	for key in ["todos", "1-9", "10-29", "30-59", "60+"]:
+	for key in ["todos", "1-9", "10-29", "30-49", "50-100", "101-200", "201-300", "301-400"]:
 		_check(town.find_child("RankingBracket_%s" % key, true, false) != null, "tab for %s" % key)
 	town.windows.ranking.show_ranking({"bracket": "10-29", "items": [
 		{"position": 1, "playerId": 9, "name": "Bia", "level": 12, "vocation": "Druid"},
@@ -51,7 +51,7 @@ func _run() -> void:
 	town.windows.ranking.show_ranking_mine({"bracket": "10-29", "position": 2, "overall": 5})
 	var mine: Label = town.find_child("RankingMine", true, false)
 	_check(mine != null and mine.text == "Você está em 2º lugar em níveis 10 a 29 e em 5º no geral.", "own place in the range and overall")
-	town.windows.ranking.show_ranking({"bracket": "60+", "items": []})
+	town.windows.ranking.show_ranking({"bracket": "301-400", "items": []})
 	await _frames(2)
 	_check(town.find_child("RankingRow_1", true, false) == null, "an empty range shows no rows")
 	if _failures.is_empty():

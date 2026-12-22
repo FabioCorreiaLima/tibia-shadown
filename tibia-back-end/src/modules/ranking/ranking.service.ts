@@ -7,13 +7,19 @@ interface Bracket extends LevelRange {
   title: string;
 }
 
-/** Level ranges of the ranking, so new characters compete with characters near their level. */
+/**
+ * Level ranges of the ranking and of ranked duels, so characters compete with
+ * others near their level. From 50 on they are those of the chests' items.
+ */
 export const RANKING_BRACKETS: readonly Bracket[] = [
   { key: "todos", title: "Todos", min: 1, max: null },
   { key: "1-9", title: "Níveis 1 a 9", min: 1, max: 9 },
   { key: "10-29", title: "Níveis 10 a 29", min: 10, max: 29 },
-  { key: "30-59", title: "Níveis 30 a 59", min: 30, max: 59 },
-  { key: "60+", title: "Nível 60 ou mais", min: 60, max: null },
+  { key: "30-49", title: "Níveis 30 a 49", min: 30, max: 49 },
+  { key: "50-100", title: "Níveis 50 a 100", min: 50, max: 100 },
+  { key: "101-200", title: "Níveis 101 a 200", min: 101, max: 200 },
+  { key: "201-300", title: "Níveis 201 a 300", min: 201, max: 300 },
+  { key: "301-400", title: "Níveis 301 a 400", min: 301, max: null },
 ];
 
 const bracket = (key: string) => {

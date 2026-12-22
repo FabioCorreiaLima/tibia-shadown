@@ -406,7 +406,7 @@ func remove_guild_member(member_id: int) -> Dictionary:
 	return await _guild_api.remove_guild_member(member_id)
 
 
-## Characters by level in one level range ("todos", "1-9", "10-29", "30-59", "60+").
+## Characters by level in one level range ("todos", "1-9", "10-29", "30-49", "50-100"...).
 func ranking(bracket: String = "todos", page_size: int = 30) -> Dictionary:
 	return await _ranking_api.ranking(bracket, page_size)
 
@@ -667,7 +667,7 @@ func refresh_chests() -> Dictionary:
 	return await _bank_api.refresh_chests()
 
 
-## Spends one key of the banker's chest ("bronze", "silver" or "gold").
+## Spends one key of the banker's chest ("wood", "iron", "bronze", "silver", "gold" or "platinum").
 func open_chest(chest: String) -> Dictionary:
 	return await _bank_api.open_chest(chest)
 
