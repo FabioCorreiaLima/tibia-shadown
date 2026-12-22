@@ -49,6 +49,13 @@ func _run() -> void:
 	screen._show_players(none, no_classes)
 	_check(screen._selected == -1 and screen._play_button.disabled, "an empty list has nothing to play")
 
+	# A device that stays signed in is only forgotten after a yes.
+	RememberedLogin.keep(root.get_node("ApiClient").base_url, "a-token-of-this-device")
+	screen._loading = false
+	screen._leave()
+	_check(screen.has_node("ConfirmDialog") and root.get_node("ApiClient").can_resume(), "leaving asks first")
+	RememberedLogin.clear()
+
 	if not _failed:
 		print("CHARACTER_SELECT_TEST_PASSED")
 	quit(1 if _failed else 0)

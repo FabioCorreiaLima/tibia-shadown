@@ -13,6 +13,9 @@ const SIGN_UP_EXTRA_WIDTH := 40.0
 ## Smallest window width (in the game's units) for the two columns.
 const TWO_COLUMN_MIN_WIDTH := 760.0
 const TWO_COLUMN_CARD_WIDTH := 860.0
+## The server sleeps when nobody plays and takes up to a minute to wake up.
+const RESUME_TRIES := 8
+const RESUME_WAIT_SECONDS := 4.0
 
 var sign_in_form: SignInForm
 var sign_up_form: SignUpForm
@@ -35,8 +38,11 @@ func _ready() -> void:
 	_build_ui()
 	resized.connect(_update_layout)
 	_update_layout.call_deferred()
-	if ApiClient.session_ended:
-		ApiClient.session_ended = false
+	var ended := ApiClient.session_ended
+	ApiClient.session_ended = false
+	if ApiClient.can_resume():
+		_resume.call_deferred()
+	elif ended:
 		_show_message.call_deferred("Sua sessão terminou. Entre de novo.", PixelUI.LIGHT_TEXT)
 
 
@@ -161,6 +167,35 @@ func _unhandled_input(event: InputEvent) -> void:
 		show_mode("login")
 	elif OS.has_feature("mobile"):
 		get_tree().quit()
+
+
+## "Continuar conectado": signs in by itself. The forms are free between two
+## tries, so the player can always type another account instead.
+func _resume() -> void:
+	_show_message("Entrando na sua conta...", PixelUI.LIGHT_TEXT)
+	for i in RESUME_TRIES:
+		_set_busy(true)
+		var result: Dictionary = await ApiClient.resume_session()
+		if not is_inside_tree():
+			return
+		_set_busy(false)
+		if result.ok:
+			_go_to(CHARACTER_SELECT_SCENE)
+			return
+		var status := int(result.status)
+		if status == 401:
+			_show_message("Sua sessão terminou. Entre de novo.", PixelUI.LIGHT_TEXT)
+			return
+		if status != 0 and status < 500:
+			sign_in_form.show_error(result)
+			return
+		if i == 0:
+			_show_message("O servidor está acordando. Já vamos entrar.", PixelUI.LIGHT_TEXT)
+		await get_tree().create_timer(RESUME_WAIT_SECONDS).timeout
+		# Meanwhile the player may have signed in by hand.
+		if not is_inside_tree() or sign_in_form.busy or ApiClient.is_logged_in():
+			return
+	_show_message(ErrorText.NO_ANSWER, PixelUI.ERROR_TEXT)
 
 
 func _go_to(scene: String) -> void:

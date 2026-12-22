@@ -102,6 +102,9 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
 | POST | /auth/login | não | entra e devolve o token |
 | POST | /auth/forgot-password | não | manda por e-mail um código de 6 números (responde 202 sempre, exista a conta ou não) |
 | POST | /auth/reset-password | não | troca a senha com o código (`email`, `code`, `password`) |
+| POST | /auth/remember | sim | "Continuar conectado": devolve o código deste aparelho, só até 5 minutos depois do login |
+| POST | /auth/resume | não | troca o código do aparelho por um login novo (`token`) |
+| POST | /auth/forget | não | esquece o aparelho (`token`), ao sair da conta |
 | GET | /auth/me | sim | dados da sessão |
 | GET | /players | sim | personagens da conta |
 | POST | /players | sim | cria personagem com bolsa e equipamento vazios |
@@ -279,6 +282,7 @@ que se roda à mão.
 | 038 | a raridade passa a ser de cada peça: coluna `rarity` em `home_inventoryitem`, `home_equipmentitem` e `home_marketitem` |
 | 039 | as chaves dos baús de madeira, ferro e platina em `home_item` |
 | 040 | só índices: consultas mais rápidas, e nome de personagem, nome de guilda e e-mail que não repetem nem trocando maiúsculas |
+| 041 | "Continuar conectado": cria `home_remembered_login`, um aparelho por linha |
 
 ### Render com o Blueprint (recomendado)
 
@@ -366,6 +370,9 @@ docker run --env-file .env -p 3333:3333 tibia-back-end
 - Todo SQL usa parâmetros (`$1`, `$2`), nunca texto colado, contra SQL injection.
 - Cabeçalhos de segurança (helmet), CORS configurável, limite de 512 KB por
   requisição e de 256 KB por save.
+- "Continuar conectado": o aparelho guarda um código aleatório e, ao abrir o jogo, troca ele
+  por um login novo de 24 horas (`POST /auth/resume`). O banco só tem o hash do código. Vale 30
+  dias desde o último uso, em até 5 aparelhos, e acaba ao sair da conta ou trocar a senha.
 - A API não usa cookies: o login é só o token no cabeçalho `Authorization`, então outro
   site aberto no navegador não consegue agir pela conta do jogador.
 - Os logs escondem senhas e tokens; erros internos não mostram detalhes ao cliente.

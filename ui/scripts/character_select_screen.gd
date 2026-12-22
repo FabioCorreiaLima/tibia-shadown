@@ -93,7 +93,7 @@ func _build_footer(content: VBoxContainer) -> void:
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 10)
 	content.add_child(footer)
-	var back_button := PixelUI.make_button("Voltar", Vector2(100, 48))
+	var back_button := PixelUI.make_button("Sair", Vector2(100, 48))
 	back_button.pressed.connect(_leave)
 	footer.add_child(back_button)
 	var create_button := PixelUI.make_button("+ Criar", Vector2(100, 48), true)
@@ -220,5 +220,12 @@ func _unhandled_input(event: InputEvent) -> void:
 func _leave() -> void:
 	if _loading:
 		return
+	if not ApiClient.can_resume():
+		_sign_out()
+	elif not has_node("ConfirmDialog"):
+		ConfirmDialog.ask(self, "Sair da conta", "Para voltar, você vai precisar da senha de novo.", "Sair", _sign_out)
+
+
+func _sign_out() -> void:
 	ApiClient.logout()
 	get_tree().change_scene_to_file(LOGIN_SCENE)
