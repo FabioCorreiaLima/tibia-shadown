@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildTestApp } from "./helpers.js";
 import { InMemoryContentRepository } from "../src/modules/content/content.memory-repository.js";
-import { FORGE_RULES } from "../src/modules/forge/forge.service.js";
+import { FORGE_RULES } from "../src/modules/forge/forge-rules.js";
 import { GUILD_RULES } from "../src/modules/guilds/guild.service.js";
 
 // Forge, enchantment, NPC shop and guild founding are each one unit of work:

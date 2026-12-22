@@ -210,14 +210,19 @@ static func icon(item_id: String) -> Texture2D:
 	return null
 
 
-static func rarity_color(item_id: String) -> Color:
-	var rarity := str(get_item(item_id).get("rarity", "common"))
-	return RARITIES.get(rarity, RARITIES["common"])["color"]
+## `raised` is how many rarities the character's own copy gained at the forge.
+static func rarity(item_id: String, raised: int = 0) -> String:
+	var order := RARITIES.keys()
+	var own := maxi(0, order.find(str(get_item(item_id).get("rarity", "common"))))
+	return order[mini(own + raised, order.size() - 1)]
 
 
-static func rarity_name(item_id: String) -> String:
-	var rarity := str(get_item(item_id).get("rarity", "common"))
-	return RARITIES.get(rarity, RARITIES["common"])["name"]
+static func rarity_color(item_id: String, raised: int = 0) -> Color:
+	return RARITIES[rarity(item_id, raised)]["color"]
+
+
+static func rarity_name(item_id: String, raised: int = 0) -> String:
+	return RARITIES[rarity(item_id, raised)]["name"]
 
 
 static func type_name(item_id: String) -> String:

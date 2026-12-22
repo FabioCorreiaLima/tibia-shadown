@@ -41,6 +41,8 @@ const BY_CODE := {
 	"NOT_ENOUGH_DUST": "Falta pó. Desmanche itens na mochila para conseguir mais.",
 	"NO_DUST": "Esse item não vira pó.",
 	"MAX_TIER": "Esse item já está no nível máximo.",
+	"MAX_RARITY": "Esse item já é lendário.",
+	"TIER_TOO_LOW": "Leve o item ao nível máximo da forja antes de subir a raridade.",
 	"NOT_FORGEABLE": "Só armas e armaduras podem ser forjadas.",
 	"ITEM_NOT_WORN": "Vista o item antes de forjar.",
 	"FORGE_CONFLICT": "O item mudou durante a forja. Tente de novo; o ouro e o pó voltaram.",

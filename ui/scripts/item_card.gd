@@ -104,11 +104,20 @@ static func _stats_grid(item_id: String, worn_id: String) -> GridContainer:
 		_stat(grid, "Encantos", str(int(item["imbuement_slots"])), PixelUI.LIGHT_TEXT)
 	if ItemDatabase.is_equipment(item_id):
 		_add_requirements(grid, item_id)
+	if ApiClient.forge_tier(item_id) > 0:
+		_stat(grid, "Sua forja", forge_text(item_id), ItemDatabase.rarity_color(item_id, ApiClient.forge_raised(item_id)))
 	if ItemDatabase.max_durability(item_id) > 0:
 		_stat(grid, "Usos", uses_text(item_id), BAD if ApiClient.is_broken(item_id) else PixelUI.LIGHT_TEXT)
 	if ItemDatabase.dust(item_id) > 0:
 		_stat(grid, "Vira pó", str(ItemDatabase.dust(item_id)), PixelUI.LIGHT_TEXT)
 	return grid
+
+
+## "+7", or "+10, Raro" when the forge also raised its rarity.
+static func forge_text(item_id: String) -> String:
+	var raised := ApiClient.forge_raised(item_id)
+	var tier := "+%d" % ApiClient.forge_tier(item_id)
+	return "%s, %s" % [tier, ItemDatabase.rarity_name(item_id, raised)] if raised > 0 else tier
 
 
 ## "32 de 40", or "0 de 40 (consertar)" once it is out of use.

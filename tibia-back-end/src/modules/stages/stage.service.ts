@@ -91,8 +91,8 @@ export class StageService {
   async enterOnline(accountId: number, playerId: number, stageId: string, danger = 0) {
     const run = await this.openRun(accountId, playerId, stageId, danger);
     this.onlineRuns.set(playerId, run.id);
-    const loot = this.plans.get(playerId, stageId)
-      ?? this.plans.keep(playerId, stageId, await this.deps.items.rollLoot(await this.requireStage(stageId)));
+    const loot = this.plans.get(playerId, stageId, danger)
+      ?? this.plans.keep(playerId, stageId, danger, await this.deps.items.rollLoot(await this.requireStage(stageId), danger));
     return { runId: run.id, loot };
   }
 
@@ -146,7 +146,6 @@ export class StageService {
     const experienceMultiplier = bonus.experienceMultiplier
       * (await this.deps.loyalty.experienceMultiplier(accountId))
       * (await this.deps.dailyCreature.experienceMultiplier(stageId));
-    const plan = this.plans.get(playerId, stageId) ?? (await this.deps.items.rollLoot(stage));
 
     const done = await this.deps.uow.run(async () => {
       await this.players.lock(playerId);
@@ -154,6 +153,7 @@ export class StageService {
       const run = await this.stages.takeRun(runId);
       if (!run || run.playerId !== playerId || run.stageId !== stageId || this.expired(run)) throw runNotOpen();
       const { danger } = run;
+      const plan = this.plans.get(playerId, stageId, danger) ?? (await this.deps.items.rollLoot(stage, danger));
       const settled = settleRun(this.now() - run.startedAt.getTime(), claimedCleared, claimedKills);
       // Experience is worked out here, from the kills the server already capped.
       const baseExperience = runExperience(settled.kills, danger, DANGER_RULES.experiencePerLevel);
@@ -166,10 +166,10 @@ export class StageService {
       const earned = await this.deps.items.grantLoot(playerId, plan, result.kills, result.cleared);
       // Win or lose, the hunt spends one use of what the character wore.
       const gear = await this.deps.wear.spendUse(playerId);
-      return { player, result, progress, gems, experience, gold, ...earned, gear };
+      return { player, danger, plan, result, progress, gems, experience, gold, ...earned, gear };
     });
     this.onlineRuns.delete(playerId);
-    if (done.result.cleared || plan.drops.some((d) => d.kill <= done.result.kills)) this.plans.spend(playerId, stageId);
+    if (done.result.cleared || done.plan.drops.some((d) => d.kill <= done.result.kills)) this.plans.spend(playerId, stageId, done.danger);
 
     // The run is saved and paid; a failure here only costs that extra.
     // Both go by the level the character entered with.

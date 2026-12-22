@@ -126,6 +126,11 @@ describe.skipIf(!SERVER)("with a real database", () => {
     expect((await db.query("select item_name, quantity from home_itemdestroylog where player_id = $1", [p.id])).rows).toEqual([{ item_name: "Flecha Básica", quantity: 10 }]);
     expect((await call(p.token, "POST", url("forge"), { item: "espada_basica" })).body).toMatchObject({ success: true, spentDust: 20, dust: 30 });
     expect((await call(p.token, "GET", url("forge"))).body.dust).toBe(30);
+    // At +10 it can gain a rarity.
+    await db.query("update home_forge_upgrade set tier = 10 where player_id = $1", [p.id]);
+    await db.query("update home_player set dust = 330, balance = 5000 where id = $1", [p.id]);
+    expect((await call(p.token, "POST", url("forge/rarity"), { item: "espada_basica" })).body).toMatchObject({ rarity: "uncommon", raised: 1, dust: 30, gold: 3000 });
+    expect((await call(p.token, "GET", url("forge"))).body.upgrades).toEqual([{ itemKey: "espada_basica", tier: 10, raised: 1 }]);
 
     // Five taps at once destroy it once.
     const twice = await Promise.all([1, 2, 3, 4, 5].map(() =>

@@ -1,9 +1,10 @@
 import { randomInt } from "node:crypto";
 import { AppError } from "../../shared/errors.js";
 import type { ContentService } from "../content/content.service.js";
+import { RARITIES } from "../forge/forge-rules.js";
 import type { PlayerService } from "../players/player.service.js";
 import {
-  addItem, canFit, countOf, equip, itemsView, lockAt, lockWorn, moveInBag, removeAt, removeItem, unequip, useAt,
+  addItem, canFit, countOf, EQUIPMENT_COLUMNS, equip, itemsView, lockAt, lockWorn, moveInBag, removeAt, removeItem, unequip, useAt,
   type BagStack, type ItemCatalog, type PlayerItems,
 } from "./bag.js";
 import type { LootTableItem, LootTableRepository, StageCreature } from "./loot-table.repository.js";
@@ -28,6 +29,18 @@ export const LOOT_RULES = {
   bossItems: 2,
   materialMin: 1,
   materialMax: 2,
+  /** Each danger level makes an item this much likelier for each rarity above common. */
+  dangerPerRarity: 0.15,
+  /**
+   * The chance that a drop is a legendary from outside the lists: the bosses from
+   * one stage on, the monsters from a higher one. It takes legendaries up to
+   * `levelsAbove` the stage; the highest ones stay with the bosses of migration 033.
+   */
+  legendary: {
+    levelsAbove: 150,
+    boss: { fromLevel: 50, chance: 0.03, perDanger: 0.01 },
+    monster: { fromLevel: 100, chance: 0.01, perDanger: 0.003 },
+  },
 } as const;
 
 /** An item a stage can drop and the share of the drops that are it (0 to 1). */
@@ -162,9 +175,9 @@ export class PlayerItemsService {
   }
 
   /** Rolls what a hunt in this stage will drop. The game shows it; grantLoot decides what was earned. */
-  async rollLoot(stage: LootStage): Promise<LootPlan> {
+  async rollLoot(stage: LootStage, danger = 0): Promise<LootPlan> {
     const catalog = await this.catalog();
-    const { monsters, bossItems } = await this.stageLoot(catalog, stage);
+    const { monsters, bossItems } = await this.stageLoot(catalog, stage, danger);
     const drops: LootPlan["drops"] = [];
     let kill = 0;
     for (let i = 0; i < LOOT_RULES.maxMonsterDrops; i++) {
@@ -184,10 +197,10 @@ export class PlayerItemsService {
     return { drops, boss };
   }
 
-  /** Every item each monster of this stage can drop, rarest first, with the same odds rollLoot uses. */
+  /** Every item each monster of this stage can drop at normal danger, rarest first, with the same odds rollLoot uses. */
   async possibleLoot(stage: LootStage) {
     const catalog = await this.catalog();
-    const { monsters, bossItems } = await this.stageLoot(catalog, stage);
+    const { monsters, bossItems } = await this.stageLoot(catalog, stage, 0);
     const creatures = monsters.map((m) => ({ key: m.key, name: m.name, items: chances(m.items) }));
     // The odds of the whole stage: each monster's odds times how common it is.
     const all = new Map<string, number>();
@@ -234,17 +247,17 @@ export class PlayerItemsService {
   }
 
   /** The stage's monsters with only the items its level lets fall; those with none are left out. */
-  private async stageLoot(catalog: ItemCatalog, stage: LootStage) {
+  private async stageLoot(catalog: ItemCatalog, stage: LootStage, danger: number) {
     const creatures = await this.lootTables.forStage(stage.id);
     const monsters = creatures
       .filter((c) => !c.boss && c.quantity > 0)
-      .map((c) => ({ key: c.key, name: c.name, weight: c.quantity, items: this.itemsFor(catalog, c, stage) }))
+      .map((c) => ({ key: c.key, name: c.name, weight: c.quantity, items: this.itemsFor(catalog, c, stage, danger) }))
       .filter((c) => c.items.length > 0);
     const boss = creatures.find((c) => c.boss);
-    return { monsters, bossItems: boss ? this.itemsFor(catalog, boss, stage) : [] };
+    return { monsters, bossItems: boss ? this.itemsFor(catalog, boss, stage, danger) : [] };
   }
 
-  private itemsFor(catalog: ItemCatalog, creature: StageCreature, stage: LootStage): LootTableItem[] {
+  private itemsFor(catalog: ItemCatalog, creature: StageCreature, stage: LootStage, danger: number): LootTableItem[] {
     const range = creature.boss ? LOOT_RULES.bossLevels : LOOT_RULES.monsterLevels;
     const stageLevel = Math.max(1, stage.levelRequired);
     const level = (i: LootTableItem) => catalog[i.id]!.level || 1;
@@ -253,7 +266,10 @@ export class PlayerItemsService {
     const reachable = known.filter((i) => !i.anyLevel && level(i) <= stageLevel + range.above);
     const near = reachable.filter((i) => level(i) >= stageLevel - range.below);
     // Few items around this level (or none): take whatever is below it.
-    return [...(near.length > 0 ? near : reachable), ...prizes];
+    const pool = [...(near.length > 0 ? near : reachable), ...prizes].map((i) => ({
+      ...i, weight: i.weight * (1 + danger * LOOT_RULES.dangerPerRarity * rarityRank(catalog[i.id]!.rarity)),
+    }));
+    return withLegendaries(pool, catalog, stageLevel, danger, creature.boss ? LOOT_RULES.legendary.boss : LOOT_RULES.legendary.monster);
   }
 
   /** One of these at random, the heavier the likelier; null when there are none. */
@@ -284,6 +300,23 @@ export class PlayerItemsService {
   private async catalog(): Promise<ItemCatalog> {
     return (await this.content.get()).items;
   }
+}
+
+/** 0 for a common item, 4 for a legendary. */
+function rarityRank(rarity: string): number {
+  return Math.max(0, RARITIES.indexOf(rarity as (typeof RARITIES)[number]));
+}
+
+/** The list with the legendaries of this stage, which together come out as often as the rule says. */
+function withLegendaries(pool: LootTableItem[], catalog: ItemCatalog, stageLevel: number, danger: number,
+    rule: { fromLevel: number; chance: number; perDanger: number }): LootTableItem[] {
+  if (stageLevel < rule.fromLevel || pool.length === 0) return pool;
+  const listed = new Set(pool.map((i) => i.id));
+  const extra = Object.entries(catalog).filter(([id, item]) => item.rarity === "legendary" && item.slot in EQUIPMENT_COLUMNS
+    && item.slot !== "ammo" && (item.level || 1) <= stageLevel + LOOT_RULES.legendary.levelsAbove && !listed.has(id));
+  const chance = rule.chance + rule.perDanger * danger;
+  const weight = sumWeights(pool) * chance / (1 - chance) / extra.length;
+  return [...pool, ...extra.map(([id]) => ({ id, weight, min: 1, max: 1 }))];
 }
 
 function sumWeights(pool: { weight: number }[]): number {

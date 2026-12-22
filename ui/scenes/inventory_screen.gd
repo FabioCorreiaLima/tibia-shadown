@@ -87,7 +87,7 @@ func _refresh() -> void:
 		slot.set_item(bag[i]["id"] if filled else "", int(bag[i]["qty"]) if filled else 0)
 		slot.drag_source = {"kind": "bag", "index": i} if filled else {}
 		slot.selected = i == selected_index
-		slot.show_wear()
+		slot.show_own_copy()
 		slot.locked = filled and PlayerInventory.is_locked(bag[i])
 	_paperdoll.refresh(str(_selection["slot"]) if _selection.get("kind") == "equip" else "")
 	_refresh_detail()

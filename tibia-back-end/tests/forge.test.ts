@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildTestApp } from "./helpers.js";
 import { InMemoryContentRepository } from "../src/modules/content/content.memory-repository.js";
-import { FORGE_RULES } from "../src/modules/forge/forge.service.js";
+import { FORGE_RULES, forgedValue } from "../src/modules/forge/forge-rules.js";
 import type { GoldService } from "../src/modules/gold/gold.service.js";
 
 let app: FastifyInstance;
@@ -57,8 +57,37 @@ describe("forge", () => {
     expect([third.success, third.tier]).toEqual([true, 2]);
 
     const status = (await app.inject({ method: "GET", url: base, headers: auth(token) })).json();
-    expect(status.upgrades).toEqual([{ itemKey: "sword_rusty", tier: 2 }]);
-    expect(status.rules.maxTier).toBe(5);
+    expect(status.upgrades).toEqual([{ itemKey: "sword_rusty", tier: 2, raised: 0 }]);
+    expect(status.rules.maxTier).toBe(10);
+  });
+
+  it("goes to +10 and then up in rarity, for sure and only up to legendary", async () => {
+    const { token, base, dustRepo, playerId } = await setup([0]);
+    await gold.grant(playerId, 100_000, "from_save", "more");
+    await dustRepo.grant(playerId, 20_000, "dismantle", null);
+    const post = async (url: string) => (await app.inject({ method: "POST", url, headers: auth(token), payload: { item: "sword_rusty" } })).json();
+    expect((await post(`${base}/rarity`)).error).toBe("TIER_TOO_LOW");
+    for (let t = 1; t <= 10; t++) expect((await post(base)).tier).toBe(t);
+    expect((await post(base)).error).toBe("MAX_TIER");
+    const before = await gold.balance(playerId);
+    expect(await post(`${base}/rarity`)).toMatchObject({ rarity: "uncommon", raised: 1, spent: 2000, spentDust: 300, gold: before - 2000 });
+    for (const rarity of ["rare", "epic", "legendary"]) expect((await post(`${base}/rarity`)).rarity).toBe(rarity);
+    expect((await post(`${base}/rarity`)).error).toBe("MAX_RARITY");
+    const status = (await app.inject({ method: "GET", url: base, headers: auth(token) })).json();
+    expect(status.upgrades).toEqual([{ itemKey: "sword_rusty", tier: 10, raised: 4 }]);
+  });
+
+  it("has a price and a chance for every try, never easier than the one before", () => {
+    for (const list of [FORGE_RULES.costs, FORGE_RULES.dust, FORGE_RULES.chances]) expect(list).toHaveLength(FORGE_RULES.maxTier);
+    FORGE_RULES.chances.forEach((chance, i) => expect(chance).toBeLessThanOrEqual(FORGE_RULES.chances[i - 1] ?? 100));
+  });
+
+  it("adds a tenth of the item for each tier and a quarter for each rarity", () => {
+    expect(forgedValue(40, undefined)).toBe(40);
+    expect(forgedValue(40, { tier: 5, raised: 0 })).toBe(60);
+    expect(forgedValue(40, { tier: 10, raised: 2 })).toBe(100);
+    expect(forgedValue(1, { tier: 1, raised: 0 })).toBe(2);
+    expect(forgedValue(0, { tier: 10, raised: 4 })).toBe(0);
   });
 
   it("turns bag items into dust, spends it on every try and records what was destroyed", async () => {

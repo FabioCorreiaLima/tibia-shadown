@@ -497,6 +497,7 @@ O `main.gd` instancia o HUD automaticamente ao carregar a cena principal (`_setu
 - **Itens:** `items/data/items.json` traz 107 itens (espadas, machados, clavas, arcos, bestas, lanças, munição, varinhas, bastões, escudos, grimórios, capacetes, armaduras, calças, botas, amuletos, anéis e consumíveis), com nível, vocação, raridade, atributos e durabilidade. A lista e os ícones são gerados por `python3 tools/items/build_items.py`; para criar um item, acrescente uma linha lá. `ItemDatabase` lê o JSON.
 - **Mochila e equipamento:** `PlayerInventory` (autoload) guarda bolsa, equipamento, munição, banco e recompensa diária. Itens de outra vocação ou de nível acima não podem ser equipados. Os atributos equipados entram na caçada (`player.gd` e as habilidades de espada e machado), e a vitória dá espólio.
 - **Travar e desmanchar:** na mochila, um item travado (cadeado) não pode ser largado, desmanchado, vendido nem gasto. Desmanchar destrói o item e dá o pó dele (`dust` em `items.json`), que a forja gasta junto com o ouro (`FORGE_RULES.dust`).
+- **Forja:** vai até +10; no +10 o item pode subir de raridade, até lendário, sem perder o nível. Todos os números (preços, chances e bônus) ficam em `tibia-back-end/src/modules/forge/forge-rules.ts`, e o jogo os recebe em `GET /players/:id/forge`.
 - **Detalhes de um item:** um toque abre, outro fecha. Numa lista, use `ItemInfo.toggle()` (`ui/scripts/item_info.gd`).
 - **Linha de janela:** nunca texto solto. Use `IconCard` (`ui/scripts/icon_card.gd`): `for_item()` (item, com a cor da raridade), `for_player()` (personagem, com a posição ou o cargo) ou `for_art()` (figura de `ArtIcons`, `ui/scripts/art_icons.gd`). Depois `add_text()`, `add_bar()`, `add_price()` e `add_action()`. Opção nova de NPC ganha a figura em `PICTURES` de `npc_window.gd`.
 - **Experiência:** `ExperienceBar` (`ui/scripts/experience_bar.gd`), no topo da cidade e no perfil.
@@ -630,6 +631,10 @@ podem cair. O sorteio já diz qual monstro solta cada item. Monstro novo precisa
 migração com a lista dele. O jogo só mostra o sorteio no chão (`world/arena/stage_loot/`,
 `items/pickups/loot_drop/`); quem põe na mochila é o servidor, no fim da partida,
 conforme as mortes contadas e se o chefão caiu.
+
+O perigo da fase aumenta a chance dos itens de raridade maior, e lendários podem cair
+dos chefões a partir da fase 50 e dos monstros a partir da fase 100 (`LOOT_RULES`, em
+`player-items.service.ts`). A janela de informações mostra as chances no perigo normal.
 
 ### Imagem e informações da fase no portal
 
