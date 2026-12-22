@@ -15,11 +15,9 @@ const ORIGINAL_BACKGROUND: Texture2D = preload("res://ui/art/images/image_login.
 # look: INK is now the light text colour, PEACH the navy panel fill.
 const INK := Color("#F2E4C4")
 const DARK_PANEL := Color(0.07, 0.06, 0.05, 0.94)
-const DARK_BORDER := Color("#A8843E")
 const PEACH := Color("#2C2824")
 const PEACH_CARD := Color("#3A3530")
 const PEACH_CARD_ALT := Color("#3E302A")
-const TERRACOTTA := Color("#8E2E24")
 const SELECTED := Color("#C8963E")
 const GOLD := Color("#E9C46A")
 const GOLD_LINE := Color("#A8843E")

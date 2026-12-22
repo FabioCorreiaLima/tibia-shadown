@@ -222,11 +222,16 @@ func _leave_active_player() -> void:
 	worn_outfit = ""
 	gold_wallet = {}
 	set_bank({})
+	forge_rules = {}
+	wear_rules = {}
+	enchantment_rules = {}
 	set_forge({})
 	set_wear({})
 	set_enchantments({})
 	set_idle_training({})
 	set_daily_boss({})
+	# The bag of who left must not show for who comes next.
+	items_changed.emit({"bag": []})
 	set_gems(-1)
 	set_gold(-1)
 
@@ -370,7 +375,7 @@ func raise_rarity(item_key: String) -> Dictionary:
 # --- Guilds, ranking and market --------------------------------------------
 # The calls live in autoload/api/; these keep the names the game uses.
 ## The market's numbers; replaced by what the server sends.
-var market_rules := {"maxListings": 10, "minPrice": 2, "maxPrice": 100000, "maxQuantity": 100, "feePercent": 5, "days": 7}
+var market_rules := {"maxListings": 10, "minPrice": 2, "maxPrice": 1000000, "maxQuantity": 100, "feePercent": 5, "days": 7}
 var _guild_api := GuildApi.new(self)
 var _ranking_api := RankingApi.new(self)
 var _market_api := MarketApi.new(self)

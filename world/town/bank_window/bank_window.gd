@@ -3,14 +3,18 @@ extends ServiceWindow
 ## Bank window: the banker keeps gold, which earns interest every day.
 
 var _amount: LineEdit
+## What is in the field, which the list builds again after each answer.
+var _typed := ""
 
 
 func open_bank() -> void:
 	ApiClient.set_bank({})
+	_typed = ""
 	_open_service("Bank", "Banco", "Banqueira Odete guarda o seu ouro",
 		"O ouro guardado rende todo dia, à meia-noite de Brasília. Você pode sacar quando quiser.")
+	var list := _list
 	var answer: Dictionary = await ApiClient.refresh_bank()
-	if not is_instance_valid(_list):
+	if list != _list or not is_instance_valid(list):
 		return
 	if not answer.ok:
 		_say(str(answer.error))
@@ -37,6 +41,8 @@ func _fill_list() -> void:
 	_amount.name = "BankAmount"
 	_amount.placeholder_text = "Quanto ouro?"
 	_amount.max_length = 12
+	_amount.text = _typed
+	_amount.text_changed.connect(func(text: String) -> void: _typed = text)
 	_amount.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
 	PixelUI.style_line_edit(_amount)
 	_list.add_child(_amount)
@@ -62,7 +68,9 @@ func _move(button: Button, action: Callable, amount: int, done: String) -> void:
 	if amount <= 0:
 		_say("Escreva quanto ouro, só com números.")
 		return
-	_request(button, action.bind(amount), func(_data: Dictionary) -> String: return done % amount)
+	_request(button, action.bind(amount), func(_data: Dictionary) -> String:
+		_typed = ""
+		return done % amount)
 
 
 ## The number typed; 0 when it isn't one. "1.500" counts as 1500.

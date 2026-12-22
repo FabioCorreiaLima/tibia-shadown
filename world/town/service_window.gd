@@ -41,6 +41,21 @@ func _fill_list() -> void:
 	pass
 
 
+## Reads again from the server what the window shows. `known` tells if there is
+## something to show meanwhile.
+func _load(request: Callable, known: bool) -> void:
+	var list := _list
+	if not known:
+		_show_only(list, LOADING_TEXT)
+	var answer: Dictionary = await request.call()
+	if list != _list or not is_instance_valid(list) or _busy:
+		return
+	if answer.ok:
+		_refresh()
+	elif not known:
+		_show_only(list, "%s Feche e abra de novo." % str(answer.error))
+
+
 ## Asks the server for a service. `on_success` turns its answer into the
 ## sentence the player reads.
 func _request(button: Button, request: Callable, on_success: Callable) -> void:

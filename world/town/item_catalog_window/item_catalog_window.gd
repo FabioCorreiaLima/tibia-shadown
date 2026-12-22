@@ -15,6 +15,7 @@ var _shown := PAGE
 ## Item id -> [{stage, who}] and the same for bosses; empty until the server answers.
 var _monsters := {}
 var _bosses := {}
+var _loading := false
 
 
 func open_catalog() -> void:
@@ -41,13 +42,19 @@ func open_catalog() -> void:
 	_list = _add_list(body, "CatalogList")
 	_refresh()
 	if _monsters.is_empty():
+		_loading = true
 		var answer: Dictionary = await ApiClient.stage_drops()
+		_loading = false
 		if answer.ok and answer.data is Dictionary:
 			read_drops(answer.data)
+			# A card opened meanwhile says the places now.
+			if is_instance_valid(_list):
+				_refresh()
 
 
 ## Turns the server's list of stages into one of items.
 func read_drops(data: Dictionary) -> void:
+	_loading = false
 	_monsters = {}
 	_bosses = {}
 	for stage: Dictionary in data.get("stages", []):
@@ -71,6 +78,8 @@ func sources_text(item_id: String) -> String:
 		lines.append("%s: %s." % [title, ", ".join(places[title])])
 	if _bosses.has(item_id):
 		lines.append("Chefe de %s." % ", ".join(_bosses[item_id]))
+	if _loading:
+		lines.append("Procurando nas caçadas...")
 	if lines.is_empty():
 		return "Sem resposta do servidor sobre onde esse item cai." if _monsters.is_empty() else "Ainda não aparece em lojas nem caçadas."
 	return "Onde conseguir:\n" + "\n".join(lines)

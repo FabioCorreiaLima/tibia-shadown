@@ -14,9 +14,9 @@ import { TOWN_LAYOUT } from "./town-map.js";
 import { WORLD_RULES, type WorldRules } from "./world-rules.js";
 import { WorldRaid, type RaidEnd } from "./world-raid.js";
 
-/** Pays one helper of a finished invasion and wears down their gear; `ref` keeps it to once per invasion. */
+/** Pays one helper of a finished invasion and wears down their gear; `ref` keeps it to once per invasion, null when it was already paid. */
 export type RaidPay = (playerId: number, gold: number, gems: number, ref: string) =>
-  Promise<{ goldBalance: number | null; gemsBalance: number | null; gear?: unknown }>;
+  Promise<{ goldBalance: number | null; gemsBalance: number | null; gear?: unknown } | null>;
 
 export interface WorldDeps {
   stages: StageService;
@@ -262,6 +262,7 @@ export class GameWorld {
     for (const p of end.payouts) {
       try {
         const paid = await this.deps.raidPay(p.playerId, p.gold, p.gems, end.ref);
+        if (!paid) continue;
         this.sessions.get(p.playerId)?.conn.send({ t: "raid_reward", gold: p.gold, gems: p.gems, ...paid });
       } catch (err) {
         // One failed payment must not stop the others.

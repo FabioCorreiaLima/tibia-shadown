@@ -6,6 +6,7 @@ extends ServiceWindow
 func open_repair() -> void:
 	_open_service("Repair", "Conserto", "Ferreira Tália conserta suas armas e armaduras",
 		"Cada caçada e cada invasão gasta 1 uso do que você veste. Em 0, o item só volta a servir depois do conserto.")
+	_load(ApiClient.refresh_wear, not ApiClient.wear_rules.is_empty())
 
 
 ## Worn-down items the character has, worn ones first, each kind once.
@@ -19,6 +20,8 @@ static func worn_down_items() -> Array[String]:
 
 
 func _fill_list() -> void:
+	if ApiClient.wear_rules.is_empty():
+		return
 	var items := worn_down_items()
 	if items.is_empty():
 		_show_only(_list, "Nada para consertar: tudo está inteiro.")

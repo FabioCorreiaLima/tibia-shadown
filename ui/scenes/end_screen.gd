@@ -26,13 +26,14 @@ func _ready() -> void:
 	get_tree().paused = true
 	LegacyMenuLayout.install(self, %PanelContainer, false, 260.0, 470.0).open()
 	continue_button.pressed.connect(ScreenTransition.transition_to_scene.bind(TOWN_SCENE, true))
-	continue_button.grab_focus.call_deferred(true)
+	# Leaving now would stop the tries to record the hunt.
+	continue_button.disabled = true
 	_loot_box = VBoxContainer.new()
 	_loot_box.name = "LootBox"
 	_loot_box.add_theme_constant_override("separation", 4)
 	description_label.add_sibling(_loot_box)
 	# set_defeat() runs right after this node enters the tree, so report on the next frame.
-	_report_run.call_deferred()
+	_record_run.call_deferred()
 
 
 func set_defeat() -> void:
@@ -44,6 +45,12 @@ func set_defeat() -> void:
 
 func play_jingle(defeat: bool = false) -> void:
 	($DefeatStreamPlayer if defeat else $VictoryStreamPlayer).play()
+
+
+func _record_run() -> void:
+	await _report_run()
+	continue_button.disabled = false
+	continue_button.grab_focus()
 
 
 ## Sends the result of this hunt to the server.

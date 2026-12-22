@@ -254,7 +254,7 @@ func _sell(index: int) -> void:
 	var item_name := str(ItemDatabase.get_item(PlayerInventory.bag[index]["id"])["name"])
 	_set_busy(true)
 	var value: int = await PlayerInventory.sell_at(index)
-	_set_busy(false)
+	_busy = false
 	if not is_inside_tree():
 		return
 	if value <= 0 and not PlayerInventory.last_sale_error.is_empty():

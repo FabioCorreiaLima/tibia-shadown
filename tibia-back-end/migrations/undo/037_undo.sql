@@ -5,7 +5,7 @@
 -- from before 037 back at the same time. Then:
 --   delete from api_schema_migrations where name = '037_bank_and_chest_keys.sql';
 insert into home_gold_ledger (player_id, currency, amount, reason, ref, balance_after)
-select id, 'gold', bank_gold, 'bank_withdraw', 'undo-037', balance + bank_gold from home_player where bank_gold > 0;
+select id, 'gold', bank_gold, 'bank_withdraw', 'undo-037:' || extract(epoch from now())::bigint, balance + bank_gold from home_player where bank_gold > 0;
 update home_player set balance = balance + bank_gold where bank_gold > 0;
 alter table home_player drop column if exists bank_gold;
 alter table home_player drop column if exists bank_interest_day;

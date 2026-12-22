@@ -4,6 +4,9 @@ extends RefCounted
 ## The numbers and signals stay on ApiClient, which keeps the public names
 ## and forwards to this file.
 
+## Waits before each try to read the bag again after a change failed.
+const RELOAD_WAITS: Array[float] = [0.0, 2.0, 5.0, 10.0]
+
 var _api: Node
 ## Bag changes on their way, in the order they were made: [action, body].
 var _queue: Array[Array] = []
@@ -57,9 +60,19 @@ func items_action(action: String, body: Dictionary) -> void:
 	_busy = false
 	if not failed.is_empty():
 		_api.sync_failed.emit(str(failed.error))
-		refresh_items()
+		_reload_bag()
 	elif not last.is_empty():
 		apply_items(last)
+
+
+## The bag on screen may no longer match the server's: reads it until it answers.
+func _reload_bag() -> void:
+	var player_id: Variant = _api.active_player.get("id")
+	for wait in RELOAD_WAITS:
+		if wait > 0.0:
+			await _api.get_tree().create_timer(wait).timeout
+		if _api.active_player.get("id") != player_id or (await refresh_items()).ok:
+			return
 
 
 ## Drops the changes not sent yet; they were for a character no longer played.

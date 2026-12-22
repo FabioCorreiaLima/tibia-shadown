@@ -22,6 +22,7 @@ func forge_candidates() -> Array:
 func open_forge() -> void:
 	_open_service("Forge", "Forja", "Ferreira Tália sobe o nível do que você veste",
 		"Cada nível dá %d%% a mais. Se falhar, o item fica como estava, mas o ouro e o pó são gastos. No máximo, a raridade pode subir. Desmanche itens na mochila para ganhar pó." % _bonus_percent())
+	_load(ApiClient.refresh_forge, not ApiClient.forge_rules.is_empty())
 
 
 ## What each level adds, by the server's rule.
@@ -31,7 +32,6 @@ func _bonus_percent() -> int:
 
 func _fill_list() -> void:
 	if ApiClient.forge_rules.is_empty():
-		_show_only(_list, LOADING_TEXT)
 		return
 	var candidates := forge_candidates()
 	var dust := PixelUI.make_label("Seu pó: %d" % ApiClient.dust, 15, PixelUI.GOLD, false)

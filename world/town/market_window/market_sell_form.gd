@@ -30,7 +30,7 @@ func _init(max_quantity: int, rules: Dictionary) -> void:
 	_currency.custom_minimum_size = Vector2(0, 42)
 	add_child(_currency)
 	var min_price := int(rules.get("minPrice", 2))
-	_price = _add_number("MarketPrice", "Preço", min_price, int(rules.get("maxPrice", 100000)), maxi(min_price, STARTING_PRICE))
+	_price = _add_number("MarketPrice", "Preço", min_price, int(rules.get("maxPrice", 1000000)), maxi(min_price, STARTING_PRICE))
 	_payout = PixelUI.make_label("", 14, PixelUI.MUTED_TEXT, true)
 	_payout.name = "MarketPayout"
 	add_child(_payout)
