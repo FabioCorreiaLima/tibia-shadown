@@ -81,6 +81,7 @@ enabled=PackedStringArray()
 
 [gui]
 
+common/default_scroll_deadzone=16
 theme/default_font_antialiasing=0
 theme/default_font_hinting=2
 theme/custom="res://ui/theme/theme.tres"
