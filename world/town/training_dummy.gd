@@ -5,7 +5,6 @@ class_name TrainingDummy
 ## it adds up the damage of the last few seconds.
 
 const WINDOW_SECONDS := 5.0
-const FLOATING_TEXT := preload("res://ui/scenes/floating_text.tscn")
 const WOOD := Color("#6B4A2B")
 
 var _hits: Array = []   # [time, amount]
@@ -137,13 +136,7 @@ func _refresh_total() -> void:
 
 
 func _show_number(amount: float) -> void:
-	var layer := get_tree().get_first_node_in_group(Groups.FOREGROUND_LAYER)
-	if layer == null:
-		return
-	var text := FLOATING_TEXT.instantiate() as Node2D
-	layer.add_child(text)
-	text.global_position = global_position + Vector2(randf_range(-6, 6), -30)
-	text.start("%d" % roundi(amount) if is_equal_approx(amount, roundf(amount)) else "%0.1f" % amount)
+	FloatingText.show_damage(get_tree(), global_position + Vector2(randf_range(-6, 6), -30), amount)
 
 
 func _now() -> float:

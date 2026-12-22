@@ -11,11 +11,9 @@ const MAX_BLOCKED_SHARE := 0.5
 @export var boss_data: BossData
 
 var current_phase_index: int = -1
-var _bar_layer: CanvasLayer
-var _bar: ProgressBar
-var _phase_label: Label
+var _bar: BossBar
 var _facing := "down"
-## Size of the drawn figure on screen (sprite_scale included), set in _apply_size.
+## Size of the drawn figure on screen (sprite_scale included), set in _fit_sprite.
 var figure_size := Vector2.ZERO
 
 
@@ -25,8 +23,13 @@ func _ready() -> void:
 	super._ready()
 	health_changed.connect(_on_life_changed)
 	add_to_group(Groups.BOSS)
-	_apply_size()
-	_build_boss_bar()
+	if boss_data != null:
+		_fit_sprite()
+		_fit_collision()
+		_fit_hurtbox()
+		_bar = BossBar.new(boss_data.display_name, boss_data.title)
+		add_child(_bar)
+		_refresh_bar()
 	_update_boss_phase()
 
 
@@ -51,14 +54,14 @@ func _on_life_changed(_current: float, _maximum: float) -> void:
 	if _is_dead:
 		return
 	_update_boss_phase()
-	_update_boss_bar()
+	_refresh_bar()
 
 
 func _on_defeated() -> void:
 	super._on_defeated()
 	_leave_corpse()
-	if _bar_layer != null:
-		_bar_layer.queue_free()
+	if _bar != null:
+		_bar.queue_free()
 	boss_defeated.emit(self)
 
 
@@ -103,41 +106,46 @@ func _face_target() -> void:
 		_facing = "up" if offset.y < 0.0 else "down"
 
 
-func _apply_size() -> void:
-	if boss_data == null:
-		return
+## Size, tint and place of the drawing: feet on the boss's position and the
+## small life bar just over the head.
+func _fit_sprite() -> void:
 	var visuals := get_node_or_null("Visuals") as Node2D
 	if visuals != null:
 		visuals.scale = Vector2.ONE * boss_data.sprite_scale
-	if character_sprite != null:
-		character_sprite.modulate = boss_data.sprite_tint
-	if character_sprite != null and character_sprite.sprite_frames != null:
-		var idle := _anim_name("idle")
-		var frame := character_sprite.sprite_frames.get_frame_texture(idle, 0) if idle != "" else null
-		if frame != null:
-			# Measure the drawn figure, not the frame: monster sheets leave a
-			# lot of empty space around it (a Tiny RPG orc is 20 px in a
-			# 100 px frame), and the boss is that sheet drawn bigger.
-			var frame_size := frame.get_size()
-			var used := Rect2(Vector2.ZERO, frame_size)
-			var image := frame.get_image()
-			if image != null and image.get_used_rect().size != Vector2i.ZERO:
-				used = Rect2(image.get_used_rect())
-			figure_size = used.size * boss_data.sprite_scale
-			# Feet on the boss's position, health bar just over the head.
-			character_sprite.position.y = -(used.end.y - frame_size.y * 0.5) + 2.0
-			if health_bar != null:
-				health_bar.offset_top = -figure_size.y - 10.0
-				health_bar.offset_bottom = -figure_size.y - 4.0
-	var shape := get_node_or_null("Collision") as CollisionShape2D
-	if shape != null and shape.shape is CircleShape2D:
-		var circle := (shape.shape as CircleShape2D).duplicate() as CircleShape2D
-		var radius := 18.0 * maxf(boss_data.sprite_scale, 1.0)
-		if figure_size.x > 0.0:
-			radius = clampf(figure_size.x * 0.35, 14.0, 40.0)
-		circle.radius = radius
-		shape.shape = circle
-	_fit_hurtbox()
+	if character_sprite == null:
+		return
+	character_sprite.modulate = boss_data.sprite_tint
+	var idle := _anim_name("idle")
+	var frame := character_sprite.sprite_frames.get_frame_texture(idle, 0) if idle != "" else null
+	if frame == null:
+		return
+	var drawn := _drawn_part(frame)
+	figure_size = drawn.size * boss_data.sprite_scale
+	character_sprite.position.y = -(drawn.end.y - frame.get_size().y * 0.5) + 2.0
+	if health_bar != null:
+		health_bar.offset_top = -figure_size.y - 10.0
+		health_bar.offset_bottom = -figure_size.y - 4.0
+
+
+## The part of a frame with a drawing. Monster sheets leave a lot of empty
+## space around it (a Tiny RPG orc is 20 px in a 100 px frame), and the boss
+## is that sheet drawn bigger.
+static func _drawn_part(frame: Texture2D) -> Rect2:
+	var image := frame.get_image()
+	if image != null and image.get_used_rect().has_area():
+		return Rect2(image.get_used_rect())
+	return Rect2(Vector2.ZERO, frame.get_size())
+
+
+## The circle that walks around obstacles.
+func _fit_collision() -> void:
+	var collision := get_node_or_null("Collision") as CollisionShape2D
+	if collision == null or not collision.shape is CircleShape2D:
+		return
+	# The scene's shape is shared by every boss.
+	var circle := collision.shape.duplicate() as CircleShape2D
+	circle.radius = clampf(figure_size.x * 0.35, 14.0, 40.0) if figure_size.x > 0.0 else 18.0 * maxf(boss_data.sprite_scale, 1.0)
+	collision.shape = circle
 
 
 ## The area weapons hit covers the drawn figure.
@@ -151,61 +159,9 @@ func _fit_hurtbox() -> void:
 	hurt_shape.position = Vector2(0.0, -rect.size.y * 0.5)
 
 
-## A wide bar at the top of the screen with the boss name and current phase.
-func _build_boss_bar() -> void:
-	if boss_data == null or not is_inside_tree():
-		return
-	_bar_layer = CanvasLayer.new()
-	_bar_layer.layer = 5
-	_bar_layer.name = "BossBar"
-	var holder := VBoxContainer.new()
-	holder.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	holder.anchor_left = 0.15
-	holder.anchor_right = 0.85
-	holder.offset_left = 0.0
-	holder.offset_right = 0.0
-	holder.offset_top = 152.0  # below the game HUD
-	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.add_theme_constant_override("separation", 2)
-	_bar_layer.add_child(holder)
-	var name_label := Label.new()
-	name_label.text = boss_data.display_name
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.add_theme_color_override("font_color", Color("#F2D27A"))
-	name_label.add_theme_color_override("font_outline_color", Color("#140E16"))
-	name_label.add_theme_constant_override("outline_size", 6)
-	name_label.add_theme_font_size_override("font_size", 18)
-	holder.add_child(name_label)
-	_bar = ProgressBar.new()
-	_bar.custom_minimum_size = Vector2(0, 14)
-	_bar.show_percentage = false
-	_bar.max_value = 1.0
-	var back := StyleBoxFlat.new()
-	back.bg_color = Color("#1E1418")
-	back.border_color = Color("#8A6A3A")
-	back.set_border_width_all(2)
-	back.set_corner_radius_all(3)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color("#B8323A")
-	fill.set_corner_radius_all(2)
-	_bar.add_theme_stylebox_override("background", back)
-	_bar.add_theme_stylebox_override("fill", fill)
-	holder.add_child(_bar)
-	_phase_label = Label.new()
-	_phase_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_phase_label.add_theme_color_override("font_color", Color("#E8D2B0"))
-	_phase_label.add_theme_color_override("font_outline_color", Color("#140E16"))
-	_phase_label.add_theme_constant_override("outline_size", 4)
-	_phase_label.add_theme_font_size_override("font_size", 13)
-	_phase_label.text = boss_data.title
-	holder.add_child(_phase_label)
-	add_child(_bar_layer)
-	_update_boss_bar()
-
-
-func _update_boss_bar() -> void:
+func _refresh_bar() -> void:
 	if _bar != null:
-		_bar.value = current_health / maxf(base_max_health, 1.0)
+		_bar.show_life(current_health / maxf(base_max_health, 1.0))
 
 
 ## The body stays behind for a moment and plays its death animation.
@@ -245,6 +201,6 @@ func _update_boss_phase() -> void:
 	base_movement_multiplier = maxf(phase.movement_multiplier, 0.0)
 	if spell_caster != null and not phase.spells.is_empty():
 		spell_caster.configure(phase.spells, self, Groups.PLAYER, boss_data.aggro_range)
-	if _phase_label != null:
-		_phase_label.text = phase.phase_name if current_phase_index > 0 else boss_data.title
+	if _bar != null:
+		_bar.show_phase(phase.phase_name if current_phase_index > 0 else boss_data.title)
 	phase_changed.emit(current_phase_index, phase)

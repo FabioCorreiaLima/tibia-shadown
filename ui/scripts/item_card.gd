@@ -12,6 +12,14 @@ const PROTECTION := Color("#8FD3F0")
 const ELEMENT := Color("#F0A65E")
 
 
+## What to do while no item is chosen, in place of its detail card.
+static func hint(text: String) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", FantasySkin.card_style(true))
+	card.add_child(PixelUI.make_label(text, 14, PixelUI.MUTED_TEXT, true))
+	return card
+
+
 ## actions: Array of {label, kind ("green"/"red"/"gold"/"navy"), callback, disabled,
 ## price_icon ("gold"/"gem", for a button with a price)}
 static func detail(item_id: String, quantity: int = 1, actions: Array = [], note: String = "") -> PanelContainer:
