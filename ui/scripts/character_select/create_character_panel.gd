@@ -16,6 +16,7 @@ const ERRORS := {
 }
 
 var form: CharacterForm
+var _cancel: Button
 var _confirm: Button
 
 
@@ -52,10 +53,10 @@ func _ready() -> void:
 func _build_buttons() -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
-	var cancel := PixelUI.make_button("Cancelar", Vector2(0, 46))
-	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cancel.pressed.connect(queue_free)
-	row.add_child(cancel)
+	_cancel = PixelUI.make_button("Cancelar", Vector2(0, 46))
+	_cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cancel.pressed.connect(queue_free)
+	row.add_child(_cancel)
 	_confirm = PixelUI.make_button("Criar", Vector2(0, 46), true)
 	_confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_confirm.pressed.connect(submit)
@@ -68,9 +69,12 @@ func submit() -> void:
 	if not problem.is_empty():
 		message.emit(problem, PixelUI.TERRACOTTA)
 		return
+	# No leaving halfway: the list wouldn't learn about the new character.
 	_confirm.disabled = true
+	_cancel.disabled = true
 	var result: Dictionary = await ApiClient.create_player(form.character_name(), form.selected_class, form.server_id())
 	_confirm.disabled = false
+	_cancel.disabled = false
 	if not result.get("ok", false):
 		message.emit(ERRORS.get(int(result.get("status", 0)), str(result.get("error", ""))), PixelUI.TERRACOTTA)
 		return
