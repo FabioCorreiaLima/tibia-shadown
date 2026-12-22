@@ -43,7 +43,7 @@ as cenas, scripts, dados, sprites e animações do mesmo assunto.
 | `entities/npcs/` | Moradores da cidade: `animations/` (SpriteFrames e folhas) e `portraits/` (rosto do diálogo). Quem são e onde ficam está em `world/town/data/hub_layout.json`. |
 | `items/` | `item_database.gd`, `data/items.json` e as figuras separadas em `weapons/`, `equipment/` e `consumables/`; `pickups/` tem o frasco de experiência. |
 | `abilities/` | `base/` (SpellData, SpellCasterComponent, SpellEffect), `spells/` (magias das vocações, `enemies/` e `bosses/`), `scenes/` (efeitos em cena), `talents/`, `upgrades/`, `icons/` e `projectiles/`. |
-| `world/` | `town/` (cidade online, mapa e dados), `arena/` (cena principal de caçada), `stages/` (uma cena por fase, `stage_registry.gd` e `profiles/`), `objects/` (lojas, portas, baú) e `tiles/`. |
+| `world/` | `town/` (cidade online, mapa e dados), `arena/` (cena principal de caçada), `duel_arena/` (luta ao vivo entre dois jogadores), `stages/` (uma cena por fase, `stage_registry.gd` e `profiles/`), `objects/` (lojas, portas, baú) e `tiles/`. |
 | `ui/` | `scenes/` e `scripts/` das telas, `art/` (molduras, botões, fontes e imagens) e `theme/`. |
 | `effects/` | `sprites/`, `scenes/` e `shaders/` de efeitos visuais. |
 | `audio/` | Músicas e sons. |
@@ -365,6 +365,7 @@ godot --headless --path . --audio-driver Dummy --script res://tests/player_compo
 | Login | `ui/scenes/LoginScreen.tscn` | Entrar, criar conta com o primeiro personagem, "Esqueci a senha" e "Lembrar-me" (persistido em `SaveManager`). Ícones em `ui/art/icons/`. A tela (`ui/scripts/login_screen.gd`) cuida do cartão e da troca de cena; cada formulário fica em `ui/scripts/login/`, com a base `LoginForm`. |
 | Seleção de personagem | `ui/scenes/CharacterSelectScreen.tscn` | Lista os personagens da conta (lidos do servidor), entra na cidade com o escolhido ou cria outro. O cartão e o painel "Novo personagem" ficam em `ui/scripts/character_select/`. |
 | Cidade | `world/town/hub_world.tscn` | Praça online com NPCs, portal das fases e a barra de Mochila, Personagem, Talentos e Chat. |
+| Arena | `world/duel_arena/duel_arena.tscn` | Luta ao vivo entre dois jogadores: vida dos dois, relógio, ataque e quatro magias. |
 | Opções | `ui/scenes/options_menu.tscn` | Janela/cheia, volume SFX/Música. |
 | Pausa | `ui/scenes/pause_menu.gd` | Retomar, Opções, Sair para o menu (jogo pausado). |
 | Fim de jogo | `ui/scenes/end_screen.tscn` | Vitória/derrota com jingle e botões Continuar/Sair. |
@@ -560,6 +561,27 @@ um item aumenta esse número.
   a API (`src/modules/wear`); o jogo mostra (`WearApi`, `RepairWindow`, `GearNews`).
 - `tools/content/build_items_migration.py` gera a migração a partir do
   `items.json`; `migrations/undo/008_undo.sql` desfaz tudo à mão.
+
+## Luta ao vivo entre jogadores (arena)
+
+Dois personagens da mesma faixa de nível andam, atacam e usam magias ao vivo por
+até 2 minutos. Entra-se desafiando alguém na cidade ("Lutar na arena") ou pelo
+botão "Procurar adversário" da janela de duelos. Vale os mesmos pontos do
+duelo automático, e quem perde não perde nada.
+
+O servidor manda em tudo; o jogo só diz para onde anda e o que usa, e mostra a resposta.
+
+| Onde | O que faz |
+|---|---|
+| `tibia-back-end/src/realtime/arena-rules.ts` | Todos os números: mapa, tempo, velocidade e as magias de cada vocação. Para equilibrar, mude só aqui: o jogo recebe tudo ao abrir a luta. |
+| `arena-match.ts` | Uma luta: passos, tiros, dano, cura e fim. Não conhece a rede. |
+| `arena-hall.ts` | A fila, as lutas abertas e a volta para a cidade. |
+| `movement.ts` | A conferência de cada passo, a mesma da cidade. |
+| `world/duel_arena/duel_arena.gd` | A cena: junta o jogador, o adversário, os efeitos e a tela. |
+| `world/duel_arena/arena_spells.gd` | Ícone, efeito e som de cada magia, tirados de `abilities/spells/`. |
+| `autoload/network/server_messages.gd` | Lê as mensagens `arena_*`; o `NetworkManager` as entrega por sinais. |
+
+Uma luta em que alguém sai antes de começar, ou em que ninguém acerta ninguém, não conta.
 
 ## Chefões e moradores novos
 

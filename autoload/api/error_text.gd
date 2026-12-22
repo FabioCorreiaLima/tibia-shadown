@@ -82,7 +82,7 @@ const BY_CODE := {
 	"TOO_MANY_ATTEMPTS": "Muitas tentativas. Espere alguns minutos e tente de novo.",
 	"CHAT_TOO_FAST": "Calma, espere um pouco para mandar mais mensagens.",
 	"DUEL_EXPIRED": "Esse convite de duelo não está mais aberto.",
-	"DUEL_NOT_FREE": "Você só pode duelar na cidade, fora do portal.",
+	"DUEL_NOT_FREE": "Você só pode duelar na cidade, fora do portal e de outra luta.",
 	"DUEL_SELF": "Você não pode duelar consigo mesmo.",
 	"DUEL_LEVEL_RANGE": "O duelo vale só entre personagens da mesma faixa de nível.",
 	"DUEL_DAILY_LIMIT": "Seus duelos de hoje acabaram.",

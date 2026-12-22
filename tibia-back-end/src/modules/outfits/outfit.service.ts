@@ -43,7 +43,8 @@ export class OutfitService {
       if (outfit.priceGems > 0 && !(await this.gems.wasPaid(playerId, "outfit", ref))) {
         await this.gems.spend(playerId, outfit.priceGems, "outfit", ref, "This outfit", OWNED);
       }
-      await this.outfits.grant(playerId, key);
+      // Two purchases at once: the second one finds it here, after the first is saved.
+      if (!(await this.outfits.grant(playerId, key))) throw new AppError(OWNED.message, 409, OWNED.code);
       await this.outfits.wear(playerId, key);
     });
     this.onChange(playerId, key);

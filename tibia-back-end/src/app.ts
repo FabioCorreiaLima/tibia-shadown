@@ -121,6 +121,8 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
     })),
     // A ranked duel the challenged character accepted: fought, saved and paid by the duel service.
     fightDuel: s.duels && ((a, b) => s.duels!.fight(a, b)),
+    // The same duels when both fight them by hand, in the arena.
+    arenaDuels: s.duels,
     now: clock,
     log: app.log,
   });

@@ -28,11 +28,18 @@ signal raid_started(count: int)
 signal raid_ended(won: bool)
 signal raid_rewarded(gold: int, gems: int, gear: Dictionary)
 ## Ranked duels: an invite came in, ours went out, an answer or a result arrived.
-signal duel_invited(from_id: int, from_name: String, level: int, seconds: float)
+signal duel_invited(from_id: int, from_name: String, level: int, seconds: float, live: bool)
 signal duel_sent(to_id: int, to_name: String)
 signal duel_declined(by_id: int, by_name: String, reason: String)
 signal duel_cancelled(from_id: int)
 signal duel_finished(duel: Dictionary)
+## The live arena: see the dictionaries of ServerMessages.arena*().
+signal arena_waiting_changed(waiting: bool)
+signal arena_started
+signal arena_state_changed(state: Dictionary)
+signal arena_cast_seen(cast: Dictionary)
+signal arena_life_changed(change: Dictionary)
+signal arena_ended(end: Dictionary)
 ## Someone in the room, or this character, put on another outfit.
 signal outfit_changed(player_id: int, outfit: String)
 
@@ -71,6 +78,10 @@ var chat_log: Array = []
 var raid_view: Dictionary = {}
 ## The character's guild, as the server says; empty while it has none.
 var guild_name := ""
+## The live fight this character is in, as the server opened it; empty outside the arena.
+var arena: Dictionary = {}
+## In the queue for an opponent.
+var arena_waiting := false
 
 var _ws: WebSocketPeer = null
 var _welcomed := false
@@ -110,6 +121,13 @@ var _handlers: Dictionary = {
 	"duel_declined": _on_duel_declined,
 	"duel_cancel": _on_duel_cancel,
 	"duel_result": _on_duel_result,
+	"arena_waiting": _on_arena_waiting,
+	"arena_start": _on_arena_start,
+	"arena_state": _on_arena_state,
+	"arena_cast": _on_arena_cast,
+	"arena_hit": _on_arena_hit,
+	"arena_heal": _on_arena_heal,
+	"arena_end": _on_arena_end,
 	"error": _on_error,
 }
 
@@ -190,6 +208,10 @@ func _close() -> void:
 	_hello_sent = false
 	_last_sent = {}
 	in_stage = ""
+	_set_arena_waiting(false)
+	if not arena.is_empty():
+		arena = {}
+		arena_ended.emit({"lost": true})
 	if not remote_players.is_empty():
 		remote_players.clear()
 		players_changed.emit()
@@ -438,7 +460,7 @@ func _set_raid(view: Dictionary) -> void:
 # Duels
 
 func _on_duel_invited(message: Dictionary) -> void:
-	duel_invited.emit(int(message.get("from", 0)), ServerMessages.text(message, "name"), int(message.get("level", 1)), DUEL_INVITE_SECONDS)
+	duel_invited.emit(int(message.get("from", 0)), ServerMessages.text(message, "name"), int(message.get("level", 1)), DUEL_INVITE_SECONDS, bool(message.get("arena", false)))
 
 
 func _on_duel_sent(message: Dictionary) -> void:
@@ -457,10 +479,66 @@ func _on_duel_result(message: Dictionary) -> void:
 	var duel: Variant = message.get("duel")
 	if not (duel is Dictionary):
 		return
+	_take_duel_gold(duel)
+	duel_finished.emit(duel)
+
+
+## The winner's gold, as the server left it.
+func _take_duel_gold(duel: Dictionary) -> void:
 	var own := int(ApiClient.active_player.get("id", 0)) if ApiClient.has_active_player() else 0
 	if duel.get("goldBalance") != null and own > 0 and int(duel.get("winnerId", 0)) == own:
 		ApiClient.set_gold(int(duel.get("goldBalance", 0)))
-	duel_finished.emit(duel)
+
+
+# The live arena
+
+func _on_arena_waiting(message: Dictionary) -> void:
+	_set_arena_waiting(bool(message.get("waiting", false)))
+
+
+func _set_arena_waiting(waiting: bool) -> void:
+	if waiting != arena_waiting:
+		arena_waiting = waiting
+		arena_waiting_changed.emit(waiting)
+
+
+func _on_arena_start(message: Dictionary) -> void:
+	var opened := ServerMessages.arena(message)
+	if opened.is_empty():
+		_send({"t": "arena_leave"})
+		return
+	arena = opened
+	_last_sent = {}
+	_set_arena_waiting(false)
+	_set_raid({})
+	remote_players.clear()
+	players_changed.emit()
+	arena_started.emit()
+
+
+func _on_arena_state(message: Dictionary) -> void:
+	if not arena.is_empty():
+		arena_state_changed.emit(ServerMessages.arena_state(message, arena))
+
+
+func _on_arena_cast(message: Dictionary) -> void:
+	arena_cast_seen.emit(ServerMessages.arena_cast(message))
+
+
+func _on_arena_hit(message: Dictionary) -> void:
+	arena_life_changed.emit(ServerMessages.arena_life(message, false))
+
+
+func _on_arena_heal(message: Dictionary) -> void:
+	arena_life_changed.emit(ServerMessages.arena_life(message, true))
+
+
+func _on_arena_end(message: Dictionary) -> void:
+	arena = {}
+	_last_sent = {}
+	if message.get("duel") is Dictionary:
+		_take_duel_gold(message["duel"])
+	arena_ended.emit(ServerMessages.arena_end(message))
 
 
 # Errors and answers
@@ -541,10 +619,29 @@ func send_portal_cancel() -> void:
 		_send({"t": "portal_cancel"})
 
 
-## Asks another character in town for a ranked duel.
-func send_duel_invite(player_id: int) -> void:
+## Asks another character in town for a ranked duel: live in the arena, or
+## fought by the server.
+func send_duel_invite(player_id: int, live: bool = false) -> void:
 	if is_online() and in_stage.is_empty() and player_id > 0:
-		_send({"t": "duel_invite", "to": player_id})
+		_send({"t": "duel_invite", "to": player_id, "arena": live})
+
+
+## Enters or leaves the queue for an opponent of the same level range.
+func look_for_opponent(on: bool) -> void:
+	if is_online() and in_stage.is_empty():
+		_send({"t": "arena_look", "on": on})
+
+
+## Casts at the opponent; the server decides if the spell is ready and if it hits.
+func send_arena_cast(spell: String) -> void:
+	if not arena.is_empty():
+		_send({"t": "arena_cast", "spell": spell})
+
+
+## Gives the fight up.
+func leave_arena() -> void:
+	if not arena.is_empty():
+		_send({"t": "arena_leave"})
 
 
 ## Answers a ranked duel invite.

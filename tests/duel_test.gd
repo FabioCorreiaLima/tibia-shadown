@@ -46,7 +46,7 @@ func _check_duels(town: Node) -> void:
 		_fail("o botão deveria dizer Desafiar Teo, diz %s" % town._town_hud.talk_button.text)
 
 	# An invite from the server shows Accept and Decline, and closes when cancelled.
-	net.duel_invited.emit(77, "Teo", 5, 20.0)
+	net.duel_invited.emit(77, "Teo", 5, 20.0, true)
 	await _frames(2)
 	if town.find_child("AcceptDuel", true, false) == null or town.find_child("DeclineDuel", true, false) == null:
 		_fail("o convite deveria mostrar Aceitar e Recusar")
