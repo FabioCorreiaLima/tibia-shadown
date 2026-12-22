@@ -104,13 +104,7 @@ func _make_card(class_id: String) -> PanelContainer:
 	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if player_class != null:
-		var texture := load(player_class.texture_path) as Texture2D
-		if texture != null:
-			var atlas := AtlasTexture.new()
-			atlas.atlas = texture
-			atlas.region = player_class.texture_region if player_class.texture_region.size != Vector2.ZERO \
-				else Rect2(Vector2.ZERO, texture.get_size())
-			portrait.texture = atlas
+		portrait.texture = player_class.portrait()
 	box.add_child(portrait)
 
 	var title := player_class.title if player_class != null else class_id.capitalize()

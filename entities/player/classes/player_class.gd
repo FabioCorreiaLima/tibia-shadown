@@ -14,3 +14,14 @@ class_name PlayerClass
 @export var move_speed: int = 90
 @export var title: String
 @export_multiline var description: String
+
+
+## The class's picture for cards and lists, or null when it has none.
+func portrait() -> Texture2D:
+	var texture := load(texture_path) as Texture2D
+	if texture == null or texture_region.size == Vector2.ZERO:
+		return texture
+	var atlas := AtlasTexture.new()
+	atlas.atlas = texture
+	atlas.region = texture_region
+	return atlas

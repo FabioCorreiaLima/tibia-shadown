@@ -358,7 +358,7 @@ godot --headless --path . --audio-driver Dummy --script res://tests/player_compo
 | Cena | Caminho | Responsabilidade |
 |------|---------|------------------|
 | Login | `ui/scenes/LoginScreen.tscn` | Entrar, criar conta com o primeiro personagem, "Esqueci a senha" e "Lembrar-me" (persistido em `SaveManager`). Ícones em `ui/art/icons/`. A tela (`ui/scripts/login_screen.gd`) cuida do cartão e da troca de cena; cada formulário fica em `ui/scripts/login/`, com a base `LoginForm`. |
-| Seleção de personagem | `ui/scenes/CharacterSelectScreen.tscn` | Escolhe classe/vocação e salva em `selected_character` na raiz da árvore. |
+| Seleção de personagem | `ui/scenes/CharacterSelectScreen.tscn` | Lista os personagens da conta (lidos do servidor), entra na cidade com o escolhido ou cria outro. O cartão e o painel "Novo personagem" ficam em `ui/scripts/character_select/`. |
 | Cidade | `world/town/hub_world.tscn` | Praça online com NPCs, portal das fases e a barra de Mochila, Personagem, Talentos e Chat. |
 | Opções | `ui/scenes/options_menu.tscn` | Janela/cheia, volume SFX/Música. |
 | Pausa | `ui/scenes/pause_menu.gd` | Retomar, Opções, Sair para o menu (jogo pausado). |
@@ -465,11 +465,11 @@ A janela de chat é `world/town/chat_window/`, aberta pelo botão **Chat** da ci
 
 Nova cena `ui/scenes/game_hud.tscn` (CanvasLayer) que reúne em uma única interface o jogo em tempo real:
 
-- Barra de vida (conectada ao `HealthComponent` do player).
-- Barra de mana (do `EntityBase` do player).
-- Barra de XP (do `ExperienceManager`).
-- Cronômetro da arena (do `ArenaTimeManager`).
-- Botão de pausa (abre o `pause_menu.tscn`).
+- `ui/scripts/game_hud/hud_player_panel.gd`: retrato, vida, ataque, defesa, velocidade e magias da fase.
+- `ui/scripts/game_hud/hud_stage_panel.gd`: relógio (vira "Chefe" na vez do chefão), ouro, abates e gemas.
+- `ui/scripts/game_hud/hud_charge_bar.gd`: carga das magias e nível do personagem.
+- `ui/scripts/game_hud/hud_parts.gd`: peças comuns (painel, texto com contorno, ícone com número).
+- Botão de pausa: emite `pause_requested`, e a fase abre o `pause_menu.tscn`.
 
 O `main.gd` instancia o HUD automaticamente ao carregar a cena principal (`_setup_game_hud`). Se o `game_hud_scene` não for atribuído no Inspector, o jogo segue sem o HUD (sem quebrar o fluxo existente).
 

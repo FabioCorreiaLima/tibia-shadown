@@ -112,10 +112,7 @@ func _run() -> void:
 	paused = false
 	await process_frame
 	await process_frame
-	var hud: Node = null
-	for c in current_scene.get_children():
-		if c is CanvasLayer and c.get("health_bar") != null:
-			hud = c
+	var hud := current_scene.get_node_or_null("GameHUD")
 	_check(hud != null, "stage has the HUD")
 	var bar: Node = hud.find_child("SpellBar", true, false) if hud != null else null
 	_check(bar != null and bar.get_child_count() == 2, "spell icons sit in the top panel")

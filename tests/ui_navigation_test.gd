@@ -89,10 +89,7 @@ func _check_game_hud_and_pause() -> void:
 	await _open_scene(GAME)
 	await _frames(5)
 	var game := current_scene
-	var hud: Node = null
-	for child in game.get_children():
-		if child.has_signal("pause_requested") and child is CanvasLayer and child.get("health_bar") != null:
-			hud = child
+	var hud := game.get_node_or_null("GameHUD")
 	if hud == null:
 		_failures.append("HUD de vida e mana não aparece na partida")
 		return
