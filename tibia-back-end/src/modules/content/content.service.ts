@@ -1,22 +1,35 @@
 import { POINTS_PER_LEVELS } from "../game-state/talent-tree.js";
+import { dictionary } from "../../shared/dictionary.js";
+import { TtlCache } from "../../shared/ttl-cache.js";
 import type { ContentRepository, ContentVocation, GameContent } from "./content.repository.js";
+
+/** A change made on the site shows in the game this long after, at most. */
+const VERSION_TTL_MS = 10_000;
 
 /**
  * Builds the content the game downloads. The answer is kept in memory per
- * version, so many players opening the game do not each read every table.
+ * version, so many players opening the game do not each read every table. The
+ * version is asked again after VERSION_TTL_MS: one purchase needs it several times.
  */
 export class ContentService {
-  private cached: GameContent | null = null;
+  private readonly versions: TtlCache<number>;
+  /** By version, and only the latest: a new version takes the place of the old one. */
+  private readonly built = new TtlCache<GameContent>(Infinity, undefined, 1);
 
-  constructor(private readonly content: ContentRepository) {}
+  constructor(private readonly content: ContentRepository, now: () => number = Date.now) {
+    this.versions = new TtlCache(VERSION_TTL_MS, now);
+  }
 
   version(): Promise<number> {
-    return this.content.version();
+    return this.versions.get("version", () => this.content.version());
   }
 
   async get(): Promise<GameContent> {
-    const version = await this.content.version();
-    if (this.cached && this.cached.version === version) return this.cached;
+    const version = await this.version();
+    return this.built.get(String(version), () => this.build(version));
+  }
+
+  private async build(version: number): Promise<GameContent> {
     const [items, merchants, vocations, spells, tree, talents] = await Promise.all([
       this.content.items(),
       this.content.merchants(),
@@ -29,15 +42,14 @@ export class ContentService {
     const withSpells: Record<string, ContentVocation> = {};
     for (const [key, vocation] of vocations) withSpells[key] = { ...vocation, spells: [] };
     for (const [key, spell] of spells) withSpells[spell.vocation]?.spells.push(key);
-    this.cached = {
+    return {
       version,
-      items: Object.fromEntries(items),
-      merchants: Object.fromEntries(merchants),
+      items: dictionary(items),
+      merchants: dictionary(merchants),
       vocations: withSpells,
-      spells: Object.fromEntries(spells),
+      spells: dictionary(spells),
       // Before migration 009 there is no tree row: the server's own numbers stand in.
       talents: { ...(tree ?? { columns: 5, rows: 5, points_per_levels: POINTS_PER_LEVELS }), nodes: talents },
     };
-    return this.cached;
   }
 }

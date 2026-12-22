@@ -39,7 +39,7 @@ banco remoto. Sem conexão, a tela de entrada avisa e não deixa jogar.
 src/
   config/env.ts            variáveis de ambiente validadas com zod
   database/                pool do pg, transações (UnitOfWork) e migrações
-  shared/                  erros, autenticação, paginação, hash de senha do Django
+  shared/                  erros, autenticação, paginação, campos comuns, cache, hash de senha do Django
   modules/<módulo>/
     *.repository.ts        contrato (interface) e tipos do módulo
     *.pg-repository.ts     implementação com SQL parametrizado
@@ -278,6 +278,7 @@ que se roda à mão.
 | 037 | banco com rendimento (`home_player.bank_gold` e `bank_interest_day`) e as 3 chaves dos baús em `home_item` |
 | 038 | a raridade passa a ser de cada peça: coluna `rarity` em `home_inventoryitem`, `home_equipmentitem` e `home_marketitem` |
 | 039 | as chaves dos baús de madeira, ferro e platina em `home_item` |
+| 040 | só índices: consultas mais rápidas, e nome de personagem, nome de guilda e e-mail que não repetem nem trocando maiúsculas |
 
 ### Render com o Blueprint (recomendado)
 
@@ -365,9 +366,26 @@ docker run --env-file .env -p 3333:3333 tibia-back-end
 - Todo SQL usa parâmetros (`$1`, `$2`), nunca texto colado, contra SQL injection.
 - Cabeçalhos de segurança (helmet), CORS configurável, limite de 512 KB por
   requisição e de 256 KB por save.
+- A API não usa cookies: o login é só o token no cabeçalho `Authorization`, então outro
+  site aberto no navegador não consegue agir pela conta do jogador.
 - Os logs escondem senhas e tokens; erros internos não mostram detalhes ao cliente.
 - Em produção a API recusa subir com `JWT_SECRET` curto ou banco sem `sslmode=require`.
 - Contas desativadas ou banidas (`is_active`, `ban_until`) não entram.
+
+### O que fica guardado (cache)
+
+| O quê | Onde | Por quanto tempo |
+|---|---|---|
+| versão do conteúdo do jogo | memória do servidor | 10 s |
+| conteúdo (itens, magias, lojas) | memória do servidor; no navegador com ETag | até a versão mudar |
+| lista de fases / o que cada uma solta | memória do servidor e navegador | 1 min / 5 min |
+| baús e vocações | navegador | 5 min |
+| classificação | memória do servidor | 15 s |
+| tabela de duelos | memória do servidor | 30 s, ou até o próximo duelo |
+| login conferido | memória do servidor | 30 s |
+
+Tudo o que é de um jogador vai com `Cache-Control: no-store`. Na memória use `TtlCache`
+(`src/shared/ttl-cache.ts`); no navegador, `publicFor` (`src/shared/http/cache.ts`).
 
 ### Pontos em aberto
 
@@ -378,7 +396,3 @@ docker run --env-file .env -p 3333:3333 tibia-back-end
   Cloudflare, ponha em `TRUST_PROXY` o número de proxies em vez de `true`.
 - Os limites por e-mail ficam na memória: zeram quando o servidor reinicia e não
   são divididos entre cópias. O mundo online também é de um processo só.
-- Mudanças que ajudariam no banco e dependem do sim do Fabio: índice único em
-  `lower(email)` e `lower(name)` (hoje quem garante isso é a API), e índices em
-  `home_pvpcombatlog(timestamp)`, `home_marketitem(created_at)` e
-  `home_player(level desc, experience desc, id)` para quando houver muita gente.

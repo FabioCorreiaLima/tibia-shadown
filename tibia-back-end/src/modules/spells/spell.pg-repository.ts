@@ -1,5 +1,6 @@
 import type { Queryable } from "../../database/pool.js";
 import type { PlayerSpell, Spell, SpellRepository } from "./spell.repository.js";
+import { containing } from "../../shared/text.js";
 
 const COLUMNS = `s.id, s.name, s.spell_words, s.image, s."group", s.vocation, s.level, s.mana, s.price, s.prem, s.heal_min, s.heal_max`;
 
@@ -19,7 +20,7 @@ export class PgSpellRepository implements SpellRepository {
 
   async list(vocation?: string): Promise<Spell[]> {
     const { rows } = vocation
-      ? await this.db.query<SpellRow>(`select ${COLUMNS} from home_spells s where s.status = true and s.vocation ilike $1 order by s.level, s.name`, [`%${vocation}%`])
+      ? await this.db.query<SpellRow>(`select ${COLUMNS} from home_spells s where s.status = true and s.vocation ilike $1 order by s.level, s.name`, [containing(vocation)])
       : await this.db.query<SpellRow>(`select ${COLUMNS} from home_spells s where s.status = true order by s.level, s.name`);
     return rows.map(toSpell);
   }

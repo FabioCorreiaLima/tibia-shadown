@@ -228,6 +228,20 @@ difícil de achar e quanto custa consertar. Desfazer: `migrations/undo/038_undo.
 chave_de_ferro e chave_de_platina. São 6 baús, um por faixa de nível dos itens; as chaves de bronze,
 prata e ouro não mudam no banco. Nenhuma linha existente muda. Desfazer: `migrations/undo/039_undo.sql`.
 
+**Migração 040** (índices): nenhuma coluna ou linha muda. Todos os índices dela se chamam `api_home_*`.
+
+- `lower(name)` em `home_player` e `home_guild` e `lower(email)` em `home_customuser`, únicos: "Ana" e
+  "ana" não podem existir juntos, nem criados pelo site. Se algum par já existir, a migração não
+  renomeia ninguém: faz o índice sem a regra e avisa no log do deploy; a API continua recusando.
+- `home_player (level desc, experience desc, id)`: classificação.
+- `home_marketitem (created_at desc, id desc)`: mercado.
+- `home_pvpcombatlog (timestamp)`, `(attacker_id, timestamp desc)` e `(defender_id, timestamp desc)`: duelos.
+- Um por coluna de ligação, só onde faltar (o site pode já ter): dono do personagem, da mochila, do
+  equipamento, dos favoritos, das ofertas, das partidas, dos membros de guilda, dos monstros da fase e do
+  que cada monstro solta, e as 10 colunas de `home_equipment`.
+
+Desfazer: `migrations/undo/040_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).

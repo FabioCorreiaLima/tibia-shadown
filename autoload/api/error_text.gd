@@ -53,6 +53,8 @@ const BY_CODE := {
 	"ENCHANTMENT_FULL": "Esse encantamento ainda está com todos os usos.",
 	"ITEM_BROKEN": "Esse item está com 0 usos. Conserte na Ferreira Tália.",
 	"NOTHING_TO_REPAIR": "Não há nada para consertar.",
+	"NAME_TAKEN": "Esse nome de personagem já está em uso.",
+	"EMAIL_TAKEN": "Esse e-mail já tem uma conta. Entre com ele ou use outro.",
 	"CONFLICT": "Isso já existe. Escolha outro nome ou e-mail.",
 	"OUTFIT_OWNED": "Esse traje já é seu.",
 	"OUTFIT_NOT_OWNED": "Compre esse traje antes de vestir.",

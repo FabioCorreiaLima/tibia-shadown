@@ -1,3 +1,5 @@
+import type { Quality } from "../modules/inventory/item-quality.js";
+
 /**
  * The bonus_* columns the bag, gear and market tables of the site require. The
  * game uses attack and defense, for the better pieces (see item-quality.ts);
@@ -17,3 +19,13 @@ export const PIECE_COLUMNS = ["rarity", "bonus_equipment_attack", "bonus_equipme
 export function pieceValues(rarity: string, attack: string, defense: string): string {
   return [rarity, attack, defense, ...UNUSED.map(() => "0")].join(", ");
 }
+
+/** The quality of a piece as `pieceQuality` reads it, from the table with this alias. */
+export const qualityColumns = (alias: string) =>
+  `${alias}.rarity, ${alias}.bonus_equipment_attack as attack, ${alias}.bonus_equipment_defense as defense`;
+
+export interface QualityRow { rarity: Quality["rarity"] | null; attack: number; defense: number }
+
+/** A row without a rarity is an ordinary piece. */
+export const pieceQuality = (r: QualityRow): Quality | undefined =>
+  (r.rarity ? { rarity: r.rarity, attack: r.attack, defense: r.defense } : undefined);

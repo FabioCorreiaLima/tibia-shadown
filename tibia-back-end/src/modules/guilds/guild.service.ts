@@ -1,5 +1,6 @@
 import type { UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
+import { tidyName } from "../../shared/text.js";
 import type { GemService } from "../gems/gem.service.js";
 import type { PlayerService } from "../players/player.service.js";
 import type { Player } from "../players/player.types.js";
@@ -50,7 +51,7 @@ export class GuildService {
 
   async create(accountId: number, playerId: number, rawName: string, rawDescription: string) {
     const player = await this.players.getOwned(accountId, playerId);
-    const name = rawName.trim().replace(/\s+/g, " ");
+    const name = tidyName(rawName);
     const description = rawDescription.trim().slice(0, GUILD_RULES.descriptionMax);
     if (name.length < GUILD_RULES.nameMin || name.length > GUILD_RULES.nameMax || !NAME.test(name)) {
       throw new AppError("The guild name must have 3 to 20 letters, numbers or spaces", 422, "GUILD_NAME_INVALID");

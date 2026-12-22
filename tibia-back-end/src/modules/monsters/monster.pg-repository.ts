@@ -1,6 +1,7 @@
 import type { Queryable } from "../../database/pool.js";
 import { offsetOf, type Page } from "../../shared/http/pagination.js";
 import type { LootEntry, Monster, MonsterDetails, MonsterFilter, MonsterRepository } from "./monster.repository.js";
+import { containing } from "../../shared/text.js";
 
 interface MonsterRow {
   id: number; name: string; health: number; attack: number | null; defense: number | null;
@@ -22,7 +23,7 @@ export class PgMonsterRepository implements MonsterRepository {
     const params: unknown[] = [];
     let where = "status = true";
     if (filter.search) {
-      params.push(`%${filter.search}%`);
+      params.push(containing(filter.search));
       where += ` and name ilike $1`;
     }
     const total = await this.db.query<{ n: number }>(`select count(*)::int as n from home_monster where ${where}`, params);

@@ -1,6 +1,6 @@
 import type { FastifyError, FastifyReply, FastifyRequest } from "fastify";
 import { ZodError } from "zod";
-import { AppError } from "../errors.js";
+import { AppError, emailTaken, nameTaken } from "../errors.js";
 
 const DATABASE_ERRORS: Record<string, { status: number; code: string; message: string }> = {
   // unique_violation and foreign_key_violation
@@ -11,7 +11,18 @@ const DATABASE_ERRORS: Record<string, { status: number; code: string; message: s
   "23503": { status: 422, code: "UNKNOWN_REFERENCE", message: "Something this names does not exist" },
 };
 
-export function errorHandler(error: FastifyError | Error, request: FastifyRequest, reply: FastifyReply) {
+/** Two sign-ups at the same instant both find the name free; the table's unique index lets one in and names what repeated. */
+function takenBy(error: { code?: string; table?: string; constraint?: string }): AppError | null {
+  if (error.code !== "23505") return null;
+  if (error.table === "home_customuser" && error.constraint?.includes("email")) return emailTaken();
+  if (error.table === "home_player" && error.constraint?.includes("name")) return nameTaken();
+  return null;
+}
+
+export function errorHandler(raw: FastifyError | Error, request: FastifyRequest, reply: FastifyReply) {
+  const error = takenBy(raw as { code?: string }) ?? raw;
+  // Even on a route whose answers a browser may keep.
+  reply.header("cache-control", "no-store");
   if (error instanceof AppError) {
     return reply.status(error.statusCode).send({ error: error.code, message: error.message });
   }

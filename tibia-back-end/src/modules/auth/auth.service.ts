@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { UnitOfWork } from "../../database/unit-of-work.js";
-import { ConflictError, ForbiddenError, UnauthorizedError } from "../../shared/errors.js";
+import { emailTaken, ForbiddenError, UnauthorizedError } from "../../shared/errors.js";
 import type { PasswordHasher } from "../../shared/security/django-password.js";
 import type { Session, UserRecord } from "./auth.types.js";
 import type { UserRepository } from "./user.repository.js";
@@ -58,7 +58,7 @@ export class AuthService {
    */
   async registerWith<T>(input: RegisterInput, withAccount?: WithNewAccount<T>): Promise<SignedIn & { extra?: T }> {
     if (await this.users.findByEmail(input.email)) {
-      throw new ConflictError("This email already has an account");
+      throw emailTaken();
     }
     const passwordHash = await this.hasher.hash(input.password);
     const { userId, accountId, extra } = await this.uow.run(async () => {

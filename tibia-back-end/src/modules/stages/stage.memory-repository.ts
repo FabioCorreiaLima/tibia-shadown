@@ -39,10 +39,6 @@ export class InMemoryStageRepository implements StageRepository, Snapshottable {
     return [...this.stages].sort((a, b) => a.sortOrder - b.sortOrder);
   }
 
-  async findById(id: string): Promise<Stage | null> {
-    return this.stages.find((s) => s.id === id) ?? null;
-  }
-
   async listProgress(playerId: number): Promise<StageProgress[]> {
     return [...this.progress.entries()].filter(([k]) => k.startsWith(`${playerId}:`)).map(([, v]) => v);
   }

@@ -29,7 +29,7 @@ export class EnchantmentService {
    */
   async apply(accountId: number, playerId: number, kind: string) {
     await this.players.getOwned(accountId, playerId);
-    if (!(kind in ENCHANTMENT_RULES.kinds)) throw new AppError("Unknown enchantment", 404, "ENCHANTMENT_NOT_FOUND");
+    if (!Object.hasOwn(ENCHANTMENT_RULES.kinds, kind)) throw new AppError("Unknown enchantment", 404, "ENCHANTMENT_NOT_FOUND");
     const rule = ENCHANTMENT_RULES.kinds[kind as EnchantmentKind];
 
     const carried = await this.items.load(playerId);

@@ -82,11 +82,6 @@ export class PgStageRepository implements StageRepository {
     return rows.map(toStage);
   }
 
-  async findById(id: string): Promise<Stage | null> {
-    const { rows } = await this.db.query<StageRow>(`${SELECT_STAGE} and game_key = $1`, [id]);
-    return rows[0] ? toStage(rows[0]) : null;
-  }
-
   async listProgress(playerId: number): Promise<StageProgress[]> {
     const { rows } = await this.db.query<ProgressRow>(
       `${SELECT_PROGRESS} where g.player_id = $1 group by l.game_key order by l.game_key`, [playerId],
@@ -125,13 +120,14 @@ export class PgStageRepository implements StageRepository {
     const { rows } = await this.db.query<{
       player_id: number; name: string; level: number; best_score: number; best_time_seconds: number | null;
     }>(
-      `select p.id as player_id, p.name, p.level, max(g.score) as best_score,
-              min(g.time_combat) filter (where g.status_combat = 'victory') as best_time_seconds
-         from home_pvecombatlog g
-         join home_location l on l.id = g.location_id
-         join home_player p on p.id = g.player_id
-        where l.game_key = $1 group by p.id
-        order by best_score desc, best_time_seconds asc nulls last limit $2`,
+      `select p.id as player_id, p.name, p.level, best.best_score, best.best_time_seconds
+         from (select g.player_id, max(g.score) as best_score,
+                      min(g.time_combat) filter (where g.status_combat = 'victory') as best_time_seconds
+                 from home_pvecombatlog g join home_location l on l.id = g.location_id
+                where l.game_key = $1 group by g.player_id
+                order by best_score desc, best_time_seconds asc nulls last, g.player_id limit $2) best
+         join home_player p on p.id = best.player_id
+        order by best.best_score desc, best.best_time_seconds asc nulls last, p.id`,
       [stageId, limit],
     );
     return rows.map((r) => ({

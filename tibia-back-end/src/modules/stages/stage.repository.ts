@@ -62,7 +62,6 @@ export interface StageRepository {
   /** Reads an open run without ending it. */
   findRun(id: string): Promise<OpenStageRun | null>;
   list(): Promise<Stage[]>;
-  findById(id: string): Promise<Stage | null>;
   listProgress(playerId: number): Promise<StageProgress[]>;
   /** Writes a finished run, with the danger level it was played at, and returns the updated record. */
   recordRun(playerId: number, stageId: string, result: StageRunResult, danger: number): Promise<StageProgress>;

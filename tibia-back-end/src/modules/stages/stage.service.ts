@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError, NotFoundError } from "../../shared/errors.js";
 import { consoleLog, type Log } from "../../shared/log.js";
+import { TtlCache } from "../../shared/ttl-cache.js";
 import type { DailyBossService } from "../daily-boss/daily-boss.service.js";
 import type { DailyCreatureService } from "../daily-creature/daily-creature.service.js";
 import type { DailyTaskService } from "../daily-tasks/daily-task.service.js";
@@ -16,7 +17,7 @@ import type { WearService } from "../wear/wear.service.js";
 import { LootPlans } from "./loot-plans.js";
 import { EXPERIENCE_RULES, runExperience } from "./run-experience.js";
 import { HUNT_SECONDS, RUN_TTL_MS, settleRun } from "./stage-run.js";
-import type { OpenStageRun, StageRepository } from "./stage.repository.js";
+import type { OpenStageRun, Stage, StageRepository } from "./stage.repository.js";
 
 /**
  * Danger levels: after clearing a stage at one level, the next one opens.
@@ -31,6 +32,8 @@ export const DANGER_RULES = {
   gemsPerLevel: 2,
 } as const;
 
+/** Stages and their drops only change by hand, on the site or in a migration. */
+const STAGES_TTL_MS = 60_000;
 const DROPS_TTL_MS = 5 * 60_000;
 
 export interface StageDeps {
@@ -66,13 +69,16 @@ export class StageService {
   private readonly plans = new LootPlans();
   /** The run each character has open from the online world. */
   private readonly onlineRuns = new Map<number, string>();
-  private allDrops: { at: number; stages: ReturnType<StageService["readDrops"]> } | null = null;
+  private readonly allStages: TtlCache<Stage[]>;
+  private readonly allDrops: TtlCache<Awaited<ReturnType<StageService["readDrops"]>>>;
 
   constructor(private readonly deps: StageDeps) {
     this.stages = deps.stages;
     this.players = deps.players;
     this.now = deps.now ?? Date.now;
     this.log = deps.log ?? consoleLog;
+    this.allStages = new TtlCache(STAGES_TTL_MS, this.now);
+    this.allDrops = new TtlCache(DROPS_TTL_MS, this.now);
   }
 
   /**
@@ -192,8 +198,8 @@ export class StageService {
     }
   }
 
-  list() {
-    return this.stages.list();
+  list(): Promise<Stage[]> {
+    return this.allStages.get("all", () => this.stages.list());
   }
 
   /** What the portal shows before the trip: how long the hunt is, what it pays and what can drop. */
@@ -212,17 +218,13 @@ export class StageService {
   }
 
   /** Who drops what in every stage, for the item catalogue of the game. Kept for a while: it reads every list. */
-  async drops() {
-    if (!this.allDrops || this.now() - this.allDrops.at > DROPS_TTL_MS) {
-      this.allDrops = { at: this.now(), stages: this.readDrops() };
-      this.allDrops.stages.catch(() => { this.allDrops = null; });
-    }
-    return this.allDrops.stages;
+  drops() {
+    return this.allDrops.get("all", () => this.readDrops());
   }
 
   private async readDrops() {
     const stages = [];
-    for (const stage of await this.stages.list()) {
+    for (const stage of await this.list()) {
       if (!stage.available) continue;
       const { monsters, boss } = await this.deps.items.possibleLoot(stage);
       stages.push({
@@ -248,7 +250,7 @@ export class StageService {
   async dangerLevels(accountId: number, playerId: number) {
     const player = await this.players.getOwned(accountId, playerId);
     const cleared = new Map((await this.stages.listDanger(playerId)).map((d) => [d.stageId, d.bestCleared]));
-    const items = (await this.stages.list()).map((s) => {
+    const items = (await this.list()).map((s) => {
       const bestCleared = cleared.get(s.id) ?? -1;
       return { stageId: s.id, bestCleared, unlocked: player.isGm ? DANGER_RULES.maxLevel : Math.min(DANGER_RULES.maxLevel, bestCleared + 1) };
     });
@@ -284,7 +286,7 @@ export class StageService {
   }
 
   private async requireStage(stageId: string) {
-    const stage = await this.stages.findById(stageId);
+    const stage = (await this.list()).find((s) => s.id === stageId);
     if (!stage) throw new NotFoundError("Stage");
     return stage;
   }
