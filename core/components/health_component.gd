@@ -12,6 +12,8 @@ var current_health: float
 ## When on, reaching zero health sends downed and waits for revive() or
 ## finish_death() instead of removing the owner at once.
 var hold_death := false
+## When on, nothing takes life away (a GM testing a stage); healing still works.
+var invulnerable := false
 var _down := false
 var _parent_entity: Node = null
 
@@ -38,6 +40,8 @@ static func hit(target: Node, amount: float) -> bool:
 
 
 func damage(damage_amount: float) -> void:
+	if invulnerable and damage_amount > 0.0:
+		return
 	current_health = clamp(current_health - damage_amount, 0, max_health)
 	health_changed.emit()
 	if damage_amount > 0:

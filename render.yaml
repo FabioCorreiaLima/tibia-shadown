@@ -37,3 +37,6 @@ services:
         sync: false
       - key: MAIL_FROM
         sync: false
+      # E-mails of the GM test accounts, separated by commas. Never written here.
+      - key: GM_EMAILS
+        sync: false

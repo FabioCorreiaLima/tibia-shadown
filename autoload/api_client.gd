@@ -115,6 +115,11 @@ func has_active_player() -> bool:
 	return is_logged_in() and active_player.has("id")
 
 
+## The server says who is a game master (GM): an account that tests the game.
+func is_gm() -> bool:
+	return has_active_player() and active_player.get("isGm") == true
+
+
 # --- Account ---------------------------------------------------------------
 
 var _account_api := AccountApi.new(self)

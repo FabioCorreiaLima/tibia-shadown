@@ -147,6 +147,17 @@ duas variáveis, em produção a rota responde 503 e o jogo avisa que a
 recuperação ainda não está ligada; em desenvolvimento o código aparece no
 console do servidor.
 
+## Conta de GM (testes)
+
+`GM_EMAILS` lista os e-mails das contas que testam o jogo, separados por vírgula. Fica só
+nas variáveis do servidor (no Render, em **Environment**), nunca no repositório. Crie a conta
+no jogo primeiro e depois ponha o e-mail na lista: o cadastro não confere o e-mail.
+
+Os personagens dessa conta jogam no nível 200, com todas as fases e níveis de perigo
+abertos, não perdem vida e batem 10 vezes mais forte. O nível 200 é emprestado: a linha em
+`home_player` guarda o nível real, que não sobe nos testes. Tirar o e-mail da lista desfaz
+tudo. Regras em `src/modules/players/gm.ts`.
+
 ## Mundo online (/ws)
 
 Todos os jogadores se conectam ao mesmo servidor pela internet. A conexão é um
