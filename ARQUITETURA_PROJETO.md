@@ -438,6 +438,7 @@ Botões, textos, painéis, abas e busca saem de `ui/scripts/pixel_ui.gd`, e os �
 | `ListAndDetail` | Lista com o cartão do que foi escolhido: embaixo em pé, ao lado deitado. |
 | `TapCard` | Cartão clicável por toque, mouse e teclado. |
 | `Toasts` | Avisos curtos que somem: `Toasts.say(self, "texto", cor)`. |
+| `UpdateNotice` | Botão "Versão nova! Toque para atualizar", só na cidade e no login. A página do site descobre a versão (`tools/web/cache_bust.py`). |
 | `ConfirmDialog` | Pergunta antes do que não tem volta (largar item, sair da guilda). |
 
 ### Balanceamento de magias
