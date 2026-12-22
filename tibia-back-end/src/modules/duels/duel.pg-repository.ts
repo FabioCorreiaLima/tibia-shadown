@@ -1,6 +1,36 @@
 import type { Queryable } from "../../database/pool.js";
 import { DUEL_POINTS, type DuelHistoryEntry, type DuelRecord, type DuelRepository, type DuelStanding } from "./duel.repository.js";
 
+interface StandingRow {
+  position: number; id: number; name: string; level: number; vocation: string | null; wins: number; losses: number; draws: number;
+}
+
+/** The season table: $1 and $2 are its first moment and the next season's, $3 and $4 the points of a win and a draw. */
+const RANKED = `with sides as (
+    select attacker_id as player_id,
+           (winner = 1)::int as win, (winner = 2)::int as loss, (winner is null)::int as draw
+      from home_pvpcombatlog where timestamp >= $1 and timestamp < $2
+    union all
+    select defender_id,
+           (winner = 2)::int, (winner = 1)::int, (winner is null)::int
+      from home_pvpcombatlog where timestamp >= $1 and timestamp < $2
+  ), totals as (
+    select player_id, coalesce(sum(win), 0)::int as wins, coalesce(sum(loss), 0)::int as losses, sum(draw)::int as draws
+      from sides group by player_id
+  ), ranked as (
+    select row_number() over (order by (t.wins * $3::int + t.draws * $4::int) desc, t.wins desc, t.losses asc, p.id asc)::int as position,
+           p.id, p.name, p.level, v.name as vocation, t.wins, t.losses, t.draws
+      from totals t
+      join home_player p on p.id = t.player_id
+      left join home_vocation v on v.id = p.vocation_id
+  )`;
+
+const toStanding = (r: StandingRow): DuelStanding => ({
+  playerId: r.id, name: r.name, level: r.level, vocation: r.vocation,
+  wins: r.wins, losses: r.losses, draws: r.draws,
+  points: r.wins * DUEL_POINTS.win + r.draws * DUEL_POINTS.draw,
+});
+
 /**
  * Ranked duels in home_pvpcombatlog. `winner` is 1 for the challenger
  * (attacker_id), 2 for the challenged character (defender_id), null for a draw.
@@ -70,34 +100,15 @@ export class PgDuelRepository implements DuelRepository {
   }
 
   async standings(from: Date, to: Date, limit: number): Promise<DuelStanding[]> {
-    const { rows } = await this.db.query<{
-      id: string; name: string; level: number; vocation: string | null; wins: number; losses: number; draws: number;
-    }>(
-      `with sides as (
-         select attacker_id as player_id,
-                (winner = 1)::int as win, (winner = 2)::int as loss, (winner is null)::int as draw
-           from home_pvpcombatlog where timestamp >= $1 and timestamp < $2
-         union all
-         select defender_id,
-                (winner = 2)::int, (winner = 1)::int, (winner is null)::int
-           from home_pvpcombatlog where timestamp >= $1 and timestamp < $2
-       ), totals as (
-         select player_id, sum(win)::int as wins, sum(loss)::int as losses, sum(draw)::int as draws
-           from sides group by player_id
-       )
-       select p.id, p.name, p.level, v.name as vocation, t.wins, t.losses, t.draws
-         from totals t
-         join home_player p on p.id = t.player_id
-         left join home_vocation v on v.id = p.vocation_id
-        order by (t.wins * $3 + t.draws * $4) desc, t.wins desc, t.losses asc, p.id asc
-        limit $5`,
-      [from, to, DUEL_POINTS.win, DUEL_POINTS.draw, limit],
-    );
-    return rows.map((r) => ({
-      playerId: Number(r.id), name: r.name, level: r.level, vocation: r.vocation,
-      wins: r.wins, losses: r.losses, draws: r.draws,
-      points: r.wins * DUEL_POINTS.win + r.draws * DUEL_POINTS.draw,
-    }));
+    const { rows } = await this.db.query<StandingRow>(
+      `${RANKED} select * from ranked order by position limit $5`, [from, to, DUEL_POINTS.win, DUEL_POINTS.draw, limit]);
+    return rows.map(toStanding);
+  }
+
+  async standingOf(playerId: number, from: Date, to: Date) {
+    const { rows } = await this.db.query<StandingRow>(
+      `${RANKED} select * from ranked where id = $5`, [from, to, DUEL_POINTS.win, DUEL_POINTS.draw, playerId]);
+    return rows[0] ? { position: rows[0].position, standing: toStanding(rows[0]) } : null;
   }
 
   async history(playerId: number, limit: number): Promise<DuelHistoryEntry[]> {

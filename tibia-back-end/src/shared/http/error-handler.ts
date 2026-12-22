@@ -2,6 +2,12 @@ import type { FastifyError, FastifyReply, FastifyRequest } from "fastify";
 import { ZodError } from "zod";
 import { AppError } from "../errors.js";
 
+const DATABASE_ERRORS: Record<string, { status: number; code: string; message: string }> = {
+  // unique_violation and foreign_key_violation
+  "23505": { status: 409, code: "CONFLICT", message: "This already exists" },
+  "23503": { status: 422, code: "UNKNOWN_REFERENCE", message: "Something this names does not exist" },
+};
+
 export function errorHandler(error: FastifyError | Error, request: FastifyRequest, reply: FastifyReply) {
   if (error instanceof AppError) {
     return reply.status(error.statusCode).send({ error: error.code, message: error.message });
@@ -12,6 +18,12 @@ export function errorHandler(error: FastifyError | Error, request: FastifyReques
   const statusCode = (error as FastifyError).statusCode;
   if (statusCode && statusCode < 500) {
     return reply.status(statusCode).send({ error: "BAD_REQUEST", message: error.message });
+  }
+  // Two requests at once can both pass a check and only one be saved: the database's own rules say which.
+  const known = DATABASE_ERRORS[(error as { code?: string }).code ?? ""];
+  if (known) {
+    request.log.warn(error);
+    return reply.status(known.status).send({ error: known.code, message: known.message });
   }
   request.log.error(error);
   return reply.status(500).send({ error: "INTERNAL", message: "Unexpected error" });

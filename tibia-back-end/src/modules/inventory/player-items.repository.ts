@@ -1,4 +1,3 @@
-import type { Transaction } from "../../database/unit-of-work.js";
 import type { PlayerItems } from "./bag.js";
 
 /**
@@ -8,6 +7,5 @@ import type { PlayerItems } from "./bag.js";
  */
 export interface PlayerItemsRepository {
   load(playerId: number): Promise<PlayerItems>;
-  /** With `tx`, as one step of that transaction. */
-  update<T>(playerId: number, change: (items: PlayerItems) => T, tx?: Transaction): Promise<{ items: PlayerItems; result: T }>;
+  update<T>(playerId: number, change: (items: PlayerItems) => T): Promise<{ items: PlayerItems; result: T }>;
 }

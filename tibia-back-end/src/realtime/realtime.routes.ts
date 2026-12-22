@@ -3,10 +3,12 @@ import websocket from "@fastify/websocket";
 import type { WebSocket } from "ws";
 import type { LoyaltyService } from "../modules/loyalty/loyalty.service.js";
 import type { PlayerService } from "../modules/players/player.service.js";
-import type { AccessTokenPayload } from "../shared/http/auth.js";
+import type { SessionClaims } from "../modules/auth/auth.service.js";
+import { AppError } from "../shared/errors.js";
 import { clientMessage, type ServerMessage } from "./protocol.js";
 import { RateWindow } from "./rate-window.js";
-import type { Connection, GameWorld } from "./game-world.js";
+import type { GameWorld } from "./game-world.js";
+import type { Connection } from "./session.js";
 
 /**
  * The /ws socket. The first message must be {"t":"hello"} with the same
@@ -21,18 +23,31 @@ export async function realtimeRoutes(app: FastifyInstance, opts: { world: GameWo
 
   app.get("/online", async () => world.stats());
 
+  // Counts the ones that haven't said hello yet too, so they can't pile up past the limit.
+  let openSockets = 0;
+
   app.get("/ws", { websocket: true }, (socket: WebSocket) => {
     const conn: Connection = {
-      send: (m: ServerMessage) => {
-        if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(m));
+      send: (m: ServerMessage) => void conn.sendText(JSON.stringify(m)),
+      sendText: (text, skippable = false) => {
+        if (socket.readyState !== socket.OPEN) return false;
+        if (socket.bufferedAmount > rules.stuckBytes) {
+          socket.terminate();
+          return false;
+        }
+        if (skippable && socket.bufferedAmount > rules.slowBytes) return false;
+        socket.send(text);
+        return true;
       },
       close: (code, reason) => socket.close(code, reason),
     };
-    if (world.connectionCount >= rules.maxConnections) {
+    if (openSockets >= rules.maxConnections) {
       conn.send({ t: "error", code: "SERVER_FULL", message: "The world is full, try again soon" });
       socket.close(1013, "full");
       return;
     }
+
+    openSockets++;
 
     let playerId: number | null = null;
     let authorizing = false;
@@ -67,32 +82,42 @@ export async function realtimeRoutes(app: FastifyInstance, opts: { world: GameWo
       if (message.t !== "hello") return refuse("HELLO_FIRST", "Say hello with your token first", 4001);
       if (authorizing) return;
       authorizing = true;
-      let payload: AccessTokenPayload;
+      let claims: SessionClaims;
       try {
-        payload = app.jwt.verify<AccessTokenPayload>(message.token);
+        claims = app.jwt.verify<SessionClaims>(message.token);
       } catch {
         return refuse("UNAUTHORIZED", "Sign in again", 4001);
       }
       try {
-        const player = await players.getOwned(payload.accountId, message.playerId);
+        await app.checkSession(claims);
+        const player = await players.getOwned(claims.accountId, message.playerId);
         if (socket.readyState !== socket.OPEN) return;
         clearTimeout(helloTimer);
         playerId = player.id;
         world.join(player, conn);
-        // Entering the online town counts the day for the account's loyalty.
-        void opts.loyalty?.markPlayed(payload.accountId).catch(() => undefined);
-      } catch {
-        refuse("FORBIDDEN", "This character is not yours", 4003);
+      } catch (err) {
+        if (!(err instanceof AppError)) {
+          // Not the player's fault: the game tries again by itself after this code.
+          app.log.error(err);
+          return refuse("SERVER_ERROR", "Something went wrong", 1011);
+        }
+        return err.statusCode === 401 ? refuse(err.code, err.message, 4001) : refuse("FORBIDDEN", err.message, 4003);
       }
+      // Entering the online town counts the day for the account's loyalty.
+      await opts.loyalty?.markPlayed(claims.accountId).catch((err) => app.log.error(err));
     });
 
-    // Hosting proxies drop quiet connections; a ping every 25 s keeps it open.
+    let alive = true;
+    socket.on("pong", () => { alive = true; });
     const keepAlive = setInterval(() => {
-      if (socket.readyState === socket.OPEN) socket.ping();
-    }, 25_000);
+      if (!alive) return socket.terminate();
+      alive = false;
+      socket.ping();
+    }, rules.pingMs);
     keepAlive.unref();
 
     socket.on("close", () => {
+      openSockets--;
       clearInterval(keepAlive);
       clearTimeout(helloTimer);
       if (playerId !== null) world.leave(playerId, conn);

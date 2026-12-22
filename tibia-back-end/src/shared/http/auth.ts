@@ -1,4 +1,5 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
+import type { SessionClaims } from "../../modules/auth/auth.service.js";
 import { UnauthorizedError } from "../errors.js";
 
 /** What the token carries about the signed-in user. */
@@ -9,21 +10,26 @@ export interface AuthUser {
 
 declare module "@fastify/jwt" {
   interface FastifyJWT {
-    payload: { sub: string; accountId: number };
-    user: { sub: string; accountId: number };
+    payload: SessionClaims;
+    user: SessionClaims;
+  }
+}
+
+declare module "fastify" {
+  interface FastifyInstance {
+    /** Throws unless the session a valid token names still stands (AuthService.assertSession). */
+    checkSession(claims: SessionClaims): Promise<void>;
   }
 }
 
 /** preHandler for routes that need a signed-in user. */
-/** What the login token carries. */
-export type AccessTokenPayload = { sub: string; accountId: number };
-
 export async function requireAuth(request: FastifyRequest, _reply: FastifyReply): Promise<void> {
   try {
     await request.jwtVerify();
   } catch {
     throw new UnauthorizedError("Missing or invalid token");
   }
+  await request.server.checkSession(request.user);
 }
 
 export function currentUser(request: FastifyRequest): AuthUser {

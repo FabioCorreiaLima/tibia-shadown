@@ -1,4 +1,3 @@
-import type { Transaction } from "../../database/unit-of-work.js";
 /** The guild a character belongs to, as far as the online world needs it. */
 export interface GuildMembership {
   guildId: number;
@@ -46,6 +45,8 @@ export interface GuildPlayer {
 export interface GuildRepository {
   membershipOf(playerId: number): Promise<GuildMembership | null>;
   list(search: string): Promise<GuildSummary[]>;
+  /** Makes other changes to this guild wait until the current unit of work ends. */
+  lock(guildId: number): Promise<void>;
   find(guildId: number): Promise<GuildSummary | null>;
   members(guildId: number): Promise<GuildMemberRow[]>;
   requests(guildId: number): Promise<GuildRequestRow[]>;
@@ -53,7 +54,7 @@ export interface GuildRepository {
   findRequest(requestId: number): Promise<GuildRequestRow | null>;
   nameTaken(name: string): Promise<boolean>;
   /** Creates the guild with the player as leader; null when the name was taken meanwhile. */
-  create(leader: GuildPlayer, name: string, description: string, serverId: number, tx?: Transaction): Promise<number | null>;
+  create(leader: GuildPlayer, name: string, description: string, serverId: number): Promise<number | null>;
   /** False when the player already asked a guild or is in one. */
   addRequest(player: GuildPlayer, guildId: number): Promise<boolean>;
   removeRequest(requestId: number): Promise<void>;

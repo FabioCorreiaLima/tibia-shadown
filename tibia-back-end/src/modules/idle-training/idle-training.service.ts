@@ -1,5 +1,7 @@
+import type { UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
 import type { PlayerService } from "../players/player.service.js";
+import type { StageRepository } from "../stages/stage.repository.js";
 import type { IdleTrainingRepository } from "./idle-training.repository.js";
 
 /**
@@ -25,6 +27,9 @@ export class IdleTrainingService {
   constructor(
     private readonly sessions: IdleTrainingRepository,
     private readonly players: PlayerService,
+    private readonly runs: Pick<StageRepository, "dropRuns">,
+    /** Ending the training and giving its experience are one transaction. */
+    private readonly uow: UnitOfWork,
     private readonly now: () => number = Date.now,
   ) {}
 
@@ -41,20 +46,27 @@ export class IdleTrainingService {
   async start(accountId: number, playerId: number) {
     await this.players.getOwned(accountId, playerId);
     const startedAt = new Date(this.now());
-    if (!(await this.sessions.start(playerId, startedAt))) {
-      throw new AppError("This character is already training", 409, "TRAINING_ACTIVE");
-    }
+    await this.uow.run(async () => {
+      await this.players.lock(playerId);
+      if (!(await this.sessions.start(playerId, startedAt))) {
+        throw new AppError("This character is already training", 409, "TRAINING_ACTIVE");
+      }
+      // A hunt left open would count at the same time as the training.
+      await this.runs.dropRuns(playerId);
+    });
     return this.describe(startedAt);
   }
 
   /** Ends training and gives the experience it earned. */
   async claim(accountId: number, playerId: number) {
     await this.players.getOwned(accountId, playerId);
-    const startedAt = await this.sessions.finish(playerId);
-    if (!startedAt) throw new AppError("This character is not training", 409, "TRAINING_NOT_ACTIVE");
-    const elapsedMs = this.now() - startedAt.getTime();
-    const experience = await this.players.grantExperience(playerId, idleExperience(elapsedMs));
-    return { elapsedSeconds: Math.max(0, Math.floor(elapsedMs / 1000)), experience };
+    return this.uow.run(async () => {
+      const startedAt = await this.sessions.finish(playerId);
+      if (!startedAt) throw new AppError("This character is not training", 409, "TRAINING_NOT_ACTIVE");
+      const elapsedMs = this.now() - startedAt.getTime();
+      const experience = await this.players.grantExperience(playerId, idleExperience(elapsedMs));
+      return { elapsedSeconds: Math.max(0, Math.floor(elapsedMs / 1000)), experience };
+    });
   }
 
   private describe(startedAt: Date | null) {

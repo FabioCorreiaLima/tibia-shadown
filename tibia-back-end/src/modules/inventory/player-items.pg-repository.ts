@@ -1,17 +1,8 @@
 import type { Db, Queryable } from "../../database/pool.js";
-import { inTransaction, type Transaction } from "../../database/unit-of-work.js";
+import { BONUS_LIST, BONUS_ZEROS } from "../../shared/item-bonus.js";
 import { BAG_SLOTS, cloneItems, EQUIPMENT_COLUMNS, type PlayerItems } from "./bag.js";
 import type { PlayerItemsRepository } from "./player-items.repository.js";
 
-/** The bonus_* columns both item tables require; items from the game roll none, so they are 0. */
-const BONUS_COLUMNS = [
-  "bonus_equipment_attack", "bonus_equipment_defense", "bonus_equipment_magic", "bonus_equipment_slots",
-  "bonus_food_heal_amount", "bonus_food_mana_amount", "bonus_potion_attack_amount", "bonus_potion_defense_amount",
-  "bonus_potion_effect_duration", "bonus_potion_heal_amount", "bonus_potion_mana_amount",
-  "bonus_equipment_movement_speed_to_travel", "bonus_potion_magic_amount", "bonus_potion_movement_speed_to_travel_amount",
-];
-const BONUS_LIST = BONUS_COLUMNS.join(", ");
-const BONUS_ZEROS = BONUS_COLUMNS.map(() => "0").join(", ");
 
 /** One home_item row per game key, even if a key was ever written twice. */
 const ITEM_BY_KEY = `(select distinct on (game_key) id, game_key from home_item where game_key is not null order by game_key, id)`;
@@ -58,12 +49,18 @@ async function read(q: Queryable, h: Holders): Promise<PlayerItems> {
   return items;
 }
 
+/** Items of the site have no game_key: the game never shows them, so it never deletes them either. */
+const GAME_ITEM = "item_id in (select id from home_item where game_key is not null)";
+
 /** Writes the whole bag and gear over what the character had. Unknown keys are left out. */
 async function write(q: Queryable, h: Holders, items: PlayerItems): Promise<void> {
-  const cols = Object.values(EQUIPMENT_COLUMNS);
-  await q.query(`update home_equipment set ${cols.map((c) => `${c} = null`).join(", ")} where id = $1`, [h.equipmentId]);
-  await q.query(`delete from home_equipmentitem where equipment_id = $1`, [h.equipmentId]);
-  await q.query(`delete from home_inventoryitem where inventory_id = $1`, [h.inventoryId]);
+  const old = (await q.query<{ id: number }>(`select id from home_equipmentitem where equipment_id = $1 and ${GAME_ITEM}`, [h.equipmentId])).rows.map((r) => r.id);
+  if (old.length > 0) {
+    const cleared = Object.values(EQUIPMENT_COLUMNS).map((c) => `${c} = case when ${c} = any($2::bigint[]) then null else ${c} end`);
+    await q.query(`update home_equipment set ${cleared.join(", ")} where id = $1`, [h.equipmentId, old]);
+    await q.query(`delete from home_equipmentitem where id = any($1::bigint[])`, [old]);
+  }
+  await q.query(`delete from home_inventoryitem where inventory_id = $1 and ${GAME_ITEM}`, [h.inventoryId]);
   if (items.bag.length > 0) {
     await q.query(
       `insert into home_inventoryitem (quantity, inventory_slot, item_id, inventory_id, ${BONUS_LIST})
@@ -100,12 +97,13 @@ export class PgPlayerItemsRepository implements PlayerItemsRepository {
     return read(this.db, await holders(this.db, playerId, false));
   }
 
-  update<T>(playerId: number, change: (items: PlayerItems) => T, tx?: Transaction) {
-    return inTransaction(this.db, tx, async (client) => {
+  update<T>(playerId: number, change: (items: PlayerItems) => T) {
+    return this.db.transaction(async (client) => {
       const h = await holders(client, playerId, true);
       const items = await read(client, h);
+      const before = JSON.stringify(items);
       const result = change(items);
-      await write(client, h, items);
+      if (JSON.stringify(items) !== before) await write(client, h, items);
       return { items: cloneItems(items), result };
     });
   }

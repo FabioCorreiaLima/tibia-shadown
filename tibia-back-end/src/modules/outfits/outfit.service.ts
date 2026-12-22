@@ -1,3 +1,4 @@
+import type { UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
 import type { GemService } from "../gems/gem.service.js";
 import type { PlayerService } from "../players/player.service.js";
@@ -5,6 +6,8 @@ import type { OutfitRepository } from "./outfit.repository.js";
 
 /** The outfit everyone owns; wearing it saves "" in home_player.outfit_name. */
 export const DEFAULT_OUTFIT = "aventureiro";
+
+const OWNED = { message: "You already have this outfit", code: "OUTFIT_OWNED" };
 
 /**
  * Outfits (trajes) from the traveler Caio. They only change how the character
@@ -19,6 +22,8 @@ export class OutfitService {
     private readonly outfits: OutfitRepository,
     private readonly players: PlayerService,
     private readonly gems: GemService,
+    /** Paying, receiving and putting on an outfit are one transaction. */
+    private readonly uow: UnitOfWork,
   ) {}
 
   async status(accountId: number, playerId: number) {
@@ -31,10 +36,17 @@ export class OutfitService {
     await this.players.getOwned(accountId, playerId);
     const outfit = await this.find(key);
     const owned = await this.outfits.owned(playerId);
-    if (key === DEFAULT_OUTFIT || owned.includes(key)) throw new AppError("You already have this outfit", 409, "OUTFIT_OWNED");
-    if (outfit.priceGems > 0) await this.gems.spendOutfit(playerId, outfit.priceGems, `outfit:${key}`);
-    await this.outfits.grant(playerId, key);
-    await this.putOn(playerId, key);
+    if (key === DEFAULT_OUTFIT || owned.includes(key)) throw new AppError(OWNED.message, 409, OWNED.code);
+    const ref = `outfit:${key}`;
+    await this.uow.run(async () => {
+      // Paid but never received (a failure from before this was one transaction): deliver it without charging again.
+      if (outfit.priceGems > 0 && !(await this.gems.wasPaid(playerId, "outfit", ref))) {
+        await this.gems.spend(playerId, outfit.priceGems, "outfit", ref, "This outfit", OWNED);
+      }
+      await this.outfits.grant(playerId, key);
+      await this.outfits.wear(playerId, key);
+    });
+    this.onChange(playerId, key);
     return this.view(playerId);
   }
 

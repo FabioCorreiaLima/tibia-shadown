@@ -52,6 +52,8 @@ export interface DuelRepository {
   countPairSince(a: number, b: number, since: Date): Promise<number>;
   /** The season table: points first, then wins, then fewer losses. */
   standings(from: Date, to: Date, limit: number): Promise<DuelStanding[]>;
+  /** One character's line of the season table and its place in it; null when it fought no duel. */
+  standingOf(playerId: number, from: Date, to: Date): Promise<{ position: number; standing: DuelStanding } | null>;
   /** The latest duels of one character, newest first. */
   history(playerId: number, limit: number): Promise<DuelHistoryEntry[]>;
 }

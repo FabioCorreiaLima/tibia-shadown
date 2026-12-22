@@ -1,26 +1,12 @@
-import type pg from "pg";
-import type { Db } from "./pool.js";
-import { withTransaction } from "./pool.js";
-
-/** Opaque handle passed to repositories so they share one connection. */
-export type Transaction = pg.PoolClient | null;
+import { AsyncLocalStorage } from "node:async_hooks";
+import type { Database } from "./pool.js";
 
 /**
- * Lets a service run several repository calls in one transaction without
- * knowing about SQL. The pg version opens a transaction; the in-memory ones
- * used by tests just run the work (Noop) or undo it on failure (Memory).
+ * Lets a service join several repository calls in one change: all of it
+ * happens or none. A `run` inside another one is part of the outer change.
  */
 export interface UnitOfWork {
-  run<T>(work: (tx: Transaction) => Promise<T>): Promise<T>;
-}
-
-/**
- * Runs `work` on the caller's transaction when there is one, or in a
- * transaction of its own. Repositories use it so the same method works alone
- * or as one step of a bigger change.
- */
-export function inTransaction<T>(db: Db, tx: Transaction | undefined, work: (client: pg.PoolClient) => Promise<T>): Promise<T> {
-  return tx ? work(tx) : withTransaction(db, work);
+  run<T>(work: () => Promise<T>): Promise<T>;
 }
 
 /** Postgres gave up one of two transactions waiting on each other; running it again is safe. */
@@ -28,22 +14,21 @@ const RETRYABLE = new Set(["40P01", "40001"]);
 const ATTEMPTS = 3;
 
 export class PgUnitOfWork implements UnitOfWork {
-  constructor(private readonly db: Db) {}
-  async run<T>(work: (tx: Transaction) => Promise<T>): Promise<T> {
+  private readonly running = new AsyncLocalStorage<true>();
+
+  constructor(private readonly db: Database) {}
+
+  async run<T>(work: () => Promise<T>): Promise<T> {
+    // Only the outermost one can start over; a step alone would lose the steps before it.
+    if (this.running.getStore()) return this.db.transaction(work);
     for (let attempt = 1; ; attempt++) {
       try {
-        return await withTransaction(this.db, (client) => work(client));
+        return await this.running.run(true, () => this.db.transaction(work));
       } catch (error) {
         const code = (error as { code?: string } | null)?.code;
         if (attempt >= ATTEMPTS || !code || !RETRYABLE.has(code)) throw error;
       }
     }
-  }
-}
-
-export class NoopUnitOfWork implements UnitOfWork {
-  run<T>(work: (tx: Transaction) => Promise<T>): Promise<T> {
-    return work(null);
   }
 }
 
@@ -60,14 +45,16 @@ export interface Snapshottable {
  */
 export class MemoryUnitOfWork implements UnitOfWork {
   private queue: Promise<unknown> = Promise.resolve();
+  private readonly running = new AsyncLocalStorage<true>();
 
-  constructor(private readonly stores: Snapshottable[]) {}
+  constructor(private readonly stores: Snapshottable[] = []) {}
 
-  run<T>(work: (tx: Transaction) => Promise<T>): Promise<T> {
+  run<T>(work: () => Promise<T>): Promise<T> {
+    if (this.running.getStore()) return work();
     const next = this.queue.then(async () => {
       const restores = this.stores.map((s) => s.snapshot());
       try {
-        return await work(null);
+        return await this.running.run(true, work);
       } catch (error) {
         for (const restore of restores) restore();
         throw error;

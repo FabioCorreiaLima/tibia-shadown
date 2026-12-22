@@ -1,7 +1,4 @@
-import type pg from "pg";
-import type { Db } from "../../database/pool.js";
-import { withTransaction } from "../../database/pool.js";
-import { inTransaction, type Transaction } from "../../database/unit-of-work.js";
+import type { Db, Queryable } from "../../database/pool.js";
 import type {
   GuildMemberRow, GuildMembership, GuildPlayer, GuildRepository, GuildRequestRow, GuildRole, GuildSummary,
 } from "./guild.repository.js";
@@ -51,6 +48,10 @@ export class PgGuildRepository implements GuildRepository {
     return rows.map(toSummary);
   }
 
+  async lock(guildId: number) {
+    await this.db.query("select 1 from home_guild where id = $1 for update", [guildId]);
+  }
+
   async find(guildId: number) {
     const { rows } = await this.db.query<SummaryRow>(`${SUMMARY} and g.id = $1`, [guildId]);
     return rows[0] ? toSummary(rows[0]) : null;
@@ -84,8 +85,8 @@ export class PgGuildRepository implements GuildRepository {
     return (rowCount ?? 0) > 0;
   }
 
-  create(leader: GuildPlayer, name: string, description: string, serverId: number, tx?: Transaction) {
-    return inTransaction(this.db, tx, async (c: pg.PoolClient) => {
+  create(leader: GuildPlayer, name: string, description: string, serverId: number) {
+    return this.db.transaction(async (c) => {
       const taken = await c.query("select 1 from home_guild where lower(name) = lower($1)", [name]);
       const member = await c.query("select 1 from home_guildmember where player_id = $1", [leader.id]);
       if (taken.rowCount || member.rowCount) return null;
@@ -116,7 +117,7 @@ export class PgGuildRepository implements GuildRepository {
   }
 
   accept(requestId: number, byPlayerId: number) {
-    return withTransaction(this.db, async (c: pg.PoolClient) => {
+    return this.db.transaction(async (c) => {
       const { rows } = await c.query<{ guild_id: string | number; player_id: string | number }>(
         "delete from home_guildjoinrequest where id = $1 returning guild_id, player_id", [requestId]);
       const r = rows[0];
@@ -131,7 +132,7 @@ export class PgGuildRepository implements GuildRepository {
   }
 
   leave(playerId: number, byPlayerId: number, action: "leave" | "kick") {
-    return withTransaction(this.db, async (c: pg.PoolClient) => {
+    return this.db.transaction(async (c) => {
       const { rows } = await c.query<{ guild_id: string | number; role: string }>(
         "delete from home_guildmember where player_id = $1 returning guild_id, role", [playerId]);
       const m = rows[0];
@@ -151,7 +152,7 @@ export class PgGuildRepository implements GuildRepository {
     });
   }
 
-  private async log(c: pg.PoolClient, guildId: number, action: string, by: number, details: string) {
+  private async log(c: Queryable, guildId: number, action: string, by: number, details: string) {
     await c.query(
       "insert into home_guildlog (action_type, details, timestamp, guild_id, performed_by_id) values ($1, $2, now(), $3, $4)",
       [action, details, guildId, by]);

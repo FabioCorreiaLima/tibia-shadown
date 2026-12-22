@@ -11,9 +11,10 @@ const schema = z.object({
   JWT_SECRET: z.string().min(16, "JWT_SECRET must have at least 16 characters"),
   CORS_ORIGIN: z.string().default("*"),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  // Set to true only when the API runs behind a proxy (Render, Railway, Nginx),
-  // so rate limits see the player's real address.
-  TRUST_PROXY: z.stringbool().default(false),
+  // Only when the API runs behind a proxy (Render, Railway, Nginx), so rate limits
+  // see the player's real address: the number of proxies in front of it, or true to
+  // believe all of them (a client can then make up its address).
+  TRUST_PROXY: z.union([z.coerce.number().int().min(0).max(10), z.stringbool()]).default(false),
   // Attempts allowed per address in 15 minutes on login and sign-up.
   AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(10),
   // E-mail for "Esqueci a senha" (resend.com). Without both, production

@@ -1,3 +1,4 @@
+import { snapshotOf } from "../../database/snapshot.js";
 import type { Snapshottable } from "../../database/unit-of-work.js";
 import type {
   GuildMemberRow, GuildMembership, GuildPlayer, GuildRepository, GuildRequestRow, GuildSummary,
@@ -16,18 +17,7 @@ export class InMemoryGuildRepository implements GuildRepository, Snapshottable {
   readonly log: Array<{ guildId: number; action: string; by: number }> = [];
 
   snapshot() {
-    const guilds = new Map([...this.guilds].map(([k, v]) => [k, { ...v }] as const));
-    const members = new Map([...this.memberRows].map(([k, v]) => [k, { ...v }] as const));
-    const requests = new Map([...this.requestRows].map(([k, v]) => [k, { ...v }] as const));
-    const nextId = this.nextId;
-    const logSize = this.log.length;
-    return () => {
-      this.guilds.clear(); for (const [k, v] of guilds) this.guilds.set(k, v);
-      this.memberRows.clear(); for (const [k, v] of members) this.memberRows.set(k, v);
-      this.requestRows.clear(); for (const [k, v] of requests) this.requestRows.set(k, v);
-      this.nextId = nextId;
-      this.log.length = logSize;
-    };
+    return snapshotOf(this.guilds, this.memberRows, this.requestRows, this.log);
   }
 
   /** Puts a player straight into a guild, creating it if needed (for chat tests). */
@@ -49,6 +39,8 @@ export class InMemoryGuildRepository implements GuildRepository, Snapshottable {
       .sort((a, b) => a.name.localeCompare(b.name))
       .map((g) => this.summary(g));
   }
+
+  async lock() {}
 
   async find(guildId: number) {
     const g = this.guilds.get(guildId);

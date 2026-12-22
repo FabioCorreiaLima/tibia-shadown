@@ -1,3 +1,5 @@
+import { snapshotOf } from "../../database/snapshot.js";
+import type { Snapshottable } from "../../database/unit-of-work.js";
 import type { DailyTaskDefinition, DailyTaskKind, DailyTaskProgress, DailyTaskRepository } from "./daily-task.repository.js";
 
 /** The tasks the migration adds, so tests and the local server see the same list. */
@@ -13,10 +15,14 @@ export const DEFAULT_DAILY_TASKS: DailyTaskDefinition[] = [
 ];
 
 /** In-memory version for tests. */
-export class InMemoryDailyTaskRepository implements DailyTaskRepository {
+export class InMemoryDailyTaskRepository implements DailyTaskRepository, Snapshottable {
   private readonly days = new Map<string, DailyTaskProgress[]>();
 
   constructor(private readonly tasks: DailyTaskDefinition[] = DEFAULT_DAILY_TASKS) {}
+
+  snapshot() {
+    return snapshotOf(this.days);
+  }
 
   async definitions() {
     return this.tasks.map((t) => ({ ...t }));

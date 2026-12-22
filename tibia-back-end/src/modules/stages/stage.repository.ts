@@ -43,7 +43,7 @@ export interface OpenStageRun {
   stageId: string;
   startedAt: Date;
   /** Danger level picked for this run, 0 for normal. */
-  danger?: number;
+  danger: number;
 }
 
 /** The highest danger level a character has cleared in a stage (home_pvecombatlog.danger). */
@@ -57,6 +57,8 @@ export interface StageRepository {
   openRun(run: OpenStageRun, staleBefore: Date): Promise<void>;
   /** Removes an open run and returns it, so each run can be finished only once. */
   takeRun(id: string): Promise<OpenStageRun | null>;
+  /** Forgets the open runs of a character, unpaid. */
+  dropRuns(playerId: number): Promise<void>;
   /** Reads an open run without ending it. */
   findRun(id: string): Promise<OpenStageRun | null>;
   list(): Promise<Stage[]>;

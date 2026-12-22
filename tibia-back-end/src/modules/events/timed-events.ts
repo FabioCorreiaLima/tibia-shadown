@@ -1,8 +1,9 @@
+import { GAME_DAY_OFFSET_HOURS } from "../../shared/game-day.js";
+
 /**
  * Events with a fixed time, worked out from the clock alone (no table).
  * Times are in Brasília time, which has no daylight saving: UTC-3 all year.
  */
-export const EVENT_UTC_OFFSET_HOURS = -3;
 export const EVENT_TIMEZONE = "America/Sao_Paulo";
 
 export interface TimedEvent {
@@ -64,8 +65,8 @@ const DAY_MS = 24 * HOUR_MS;
 
 /** Brasília day of the week and hour for a UTC moment. */
 function local(ms: number) {
-  const shifted = new Date(ms + EVENT_UTC_OFFSET_HOURS * HOUR_MS);
-  return { day: shifted.getUTCDay(), hour: shifted.getUTCHours(), midnight: ms - (((ms + EVENT_UTC_OFFSET_HOURS * HOUR_MS) % DAY_MS) + DAY_MS) % DAY_MS };
+  const shifted = new Date(ms + GAME_DAY_OFFSET_HOURS * HOUR_MS);
+  return { day: shifted.getUTCDay(), hour: shifted.getUTCHours(), midnight: ms - (((ms + GAME_DAY_OFFSET_HOURS * HOUR_MS) % DAY_MS) + DAY_MS) % DAY_MS };
 }
 
 export interface EventWindow {

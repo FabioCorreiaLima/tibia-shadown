@@ -1,4 +1,3 @@
-import type { Transaction } from "../../database/unit-of-work.js";
 
 /** How far each of a character's items was forged (home_forge_upgrade). */
 export interface ForgeRepository {
@@ -8,5 +7,5 @@ export interface ForgeRepository {
    * Moves the item from `from` to `from + 1`, only if it is still at `from`.
    * False when another request already changed it.
    */
-  raise(playerId: number, itemKey: string, from: number, tx?: Transaction): Promise<boolean>;
+  raise(playerId: number, itemKey: string, from: number): Promise<boolean>;
 }

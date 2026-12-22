@@ -1,9 +1,11 @@
+import { snapshotOf } from "../../database/snapshot.js";
+import type { Snapshottable } from "../../database/unit-of-work.js";
 import { NEW_PLAYER_DEFAULTS } from "./player.defaults.js";
 import type { PlayerRepository } from "./player.repository.js";
 import type { NewPlayer, Player, PlayerProgress } from "./player.types.js";
 
 /** In-memory version for tests. */
-export class InMemoryPlayerRepository implements PlayerRepository {
+export class InMemoryPlayerRepository implements PlayerRepository, Snapshottable {
   readonly players: Player[] = [];
   readonly starterRowsFor: number[] = [];
   /** Accounts marked as GM, as account_type does in the database. */
@@ -23,6 +25,13 @@ export class InMemoryPlayerRepository implements PlayerRepository {
 
   private read(player: Player): Player {
     return this.gmAccounts.has(player.accountId) ? { ...player, isGm: true } : player;
+  }
+
+  async lock() {}
+  async lockAccount() {}
+
+  snapshot() {
+    return snapshotOf(this.players, this.starterRowsFor);
   }
 
   async nameExists(name: string): Promise<boolean> {

@@ -1,4 +1,3 @@
-import type { Transaction } from "../../database/unit-of-work.js";
 
 export interface ResetCode {
   id: string;
@@ -12,10 +11,13 @@ export interface ResetCode {
 export interface PasswordResetRepository {
   /** Drops the user's unused codes and stores a new one. */
   replace(code: Omit<ResetCode, "attempts">): Promise<void>;
-  /** The newest unused code that has not expired. */
-  findOpen(userId: number, now: Date): Promise<ResetCode | null>;
-  addAttempt(id: string): Promise<void>;
-  markUsed(id: string, tx: Transaction): Promise<void>;
+  /**
+   * Counts one try and returns the open code; null when there is none, it
+   * expired or its tries ran out. One step, so tries sent at once all count.
+   */
+  takeAttempt(userId: number, now: Date, max: number): Promise<ResetCode | null>;
+  /** Ends the code; false when it was already used. */
+  markUsed(id: string): Promise<boolean>;
 }
 
 export class InMemoryPasswordResetRepository implements PasswordResetRepository {
@@ -28,18 +30,16 @@ export class InMemoryPasswordResetRepository implements PasswordResetRepository 
     this.codes.push({ ...code, attempts: 0, usedAt: null });
   }
 
-  async findOpen(userId: number, now: Date): Promise<ResetCode | null> {
-    const open = this.codes.filter((c) => c.userId === userId && !c.usedAt && c.expiresAt > now);
-    return open.at(-1) ?? null;
+  async takeAttempt(userId: number, now: Date, max: number): Promise<ResetCode | null> {
+    const open = this.codes.findLast((c) => c.userId === userId && !c.usedAt && c.expiresAt > now && c.attempts < max);
+    if (!open) return null;
+    open.attempts += 1;
+    return { ...open };
   }
 
-  async addAttempt(id: string): Promise<void> {
-    const c = this.codes.find((x) => x.id === id);
-    if (c) c.attempts += 1;
-  }
-
-  async markUsed(id: string): Promise<void> {
-    const c = this.codes.find((x) => x.id === id);
-    if (c) c.usedAt = new Date();
+  async markUsed(id: string): Promise<boolean> {
+    const open = this.codes.find((c) => c.id === id && !c.usedAt);
+    if (open) open.usedAt = new Date();
+    return open !== undefined;
   }
 }

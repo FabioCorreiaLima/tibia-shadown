@@ -92,8 +92,6 @@ export interface AppServices {
   market?: MarketService;
   ranking?: RankingService;
   duels?: DuelService;
-  /** Replaced in tests; the timed events read it. */
-  clock?: () => number;
   content?: ContentService;
   guilds?: GuildRepository;
   guildService?: GuildService;
@@ -107,35 +105,39 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const players = new PlayerService(new PgPlayerRepository(db), uow);
   const spells = new PgSpellRepository(db);
   const gems = new GemService(new PgGemRepository(db), players);
-  const dailyTasks = new DailyTaskService(new PgDailyTaskRepository(db), players, gems);
-  const idleTraining = new IdleTrainingService(new PgIdleTrainingRepository(db), players);
+  const dailyTasks = new DailyTaskService(new PgDailyTaskRepository(db), players, gems, uow);
   const stageRepo = new PgStageRepository(db);
+  const idleTraining = new IdleTrainingService(new PgIdleTrainingRepository(db), players, stageRepo, uow);
   const dailyBoss = new DailyBossService(stageRepo, players, gems);
   const content = new ContentService(new PgContentRepository(db));
-  const playerItems = new PlayerItemsService(new PgPlayerItemsRepository(db), players, content, new PgLootTableRepository(db));
-  const gold = new GoldService(new PgGoldRepository(db), players, content, Date.now, playerItems, uow);
+  const lootTables = new PgLootTableRepository(db);
+  const playerItems = new PlayerItemsService(new PgPlayerItemsRepository(db), players, content, lootTables);
+  const dailyCreature = new DailyCreatureService(new PgDailyCreatureRepository(db), lootTables);
+  const gold = new GoldService(new PgGoldRepository(db), players, content, playerItems, uow);
   const gameStates = new PgGameStateRepository(db);
   const guildRepo = new PgGuildRepository(db);
-  const enchantments = new EnchantmentService(new PgEnchantmentRepository(db), players, gold, playerItems, Date.now, uow);
+  const enchantments = new EnchantmentService(new PgEnchantmentRepository(db), players, gold, playerItems, uow);
   const loyalty = new LoyaltyService(new PgLoyaltyRepository(db), players);
-  const forge = new ForgeService(new PgForgeRepository(db), players, gold, content, undefined, playerItems, uow);
+  const forge = new ForgeService(new PgForgeRepository(db), players, gold, content, playerItems, uow);
   return {
     auth: new AuthService(users, hasher, uow),
     resets: new PasswordResetService(users, new PgPasswordResetRepository(db), hasher, mailer, uow),
     players,
     gameState: new GameStateService(gameStates, players),
-    stages: new StageService(stageRepo, players, gems, Date.now, dailyTasks, idleTraining, dailyBoss, gold, playerItems, loyalty),
+    stages: new StageService({
+      stages: stageRepo, players, gems, gold, items: playerItems, dailyTasks, dailyCreature, dailyBoss, training: idleTraining, loyalty, uow,
+    }),
     gems,
     gold,
     dailyTasks,
-    dailyCreature: new DailyCreatureService(new PgDailyCreatureRepository(db)),
+    dailyCreature,
     idleTraining,
     dailyBoss,
     enchantments,
     forge,
     loyalty,
-    outfits: new OutfitService(new PgOutfitRepository(db), players, gems),
-    duels: new DuelService(new PgDuelRepository(db), players, playerItems, content, gold, forge, enchantments),
+    outfits: new OutfitService(new PgOutfitRepository(db), players, gems, uow),
+    duels: new DuelService(new PgDuelRepository(db), players, playerItems, content, gold, forge, enchantments, uow),
     playerItems,
     inventory: new InventoryService(new PgInventoryRepository(db), spells, players),
     items: new ItemService(new PgItemRepository(db)),
@@ -144,7 +146,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     npcs: new NpcService(new PgNpcRepository(db)),
     monsters: new MonsterService(new PgMonsterRepository(db)),
     spells,
-    market: new MarketService(new PgMarketRepository(db), players, gems, content, Date.now, gold, playerItems, uow),
+    market: new MarketService(new PgMarketRepository(db), players, gems, gold, playerItems, content, uow),
     ranking: new RankingService(new PgRankingRepository(db), players),
     content,
     guilds: guildRepo,

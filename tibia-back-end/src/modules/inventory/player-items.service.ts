@@ -1,5 +1,4 @@
 import { randomInt } from "node:crypto";
-import type { Transaction } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
 import type { ContentService } from "../content/content.service.js";
 import type { PlayerService } from "../players/player.service.js";
@@ -106,19 +105,19 @@ export class PlayerItemsService {
   }
 
   /** Puts items in the bag; throws, changing nothing, if any doesn't fit. */
-  async give(playerId: number, wanted: BagStack[], tx?: Transaction) {
+  async give(playerId: number, wanted: BagStack[]) {
     const catalog = await this.catalog();
-    const { items } = await this.items.update(playerId, (it) => this.addAll(it, catalog, wanted), tx);
+    const { items } = await this.items.update(playerId, (it) => this.addAll(it, catalog, wanted));
     return itemsView(items);
   }
 
   /** Takes items out of the bag; throws, changing nothing, if any is missing. */
-  async take(playerId: number, wanted: BagStack[], tx?: Transaction) {
+  async take(playerId: number, wanted: BagStack[]) {
     const { items } = await this.items.update(playerId, (it) => {
       for (const { id, qty } of wanted) {
         if (!removeItem(it, id, qty)) throw new AppError(`Missing ${qty} ${id}`, 422, "ITEM_NOT_IN_BAG");
       }
-    }, tx);
+    });
     return itemsView(items);
   }
 

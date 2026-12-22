@@ -122,11 +122,11 @@ describe("player items on the server", () => {
     const { services } = await setup();
     const one = (id: string, weight = 1) => ({ id, weight, min: 1, max: 1 });
     services.lootTables.creatures = [
-      { key: "mage", name: "Mago", boss: false, quantity: 3, items: [one("wand_spark", 3), one("potion_health"), one("axe_war", 50)] },
-      { key: "orc", name: "Orc", boss: false, quantity: 1, items: [one("sword_rusty")] },
-      { key: "visitor", name: "Visitante", boss: false, quantity: 0, items: [one("sword_short")] },
-      { key: "giant", name: "Gigante", boss: false, quantity: 9, items: [one("axe_war")] },
-      { key: "king", name: "Rei", boss: true, quantity: 1, items: [one("armor_leather")] },
+      { key: "mage", name: "Mago", family: "", boss: false, quantity: 3, items: [one("wand_spark", 3), one("potion_health"), one("axe_war", 50)] },
+      { key: "orc", name: "Orc", family: "", boss: false, quantity: 1, items: [one("sword_rusty")] },
+      { key: "visitor", name: "Visitante", family: "", boss: false, quantity: 0, items: [one("sword_short")] },
+      { key: "giant", name: "Gigante", family: "", boss: false, quantity: 9, items: [one("axe_war")] },
+      { key: "king", name: "Rei", family: "", boss: true, quantity: 1, items: [one("armor_leather")] },
     ];
     const stage = { id: "x", levelRequired: 1 };
     const { monsters, boss } = await services.playerItems.possibleLoot(stage);

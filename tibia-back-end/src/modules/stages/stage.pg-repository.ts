@@ -1,5 +1,5 @@
 import type { Db } from "../../database/pool.js";
-import { withTransaction } from "../../database/pool.js";
+import { RUN_TTL_MS } from "./stage-run.js";
 import type { LeaderboardEntry, OpenStageRun, Stage, StageDanger, StageProgress, StageRepository, StageRunResult } from "./stage.repository.js";
 
 interface StageRow {
@@ -36,14 +36,12 @@ const SELECT_OPEN_RUN = `select c.run_id as id, c.player_id, l.game_key as stage
     join home_locationmonster lm on lm.id = c.location_monster_id
     join home_location l on l.id = lm.location_id
    where c.run_id = $1`;
-/** How long a run may stay open, for the end the site's table asks for (StageService forgets it after this). */
-const OPEN_RUN_SECONDS = 2 * 60 * 60;
 
 export class PgStageRepository implements StageRepository {
   constructor(private readonly db: Db) {}
 
   async openRun(run: OpenStageRun, staleBefore: Date): Promise<void> {
-    await withTransaction(this.db, async (client) => {
+    await this.db.transaction(async (client) => {
       await client.query(
         `delete from home_activepvecombat where run_id is not null and (player_id = $1 or start_time < $2)`, [run.playerId, staleBefore]);
       const { rowCount } = await client.query(
@@ -54,20 +52,24 @@ export class PgStageRepository implements StageRepository {
            join home_locationmonster lm on lm.location_id = l.id
            join home_monster m on m.id = lm.monster_id and m.race = 'boss'
           where l.game_key = $7 order by lm.id limit 1`,
-        [run.id, run.playerId, run.danger ?? 0, run.startedAt, new Date(run.startedAt.getTime() + OPEN_RUN_SECONDS * 1000),
-          OPEN_RUN_SECONDS, run.stageId],
+        [run.id, run.playerId, run.danger, run.startedAt, new Date(run.startedAt.getTime() + RUN_TTL_MS),
+          RUN_TTL_MS / 1000, run.stageId],
       );
       if (!rowCount) throw new Error(`Stage ${run.stageId} has no boss in home_locationmonster`);
     });
   }
 
   async takeRun(id: string): Promise<OpenStageRun | null> {
-    return withTransaction(this.db, async (client) => {
+    return this.db.transaction(async (client) => {
       const { rows } = await client.query<OpenRunRow>(`${SELECT_OPEN_RUN} for update of c`, [id]);
       if (!rows[0]) return null;
       await client.query(`delete from home_activepvecombat where run_id = $1`, [id]);
       return toOpenRun(rows[0]);
     });
+  }
+
+  async dropRuns(playerId: number): Promise<void> {
+    await this.db.query("delete from home_activepvecombat where run_id is not null and player_id = $1", [playerId]);
   }
 
   async findRun(id: string): Promise<OpenStageRun | null> {
@@ -93,7 +95,7 @@ export class PgStageRepository implements StageRepository {
   }
 
   async recordRun(playerId: number, stageId: string, r: StageRunResult, danger: number): Promise<StageProgress> {
-    return withTransaction(this.db, async (client) => {
+    return this.db.transaction(async (client) => {
       // One run of a character at a time, so only one can be its first clear.
       await client.query("select 1 from home_player where id = $1 for update", [playerId]);
       // The columns of the site's turn-based combat stay 0 or empty.

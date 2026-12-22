@@ -1,3 +1,4 @@
+import { snapshotOf } from "../../database/snapshot.js";
 import type { Snapshottable } from "../../database/unit-of-work.js";
 import type { Page } from "../../shared/http/pagination.js";
 import type { MarketFilter, MarketListing, MarketRepository, MarketSale, NewListing, TakenListing } from "./market.repository.js";
@@ -12,15 +13,7 @@ export class InMemoryMarketRepository implements MarketRepository, Snapshottable
   constructor(private readonly names: (playerId: number) => Promise<string> = async (id) => `#${id}`, private readonly clock: () => number = Date.now) {}
 
   snapshot() {
-    const listings = new Map([...this.listings].map(([id, l]) => [id, { ...l }]));
-    const sales = this.sales.length;
-    const nextId = this.nextId;
-    return () => {
-      this.listings.clear();
-      for (const [id, l] of listings) this.listings.set(id, l);
-      this.sales.length = sales;
-      this.nextId = nextId;
-    };
+    return snapshotOf(this.listings, this.sales);
   }
 
   async list(filter: MarketFilter): Promise<Page<MarketListing>> {

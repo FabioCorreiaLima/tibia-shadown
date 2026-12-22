@@ -1,4 +1,3 @@
-import type { Transaction } from "../../database/unit-of-work.js";
 import type { Page, Pagination } from "../../shared/http/pagination.js";
 import type { ItemSummary } from "../items/item.repository.js";
 
@@ -57,16 +56,15 @@ export interface MarketSale {
   sellerId: number;
 }
 
-/** Every method that changes the market takes an optional `tx`, to be one step of a bigger change. */
 export interface MarketRepository {
   list(filter: MarketFilter): Promise<Page<MarketListing>>;
   find(listingId: number): Promise<MarketListing | null>;
-  bySeller(sellerId: number, tx?: Transaction): Promise<MarketListing[]>;
+  bySeller(sellerId: number): Promise<MarketListing[]>;
   /** Null when no home_item has this game key. */
-  create(listing: NewListing, tx?: Transaction): Promise<MarketListing | null>;
+  create(listing: NewListing): Promise<MarketListing | null>;
   /** Removes the offer for a buyer; null when it is already gone. Only one caller gets it. */
-  take(listingId: number, tx?: Transaction): Promise<TakenListing | null>;
+  take(listingId: number): Promise<TakenListing | null>;
   /** Removes the seller's own offer; null when it is gone or belongs to someone else. */
-  takeBack(listingId: number, sellerId: number, tx?: Transaction): Promise<TakenListing | null>;
-  logSale(sale: MarketSale, tx?: Transaction): Promise<void>;
+  takeBack(listingId: number, sellerId: number): Promise<TakenListing | null>;
+  logSale(sale: MarketSale): Promise<void>;
 }

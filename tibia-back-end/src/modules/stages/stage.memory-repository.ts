@@ -1,12 +1,18 @@
+import { snapshotOf } from "../../database/snapshot.js";
+import type { Snapshottable } from "../../database/unit-of-work.js";
 import type { LeaderboardEntry, OpenStageRun, Stage, StageDanger, StageProgress, StageRepository, StageRunResult } from "./stage.repository.js";
 
 /** In-memory version for tests. */
-export class InMemoryStageRepository implements StageRepository {
+export class InMemoryStageRepository implements StageRepository, Snapshottable {
   readonly progress = new Map<string, StageProgress>();
   readonly runs = new Map<string, OpenStageRun>();
   readonly danger = new Map<string, number>();
 
   constructor(readonly stages: Stage[] = []) {}
+
+  snapshot() {
+    return snapshotOf(this.progress, this.runs, this.danger);
+  }
 
   async openRun(run: OpenStageRun, staleBefore: Date): Promise<void> {
     for (const [id, r] of this.runs) {
@@ -19,6 +25,10 @@ export class InMemoryStageRepository implements StageRepository {
     const run = this.runs.get(id) ?? null;
     this.runs.delete(id);
     return run;
+  }
+
+  async dropRuns(playerId: number): Promise<void> {
+    for (const [id, r] of this.runs) if (r.playerId === playerId) this.runs.delete(id);
   }
 
   async findRun(id: string): Promise<OpenStageRun | null> {

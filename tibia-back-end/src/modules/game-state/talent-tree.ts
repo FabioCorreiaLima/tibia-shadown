@@ -45,29 +45,23 @@ export function talentPointsForLevel(level: number): number {
 export function sanitizeTalents(spent: unknown, level: number): string[] {
   if (!Array.isArray(spent)) return [];
   const budget = talentPointsForLevel(level);
-  const pending: string[] = [];
-  for (const id of spent) {
-    if (typeof id === "string" && !pending.includes(id)) pending.push(id);
-  }
-  const out: string[] = [];
+  // Unknown names go first, so a save with a huge list costs no more than the tree itself.
+  const pending = new Set<string>();
+  for (const id of spent) if (typeof id === "string" && BY_ID.has(id)) pending.add(id);
+  const out = new Set<string>();
   let used = 0;
   let changed = true;
   while (changed) {
     changed = false;
-    for (const id of [...pending]) {
-      const node = BY_ID.get(id);
-      if (!node) {
-        pending.splice(pending.indexOf(id), 1);
-        continue;
-      }
-      if (node.parent && !out.includes(node.parent)) continue;
-      if (level < node.level) continue;
-      if (used + node.cost > budget) continue;
-      out.push(id);
+    for (const id of pending) {
+      const node = BY_ID.get(id)!;
+      if (node.parent && !out.has(node.parent)) continue;
+      if (level < node.level || used + node.cost > budget) continue;
+      out.add(id);
       used += node.cost;
-      pending.splice(pending.indexOf(id), 1);
+      pending.delete(id);
       changed = true;
     }
   }
-  return out;
+  return [...out];
 }

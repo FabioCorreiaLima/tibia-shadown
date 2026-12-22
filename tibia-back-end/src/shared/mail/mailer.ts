@@ -25,6 +25,7 @@ export class ResendMailer implements Mailer {
       method: "POST",
       headers: { Authorization: `Bearer ${this.apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from: this.from, to: [message.to], subject: message.subject, text: message.text }),
+      signal: AbortSignal.timeout(10_000),
     });
     // The response body is not logged: it can echo the address.
     if (!res.ok) throw new Error(`E-mail service answered ${res.status}`);

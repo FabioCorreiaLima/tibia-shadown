@@ -1,4 +1,5 @@
 import { randomInt } from "node:crypto";
+import type { UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
 import { GAME_DAY_OFFSET_HOURS, gameDay, nextGameDay } from "../../shared/game-day.js";
 import type { ContentService } from "../content/content.service.js";
@@ -121,21 +122,24 @@ export class DuelService {
     private readonly items: PlayerItemsService,
     private readonly content: ContentService,
     private readonly gold: GoldService,
-    private readonly forge: ForgeService | null = null,
-    private readonly enchantments: EnchantmentService | null = null,
+    private readonly forge: ForgeService,
+    private readonly enchantments: EnchantmentService,
+    /** Saving a duel and paying its winner are one transaction. */
+    private readonly uow: UnitOfWork,
     private readonly now: () => number = Date.now,
     private readonly roll: (max: number) => number = (max) => randomInt(max),
   ) {}
 
   /** Level, worn gear, forge tiers and enchantments, read from the server's own records. */
   async statsOf(playerId: number): Promise<DuelStats> {
-    const player = await this.players.loadCreated(playerId);
+    const player = await this.players.load(playerId);
     const catalog = (await this.content.get()).items;
     const worn = (await this.items.load(playerId)).equipment;
-    const tiers = new Map((this.forge ? await this.forge.tiers(playerId) : []).map((t) => [t.itemKey, t.tier]));
+    const tiers = new Map((await this.forge.tiers(playerId)).map((t) => [t.itemKey, t.tier]));
     let attack = 10 + player.level * 2;
     let defense = 5 + player.level;
-    let health = player.healthMax > 0 ? player.healthMax : 150 + player.level * 10;
+    // Every character is created with the same maximum, so the level has to count here as it does in attack and defense.
+    let health = Math.max(player.healthMax, 150 + (player.level - 1) * 10);
     for (const [slot, key] of Object.entries(worn)) {
       const item = catalog[key];
       if (!item || slot === "ammo") continue;
@@ -146,7 +150,7 @@ export class DuelService {
       if (slot === "weapon") attack += averageOf(item.damage);
     }
     let damagePercent = 0;
-    for (const e of this.enchantments ? await this.enchantments.activeFor(playerId) : []) {
+    for (const e of await this.enchantments.active(playerId)) {
       const rule = ENCHANTMENT_RULES.kinds[e.kind as EnchantmentKind] as Record<string, unknown> | undefined;
       if (!rule || worn[String(rule.slot)] !== e.itemKey) continue;
       damagePercent += Number(rule.damagePercent ?? 0);
@@ -197,16 +201,12 @@ export class DuelService {
       attackerId: a.playerId, defenderId: b.playerId, winner: fight.winner, at: new Date(this.now()),
       attacker: side(a, 0), defender: side(b, 1), turns: fight.turns.length, detail: { turns: fight.turns },
     };
-    const id = await this.duels.insert(record);
-    let goldBalance: number | null = null;
     const winnerId = fight.winner === 1 ? a.playerId : fight.winner === 2 ? b.playerId : null;
-    if (winnerId !== null && DUEL_RULES.winGold > 0) {
-      try {
-        goldBalance = await this.gold.grant(winnerId, DUEL_RULES.winGold, "duel", `duel:${id}`);
-      } catch {
-        goldBalance = null;
-      }
-    }
+    const { id, goldBalance } = await this.uow.run(async () => {
+      const id = await this.duels.insert(record);
+      const goldBalance = winnerId === null ? null : await this.gold.grant(winnerId, DUEL_RULES.winGold, "duel", `duel:${id}`);
+      return { id, goldBalance };
+    });
     const pub = (s: DuelStats) => ({ id: s.playerId, name: s.name, level: s.level, vocation: s.vocation, health: s.health, attack: s.attack, defense: s.defense });
     return {
       id, winner: fight.winner, winnerId, turns: fight.turns, healthLeft: fight.healthLeft,
@@ -225,13 +225,12 @@ export class DuelService {
   async mine(accountId: number, playerId: number) {
     await this.players.getOwned(accountId, playerId);
     const s = seasonOf(this.now());
-    const all = await this.duels.standings(s.from, s.to, 100_000);
-    const index = all.findIndex((l) => l.playerId === playerId);
+    const mine = await this.duels.standingOf(playerId, s.from, s.to);
     const used = await this.duels.countSince(playerId, this.dayStart());
     return {
       season: s.key,
-      position: index >= 0 ? index + 1 : null,
-      standing: index >= 0 ? all[index] : null,
+      position: mine?.position ?? null,
+      standing: mine?.standing ?? null,
       duelsLeftToday: Math.max(0, DUEL_RULES.dailyLimit - used),
       history: await this.duels.history(playerId, 10),
     };

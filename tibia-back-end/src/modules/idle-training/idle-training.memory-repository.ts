@@ -1,7 +1,13 @@
+import { snapshotOf } from "../../database/snapshot.js";
+import type { Snapshottable } from "../../database/unit-of-work.js";
 import type { IdleTrainingRepository } from "./idle-training.repository.js";
 
-export class InMemoryIdleTrainingRepository implements IdleTrainingRepository {
+export class InMemoryIdleTrainingRepository implements IdleTrainingRepository, Snapshottable {
   private readonly sessions = new Map<number, Date>();
+
+  snapshot() {
+    return snapshotOf(this.sessions);
+  }
 
   async find(playerId: number) {
     return this.sessions.get(playerId) ?? null;

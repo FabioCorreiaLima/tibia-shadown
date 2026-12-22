@@ -1,16 +1,21 @@
+import { randomUUID } from "node:crypto";
+import type { UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError, NotFoundError } from "../../shared/errors.js";
-import type { PlayerService } from "../players/player.service.js";
+import { consoleLog, type Log } from "../../shared/log.js";
+import type { DailyBossService } from "../daily-boss/daily-boss.service.js";
+import type { DailyCreatureService } from "../daily-creature/daily-creature.service.js";
+import type { DailyTaskService } from "../daily-tasks/daily-task.service.js";
+import { eventBonuses } from "../events/timed-events.js";
 import { GEM_RULES, type GemService } from "../gems/gem.service.js";
 import { GOLD_RULES, type GoldService } from "../gold/gold.service.js";
-import type { LootPlan, PlayerItemsService } from "../inventory/player-items.service.js";
-import { randomUUID } from "node:crypto";
-import type { DailyTaskService } from "../daily-tasks/daily-task.service.js";
-import type { DailyBossService } from "../daily-boss/daily-boss.service.js";
-import type { StageRepository, StageRunResult } from "./stage.repository.js";
-import { RUN_LIMITS, settleRun } from "./stage-run.js";
-import { EXPERIENCE_RULES, runExperience } from "./run-experience.js";
-import { eventBonuses } from "../events/timed-events.js";
+import type { IdleTrainingService } from "../idle-training/idle-training.service.js";
+import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { LoyaltyService } from "../loyalty/loyalty.service.js";
+import type { PlayerService } from "../players/player.service.js";
+import { LootPlans } from "./loot-plans.js";
+import { EXPERIENCE_RULES, runExperience } from "./run-experience.js";
+import { HUNT_SECONDS, RUN_TTL_MS, settleRun } from "./stage-run.js";
+import type { OpenStageRun, StageRepository } from "./stage.repository.js";
 
 /**
  * Danger levels: after clearing a stage at one level, the next one opens.
@@ -25,50 +30,159 @@ export const DANGER_RULES = {
   gemsPerLevel: 2,
 } as const;
 
-/** Seconds of hunting before the boss comes (the game's own clock). */
-const HUNT_SECONDS = 300;
+export interface StageDeps {
+  stages: StageRepository;
+  players: PlayerService;
+  gems: GemService;
+  gold: GoldService;
+  items: PlayerItemsService;
+  dailyTasks: DailyTaskService;
+  dailyCreature: DailyCreatureService;
+  training: IdleTrainingService;
+  loyalty: LoyaltyService;
+  /** Left out by tests that count gems exactly. */
+  dailyBoss?: DailyBossService;
+  /** Ending a run records it and pays for it in one transaction. */
+  uow: UnitOfWork;
+  now?: () => number;
+  log?: Log;
+}
 
-/** Runs left open longer than this are forgotten. */
-const RUN_TTL_MS = 2 * 60 * 60 * 1000;
-
-/** Stage rules: which ones a character may enter and how runs are recorded. */
+/**
+ * Stage rules: which ones a character may enter and how runs are recorded.
+ * A character has one open run at a time, saved in the database. The online
+ * world and the HTTP routes share it, so a hunt pays once whichever way its
+ * end arrives, even if the socket drops or the server restarts in the middle.
+ */
 export class StageService {
-  constructor(
-    private readonly stages: StageRepository,
-    private readonly players: PlayerService,
-    private readonly gems: GemService,
-    private readonly now: () => number = Date.now,
-    private readonly dailyTasks?: DailyTaskService,
-    private readonly training?: { isTraining(playerId: number): Promise<boolean> },
-    private readonly dailyBoss?: DailyBossService,
-    private readonly gold?: GoldService,
-    private readonly items?: PlayerItemsService,
-    private readonly loyalty?: LoyaltyService,
-  ) {}
+  private readonly stages: StageRepository;
+  private readonly players: PlayerService;
+  private readonly now: () => number;
+  private readonly log: Log;
+  private readonly plans = new LootPlans();
+  /** The run each character has open from the online world. */
+  private readonly onlineRuns = new Map<number, string>();
 
-  /** Starts the server's clock for a run played outside the online world. */
-  async startRun(accountId: number, playerId: number, stageId: string, danger = 0) {
-    await this.assertCanEnter(accountId, playerId, stageId, danger, true);
-    const startedAt = this.now();
-    const runId = randomUUID();
-    // Saved in the database, so the run survives a restart of the server.
-    await this.stages.openRun({ id: runId, playerId, stageId, startedAt: new Date(startedAt), danger }, new Date(startedAt - RUN_TTL_MS));
-    return { runId, stageId, danger, startedAt: new Date(startedAt).toISOString() };
+  constructor(private readonly deps: StageDeps) {
+    this.stages = deps.stages;
+    this.players = deps.players;
+    this.now = deps.now ?? Date.now;
+    this.log = deps.log ?? consoleLog;
   }
 
-  /** Ends a run started with startRun; the time is the server's, not the game's. */
+  /**
+   * Starts the server's clock for a run, or answers with the run the character
+   * just started by entering the same stage in the online world.
+   */
+  async startRun(accountId: number, playerId: number, stageId: string, danger = 0) {
+    const online = await this.onlineRun(playerId);
+    const run = online && online.stageId === stageId && online.danger === danger
+      ? (await this.assertCanEnter(accountId, playerId, stageId, danger), online)
+      : await this.openRun(accountId, playerId, stageId, danger);
+    return { runId: run.id, stageId, danger, startedAt: run.startedAt.toISOString() };
+  }
+
+  /** Starts a run from the online world and says what the hunt will drop, so the game can show it. */
+  async enterOnline(accountId: number, playerId: number, stageId: string, danger = 0) {
+    const run = await this.openRun(accountId, playerId, stageId, danger);
+    this.onlineRuns.set(playerId, run.id);
+    const loot = this.plans.get(playerId, stageId)
+      ?? this.plans.keep(playerId, stageId, await this.deps.items.rollLoot(await this.requireStage(stageId)));
+    return { runId: run.id, loot };
+  }
+
+  /** Forgets the character's open run: they walked out before the end. */
+  async leaveRun(playerId: number) {
+    this.onlineRuns.delete(playerId);
+    await this.stages.dropRuns(playerId);
+  }
+
+  private async openRun(accountId: number, playerId: number, stageId: string, danger: number): Promise<OpenStageRun> {
+    await this.assertCanEnter(accountId, playerId, stageId, danger);
+    const startedAt = this.now();
+    const run: OpenStageRun = { id: randomUUID(), playerId, stageId, danger, startedAt: new Date(startedAt) };
+    await this.deps.uow.run(async () => {
+      await this.players.lock(playerId);
+      if (await this.deps.training.isTraining(playerId)) {
+        throw new AppError("Finish idle training before hunting", 422, "TRAINING_ACTIVE");
+      }
+      await this.stages.openRun(run, new Date(startedAt - RUN_TTL_MS));
+    });
+    this.onlineRuns.delete(playerId);
+    return run;
+  }
+
+  private async onlineRun(playerId: number) {
+    const id = this.onlineRuns.get(playerId);
+    if (!id) return null;
+    const run = await this.stages.findRun(id);
+    if (run && !this.expired(run)) return run;
+    this.onlineRuns.delete(playerId);
+    return null;
+  }
+
+  private expired(run: OpenStageRun) {
+    return this.now() - run.startedAt.getTime() > RUN_TTL_MS;
+  }
+
+  /**
+   * Ends an open run: the time is the server's, not the game's. Taking the run,
+   * recording it and paying for it are one transaction, so a failure leaves the
+   * run open to be sent again, and a run can never pay twice.
+   */
   async finishRun(accountId: number, playerId: number, stageId: string, runId: string,
       claimedCleared: boolean, claimedKills: number) {
     // Ownership first, so nobody can use up another character's run.
     await this.players.getOwned(accountId, playerId);
-    const run = await this.stages.takeRun(runId);
-    const startedAt = run?.startedAt.getTime() ?? 0;
-    if (!run || run.playerId !== playerId || run.stageId !== stageId || this.now() - startedAt > RUN_TTL_MS) {
-      throw new AppError("This run was not started or has already ended", 409, "RUN_NOT_OPEN");
+    const stage = await this.requireStage(stageId);
+    // Playing a stage counts the day for loyalty.
+    await this.quietly("loyalty day", () => this.deps.loyalty.markPlayed(accountId));
+    const bonus = eventBonuses(this.now());
+    const experienceMultiplier = bonus.experienceMultiplier
+      * (await this.deps.loyalty.experienceMultiplier(accountId))
+      * (await this.deps.dailyCreature.experienceMultiplier(stageId));
+    const plan = this.plans.get(playerId, stageId) ?? (await this.deps.items.rollLoot(stage));
+
+    const done = await this.deps.uow.run(async () => {
+      await this.players.lock(playerId);
+      const player = await this.players.getOwned(accountId, playerId);
+      const run = await this.stages.takeRun(runId);
+      if (!run || run.playerId !== playerId || run.stageId !== stageId || this.expired(run)) throw runNotOpen();
+      const { danger } = run;
+      const settled = settleRun(this.now() - run.startedAt.getTime(), claimedCleared, claimedKills);
+      // Experience is worked out here, from the kills the server already capped.
+      const baseExperience = runExperience(settled.kills, danger, DANGER_RULES.experiencePerLevel);
+      const result = { ...settled, experienceGained: Math.round(baseExperience * experienceMultiplier) };
+      const progress = await this.stages.recordRun(playerId, stageId, result, danger);
+      const firstClear = result.cleared && progress.clears === 1;
+      const gems = await this.deps.gems.rewardRun(playerId, stageId, runId, result.cleared, firstClear, danger * DANGER_RULES.gemsPerLevel + bonus.clearGems);
+      const experience = await this.players.grantExperience(playerId, result.experienceGained);
+      const gold = await this.deps.gold.rewardRun(playerId, runId, result.kills, danger);
+      const earned = await this.deps.items.grantLoot(playerId, plan, result.kills, result.cleared);
+      return { player, result, progress, gems, experience, gold, ...earned };
+    });
+    this.onlineRuns.delete(playerId);
+    if (done.result.cleared || plan.drops.some((d) => d.kill <= done.result.kills)) this.plans.spend(playerId, stageId);
+
+    // The run is saved and paid; a failure here only costs that extra.
+    // Both go by the level the character entered with.
+    const { player, result, gems, ...rest } = done;
+    const boss = await this.quietly("daily boss", async () => this.deps.dailyBoss?.recordRun(player, stageId, result.cleared));
+    await this.quietly("daily tasks", () => this.deps.dailyTasks.recordRun(player, result));
+    return {
+      ...rest, result, events: bonus.events, dailyBossGems: boss?.gained ?? 0,
+      gems: { gained: gems.gained + (boss?.gained ?? 0), balance: boss?.balance ?? gems.balance },
+    };
+  }
+
+  /** Runs an extra that must never undo what was already saved; its failure goes to the log. */
+  private async quietly<T>(what: string, work: () => Promise<T>): Promise<T | undefined> {
+    try {
+      return await work();
+    } catch (err) {
+      this.log.error({ err }, `${what} not counted for a run`);
+      return undefined;
     }
-    const result = settleRun(this.now() - startedAt, claimedCleared, claimedKills, RUN_LIMITS);
-    const { progress, gems, gold, experience, dailyBossGems, events, loot, lootLost, items } = await this.recordRun(accountId, playerId, stageId, result, run.danger ?? 0);
-    return { result: { ...result, experienceGained: experience.gained }, progress, gems, gold, experience, dailyBossGems, events, loot, lootLost, items };
   }
 
   list() {
@@ -86,7 +200,7 @@ export class StageService {
       goldPerKill: GOLD_RULES.perKill,
       clearGems: GEM_RULES.stageClear,
       firstClearGems: GEM_RULES.firstClear,
-      loot: (await this.items?.possibleLoot(stage)) ?? null,
+      loot: await this.deps.items.possibleLoot(stage),
     };
   }
 
@@ -112,7 +226,7 @@ export class StageService {
   }
 
   /** Throws unless this character may enter the stage now, at this danger level. */
-  async assertCanEnter(accountId: number, playerId: number, stageId: string, danger = 0, entering = false) {
+  async assertCanEnter(accountId: number, playerId: number, stageId: string, danger = 0) {
     const player = await this.players.getOwned(accountId, playerId);
     const stage = await this.requireStage(stageId);
     if (!stage.available) throw new AppError("This stage is not open yet", 422, "STAGE_LOCKED");
@@ -121,10 +235,6 @@ export class StageService {
     }
     if (!Number.isInteger(danger) || danger < 0 || danger > DANGER_RULES.maxLevel) {
       throw new AppError("Unknown danger level", 422, "DANGER_INVALID");
-    }
-    // Only a new entry is blocked by training; a run already under way still counts.
-    if (entering && await this.training?.isTraining(playerId)) {
-      throw new AppError("Finish idle training before hunting", 422, "TRAINING_ACTIVE");
     }
     if (danger > 0 && !player.isGm) {
       const best = (await this.stages.listDanger(playerId)).find((d) => d.stageId === stageId)?.bestCleared ?? -1;
@@ -135,54 +245,12 @@ export class StageService {
     return stage;
   }
 
-  async recordRun(accountId: number, playerId: number, stageId: string, result: StageRunResult, danger = 0, plan: LootPlan | null = null) {
-    const stage = await this.assertCanEnter(accountId, playerId, stageId, danger);
-    const player = await this.players.getOwned(accountId, playerId);
-    // Experience is worked out here, from the kills the server already capped,
-    // and grows during a timed event such as the golden hour and with the
-    // account's loyalty level. Playing a stage counts the day for loyalty.
-    const bonus = eventBonuses(this.now());
-    await this.loyalty?.markPlayed(accountId);
-    const loyaltyMultiplier = (await this.loyalty?.experienceMultiplier(accountId)) ?? 1;
-    const baseExperience = runExperience(result.kills, danger, DANGER_RULES.experiencePerLevel);
-    result = { ...result, experienceGained: Math.round(baseExperience * bonus.experienceMultiplier * loyaltyMultiplier) };
-    const progress = await this.stages.recordRun(playerId, stageId, result, danger);
-    const firstClear = result.cleared && progress.clears === 1;
-    const runGems = await this.gems.rewardRun(playerId, stageId, result.cleared, firstClear, danger * DANGER_RULES.gemsPerLevel + bonus.clearGems);
-    // Today's boss pays a bonus once a day, by the level the character entered with.
-    const boss = (await this.dailyBoss?.recordRun(playerId, player.level, stageId, result.cleared)) ?? { gained: 0, balance: null };
-    const gems = { gained: runGems.gained + boss.gained, balance: boss.balance ?? runGems.balance };
-    await this.dailyTasks?.recordRun(accountId, playerId, result);
-    const experience = await this.players.grantExperience(playerId, result.experienceGained);
-    // Gold for the monsters the server counted; null while gold isn't wired (old tests).
-    const gold = (await this.gold?.rewardRun(playerId, result.kills, danger)) ?? null;
-    // Loot by the level of the stage, put in the bag kept on the server. Online,
-    // the plan was rolled on entry so the game could show each drop.
-    const earned = this.items
-      ? await this.items.grantLoot(playerId, plan ?? (await this.items.rollLoot(stage)), result.kills, result.cleared)
-      : null;
-    return { progress, gems, gold, experience, dailyBossGems: boss.gained, events: bonus.events, loot: earned?.loot ?? [], lootLost: earned?.lootLost ?? 0, items: earned?.items ?? null };
-  }
-
-  /** What the coming hunt will drop; null while items aren't wired (old tests). */
-  async planLoot(stageId: string): Promise<LootPlan | null> {
-    return this.items ? this.items.rollLoot(await this.requireStage(stageId)) : null;
-  }
-
-  /** Pays for a revive in a run started with startRun; once per run. */
-  async reviveRun(accountId: number, playerId: number, stageId: string, runId: string) {
+  /** Pays for a revive in an open run; once per run. */
+  async revive(accountId: number, playerId: number, stageId: string, runId: string) {
     await this.players.getOwned(accountId, playerId);
     const run = await this.stages.findRun(runId);
-    if (!run || run.playerId !== playerId || run.stageId !== stageId || this.now() - run.startedAt.getTime() > RUN_TTL_MS) {
-      throw new AppError("This run was not started or has already ended", 409, "RUN_NOT_OPEN");
-    }
-    return this.gems.spendRevive(playerId, `run:${runId}`);
-  }
-
-  /** Pays for a revive in a stage entered from the online town; once per entry. */
-  async reviveOnline(accountId: number, playerId: number, stageId: string, enteredAt: number) {
-    await this.players.getOwned(accountId, playerId);
-    return this.gems.spendRevive(playerId, `online:${stageId}:${enteredAt}`);
+    if (!run || run.playerId !== playerId || run.stageId !== stageId || this.expired(run)) throw runNotOpen();
+    return this.deps.gems.spendRevive(playerId, runId);
   }
 
   private async requireStage(stageId: string) {
@@ -191,3 +259,5 @@ export class StageService {
     return stage;
   }
 }
+
+const runNotOpen = () => new AppError("This run was not started or has already ended", 409, "RUN_NOT_OPEN");

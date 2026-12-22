@@ -1,5 +1,4 @@
 import type { Db } from "../../database/pool.js";
-import { withTransaction } from "../../database/pool.js";
 import type { GameStateRepository } from "./game-state.repository.js";
 
 export class PgGameStateRepository implements GameStateRepository {
@@ -13,7 +12,7 @@ export class PgGameStateRepository implements GameStateRepository {
   }
 
   async saveTalents(playerId: number, talents: string[]): Promise<void> {
-    await withTransaction(this.db, async (client) => {
+    await this.db.transaction(async (client) => {
       // One save of a character at a time; two at once would mix their lists.
       await client.query("select 1 from home_player where id = $1 for update", [playerId]);
       await client.query("delete from home_player_talent where player_id = $1 and talent_key <> all($2::text[])", [playerId, talents]);
