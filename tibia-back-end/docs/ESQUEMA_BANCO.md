@@ -172,16 +172,24 @@ tabelas de itens, ouro em `home_player.balance`. A rota `/players/:id/state` pas
 save a partir dessas tabelas. `game_player_state` fica parada, sem uso, até ser apagada.
 Desfazer: `migrations/undo/028_undo.sql`.
 
-**Migração 029** (fim das tabelas `game_*`, ainda não aplicada no Neon): confere mais uma
+**Migração 029 aplicada** em 2026-12-22 (fim das tabelas `game_*`): confere mais uma
 vez se as cópias estão completas e apaga as 8 tabelas `game_*` e a `home_stage_danger`. Se
 faltar algo, não apaga nada. Também atualiza o texto do Inferno de Lich em `home_location`.
 As notas das migrações acima falam nas tabelas `game_*` porque elas existiam na época.
 Desfazer: `migrations/undo/029_undo.sql` e depois 028, 027 e 026, nessa ordem.
 
-**Migração 030** (o que cada monstro solta, ainda não aplicada no Neon): enche `home_monsterloot`
+**Migração 030 aplicada** em 2026-12-22 (o que cada monstro solta): enche `home_monsterloot`
 com a lista dos 51 monstros e 19 chefes do jogo e dos 6 do Inferno de Lich que faltavam em
 `home_monster`. No Inferno de Lich, as criaturas dos elementos ficam com `quantity = 0` em
 `home_locationmonster`: aparecem pouco e não soltam itens. Desfazer: `migrations/undo/030_undo.sql`.
+
+**Migração 031** (quatro fases novas, ainda não aplicada no Neon): só linhas novas. Em
+`home_location`: `bosque_das_ruinas` (nível 18), `templo_em_ruinas` (60), `terra_dos_mortos`
+(100) e `terra_amaldicoada` (120), 23 fases no total. Em `home_monster`: 6 monstros
+(`cultist`, `cursedcultist`, `darkmage`, `skeletonmage`, `vampire`, `vampirenoble`) e 4 chefes
+(`crimson_archmage`, `temple_prophet`, `vampire_lord`, `flesh_warlock`), 57 monstros e 23
+chefes. Em `home_locationmonster`, quem vive em cada fase; em `home_monsterloot`, o que cada
+um solta, pelas regras da 030. Desfazer: `migrations/undo/031_undo.sql`.
 
 ## Como ler
 

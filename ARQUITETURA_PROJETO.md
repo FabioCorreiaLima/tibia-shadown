@@ -62,6 +62,12 @@ Para gerar a arte de novo, rode na raiz do projeto:
 - `python3 tools/sprites/build_boss_data.py` (magias, fases e dados dos chefões)
 - `python3 tools/sprites/build_boss_frames.py` (aparência dos chefões; rode depois dos scripts de dados)
 - `python3 tools/items/build_items.py` (itens e lojas)
+- `python3 tools/sprites/build_mob_sheets.py <pasta das imagens> <pasta dos pacotes>` (cultistas, vampiros, magos e três chefões, nas quatro direções)
+- `python3 tools/sprites/build_effect_sheets.py <pasta dos pacotes>` (efeitos das magias)
+- `python3 tools/world/build_pack_stages.py <pasta dos pacotes>` (Bosque das Ruínas, Templo em Ruínas, Terra dos Mortos e Terra Amaldiçoada; depois rode `build_stage_previews.gd`)
+
+Os três últimos leem os pacotes originais já abertos, que ficam fora do git: as
+licenças deixam usar a arte no jogo, não republicar os pacotes (`licenses/pacotes_de_arte.md`).
 - `python3 tools/world/build_hub_map.py` (mapa da cidade e moradores)
 
 ## 3. Classes e fluxo de execução
@@ -199,8 +205,12 @@ Cada vocação tem a sua pasta em `abilities/spells/<classe>/` (`knight`,
 - `effects/` — as folhas de animação em pixel art (quadros quadrados, 12 fps),
   geradas por `tools/sprites/spell_fx/build.py`.
 
+`effects/sprites/spells/` guarda as folhas usadas por várias magias (tiros,
+explosões, escudos e auras). No código, o nome começa com `fx/`.
+
 `abilities/base/spell_visuals.gd` diz qual efeito cada magia usa (projétil,
-impacto, anel, aura). O ataque básico de cada vocação é a primeira magia da lista
+impacto, anel, aura, `shield` e `status`, que ficam no personagem enquanto a magia
+dura). Magia sem linha própria usa o efeito do seu elemento (`ELEMENT_LOOKS`). O ataque básico de cada vocação é a primeira magia da lista
 (`exori hur`, `exori san`, `exori vis`, `exori frigo`): um tiro em linha reta a
 cada 2 s.
 

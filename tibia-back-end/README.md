@@ -239,6 +239,7 @@ que se roda à mão.
 | 028 | talentos em `home_player_talent`; o save deixa de ser um JSON e `game_player_state` fica parada |
 | 029 | confere as cópias e apaga as 8 tabelas `game_*` e a `home_stage_danger` |
 | 030 | `home_monsterloot`: o que cada monstro e chefe solta; os 6 monstros que faltavam |
+| 031 | quatro fases novas, com 6 monstros, 4 chefes e o que cada um solta |
 
 ### Render com o Blueprint (recomendado)
 
