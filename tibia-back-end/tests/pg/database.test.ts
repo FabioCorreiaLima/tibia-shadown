@@ -59,9 +59,11 @@ describe.skipIf(!SERVER)("with a real database", () => {
 
   async function newPlayer(vocation = "Knight") {
     const email = `p${++people}@example.com`;
+    // Names have only letters: "aa", "ab"... are enough for 676 players.
+    const letters = [Math.floor(people / 26), people % 26].map((n) => String.fromCharCode(97 + n)).join("");
     const res = await app.inject({
       method: "POST", url: "/auth/register",
-      payload: { email, password: "senha123", character: { name: `Heroi ${"abcdefghijklmnopqrstuvwxyz"[people]}`, vocation } },
+      payload: { email, password: "senha123", character: { name: `Heroi ${letters}`, vocation } },
     });
     expect(res.body).toContain("token");
     const { token, player } = res.json();
@@ -123,13 +125,14 @@ describe.skipIf(!SERVER)("with a real database", () => {
     const all = await Promise.all([1, 2].map(() => call(p.token, "POST", url("bank/withdraw"), { amount: 3030 })));
     expect(statuses(all)).toEqual([200, 422]);
 
-    await services.playerItems!.give(p.id, [{ id: "chave_de_prata", qty: 1 }]);
+    await services.playerItems!.give(p.id, [{ id: "chave_de_prata", qty: 1 }, { id: "chave_de_platina", qty: 1 }]);
     const opened = await Promise.all([1, 2].map(() => call(p.token, "POST", url("chests/open"), { chest: "silver" })));
     expect(statuses(opened)).toEqual([200, 422]);
     const { found, gold, items } = opened.find((r) => r.status === 200)!.body;
     expect(gold).toBe(5030 + found.gold);
     expect(items.bag.some((s: { id: string }) => s.id === found.item)).toBe(true);
     expect(items.bag.some((s: { id: string }) => s.id === "chave_de_prata")).toBe(false);
+    expect((await call(p.token, "POST", url("chests/open"), { chest: "platinum" })).status).toBe(200);
   });
 
   it("locks, dismantles and forges on the site's own tables", async () => {
@@ -177,6 +180,19 @@ describe.skipIf(!SERVER)("with a real database", () => {
       call(p.token, "POST", url("forge/dismantle"), { index: at("capacete_basico"), item: "capacete_basico", quantity: 1 })));
     expect(twice.filter((r) => r.status === 200)).toHaveLength(1);
     expect((await call(p.token, "GET", url("forge"))).body.dust).toBe(35);
+  });
+
+  it("takes the keys of 039 away with its undo, and gives them back", async () => {
+    const run = async (file: string) => db.transaction(async (client) => client.query(await readFile(join(MIGRATIONS, file), "utf8")));
+    const keys = async () => (await db.query<{ n: number }>("select count(*)::int as n from home_item where item_type = 'key' and status")).rows[0]!.n;
+    const p = await newPlayer();
+    await services.playerItems!.give(p.id, [{ id: "chave_de_madeira", qty: 2 }]);
+    expect(await keys()).toBe(6);
+    await run("undo/039_undo.sql");
+    expect(await keys()).toBe(3);
+    await run("039_keys_of_six_chests.sql");
+    expect(await keys()).toBe(6);
+    expect((await services.playerItems!.counts(p.id, ["chave_de_madeira"])).chave_de_madeira ?? 0).toBe(0);
   });
 
   it("moves the rarities raised before 038 to the pieces, and back with its undo", async () => {

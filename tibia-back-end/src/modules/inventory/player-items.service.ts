@@ -225,7 +225,7 @@ export class PlayerItemsService {
       boss.push({ id, qty: this.between(LOOT_RULES.materialMin, LOOT_RULES.materialMax) });
     }
     const key = stageKey(catalog, stage, danger);
-    if (key && this.roll(100) < key.chance * 100) boss.push({ id: key.id, qty: 1 });
+    if (key && this.roll(1000) < key.chance * 1000) boss.push({ id: key.id, qty: 1 });
     return { drops, boss };
   }
 
@@ -345,8 +345,8 @@ export class PlayerItemsService {
 
 /** The key of a chest the boss of this stage can leave, and its chance. */
 function stageKey(catalog: ItemCatalog, stage: LootStage, danger: number): DropChance | null {
-  const id = keyOfStage(stage.levelRequired);
-  return catalog[id] ? { id, chance: (CHEST_RULES.keyChance + CHEST_RULES.keyChancePerDanger * danger) / 100 } : null;
+  const key = keyOfStage(stage.levelRequired, danger);
+  return catalog[key.id] ? key : null;
 }
 
 /** The bag may have changed since the player looked. */

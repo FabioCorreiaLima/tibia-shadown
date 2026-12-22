@@ -43,7 +43,7 @@ func _run() -> void:
 		_check(not catalog._list.has_node("ItemInfo"), "another tap closes it")
 	catalog._set_category("material")
 	catalog._set_search("")
-	_check(catalog._list.get_child_count() == 32, "the 29 materials and the 3 keys")
+	_check(catalog._list.get_child_count() == 35, "the 29 materials and the 6 keys")
 	for failure in _failures:
 		printerr("ITEM_CATALOG_TEST_FAILED: ", failure)
 	if _failures.is_empty():

@@ -224,6 +224,10 @@ API (`chest-rules.ts` e `BANK_RULES`). Nenhuma linha existente muda. Desfazer:
 personagem, com os mesmos 25% cada. `home_item.rarity` não muda: ela só diz o quanto o item é
 difícil de achar e quanto custa consertar. Desfazer: `migrations/undo/038_undo.sql`.
 
+**Migração 039** (baús por faixa de nível): 3 itens novos em `home_item`, chave_de_madeira,
+chave_de_ferro e chave_de_platina. São 6 baús, um por faixa de nível dos itens; as chaves de bronze,
+prata e ouro não mudam no banco. Nenhuma linha existente muda. Desfazer: `migrations/undo/039_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).
@@ -290,7 +294,7 @@ id bigint!, vip_time timestamptz, lastday int!, account_type smallint!, coins in
 ```
 
 ### home_player
-Personagem. A classificação (API ranking) lê `level`, `experience` e `vocation_id` daqui, sem tabela própria: ordena por nível, depois experiência, depois id, e divide em faixas de nível (1 a 9, 10 a 29, 30 a 59, 60+). Vida e mana (atuais e máximas) são por personagem; hoje a API cria
+Personagem. A classificação (API ranking) lê `level`, `experience` e `vocation_id` daqui, sem tabela própria: ordena por nível, depois experiência, depois id, e divide em faixas de nível (1 a 9, 10 a 29, 30 a 49, 50 a 100, 101 a 200, 201 a 300, 301 a 400). Vida e mana (atuais e máximas) são por personagem; hoje a API cria
 todos com 150 e 55 (`players/player.defaults.ts`). `movement_speed_to_travel`
 é a velocidade de viagem do mapa do site, não a de andar no jogo. Muitas
 colunas `*_minimized` e `tutorial_*` são só da tela do site. `balance` é o ouro
@@ -342,7 +346,7 @@ id smallint!, version int!, updated_at timestamptz!
 
 ### home_item
 Itens (330 do jogo têm `game_key`, desde a migração 025: os 319 da planilha do Fabio, que
-trocaram os 105 itens antigos, mais as 8 poções e ferramentas e as 3 chaves dos baús, `item_type = 'key'`, migração 037). As colunas `game_key` até
+trocaram os 105 itens antigos, mais as 8 poções e ferramentas e as 6 chaves dos baús, `item_type = 'key'`, migrações 037 e 039). As colunas `game_key` até
 `max_durability` vieram da migração 008 e `dust` da 025; as outras são do site. A planilha
 usa `imbuing_slots` (espaços de encanto), `protecao` (texto da proteção, como "5 %"),
 `alcance`, `bonus` e `equipment_movement_speed_to_travel` (velocidade). API: content,

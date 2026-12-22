@@ -3,13 +3,14 @@ extends TownWindow
 ## Ranking and loyalty windows: characters by level range and loyalty points.
 
 
-var _tabs: HBoxContainer
+var _tabs: HFlowContainer
 var _ranking_body: VBoxContainer
 var _ranking_mine: Label
 ## Grows with every range asked for, so a late answer to an older one is dropped.
 var _request := 0
 
-const RANKING_BRACKETS := [["todos", "Todos"], ["1-9", "1 a 9"], ["10-29", "10 a 29"], ["30-59", "30 a 59"], ["60+", "60+"]]
+const RANKING_BRACKETS := [["todos", "Todos"], ["1-9", "1 a 9"], ["10-29", "10 a 29"], ["30-49", "30 a 49"],
+	["50-100", "50 a 100"], ["101-200", "101 a 200"], ["201-300", "201 a 300"], ["301-400", "301 a 400"]]
 
 
 ## How long the account has stayed with the town, and what that gives (Mestra Iara).

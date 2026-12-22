@@ -277,6 +277,7 @@ que se roda à mão.
 | 036 | forja até +10 e subida de raridade (`home_forge_upgrade.rarities_gained`) |
 | 037 | banco com rendimento (`home_player.bank_gold` e `bank_interest_day`) e as 3 chaves dos baús em `home_item` |
 | 038 | a raridade passa a ser de cada peça: coluna `rarity` em `home_inventoryitem`, `home_equipmentitem` e `home_marketitem` |
+| 039 | as chaves dos baús de madeira, ferro e platina em `home_item` |
 
 ### Render com o Blueprint (recomendado)
 

@@ -305,9 +305,11 @@ static func make_portrait(texture: Texture2D, side: float) -> PanelContainer:
 
 ## A row of tabs with the current one in gold. `entries` are [id, text]; the
 ## buttons are named "<prefix>_<id>".
-static func make_tabs(entries: Array, current: String, prefix: String, on_pick: Callable) -> HBoxContainer:
-	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 6)
+static func make_tabs(entries: Array, current: String, prefix: String, on_pick: Callable) -> HFlowContainer:
+	# The ones that don't fit go to another line.
+	var tabs := HFlowContainer.new()
+	tabs.add_theme_constant_override("h_separation", 6)
+	tabs.add_theme_constant_override("v_separation", 6)
 	for entry: Array in entries:
 		var tab := make_button(entry[1], Vector2(0, 42))
 		tab.name = "%s_%s" % [prefix, entry[0]]

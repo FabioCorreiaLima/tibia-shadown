@@ -4,6 +4,7 @@ import type { FastifyInstance } from "fastify";
 import { buildTestApp } from "./helpers.js";
 import { BANK_RULES, dailyInterest } from "../src/modules/bank/bank.service.js";
 import { CHEST_RULES, chestItems, keyOfStage } from "../src/modules/chests/chest-rules.js";
+import { canHaveQuality } from "../src/modules/inventory/item-quality.js";
 import { EXPERIENCE_RULES } from "../src/modules/stages/run-experience.js";
 import { InMemoryContentRepository } from "../src/modules/content/content.memory-repository.js";
 import type { ContentItem } from "../src/modules/content/content.repository.js";
@@ -87,15 +88,30 @@ describe("chests", () => {
       expect(chest.itemLevels[1]).toBeLessThanOrEqual(EXPERIENCE_RULES.maxLevel);
       const inside = chestItems(items, chest).map((id) => items[id]!);
       for (const vocation of ["knight", "paladin", "sorcerer", "druid"]) {
-        expect(inside.filter((i) => i.vocations.includes(vocation)).length, `${chest.key} ${vocation}`).toBeGreaterThan(3);
+        expect(inside.some((i) => i.vocations.includes(vocation)), `${chest.key} ${vocation}`).toBe(true);
       }
     }
-    expect([1, 29, 30, 59, 60, 120].map(keyOfStage))
-      .toEqual(["chave_de_bronze", "chave_de_bronze", "chave_de_prata", "chave_de_prata", "chave_de_ouro", "chave_de_ouro"]);
+    expect([1, 19, 20, 39, 40, 59, 60, 89, 90, 119, 120].map((level) => keyOfStage(level).id))
+      .toEqual(["madeira", "madeira", "ferro", "ferro", "bronze", "bronze", "prata", "prata", "ouro", "ouro", "platina"].map((name) => `chave_de_${name}`));
+  });
+
+  it("hold every piece of equipment, each in the one chest of its level", () => {
+    const inside = Object.values(CHEST_RULES.chests).flatMap((chest) => chestItems(items, chest));
+    expect(new Set(inside).size).toBe(inside.length);
+    expect(inside.length).toBe(Object.values(items).filter(canHaveQuality).length);
+  });
+
+  it("are worth about the same to a boss in the three highest, so none is a gold machine", () => {
+    const worth = ["silver", "gold", "platinum"].map((key) => {
+      const chest = CHEST_RULES.chests[key]!;
+      const inside = chestItems(items, chest);
+      return chest.keyChance / 100 * inside.reduce((sum, id) => sum + items[id]!.sell, 0) / inside.length;
+    });
+    expect(Math.max(...worth)).toBeLessThan(Math.min(...worth) * 1.5);
   });
 
   it("give what a beginner can only sell, up to the highest items", () => {
-    const levels = chestItems(items, CHEST_RULES.chests.gold!).map((id) => items[id]!.level);
+    const levels = chestItems(items, CHEST_RULES.chests.platinum!).map((id) => items[id]!.level);
     expect(Math.max(...levels)).toBe(EXPERIENCE_RULES.maxLevel);
   });
 
@@ -105,7 +121,7 @@ describe("chests", () => {
     expect((await post("chests/open", { chest: "constructor" })).error).toBe("CHEST_NOT_FOUND");
     itemsRepo.byPlayer.set(id, { slots: 20, bag: [{ id: "chave_de_ouro", qty: 2 }], equipment: {}, ammo: 0 });
     const opened = await post("chests/open", { chest: "gold" });
-    expect(opened).toMatchObject({ found: { gold: 1000, dust: 250 }, gold: 51_000, dust: 250 });
+    expect(opened).toMatchObject({ found: { gold: 2000, dust: 400 }, gold: 52_000, dust: 400 });
     expect(opened.found.quality.rarity).toBe("legendary");
     expect(opened.items.bag).toEqual([{ id: "chave_de_ouro", qty: 1 }, { id: opened.found.item, qty: 1, quality: opened.found.quality }]);
 
@@ -113,7 +129,7 @@ describe("chests", () => {
     itemsRepo.byPlayer.set(id, structuredClone(full));
     expect((await post("chests/open", { chest: "gold" })).error).toBe("BAG_FULL");
     expect((await itemsRepo.load(id)).bag).toEqual(full.bag);
-    expect([await gold.balance(id), await dustRepo.balance(id)]).toEqual([51_000, 250]);
+    expect([await gold.balance(id), await dustRepo.balance(id)]).toEqual([52_000, 400]);
   });
 
   it("drop nothing when the bag changed since the player saw it", async () => {
@@ -126,8 +142,9 @@ describe("chests", () => {
 
   it("get their keys from the bosses, likelier with danger", async () => {
     const { playerItems } = await setup();
-    const stage = { id: "x", levelRequired: 35 };
+    const stage = { id: "x", levelRequired: 65 };
     expect((await playerItems.rollLoot(stage)).boss).toContainEqual({ id: "chave_de_prata", qty: 1 });
     expect((await playerItems.possibleLoot(stage)).boss.key).toEqual({ id: "chave_de_prata", chance: 0.3 });
+    expect([keyOfStage(120).chance, keyOfStage(120, 5).chance]).toEqual([0.04, 0.08]);
   });
 });
