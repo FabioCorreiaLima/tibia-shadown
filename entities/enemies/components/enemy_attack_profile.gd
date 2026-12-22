@@ -6,12 +6,21 @@ extends RefCounted
 ## for a family lives here, in one place.
 
 const BOSS_PROJECTILE_TEXTURE: Texture2D = preload("res://entities/bosses/sprites/boss.png")
-const ELECTRIC_PROJECTILE_TEXTURE: Texture2D = preload("res://entities/enemies/sprites/electricsprite.png")
-const FIRE_PROJECTILE_TEXTURE: Texture2D = preload("res://entities/enemies/sprites/firesprite.png")
 const POISON_BALL_TEXTURE: Texture2D = preload("res://entities/enemies/sprites/slime.png")
 const POISON_ARROW_TEXTURE: Texture2D = preload("res://entities/enemies/sprites/slime2.png")
 const SNIPER_ARROW_TEXTURE: Texture2D = preload("res://entities/enemies/sprites/arrow.png")
 const DEFAULT_SPRITE_Y := -25.0
+## Families whose shot is one of the shared effect sheets (32 px, drawn
+## pointing right).
+const SHARED_SHOTS := {
+	"electricsprite": "spark_orb",
+	"firesprite": "fireball",
+	"darkmage": "fireball",
+	"skeletonmage": "plasma_projectile",
+	"cultist": "arcane_missile",
+	"cursedcultist": "void_projectile",
+	"vampirenoble": "void_projectile",
+}
 
 static var _frames_cache: Dictionary = {}
 
@@ -52,14 +61,14 @@ static func for_family(family_name: String, is_small: bool) -> EnemyAttackProfil
 		"electricsprite":
 			p.attack_range = 240.0
 			p.cooldown = 2.5
-			p.projectile_scale = 0.42
+			p.projectile_scale = 1.0
 			p.projectile_hit_radius = 12.0
 			p.projectile_speed = 300.0
 			p.projectile_spread = [-0.09, 0.09]
 		"firesprite":
 			p.attack_range = 220.0
 			p.cooldown = 2.0
-			p.projectile_scale = 0.42
+			p.projectile_scale = 1.0
 			p.projectile_hit_radius = 12.0
 			p.projectile_speed = 280.0
 			p.projectile_spread = [-0.24, 0.24]
@@ -80,6 +89,38 @@ static func for_family(family_name: String, is_small: bool) -> EnemyAttackProfil
 			p.projectile_scale = 0.32
 			p.projectile_hit_radius = 9.0
 			p.projectile_speed = 180.0
+		"darkmage":
+			p.attack_range = 190.0
+			p.cooldown = 2.4
+			p.sprite_y = -28.0
+			p.projectile_scale = 1.0
+			p.projectile_hit_radius = 9.0
+			p.projectile_speed = 240.0
+		"skeletonmage":
+			p.attack_range = 200.0
+			p.cooldown = 2.2
+			p.sprite_y = -21.0
+			p.projectile_scale = 1.0
+			p.projectile_hit_radius = 8.0
+			p.projectile_speed = 260.0
+		"cultist", "cursedcultist":
+			p.attack_range = 170.0
+			p.cooldown = 2.6
+			p.sprite_y = -11.0
+			p.projectile_scale = 0.8
+			p.projectile_hit_radius = 7.0
+			p.projectile_speed = 200.0
+		"vampire":
+			p.attack_range = 38.0
+			p.cooldown = 1.6
+			p.sprite_y = -14.0
+		"vampirenoble":
+			p.attack_range = 150.0
+			p.cooldown = 2.0
+			p.sprite_y = -14.0
+			p.projectile_scale = 0.9
+			p.projectile_hit_radius = 8.0
+			p.projectile_speed = 220.0
 	return p
 
 
@@ -93,9 +134,9 @@ func mode_for(distance: float) -> String:
 	match family:
 		"bushmage":
 			return "vine"
-		"skeleton":
+		"skeleton", "vampire":
 			return "melee"
-		"bossenemy":
+		"bossenemy", "vampirenoble":
 			return "melee" if distance <= 48.0 else "projectile"
 	return "projectile"
 
@@ -113,6 +154,14 @@ func impact_frame(mode: String) -> int:
 			return 6
 		"bossenemy":
 			return 4 if mode == "melee" else 7
+		"darkmage":
+			return 8
+		"skeletonmage":
+			return 6
+		"cultist", "cursedcultist":
+			return 7
+		"vampire", "vampirenoble":
+			return 7
 	return 0
 
 
@@ -131,15 +180,20 @@ func shot_directions(direction: Vector2) -> Array[Vector2]:
 	return out
 
 
+func projectile_turns() -> bool:
+	return SHARED_SHOTS.has(family)
+
+
 ## The flying animation of this family's projectile (shared, built once).
 func projectile_frames() -> SpriteFrames:
+	if SHARED_SHOTS.has(family):
+		var sheet: String = SHARED_SHOTS[family]
+		var texture := load(SpellVisuals.SHARED_DIR + sheet + ".png") as Texture2D
+		var side := texture.get_height()
+		return _frames(sheet, texture, Rect2(0, 0, side, side), Vector2(side, side), int(texture.get_width() / side), SpellVisuals.FPS)
 	match family:
 		"bushsniper":
 			return _frames("sniper_arrow", SNIPER_ARROW_TEXTURE, Rect2(Vector2.ZERO, SNIPER_ARROW_TEXTURE.get_size()), SNIPER_ARROW_TEXTURE.get_size(), 1, 5.0)
-		"electricsprite":
-			return _frames("electric_orb", ELECTRIC_PROJECTILE_TEXTURE, Rect2(0, 1152, 128, 128), Vector2(128, 128), 4, 5.0)
-		"firesprite":
-			return _frames("fire_orb", FIRE_PROJECTILE_TEXTURE, Rect2(0, 1152, 128, 128), Vector2(128, 128), 5, 5.0)
 		"poisonslime":
 			if small:
 				return _frames("poison_arrow", POISON_ARROW_TEXTURE, Rect2(0, 384, 48, 48), Vector2(48, 48), 1, 5.0)

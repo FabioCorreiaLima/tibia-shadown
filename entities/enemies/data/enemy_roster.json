@@ -36,6 +36,30 @@
     "boss": false
   },
   {
+    "id": "cultist",
+    "name": "Cultista",
+    "family": "cultist",
+    "element": 2,
+    "tint": "#FFFFFF",
+    "max_hp": 640,
+    "projectile_damage": 22,
+    "xp_reward": 240,
+    "small": false,
+    "boss": false
+  },
+  {
+    "id": "cursedcultist",
+    "name": "Cultista Amaldiçoado",
+    "family": "cursedcultist",
+    "element": 1,
+    "tint": "#FFFFFF",
+    "max_hp": 1555,
+    "projectile_damage": 43,
+    "xp_reward": 580,
+    "small": false,
+    "boss": false
+  },
+  {
     "id": "darkbushmage",
     "name": "Mago Sombrio",
     "family": "bushmage",
@@ -68,6 +92,18 @@
     "max_hp": 1335,
     "projectile_damage": 65,
     "xp_reward": 490,
+    "small": false,
+    "boss": false
+  },
+  {
+    "id": "darkmage",
+    "name": "Mago das Trevas",
+    "family": "darkmage",
+    "element": 6,
+    "tint": "#FFFFFF",
+    "max_hp": 1400,
+    "projectile_damage": 44,
+    "xp_reward": 520,
     "small": false,
     "boss": false
   },
@@ -432,6 +468,18 @@
     "boss": false
   },
   {
+    "id": "skeletonmage",
+    "name": "Esqueleto Mago",
+    "family": "skeletonmage",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 980,
+    "projectile_damage": 32,
+    "xp_reward": 365,
+    "small": false,
+    "boss": false
+  },
+  {
     "id": "skeletonsoldier",
     "name": "Soldado Esqueleto",
     "family": "skeleton",
@@ -440,6 +488,30 @@
     "max_hp": 700,
     "projectile_damage": 30,
     "xp_reward": 260,
+    "small": false,
+    "boss": false
+  },
+  {
+    "id": "vampire",
+    "name": "Vampiro",
+    "family": "vampire",
+    "element": 1,
+    "tint": "#FFFFFF",
+    "max_hp": 1250,
+    "projectile_damage": 38,
+    "xp_reward": 470,
+    "small": false,
+    "boss": false
+  },
+  {
+    "id": "vampirenoble",
+    "name": "Vampiro Nobre",
+    "family": "vampirenoble",
+    "element": 1,
+    "tint": "#FFFFFF",
+    "max_hp": 1700,
+    "projectile_damage": 48,
+    "xp_reward": 640,
     "small": false,
     "boss": false
   },

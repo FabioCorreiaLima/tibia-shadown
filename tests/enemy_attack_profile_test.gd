@@ -1,7 +1,7 @@
 extends SceneTree
 ## Each monster family attacks with the same numbers it had before the attack
-## rules moved from AnimatedEnemy into EnemyAttackProfile. The table below was
-## read from the old AnimatedEnemy code: family, small, range, cooldown,
+## rules moved from AnimatedEnemy into EnemyAttackProfile, and the newer
+## families keep theirs. Each row of the table: family, small, range, cooldown,
 ## sprite height, then (mode, impact frame) for a player 20, 48, 49 and 100
 ## pixels away.
 # Run: godot --headless --path . --script res://tests/enemy_attack_profile_test.gd
@@ -22,6 +22,12 @@ const BEFORE := [
 	["skeleton", true, 36.0, 1.8, -17.0, "melee", 6, "melee", 6, "melee", 6, "melee", 6],
 	["bossenemy", false, 120.0, 1.5, -25.0, "melee", 4, "melee", 4, "projectile", 7, "projectile", 7],
 	["bossenemy", true, 120.0, 1.5, -25.0, "melee", 4, "melee", 4, "projectile", 7, "projectile", 7],
+	["darkmage", false, 190.0, 2.4, -28.0, "projectile", 8, "projectile", 8, "projectile", 8, "projectile", 8],
+	["skeletonmage", false, 200.0, 2.2, -21.0, "projectile", 6, "projectile", 6, "projectile", 6, "projectile", 6],
+	["cultist", false, 170.0, 2.6, -11.0, "projectile", 7, "projectile", 7, "projectile", 7, "projectile", 7],
+	["cursedcultist", false, 170.0, 2.6, -11.0, "projectile", 7, "projectile", 7, "projectile", 7, "projectile", 7],
+	["vampire", false, 38.0, 1.6, -14.0, "melee", 7, "melee", 7, "melee", 7, "melee", 7],
+	["vampirenoble", false, 150.0, 2.0, -14.0, "melee", 7, "melee", 7, "projectile", 7, "projectile", 7],
 	["other", false, 0.0, 1.0, -25.0, "projectile", 0, "projectile", 0, "projectile", 0, "projectile", 0],
 	["other", true, 0.0, 1.0, -25.0, "projectile", 0, "projectile", 0, "projectile", 0, "projectile", 0],
 ]
@@ -68,7 +74,7 @@ func _initialize() -> void:
 	_check(fire_dirs[0] == aim and is_equal_approx(fire_dirs[1].angle(), -0.24), "o primeiro tiro vai na mira")
 
 	# Projectile animations keep their frame counts and are built once.
-	var counts := {"bushsniper": 1, "electricsprite": 4, "firesprite": 5, "poisonslime": 1, "bossenemy": 5}
+	var counts := {"bushsniper": 1, "electricsprite": 8, "firesprite": 8, "poisonslime": 1, "bossenemy": 5, "darkmage": 8, "skeletonmage": 8, "cultist": 8, "cursedcultist": 8, "vampirenoble": 8}
 	for fam in counts:
 		var frames := EnemyAttackProfile.for_family(fam, false).projectile_frames()
 		_check(frames.get_frame_count("projectile") == counts[fam], fam + ": quadros do projétil")

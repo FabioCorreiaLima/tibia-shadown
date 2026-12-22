@@ -10,7 +10,13 @@ const ELUSION_SPRITE_FRAMES := {
 	"electricsprite": preload("res://entities/enemies/animations/electricsprite.tres"),
 	"firesprite": preload("res://entities/enemies/animations/firesprite.tres"),
 	"poisonslime": preload("res://entities/enemies/animations/poisonslime.tres"),
-	"skeleton": preload("res://entities/enemies/animations/skeleton.tres")
+	"skeleton": preload("res://entities/enemies/animations/skeleton.tres"),
+	"skeletonmage": preload("res://entities/enemies/animations/skeletonmage.tres"),
+	"darkmage": preload("res://entities/enemies/animations/darkmage.tres"),
+	"cultist": preload("res://entities/enemies/animations/cultist.tres"),
+	"cursedcultist": preload("res://entities/enemies/animations/cursedcultist.tres"),
+	"vampire": preload("res://entities/enemies/animations/vampire.tres"),
+	"vampirenoble": preload("res://entities/enemies/animations/vampirenoble.tres"),
 }
 const ELUSION_ROSTER_PATH := "res://entities/enemies/data/enemy_roster.json"
 

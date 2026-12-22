@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BossPhaseData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/base/boss_phase_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="2_spell_script"]
+[ext_resource type="Resource" path="res://abilities/spells/bosses/blood_scythe.tres" id="s0"]
+[ext_resource type="Resource" path="res://abilities/spells/bosses/blood_orb.tres" id="s1"]
+[ext_resource type="Resource" path="res://abilities/spells/bosses/night_burst.tres" id="s2"]
+[ext_resource type="Resource" path="res://abilities/spells/bosses/blood_feast.tres" id="s3"]
+
+[resource]
+script = ExtResource("1_script")
+phase_name = "Sede de sangue"
+minimum_health_fraction = 0.6
+damage_multiplier = 1.35
+movement_multiplier = 1.25
+spells = Array[ExtResource("2_spell_script")]([ExtResource("s0"), ExtResource("s1"), ExtResource("s2"), ExtResource("s3")])

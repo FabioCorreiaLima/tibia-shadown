@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/base/boss_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://entities/bosses/base/boss_phase_data.gd" id="2_phase_script"]
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="3_spell_script"]
+[ext_resource type="SpriteFrames" path="res://entities/bosses/animations/evilwizard.tres" id="4_frames"]
+[ext_resource type="Texture2D" path="res://entities/bosses/portraits/flesh_warlock.png" id="5_portrait"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/flesh_warlock_1.tres" id="p0"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/flesh_warlock_2.tres" id="p1"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/flesh_warlock_3.tres" id="p2"]
+
+[resource]
+script = ExtResource("1_script")
+title = "Criador da Terra Amaldiçoada"
+lore = "Plantou carne no lugar de sementes e a terra respondeu. O espectro preso no cajado dele come tudo o que o olho gigante enxerga."
+stage_id = "terra_amaldicoada"
+sprite_scale = 1.2
+sprite_tint = Color(1, 1, 1, 1)
+portrait = ExtResource("5_portrait")
+phases = Array[ExtResource("2_phase_script")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2")])
+enemy_id = "flesh_warlock"
+display_name = "Feiticeiro da Carne"
+sprite_frames = ExtResource("4_frames")
+max_health = 13800.0
+max_mana = 100.0
+mana_regeneration = 1.0
+movement_speed = 40.0
+defense = 14.0
+aggro_range = 3000.0
+attack_range = 290.0
+attack_interval = 0.9
+experience_reward = 19000.0
+target_group = &"player"
+immune_elements = PackedInt32Array(6)

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/base/boss_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://entities/bosses/base/boss_phase_data.gd" id="2_phase_script"]
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="3_spell_script"]
+[ext_resource type="SpriteFrames" path="res://entities/enemies/animations/darkmage.tres" id="4_frames"]
+[ext_resource type="Texture2D" path="res://entities/bosses/portraits/crimson_archmage.png" id="5_portrait"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/crimson_archmage_1.tres" id="p0"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/crimson_archmage_2.tres" id="p1"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/crimson_archmage_3.tres" id="p2"]
+
+[resource]
+script = ExtResource("1_script")
+title = "Senhor do Bosque das Ruínas"
+lore = "Achou um livro proibido debaixo das ruínas e nunca mais saiu do bosque. O fogo vermelho do cajado não se apaga, e quem chega perto vira lenha para ele."
+stage_id = "bosque_das_ruinas"
+sprite_scale = 2.15
+sprite_tint = Color(1, 1, 1, 1)
+portrait = ExtResource("5_portrait")
+phases = Array[ExtResource("2_phase_script")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2")])
+enemy_id = "crimson_archmage"
+display_name = "Arquimago Rubro"
+sprite_frames = ExtResource("4_frames")
+max_health = 3400.0
+max_mana = 100.0
+mana_regeneration = 1.0
+movement_speed = 34.0
+defense = 7.0
+aggro_range = 3000.0
+attack_range = 230.0
+attack_interval = 1.2
+experience_reward = 2300.0
+target_group = &"player"
