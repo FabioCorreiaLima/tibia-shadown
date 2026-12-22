@@ -74,6 +74,7 @@ const TYPE_NAMES := {
 	"backpack": "Mochila",
 	"consumable": "Consumível",
 	"tool": "Ferramenta",
+	"key": "Chave",
 	"trinket": "Bibelô",
 }
 

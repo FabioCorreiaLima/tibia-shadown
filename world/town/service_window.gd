@@ -1,6 +1,6 @@
 class_name ServiceWindow
 extends TownWindow
-## A townsperson's paid service (forge, enchantments, outfits): what the
+## A townsperson's paid service (forge, enchantments, outfits, bank): what the
 ## character has to spend, a list of offers and the result of the last one.
 ## The window extending this fills the list in _fill_list().
 
@@ -52,6 +52,11 @@ func _request(button: Button, request: Callable, on_success: Callable) -> void:
 	_busy = false
 	if not is_instance_valid(_result):
 		return
-	_result.text = str(on_success.call(answer.data)) if answer.ok else str(answer.error)
-	_result.visible = true
+	_say(str(on_success.call(answer.data)) if answer.ok else str(answer.error))
 	_refresh()
+
+
+## Shows the result line at the foot of the window.
+func _say(text: String) -> void:
+	_result.text = text
+	_result.visible = true

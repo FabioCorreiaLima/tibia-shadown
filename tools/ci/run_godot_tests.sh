@@ -29,7 +29,7 @@ run() {
   fi
 }
 
-for t in ui_readability town_hud npc_window online_only combat_sfx stage_atmosphere loyalty outfit duel duel_arena world_raid stage_boss stage_info item_catalog mage_basic_attack timed_events ranking player_market guilds enchantments forge wear daily_boss idle_training server_level chat_channels daily_tasks daily_creature stage_danger stage_spells content_phase3 player_components inventory orbit_spell \
+for t in ui_readability town_hud npc_window online_only combat_sfx stage_atmosphere loyalty outfit duel duel_arena world_raid stage_boss stage_info item_catalog mage_basic_attack timed_events ranking player_market guilds enchantments forge wear bank daily_boss idle_training server_level chat_channels daily_tasks daily_creature stage_danger stage_spells content_phase3 player_components inventory orbit_spell \
          ui_navigation town_portal_training church_stage boss_npc content_service icon_resources base_architecture enemy_attack_profile login_screen character_select game_hud bag_and_talents spell_looks ui_windows; do
   case $t in
     content_service) marker="CONTENT_TEST_PASSED" ;;

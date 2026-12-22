@@ -29,6 +29,9 @@ import { InMemoryOutfitRepository } from "../src/modules/outfits/outfit.memory-r
 import { OutfitService } from "../src/modules/outfits/outfit.service.js";
 import { InMemoryLoyaltyRepository } from "../src/modules/loyalty/loyalty.memory-repository.js";
 import { LoyaltyService } from "../src/modules/loyalty/loyalty.service.js";
+import { InMemoryBankRepository } from "../src/modules/bank/bank.memory-repository.js";
+import { BankService } from "../src/modules/bank/bank.service.js";
+import { ChestService } from "../src/modules/chests/chest.service.js";
 import { InMemoryDustRepository } from "../src/modules/forge/dust.memory-repository.js";
 import { InMemoryForgeRepository } from "../src/modules/forge/forge.memory-repository.js";
 import { ForgeService } from "../src/modules/forge/forge.service.js";
@@ -55,7 +58,7 @@ import { WorldService } from "../src/modules/world/world.service.js";
 import type { WorldRepository } from "../src/modules/world/world.repository.js";
 
 /** Builds the real app on top of in-memory repositories. */
-export async function buildTestApp(options: { authRateLimit?: number; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository; dailyBoss?: boolean; forgeRoll?: () => number; lootRoll?: (max: number) => number; duelRoll?: (max: number) => number; stageFamily?: string } = {}) {
+export async function buildTestApp(options: { authRateLimit?: number; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository; dailyBoss?: boolean; forgeRoll?: () => number; chestRoll?: (max: number) => number; lootRoll?: (max: number) => number; duelRoll?: (max: number) => number; stageFamily?: string } = {}) {
   // Every change that takes more than one step undoes them all on failure, as one database transaction would.
   const stores: Snapshottable[] = [];
   const uow = new MemoryUnitOfWork(stores);
@@ -90,11 +93,12 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const goldRepo = new InMemoryGoldRepository(options.clock);
   const itemsRepo = new InMemoryPlayerItemsRepository();
   const dustRepo = new InMemoryDustRepository();
+  const bankRepo = new InMemoryBankRepository(options.clock);
   const forgeRepo = new InMemoryForgeRepository();
   const enchantmentRepo = new InMemoryEnchantmentRepository();
   const marketRepo = new InMemoryMarketRepository(async (id) => (await playerRepo.findById(id))?.name ?? `#${id}`, options.clock);
   // Every item in every list: the level of the stage alone decides what falls.
-  const anyItem = Object.entries((await content.get()).items).filter(([, i]) => i.type !== "material" && i.type !== "backpack")
+  const anyItem = Object.entries((await content.get()).items).filter(([, i]) => !["material", "backpack", "key"].includes(i.type))
     .map(([id]) => ({ id, weight: 1, min: 1, max: 1 }));
   const lootTables = new InMemoryLootTableRepository([
     { key: "skeleton", name: "Esqueleto", family: options.stageFamily ?? "", boss: false, quantity: 1, items: anyItem },
@@ -125,7 +129,7 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
   const outfitRepo = new InMemoryOutfitRepository(playerRepo.players);
   const outfits = new OutfitService(outfitRepo, players, gems, uow);
   const dailyCreature = new DailyCreatureService(new InMemoryDailyCreatureRepository(), lootTables, options.clock);
-  stores.push(users, playerRepo, stageRepo, gemRepo, goldRepo, dustRepo, itemsRepo, marketRepo, forgeRepo, enchantmentRepo, wearRepo, guildRepo,
+  stores.push(users, playerRepo, stageRepo, gemRepo, goldRepo, bankRepo, dustRepo, itemsRepo, marketRepo, forgeRepo, enchantmentRepo, wearRepo, guildRepo,
     dailyTaskRepo, trainingRepo, duelRepo, loyaltyRepo, outfitRepo);
   const services: AppServices = {
     uow,
@@ -139,6 +143,8 @@ export async function buildTestApp(options: { authRateLimit?: number; clock?: ()
     }),
     gems,
     gold,
+    bank: new BankService(bankRepo, players, gold, uow, options.clock),
+    chests: new ChestService(players, content, playerItems, gold, dustRepo, uow, options.chestRoll),
     dailyTasks,
     dailyCreature,
     idleTraining,

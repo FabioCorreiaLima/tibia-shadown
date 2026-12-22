@@ -97,6 +97,21 @@ static func item_slot(item_id: String, quantity: int, side: float) -> ItemSlot:
 	return slot
 
 
+## An item that is spent, with how many the bag has of what is needed; touching
+## it opens its information under this card.
+func item_count(item_id: String, needed: int) -> HBoxContainer:
+	var has := PlayerInventory.count_free(item_id)
+	var box := HBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	var slot := item_slot(item_id, 1, 40.0)
+	slot.pressed.connect(func() -> void: ItemInfo.toggle(self, item_id))
+	box.add_child(slot)
+	var count := PixelUI.make_label("%d/%d" % [has, needed], 16, GOOD if has >= needed else BAD, false)
+	count.autowrap_mode = TextServer.AUTOWRAP_OFF
+	box.add_child(count)
+	return box
+
+
 func add_text(text: String, color: Color = PixelUI.MUTED_TEXT, font_size: int = 14) -> Label:
 	var label := PixelUI.make_label(text, font_size, color, false)
 	_details.add_child(label)

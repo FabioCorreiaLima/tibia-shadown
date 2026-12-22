@@ -8,6 +8,7 @@ var npc: NpcWindow
 var bank: BankWindow
 var bestiary: BestiaryWindow
 var chat: ChatWindow
+var chests: ChestsWindow
 var duels: DuelsWindow
 var enchantments: EnchantmentsWindow
 var forge: ForgeWindow
@@ -26,6 +27,7 @@ func _init(hub: Node) -> void:
 	bank = BankWindow.new(hub)
 	bestiary = BestiaryWindow.new(hub)
 	chat = ChatWindow.new(hub)
+	chests = ChestsWindow.new(hub)
 	duels = DuelsWindow.new(hub)
 	enchantments = EnchantmentsWindow.new(hub)
 	forge = ForgeWindow.new(hub)

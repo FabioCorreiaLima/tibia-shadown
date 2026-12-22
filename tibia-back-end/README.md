@@ -274,6 +274,8 @@ que se roda à mão.
 | 033 | as lojas vendem mais 26 itens e os chefes das fases 100 e 120 soltam, raramente, os 78 que não tinham de onde vir |
 | 034 | `home_player.dust`: o pó dos itens desmanchados, gasto na forja |
 | 035 | equipamento e encantamento duram 40 usos: cria `home_equipmentwear` e a coluna `home_enchantment.uses_left` |
+| 036 | forja até +10 e subida de raridade (`home_forge_upgrade.rarities_gained`) |
+| 037 | banco com rendimento (`home_player.bank_gold` e `bank_interest_day`) e as 3 chaves dos baús em `home_item` |
 
 ### Render com o Blueprint (recomendado)
 

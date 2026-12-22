@@ -13,6 +13,7 @@ const PICTURES := {
 	"RepairButton": "repair",
 	"EnchantButton": "enchant",
 	"BankButton": "gold",
+	"ChestsButton": "chest_gold",
 	"MissionsButton": "tasks",
 	"RankingButton": "ranking",
 	"DuelsButton": "duel",
@@ -64,7 +65,10 @@ func _options(data: Dictionary, shell: Dictionary, speech: Control) -> Array:
 		"shop":
 			return _shop_options(str(data.get("merchant", "general")), shell)
 		"bank":
-			return [["Abrir o banco", "BankButton", _close_then(shell, _hub.windows.bank.open_bank)]]
+			return [
+				["Abrir o banco", "BankButton", _close_then(shell, _hub.windows.bank.open_bank)],
+				["Baús com chave", "ChestsButton", _close_then(shell, _hub.windows.chests.open_chests)],
+			]
 		"quests":
 			return [
 				["", "DailyButton", _claim_daily.bind(shell)],

@@ -12,7 +12,7 @@ const INFO := {
 			{"key": "poisonslime", "name": "Slime Venenoso", "items": [{"id": "potion_health", "chance": 0.75}, {"id": "potion_antidote", "chance": 0.25}]},
 			{"key": "skeleton", "name": "Esqueleto", "items": [{"id": "espada_basica", "chance": 1.0}]}],
 			"killsPerDropMin": 12, "killsPerDropMax": 36, "maxDrops": 6},
-		"boss": {"items": [{"id": "botas_basicas", "chance": 1.0}], "count": 2, "materials": ["totem_de_lama"], "materialMin": 1, "materialMax": 2},
+		"boss": {"items": [{"id": "botas_basicas", "chance": 1.0}], "count": 2, "materials": ["totem_de_lama"], "materialMin": 1, "materialMax": 2, "key": {"id": "chave_de_bronze", "chance": 0.3}},
 	},
 }
 
@@ -98,7 +98,7 @@ func _check_window(town: Node) -> void:
 	for expected in [["poisonslime", 2], ["skeleton", 1], ["bushmage", 0]]:
 		var row := list.find_child("Monster_%s" % expected[0], true, false)
 		_check(row != null and row.get_node("Items").get_child_count() == expected[1], "%s should show %d items" % expected)
-	_check(list.find_child("BossLoot", true, false).get_child_count() == 2, "the boss leaves an item and a material")
+	_check(list.find_child("BossLoot", true, false).get_child_count() == 3, "the boss leaves an item, a material and a key")
 	(list.find_child("Item_potion_health", true, false) as Button).pressed.emit()
 	_check("75,0% de cada item que ele solta" in town.windows.stage_info._hint.text, "touching an item shows its odds, got %s" % town.windows.stage_info._hint.text)
 	(list.find_child("Item_potion_health", true, false) as Button).pressed.emit()

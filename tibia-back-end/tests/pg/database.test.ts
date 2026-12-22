@@ -104,6 +104,27 @@ describe.skipIf(!SERVER)("with a real database", () => {
     expect([...sources].filter((id) => !items[id])).toEqual([]);
   });
 
+  it("keeps gold in the bank with its interest, and opens a chest", async () => {
+    const p = await newPlayer();
+    await setGold(p.id, 5000);
+    const url = (path: string) => `/players/${p.id}/${path}`;
+    expect((await call(p.token, "POST", url("bank/deposit"), { amount: 3000 })).body).toMatchObject({ bank: 3000, gold: 2000 });
+    await db.query("update home_player set bank_interest_day = bank_interest_day - 1 where id = $1", [p.id]);
+    // Asked twice at once, the day is still paid once.
+    await Promise.all([1, 2, 3].map(() => call(p.token, "GET", url("bank"))));
+    expect((await call(p.token, "GET", url("bank"))).body).toMatchObject({ bank: 3030, interest: 0 });
+    const all = await Promise.all([1, 2].map(() => call(p.token, "POST", url("bank/withdraw"), { amount: 3030 })));
+    expect(statuses(all)).toEqual([200, 422]);
+
+    await services.playerItems!.give(p.id, [{ id: "chave_de_prata", qty: 1 }]);
+    const opened = await Promise.all([1, 2].map(() => call(p.token, "POST", url("chests/open"), { chest: "silver" })));
+    expect(statuses(opened)).toEqual([200, 422]);
+    const { found, gold, items } = opened.find((r) => r.status === 200)!.body;
+    expect(gold).toBe(5030 + found.gold);
+    expect(items.bag.some((s: { id: string }) => s.id === found.item)).toBe(true);
+    expect(items.bag.some((s: { id: string }) => s.id === "chave_de_prata")).toBe(false);
+  });
+
   it("locks, dismantles and forges on the site's own tables", async () => {
     const p = await newPlayer();
     const url = (path: string) => `/players/${p.id}/${path}`;

@@ -153,10 +153,13 @@ func _creature(creature_name: String, picture: Texture2D, details: String, tint:
 	return btn
 
 
-## A grid of item slots, the rarest first. A boss adds the materials it always leaves.
+## A grid of item slots, the rarest first. A boss adds the materials it
+## always leaves and the key of a chest.
 func _add_items(flow: HFlowContainer, items: Array, slot: float, boss_loot: Dictionary = {}) -> void:
 	for item_id in boss_loot.get("materials", []):
 		_add_item(flow, slot, str(item_id), "sempre cai, de %d a %d" % [int(boss_loot.get("materialMin", 1)), int(boss_loot.get("materialMax", 1))])
+	if boss_loot.get("key") is Dictionary:
+		_add_item(flow, slot, str(boss_loot["key"]["id"]), "%s%% de chance ao vencer, mais com o perigo; abre um baú com a Banqueira Odete" % _percent(float(boss_loot["key"]["chance"])))
 	var sorted := items.duplicate()
 	sorted.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _rarity_rank(a) < _rarity_rank(b))
 	for entry in sorted:
