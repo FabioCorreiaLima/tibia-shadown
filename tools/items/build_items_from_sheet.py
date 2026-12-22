@@ -6,8 +6,8 @@ sheet Fabio sent (data/items/item_sheet.json, 324 rows).
 
 - Equipment and materials come from the sheet. The 5 rows that are not items
   (Experiência, Ouro, Dust and the two keys) are left out.
-- Potions, rope and torch are not in the sheet, so they stay as
-  tools/items/build_items.py writes them.
+- Potions, rope and torch are not in the sheet, so they come from
+  tools/items/build_items.py.
 - The sheet has no price, rarity or description: price and rarity come from the
   item's level (see price_for and rarity_for). Its "dust" is kept as is.
 - The icons are drawn here with the game's own item art
@@ -259,7 +259,7 @@ def convert(row, key):
     if kind == "material":
         entry["stack"] = 50
     if entry["slot"] in WEARS and kind != "ammo":
-        entry["durability"] = DURABILITY[rarity]
+        entry["durability"] = DURABILITY
     return entry
 
 
@@ -351,6 +351,7 @@ def main():
                  "sell": old.sell_price(price), "desc": desc}
         entry.update(stats)
         items[item_id] = entry
+        recipe().save(os.path.join(ROOT, "items", old.icon_folder(""), f"{item_id}.png"))
 
     # Keys of the chests are not in the sheet either (migration 037).
     with open(OLD_ITEMS, encoding="utf-8") as fh:
@@ -366,6 +367,8 @@ def main():
     for key, rule in old.MERCHANTS.items():
         ids = []
         for item_id, entry in items.items():
+            if item_id in rule.get("without", ()):
+                continue
             if entry["type"] not in rule["types"] or entry["level"] > rule["max_level"]:
                 continue
             if entry["rarity"] in ("epic", "legendary"):
