@@ -511,7 +511,8 @@ O `main.gd` instancia o HUD automaticamente ao carregar a cena principal (`_setu
 - **Itens:** `items/data/items.json` traz 107 itens (espadas, machados, clavas, arcos, bestas, lanças, munição, varinhas, bastões, escudos, grimórios, capacetes, armaduras, calças, botas, amuletos, anéis e consumíveis), com nível, vocação, raridade, atributos e durabilidade. A lista e os ícones são gerados por `python3 tools/items/build_items.py`; para criar um item, acrescente uma linha lá. `ItemDatabase` lê o JSON.
 - **Mochila e equipamento:** `PlayerInventory` (autoload) guarda bolsa, equipamento, munição, banco e recompensa diária. Itens de outra vocação ou de nível acima não podem ser equipados. Os atributos equipados entram na caçada (`player.gd` e as habilidades de espada e machado), e a vitória dá espólio.
 - **Travar e desmanchar:** na mochila, um item travado (cadeado) não pode ser largado, desmanchado, vendido nem gasto. Desmanchar destrói o item e dá o pó dele (`dust` em `items.json`), que a forja gasta junto com o ouro (`FORGE_RULES.dust`).
-- **Forja:** vai até +10; no +10 o item pode subir de raridade, até lendário, sem perder o nível. Todos os números (preços, chances e bônus) ficam em `tibia-back-end/src/modules/forge/forge-rules.ts`, e o jogo os recebe em `GET /players/:id/forge`.
+- **Raridade:** é de cada peça, não do item. O item da lista é sempre o comum; ao cair, o servidor sorteia a raridade e quanto a mais de ataque, defesa ou armadura aquela peça tem (`QUALITY_RULES`, em `tibia-back-end/src/modules/inventory/item-quality.ts`, uma regra só para todos os monstros e baús). No jogo ela vem em `quality` (`{rarity, attack, defense}`; vazio = comum), na mochila, em `equipment_quality`, no mercado e no baú, e toda figura de item a recebe para mostrar a cor. O `rarity` de `items.json` só pesa no sorteio e no preço do conserto. Ao vender uma peça, mande o lugar dela na mochila (`index`).
+- **Forja:** vai até +10, por item; no +10 a peça vestida pode subir de raridade, até lendário, sem perder o nível. Todos os números (preços, chances e bônus) ficam em `tibia-back-end/src/modules/forge/forge-rules.ts`, e o jogo os recebe em `GET /players/:id/forge`.
 - **Encantamentos:** ficam em `tibia-back-end/src/modules/enchantments/enchantment-rules.ts`; para criar um, acrescente lá e ponha a figura em `ArtIcons`. `damagePercent`, `defense` e `maxHealth` valem em tudo; `stageBonus` só nas fases, com os nomes dos bônus dos talentos, e quem soma os dois é `StageBonuses`.
 - **Banco:** o ouro guardado rende por dia (`BANK_RULES`, em `tibia-back-end/src/modules/bank/`). Não há tarefa noturna: os dias são pagos quando o personagem volta ao banco.
 - **Baús:** a Banqueira Odete abre com as chaves que caem dos chefes. Conteúdo e chances ficam em `tibia-back-end/src/modules/chests/chest-rules.ts`, e o jogo os lê em `GET /chests`.
@@ -649,7 +650,8 @@ migração com a lista dele. O jogo só mostra o sorteio no chão (`world/arena/
 `items/pickups/loot_drop/`); quem põe na mochila é o servidor, no fim da partida,
 conforme as mortes contadas e se o chefão caiu.
 
-O perigo da fase aumenta a chance dos itens de raridade maior, e lendários podem cair
+Cada arma ou armadura que cai tem a raridade sorteada à parte; chefões e perigo dão mais sorte.
+O perigo da fase também aumenta a chance dos itens mais raros da lista, e lendários podem cair
 dos chefões a partir da fase 50 e dos monstros a partir da fase 100 (`LOOT_RULES`, em
 `player-items.service.ts`). A janela de informações mostra as chances no perigo normal.
 

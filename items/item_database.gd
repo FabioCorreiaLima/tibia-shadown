@@ -211,19 +211,40 @@ static func icon(item_id: String) -> Texture2D:
 	return null
 
 
-## `raised` is how many rarities the character's own copy gained at the forge.
-static func rarity(item_id: String, raised: int = 0) -> String:
+## What makes this piece of the bag, of the loot or of an offer better than the
+## ordinary item; empty for a common one.
+static func quality_of(entry: Dictionary) -> Dictionary:
+	return entry["quality"] if entry.get("quality") is Dictionary else {}
+
+
+## The rarity belongs to each piece, not to the item: `quality` is what the
+## server rolled for it ({rarity, attack, defense}), empty for a common one.
+static func rarity_of(quality: Dictionary) -> String:
+	var rarity := str(quality.get("rarity", "common"))
+	return rarity if RARITIES.has(rarity) else "common"
+
+
+static func rarity_color(rarity: String) -> Color:
+	return RARITIES[rarity]["color"]
+
+
+static func rarity_name(rarity: String) -> String:
+	return RARITIES[rarity]["name"]
+
+
+## The rarity after this one, or empty after the last.
+static func next_rarity(rarity: String) -> String:
 	var order := RARITIES.keys()
-	var own := maxi(0, order.find(str(get_item(item_id).get("rarity", "common"))))
-	return order[mini(own + raised, order.size() - 1)]
+	var next := order.find(rarity) + 1
+	return order[next] if next < order.size() else ""
 
 
-static func rarity_color(item_id: String, raised: int = 0) -> Color:
-	return RARITIES[rarity(item_id, raised)]["color"]
-
-
-static func rarity_name(item_id: String, raised: int = 0) -> String:
-	return RARITIES[rarity(item_id, raised)]["name"]
+## What the piece gained over the ordinary item in "attack", "defense" or
+## "armor". An item has defense or armor, and the piece's "defense" is for it.
+static func quality_bonus(item_id: String, quality: Dictionary, stat: String) -> int:
+	if quality.is_empty() or int(get_item(item_id).get(stat, 0)) <= 0:
+		return 0
+	return int(quality.get("attack" if stat == "attack" else "defense", 0))
 
 
 static func type_name(item_id: String) -> String:
@@ -278,16 +299,16 @@ static func vocation_text(item_id: String) -> String:
 
 
 ## Short line for listings: the stat that matters most for this item.
-static func key_stat(item_id: String) -> String:
+static func key_stat(item_id: String, quality: Dictionary = {}) -> String:
 	var item := get_item(item_id)
 	if item.has("damage"):
 		return "Dano %s" % str(item["damage"])
 	if item.has("attack"):
-		return "Ataque %d" % int(item["attack"])
+		return "Ataque %d" % (int(item["attack"]) + quality_bonus(item_id, quality, "attack"))
 	if item.has("defense"):
-		return "Defesa %d" % int(item["defense"])
+		return "Defesa %d" % (int(item["defense"]) + quality_bonus(item_id, quality, "defense"))
 	if item.has("armor"):
-		return "Armadura %d" % int(item["armor"])
+		return "Armadura %d" % (int(item["armor"]) + quality_bonus(item_id, quality, "armor"))
 	if item.has("bonus"):
 		return str(item["bonus"])
 	if item.has("protection"):
@@ -295,13 +316,13 @@ static func key_stat(item_id: String) -> String:
 	return str(item.get("effect", ""))
 
 
-## Numbers that can be compared between two items of the same slot.
-static func attributes(item_id: String) -> Dictionary:
+## Numbers that can be compared between two pieces of the same slot.
+static func attributes(item_id: String, quality: Dictionary = {}) -> Dictionary:
 	var item := get_item(item_id)
 	var out := {}
 	for key in ["attack", "defense", "armor", "range"]:
 		if item.has(key):
-			out[key] = float(item[key])
+			out[key] = float(item[key]) + quality_bonus(item_id, quality, key)
 	if item.has("damage"):
 		var parts := str(item["damage"]).split("-")
 		if parts.size() == 2:

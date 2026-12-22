@@ -219,6 +219,11 @@ chave_de_bronze, chave_de_prata e chave_de_ouro. O que cada baú dá e quanto o 
 API (`chest-rules.ts` e `BANK_RULES`). Nenhuma linha existente muda. Desfazer:
 `migrations/undo/037_undo.sql` (devolve o ouro guardado a cada personagem).
 
+**Migração 038** (raridade de cada peça): coluna nova `rarity` em `home_inventoryitem`,
+`home_equipmentitem` e `home_marketitem`. A raridade ganha na forja passa para as peças do
+personagem, com os mesmos 25% cada. `home_item.rarity` não muda: ela só diz o quanto o item é
+difícil de achar e quanto custa consertar. Desfazer: `migrations/undo/038_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).
@@ -483,10 +488,13 @@ id bigint!, slots int!, player_id bigint!
 Cada item na mochila, com os bônus que ganhou. Desde a migração 021 é a mochila
 que o jogo mostra: `inventory_slot` é a posição (0 a 19), e a API (player-items,
 gold, market, enchantments, stages) muda estas linhas a cada compra, venda, troca,
-uso ou espólio. Itens do jogo têm todos os `bonus_*` em 0. API: inventory, player-items.
+uso ou espólio. `rarity` (migração 038; vazio = comum) é a raridade desta peça, sorteada quando
+ela cai (QUALITY_RULES em `item-quality.ts`); o que a peça ganhou a mais fica em
+`bonus_equipment_attack` e `bonus_equipment_defense` (defesa ou armadura, a que o item tiver).
+O jogo grava 0 nos outros `bonus_*`. API: inventory, player-items.
 - PK(id); inventory_id -> home_inventory; item_id -> home_item
 ```
-id bigint!, quantity bigint!, inventory_slot int!, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_slots int!, inventory_id bigint!, item_id bigint!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_mana_amount int!, bonus_equipment_movement_speed_to_travel int!, bonus_potion_magic_amount int!, bonus_potion_movement_speed_to_travel_amount int!
+id bigint!, quantity bigint!, inventory_slot int!, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_slots int!, inventory_id bigint!, item_id bigint!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_mana_amount int!, bonus_equipment_movement_speed_to_travel int!, bonus_potion_magic_amount int!, bonus_potion_movement_speed_to_travel_amount int!, rarity varchar(16)
 ```
 
 ### home_equipment
@@ -501,11 +509,11 @@ id bigint!, ammo_id bigint, amulet_id bigint, armor_id bigint, backpack_id bigin
 ```
 
 ### home_equipmentitem
-Um item vestido, com os bônus que ganhou. `slot` é o espaço do jogo (weapon, body,
+Um item vestido, com a raridade e os bônus da peça, como em `home_inventoryitem`. `slot` é o espaço do jogo (weapon, body,
 legs...); na munição, `quantity` é quantas flechas. API: inventory, player-items.
 - PK(id); equipment_id -> home_equipment; item_id -> home_item
 ```
-id bigint!, equipment_id bigint, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_slots int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_equipment_movement_speed_to_travel int!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, slot varchar(50)!, item_id bigint!, quantity bigint!, bonus_potion_magic_amount int!, bonus_potion_movement_speed_to_travel_amount int!
+id bigint!, equipment_id bigint, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_slots int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_equipment_movement_speed_to_travel int!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, slot varchar(50)!, item_id bigint!, quantity bigint!, bonus_potion_magic_amount int!, bonus_potion_movement_speed_to_travel_amount int!, rarity varchar(16)
 ```
 
 ### home_favoriteequipmentitem / home_favoriteinventoryitem
@@ -549,10 +557,10 @@ id bigint!, item_name varchar(100)!, quantity bigint!, destroyed_at timestamptz!
 ## Mercado e lojas (`home_*`)
 
 ### home_marketitem
-Ofertas do mercado entre jogadores. API: market (lista as ofertas, põe à venda, compra e retira). O preço vale para a oferta inteira, na moeda de `currency` (`gold` ou `gems`, escolhida por quem vende; migração 019); ofertas feitas pelo jogo têm todos os `bonus_*` em 0. Uma oferta fica à venda por 7 dias; depois só o vendedor a vê, para retirar.
+Ofertas do mercado entre jogadores. API: market (lista as ofertas, põe à venda, compra e retira). O preço vale para a oferta inteira, na moeda de `currency` (`gold` ou `gems`, escolhida por quem vende; migração 019); a peça vai e volta com a raridade e os bônus dela, como em `home_inventoryitem`. Uma oferta fica à venda por 7 dias; depois só o vendedor a vê, para retirar.
 - PK(id); item_id -> home_item; seller_id -> home_player
 ```
-id bigint!, quantity bigint!, price bigint!, currency varchar(8)! (padrão 'gems'), stackable bool!, created_at timestamptz!, item_id bigint!, seller_id bigint!, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_slots int!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_mana_amount int!, bonus_equipment_movement_speed_to_travel int!, bonus_potion_magic_amount int!, bonus_potion_movement_speed_to_travel_amount int!
+id bigint!, quantity bigint!, price bigint!, currency varchar(8)! (padrão 'gems'), stackable bool!, created_at timestamptz!, item_id bigint!, seller_id bigint!, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_slots int!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_mana_amount int!, bonus_equipment_movement_speed_to_travel int!, bonus_potion_magic_amount int!, bonus_potion_movement_speed_to_travel_amount int!, rarity varchar(16)
 ```
 
 ### home_markettransactionlog
@@ -613,8 +621,8 @@ player_id bigint!, started_at timestamptz! (padrão now())
 ### home_forge_upgrade
 Até onde cada personagem forjou cada item, pela chave do item no jogo. Cada nível
 dá 10% do ataque, defesa e armadura do item (no mínimo 1). Custos e chances ficam
-na API (FORGE_RULES). `rarities_gained` (vazio = 0) são as raridades ganhas depois do +10; cada
-uma dá mais 25%. Migrações 017 e 036. API: forge.
+na API (FORGE_RULES). `rarities_gained` não é mais lida desde a migração 038, que passou as
+raridades ganhas para as peças; ficou para o desfazer. Migrações 017 e 036. API: forge.
 - PK(player_id, item_key); player_id -> home_player (cascade); CHECK tier entre 0 e 10, rarities_gained entre 0 e 4
 ```
 player_id bigint!, item_key varchar(64)!, tier smallint! (padrão 0), rarities_gained smallint, updated_at timestamptz! (padrão now())

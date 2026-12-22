@@ -88,8 +88,8 @@ export class GoldService {
     });
   }
 
-  /** Sells to a merchant at the item's sell price; the item leaves the bag kept on the server first. */
-  async sellToMerchant(accountId: number, playerId: number, itemKey: string, quantity: number) {
+  /** Sells to a merchant at the item's sell price; the item leaves the bag kept on the server first. With `index`, the one at that place of the bag. */
+  async sellToMerchant(accountId: number, playerId: number, itemKey: string, quantity: number, index?: number) {
     await this.players.getOwned(accountId, playerId);
     const item = (await this.content.get()).items[itemKey];
     if (!item || item.sell <= 0) throw new AppError("Merchants don't buy this", 404, "NOT_BOUGHT");
@@ -97,7 +97,9 @@ export class GoldService {
     const value = item.sell * quantity;
     // Taking the item and paying are one transaction: if the payment fails, the item stays in the bag.
     return this.uow.run(async () => {
-      const items = await this.items.take(playerId, [{ id: itemKey, qty: quantity }]);
+      const items = index !== undefined && quantity === 1
+        ? (await this.items.takePiece(playerId, index, itemKey)).items
+        : await this.items.take(playerId, [{ id: itemKey, qty: quantity }]);
       const change = await this.gold.grant(playerId, value, "npc_sale", null);
       return { itemKey, quantity, earned: value, gold: change.balance, items };
     });

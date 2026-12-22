@@ -1,3 +1,4 @@
+import { canHaveQuality } from "../inventory/item-quality.js";
 import { EXPERIENCE_RULES } from "../stages/run-experience.js";
 import type { ContentItem } from "../content/content.repository.js";
 
@@ -11,7 +12,7 @@ export interface ChestRule {
   dust: readonly [number, number];
   /** The equipment inside has a level in this range. */
   itemLevels: readonly [number, number];
-  /** Chance in percent of each rarity; they add up to 100. */
+  /** Chance in percent of each rarity of the piece; they add up to 100. */
   rarities: Readonly<Record<string, number>>;
 }
 
@@ -42,13 +43,13 @@ export function keyOfStage(level: number): string {
   return (open.at(-1) ?? CHEST_RULES.chests.bronze!).key;
 }
 
-/** The items of one rarity this chest can hold for a vocation. */
-export function chestItems(items: Record<string, ContentItem>, chest: ChestRule, rarity: string, vocation: string): string[] {
+/** The equipment this chest can hold for a vocation. */
+export function chestItems(items: Record<string, ContentItem>, chest: ChestRule, vocation: string): string[] {
   const [low, high] = chest.itemLevels;
   return Object.keys(items).filter((id) => {
     const item = items[id]!;
     const level = item.level || 1;
-    return item.slot !== "" && item.slot !== "ammo" && item.slot !== "backpack" && item.rarity === rarity
+    return canHaveQuality(item)
       && level >= low && level <= high && (item.vocations.length === 0 || item.vocations.includes(vocation));
   });
 }

@@ -32,7 +32,7 @@ func refresh(selected_slot: String) -> void:
 	for slot_name: String in _slots:
 		var slot: ItemSlot = _slots[slot_name]
 		var worn := PlayerInventory.equipped(slot_name)
-		slot.set_item(worn, PlayerInventory.ammo_count if slot_name == "ammo" else 1, slot_name)
+		slot.set_item(worn, PlayerInventory.ammo_count if slot_name == "ammo" else 1, slot_name, PlayerInventory.equipped_quality(slot_name))
 		slot.drag_source = {} if worn.is_empty() else {"kind": "equip", "slot": slot_name}
 		slot.selected = slot_name == selected_slot
 		slot.show_own_copy()

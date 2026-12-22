@@ -84,7 +84,7 @@ func _refresh() -> void:
 	for i in _bag_slots.size():
 		var slot := _bag_slots[i]
 		var filled := i < bag.size()
-		slot.set_item(bag[i]["id"] if filled else "", int(bag[i]["qty"]) if filled else 0)
+		slot.set_item(bag[i]["id"] if filled else "", int(bag[i]["qty"]) if filled else 0, "", ItemDatabase.quality_of(bag[i]) if filled else {})
 		slot.drag_source = {"kind": "bag", "index": i} if filled else {}
 		slot.selected = i == selected_index
 		slot.show_own_copy()
@@ -101,7 +101,7 @@ func _refresh_detail() -> void:
 			var index := int(_selection["index"])
 			if index < PlayerInventory.bag.size():
 				var entry: Dictionary = PlayerInventory.bag[index]
-				_detail_holder.add_child(ItemCard.detail(entry["id"], int(entry["qty"]), _bag_actions(index), LOCKED_NOTE if PlayerInventory.is_locked(entry) else ""))
+				_detail_holder.add_child(ItemCard.detail(entry["id"], int(entry["qty"]), _bag_actions(index), LOCKED_NOTE if PlayerInventory.is_locked(entry) else "", ItemDatabase.quality_of(entry)))
 				return
 			_selection = {}
 		"equip":
@@ -113,7 +113,7 @@ func _refresh_detail() -> void:
 					{"label": "Desequipar", "kind": "gold", "name": "UnequipButton", "callback": _unequip.bind(slot_name)},
 					_lock_action(locked, PlayerInventory.lock_worn.bind(slot_name, not locked)),
 				]
-				_detail_holder.add_child(ItemCard.detail(worn, 1, actions, "Equipado em: %s" % ItemDatabase.SLOT_NAMES[slot_name]))
+				_detail_holder.add_child(ItemCard.detail(worn, 1, actions, "Equipado em: %s" % ItemDatabase.SLOT_NAMES[slot_name], PlayerInventory.equipped_quality(slot_name)))
 				return
 			hint = "Nada equipado em %s." % ItemDatabase.SLOT_NAMES.get(slot_name, "")
 	_detail_holder.add_child(ItemCard.hint(hint))

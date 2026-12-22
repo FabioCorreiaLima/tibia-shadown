@@ -12,6 +12,8 @@ const FLY_SPEED := 320.0
 
 var item_id := ""
 var quantity := 1
+## What makes this piece better than the ordinary item; empty for a common one.
+var quality: Dictionary = {}
 var _age := 0.0
 var _picked := false
 
@@ -39,7 +41,7 @@ func _ready() -> void:
 	var item_name := str(ItemDatabase.get_item(item_id).get("name", item_id))
 	label.text = "%s x%d" % [item_name, quantity] if quantity > 1 else item_name
 	label.add_theme_font_size_override("font_size", 9)
-	label.add_theme_color_override("font_color", ItemDatabase.rarity_color(item_id))
+	label.add_theme_color_override("font_color", ItemDatabase.rarity_color(ItemDatabase.rarity_of(quality)))
 	label.add_theme_color_override("font_outline_color", Color("#140E16"))
 	label.add_theme_constant_override("outline_size", 3)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -1,4 +1,5 @@
 import type { Page, Pagination } from "../../shared/http/pagination.js";
+import type { Quality } from "../inventory/item-quality.js";
 import type { ItemSummary } from "../items/item.repository.js";
 
 /** What an offer is priced in. Offers made before gold existed are in gems. */
@@ -17,7 +18,8 @@ export interface MarketListing {
   sellerId: number;
   sellerName: string;
   createdAt: Date;
-  bonus: { attack: number; defense: number; magic: number; slots: number };
+  /** What makes the piece better than the ordinary item; missing on a common one. */
+  quality?: Quality;
 }
 
 export interface MarketFilter extends Pagination {
@@ -34,6 +36,7 @@ export interface NewListing {
   price: number;
   currency: MarketCurrency;
   stackable: boolean;
+  quality?: Quality;
 }
 
 /** What an offer held when it left the market (bought or taken back). */
@@ -45,6 +48,7 @@ export interface TakenListing {
   price: number;
   currency: MarketCurrency;
   sellerId: number;
+  quality?: Quality;
 }
 
 export interface MarketSale {

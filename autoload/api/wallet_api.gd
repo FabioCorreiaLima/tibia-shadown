@@ -95,8 +95,10 @@ func shop_buy(merchant: String, item_key: String, quantity: int = 1) -> Dictiona
 
 
 ## Sells to a merchant from the bag the server keeps; the server pays the gold.
-func shop_sell(item_key: String, quantity: int = 1) -> Dictionary:
+func shop_sell(item_key: String, quantity: int = 1, index: int = -1) -> Dictionary:
 	var body := {"item": item_key, "quantity": quantity}
+	if index >= 0:
+		body["index"] = index
 	await _api.items_idle()
 	var result: Dictionary = await _api.player_request("POST", "/shop/sell", body, "Entre com sua conta para vender.")
 	if result.ok and result.data is Dictionary:

@@ -3,12 +3,12 @@ import { AppError } from "../../shared/errors.js";
 import type { ContentService } from "../content/content.service.js";
 import { CHEST_RULES, keyOfStage } from "../chests/chest-rules.js";
 import { EXPERIENCE_RULES } from "../stages/run-experience.js";
-import { RARITIES } from "../forge/forge-rules.js";
 import type { PlayerService } from "../players/player.service.js";
 import {
   addItem, canFit, countOf, EQUIPMENT_COLUMNS, equip, itemsView, lockAt, lockWorn, moveInBag, removeAt, removeItem, unequip, useAt,
   type BagStack, type ItemCatalog, type PlayerItems,
 } from "./bag.js";
+import { lootLuck, qualityOdds, qualityOf, rarityRank, rollQuality } from "./item-quality.js";
 import type { LootTableItem, LootTableRepository, StageCreature } from "./loot-table.repository.js";
 import type { WearRepository } from "../wear/wear.repository.js";
 import type { PlayerItemsRepository } from "./player-items.repository.js";
@@ -31,7 +31,11 @@ export const LOOT_RULES = {
   bossItems: 2,
   materialMin: 1,
   materialMax: 2,
-  /** Each danger level makes an item this much likelier for each rarity above common. */
+  /**
+   * Each danger level makes an item this much likelier for each step of
+   * home_item.rarity, which says how hard the item is to find. The rarity the
+   * player sees is the piece's own, rolled in item-quality.ts.
+   */
   dangerPerRarity: 0.15,
   /**
    * The chance that a drop is a legendary from outside the lists: the bosses from
@@ -54,7 +58,7 @@ export interface LootStage { id: string; levelRequired: number }
 /** What one hunt will drop, decided before it starts: the kill and the monster that drop each item, and the boss's share. */
 export interface LootPlan {
   /** The item is earned at that kill; the game shows it when the next monster of that kind falls. */
-  drops: { kill: number; monster: string; id: string; qty: number }[];
+  drops: ({ kill: number; monster: string } & BagStack)[];
   boss: BagStack[];
 }
 
@@ -139,7 +143,7 @@ export class PlayerItemsService {
   async destroy(playerId: number, index: number, quantity: number, expected?: string) {
     const catalog = await this.catalog();
     const { items, result } = await this.items.destroy(playerId, (it) => {
-      if (expected !== undefined && it.bag[index]?.id !== expected) throw new AppError("The bag changed", 409, "ITEM_NOT_IN_BAG");
+      if (expected !== undefined) assertThere(it, index, expected);
       return removeAt(it, index, quantity);
     }, (key) => catalog[key]?.name ?? key);
     return { items: itemsView(items), result };
@@ -157,6 +161,29 @@ export class PlayerItemsService {
     const catalog = await this.catalog();
     const { items } = await this.items.update(playerId, (it) => this.addAll(it, catalog, wanted));
     return itemsView(items);
+  }
+
+  /** Takes the piece at this place of the bag, with what makes it better; throws if another item is there or it is locked. */
+  async takePiece(playerId: number, index: number, expected: string) {
+    const { items, result } = await this.items.update(playerId, (it) => {
+      assertThere(it, index, expected);
+      return removeAt(it, index, 1);
+    });
+    return { items: itemsView(items), piece: result };
+  }
+
+  /** Gives the worn item its next rarity, with a new bonus; null, changing nothing, when it isn't worn or isn't of rarity `from` anymore. */
+  async raiseWornRarity(playerId: number, itemKey: string, from: string, to: string) {
+    const item = (await this.catalog())[itemKey];
+    const { items, result } = await this.items.update(playerId, (it) => {
+      const slot = Object.keys(it.equipment).find((s) => it.equipment[s] === itemKey);
+      const before = slot ? it.wornQuality?.[slot] : undefined;
+      if (!item || !slot || (before?.rarity ?? "common") !== from) return null;
+      const quality = qualityOf(item, to, this.roll, before)!;
+      it.wornQuality = { ...it.wornQuality, [slot]: quality };
+      return quality;
+    });
+    return result && { quality: result, items: itemsView(items) };
   }
 
   /** Takes items out of the bag; throws, changing nothing, if any is missing. */
@@ -187,12 +214,12 @@ export class PlayerItemsService {
       kill += this.between(LOOT_RULES.killsPerDropMin, LOOT_RULES.killsPerDropMax);
       const monster = this.pick(monsters);
       const item = monster && this.pick(monster.items);
-      if (item) drops.push({ kill, monster: monster.key, id: item.id, qty: this.between(item.min, item.max) });
+      if (item) drops.push({ kill, monster: monster.key, ...this.dropOf(catalog, item, lootLuck(danger, false)) });
     }
     const boss: BagStack[] = [];
     for (let i = 0; i < LOOT_RULES.bossItems; i++) {
       const item = this.pick(bossItems);
-      if (item) boss.push({ id: item.id, qty: this.between(item.min, item.max) });
+      if (item) boss.push(this.dropOf(catalog, item, lootLuck(danger, true)));
     }
     for (const id of this.stageMaterials(catalog, stage.id)) {
       boss.push({ id, qty: this.between(LOOT_RULES.materialMin, LOOT_RULES.materialMax) });
@@ -219,6 +246,7 @@ export class PlayerItemsService {
         killsPerDropMin: LOOT_RULES.killsPerDropMin,
         killsPerDropMax: LOOT_RULES.killsPerDropMax,
         maxDrops: LOOT_RULES.maxMonsterDrops,
+        rarities: qualityOdds(lootLuck(0, false)),
       },
       boss: {
         items: chances(bossItems),
@@ -227,6 +255,7 @@ export class PlayerItemsService {
         materialMin: LOOT_RULES.materialMin,
         materialMax: LOOT_RULES.materialMax,
         key: stageKey(catalog, stage, 0),
+        rarities: qualityOdds(lootLuck(0, true)),
       },
     };
   }
@@ -238,11 +267,17 @@ export class PlayerItemsService {
    */
   async grantLoot(playerId: number, plan: LootPlan, kills: number, cleared: boolean) {
     const catalog = await this.catalog();
-    const earned: BagStack[] = plan.drops.filter((d) => d.kill <= kills).map(({ id, qty }) => ({ id, qty }));
+    const earned: BagStack[] = plan.drops.filter((d) => d.kill <= kills).map(({ id, qty, quality }) => ({ id, qty, ...(quality && { quality }) }));
     if (cleared) earned.push(...plan.boss);
     const { items, result } = await this.items.update(playerId, (it) =>
-      earned.filter((s) => addItem(it, catalog, s.id, s.qty)));
+      earned.filter((s) => addItem(it, catalog, s.id, s.qty, s.quality)));
     return { loot: result, lootLost: earned.length - result.length, items: itemsView(items) };
+  }
+
+  /** How many of the item fall and, for equipment, how good the piece is. */
+  private dropOf(catalog: ItemCatalog, item: LootTableItem, luck: number): BagStack {
+    const quality = rollQuality(catalog[item.id], luck, this.roll);
+    return { id: item.id, qty: this.between(item.min, item.max), ...(quality && { quality }) };
   }
 
   /** The materials the boss of this stage always leaves. */
@@ -295,9 +330,9 @@ export class PlayerItemsService {
   }
 
   private addAll(items: PlayerItems, catalog: ItemCatalog, wanted: BagStack[]) {
-    for (const { id, qty } of wanted) {
+    for (const { id, qty, quality } of wanted) {
       if (!catalog[id]) throw new AppError("Unknown item", 404, "ITEM_NOT_FOUND");
-      if (!canFit(items, catalog, id, qty) || !addItem(items, catalog, id, qty)) {
+      if (!canFit(items, catalog, id, qty) || !addItem(items, catalog, id, qty, quality)) {
         throw new AppError("The bag is full", 422, "BAG_FULL");
       }
     }
@@ -314,9 +349,9 @@ function stageKey(catalog: ItemCatalog, stage: LootStage, danger: number): DropC
   return catalog[id] ? { id, chance: (CHEST_RULES.keyChance + CHEST_RULES.keyChancePerDanger * danger) / 100 } : null;
 }
 
-/** 0 for a common item, 4 for a legendary. */
-function rarityRank(rarity: string): number {
-  return Math.max(0, RARITIES.indexOf(rarity as (typeof RARITIES)[number]));
+/** The bag may have changed since the player looked. */
+function assertThere(items: PlayerItems, index: number, expected: string) {
+  if (items.bag[index]?.id !== expected) throw new AppError("The bag changed", 409, "ITEM_NOT_IN_BAG");
 }
 
 /** The list with the legendaries of this stage, which together come out as often as the rule says. */

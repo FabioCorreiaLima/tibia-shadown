@@ -24,8 +24,11 @@ var locked := false:
 		locked = value
 		_lock_mark.visible = value
 
-## Rarities the character's own copy gained at the forge.
-var raised := 0
+## What the server rolled for this piece; empty for a common one.
+var quality: Dictionary = {}:
+	set(value):
+		quality = value
+		queue_redraw()
 
 ## Bar at the bottom with the uses left, from 0 to 1; hidden while as good as new.
 var wear := 1.0:
@@ -105,7 +108,8 @@ static func _focus_ring() -> StyleBoxFlat:
 	return ring
 
 
-func set_item(new_item_id: String, new_quantity: int = 1, new_placeholder: String = "") -> void:
+func set_item(new_item_id: String, new_quantity: int = 1, new_placeholder: String = "", new_quality: Dictionary = {}) -> void:
+	quality = new_quality
 	item_id = new_item_id
 	quantity = new_quantity
 	placeholder = new_placeholder
@@ -124,9 +128,8 @@ func set_item(new_item_id: String, new_quantity: int = 1, new_placeholder: Strin
 	queue_redraw()
 
 
-## The character's own copy: how worn down it is and the rarity it gained at the forge.
+## The character's own copy: how worn down it is.
 func show_own_copy() -> void:
-	raised = ApiClient.forge_raised(item_id)
 	var most := ItemDatabase.max_durability(item_id)
 	wear = float(ApiClient.uses_left(item_id)) / most if most > 0 else 1.0
 
@@ -134,10 +137,11 @@ func show_own_copy() -> void:
 func _draw() -> void:
 	var rect := Rect2(Vector2(3, 3), size - Vector2(6, 6))
 	if not item_id.is_empty():
-		var rarity := ItemDatabase.rarity_color(item_id, raised)
-		draw_rect(rect, Color(rarity, 0.14), true)
-		if ItemDatabase.rarity(item_id, raised) != "common":
-			draw_rect(rect, Color(rarity, 0.85), false, 2.0)
+		var rarity := ItemDatabase.rarity_of(quality)
+		var color := ItemDatabase.rarity_color(rarity)
+		draw_rect(rect, Color(color, 0.14 if rarity == "common" else 0.28), true)
+		if rarity != "common":
+			draw_rect(rect, color, false, 3.0)
 	if not item_id.is_empty() and wear < 1.0:
 		_draw_wear_bar()
 	if selected:

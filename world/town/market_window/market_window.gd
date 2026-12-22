@@ -122,7 +122,7 @@ func _add_card(card: IconCard, button_text: String, button_name: String, action:
 
 ## The item of an offer and its price.
 func _offer_card(listing: Dictionary, note: String) -> IconCard:
-	var card := IconCard.for_item(str(listing.get("itemKey", "")), int(listing.get("quantity", 1)))
+	var card := IconCard.for_item(str(listing.get("itemKey", "")), int(listing.get("quantity", 1)), "", ItemDatabase.quality_of(listing))
 	if not note.is_empty():
 		card.add_text(note)
 	var price := int(listing.get("price", 0))
@@ -167,24 +167,40 @@ func _buy(listing: Dictionary) -> void:
 func _show_bag() -> void:
 	var rules: Dictionary = ApiClient.market_rules
 	_add_note("O mercado fica com %d%% do preço. A oferta fica à venda por %d dias, e você pode retirá-la quando quiser." % [int(rules.get("feePercent", 5)), int(rules.get("days", 7))], 13)
-	# The same item may take more than one slot of the bag.
-	var counts := {}
-	for entry in PlayerInventory.bag:
-		if not PlayerInventory.is_locked(entry):
-			counts[str(entry["id"])] = PlayerInventory.count_free(str(entry["id"]))
-	if counts.is_empty():
+	var pieces := _pieces_for_sale()
+	if pieces.is_empty():
 		_add_note("Nada para vender na mochila. Itens travados não aparecem aqui.")
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 6)
 	_body.add_child(grid)
-	for key: String in counts:
-		grid.add_child(_bag_tile(key, counts[key]))
+	for piece in pieces:
+		grid.add_child(_bag_tile(piece))
+
+
+## What of the bag can be offered: each piece of equipment by itself, with its
+## place in the bag, and what comes in stacks once, with all there is of it.
+static func _pieces_for_sale() -> Array[Dictionary]:
+	var pieces: Array[Dictionary] = []
+	var stacked := {}
+	for i in PlayerInventory.bag.size():
+		var entry: Dictionary = PlayerInventory.bag[i]
+		var key := str(entry["id"])
+		if PlayerInventory.is_locked(entry) or stacked.has(key):
+			continue
+		if ItemDatabase.max_stack(key) > 1:
+			stacked[key] = true
+			pieces.append({"id": key, "qty": PlayerInventory.count_free(key), "index": -1})
+		else:
+			pieces.append({"id": key, "qty": int(entry["qty"]), "index": i, "quality": ItemDatabase.quality_of(entry)})
+	return pieces
 
 
 ## An item of the bag; touching it goes on to the sale, which shows its information.
-func _bag_tile(key: String, quantity: int) -> TapCard:
+func _bag_tile(piece: Dictionary) -> TapCard:
+	var key := str(piece["id"])
+	var quality: Dictionary = ItemDatabase.quality_of(piece)
 	var tile := TapCard.new()
 	tile.name = "MarketSellItem_%s" % key
 	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -192,13 +208,13 @@ func _bag_tile(key: String, quantity: int) -> TapCard:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	tile.add_child(row)
-	row.add_child(IconCard.item_slot(key, quantity, 48.0))
-	var title := PixelUI.make_label(_item_name(key), 16, ItemDatabase.rarity_color(key), false)
+	row.add_child(IconCard.item_slot(key, int(piece["qty"]), 48.0, quality))
+	var title := PixelUI.make_label(_item_name(key), 16, ItemDatabase.rarity_color(ItemDatabase.rarity_of(quality)), false)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(title)
 	TapCard.let_taps_through(tile)
-	tile.tapped.connect(_show_sell_form.bind(key))
+	tile.tapped.connect(_show_sell_form.bind(piece))
 	return tile
 
 
@@ -206,29 +222,35 @@ func _item_name(key: String) -> String:
 	return str(ItemDatabase.get_item(key).get("name", key))
 
 
-func _show_sell_form(key: String) -> void:
+func _show_sell_form(piece: Dictionary) -> void:
+	var key := str(piece["id"])
 	if not _start_view():
 		return
 	var rules: Dictionary = ApiClient.market_rules
-	var most := mini(PlayerInventory.count_free(key), mini(ItemDatabase.max_stack(key), int(rules.get("maxQuantity", 100))))
+	var most := mini(int(piece["qty"]), mini(ItemDatabase.max_stack(key), int(rules.get("maxQuantity", 100))))
 	var form := MarketSellForm.new(most, rules)
-	form.confirmed.connect(_sell.bind(key, form))
+	form.confirmed.connect(_sell.bind(piece, form))
 	form.cancelled.connect(show_view.bind("sell"))
-	var item := IconCard.for_item(key, PlayerInventory.count_free(key))
+	var item := IconCard.for_item(key, int(piece["qty"]), "", ItemDatabase.quality_of(piece))
 	item.add_text(ItemDatabase.type_name(key))
 	_body.add_child(item)
 	_body.add_child(form)
 
 
-func _sell(quantity: int, price: int, currency: String, key: String, form: MarketSellForm) -> void:
-	if PlayerInventory.count_free(key) < quantity:
-		show_view("sell", "Você não tem mais esse item na mochila.")
-		return
+func _sell(quantity: int, price: int, currency: String, piece: Dictionary, form: MarketSellForm) -> void:
 	if _busy:
 		return
 	_busy = true
 	var token := _view_token
-	var answer: Dictionary = await ApiClient.market_sell(key, quantity, price, currency)
+	var key := str(piece["id"])
+	var index := int(piece["index"])
+	var there: bool = await PlayerInventory.is_still_at(index, piece) if index >= 0 else PlayerInventory.count_free(key) >= quantity
+	if not there:
+		_busy = false
+		if token == _view_token:
+			show_view("sell", "Você não tem mais esse item na mochila.")
+		return
+	var answer: Dictionary = await ApiClient.market_sell(key, quantity, price, currency, index)
 	_busy = false
 	if answer.ok:
 		var done := "%s está à venda por %s." % [_item_name(key), MarketText.price(price, currency)]

@@ -5,7 +5,7 @@ extends RefCounted
 
 
 ## Opens or closes the card right below `row`; returns whether it is open now.
-static func toggle(row: Control, item_id: String, note: String = "") -> bool:
+static func toggle(row: Control, item_id: String, note: String = "", quality: Dictionary = {}) -> bool:
 	var list := row.get_parent()
 	var was_open := false
 	for child in list.get_children():
@@ -15,7 +15,7 @@ static func toggle(row: Control, item_id: String, note: String = "") -> bool:
 			child.queue_free()
 	if was_open or not ItemDatabase.has(item_id):
 		return false
-	var card := ItemCard.detail(item_id, 1, [], note)
+	var card := ItemCard.detail(item_id, 1, [], note, quality)
 	card.name = "ItemInfo"
 	card.set_meta("item_info_of", row)
 	row.add_sibling(card)

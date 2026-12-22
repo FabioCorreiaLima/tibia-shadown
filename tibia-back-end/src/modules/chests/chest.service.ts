@@ -4,6 +4,7 @@ import { AppError } from "../../shared/errors.js";
 import type { ContentService } from "../content/content.service.js";
 import type { DustRepository } from "../forge/dust.repository.js";
 import type { GoldService } from "../gold/gold.service.js";
+import { qualityOf } from "../inventory/item-quality.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { PlayerService } from "../players/player.service.js";
 import { CHEST_RULES, chestItems, type ChestRule } from "./chest-rules.js";
@@ -29,23 +30,24 @@ export class ChestService {
     }
     const found = {
       gold: this.between(chest.gold), dust: this.between(chest.dust),
-      item: await this.pickItem(chest, (player.vocationName ?? "").toLowerCase()),
+      ...await this.pickPiece(chest, (player.vocationName ?? "").toLowerCase()),
     };
     return this.uow.run(async () => {
       await this.players.lock(playerId);
       await this.items.take(playerId, [{ id: chest.key, qty: 1 }]);
-      const items = await this.items.give(playerId, [{ id: found.item, qty: 1 }]);
+      const items = await this.items.give(playerId, [{ id: found.item, qty: 1, quality: found.quality }]);
       const gold = await this.gold.grant(playerId, found.gold, "chest", null);
       const dust = (await this.dust.grant(playerId, found.dust, "chest", null)).balance;
       return { chest: chestKey, found, gold, dust, items };
     });
   }
 
-  private async pickItem(chest: ChestRule, vocation: string): Promise<string> {
+  private async pickPiece(chest: ChestRule, vocation: string) {
     const { items } = await this.content.get();
-    const pool = chestItems(items, chest, this.pickRarity(chest), vocation);
+    const pool = chestItems(items, chest, vocation);
     if (pool.length === 0) throw new AppError("This chest is empty", 500, "CHEST_EMPTY");
-    return pool[this.roll(pool.length)]!;
+    const item = pool[this.roll(pool.length)]!;
+    return { item, quality: qualityOf(items[item]!, this.pickRarity(chest), this.roll) };
   }
 
   private pickRarity(chest: ChestRule): string {

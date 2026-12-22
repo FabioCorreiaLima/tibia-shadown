@@ -1,18 +1,21 @@
-import { BONUS_LIST, BONUS_ZEROS } from "../../shared/item-bonus.js";
+import { PIECE_COLUMNS, pieceValues } from "../../shared/item-bonus.js";
 import type { Queryable } from "../../database/pool.js";
 import { offsetOf, type Page } from "../../shared/http/pagination.js";
+import type { Quality } from "../inventory/item-quality.js";
 import type { MarketCurrency, MarketFilter, MarketListing, MarketRepository, MarketSale, NewListing, TakenListing } from "./market.repository.js";
 
-interface ListingRow {
+interface QualityRow { rarity: Quality["rarity"] | null; attack: number; defense: number }
+const qualityOf = (r: QualityRow): Quality | undefined => (r.rarity ? { rarity: r.rarity, attack: r.attack, defense: r.defense } : undefined);
+
+interface ListingRow extends QualityRow {
   id: number; quantity: number; price: number; currency: MarketCurrency; stackable: boolean; created_at: Date;
   item_id: number; item_name: string; item_type: string; image: string | null; game_key: string | null;
   seller_id: number; seller_name: string;
-  bonus_equipment_attack: number; bonus_equipment_defense: number; bonus_equipment_magic: number; bonus_equipment_slots: number;
 }
 
 const COLUMNS = `m.id, m.quantity::int as quantity, m.price::int as price, m.currency, m.stackable, m.created_at, m.item_id::int as item_id,
   i.name as item_name, i.item_type, i.image, i.game_key, m.seller_id::int as seller_id, p.name as seller_name,
-  m.bonus_equipment_attack, m.bonus_equipment_defense, m.bonus_equipment_magic, m.bonus_equipment_slots`;
+  m.rarity, m.bonus_equipment_attack as attack, m.bonus_equipment_defense as defense`;
 const FROM = `from home_marketitem m join home_item i on i.id = m.item_id join home_player p on p.id = m.seller_id`;
 
 const toListing = (r: ListingRow): MarketListing => ({
@@ -26,18 +29,16 @@ const toListing = (r: ListingRow): MarketListing => ({
   sellerId: r.seller_id,
   sellerName: r.seller_name,
   createdAt: r.created_at,
-  bonus: {
-    attack: r.bonus_equipment_attack, defense: r.bonus_equipment_defense,
-    magic: r.bonus_equipment_magic, slots: r.bonus_equipment_slots,
-  },
+  quality: qualityOf(r),
 });
 
 /** The columns that go back to the game when an offer leaves the market. */
 const TAKEN = `returning id, item_id::int as item_id, quantity::int as quantity, price::int as price, currency, seller_id::int as seller_id,
+  rarity, bonus_equipment_attack as attack, bonus_equipment_defense as defense,
   (select game_key from home_item where id = home_marketitem.item_id) as game_key`;
-interface TakenRow { id: number; item_id: number; quantity: number; price: number; currency: MarketCurrency; seller_id: number; game_key: string }
+interface TakenRow extends QualityRow { id: number; item_id: number; quantity: number; price: number; currency: MarketCurrency; seller_id: number; game_key: string }
 const toTaken = (r: TakenRow): TakenListing => ({
-  id: Number(r.id), itemId: r.item_id, itemKey: r.game_key, quantity: r.quantity, price: r.price, currency: r.currency, sellerId: r.seller_id,
+  id: Number(r.id), itemId: r.item_id, itemKey: r.game_key, quantity: r.quantity, price: r.price, currency: r.currency, sellerId: r.seller_id, quality: qualityOf(r),
 });
 
 export class PgMarketRepository implements MarketRepository {
@@ -82,13 +83,12 @@ export class PgMarketRepository implements MarketRepository {
   }
 
   async create(l: NewListing) {
-    // An offer from the game never carries rolled bonuses, so they are all 0.
     const { rows } = await this.db.query<{ id: number }>(
-      `insert into home_marketitem (quantity, price, stackable, created_at, item_id, seller_id, currency, ${BONUS_LIST})
-       select $1, $2, $3, now(), i.id, $4, $6, ${BONUS_ZEROS}
+      `insert into home_marketitem (quantity, price, stackable, created_at, item_id, seller_id, currency, ${PIECE_COLUMNS})
+       select $1, $2, $3, now(), i.id, $4, $6, ${pieceValues("$7", "$8", "$9")}
          from home_item i where i.game_key = $5
        returning id`,
-      [l.quantity, l.price, l.stackable, l.sellerId, l.itemKey, l.currency],
+      [l.quantity, l.price, l.stackable, l.sellerId, l.itemKey, l.currency, l.quality?.rarity ?? null, l.quality?.attack ?? 0, l.quality?.defense ?? 0],
     );
     return rows[0] ? this.find(Number(rows[0].id)) : null;
   }

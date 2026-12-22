@@ -85,8 +85,6 @@ var daily_boss: Dictionary = {}
 ## Forged tiers of the active character's items, by item key ({"faca": 2}),
 ## and the forge rules from the server (costs, chances, bonusPerTier, maxTier).
 var forge_tiers: Dictionary = {}
-## Item key -> rarities it gained at the forge.
-var forge_rarities: Dictionary = {}
 ## Dust of the active character: dismantled items leave it, the forge spends it.
 var dust := 0
 ## Uses left by kind of item ({"faca": 12}; missing: as good as new) and what the
@@ -358,15 +356,11 @@ func forge_bonus(item_key: String, base: int) -> int:
 	return _forge_api.forge_bonus(item_key, base)
 
 
-func forge_bonus_at(tier: int, raised: int, base: int) -> int:
-	return _forge_api.forge_bonus_at(tier, raised, base)
+func forge_bonus_at(tier: int, base: int) -> int:
+	return _forge_api.forge_bonus_at(tier, base)
 
 
-func forge_raised(item_key: String) -> int:
-	return _forge_api.forge_raised(item_key)
-
-
-## Gives a worn item at the highest tier the next rarity.
+## Gives the worn piece of an item at the highest tier the next rarity.
 func raise_rarity(item_key: String) -> Dictionary:
 	return await _forge_api.raise_rarity(item_key)
 
@@ -448,8 +442,9 @@ func my_market() -> Dictionary:
 
 
 ## Puts an offer on the market, priced in "gold" or "gems" as the seller picks.
-func market_sell(item_key: String, quantity: int, price: int, currency: String = "gold") -> Dictionary:
-	return await _market_api.market_sell(item_key, quantity, price, currency)
+## `index` is the place in the bag of a piece of equipment.
+func market_sell(item_key: String, quantity: int, price: int, currency: String = "gold", index: int = -1) -> Dictionary:
+	return await _market_api.market_sell(item_key, quantity, price, currency, index)
 
 
 func market_buy(listing_id: int) -> Dictionary:
@@ -720,8 +715,8 @@ func shop_buy(merchant: String, item_key: String, quantity: int = 1) -> Dictiona
 
 
 ## Sells to a merchant from the bag the server keeps; the server pays the gold.
-func shop_sell(item_key: String, quantity: int = 1) -> Dictionary:
-	return await _wallet_api.shop_sell(item_key, quantity)
+func shop_sell(item_key: String, quantity: int = 1, index: int = -1) -> Dictionary:
+	return await _wallet_api.shop_sell(item_key, quantity, index)
 
 
 func set_gems(value: int) -> void:

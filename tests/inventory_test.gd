@@ -56,5 +56,33 @@ func _run() -> void:
 	_check(ItemDatabase.merchant_stock("smith").size() > 20, "smith has stock")
 	_check(ItemDatabase.get_item("espada_cristalina").get("rarity") == "legendary", "item data read")
 	_check(inv.combat_bonuses()["damage_multiplier"] >= 1.0, "combat bonus computed")
+	await _check_quality(inv)
 	print("INVENTORY_TEST_PASSED")
 	quit(0)
+
+
+## The rarity is of the piece: it follows it from the bag to the body and back,
+## and adds to its numbers; another copy of the same item stays ordinary.
+func _check_quality(inv: Node) -> void:
+	var legendary := {"rarity": "legendary", "attack": 4, "defense": 0}
+	inv.apply_server_view({
+		"bag": [{"id": "espada_basica", "qty": 1}, {"id": "espada_basica", "qty": 1, "quality": legendary}],
+		"equipment": {"body": "camiseta_basica"}, "equipment_quality": {"body": {"rarity": "rare", "attack": 0, "defense": 3}},
+	})
+	var armor := int(ItemDatabase.get_item("camiseta_basica").get("armor", 0))
+	_check(inv.totals()["armor"] == armor + 3, "a rare armor protects more")
+	_check(inv.equip_from_bag(0) == "", "wears the common sword")
+	var common: Dictionary = inv.totals()
+	inv.lock_bag(0, true)
+	_check(ItemDatabase.quality_of(inv.bag[0]) == legendary, "the lock keeps the rarity")
+	_check(inv.equip_from_bag(0) == "" and inv.equipped_quality("weapon") == legendary, "wears the legendary one")
+	_check(inv.totals()["attack"] == common["attack"] + 4, "and it hits harder")
+	_check(ItemDatabase.quality_of(inv.bag[0]).is_empty(), "the common one is still common")
+	_check(not await inv.is_still_at(0, {"id": "espada_basica", "qty": 1, "quality": legendary}), "one is never taken for the other")
+	_check(inv.unequip("weapon") == "" and ItemDatabase.quality_of(inv.bag[-1]) == legendary, "and takes it off as it was")
+
+	var cards: GDScript = load("res://ui/scripts/item_card.gd")
+	var card: Control = cards.detail("espada_basica", 1, [], "", legendary)
+	var texts: Array = card.find_children("*", "Label", true, false).map(func(n: Node) -> String: return str(n.get("text")))
+	_check(texts.any(func(t: String) -> bool: return t.begins_with("Lendário")) and "+4 por ser lendário" in texts, "the card shows the rarity and what it adds, got %s" % [texts])
+	card.free()
