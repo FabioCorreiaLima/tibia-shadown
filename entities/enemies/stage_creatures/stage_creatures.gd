@@ -28,12 +28,23 @@ static func monsters(stage_id: String) -> Array[Dictionary]:
 		for entry in CLASSIC:
 			found.append(_from_scene(entry))
 		return found
-	var profile := load(PROFILE_PATH % stage_id) as EnemyStageProfile
+	var residents := roster_of(load(PROFILE_PATH % stage_id) as EnemyStageProfile)
+	var balance := StageBalance.new(StageRegistry.level_of(stage_id), residents)
+	for entry in residents:
+		found.append(_from_roster(entry, balance))
+	return found
+
+
+## The roster entries of the monsters of a stage's profile.
+static func roster_of(profile: EnemyStageProfile) -> Array[Dictionary]:
+	var entries: Array[Dictionary] = []
 	var roster := roster_by_id()
 	for id in profile.enemy_profile_ids:
 		if roster.has(id):
-			found.append(_from_roster(roster[id]))
-	return found
+			entries.append(roster[id])
+		else:
+			push_error("Unknown enemy profile '%s' in stage '%s'." % [id, profile.id])
+	return entries
 
 
 ## The id of a monster in the stage; empty for a boss or anything else.
@@ -90,11 +101,11 @@ static func trimmed(texture: Texture2D) -> Texture2D:
 	return ImageTexture.create_from_image(image.get_region(used)) if used.has_area() else texture
 
 
-static func _from_roster(entry: Dictionary) -> Dictionary:
+static func _from_roster(entry: Dictionary, balance: StageBalance) -> Dictionary:
 	return {
 		"id": str(entry.get("id", "")),
 		"name": str(entry.get("name", "")),
-		"health": AnimatedEnemy.health_from_roster(entry),
+		"health": balance.health_of(entry),
 		"picture": picture(frames_for(str(entry.get("family", ""))), bool(entry.get("small", false))),
 	}
 

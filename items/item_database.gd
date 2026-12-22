@@ -288,6 +288,11 @@ static func dust(item_id: String) -> int:
 	return int(get_item(item_id).get("dust", 0))
 
 
+## Bows and crossbows shoot what is in the ammo slot; spears and stars are thrown.
+static func uses_ammo(item_id: String) -> bool:
+	return item_id.begins_with("arco_") or item_id.begins_with("besta_")
+
+
 static func vocation_text(item_id: String) -> String:
 	var vocations: Array = get_item(item_id).get("vocations", [])
 	if vocations.is_empty():

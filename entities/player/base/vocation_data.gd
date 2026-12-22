@@ -11,3 +11,11 @@ class_name VocationData
 @export_range(0.0, 10000.0, 0.1) var movement_speed: float = 80.0
 @export_range(0.0, 10000.0, 0.1) var defense: float = 0.0
 @export var spells: Array[SpellData] = []
+
+## Each level after the first adds this share of the vocation's own life, so a
+## character keeps up with the blows of the bosses of the higher stages.
+const HEALTH_PER_LEVEL := 0.01
+
+
+func health_at(level: int) -> float:
+	return roundf(max_health * (1.0 + HEALTH_PER_LEVEL * maxi(level - 1, 0)))

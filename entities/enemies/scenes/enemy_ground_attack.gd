@@ -9,13 +9,13 @@ const DAMAGE_FRAME := 4
 static var _vine_frames: SpriteFrames
 
 var _direction := "down"
-var _damage := 1
+var _damage := 1.0
 var _tint := Color.WHITE
 var _has_damaged := false
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
 
-func configure(direction: Vector2, damage: int, tint: Color) -> void:
+func configure(direction: Vector2, damage: float, tint: Color) -> void:
 	_direction = AnimationComponent.direction_suffix(direction)
 	_damage = damage
 	_tint = tint
