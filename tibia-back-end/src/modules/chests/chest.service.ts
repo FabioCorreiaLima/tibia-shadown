@@ -22,7 +22,7 @@ export class ChestService {
   ) {}
 
   async open(accountId: number, playerId: number, chestKey: string) {
-    const player = await this.players.getOwned(accountId, playerId);
+    await this.players.getOwned(accountId, playerId);
     const chest = Object.hasOwn(CHEST_RULES.chests, chestKey) ? CHEST_RULES.chests[chestKey] : undefined;
     if (!chest) throw new AppError("Unknown chest", 404, "CHEST_NOT_FOUND");
     if (((await this.items.counts(playerId, [chest.key]))[chest.key] ?? 0) < 1) {
@@ -30,7 +30,7 @@ export class ChestService {
     }
     const found = {
       gold: this.between(chest.gold), dust: this.between(chest.dust),
-      ...await this.pickPiece(chest, (player.vocationName ?? "").toLowerCase()),
+      ...await this.pickPiece(chest),
     };
     return this.uow.run(async () => {
       await this.players.lock(playerId);
@@ -42,9 +42,9 @@ export class ChestService {
     });
   }
 
-  private async pickPiece(chest: ChestRule, vocation: string) {
+  private async pickPiece(chest: ChestRule) {
     const { items } = await this.content.get();
-    const pool = chestItems(items, chest, vocation);
+    const pool = chestItems(items, chest);
     if (pool.length === 0) throw new AppError("This chest is empty", 500, "CHEST_EMPTY");
     const item = pool[this.roll(pool.length)]!;
     return { item, quality: qualityOf(items[item]!, this.pickRarity(chest), this.roll) };

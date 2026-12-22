@@ -171,8 +171,8 @@ console do servidor.
 Uma conta com `home_account.account_type = 4` é de GM (o normal é 1). Para marcar ou
 desmarcar outra conta, mude esse número; vale no próximo login, sem reiniciar o servidor.
 
-Os personagens dessa conta jogam no nível 200, com todas as fases e níveis de perigo
-abertos, não perdem vida e batem 10 vezes mais forte. O nível 200 é emprestado: a linha em
+Os personagens dessa conta jogam no nível máximo (400), com todas as fases e níveis de perigo
+abertos, não perdem vida e batem 10 vezes mais forte. Esse nível é emprestado: a linha em
 `home_player` guarda o nível real, que não sobe nos testes. Regras em
 `src/modules/players/gm.ts`.
 

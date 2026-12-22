@@ -80,17 +80,23 @@ describe("invasion", () => {
 });
 
 describe("chests", () => {
-  it("always hold something each vocation can wear, with odds that add up", () => {
+  it("hold equipment of every vocation, whoever opens them, with odds that add up", () => {
     for (const chest of Object.values(CHEST_RULES.chests)) {
       expect(items[chest.key]?.type).toBe("key");
       expect(Object.values(chest.rarities).reduce((a, b) => a + b, 0)).toBe(100);
       expect(chest.itemLevels[1]).toBeLessThanOrEqual(EXPERIENCE_RULES.maxLevel);
+      const inside = chestItems(items, chest).map((id) => items[id]!);
       for (const vocation of ["knight", "paladin", "sorcerer", "druid"]) {
-        expect(chestItems(items, chest, vocation).length, `${chest.key} ${vocation}`).toBeGreaterThan(3);
+        expect(inside.filter((i) => i.vocations.includes(vocation)).length, `${chest.key} ${vocation}`).toBeGreaterThan(3);
       }
     }
     expect([1, 29, 30, 59, 60, 120].map(keyOfStage))
       .toEqual(["chave_de_bronze", "chave_de_bronze", "chave_de_prata", "chave_de_prata", "chave_de_ouro", "chave_de_ouro"]);
+  });
+
+  it("give what a beginner can only sell, up to the highest items", () => {
+    const levels = chestItems(items, CHEST_RULES.chests.gold!).map((id) => items[id]!.level);
+    expect(Math.max(...levels)).toBe(EXPERIENCE_RULES.maxLevel);
   });
 
   it("spend a key and give gold, dust and an item; a full bag keeps the key", async () => {

@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildTestApp } from "./helpers.js";
@@ -7,6 +8,13 @@ let app: FastifyInstance;
 afterEach(async () => app?.close());
 
 const auth = (token: string) => ({ authorization: `Bearer ${token}` });
+
+describe("the highest level", () => {
+  it("is enough to wear every item of the game", async () => {
+    const { items } = JSON.parse(await readFile(new URL("../../items/data/items.json", import.meta.url), "utf8")) as { items: Record<string, { level: number }> };
+    expect(Math.max(...Object.values(items).map((i) => i.level))).toBe(EXPERIENCE_RULES.maxLevel);
+  });
+});
 
 describe("experience from runs", () => {
   it("levels up with the game's rule and carries what is left over", () => {

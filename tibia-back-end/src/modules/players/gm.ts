@@ -1,3 +1,4 @@
+import { EXPERIENCE_RULES } from "../stages/run-experience.js";
 import type { Player } from "./player.types.js";
 
 /**
@@ -7,7 +8,7 @@ import type { Player } from "./player.types.js";
 export const GM_ACCOUNT_TYPE = 4;
 
 /** The level a GM's characters play at: every stage, spell, talent and item opens. */
-export const GM_LEVEL = 200;
+export const GM_LEVEL = EXPERIENCE_RULES.maxLevel;
 
 /** The character as the game sees it: a GM's is lent the GM's level, and its row keeps the real one. */
 export function asPlayed(player: Player): Player {

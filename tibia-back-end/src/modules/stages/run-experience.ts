@@ -7,8 +7,8 @@ export const EXPERIENCE_RULES = {
   experiencePerLevelStep: 5,
   /** On average about this share of monsters leave a vial worth 1. */
   experiencePerKill: 0.45,
-  /** No character grows past this level from runs. */
-  maxLevel: 200,
+  /** No character grows past this level from runs. The highest items ask for exactly this much. */
+  maxLevel: 400,
 } as const;
 
 /** Experience a run is worth: the capped kills, made bigger by the danger level. */
