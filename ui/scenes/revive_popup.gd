@@ -23,6 +23,7 @@ var _count: Label
 var _done := false
 var _waiting := false
 var _revive_button: Button
+var _quit_button: Button
 var _message: Label
 var _balance: Label
 
@@ -80,33 +81,23 @@ func _build_buttons() -> HBoxContainer:
 	_revive_button.add_theme_constant_override("icon_max_width", 22)
 	_revive_button.pressed.connect(_on_revive)
 	row.add_child(_revive_button)
-	var quit := PixelUI.make_button("Desistir", Vector2(112, 44))
-	quit.name = "GiveUpButton"
-	quit.pressed.connect(_on_give_up)
-	row.add_child(quit)
+	_quit_button = PixelUI.make_button("Desistir", Vector2(112, 44))
+	_quit_button.name = "GiveUpButton"
+	_quit_button.pressed.connect(_on_give_up)
+	row.add_child(_quit_button)
 	return row
 
 
 func _build_wallet() -> HBoxContainer:
-	var wallet := HBoxContainer.new()
-	wallet.alignment = BoxContainer.ALIGNMENT_CENTER
-	wallet.add_theme_constant_override("separation", 6)
-	var gem_icon := TextureRect.new()
-	gem_icon.texture = GEM_TEXTURE
-	gem_icon.custom_minimum_size = Vector2(20, 20)
-	gem_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	gem_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	gem_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	wallet.add_child(gem_icon)
 	_balance = PixelUI.make_label("", 14, PixelUI.LIGHT_TEXT, false)
 	_balance.name = "GemBalance"
-	_balance.autowrap_mode = TextServer.AUTOWRAP_OFF
-	wallet.add_child(_balance)
+	var wallet := PixelUI.with_icon("gem", _balance)
+	wallet.alignment = BoxContainer.ALIGNMENT_CENTER
 	return wallet
 
 
 func _build_message() -> Label:
-	_message = PixelUI.make_label("", 13, PixelUI.RED, true)
+	_message = PixelUI.make_label("", 13, PixelUI.ERROR_TEXT, true)
 	_message.name = "ReviveMessage"
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_message.custom_minimum_size = Vector2(280, 0)
@@ -147,11 +138,11 @@ func _on_revive() -> void:
 	if pay_revive.is_valid():
 		_waiting = true
 		_revive_button.disabled = true
+		_quit_button.disabled = true
 		_revive_button.text = "Aguarde..."
 		var result: Dictionary = await pay_revive.call()
 		_waiting = false
-		if _done:
-			return
+		_quit_button.disabled = false
 		if not bool(result.get("ok", false)):
 			_revive_button.disabled = str(result.get("code", "")) in ["NOT_ENOUGH_GEMS", "REVIVE_USED"]
 			_refresh_wallet()
@@ -167,8 +158,9 @@ func _show_message(text: String) -> void:
 	_message.visible = not text.is_empty()
 
 
+## Not while the server takes the gems: they would be spent for nothing.
 func _on_give_up() -> void:
-	if _done:
+	if _done or _waiting:
 		return
 	_done = true
 	gave_up.emit()

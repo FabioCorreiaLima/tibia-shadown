@@ -56,7 +56,7 @@ func _check_raid(town: Node) -> void:
 		_fail("deveriam aparecer 3 invasores, apareceram %d" % raid.invader_count())
 	if abilities.process_mode != Node.PROCESS_MODE_INHERIT:
 		_fail("durante a invasão as armas deveriam ligar")
-	var banner := raid.get_node("RaidBanner/Banner") as Label
+	var banner := raid.get_parent().find_child("RaidBanner", true, false) as Label
 	if not banner.visible or not banner.text.begins_with("Invasão na praça: 3 monstros"):
 		_fail("faixa da invasão errada: %s" % banner.text)
 
@@ -106,7 +106,7 @@ func _check_boss(town: Node, raid: Node) -> void:
 	if boss == null or boss.boss_data.enemy_id != "ossuary_king":
 		_fail("o chefe da invasão deveria ser o Rei Ossário")
 		return
-	var banner := raid.get_node("RaidBanner/Banner") as Label
+	var banner := raid.get_parent().find_child("RaidBanner", true, false) as Label
 	if not banner.text.contains("derrote Rei Ossário"):
 		_fail("a faixa deveria mandar derrotar o chefe: %s" % banner.text)
 	# Every weapon reaches it: the sword and the mage's bolts used to need a HealthComponent.

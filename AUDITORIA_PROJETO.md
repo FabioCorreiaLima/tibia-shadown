@@ -85,7 +85,7 @@ Cada `SKILL.md` é lida como contexto de sistema:
 | `entities/bosses/` | `base/`, `data/`, `data/phases/`, `animations/`, `sprites/`, `portraits/`, `boss_registry.gd` |
 | `entities/npcs/` | `animations/`, `portraits/` |
 | `items/` | `item_database.gd`, `data/items.json`, `weapons/`, `equipment/`, `consumables/`, `pickups/` |
-| `abilities/` | `base/`, `spells/` (por classe), `scenes/`, `upgrades/`, `meta_upgrades/`, `projectiles/`, `talents/` |
+| `abilities/` | `base/`, `spells/` (por classe), `scenes/`, `upgrades/`, `projectiles/`, `talents/` |
 | `world/` | `town/`, `arena/`, `stages/`, `objects/`, `tiles/`, `prefabs/` |
 | `ui/` | `scenes/`, `scripts/`, `art/`, `theme/` |
 | `effects/` | `sprites/`, `scenes/`, `shaders/` |
@@ -93,7 +93,7 @@ Cada `SKILL.md` é lida como contexto de sistema:
 | `core/` | `entity_base.gd`, `components/`, `camera/` |
 | `managers/` | Inimigos, tempo, experiência, upgrades |
 | `autoload/` | 12 autoloads registrados em `project.godot` |
-| `data/` | `database.json` (provisório) |
+| `data/` | Folhas de origem dos itens e a árvore de talentos |
 | `tools/` | Scripts Python de geração de arte/dados |
 | `tests/` | Testes automáticos |
 | `third_party/` | Pacotes de arte |
@@ -326,7 +326,7 @@ Localizado em `tibia-back-end/`.
 | `core/entity_base.gd` | Duplicação com HealthComponent | Unificar responsabilidade de saúde |
 | `core/components/health_component.gd` | Sobreposição com EntityBase | Definir fonte única da verdade |
 | `world/town/hub_world.gd` | 399 linhas, UI + jogo misturados | Extrair HUD para cena separada |
-| `autoload/save_manager.gd` | Delegação confusa para DataPersistenceManager | Simplificar responsabilidade |
+| `autoload/save_manager.gd` | Delegação confusa para DataPersistenceManager | Feito: um save só, por personagem |
 
 ### Média prioridade (organização)
 

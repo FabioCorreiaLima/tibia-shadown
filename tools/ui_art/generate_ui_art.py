@@ -249,6 +249,17 @@ def draw_check(checked, size=20):
     return img
 
 
+def draw_knob(width=16, height=28):
+    """The handle of a slider: bronze edge, golden face, one groove."""
+    img = Image.new("RGBA", (width, height))
+    draw = ImageDraw.Draw(img)
+    draw.rectangle([0, 0, width - 1, height - 1], fill=hexc("#0C0806"))
+    draw.rectangle([2, 2, width - 3, height - 3], fill=hexc("#A8843E"))
+    draw.rectangle([4, 4, width - 5, height - 5], fill=hexc("#E9C46A"))
+    draw.rectangle([width // 2 - 1, 8, width // 2, height - 9], fill=hexc("#7A5A24"))
+    return img
+
+
 def save(img, name):
     img.save(os.path.join(OUT, name))
 
@@ -266,6 +277,7 @@ def main():
     save(draw_bar_frame(), "bar_frame.png")
     save(draw_check(False), "check_off.png")
     save(draw_check(True), "check_on.png")
+    save(draw_knob(), "slider_knob.png")
     print("UI art written to", os.path.normpath(OUT))
 
 

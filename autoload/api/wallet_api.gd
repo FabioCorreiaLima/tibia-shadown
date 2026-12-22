@@ -60,17 +60,17 @@ func set_gold_wallet(data: Dictionary) -> void:
 	_api.set_gold(int(data.get("gold", _api.gold)))
 
 
-func daily_gold_available() -> bool:
+func daily_gold_taken() -> bool:
 	var daily: Variant = _api.gold_wallet.get("daily")
-	return daily is Dictionary and bool(daily.get("available", false))
+	return daily is Dictionary and not bool(daily.get("available", true))
 
 
 func claim_daily_gold() -> Dictionary:
 	var result: Dictionary = await _api.player_request("POST", "/gold/daily", null, "Entre com sua conta para receber a recompensa.")
 	if result.ok and result.data is Dictionary:
 		_api.set_gold(int(result.data.get("balance", _api.gold)))
-		if _api.gold_wallet.get("daily") is Dictionary:
-			_api.gold_wallet.daily["available"] = false
+	if result.ok or result.code == "DAILY_CLAIMED":
+		_api.gold_wallet["daily"] = {"available": false}
 	return result
 
 

@@ -11,13 +11,15 @@ const MISSIONS_SCREEN := preload("res://ui/scenes/missions_screen.tscn")
 const PROFILE_SCREEN := preload("res://ui/scenes/profile_screen.tscn")
 const TALENT_SCREEN := preload("res://ui/scenes/talent_screen.tscn")
 const TALK_DISTANCE := 62.0
+## Above the town's HUD (3) and the raid banner (5).
+const WINDOW_LAYER := 6
 ## What the player can talk to right now (the "kind" key of _nearby).
 const NEARBY_DEPARTURE := "departure"
 const NEARBY_NPC := "npc"
 const NEARBY_PORTAL := "portal"
 const NEARBY_PLAYER := "player"
 
-var player: Node2D
+var player: Player
 ## The windows of the town, such as windows.market or windows.guild.
 var windows := TownWindows.new(self)
 var _layout: Dictionary = {}
@@ -40,9 +42,9 @@ func _ready() -> void:
 	_build_npcs()
 	_build_portal()
 	_build_training()
-	_build_raid()
 	_build_remote_players()
 	_build_hud()
+	_build_raid()
 	_connect_network()
 	_connect_api()
 	_enter_town()
@@ -85,6 +87,7 @@ func _connect_api() -> void:
 
 ## Shows what is already known, tells the server we are here and asks for news.
 func _enter_town() -> void:
+	ContentService.check_for_updates()
 	NetworkManager.local_name = _player_name()
 	NetworkManager.local_vocation = PlayerInventory.vocation_id()
 	_raid.sync(NetworkManager.raid_view)
@@ -157,7 +160,7 @@ func _build_raid() -> void:
 	_raid = RaidLayer.new()
 	_raid.name = "RaidLayer"
 	add_child(_raid)
-	_raid.setup(player, _training)
+	_raid.setup(player, _training, _town_hud.raid_banner)
 
 
 func _build_training() -> void:
@@ -307,9 +310,17 @@ func open_npc(npc_id: String) -> void:
 		windows.npc.open_npc(data)
 
 
+## Opens a window over the town: the parts of ModalShell plus its "layer" and
+## the "close" to call.
 func open_modal(title: String, subtitle: String, max_size: Vector2) -> Dictionary:
-	var shell := WorldUI.open_modal(self, title, subtitle, max_size)
-	_track_window(shell["layer"])
+	var layer := CanvasLayer.new()
+	layer.name = "Modal_" + title.validate_node_name()
+	layer.layer = WINDOW_LAYER
+	add_child(layer)
+	var shell := ModalShell.build(layer, title, layer.queue_free, max_size, subtitle)
+	shell["layer"] = layer
+	shell["close"] = layer.queue_free
+	_track_window(layer)
 	return shell
 
 
@@ -317,7 +328,17 @@ func open_modal(title: String, subtitle: String, max_size: Vector2) -> Dictionar
 ## key only works with none open.
 func _track_window(window: Node) -> void:
 	_open_windows += 1
-	window.tree_exited.connect(func() -> void: _open_windows -= 1)
+	_let_player_walk(false)
+	window.tree_exited.connect(func() -> void:
+		_open_windows -= 1
+		_let_player_walk(_open_windows == 0)
+	)
+
+
+## With a window open the keys write in its fields instead of walking.
+func _let_player_walk(on: bool) -> void:
+	if is_instance_valid(player) and player.input != null:
+		player.input.enabled = on
 
 
 func _open_screen(scene: PackedScene, setup: Callable = Callable()) -> Node:
@@ -325,7 +346,7 @@ func _open_screen(scene: PackedScene, setup: Callable = Callable()) -> Node:
 	if setup.is_valid():
 		setup.call(screen)
 	if screen is CanvasLayer:
-		screen.layer = 6
+		screen.layer = WINDOW_LAYER
 	if screen.has_signal("back_pressed"):
 		screen.back_pressed.connect(func() -> void: screen.queue_free())
 	_track_window(screen)
@@ -399,7 +420,7 @@ func notice(message: String) -> void:
 func _on_raid_reward(gold: int, gems: int) -> void:
 	var text := "Pela invasão: %d de ouro" % gold
 	if gems > 0:
-		text += " e %d gemas" % gems
+		text += " e " + TownHud.PixelUI.count_text(gems, "gema", "gemas")
 	notice(text)
 
 

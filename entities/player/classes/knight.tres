@@ -14,5 +14,5 @@ experience_cost = 10
 vocation_data = ExtResource("2_vocation")
 max_health = 140.0
 move_speed = 75
-title = "Knight"
+title = "Cavaleiro"
 description = "Lutador resistente que domina ataques corpo a corpo."

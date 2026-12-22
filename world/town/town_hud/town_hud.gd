@@ -25,6 +25,7 @@ var hud_gems: Label
 var hud_creature: Label
 var hud_boss: Label
 var hud_event: Label
+var raid_banner: Label
 var talk_button: Button
 var idle_button: Button
 
@@ -34,8 +35,7 @@ func build_hud() -> void:
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 10)
+	margin.set_script(PixelUI.SAFE_AREA_SCRIPT)
 	add_child(margin)
 	_add_event_timer()
 
@@ -44,6 +44,8 @@ func build_hud() -> void:
 	margin.add_child(column)
 	column.add_child(_build_top_panel())
 	column.add_child(_build_menu_buttons())
+	raid_banner = _build_raid_banner()
+	column.add_child(raid_banner)
 
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -117,6 +119,17 @@ func _build_top_panel() -> PanelContainer:
 	row.add_child(PixelUI.with_icon("gem", hud_gems))
 	on_gems_changed(-1)
 	return top
+
+
+## Below the buttons, however tall the notices of the day make the panel.
+func _build_raid_banner() -> Label:
+	var banner := PixelUI.make_label("", 16, Color("#FFD27A"), true)
+	banner.name = "RaidBanner"
+	banner.add_theme_color_override("font_outline_color", Color("#1A0B05"))
+	banner.add_theme_constant_override("outline_size", 6)
+	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	banner.visible = false
+	return banner
 
 
 func _info_label(label_name: String, color: Color) -> Label:
@@ -240,8 +253,8 @@ func refresh_chat() -> void:
 
 
 func notice(message: String) -> void:
-	PixelUI.show_toast(self, message, PixelUI.GOLD)
+	Toasts.say(self, message, PixelUI.GOLD)
 
 
 func toast(message: String) -> void:
-	PixelUI.show_toast(self, message, PixelUI.RED)
+	Toasts.say(self, message, PixelUI.ERROR_TEXT)

@@ -594,8 +594,8 @@ func set_gold_wallet(data: Dictionary) -> void:
 	_wallet_api.set_gold_wallet(data)
 
 
-func daily_gold_available() -> bool:
-	return _wallet_api.daily_gold_available()
+func daily_gold_taken() -> bool:
+	return _wallet_api.daily_gold_taken()
 
 
 func claim_daily_gold() -> Dictionary:

@@ -27,8 +27,8 @@ func _run() -> void:
 	_check(screen._cards.size() == 2 and screen._selected == 0, "two cards, the first one marked")
 	_check(not screen._play_button.disabled, "Jogar is ready")
 	var doubles := [0]
-	screen._cards[1].double_pressed.disconnect(screen.play)
-	screen._cards[1].double_pressed.connect(func() -> void: doubles[0] += 1)
+	screen._cards[1].picked_twice.disconnect(screen.play)
+	screen._cards[1].picked_twice.connect(func() -> void: doubles[0] += 1)
 	_tap(screen._cards[1])
 	_check(screen._selected == 1 and doubles[0] == 0, "one tap marks the card")
 	_tap(screen._cards[1])
@@ -57,8 +57,9 @@ func _run() -> void:
 func _tap(card: Control) -> void:
 	var event := InputEventMouseButton.new()
 	event.button_index = MOUSE_BUTTON_LEFT
-	event.pressed = true
-	card._gui_input(event)
+	for pressed: bool in [true, false]:
+		event.pressed = pressed
+		card._gui_input(event)
 
 
 func _check(ok: bool, what: String) -> void:

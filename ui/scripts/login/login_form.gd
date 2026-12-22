@@ -55,7 +55,7 @@ func set_busy(on: bool) -> void:
 
 # ---------------------------------------------------------------- messages
 func warn(text: String) -> void:
-	message.emit(text, PixelUI.TERRACOTTA)
+	message.emit(text, PixelUI.ERROR_TEXT)
 
 
 func show_error(result: Dictionary) -> void:
@@ -185,7 +185,7 @@ static func make_link(text: String, align: HorizontalAlignment, action: Callable
 	btn.add_theme_color_override("font_color", PixelUI.GOLD)
 	btn.add_theme_color_override("font_outline_color", Color("#140A10"))
 	btn.add_theme_constant_override("outline_size", 2)
-	btn.add_theme_color_override("font_hover_color", PixelUI.TERRACOTTA)
+	btn.add_theme_color_override("font_hover_color", PixelUI.LIGHT_TEXT)
 	btn.add_theme_color_override("font_pressed_color", PixelUI.SELECTED)
 	btn.pressed.connect(action)
 	return btn

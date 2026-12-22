@@ -13,7 +13,7 @@ var _busy := false
 
 
 func _ready() -> void:
-	var shell := PixelUI.create_modal_shell(
+	var shell := ModalShell.build(
 		self,
 		"Tarefas do dia",
 		back_pressed.emit,
@@ -25,16 +25,9 @@ func _ready() -> void:
 	_status = PixelUI.make_label("Carregando as tarefas...", 13, PixelUI.MUTED_TEXT, false)
 	body.add_child(_status)
 
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var scroll := TouchScroll.new(10)
+	_list = scroll.content as VBoxContainer
 	body.add_child(scroll)
-
-	_list = VBoxContainer.new()
-	_list.add_theme_constant_override("separation", 10)
-	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_list)
 	_load()
 
 
@@ -50,8 +43,7 @@ func _load() -> void:
 
 ## Draws the server's answer; public so tests can feed it directly.
 func show_tasks(data: Dictionary) -> void:
-	for child in _list.get_children():
-		child.queue_free()
+	PixelUI.clear(_list)
 	var tasks: Array = data.get("tasks", [])
 	_status.text = "Novas tarefas %s." % _reset_text(str(data.get("resetsAt", ""))) if not tasks.is_empty() \
 		else "Nenhuma tarefa para hoje."
@@ -82,10 +74,10 @@ func _claim(task_key: String, card: TaskCard) -> void:
 		return
 	if result.get("ok", false) and result.get("data") is Dictionary:
 		card.show_claimed()
-		PixelUI.show_toast(self, "+%d gemas" % int(result.data.get("gained", 0)), TaskCard.GEMS_COLOR)
+		Toasts.say(self, "+" + PixelUI.count_text(int(result.data.get("gained", 0)), "gema", "gemas"), TaskCard.GEMS_COLOR)
 	else:
 		card.unlock()
-		PixelUI.show_toast(self, str(result.get("error", "Não foi possível receber agora.")))
+		Toasts.say(self, str(result.get("error", "Não foi possível receber agora.")), PixelUI.ERROR_TEXT)
 
 
 ## "em 5 h" or "em 20 min" until the server's reset time.

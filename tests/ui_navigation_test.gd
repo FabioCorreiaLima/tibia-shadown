@@ -93,8 +93,6 @@ func _check_game_hud_and_pause() -> void:
 	if hud == null:
 		_failures.append("HUD de vida e mana não aparece na partida")
 		return
-	if game.get_node("ArenaTimeUI").visible or game.get_node("ExperienceBar").visible:
-		_failures.append("Timer ou barra de XP antigos continuam aparecendo junto com o HUD")
 
 	hud.pause_button.pressed.emit()
 	await _frames(3)

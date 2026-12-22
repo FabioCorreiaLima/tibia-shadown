@@ -31,7 +31,7 @@ func _ready() -> void:
 		button.icon = TalentTree.icon_for(node_id)
 		button.expand_icon = true
 		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		button.focus_mode = Control.FOCUS_NONE
+		button.focus_mode = Control.FOCUS_ALL
 		button.tooltip_text = str(n["title"])
 		button.pressed.connect(_on_pressed.bind(node_id))
 		add_child(button)
@@ -67,7 +67,7 @@ func refresh(new_spent: Array, new_level: int, new_selected: String) -> void:
 		var fill := Color("#2E2A22") if owned else Color("#1C1916")
 		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 			var box := StyleBoxFlat.new()
-			box.bg_color = fill if state != "hover" else fill.lightened(0.12)
+			box.bg_color = fill.lightened(0.12) if state in ["hover", "focus"] else fill
 			box.border_color = Color.WHITE if node_id == selected else border
 			box.set_border_width_all(4 if node_id == selected else 3)
 			box.set_corner_radius_all(8)

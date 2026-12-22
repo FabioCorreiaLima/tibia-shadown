@@ -8,52 +8,33 @@ signal back_pressed
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const SLOT_SIZE := 56.0
 const BAG_COLUMNS := 5
-## From this panel width on, the detail card sits beside the bag.
-const WIDE_LAYOUT := 700.0
 
 var _subtitle: Label
-var _layout: BoxContainer
-var _detail_holder: VBoxContainer
+var _detail_holder: Container
 var _paperdoll := Paperdoll.new(SLOT_SIZE)
 var _bag_slots: Array[ItemSlot] = []
 var _bag_label: Label
 
 ## {"kind": "bag" or "equip", "index": int, "slot": String}
 var _selection := {}
+var _refresh_queued := false
 
 
 func _ready() -> void:
-	var shell := PixelUI.create_modal_shell(self, "Mochila", back_pressed.emit, Vector2.INF, " ")
+	var shell := ModalShell.build(self, "Mochila", back_pressed.emit, Vector2.INF, " ")
 	_subtitle = shell["subtitle"]
-	_layout = BoxContainer.new()
-	_layout.vertical = true
-	_layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_layout.add_theme_constant_override("separation", 10)
-	shell["body"].add_child(_layout)
-	_layout.add_child(_build_items())
-	_detail_holder = VBoxContainer.new()
-	_detail_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_detail_holder.add_theme_constant_override("separation", 6)
-	_layout.add_child(_detail_holder)
+	var layout := ListAndDetail.new(_build_items())
+	_detail_holder = layout.detail
+	shell["body"].add_child(layout)
 
-	PlayerInventory.changed.connect(_refresh)
-	var panel: Control = shell["panel"]
-	panel.resized.connect(_apply_layout.bind(panel))
-	_apply_layout(panel)
+	PlayerInventory.changed.connect(_refresh_soon)
 	_refresh()
 
 
 ## Equipment on top, bag below, scrolling together.
-func _build_items() -> ScrollContainer:
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	var column := VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_theme_constant_override("separation", 10)
-	scroll.add_child(column)
+func _build_items() -> TouchScroll:
+	var scroll := TouchScroll.new(10)
+	var column := scroll.content
 	column.add_child(PixelUI.make_label("Equipamento", 17, PixelUI.GOLD, false))
 	_paperdoll.slot_pressed.connect(_select_equip)
 	_paperdoll.item_dropped.connect(_on_drop)
@@ -82,15 +63,17 @@ func _build_bag() -> CenterContainer:
 	return center
 
 
-func _apply_layout(panel: Control) -> void:
-	var wide := panel.size.x >= WIDE_LAYOUT
-	_layout.vertical = not wide
-	_detail_holder.custom_minimum_size = Vector2(330 if wide else 0, 0)
-	_detail_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL if wide else Control.SIZE_SHRINK_END
-
-
 # ---------------------------------------------------------------- refresh
+## One action may change the bag more than once; the screen is drawn once.
+func _refresh_soon() -> void:
+	if _refresh_queued:
+		return
+	_refresh_queued = true
+	_refresh.call_deferred()
+
+
 func _refresh() -> void:
+	_refresh_queued = false
 	var bag: Array = PlayerInventory.bag
 	_subtitle.text = "Espaços: %d / %d" % [bag.size(), PlayerInventory.BAG_SIZE]
 	_bag_label.text = "Bolsa  (%d/%d)" % [bag.size(), PlayerInventory.BAG_SIZE]
@@ -106,8 +89,7 @@ func _refresh() -> void:
 
 
 func _refresh_detail() -> void:
-	for child in _detail_holder.get_children():
-		child.queue_free()
+	PixelUI.clear(_detail_holder)
 	var hint := "Toque em um item para ver os detalhes."
 	match _selection.get("kind", ""):
 		"bag":
@@ -137,7 +119,7 @@ func _bag_actions(index: int) -> Array:
 		actions.append({"label": "Equipar" if worn.is_empty() else "Trocar", "kind": "green", "name": "EquipButton", "callback": _equip.bind(index)})
 	elif ItemDatabase.is_usable(item_id):
 		actions.append({"label": "Usar", "kind": "green", "name": "UseButton", "callback": _use.bind(index)})
-	actions.append({"label": "Largar", "kind": "red", "name": "DropButton", "callback": _drop.bind(index)})
+	actions.append({"label": "Largar", "kind": "red", "name": "DropButton", "callback": _ask_drop.bind(index)})
 	return actions
 
 
@@ -161,10 +143,10 @@ func _equip(index: int) -> void:
 	var error := PlayerInventory.equip_from_bag(index)
 	if error.is_empty():
 		_selection = {"kind": "equip", "slot": slot_name}
-		PixelUI.show_toast(self, "Equipado: %s" % ItemDatabase.get_item(item_id)["name"], PixelUI.GREEN)
+		Toasts.say(self, "Equipado: %s" % ItemDatabase.get_item(item_id)["name"], PixelUI.GREEN)
 		_refresh()
 	else:
-		PixelUI.show_toast(self, error, PixelUI.RED)
+		Toasts.say(self, error, PixelUI.ERROR_TEXT)
 
 
 func _unequip(slot_name: String) -> void:
@@ -173,21 +155,37 @@ func _unequip(slot_name: String) -> void:
 		_selection = {"kind": "bag", "index": PlayerInventory.bag.size() - 1}
 		_refresh()
 	else:
-		PixelUI.show_toast(self, error, PixelUI.RED)
+		Toasts.say(self, error, PixelUI.ERROR_TEXT)
 
 
 func _use(index: int) -> void:
+	var item_id: String = PlayerInventory.bag[index]["id"]
 	var effect := PlayerInventory.use_at(index)
+	# The last of the stack is gone: don't leave "Usar" over the next item.
+	if index >= PlayerInventory.bag.size() or PlayerInventory.bag[index]["id"] != item_id:
+		_selection = {}
+		_refresh()
 	if not effect.is_empty():
-		PixelUI.show_toast(self, effect, PixelUI.GREEN)
+		Toasts.say(self, effect, PixelUI.GREEN)
 
 
-func _drop(index: int) -> void:
-	var item_name := str(ItemDatabase.get_item(PlayerInventory.bag[index]["id"])["name"])
+func _ask_drop(index: int) -> void:
+	var entry: Dictionary = PlayerInventory.bag[index]
+	var what := str(ItemDatabase.get_item(entry["id"])["name"])
+	if int(entry["qty"]) > 1:
+		what = "%d %s" % [int(entry["qty"]), what]
+	ConfirmDialog.ask(self, "Largar item", "Largar %s? O item some para sempre." % what, "Largar", _drop.bind(index, str(entry["id"])))
+
+
+func _drop(index: int, item_id: String) -> void:
+	# The bag may have changed while the question was open.
+	if index >= PlayerInventory.bag.size() or PlayerInventory.bag[index]["id"] != item_id:
+		return
+	var item_name := str(ItemDatabase.get_item(item_id)["name"])
 	PlayerInventory.remove_at(index, int(PlayerInventory.bag[index]["qty"]))
 	_selection = {}
 	_refresh()
-	PixelUI.show_toast(self, "Largou: %s" % item_name, PixelUI.MUTED_TEXT)
+	Toasts.say(self, "Largou: %s" % item_name, PixelUI.MUTED_TEXT)
 
 
 ## Drag and drop between bag slots and the character's equipment.
@@ -205,7 +203,7 @@ func _on_drop(source: Dictionary, target: Dictionary) -> void:
 			return
 		var item_slot := str(ItemDatabase.get_item(str(PlayerInventory.bag[index]["id"])).get("slot", ""))
 		if item_slot != str(target["slot"]):
-			PixelUI.show_toast(self, "Esse item não vai em %s." % ItemDatabase.SLOT_NAMES.get(str(target["slot"]), ""), PixelUI.RED)
+			Toasts.say(self, "Esse item não vai em %s." % ItemDatabase.SLOT_NAMES.get(str(target["slot"]), ""), PixelUI.ERROR_TEXT)
 			return
 		_equip(index)
 	elif from_kind == "equip" and to_kind == "bag":

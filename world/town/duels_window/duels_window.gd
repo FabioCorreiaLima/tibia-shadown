@@ -15,7 +15,6 @@ const DUEL_REASONS := {
 }
 var _duel_invite_shell: Dictionary = {}
 var _duel_invite_from := 0
-var _duels_body: VBoxContainer = null
 
 
 ## Asks before sending a ranked duel invite to a character nearby.
@@ -57,17 +56,28 @@ func on_duel_invited(from_id: int, from_name: String, level: int, seconds: float
 			_close_duel_invite()
 		)
 		row.add_child(btn)
+	# Closing the window any other way answers "no", so the other player isn't
+	# left waiting.
+	var layer: Node = shell["layer"]
+	layer.tree_exiting.connect(func() -> void:
+		if _duel_invite_shell.get("layer") == layer:
+			_duel_invite_shell = {}
+			_duel_invite_from = 0
+			NetworkManager.send_duel_answer(from_id, false)
+	)
+	# The time of this window, not of the player: they may invite again.
 	_hub.get_tree().create_timer(seconds).timeout.connect(func() -> void:
-		if _duel_invite_from == from_id:
+		if is_instance_valid(layer) and _duel_invite_shell.get("layer") == layer:
 			_close_duel_invite()
 	)
 
 
 func _close_duel_invite() -> void:
-	if not _duel_invite_shell.is_empty() and is_instance_valid(_duel_invite_shell["layer"]):
-		_duel_invite_shell["close"].call()
+	var shell := _duel_invite_shell
 	_duel_invite_shell = {}
 	_duel_invite_from = 0
+	if not shell.is_empty() and is_instance_valid(shell["layer"]):
+		shell["close"].call()
 
 
 func on_duel_cancelled(from_id: int) -> void:
@@ -104,39 +114,40 @@ func show_duel_result(duel: Dictionary) -> Node:
 ## The season's duel table, the character's place and latest duels (Mestra Iara).
 func open_duels() -> void:
 	var shell: Dictionary = _hub.open_modal("Duelos ranqueados", "Temporada do mês", Vector2(560, 800))
-	_duels_body = shell["body"]
-	_duels_body.add_child(PixelUI.make_label("Chegue perto de outro jogador na cidade e toque em Desafiar.", 13, PixelUI.MUTED_TEXT, true))
+	var body: VBoxContainer = shell["body"]
+	body.add_child(PixelUI.make_label("Chegue perto de outro jogador na cidade e toque em Desafiar.", 13, PixelUI.MUTED_TEXT, true))
 	var mine_label := PixelUI.make_label("", 14, PixelUI.GOLD, true)
 	mine_label.name = "DuelsMine"
-	_duels_body.add_child(mine_label)
-	var list := VBoxContainer.new()
-	list.name = "DuelsList"
-	list.add_theme_constant_override("separation", 4)
-	_duels_body.add_child(list)
+	body.add_child(mine_label)
+	var list := _add_list(body, "DuelsList", 4)
+	_show_only(list, LOADING_TEXT)
 	var mine: Dictionary = await ApiClient.my_duels()
 	if mine.ok and mine.data is Dictionary and is_instance_valid(mine_label):
 		mine_label.text = duels_mine_text(mine.data)
 	var table: Dictionary = await ApiClient.duel_table()
-	if is_instance_valid(list):
-		show_duel_table(list, table.data if table.ok and table.data is Dictionary else {})
+	if not is_instance_valid(list):
+		return
+	if table.ok and table.data is Dictionary:
+		show_duel_table(list, table.data)
+	else:
+		_show_only(list, str(table.error))
 
 
 static func duels_mine_text(data: Dictionary) -> String:
 	var left := int(data.get("duelsLeftToday", 0))
+	var left_text := "Resta 1 duelo hoje." if left == 1 else "Restam %d duelos hoje." % left
 	var position: Variant = data.get("position")
 	if position == null:
-		return "Você ainda não duelou nesta temporada. Restam %d duelos hoje." % left
+		return "Você ainda não duelou nesta temporada. %s" % left_text
 	var s: Dictionary = data.get("standing", {})
 	var wins := int(s.get("wins", 0))
 	var losses := int(s.get("losses", 0))
-	return "Você está em %dº, com %d pontos (%d %s, %d %s). Restam %d duelos hoje." % [int(position), int(s.get("points", 0)),
-		wins, "vitória" if wins == 1 else "vitórias", losses, "derrota" if losses == 1 else "derrotas", left]
+	return "Você está em %dº, com %d pontos (%s, %s). %s" % [int(position), int(s.get("points", 0)),
+		PixelUI.count_text(wins, "vitória", "vitórias"), PixelUI.count_text(losses, "derrota", "derrotas"), left_text]
 
 
 func show_duel_table(list: VBoxContainer, data: Dictionary) -> void:
-	for child in list.get_children():
-		list.remove_child(child)
-		child.queue_free()
+	PixelUI.clear(list)
 	var items: Array = data.get("items", [])
 	if items.is_empty():
 		list.add_child(PixelUI.make_label("Ninguém duelou nesta temporada ainda.", 14, PixelUI.MUTED_TEXT, true))

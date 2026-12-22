@@ -42,7 +42,7 @@ func _run() -> void:
 	await _frames(3)
 	var sell: Button = town.find_child("MarketSellItem_potion_health", true, false)
 	_check(sell != null, "each bag item can be put on sale")
-	_check(town.find_child("MarketTabBuy", true, false) != null and town.find_child("MarketTabMine", true, false) != null, "buy and my offers tabs")
+	_check(town.find_child("MarketTab_buy", true, false) != null and town.find_child("MarketTab_mine", true, false) != null, "buy and my offers tabs")
 	if sell != null:
 		sell.pressed.emit()
 		await _frames(3)

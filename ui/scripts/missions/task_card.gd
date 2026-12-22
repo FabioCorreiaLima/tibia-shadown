@@ -26,7 +26,7 @@ func _init(task: Dictionary) -> void:
 	var title := PixelUI.make_label(str(task.get("title", "")), 16, PixelUI.INK, false)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
-	header.add_child(PixelUI.with_icon("gem", PixelUI.make_label("+%d gemas" % gems, 14, GEMS_COLOR, false)))
+	header.add_child(PixelUI.with_icon("gem", PixelUI.make_label("+" + PixelUI.count_text(gems, "gema", "gemas"), 14, GEMS_COLOR, false)))
 	add_child(PixelUI.make_label(str(task.get("description", "")), 13, PixelUI.MUTED_TEXT, false))
 	add_child(_build_progress(progress, target, done))
 	if done:
@@ -71,7 +71,7 @@ func _build_progress(progress: int, target: int, done: bool) -> HBoxContainer:
 
 
 func _build_claim(gems: int, claimed: bool) -> void:
-	_claim = PixelUI.make_button("Receber +%d gemas" % gems, Vector2(0, 40), not claimed)
+	_claim = PixelUI.make_button("Receber " + PixelUI.count_text(gems, "gema", "gemas"), Vector2(0, 40), not claimed)
 	_claim.name = "ClaimButton"
 	_claim.pressed.connect(claim_pressed.emit)
 	if claimed:

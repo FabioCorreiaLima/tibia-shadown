@@ -108,6 +108,12 @@ static func apply_check_box(box: CheckBox) -> void:
 	box.add_theme_icon_override("checked", texture("check_on"))
 
 
+## A handle to hold; the theme's sliders come without one.
+static func apply_slider(slider: Slider) -> void:
+	for state in ["grabber", "grabber_highlight", "grabber_disabled"]:
+		slider.add_theme_icon_override(state, texture("slider_knob"))
+
+
 static func ornate_panel_style() -> StyleBoxTexture:
 	# content kept clear of the corner gems
 	return _texture_style("frame_ornate", ORNATE_MARGIN, ORNATE_MARGIN, 24.0, 22.0)
@@ -152,23 +158,6 @@ static func bar_fill_style(color: Color) -> StyleBoxFlat:
 	fill.expand_margin_top = -3.0
 	fill.expand_margin_bottom = -3.0
 	return fill
-
-
-## Picks the art kind closest to an arbitrary button fill colour, so older code
-## that asks for a flat colour still gets the fantasy buttons.
-static func kind_for_fill(fill: Color) -> String:
-	if fill.s < 0.18:
-		return "disabled" if fill.v < 0.75 else "navy"
-	var h := fill.h * 360.0
-	if fill.v < 0.42:
-		return "navy"
-	if h >= 30.0 and h < 70.0:
-		return "gold"
-	if h >= 70.0 and h < 170.0:
-		return "green"
-	if h >= 170.0 and h < 280.0:
-		return "navy"
-	return "red"
 
 
 ## Patches a Theme so plain Godot controls (legacy menus, cards, popups) share

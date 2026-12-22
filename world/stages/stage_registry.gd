@@ -184,6 +184,14 @@ static func all() -> Array:
 	return STAGES
 
 
+## The stage whose scene this is, or empty for any other scene.
+static func id_of_scene(scene_path: String) -> String:
+	for stage in STAGES:
+		if stage["scene"] == scene_path and not scene_path.is_empty():
+			return stage["id"]
+	return ""
+
+
 ## The picture of the stage shown in the portal, or null. Made by
 ## tools/world/build_stage_previews.gd.
 static func preview(stage_id: String) -> Texture2D:

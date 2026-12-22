@@ -41,9 +41,7 @@ func _ready() -> void:
 		health_component.invulnerable = true
 		base_damage_multiplier *= GM_DAMAGE
 	health_component.current_health = health_component.max_health
-	# The stage HUD has its own pause button, and a stage has no dash: the
-	# touch controls keep only the joystick there.
-	mobile_controls.set_pause_button_visible(false)
+	# A stage has no dash: the touch controls keep only the joystick there.
 	mobile_controls.set_dash_button_visible(town_mode)
 
 	health_bar.visible = !town_mode

@@ -37,7 +37,6 @@ signal entity_died(entity: EntityBase)
 		return mana.regeneration_per_second
 	set(value):
 		mana.regeneration_per_second = value
-@export var faction: StringName = &"neutral"
 @export var immune_elements: PackedInt32Array = PackedInt32Array():
 	get:
 		return stats.immune_elements

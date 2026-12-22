@@ -9,28 +9,33 @@ var _lore_line: Dictionary = {}   # npc id -> last story line told
 
 ## `data` is the townsperson's entry of hub_layout.json.
 func open_npc(data: Dictionary) -> void:
-	var shell: Dictionary = _hub.open_modal(str(data["name"]), "", Vector2(520, 420))
+	var shell: Dictionary = _hub.open_modal(str(data["name"]), "", Vector2(520, 600))
 	var body: VBoxContainer = shell["body"]
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	body.add_child(row)
-	var face := TextureRect.new()
-	face.texture = load(PORTRAIT % str(data["id"]))
-	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var face := PixelUI.make_icon(load(PORTRAIT % str(data["id"])), 64.0)
 	face.custom_minimum_size = Vector2(64, 96)
 	row.add_child(face)
-	var speech := WorldUI.card(str(data["greeting"]), PixelUI.LIGHT_TEXT, 16)
+	var speech := _speech(str(data["greeting"]))
 	speech.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(speech)
+	var list := _add_list(body, "NpcOptions")
 	for option in _options(data, shell, speech):
 		var btn := PixelUI.make_button(option[0], Vector2(0, 46), true)
 		btn.name = option[1]
 		btn.pressed.connect(option[2])
 		if option[1] == "DailyButton":
 			PixelUI.add_price_icon(btn, "gold")
-		body.add_child(btn)
+			_show_daily(btn)
+		list.add_child(btn)
+
+
+func _speech(text: String) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", FantasySkin.card_style(false))
+	card.add_child(PixelUI.make_label(text, 16, PixelUI.LIGHT_TEXT, false))
+	return card
 
 
 ## What this townsperson offers, as [text, button name, action].
@@ -42,7 +47,7 @@ func _options(data: Dictionary, shell: Dictionary, speech: Control) -> Array:
 			return [["Abrir o banco", "BankButton", _close_then(shell, _hub.windows.bank.open_bank)]]
 		"quests":
 			return [
-				["Pegar recompensa do dia (%d ouro)" % PlayerInventory.DAILY_REWARD, "DailyButton", _claim_daily.bind(shell)],
+				["", "DailyButton", _claim_daily.bind(shell)],
 				["Tarefas do dia", "MissionsButton", _close_then(shell, _hub.open_missions)],
 				["Ver a classificação", "RankingButton", _close_then(shell, _hub.windows.ranking.open_ranking)],
 				["Duelos ranqueados", "DuelsButton", _close_then(shell, _hub.windows.duels.open_duels)],
@@ -92,11 +97,19 @@ func _tell_next_line(data: Dictionary, speech: Control) -> void:
 		(labels[0] as Label).text = str(lines[index])
 
 
+## The day's gold on its button, or that it was already taken.
+func _show_daily(button: Button) -> void:
+	button.disabled = ApiClient.daily_gold_taken()
+	button.text = "Recompensa de hoje recebida" if button.disabled else "Pegar recompensa do dia (%d ouro)" % PlayerInventory.DAILY_REWARD
+
+
 func _claim_daily(shell: Dictionary) -> void:
-	var gained: int = await PlayerInventory.claim_daily()
-	if not is_instance_valid(shell["layer"]):
-		return
-	if gained > 0:
-		PixelUI.show_toast(shell["layer"], "Você recebeu %d de ouro. Volte amanhã!" % gained, PixelUI.GREEN)
+	var button: Button = shell["body"].find_child("DailyButton", true, false)
+	button.disabled = true
+	var answer: Dictionary = await ApiClient.claim_daily_gold()
+	if answer.ok:
+		Toasts.say(_hub, "Você recebeu %d de ouro. Volte amanhã!" % int(answer.data.get("gained", 0)), PixelUI.GREEN)
 	else:
-		PixelUI.show_toast(shell["layer"], "Você já pegou a recompensa de hoje.", PixelUI.MUTED_TEXT)
+		Toasts.say(_hub, str(answer.error), PixelUI.ERROR_TEXT)
+	if is_instance_valid(button):
+		_show_daily(button)

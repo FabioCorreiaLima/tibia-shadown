@@ -4,24 +4,28 @@ extends TownWindow
 
 
 const CHAT_CHANNELS := [["global", "Global"], ["guild", "Guilda"]]
-const SHOWN_LINES := 12
+const SHOWN_LINES := 40
 
 
 func open_chat(channel: String = "global") -> void:
 	var shell: Dictionary = _hub.open_modal("Chat", "", Vector2(520, 720))
 	var body: VBoxContainer = shell["body"]
-	body.add_child(_channel_tabs(channel, shell["close"]))
+	var tabs := PixelUI.make_tabs(CHAT_CHANNELS, channel, "Tab", func(picked: String) -> void:
+		shell["close"].call()
+		open_chat(picked)
+	)
+	tabs.name = "ChatTabs"
+	body.add_child(tabs)
 	var info := PixelUI.make_label("", 13, PixelUI.MUTED_TEXT, false)
 	info.name = "ChatInfo"
-	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(info)
 	if channel == "guild":
 		body.add_child(_guild_button(shell["close"]))
 	var history := PixelUI.make_label("", 14, PixelUI.LIGHT_TEXT, false)
 	history.name = "ChatHistory"
-	history.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	history.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_child(history)
+	var lines := _add_list(body, "ChatLines")
+	(lines.get_parent() as TouchScroll).follows_end = true
+	lines.add_child(history)
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
@@ -54,26 +58,6 @@ func open_chat(channel: String = "global") -> void:
 		input.text = ""
 	input.text_submitted.connect(send)
 	send_btn.pressed.connect(send)
-
-
-func _channel_tabs(channel: String, close: Callable) -> HBoxContainer:
-	var tabs := HBoxContainer.new()
-	tabs.name = "ChatTabs"
-	tabs.add_theme_constant_override("separation", 6)
-	for entry in CHAT_CHANNELS:
-		var tab := Button.new()
-		tab.name = "Tab_%s" % entry[0]
-		tab.text = entry[1]
-		tab.custom_minimum_size = Vector2(120, 40)
-		FantasySkin.apply_button(tab, "gold" if entry[0] == channel else "navy", 15)
-		tab.pressed.connect(func() -> void:
-			if entry[0] == channel:
-				return
-			close.call()
-			open_chat(entry[0])
-		)
-		tabs.add_child(tab)
-	return tabs
 
 
 func _guild_button(close: Callable) -> Button:

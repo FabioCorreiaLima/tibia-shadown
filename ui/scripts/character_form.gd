@@ -5,8 +5,6 @@ extends VBoxContainer
 
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 
-signal vocation_changed(class_id: String)
-
 ## Vocations shown, in order, with the class file that has their sprite.
 const VOCATIONS := ["knight", "paladin", "sorcerer", "druid"]
 
@@ -19,7 +17,6 @@ var _description: Label
 var _grid: GridContainer
 var _cards := {}
 var _servers: Array = []
-var _pressed_card := ""
 
 
 func _init() -> void:
@@ -67,57 +64,21 @@ func _build() -> void:
 	select_vocation(selected_class)
 
 
-func _make_card(class_id: String) -> PanelContainer:
+func _make_card(class_id: String) -> TapCard:
 	var player_class := load(ClassManager.PLAYER_CLASSES[class_id]) as PlayerClass
-	var card := PanelContainer.new()
+	var card := TapCard.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.custom_minimum_size = Vector2(0, 104)
-	card.mouse_filter = Control.MOUSE_FILTER_STOP
-	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	card.gui_input.connect(func(event: InputEvent) -> void:
-		# Picked when the finger or button is let go, so a drag that scrolls
-		# the screen over a card doesn't change the vocation.
-		var pressed: bool = (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed) \
-			or (event is InputEventScreenTouch and event.pressed)
-		var released: bool = (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed) \
-			or (event is InputEventScreenTouch and not event.pressed)
-		if pressed:
-			_pressed_card = class_id
-		elif released:
-			if _pressed_card == class_id and Rect2(Vector2.ZERO, card.size).has_point(event.position):
-				select_vocation(class_id)
-			_pressed_card = ""
-	)
+	card.tapped.connect(select_vocation.bind(class_id))
 	_cards[class_id] = card
-
 	var box := VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 4)
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(box)
-
-	var portrait := TextureRect.new()
-	portrait.custom_minimum_size = Vector2(56, 56)
-	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if player_class != null:
-		portrait.texture = player_class.portrait()
-	box.add_child(portrait)
-
-	var title := player_class.title if player_class != null else class_id.capitalize()
-	var label := PixelUI.make_label(title, 15, PixelUI.INK, true)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(label)
+	box.add_child(PixelUI.make_icon(player_class.portrait(), 56.0))
+	box.add_child(PixelUI.make_label(player_class.title, 15, PixelUI.INK, true))
+	TapCard.let_taps_through(card)
 	return card
-
-
-func _notification(what: int) -> void:
-	# A ScrollContainer above us started scrolling: the touch was a drag.
-	if what == NOTIFICATION_SCROLL_BEGIN:
-		_pressed_card = ""
 
 
 ## 2 cards per row on a phone, 4 in a row on a wide sign-up form.
@@ -142,7 +103,6 @@ func select_vocation(class_id: String) -> void:
 	var player_class := load(ClassManager.PLAYER_CLASSES[class_id]) as PlayerClass
 	if player_class != null:
 		_description.text = "%s: %s" % [player_class.title, player_class.description]
-	vocation_changed.emit(class_id)
 
 
 ## Fills the world list from the server. With no worlds on the server the

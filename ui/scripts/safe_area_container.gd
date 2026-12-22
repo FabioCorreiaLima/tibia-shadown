@@ -1,48 +1,54 @@
 extends MarginContainer
+## Keeps what is inside away from the screen's edge, and on phones from the
+## notch and the rounded corners too.
 
-@export var base_margin_horizontal: int = 16
-@export var base_margin_vertical: int = 16
 
 func _ready() -> void:
-	_update_safe_margins()
-	get_viewport().size_changed.connect(_update_safe_margins)
+	resized.connect(_update_margins)
+	_update_margins()
+
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_SIZE_CHANGED or what == NOTIFICATION_WM_DPI_CHANGE:
-		_update_safe_margins()
+	if what == NOTIFICATION_WM_DPI_CHANGE:
+		_update_margins()
 
-func _update_safe_margins() -> void:
-	var viewport_size := get_viewport_rect().size
-	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+
+func _update_margins() -> void:
+	if size.x <= 0.0 or size.y <= 0.0:
 		return
+	var margins := margins_for(size)
+	add_theme_constant_override("margin_left", margins.x)
+	add_theme_constant_override("margin_top", margins.y)
+	add_theme_constant_override("margin_right", margins.z)
+	add_theme_constant_override("margin_bottom", margins.w)
 
-	var pad_x := clampi(roundi(viewport_size.x * 0.03), 10, 28)
-	var pad_y := clampi(roundi(viewport_size.y * 0.02), 10, 24)
-	if base_margin_horizontal > 0:
-		pad_x = mini(base_margin_horizontal, pad_x) if viewport_size.x < 380.0 else pad_x
-	if base_margin_vertical > 0:
-		pad_y = mini(base_margin_vertical, pad_y) if viewport_size.y < 520.0 else pad_y
 
-	var safe_left := 0
-	var safe_top := 0
-	var safe_right := 0
-	var safe_bottom := 0
+## Left, top, right and bottom margins for a screen of this size.
+static func margins_for(screen: Vector2) -> Vector4i:
+	var pad_x := clampi(roundi(screen.x * 0.03), 10, 28)
+	var pad_y := clampi(roundi(screen.y * 0.02), 10, 24)
+	return Vector4i(pad_x, pad_y, pad_x, pad_y) + _notch_insets(screen)
 
-	# The display safe area (notches, rounded corners) only matters on phones.
-	# On desktop it can report the taskbar/menu bar and shrink the UI for nothing.
-	var screen_index := DisplayServer.window_get_current_screen()
-	var screen_size := DisplayServer.screen_get_size(screen_index)
-	if OS.has_feature("mobile") and screen_size.x > 0 and screen_size.y > 0:
-		var safe_rect := DisplayServer.get_display_safe_area()
-		if safe_rect.size.x > 0 and safe_rect.size.y > 0:
-			var scale_x := viewport_size.x / float(screen_size.x)
-			var scale_y := viewport_size.y / float(screen_size.y)
-			safe_left = maxi(0, roundi(safe_rect.position.x * scale_x))
-			safe_top = maxi(0, roundi(safe_rect.position.y * scale_y))
-			safe_right = maxi(0, roundi((screen_size.x - safe_rect.end.x) * scale_x))
-			safe_bottom = maxi(0, roundi((screen_size.y - safe_rect.end.y) * scale_y))
 
-	add_theme_constant_override("margin_left", pad_x + safe_left)
-	add_theme_constant_override("margin_top", pad_y + safe_top)
-	add_theme_constant_override("margin_right", pad_x + safe_right)
-	add_theme_constant_override("margin_bottom", pad_y + safe_bottom)
+## Width and height the margins take from a screen of this size.
+static func taken_by_margins(screen: Vector2) -> Vector2:
+	var margins := margins_for(screen)
+	return Vector2(margins.x + margins.z, margins.y + margins.w)
+
+
+## Only on phones: on a desktop the "safe area" can report the taskbar and
+## would shrink everything for nothing.
+static func _notch_insets(screen: Vector2) -> Vector4i:
+	if not OS.has_feature("mobile"):
+		return Vector4i.ZERO
+	var real := Vector2(DisplayServer.screen_get_size(DisplayServer.window_get_current_screen()))
+	var safe := DisplayServer.get_display_safe_area()
+	if real.x <= 0.0 or real.y <= 0.0 or not safe.has_area():
+		return Vector4i.ZERO
+	var scale_to_ui := screen / real
+	return Vector4i(
+		maxi(0, roundi(safe.position.x * scale_to_ui.x)),
+		maxi(0, roundi(safe.position.y * scale_to_ui.y)),
+		maxi(0, roundi((real.x - safe.end.x) * scale_to_ui.x)),
+		maxi(0, roundi((real.y - safe.end.y) * scale_to_ui.y))
+	)

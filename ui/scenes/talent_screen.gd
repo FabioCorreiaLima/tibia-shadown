@@ -28,18 +28,13 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	var shell := PixelUI.create_modal_shell(self, "Árvore de Talentos", back_pressed.emit, Vector2.INF, "Pontos disponíveis: 0")
+	var shell := ModalShell.build(self, "Árvore de Talentos", back_pressed.emit, Vector2.INF, "Pontos disponíveis: 0")
 	_points_label = shell["subtitle"]
 	var body: VBoxContainer = shell["body"]
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	body.add_child(scroll)
-	var content := VBoxContainer.new()
-	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_theme_constant_override("separation", 12)
-	scroll.add_child(content)
+	var scroll := TouchScroll.new(12)
+	var content := scroll.content
+	var layout := ListAndDetail.new(scroll)
+	body.add_child(layout)
 
 	content.add_child(PixelUI.make_label("Cada talento precisa do talento acima dele.", 12, PixelUI.MUTED_TEXT, false))
 	_tree = TreeView.new()
@@ -56,7 +51,7 @@ func _build() -> void:
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.add_child(_detail)
 	_detail.acquire_pressed.connect(_acquire_selected)
-	body.add_child(card)
+	layout.detail.add_child(card)
 
 
 func _update_columns() -> void:
@@ -91,7 +86,7 @@ func _acquire_selected() -> void:
 		return
 	_spent_talents.append(_selected)
 	SaveManager.set_class_stat(ClassManager.current_class.id, "spent_talents", _spent_talents.duplicate())
-	PixelUI.show_toast(self, "Talento adquirido: %s" % str(TalentTree.get_node_def(_selected)["title"]), PixelUI.GREEN)
+	Toasts.say(self, "Talento adquirido: %s" % str(TalentTree.get_node_def(_selected)["title"]), PixelUI.GREEN)
 	_select(_first_open())
 
 

@@ -1,12 +1,6 @@
 class_name EnchantmentsWindow
-extends TownWindow
+extends ServiceWindow
 ## Enchantments window: timed bonuses for the worn weapon or armor.
-
-## The parts of the open window that change.
-var _balance: Label
-var _list: VBoxContainer
-var _result: Label
-
 
 ## "2 h 05 min" for a time left in seconds.
 static func time_left_text(seconds: int) -> String:
@@ -28,29 +22,26 @@ static func enchantment_effect_text(rule: Dictionary) -> String:
 func open_enchantments() -> void:
 	var hours := int(ApiClient.enchantment_rules.get("durationHours", 6))
 	var most := int(ApiClient.enchantment_rules.get("maxHours", 12))
-	var modal: Dictionary = _hub.open_modal("Encantamentos", "Maga Selene encanta a arma ou a armadura que você veste", Vector2(560, 660))
-	var body: VBoxContainer = modal["body"]
-	_balance = PixelUI.make_label("", 15, PixelUI.GOLD, false)
-	_balance.name = "EnchantGold"
-	body.add_child(PixelUI.with_icon("gold", _balance))
-	body.add_child(PixelUI.make_label("Cada encantamento dura %d horas, contando mesmo com o jogo fechado. Renovar soma mais %d horas, até %d no total." % [hours, hours, most], 13, PixelUI.MUTED_TEXT, true))
-	_list = _add_list(body, "EnchantList")
-	_result = PixelUI.make_label("", 15, PixelUI.LIGHT_TEXT, true)
-	_result.name = "EnchantResult"
-	body.add_child(_result)
-	_refresh()
+	_open_service("Enchant", "Encantamentos", "Maga Selene encanta a arma ou a armadura que você veste",
+		"Cada encantamento dura %d horas, contando mesmo com o jogo fechado. Renovar soma mais %d horas, até %d no total." % [hours, hours, most])
+	if _kinds().is_empty():
+		_show_only(_list, LOADING_TEXT)
+		await ApiClient.refresh_enchantments()
+		_refresh()
 
 
-func _refresh() -> void:
-	_balance.text = "Seu ouro: %d" % PlayerInventory.gold()
-	_clear(_list)
-	var rules: Variant = ApiClient.enchantment_rules.get("kinds", {})
-	var kinds: Dictionary = rules if rules is Dictionary else {}
+func _kinds() -> Dictionary:
+	var kinds: Variant = ApiClient.enchantment_rules.get("kinds", {})
+	return kinds if kinds is Dictionary else {}
+
+
+func _fill_list() -> void:
+	var kinds := _kinds()
 	if kinds.is_empty():
-		_list.add_child(PixelUI.make_label("Entre com sua conta para ver os encantamentos.", 14, PixelUI.MUTED_TEXT, true))
+		_show_only(_list, "Não deu para ler os encantamentos. Feche e abra de novo.")
 		return
-	for kind in kinds:
-		_list.add_child(_make_row(_enchantment_text(str(kind), kinds[kind]), 14, _enchantment_button(str(kind), kinds[kind])))
+	for kind: String in kinds:
+		_list.add_child(_make_row(_enchantment_text(kind, kinds[kind]), 14, _enchantment_button(kind, kinds[kind])))
 
 
 ## Effect and time left, the item it goes on and the materials, one per line.
@@ -74,12 +65,8 @@ func _enchantment_button(kind: String, rule: Dictionary) -> Button:
 
 
 func _on_enchant_pressed(kind: String, rule: Dictionary, button: Button) -> void:
-	button.disabled = true
-	var answer: Dictionary = await ApiClient.enchant(kind)
-	if not is_instance_valid(_result):
-		return
-	_result.text = "%s está ativo." % str(rule.get("title", kind)) if answer.ok else str(answer.error)
-	_refresh()
+	_request(button, ApiClient.enchant.bind(kind), func(_data: Dictionary) -> String:
+		return "%s está ativo." % str(rule.get("title", kind)))
 
 
 ## Which item the enchantment goes on: the one worn in its slot.

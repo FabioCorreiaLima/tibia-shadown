@@ -79,7 +79,7 @@ func submit() -> void:
 	var hero: String = character_form.character_name()
 	submitted.emit(email)
 	busy_changed.emit(true)
-	message.emit("Criando sua conta...", PixelUI.PEACH)
+	message.emit("Criando sua conta...", PixelUI.LIGHT_TEXT)
 	var result: Dictionary = await ApiClient.register(
 		email, password_field.text, hero, class_id, character_form.server_id())
 	if not result.get("ok", false):

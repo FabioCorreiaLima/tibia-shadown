@@ -15,6 +15,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="Tibia Shadown"
+config/quit_on_go_back=false
 run/main_scene="res://ui/scenes/LoginScreen.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="DungeonSurvival"
@@ -27,6 +28,7 @@ config/windows_native_icon="res://icon.ico"
 
 [autoload]
 
+GameSettings="*res://autoload/game_settings.gd"
 ScreenScale="*res://autoload/screen_scale.tscn"
 UiReadability="*res://autoload/ui_readability.gd"
 SaveManager="*res://autoload/save_manager.tscn"
@@ -70,7 +72,6 @@ window/size/window_height_override=960
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
-window/vsync/vsync_mode=0
 window/size/mode.debug=0
 window/size/mode.web=0
 

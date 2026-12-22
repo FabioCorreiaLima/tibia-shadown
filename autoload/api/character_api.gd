@@ -85,10 +85,9 @@ func start_stage_run(stage_id: String) -> Dictionary:
 
 ## Starts a run for the stage whose scene is open, if it is one.
 func start_stage_run_for_scene(scene_path: String) -> void:
-	for stage in StageRegistry.all():
-		if str(stage.get("scene", "")) == scene_path:
-			await start_stage_run(str(stage.get("id", "")))
-			return
+	var stage_id := StageRegistry.id_of_scene(scene_path)
+	if not stage_id.is_empty():
+		await start_stage_run(stage_id)
 
 
 ## Says how the run ended. Time, score, experience and gold are worked out by

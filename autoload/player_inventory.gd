@@ -260,9 +260,3 @@ func sell_at(index: int) -> int:
 
 ## Daily reward from the mission giver in town: once per calendar day.
 const DAILY_REWARD := 100
-
-
-## Asks the server for the daily prize; 0 when it was already taken today.
-func claim_daily() -> int:
-	var result: Dictionary = await ApiClient.claim_daily_gold()
-	return int(result.data.get("gained", 0)) if result.get("ok", false) and result.data is Dictionary else 0

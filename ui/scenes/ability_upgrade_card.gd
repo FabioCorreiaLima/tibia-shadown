@@ -1,8 +1,12 @@
-extends PanelContainer
+extends TapCard
+## One of the powers to choose from: name, picture, text and stars.
 
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const StarRow = preload("res://ui/scenes/spell_star_row.gd")
 
+## Picked: the other cards are out from now on.
+signal picked
+## The picked card finished its animation.
 signal selected
 
 @onready var name_label: Label = $%NameLabel
@@ -13,7 +17,7 @@ signal selected
 var disabled := false
 
 func _ready() -> void:
-	gui_input.connect(on_gui_input)
+	tapped.connect(select_card)
 	mouse_entered.connect(on_mouse_entered)
 	# Plain name on top (no box) and the text in a darker box, as on the
 	# power-up cards of the reference.
@@ -41,16 +45,18 @@ func play_in(delay: float = 0) -> void:
 	animation_player.play('in')
 
 func play_discard() -> void:
+	disabled = true
 	animation_player.play('discard')
 
 func select_card() -> void:
+	if disabled:
+		return
 	disabled = true
+	picked.emit()
 	animation_player.play('selected')
 	for other_card in get_tree().get_nodes_in_group('upgrade_card'):
-		if other_card == self:
-			continue
-		other_card.play_discard()
-		
+		if other_card != self:
+			other_card.play_discard()
 	await animation_player.animation_finished
 	selected.emit()
 
@@ -85,10 +91,6 @@ func _show_icon(texture: Texture2D) -> void:
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(icon)
 	box.move_child(icon, 1)
-
-func on_gui_input(event: InputEvent) -> void:
-	if disabled: return
-	if event.is_action_pressed("left_click"): select_card()
 
 func on_mouse_entered() -> void:
 	if disabled: return

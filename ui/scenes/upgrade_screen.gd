@@ -72,7 +72,7 @@ func _make_slot(spell: SpellData) -> Control:
 	if spell != null and spell.icon != null:
 		var icon := PixelUI.make_icon(spell.icon, SLOT_SIZE - 4.0)
 		slot.add_child(icon)
-		slot.tooltip_text = spell.spell_name.capitalize()
+		slot.tooltip_text = spell.display_name if not spell.display_name.is_empty() else spell.spell_name.capitalize()
 	return slot
 
 
@@ -96,23 +96,28 @@ func _on_reroll_pressed() -> void:
 
 
 func set_ability_upgrades(upgrades: Array[AbilityUpgrade]) -> void:
-	for old in card_container.get_children():
-		card_container.remove_child(old)
-		old.queue_free()
+	PixelUI.clear(card_container)
 	var delay := 0.0
 	for upgrade in upgrades:
 		var card_instance := upgrade_card_scene.instantiate()
 		card_container.add_child(card_instance)
 		card_instance.set_ability_upgrade(upgrade)
 		card_instance.play_in(delay)
+		if delay == 0.0:
+			card_instance.grab_focus(true)
+		card_instance.picked.connect(_lock)
 		card_instance.selected.connect(on_upgrade_selected.bind(upgrade))
 		delay += 0.2
 
 
-func on_upgrade_selected(upgrade: AbilityUpgrade) -> void:
+## A choice was made: no other card and no new draw while it plays.
+func _lock() -> void:
 	_choosing = true
 	if _reroll_button != null:
 		_reroll_button.disabled = true
+
+
+func on_upgrade_selected(upgrade: AbilityUpgrade) -> void:
 	upgrade_selected.emit(upgrade)
 	animation_player.play('out')
 	await animation_player.animation_finished

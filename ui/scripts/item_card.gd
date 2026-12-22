@@ -145,7 +145,6 @@ static func listing(item_id: String, quantity: int, price_text: String, selected
 	var card := _listing_card(selected, on_press)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(row)
 	var slot := _item_slot(item_id, quantity, 48.0)
 	slot.selected = selected
@@ -153,28 +152,37 @@ static func listing(item_id: String, quantity: int, price_text: String, selected
 	row.add_child(_listing_text(item_id))
 	if not price_text.is_empty():
 		var price := PixelUI.make_label(price_text, 14, PixelUI.GOLD, false)
-		price.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var price_row := PixelUI.with_icon("gold", price)
 		price_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(price_row)
+	TapCard.let_taps_through(card)
 	return card
 
 
-static func _listing_card(selected: bool, on_press: Callable) -> PanelContainer:
-	var card := PanelContainer.new()
+static func _listing_card(selected: bool, on_press: Callable) -> TapCard:
+	var card := TapCard.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_style_listing(card, selected)
+	if on_press.is_valid():
+		card.tapped.connect(on_press)
+	else:
+		card.focus_mode = Control.FOCUS_NONE
+		card.mouse_default_cursor_shape = Control.CURSOR_ARROW
+	return card
+
+
+## Marks or unmarks a listing row that is already on the screen.
+static func mark(card: Control, selected: bool) -> void:
+	_style_listing(card, selected)
+	for slot in card.find_children("*", "ItemSlot", true, false):
+		(slot as ItemSlot).selected = selected
+
+
+static func _style_listing(card: Control, selected: bool) -> void:
 	var style := FantasySkin.card_style(selected)
 	if selected:
 		style.modulate_color = Color(1.45, 1.25, 0.9)
 	card.add_theme_stylebox_override("panel", style)
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.mouse_filter = Control.MOUSE_FILTER_STOP
-	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	card.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
-			if on_press.is_valid():
-				on_press.call()
-	)
-	return card
 
 
 static func _listing_text(item_id: String) -> VBoxContainer:
@@ -182,7 +190,6 @@ static func _listing_text(item_id: String) -> VBoxContainer:
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.alignment = BoxContainer.ALIGNMENT_CENTER
 	text.add_theme_constant_override("separation", 2)
-	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text.add_child(_one_line(str(ItemDatabase.get_item(item_id).get("name", "?")), 15, ItemDatabase.rarity_color(item_id)))
 	text.add_child(_one_line("%s  •  %s" % [ItemDatabase.type_name(item_id), ItemDatabase.key_stat(item_id)], 12, PixelUI.MUTED_TEXT))
 	return text
@@ -193,7 +200,6 @@ static func _one_line(text: String, font_size: int, color: Color) -> Label:
 	var label := PixelUI.make_label(text, font_size, color, false)
 	label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return label
 
 

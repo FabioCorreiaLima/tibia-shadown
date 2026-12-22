@@ -55,7 +55,7 @@ func show_talent(talent: Dictionary, reason: String) -> void:
 	_icon.texture = TalentTree.icon_for(str(talent["id"]))
 	_title.text = str(talent["title"])
 	_description.text = str(talent["desc"])
-	_cost.text = "%d pt  ·  Nível %d" % [int(talent["cost"]), int(talent["level"])]
+	_cost.text = "%s  ·  Nível %d" % [PixelUI.count_text(int(talent["cost"]), "ponto", "pontos"), int(talent["level"])]
 	_button.text = "Adquirido" if reason == "owned" else "Adquirir"
 	_button.disabled = not reason.is_empty()
 	match reason:
@@ -64,7 +64,7 @@ func show_talent(talent: Dictionary, reason: String) -> void:
 		"parent":
 			_show_status("Precisa de %s" % str(TalentTree.get_node_def(str(talent["parent"])).get("title", "")), PixelUI.MUTED_TEXT)
 		"level":
-			_show_status("Requer nível %d" % int(talent["level"]), PixelUI.RED)
+			_show_status("Requer nível %d" % int(talent["level"]), PixelUI.ERROR_TEXT)
 		"points":
 			_show_status("Pontos insuficientes", PixelUI.MUTED_TEXT)
 		_:
