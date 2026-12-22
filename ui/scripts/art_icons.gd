@@ -31,6 +31,12 @@ const _PICTURES := {
 	"lamina_ardente": _TALENTS % "berserker",
 	"pele_de_pedra": _TALENTS % "tough_skin",
 	"sangue_forte": _TALENTS % "vigor",
+	"furia_elemental": _TALENTS % "critical_strike",
+	"mente_veloz": _TALENTS % "quick_cast",
+	"golpe_amplo": _TALENTS % "spell_reach",
+	"couraca_runica": _TALENTS % "bulwark",
+	"bencao_vital": _TALENTS % "regeneration",
+	"passo_leve": _TALENTS % "movement_training",
 }
 
 

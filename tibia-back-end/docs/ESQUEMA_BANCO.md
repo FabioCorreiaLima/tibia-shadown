@@ -674,11 +674,9 @@ account_id bigint!, day date!
 Quantos usos restam de cada encantamento de cada personagem (`uses_left`, migração 035) e em
 qual item está (`item_key`, migração 020). `expires_at` é de quando duravam horas e ninguém
 mais lê. Os tipos, custos e bônus ficam na API
-(ENCHANTMENT_RULES), 400 de ouro e materiais cada: Lâmina ardente na arma (+10% de
-dano; 5 cristal_flamejante e 3 marfim_afiado), Pele de pedra na armadura (+3 de defesa; 5
-cerne_petreo e 3 quitina_refrataria) e Sangue forte na armadura (+40 de vida
-máxima; 5 seiva_apodrecida e 3 calice_abencoado). Até a migração 025 eram os 6 materiais
-antigos. O bônus só vale enquanto o item está
+(ENCHANTMENT_RULES, em `enchantment-rules.ts`). Na arma: `lamina_ardente`, `furia_elemental`,
+`mente_veloz` e `golpe_amplo`. Na armadura: `pele_de_pedra`, `sangue_forte`, `couraca_runica`,
+`bencao_vital` e `passo_leve`. O bônus só vale enquanto o item está
 vestido e inteiro. 40 usos cada; ao zerar, a linha é apagada. Migração 018. API: enchantments.
 - PK(player_id, kind); player_id -> home_player (cascade)
 ```

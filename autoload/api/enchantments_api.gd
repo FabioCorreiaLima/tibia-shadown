@@ -60,14 +60,25 @@ func enchantment_title(kind: String) -> String:
 	return str(rule.get("title", kind)) if rule is Dictionary else kind
 
 
+## The names of the enchantments that spend this material.
+func enchantments_using(item_key: String) -> Array[String]:
+	var titles: Array[String] = []
+	for kind: String in _kinds():
+		if (_kinds()[kind].get("materials", {}) as Dictionary).has(item_key):
+			titles.append(enchantment_title(kind))
+	return titles
+
+
 func _kinds() -> Dictionary:
 	var kinds: Variant = _api.enchantment_rules.get("kinds")
 	return kinds if kinds is Dictionary else {}
 
 
-## What the running enchantments add: damage_percent, defense and max_health.
+## What the running enchantments add: damage_percent, defense and
+## max_health count everywhere; "stage" holds what only helps in a stage, by the
+## names of the talents' bonuses.
 func enchantment_bonuses() -> Dictionary:
-	var bonus := {"damage_percent": 0.0, "defense": 0.0, "max_health": 0.0}
+	var bonus := {"damage_percent": 0.0, "defense": 0.0, "max_health": 0.0, "stage": {}}
 	var kinds := _kinds()
 	for kind in _api.enchantments:
 		if enchantment_uses_left(kind) <= 0 or not kinds.get(kind) is Dictionary:
@@ -78,6 +89,9 @@ func enchantment_bonuses() -> Dictionary:
 		bonus["damage_percent"] += float(rule.get("damagePercent", 0))
 		bonus["defense"] += float(rule.get("defense", 0))
 		bonus["max_health"] += float(rule.get("maxHealth", 0))
+		var stage: Dictionary = rule.get("stageBonus", {})
+		for key: String in stage:
+			bonus["stage"][key] = float(bonus["stage"].get(key, 0.0)) + float(stage[key])
 	return bonus
 
 

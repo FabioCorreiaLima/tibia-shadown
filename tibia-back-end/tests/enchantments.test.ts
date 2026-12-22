@@ -1,7 +1,8 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildTestApp } from "./helpers.js";
-import { ENCHANTMENT_RULES } from "../src/modules/enchantments/enchantment.service.js";
+import { ENCHANTMENT_RULES } from "../src/modules/enchantments/enchantment-rules.js";
 
 let app: FastifyInstance;
 afterEach(async () => app?.close());
@@ -9,6 +10,30 @@ afterEach(async () => app?.close());
 const auth = (token: string) => ({ authorization: `Bearer ${token}` });
 
 describe("enchantments", () => {
+  it("give every material of the catalog a use, and fit the database", () => {
+    const { items } = JSON.parse(readFileSync(new URL("../../items/data/items.json", import.meta.url), "utf8")) as { items: Record<string, { type: string }> };
+    const materials = Object.keys(items).filter((key) => items[key]!.type === "material").sort();
+    const used = Object.values(ENCHANTMENT_RULES.kinds).flatMap((rule) => Object.keys(rule.materials)).sort();
+    expect(used).toEqual(materials);
+    // home_enchantment.kind is varchar(32).
+    for (const kind of Object.keys(ENCHANTMENT_RULES.kinds)) expect(kind.length).toBeLessThanOrEqual(32);
+  });
+
+  it("count in duels only for what isn't of the stages", async () => {
+    const test = await buildTestApp();
+    app = test.app;
+    const reg = await app.inject({
+      method: "POST", url: "/auth/register",
+      payload: { email: "duelo@example.com", password: "senha123", name: "Fabio", character: { name: "Duelista", vocation: "Knight" } },
+    });
+    const id = (await app.inject({ method: "GET", url: "/players", headers: auth(reg.json().token) })).json().items[0].id as number;
+    test.itemsRepo.byPlayer.set(id, { slots: 20, bag: [], equipment: { weapon: "sword_short", body: "armor_leather" }, ammo: 0 });
+    const plain = await test.duels.statsOf(id);
+    await test.enchantmentRepo.set(id, "mente_veloz", 40, "sword_short");
+    await test.enchantmentRepo.set(id, "couraca_runica", 40, "armor_leather");
+    expect(await test.duels.statsOf(id)).toEqual({ ...plain, defense: plain.defense + 8 });
+  });
+
   it("go on the worn weapon or armor, take gold and materials, are renewed to the full uses and end", async () => {
     const test = await buildTestApp();
     app = test.app;

@@ -3,6 +3,11 @@ extends ServiceWindow
 ## Enchantments window: bonuses for the worn weapon or armor that last
 ## some uses. Each slot holds one, and is empty when its uses end.
 
+const STAGE_EFFECTS := {
+	"move_speed": "+%d%% de velocidade nas fases",
+	"cooldown": "Magias recarregam %d%% mais rápido nas fases",
+	"spell_area": "+%d%% de área das magias nas fases",
+}
 const SLOT_NAMES := {"weapon": "Arma", "body": "Armadura"}
 
 
@@ -13,6 +18,12 @@ static func enchantment_effect_text(rule: Dictionary) -> String:
 		return "+%d de defesa" % int(rule["defense"])
 	if int(rule.get("maxHealth", 0)) > 0:
 		return "+%d de vida máxima" % int(rule["maxHealth"])
+	var stage: Dictionary = rule.get("stageBonus", {})
+	if stage.has("health_regen"):
+		return "Recupera %d de vida por segundo nas fases" % int(stage["health_regen"])
+	for bonus: String in stage:
+		if STAGE_EFFECTS.has(bonus):
+			return STAGE_EFFECTS[bonus] % roundi(float(stage[bonus]) * 100.0)
 	return ""
 
 
@@ -41,9 +52,11 @@ func _fill_list() -> void:
 		return
 	for slot: String in SLOT_NAMES:
 		_list.add_child(_slot_card(slot))
-	_list.add_child(PixelUI.make_label("Escolha um encantamento", 16, PixelUI.GOLD, false))
-	for kind: String in kinds:
-		_list.add_child(_enchantment_card(kind, kinds[kind]))
+	for slot: String in SLOT_NAMES:
+		_list.add_child(PixelUI.make_label("Para a %s" % str(SLOT_NAMES[slot]).to_lower(), 16, PixelUI.GOLD, false))
+		for kind: String in kinds:
+			if str(kinds[kind].get("slot", "")) == slot:
+				_list.add_child(_enchantment_card(kind, kinds[kind]))
 
 
 ## The worn weapon or armor and the enchantment it holds now.

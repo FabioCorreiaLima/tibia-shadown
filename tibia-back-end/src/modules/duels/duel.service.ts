@@ -4,7 +4,7 @@ import { AppError } from "../../shared/errors.js";
 import { GAME_DAY_OFFSET_HOURS, gameDay, nextGameDay } from "../../shared/game-day.js";
 import type { ContentService } from "../content/content.service.js";
 import type { EnchantmentService } from "../enchantments/enchantment.service.js";
-import { ENCHANTMENT_RULES, type EnchantmentKind } from "../enchantments/enchantment.service.js";
+import { ENCHANTMENT_RULES, type EnchantmentKind } from "../enchantments/enchantment-rules.js";
 import type { ForgeService } from "../forge/forge.service.js";
 import { forgedValue } from "../forge/forge-rules.js";
 import type { GoldService } from "../gold/gold.service.js";
