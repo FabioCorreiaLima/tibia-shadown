@@ -6,20 +6,8 @@ import type { GoldService } from "../gold/gold.service.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { PlayerService } from "../players/player.service.js";
 import type { DustRepository } from "./dust.repository.js";
+import { FORGE_RULES, nextRarity } from "./forge-rules.js";
 import type { ForgeRepository } from "./forge.repository.js";
-
-/** The forge's numbers. The game only shows them; the server decides each try. */
-export const FORGE_RULES = {
-  maxTier: 5,
-  /** Gold to try the next tier; index 0 is the try from +0 to +1. */
-  costs: [300, 600, 1200, 2000, 3000],
-  /** Dust for each try, from dismantled items (home_item.dust). */
-  dust: [20, 50, 100, 200, 400],
-  /** Chance in percent that the try works; a failed try keeps the tier and the gold and the dust are spent. */
-  chances: [100, 85, 70, 55, 40],
-  /** Each tier adds this share of the item's attack, defense and armor (at least 1). */
-  bonusPerTier: 0.1,
-} as const;
 
 export class ForgeService {
   constructor(
@@ -41,8 +29,8 @@ export class ForgeService {
     return { rules: FORGE_RULES, upgrades, dust: await this.dust.balance(playerId) };
   }
 
-  /** Tiers of a character's forged items, for other services (ownership already checked). */
-  tiers(playerId: number) {
+  /** What each item of a character gained, for other services (ownership already checked). */
+  forged(playerId: number) {
     return this.forge.list(playerId);
   }
 
@@ -58,7 +46,35 @@ export class ForgeService {
     });
   }
 
+  /** One try at the next tier. */
   async tryUpgrade(accountId: number, playerId: number, itemKey: string) {
+    const { tier } = await this.wornItem(accountId, playerId, itemKey);
+    if (tier >= FORGE_RULES.maxTier) throw new AppError("This item is at the highest tier", 422, "MAX_TIER");
+    const price = { gold: FORGE_RULES.costs[tier]!, dust: FORGE_RULES.dust[tier]! };
+    return this.uow.run(async () => {
+      const left = await this.pay(playerId, price, `${itemKey}:${tier + 1}`);
+      const success = this.roll() < FORGE_RULES.chances[tier]!;
+      if (success && !(await this.forge.raise(playerId, itemKey, tier))) throw changedMeanwhile();
+      return { itemKey, success, tier: success ? tier + 1 : tier, spent: price.gold, spentDust: price.dust, ...left };
+    });
+  }
+
+  /** Gives an item at the highest tier the next rarity. It always works and the tier stays. */
+  async raiseRarity(accountId: number, playerId: number, itemKey: string) {
+    const { item, tier, raised } = await this.wornItem(accountId, playerId, itemKey);
+    const rarity = nextRarity(item.rarity, raised);
+    if (!rarity) throw new AppError("This item is already legendary", 422, "MAX_RARITY");
+    if (tier < FORGE_RULES.maxTier) throw new AppError("Forge the item to the highest tier first", 422, "TIER_TOO_LOW");
+    const price = FORGE_RULES.rarityCosts[rarity];
+    return this.uow.run(async () => {
+      const left = await this.pay(playerId, price, `${itemKey}:${rarity}`);
+      if (!(await this.forge.raiseRarity(playerId, itemKey, raised))) throw changedMeanwhile();
+      return { itemKey, rarity, raised: raised + 1, spent: price.gold, spentDust: price.dust, ...left };
+    });
+  }
+
+  /** The item and what it gained; throws unless the forge can work on it. */
+  private async wornItem(accountId: number, playerId: number, itemKey: string) {
     await this.players.getOwned(accountId, playerId);
     const item = (await this.content.get()).items[itemKey];
     if (!item) throw new AppError("Unknown item", 404, "ITEM_NOT_FOUND");
@@ -69,21 +85,21 @@ export class ForgeService {
     if (!Object.values((await this.items.load(playerId)).equipment).includes(itemKey)) {
       throw new AppError("Wear the item to forge it", 422, "ITEM_NOT_WORN");
     }
-    const tier = (await this.forge.list(playerId)).find((u) => u.itemKey === itemKey)?.tier ?? 0;
-    if (tier >= FORGE_RULES.maxTier) throw new AppError("This item is at the highest tier", 422, "MAX_TIER");
-    const cost = FORGE_RULES.costs[tier];
-    // The gold ledger keeps one entry per try; the ref names the item and the tier tried.
-    const ref = `${itemKey}:${tier + 1}:${Date.now()}:${randomInt(1_000_000)}`;
-    return this.uow.run(async () => {
-      const balance = await this.gold.spend(playerId, cost, "forge", ref, "This try");
-      const dust = await this.dust.spend(playerId, FORGE_RULES.dust[tier], "forge", ref);
-      if (!dust.done) throw new AppError(`This try costs ${FORGE_RULES.dust[tier]} dust`, 422, "NOT_ENOUGH_DUST");
-      const success = this.roll() < FORGE_RULES.chances[tier];
-      if (success && !(await this.forge.raise(playerId, itemKey, tier))) {
-        // Another try changed the item at the same moment: nothing is kept, so the gold and the dust stay.
-        throw new AppError("The item changed while forging; try again", 409, "FORGE_CONFLICT");
-      }
-      return { itemKey, success, tier: success ? tier + 1 : tier, spent: cost, gold: balance, spentDust: FORGE_RULES.dust[tier], dust: dust.balance };
-    });
+    const { tier = 0, raised = 0 } = (await this.forge.list(playerId)).find((u) => u.itemKey === itemKey) ?? {};
+    return { item, tier, raised };
   }
+
+  /** Takes the gold and the dust; the ledgers keep one entry per try, named by `what`. */
+  private async pay(playerId: number, price: { gold: number; dust: number }, what: string) {
+    const ref = `${what}:${Date.now()}:${randomInt(1_000_000)}`;
+    const gold = await this.gold.spend(playerId, price.gold, "forge", ref, "This try");
+    const dust = await this.dust.spend(playerId, price.dust, "forge", ref);
+    if (!dust.done) throw new AppError(`This try costs ${price.dust} dust`, 422, "NOT_ENOUGH_DUST");
+    return { gold, dust: dust.balance };
+  }
+}
+
+/** Another try changed the item at the same moment: nothing is kept, so the gold and the dust stay. */
+function changedMeanwhile() {
+  return new AppError("The item changed while forging; try again", 409, "FORGE_CONFLICT");
 }

@@ -36,11 +36,12 @@ func _init(picture: Control, title: String, title_color: Color = PixelUI.LIGHT_T
 
 
 ## An item, with its name in the color of its rarity. Touching the picture
-## opens its information under the card; `suffix` goes after the name.
-static func for_item(item_id: String, quantity: int = 1, suffix: String = "") -> IconCard:
+## opens its information under the card; `suffix` goes after the name,
+## `raised` is how many rarities the forge gave it.
+static func for_item(item_id: String, quantity: int = 1, suffix: String = "", raised: int = 0) -> IconCard:
 	var slot := item_slot(item_id, quantity, PICTURE)
 	var item_name := str(ItemDatabase.get_item(item_id).get("name", item_id))
-	var card := IconCard.new(slot, item_name + suffix, ItemDatabase.rarity_color(item_id))
+	var card := IconCard.new(slot, item_name + suffix, ItemDatabase.rarity_color(item_id, raised))
 	slot.pressed.connect(func() -> void: ItemInfo.toggle(card, item_id))
 	return card
 

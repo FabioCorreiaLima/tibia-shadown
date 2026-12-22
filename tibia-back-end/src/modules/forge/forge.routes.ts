@@ -28,4 +28,10 @@ export async function forgeRoutes(app: FastifyInstance, opts: { forge: ForgeServ
     const { item } = forgeBody.parse(request.body);
     return opts.forge.tryUpgrade(currentUser(request).accountId, id, item);
   });
+
+  app.post("/players/:id/forge/rarity", { preHandler: requireAuth }, async (request) => {
+    const { id } = idParam.parse(request.params);
+    const { item } = forgeBody.parse(request.body);
+    return opts.forge.raiseRarity(currentUser(request).accountId, id, item);
+  });
 }

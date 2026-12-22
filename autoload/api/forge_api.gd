@@ -21,11 +21,21 @@ func refresh_forge() -> Dictionary:
 
 ## One try at the next tier; the server rolls and takes the gold and the dust.
 func forge_item(item_key: String) -> Dictionary:
-	var result: Dictionary = await _api.player_request("POST", "/forge", {"item": item_key}, "Entre com sua conta para usar a forja.")
+	return await _work_on(item_key, "/forge")
+
+
+## The next rarity for an item at the highest tier; it always works.
+func raise_rarity(item_key: String) -> Dictionary:
+	return await _work_on(item_key, "/forge/rarity")
+
+
+func _work_on(item_key: String, path: String) -> Dictionary:
+	var result: Dictionary = await _api.player_request("POST", path, {"item": item_key}, "Entre com sua conta para usar a forja.")
 	if result.ok and result.data is Dictionary:
 		_api.set_gold(int(result.data.get("gold", _api.gold)))
 		_api.dust = int(result.data.get("dust", _api.dust))
 		_api.forge_tiers[item_key] = int(result.data.get("tier", forge_tier(item_key)))
+		_api.forge_rarities[item_key] = int(result.data.get("raised", forge_raised(item_key)))
 		_api.forge_changed.emit(_api.forge_tiers)
 	return result
 
@@ -44,9 +54,11 @@ func set_forge(data: Dictionary) -> void:
 	if data.get("rules") is Dictionary:
 		_api.forge_rules = (data["rules"] as Dictionary).duplicate()
 	_api.forge_tiers = {}
+	_api.forge_rarities = {}
 	for entry in data.get("upgrades", []):
 		if entry is Dictionary:
 			_api.forge_tiers[str(entry.get("itemKey", ""))] = int(entry.get("tier", 0))
+			_api.forge_rarities[str(entry.get("itemKey", ""))] = int(entry.get("raised", 0))
 	_api.dust = int(data.get("dust", 0))
 	_api.forge_changed.emit(_api.forge_tiers)
 
@@ -55,13 +67,18 @@ func forge_tier(item_key: String) -> int:
 	return int(_api.forge_tiers.get(item_key, 0))
 
 
-## What the item's forged tier adds to one of its numbers (attack, defense, armor).
+## Rarities the item gained at the forge.
+func forge_raised(item_key: String) -> int:
+	return int(_api.forge_rarities.get(item_key, 0))
+
+
+## What the forge adds to one of the item's numbers (attack, defense, armor).
 func forge_bonus(item_key: String, base: int) -> int:
-	return forge_bonus_at(forge_tier(item_key), base)
+	return forge_bonus_at(forge_tier(item_key), forge_raised(item_key), base)
 
 
-## The same for any tier, to show what the next one gives.
-func forge_bonus_at(tier: int, base: int) -> int:
-	if tier <= 0 or base <= 0:
-		return 0
-	return maxi(tier, int(floor(float(base) * float(_api.forge_rules.get("bonusPerTier", 0.1)) * tier)))
+## The same for any tier and rarity, to show what the next ones give. The
+## server counts it the same way (forgedValue).
+func forge_bonus_at(tier: int, raised: int, base: int) -> int:
+	var share: float = float(_api.forge_rules.get("bonusPerTier", 0.1)) * tier + float(_api.forge_rules.get("bonusPerRarity", 0.25)) * raised
+	return maxi(1, roundi(base * share)) if base > 0 and share > 0.0 else 0

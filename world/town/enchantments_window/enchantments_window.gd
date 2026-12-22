@@ -51,7 +51,7 @@ func _slot_card(slot: String) -> IconCard:
 	var worn := PlayerInventory.equipped(slot)
 	var picture := ItemSlot.new(IconCard.PICTURE)
 	picture.set_item(worn, 1, slot)
-	picture.show_wear()
+	picture.show_own_copy()
 	var card := IconCard.new(picture, SLOT_NAMES[slot], PixelUI.LIGHT_TEXT)
 	card.name = "EnchantSlot_%s" % slot
 	picture.pressed.connect(func() -> void: ItemInfo.toggle(card, worn))

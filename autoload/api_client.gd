@@ -85,6 +85,8 @@ var daily_boss: Dictionary = {}
 ## Forged tiers of the active character's items, by item key ({"faca": 2}),
 ## and the forge rules from the server (costs, chances, bonusPerTier, maxTier).
 var forge_tiers: Dictionary = {}
+## Item key -> rarities it gained at the forge.
+var forge_rarities: Dictionary = {}
 ## Dust of the active character: dismantled items leave it, the forge spends it.
 var dust := 0
 ## Uses left by kind of item ({"faca": 12}; missing: as good as new) and what the
@@ -102,7 +104,8 @@ var owned_outfits: Array = ["aventureiro"]
 var worn_outfit: String = ""
 ## The item (key) each running enchantment is on; its bonus counts only while worn.
 var enchantment_items: Dictionary = {}
-var forge_rules := {"maxTier": 5, "costs": [300, 600, 1200, 2000, 3000], "chances": [100, 85, 70, 55, 40], "bonusPerTier": 0.1}
+## The forge's numbers (FORGE_RULES of the server), empty until the first answer.
+var forge_rules: Dictionary = {}
 
 
 func _ready() -> void:
@@ -346,8 +349,17 @@ func forge_bonus(item_key: String, base: int) -> int:
 	return _forge_api.forge_bonus(item_key, base)
 
 
-func forge_bonus_at(tier: int, base: int) -> int:
-	return _forge_api.forge_bonus_at(tier, base)
+func forge_bonus_at(tier: int, raised: int, base: int) -> int:
+	return _forge_api.forge_bonus_at(tier, raised, base)
+
+
+func forge_raised(item_key: String) -> int:
+	return _forge_api.forge_raised(item_key)
+
+
+## Gives a worn item at the highest tier the next rarity.
+func raise_rarity(item_key: String) -> Dictionary:
+	return await _forge_api.raise_rarity(item_key)
 
 
 # --- Guilds, ranking and market --------------------------------------------

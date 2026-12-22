@@ -30,7 +30,7 @@ func _run() -> void:
 	api.set_forge({"upgrades": []})
 	var before: int = inv.totals()["attack"]
 	var base := int(ItemDatabase.get_item(weapon).get("attack", 0))
-	api.set_forge({"upgrades": [{"itemKey": weapon, "tier": 2}], "rules": {"maxTier": 5, "costs": [4, 8, 12, 18, 25], "chances": [100, 85, 70, 55, 40], "bonusPerTier": 0.1}})
+	api.set_forge({"upgrades": [{"itemKey": weapon, "tier": 2}], "rules": {"maxTier": 5, "costs": [4, 8, 12, 18, 25], "dust": [1, 2, 3, 4, 5], "chances": [100, 85, 70, 55, 40], "bonusPerTier": 0.1}})
 	_check(api.forge_tier(weapon) == 2, "tier from the server")
 	var expected := maxi(2, int(floor(base * 0.2)))
 	_check(inv.totals()["attack"] == before + expected, "forged weapon adds %d attack, got %d -> %d" % [expected, before, inv.totals()["attack"]])
@@ -62,6 +62,14 @@ func _run() -> void:
 	_check("Seu pó: 70" in forge_texts, "the forge shows the dust the character has")
 	_check(["300", "20", "100%"].all(func(t: String) -> bool: return t in forge_texts), "the price and the chance, got %s" % [forge_texts])
 	_check("Ataque %d → %d" % [base, base + maxi(1, base / 10)] in forge_texts, "what the next level gives, got %s" % [forge_texts])
+	api.set_forge({"dust": 500, "upgrades": [{"itemKey": weapon, "tier": 1, "raised": 1}], "rules": {"maxTier": 1, "costs": [300], "dust": [20], "chances": [100],
+		"bonusPerTier": 0.1, "bonusPerRarity": 0.25, "rarityCosts": {"uncommon": {"gold": 2000, "dust": 300}, "rare": {"gold": 4000, "dust": 600}}}})
+	town.windows.forge.open_forge()
+	await _frames(2)
+	_check(town.find_child("Raise_%s" % weapon, true, false) != null, "an item at the highest tier can gain a rarity")
+	var raise_texts: Array = town.find_children("*", "Label", true, false).map(func(n: Node) -> String: return str(n.get("text")))
+	_check("Vira Raro e continua +1" in raise_texts and "4000" in raise_texts, "the next rarity and its price, got %s" % [raise_texts])
+	_check(api.forge_bonus(weapon, 40) == 14, "a tier and a rarity add 35%%, got %d" % api.forge_bonus(weapon, 40))
 	_check(ErrorText.of("NOT_ENOUGH_GOLD") == "Você não tem ouro suficiente.", "error text in Portuguese")
 	api.set_forge({"upgrades": []})
 	await _frames(2)

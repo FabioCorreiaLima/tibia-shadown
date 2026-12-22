@@ -35,7 +35,7 @@ func refresh(selected_slot: String) -> void:
 		slot.set_item(worn, PlayerInventory.ammo_count if slot_name == "ammo" else 1, slot_name)
 		slot.drag_source = {} if worn.is_empty() else {"kind": "equip", "slot": slot_name}
 		slot.selected = slot_name == selected_slot
-		slot.show_wear()
+		slot.show_own_copy()
 		slot.locked = PlayerInventory.equipment_locked.has(slot_name)
 	var totals := PlayerInventory.totals()
 	for key in ["attack", "defense", "armor"]:

@@ -209,6 +209,10 @@ cada personagem; coluna nova `home_enchantment.uses_left` (os encantamentos ativ
 `home_item.max_durability`, que veio da 008 e ninguém usava, passa a 40 em todos os itens que
 têm durabilidade. Desfazer: `migrations/undo/035_undo.sql`.
 
+**Migração 036** (forja até +10 e raridade): em `home_forge_upgrade`, tabela do jogo, o limite do
+nível passa de 5 para 10, e a coluna nova `rarities_gained` diz quantas raridades o item ganhou
+(vazio = nenhuma). Nada do que já foi forjado muda. Desfazer: `migrations/undo/036_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).
@@ -592,10 +596,11 @@ player_id bigint!, started_at timestamptz! (padrão now())
 ### home_forge_upgrade
 Até onde cada personagem forjou cada item, pela chave do item no jogo. Cada nível
 dá 10% do ataque, defesa e armadura do item (no mínimo 1). Custos e chances ficam
-na API (FORGE_RULES). Migração 017. API: forge.
-- PK(player_id, item_key); player_id -> home_player (cascade); CHECK tier entre 0 e 5
+na API (FORGE_RULES). `rarities_gained` (vazio = 0) são as raridades ganhas depois do +10; cada
+uma dá mais 25%. Migrações 017 e 036. API: forge.
+- PK(player_id, item_key); player_id -> home_player (cascade); CHECK tier entre 0 e 10, rarities_gained entre 0 e 4
 ```
-player_id bigint!, item_key varchar(64)!, tier smallint! (padrão 0), updated_at timestamptz! (padrão now())
+player_id bigint!, item_key varchar(64)!, tier smallint! (padrão 0), rarities_gained smallint, updated_at timestamptz! (padrão now())
 ```
 
 ### home_equipmentwear

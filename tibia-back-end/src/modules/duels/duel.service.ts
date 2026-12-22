@@ -6,7 +6,7 @@ import type { ContentService } from "../content/content.service.js";
 import type { EnchantmentService } from "../enchantments/enchantment.service.js";
 import { ENCHANTMENT_RULES, type EnchantmentKind } from "../enchantments/enchantment.service.js";
 import type { ForgeService } from "../forge/forge.service.js";
-import { FORGE_RULES } from "../forge/forge.service.js";
+import { forgedValue } from "../forge/forge-rules.js";
 import type { GoldService } from "../gold/gold.service.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { PlayerService } from "../players/player.service.js";
@@ -143,7 +143,7 @@ export class DuelService {
     const catalog = (await this.content.get()).items;
     const worn = (await this.items.load(playerId)).equipment;
     const broken = await this.items.broken(playerId);
-    const tiers = new Map((await this.forge.tiers(playerId)).map((t) => [t.itemKey, t.tier]));
+    const forged = new Map((await this.forge.forged(playerId)).map((f) => [f.itemKey, f]));
     let attack = 10 + player.level * 2;
     let defense = 5 + player.level;
     // Every character is created with the same maximum, so the level has to count here as it does in attack and defense.
@@ -151,10 +151,9 @@ export class DuelService {
     for (const [slot, key] of Object.entries(worn)) {
       const item = catalog[key];
       if (!item || slot === "ammo" || broken.has(key)) continue;
-      const tier = tiers.get(key) ?? 0;
-      const withForge = (base: number) => base + (base > 0 && tier > 0 ? Math.max(1, Math.round(base * FORGE_RULES.bonusPerTier * tier)) : 0);
-      attack += withForge(item.attack ?? 0);
-      defense += withForge(item.defense ?? 0) + withForge(item.armor ?? 0);
+      const gained = forged.get(key);
+      attack += forgedValue(item.attack ?? 0, gained);
+      defense += forgedValue(item.defense ?? 0, gained) + forgedValue(item.armor ?? 0, gained);
       if (slot === "weapon") attack += averageOf(item.damage);
     }
     let damagePercent = 0;

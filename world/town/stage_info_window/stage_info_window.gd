@@ -204,7 +204,7 @@ func _monster_drop_text(loot: Dictionary) -> String:
 
 
 func _boss_drop_text(loot: Dictionary) -> String:
-	return "" if loot.is_empty() else "Solta %d itens da lista do chefe e os materiais da fase." % int(loot.get("count", 0))
+	return "" if loot.is_empty() else "Solta %d itens da lista do chefe e os materiais da fase. Quanto maior o perigo, maior a chance dos itens melhores." % int(loot.get("count", 0))
 
 
 static func _rarity_rank(entry: Dictionary) -> int:

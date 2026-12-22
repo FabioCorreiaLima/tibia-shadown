@@ -139,6 +139,37 @@ describe("player items on the server", () => {
     expect(plan.boss).toEqual([{ id: "axe_war", qty: 1 }, { id: "axe_war", qty: 1 }]);
   });
 
+  it("lets a legendary fall from the high stages, likelier with danger", async () => {
+    const content = new InMemoryContentRepository({
+      version: 1,
+      items: [
+        ["epic_axe", item({ rarity: "epic", level: 60 }) as never], ["crown", item({ rarity: "legendary", level: 200 }) as never],
+        ["far_crown", item({ rarity: "legendary", level: 400 }) as never],
+        ["arrow", item({ rarity: "legendary", level: 150, type: "ammo", slot: "ammo" }) as never],
+      ],
+      merchants: [],
+    });
+    let share = 0;
+    const services = await buildTestApp({ content, lootRoll: (max) => Math.min(max - 1, Math.floor(max * share)) });
+    app = services.app;
+    const only = (boss: boolean) => ({ key: boss ? "king" : "orc", name: "", family: "", boss, quantity: 1, items: [{ id: "epic_axe", weight: 10, min: 1, max: 1 }] });
+    services.lootTables.creatures = [only(false), only(true)];
+    const chanceOf = async (levelRequired: number) => {
+      const { monsters, boss } = await services.playerItems.possibleLoot({ id: "x", levelRequired });
+      const of = (items: { id: string; chance: number }[]) => items.find((i) => i.id === "crown")?.chance ?? 0;
+      expect([...monsters.items, ...boss.items].some((i) => i.id === "far_crown" || i.id === "arrow")).toBe(false);
+      return [of(monsters.items), of(boss.items)];
+    };
+    expect(await chanceOf(45)).toEqual([0, 0]);
+    expect((await chanceOf(50))[0]).toBe(0);
+    expect((await chanceOf(50))[1]).toBeCloseTo(0.03);
+    expect((await chanceOf(100))[0]).toBeCloseTo(0.01);
+    // A roll at 95% of the list: an epic at normal danger, the legendary at the highest.
+    share = 0.95;
+    expect((await services.playerItems.rollLoot({ id: "x", levelRequired: 60 }, 0)).boss[0]!.id).toBe("epic_axe");
+    expect((await services.playerItems.rollLoot({ id: "x", levelRequired: 60 }, 5)).boss[0]!.id).toBe("crown");
+  });
+
   it("gives each monster its own list, by how common it is", async () => {
     const { services } = await setup();
     const one = (id: string, weight = 1) => ({ id, weight, min: 1, max: 1 });
