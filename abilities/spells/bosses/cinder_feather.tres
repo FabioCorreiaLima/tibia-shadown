@@ -6,12 +6,12 @@
 [resource]
 script = ExtResource("1_script")
 spell_name = "cinder_feather"
-display_name = "Pena de Cinza"
+display_name = "Lança de Gelo"
 mana_cost = 0.0
 cooldown = 0.9
 damage = 58
 cast_type = 3
-element = 1
+element = 3
 effect_scene = ExtResource("2_effect")
 duration = 1.1
 area_radius = 14

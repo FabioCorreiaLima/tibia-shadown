@@ -13,6 +13,19 @@
     "weight": 3
   },
   {
+    "id": "bloodslime",
+    "name": "Slime de Sangue",
+    "family": "bloodslime",
+    "element": 1,
+    "tint": "#FFFFFF",
+    "max_hp": 1450,
+    "projectile_damage": 44,
+    "xp_reward": 540,
+    "small": false,
+    "boss": false,
+    "weight": 4
+  },
+  {
     "id": "bonedragon",
     "name": "Dragão de Ossos",
     "family": "bonedragon",
@@ -36,6 +49,18 @@
     "xp_reward": 25,
     "small": false,
     "boss": true
+  },
+  {
+    "id": "bubbleslime",
+    "name": "Slime Borbulhante",
+    "family": "bubbleslime",
+    "element": 7,
+    "tint": "#FFFFFF",
+    "max_hp": 340,
+    "projectile_damage": 17,
+    "xp_reward": 125,
+    "small": false,
+    "boss": false
   },
   {
     "id": "bushmage",
@@ -544,6 +569,30 @@
     "boss": false
   },
   {
+    "id": "jackal",
+    "name": "Chacal do Deserto",
+    "family": "jackal",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 220,
+    "projectile_damage": 14,
+    "xp_reward": 80,
+    "small": false,
+    "boss": false
+  },
+  {
+    "id": "knightslime",
+    "name": "Slime Cavaleiro",
+    "family": "knightslime",
+    "element": 7,
+    "tint": "#FFFFFF",
+    "max_hp": 620,
+    "projectile_damage": 24,
+    "xp_reward": 230,
+    "small": false,
+    "boss": false
+  },
+  {
     "id": "lavabehemoth",
     "name": "Behemoth de Lava",
     "family": "lavabehemoth",
@@ -727,6 +776,18 @@
     "weight": 3
   },
   {
+    "id": "shadowjackal",
+    "name": "Chacal das Tumbas",
+    "family": "shadowjackal",
+    "element": 1,
+    "tint": "#FFFFFF",
+    "max_hp": 1000,
+    "projectile_damage": 34,
+    "xp_reward": 370,
+    "small": false,
+    "boss": false
+  },
+  {
     "id": "shadowmantis",
     "name": "Louva-a-Deus Sombrio",
     "family": "shadowmantis",
@@ -822,6 +883,19 @@
     "xp_reward": 410,
     "small": false,
     "boss": false
+  },
+  {
+    "id": "stonegolem",
+    "name": "Golem de Pedra",
+    "family": "stonegolem",
+    "element": 5,
+    "tint": "#FFFFFF",
+    "max_hp": 1500,
+    "projectile_damage": 34,
+    "xp_reward": 555,
+    "small": false,
+    "boss": false,
+    "weight": 5
   },
   {
     "id": "vampire",

@@ -6,7 +6,7 @@
 
 [resource]
 script = ExtResource("1_script")
-phase_name = "Rainha do Bosque"
+phase_name = "Guardião do Bosque"
 minimum_health_fraction = 1.0
 damage_multiplier = 1.0
 movement_multiplier = 1.0

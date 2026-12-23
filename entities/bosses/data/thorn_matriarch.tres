@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://entities/bosses/base/boss_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://entities/bosses/base/boss_phase_data.gd" id="2_phase_script"]
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="3_spell_script"]
-[ext_resource type="SpriteFrames" path="res://entities/enemies/animations/bushmage.tres" id="4_frames"]
+[ext_resource type="SpriteFrames" path="res://entities/bosses/animations/evil_tree.tres" id="4_frames"]
 [ext_resource type="Texture2D" path="res://entities/bosses/portraits/thorn_matriarch.png" id="5_portrait"]
 [ext_resource type="Resource" path="res://entities/bosses/data/phases/thorn_matriarch_1.tres" id="p0"]
 [ext_resource type="Resource" path="res://entities/bosses/data/phases/thorn_matriarch_2.tres" id="p1"]
@@ -14,7 +14,7 @@ script = ExtResource("1_script")
 title = "Guardiã da Floresta Sombria"
 lore = "A árvore mais velha da floresta acordou com raiva. Seus espinhos voam longe e suas raízes rachando o chão avisam o golpe."
 stage_id = "dark_forest"
-sprite_scale = 2.2
+sprite_scale = 1.2
 sprite_tint = Color(1, 1, 1, 1)
 portrait = ExtResource("5_portrait")
 phases = Array[ExtResource("2_phase_script")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2")])

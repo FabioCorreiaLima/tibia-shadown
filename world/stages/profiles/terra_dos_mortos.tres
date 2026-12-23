@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = "terra_dos_mortos"
 title = "Terra dos Mortos"
 description = "Vampiros, esqueletos guerreiros, magos ceifadores e dois dragões."
-enemy_profile_ids = PackedStringArray("vampire", "vampirenoble", "bonedragon", "shadowdragon", "reapermage", "skeletonwarrior", "hornedskeleton", "skeletonarcher", "skeletonmage", "skeletonelite", "darksprite")
+enemy_profile_ids = PackedStringArray("vampire", "vampirenoble", "bonedragon", "shadowdragon", "reapermage", "skeletonwarrior", "hornedskeleton", "skeletonarcher", "skeletonmage", "skeletonelite", "darksprite", "shadowjackal")

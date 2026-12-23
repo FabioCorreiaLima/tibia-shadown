@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Gives every boss a sprite that came with the project instead of drawn art.
 
-Each boss reuses a monster sheet already in the game (the armoured golem
-tank.png, the Tiny RPG orc and blood monster, the skeleton, slime,
+Each boss without a sheet of its own reuses one of a monster (the Tiny RPG orc and blood monster, the skeleton, slime,
 sprites, bush mage, the hooded mage and the crowned boss), drawn bigger
 (sprite_scale) and tinted (sprite_tint) for its stage. The ordinary
 monsters keep their own size: only the boss data changes.
 
 Writes:
-  entities/bosses/animations/golem.tres, orc.tres, blood_monster.tres
+  entities/bosses/animations/orc.tres, blood_monster.tres
   sprite_scale, sprite_tint and sprite_frames in entities/bosses/data/<id>.tres
   entities/bosses/portraits/<id>.png (first idle frame, tinted, for the bestiary)
 
@@ -32,15 +31,12 @@ DIRS = ("down", "left", "right", "up")
 # for measuring, frame size, (column, row) of the first idle frame).
 SHEETS = {
     "behemoth": (f"{ANIMS}/abyssal_behemoth.tres", "entities/bosses/sprites/abyssal_behemoth.png", 160, (0, 0)),
-    "golem": (f"{ANIMS}/golem.tres", "entities/player/sprites/tank.png", 128, (0, 0)),
     "orc": (f"{ANIMS}/orc.tres", "entities/enemies/sprites/tiny_rpg/orc/idle.png", 100, (0, 0)),
     "blood_monster": (f"{ANIMS}/blood_monster.tres", "entities/enemies/sprites/tiny_rpg/blood_monster/idle.png", 100, (0, 0)),
     "crowned": (f"{ANIMS}/bossenemy.tres", "entities/bosses/sprites/boss.png", 64, (0, 0)),
     "skeleton": ("res://entities/enemies/animations/skeleton.tres", "entities/enemies/sprites/skeleton.png", 64, (0, 8)),
     "slime": ("res://entities/enemies/animations/poisonslime.tres", "entities/enemies/sprites/slime.png", 48, (0, 12)),
-    "firesprite": ("res://entities/enemies/animations/firesprite.tres", "entities/enemies/sprites/firesprite.png", 128, (0, 0)),
     "electricsprite": ("res://entities/enemies/animations/electricsprite.tres", "entities/enemies/sprites/electricsprite.png", 128, (0, 0)),
-    "bushmage": ("res://entities/enemies/animations/bushmage.tres", "entities/enemies/sprites/perfect bushmage.png", 150, (0, 3)),
     "mage": ("res://entities/enemies/animations/mage.tres", "entities/player/sprites/mage.png", 64, (0, 0)),
     # The sheets made by build_mob_sheets.py.
     "darkmage": ("res://entities/enemies/animations/darkmage.tres", "entities/enemies/sprites/darkmage.png", 96, (0, 0)),
@@ -51,6 +47,8 @@ SHEETS = {
     "dwarf_king": (f"{ANIMS}/dwarf_king.tres", "entities/bosses/sprites/dwarf_king.png", 160, (0, 0)),
     "orc_chief": (f"{ANIMS}/orc_chief.tres", "entities/bosses/sprites/orc_chief.png", 144, (0, 0)),
 }
+SHEETS |= {name: (f"{ANIMS}/{name}.tres", f"entities/bosses/sprites/{name}.png", 160, (0, 0))
+           for name in ("ore_golem", "stone_king", "storm_lord", "twin_titan", "forest_elder", "evil_tree")}
 
 # The sheets made by build_front_boss_sheets.py; like the behemoth, they already
 # have their size on the screen.
@@ -58,12 +56,13 @@ SHEETS |= {name: (f"{ANIMS}/{name}.tres", f"entities/bosses/sprites/{name}.png",
            for name in ("teal_king", "violet_lord", "ice_angel", "crimson_demon", "ice_king")}
 OWN_SIZE = ("behemoth", "teal_king", "violet_lord", "ice_angel", "crimson_demon", "ice_king")
 
-# boss id -> (sheet, tint)
+# boss id -> (sheet, tint). An id never changes, because the database and the
+# bestiary know the boss by it, even when its drawing and its name do.
 BOSSES = {
     "abyssal_behemoth": ("behemoth", "#FFFFFF"),
     "armored_crab": ("crowned", "#7DB4FF"),
-    "ash_phoenix": ("firesprite", "#FFFFFF"),
-    "awakened_statue": ("golem", "#D6CFC0"),
+    "ash_phoenix": ("twin_titan", "#FFFFFF"),
+    "awakened_statue": ("stone_king", "#FFFFFF"),
     "bell_gargoyle": ("crimson_demon", "#FFFFFF"),
     "crimson_archmage": ("darkmage", "#FFFFFF"),
     "crowned_beholder": ("crowned", "#FFFFFF"),
@@ -75,16 +74,16 @@ BOSSES = {
     "glacial_colossus": ("ice_king", "#FFFFFF"),
     "magma_smith": ("orc", "#FF9A5C"),
     "mire_hydra": ("slime", "#7FB04A"),
-    "ore_golem": ("golem", "#C9935E"),
+    "ore_golem": ("ore_golem", "#FFFFFF"),
     "ossuary_king": ("violet_lord", "#FFFFFF"),
     "profane_archbishop": ("teal_king", "#FFFFFF"),
     "spectral_abbess": ("mage", "#D8F6FFCC"),
-    "spore_queen": ("bushmage", "#F09CFF"),
+    "spore_queen": ("forest_elder", "#FFFFFF"),
     "stained_glass_knight": ("ice_angel", "#FFFFFF"),
-    "storm_griffin": ("electricsprite", "#FFFFFF"),
+    "storm_griffin": ("storm_lord", "#FFFFFF"),
     "temple_prophet": ("cultleader", "#FFFFFF"),
     "vampire_lord": ("vampirelord", "#FFFFFF"),
-    "thorn_matriarch": ("bushmage", "#FFFFFF"),
+    "thorn_matriarch": ("evil_tree", "#FFFFFF"),
 }
 
 
@@ -164,12 +163,6 @@ def write(res_path, textures, subs, anims, n):
 
 
 def build_frames():
-    # tank.png: 128 px frames; rows go down, right, left, up.
-    grid_frames(SHEETS["golem"][0], "res://entities/player/sprites/tank.png", 128, {
-        "idle": ({"down": 0, "right": 1, "left": 2, "up": 3}, 6, True, 6.0),
-        "walk": ({"down": 4, "right": 5, "left": 6, "up": 7}, 10, True, 10.0),
-        "death": ({"down": 13, "right": 14, "left": 15, "up": 16}, 6, False, 8.0),
-    })
     # The sheet made by build_behemoth_sheet.py: rows go down, left, right, up.
     grid_frames(SHEETS["behemoth"][0], "res://entities/bosses/sprites/abyssal_behemoth.png", 160, {
         "idle": ({"down": 0, "left": 1, "right": 2, "up": 3}, 4, True, 5.0),

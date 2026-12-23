@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = "terra_amaldicoada"
 title = "Terra Amaldiçoada"
 description = "Cultistas amaldiçoados, magos das trevas, vampiros nobres, demônios do abismo e slimes sombrios."
-enemy_profile_ids = PackedStringArray("cursedcultist", "shadowmantis", "lich", "darkmage", "vampirenoble", "darkslimelarge", "darkfiresprite", "darkbushmage", "abyssdemon")
+enemy_profile_ids = PackedStringArray("cursedcultist", "shadowmantis", "lich", "darkmage", "vampirenoble", "darkslimelarge", "darkfiresprite", "darkbushmage", "abyssdemon", "bloodslime")

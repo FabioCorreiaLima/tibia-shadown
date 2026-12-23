@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_script")
 spell_name = "storm_wings"
-display_name = "Asas da Tempestade"
+display_name = "Manto da Tempestade"
 mana_cost = 0.0
 cooldown = 14.0
 damage = 0

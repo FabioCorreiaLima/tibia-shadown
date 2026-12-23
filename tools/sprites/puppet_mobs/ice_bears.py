@@ -1,10 +1,7 @@
 """The bears of the ice stages: with an axe, with a staff and on a dragon."""
-import numpy as np
-from PIL import Image
-
 from puppet_mobs.dragons import Dragon
 from puppet_mobs.mages import Mage
-from puppet_mobs.mob import Axeman, with_feet
+from puppet_mobs.mob import Axeman, with_feet, with_pointed_end
 
 
 class FrostBear(Axeman):
@@ -45,20 +42,7 @@ class FrostRider(Dragon):
     MIDDLE = {"down": 41.0, "right": 40.0, "up": 40.0}
     ATTACK_MIDDLE = (39.0, 36.0, 36.0, 38.0)
     ATTACK = (0, 0, 1, 1, 2, 2, 3, 3)
-    TIP = 9  # columns of the breath that end in a point
 
-    @classmethod
-    def repaired(cls, front, side, back, attack):
-        return front, side, back, [attack[0], *(cls._pointed(image) for image in attack[1:])]
-
-    @classmethod
-    def _pointed(cls, image):
-        """The picture cuts the breath in a straight line: here it ends in a point."""
-        a = np.array(image)
-        lines = np.flatnonzero(a[:, -1, 3])
-        middle, half = (lines[0] + lines[-1]) / 2, max((lines[-1] - lines[0]) / 2, 1)
-        for x in range(1, cls.TIP + 1):
-            far = np.abs(np.arange(len(a)) - middle) > half * (x - 1) / cls.TIP
-            near = np.abs(np.arange(len(a)) - middle) <= half + 2
-            a[far & near, -x] = 0
-        return Image.fromarray(a)
+    @staticmethod
+    def repaired(front, side, back, attack):
+        return front, side, back, [attack[0], *(with_pointed_end(image, 9) for image in attack[1:])]

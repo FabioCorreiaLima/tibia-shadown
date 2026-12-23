@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://entities/bosses/base/boss_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://entities/bosses/base/boss_phase_data.gd" id="2_phase_script"]
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="3_spell_script"]
-[ext_resource type="SpriteFrames" path="res://entities/enemies/animations/firesprite.tres" id="4_frames"]
+[ext_resource type="SpriteFrames" path="res://entities/bosses/animations/twin_titan.tres" id="4_frames"]
 [ext_resource type="Texture2D" path="res://entities/bosses/portraits/ash_phoenix.png" id="5_portrait"]
 [ext_resource type="Resource" path="res://entities/bosses/data/phases/ash_phoenix_1.tres" id="p0"]
 [ext_resource type="Resource" path="res://entities/bosses/data/phases/ash_phoenix_2.tres" id="p1"]
@@ -11,15 +11,15 @@
 
 [resource]
 script = ExtResource("1_script")
-title = "Senhora do Campo de Cinzas"
-lore = "Uma ave feita das cinzas do campo queimado. Cada vez que parece cair, o fogo dentro dela volta a acender e cura as feridas."
+title = "Senhor do Campo de Cinzas"
+lore = "Metade dele queimou o campo e a outra metade tentou apagar. As duas ainda discutem de quem é a culpa, e o fogo sempre volta a acender e cura as feridas."
 stage_id = "campo_de_cinzas"
-sprite_scale = 1.85
+sprite_scale = 1.2
 sprite_tint = Color(1, 1, 1, 1)
 portrait = ExtResource("5_portrait")
 phases = Array[ExtResource("2_phase_script")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2")])
 enemy_id = "ash_phoenix"
-display_name = "Fênix de Cinzas"
+display_name = "Titã de Fogo e Gelo"
 sprite_frames = ExtResource("4_frames")
 max_health = 13800.0
 max_mana = 100.0

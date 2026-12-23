@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_script")
 spell_name = "lightning_feather"
-display_name = "Pena de Raio"
+display_name = "Orbe de Raio"
 mana_cost = 0.0
 cooldown = 1.0
 damage = 46

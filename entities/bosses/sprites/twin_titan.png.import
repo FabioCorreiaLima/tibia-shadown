@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://t4f6srtwoefp"
-path="res://.godot/imported/tank.png-a520384755f1579fef2536b62621f278.ctex"
+uid="uid://dhhp7w57lgc54"
+path="res://.godot/imported/twin_titan.png-85a0b2ab87b8d88bc22358663e47b651.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://entities/player/sprites/tank.png"
-dest_files=["res://.godot/imported/tank.png-a520384755f1579fef2536b62621f278.ctex"]
+source_file="res://entities/bosses/sprites/twin_titan.png"
+dest_files=["res://.godot/imported/twin_titan.png-85a0b2ab87b8d88bc22358663e47b651.ctex"]
 
 [params]
 

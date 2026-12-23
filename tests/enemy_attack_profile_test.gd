@@ -55,6 +55,12 @@ const BEFORE := [
 	["frostelf", false, 44.0, 1.6, -20.0, "melee", 4, "melee", 4, "melee", 4, "melee", 4],
 	["frostlancer", false, 56.0, 1.9, -22.0, "melee", 4, "melee", 4, "melee", 4, "melee", 4],
 	["giantant", false, 40.0, 1.5, -19.0, "melee", 4, "melee", 4, "melee", 4, "melee", 4],
+	["bubbleslime", false, 160.0, 2.3, -19.0, "projectile", 4, "projectile", 4, "projectile", 4, "projectile", 4],
+	["bloodslime", false, 170.0, 2.4, -21.0, "projectile", 4, "projectile", 4, "projectile", 4, "projectile", 4],
+	["knightslime", false, 42.0, 1.8, -20.0, "melee", 4, "melee", 4, "melee", 4, "melee", 4],
+	["stonegolem", false, 46.0, 2.0, -22.0, "melee", 4, "melee", 4, "melee", 4, "melee", 4],
+	["jackal", false, 40.0, 1.4, -19.0, "melee", 4, "melee", 4, "melee", 4, "melee", 4],
+	["shadowjackal", false, 42.0, 1.5, -20.0, "melee", 4, "melee", 4, "melee", 4, "melee", 4],
 	["other", false, 0.0, 1.0, -25.0, "projectile", 0, "projectile", 0, "projectile", 0, "projectile", 0],
 	["other", true, 0.0, 1.0, -25.0, "projectile", 0, "projectile", 0, "projectile", 0, "projectile", 0],
 ]
@@ -101,7 +107,7 @@ func _initialize() -> void:
 	_check(fire_dirs[0] == aim and is_equal_approx(fire_dirs[1].angle(), -0.24), "o primeiro tiro vai na mira")
 
 	# Projectile animations keep their frame counts and are built once.
-	var counts := {"bushsniper": 1, "electricsprite": 8, "firesprite": 8, "poisonslime": 1, "bossenemy": 5, "darkmage": 8, "skeletonmage": 8, "cultist": 8, "cursedcultist": 8, "vampirenoble": 8, "reapermage": 8, "bonedragon": 8, "shadowdragon": 8, "skeletonarcher": 1, "lich": 8, "frostshaman": 8, "frostrider": 8, "orcarcher": 1, "orcshaman": 8, "fireorcshaman": 8, "dwarfgeomancer": 8}
+	var counts := {"bushsniper": 1, "electricsprite": 8, "firesprite": 8, "poisonslime": 1, "bossenemy": 5, "darkmage": 8, "skeletonmage": 8, "cultist": 8, "cursedcultist": 8, "vampirenoble": 8, "reapermage": 8, "bonedragon": 8, "shadowdragon": 8, "skeletonarcher": 1, "lich": 8, "frostshaman": 8, "frostrider": 8, "orcarcher": 1, "orcshaman": 8, "fireorcshaman": 8, "dwarfgeomancer": 8, "bubbleslime": 8, "bloodslime": 8}
 	for fam in counts:
 		var frames := EnemyAttackProfile.for_family(fam, false).projectile_frames()
 		_check(frames.get_frame_count("projectile") == counts[fam], fam + ": quadros do projétil")

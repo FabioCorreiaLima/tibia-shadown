@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://entities/bosses/base/boss_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://entities/bosses/base/boss_phase_data.gd" id="2_phase_script"]
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="3_spell_script"]
-[ext_resource type="SpriteFrames" path="res://entities/enemies/animations/bushmage.tres" id="4_frames"]
+[ext_resource type="SpriteFrames" path="res://entities/bosses/animations/forest_elder.tres" id="4_frames"]
 [ext_resource type="Texture2D" path="res://entities/bosses/portraits/spore_queen.png" id="5_portrait"]
 [ext_resource type="Resource" path="res://entities/bosses/data/phases/spore_queen_1.tres" id="p0"]
 [ext_resource type="Resource" path="res://entities/bosses/data/phases/spore_queen_2.tres" id="p1"]
@@ -11,15 +11,15 @@
 
 [resource]
 script = ExtResource("1_script")
-title = "Senhora do Bosque dos Cogumelos"
-lore = "Governa o bosque escuro onde os cogumelos brilham. Solta nuvens de esporos que envenenam e faz o próprio chapéu crescer de novo."
+title = "Guardião do Bosque dos Cogumelos"
+lore = "Os cogumelos cresceram em volta dele enquanto dormia, e agora ele cuida de cada um. Solta esporos que envenenam e fecha as próprias feridas com seiva."
 stage_id = "bosque_dos_cogumelos"
-sprite_scale = 2.2
-sprite_tint = Color(0.9412, 0.6118, 1, 1)
+sprite_scale = 1.2
+sprite_tint = Color(1, 1, 1, 1)
 portrait = ExtResource("5_portrait")
 phases = Array[ExtResource("2_phase_script")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2")])
 enemy_id = "spore_queen"
-display_name = "Rainha dos Esporos"
+display_name = "Ancião do Bosque"
 sprite_frames = ExtResource("4_frames")
 max_health = 9400.0
 max_mana = 100.0

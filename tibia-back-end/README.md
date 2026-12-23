@@ -291,6 +291,7 @@ que se roda à mão.
 | 045 | 18 monstros com desenho próprio: ursos polares, orcs, anões, elfos, a formiga gigante, o behemoth de lava e o demônio do abismo, com o que cada um solta |
 | 046 | a Fortaleza dos Anões (nível 110), o Rei Durgan e o que cada um solta lá |
 | 047 | o Acampamento Orc (nível 28), o Chefe Urzok e o que cada um solta lá |
+| 048 | 6 monstros novos em fases que já existem (três slimes, o golem de pedra e dois chacais), com o que cada um solta, e o nome novo de três chefes |
 
 ### Render com o Blueprint (recomendado)
 

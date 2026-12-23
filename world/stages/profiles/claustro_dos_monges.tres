@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = "claustro_dos_monges"
 title = "Claustro dos Monges"
 description = "Criaturas do vento e da terra no jardim do claustro."
-enemy_profile_ids = PackedStringArray("windslime", "windsprite", "windbushsniper", "windbushmage", "earthslime")
+enemy_profile_ids = PackedStringArray("windslime", "windsprite", "windbushsniper", "windbushmage", "earthslime", "knightslime")
