@@ -23,6 +23,7 @@ const CHURCH_STAGES := {
 	"templo_em_ruinas": "temple_prophet",
 	"terra_dos_mortos": "vampire_lord",
 	"fortaleza_dos_anoes": "dwarf_king",
+	"acampamento_orc": "orc_chief",
 	"terra_amaldicoada": "flesh_warlock",
 }
 

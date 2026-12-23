@@ -94,6 +94,14 @@ const STAGES := [
 		"portal": "ember",
 	},
 	{
+		"id": "acampamento_orc",
+		"title": "Acampamento Orc",
+		"description": "Tendas de couro e fogueiras atrás de uma paliçada, com tambores de guerra e jaulas. Chefe: Chefe Urzok.",
+		"scene": "res://world/stages/acampamento_orc.tscn",
+		"level": 28,
+		"portal": "ember",
+	},
+	{
 		"id": "porto_naufragado",
 		"title": "Porto Naufragado",
 		"description": "Píeres de madeira sobre o mar, caixotes e um mastro partido na praia. Chefe: Caranguejo Couraçado.",

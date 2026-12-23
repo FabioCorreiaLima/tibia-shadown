@@ -3,7 +3,7 @@ import numpy as np
 from PIL import Image
 
 from puppet_mobs.mages import Mage
-from puppet_mobs.mob import DrawnMob, with_feet
+from puppet_mobs.mob import DrawnMob, dyed_metal, with_feet
 from puppet_mobs.skeletons import Swordsman
 
 
@@ -66,20 +66,11 @@ class DwarfKing(ForgeDwarf):
     """The boss of the fortress: the forge dwarf in armour of gold."""
     SHEET = "entities/bosses/sprites/{0}.png"
     FRAMES = "entities/bosses/animations/{0}.tres"
+    GOLD = ((1.5, 22), (1.12, 6), (0.5, 0))
 
     @classmethod
     def repaired(cls, *rows):
-        return super().repaired(*([cls._gilded(image) for image in row] for row in rows))
-
-    @staticmethod
-    def _gilded(image):
-        """What is grey turns to gold."""
-        a = np.array(image).astype(float)
-        light = a[..., :3].max(axis=2)
-        grey = light - a[..., :3].min(axis=2) < 0.3 * light
-        for channel, (share, lift) in enumerate(((1.5, 22), (1.12, 6), (0.5, 0))):
-            a[grey, channel] = np.clip(light[grey] * share + lift * (light[grey] > 40), 0, 255)
-        return Image.fromarray(a.astype(np.uint8))
+        return super().repaired(*([dyed_metal(image, cls.GOLD) for image in row] for row in rows))
 
 
 class DwarfGeomancer(Mage):

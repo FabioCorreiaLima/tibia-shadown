@@ -193,6 +193,26 @@
   "dwarf_frieze": {
    "row": 47,
    "solid": true
+  },
+  "camp_dirt": {
+   "row": 48,
+   "solid": false
+  },
+  "worn_grass": {
+   "row": 49,
+   "solid": false
+  },
+  "palisade_top": {
+   "row": 50,
+   "solid": true
+  },
+  "palisade": {
+   "row": 51,
+   "solid": true
+  },
+  "thicket": {
+   "row": 52,
+   "solid": true
   }
  }
 }
