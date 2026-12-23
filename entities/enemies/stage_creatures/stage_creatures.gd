@@ -6,7 +6,7 @@ const PROFILE_PATH := "res://world/stages/profiles/%s.tres"
 const ROSTER_PATH := "res://entities/enemies/data/enemy_roster.json"
 const FRAMES_DIRS: Array[String] = ["res://entities/enemies/animations/", "res://entities/bosses/animations/"]
 const IDLE_ANIMATIONS: Array[StringName] = [&"idle", &"idledown", &"smallidledown"]
-## A stage without a profile gets the EnemyManager's own list of scenes.
+## The monsters with a scene of their own, for the stages whose profile asks for them.
 ## Every id is the monster's game_key in the server's home_monster.
 const CLASSIC := [
 	{"id": "mummy", "name": "Múmia", "scene": "res://entities/enemies/scenes/basic_enemy/basic_enemy.tscn"},
@@ -21,17 +21,17 @@ const CLASSIC := [
 static var _roster: Dictionary = {}
 
 
-## The stage's monsters: [{id, name, health, picture}].
+## The stage's monsters: [{id, name, health, picture, scale}].
 static func monsters(stage_id: String) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
-	if not has_profile(stage_id):
-		for entry in CLASSIC:
-			found.append(_from_scene(entry))
-		return found
-	var residents := roster_of(load(PROFILE_PATH % stage_id) as EnemyStageProfile)
+	var profile := load(PROFILE_PATH % stage_id) as EnemyStageProfile
+	var residents := roster_of(profile)
 	var balance := StageBalance.new(StageRegistry.level_of(stage_id), residents)
 	for entry in residents:
 		found.append(_from_roster(entry, balance))
+	if profile.with_classics:
+		for entry in CLASSIC:
+			found.append(_from_scene(entry))
 	return found
 
 
@@ -55,10 +55,6 @@ static func id_of(enemy: Node) -> String:
 		if entry["scene"] == enemy.scene_file_path:
 			return entry["id"]
 	return ""
-
-
-static func has_profile(stage_id: String) -> bool:
-	return ResourceLoader.exists(PROFILE_PATH % stage_id)
 
 
 static func roster_by_id() -> Dictionary:
@@ -107,6 +103,7 @@ static func _from_roster(entry: Dictionary, balance: StageBalance) -> Dictionary
 		"name": str(entry.get("name", "")),
 		"health": balance.health_of(entry),
 		"picture": picture(frames_for(str(entry.get("family", ""))), bool(entry.get("small", false))),
+		"scale": EnemyAttackProfile.for_family(str(entry.get("family", "")), false).sprite_scale,
 	}
 
 
@@ -121,7 +118,7 @@ static func _from_scene(entry: Dictionary) -> Dictionary:
 		var sprite := enemy.get_node("Visuals/Texture") as Sprite2D
 		still = _first_frame(sprite.texture, sprite.texture.get_size() / Vector2(sprite.hframes, sprite.vframes))
 	enemy.free()
-	return {"id": entry["id"], "name": entry["name"], "health": health, "picture": still}
+	return {"id": entry["id"], "name": entry["name"], "health": health, "picture": still, "scale": 1.0}
 
 
 static func _first_frame(strip: Texture2D, frame_size: Vector2) -> Texture2D:

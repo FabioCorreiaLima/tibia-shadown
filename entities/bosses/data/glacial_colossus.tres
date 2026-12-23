@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://entities/bosses/base/boss_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://entities/bosses/base/boss_phase_data.gd" id="2_phase_script"]
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="3_spell_script"]
-[ext_resource type="SpriteFrames" path="res://entities/bosses/animations/golem.tres" id="4_frames"]
+[ext_resource type="SpriteFrames" path="res://entities/bosses/animations/ice_king.tres" id="4_frames"]
 [ext_resource type="Texture2D" path="res://entities/bosses/portraits/glacial_colossus.png" id="5_portrait"]
 [ext_resource type="Resource" path="res://entities/bosses/data/phases/glacial_colossus_1.tres" id="p0"]
 [ext_resource type="Resource" path="res://entities/bosses/data/phases/glacial_colossus_2.tres" id="p1"]
@@ -14,8 +14,8 @@ script = ExtResource("1_script")
 title = "Senhor das Cavernas Geladas"
 lore = "Um gigante de blocos de gelo com um coração azul que brilha mais forte quando ele se irrita. O frio não o machuca."
 stage_id = "ice_caverns"
-sprite_scale = 2.1
-sprite_tint = Color(0.6588, 0.9255, 1, 1)
+sprite_scale = 1
+sprite_tint = Color(1, 1, 1, 1)
 portrait = ExtResource("5_portrait")
 phases = Array[ExtResource("2_phase_script")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2")])
 enemy_id = "glacial_colossus"

@@ -285,6 +285,9 @@ que se roda à mão.
 | 039 | as chaves dos baús de madeira, ferro e platina em `home_item` |
 | 040 | só índices: consultas mais rápidas, e nome de personagem, nome de guilda e e-mail que não repetem nem trocando maiúsculas |
 | 041 | "Continuar conectado": cria `home_remembered_login`, um aparelho por linha |
+| 042 | o ataque das armas do começo, para feiticeiros e druidas terem chance nos duelos |
+| 043 | nove monstros novos (lobo, três esqueletos, mago ceifador, lich, louva-a-deus e dois dragões), onde vivem e o que cada um solta |
+| 044 | dois trajes com desenho próprio, só do Paladino |
 
 ### Render com o Blueprint (recomendado)
 

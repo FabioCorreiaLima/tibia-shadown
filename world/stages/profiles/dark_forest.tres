@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = "dark_forest"
 title = "Floresta Sombria"
 description = "Esqueleto, slime, arqueiro do mato, mago do mato e espírito de fogo."
-enemy_profile_ids = PackedStringArray("skeleton", "poisonslime", "bushsniper", "bushmage", "firesprite")
+enemy_profile_ids = PackedStringArray("skeleton", "poisonslime", "bushsniper", "bushmage", "firesprite", "shadowwolf")

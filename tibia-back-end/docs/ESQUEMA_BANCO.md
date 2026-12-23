@@ -250,6 +250,18 @@ virote dos níveis 1 a 90) e `equipment_defense` da espada_de_espinho, para feit
 chance nos duelos. Nenhuma coluna ou linha nova, e um valor já mudado à mão fica como está. Desfazer:
 `migrations/undo/042_undo.sql`.
 
+**Migração 043** (monstros novos): só linhas novas. Em `home_monster`, 9 monstros (`shadowwolf`,
+`skeletonwarrior`, `hornedskeleton`, `skeletonarcher`, `reapermage`, `lich`, `shadowmantis`, `bonedragon`,
+`shadowdragon`), 66 no total. Em `home_locationmonster`, 17 linhas: o lobo em `dark_forest` e
+`bosque_das_ruinas`; os esqueletos, o ceifador e os dragões em `lich_inferno` e `terra_dos_mortos`; o lich em
+`lich_inferno` e `terra_amaldicoada`; o louva-a-deus só em `terra_amaldicoada`. Em
+`home_monsterloot`, o que cada um solta, pelas regras da 030. As criaturas dos elementos não aparecem
+mais no Inferno de Lich; as linhas delas (`quantity = 0`) ficam sem uso. Desfazer: `migrations/undo/043_undo.sql`.
+
+**Migração 044** (trajes desenhados): coluna `vocation` (anulável) em `home_outfit` e 2 linhas novas:
+`arqueiro_celeste` e `arqueiro_espectral` (Paladino).
+Desfazer: `migrations/undo/044_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).
@@ -696,13 +708,16 @@ id bigint!, player_id bigint!, amount bigint!, reason varchar(32)!, ref varchar(
 ```
 
 ### home_outfit
-Catálogo de trajes (migração 022). Só mudam a cor da roupa no jogo, sem bônus.
+Catálogo de trajes (migração 022). Só mudam a aparência no jogo, sem bônus.
+Os que têm uma pasta com a sua chave em `entities/player/outfits/` trocam o desenho
+inteiro; os outros tingem a roupa. `vocation` (migração 044, em minúsculas) diz a única
+vocação que vê, compra e veste o traje; vazio = todas.
 `tint` é a cor (#rrggbb) e `strength` o quanto a roupa pega essa cor (0 deixa como
 está). `aventureiro` é grátis e de todos. Os outros custam gemas
 (`home_gold_ledger` em gemas, `reason = 'outfit'`). API: outfits.
 - PK(game_key)
 ```
-game_key varchar(32)!, title varchar(64)!, price_gems int! (padrão 0), tint varchar(9)! (padrão '#ffffff'), strength real! (padrão 0), game_order int! (padrão 0), status bool! (padrão true)
+game_key varchar(32)!, title varchar(64)!, price_gems int! (padrão 0), tint varchar(9)! (padrão '#ffffff'), strength real! (padrão 0), game_order int! (padrão 0), status bool! (padrão true), vocation varchar(16)
 ```
 
 ### home_player_talent

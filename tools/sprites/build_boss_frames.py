@@ -2,13 +2,13 @@
 """Gives every boss a sprite that came with the project instead of drawn art.
 
 Each boss reuses a monster sheet already in the game (the armoured golem
-tank.png, the Tiny RPG orc, demon and blood monster, the skeleton, slime,
+tank.png, the Tiny RPG orc and blood monster, the skeleton, slime,
 sprites, bush mage, the hooded mage and the crowned boss), drawn bigger
 (sprite_scale) and tinted (sprite_tint) for its stage. The ordinary
 monsters keep their own size: only the boss data changes.
 
 Writes:
-  entities/bosses/animations/golem.tres, orc.tres, demon.tres, blood_monster.tres
+  entities/bosses/animations/golem.tres, orc.tres, blood_monster.tres
   sprite_scale, sprite_tint and sprite_frames in entities/bosses/data/<id>.tres
   entities/bosses/portraits/<id>.png (first idle frame, tinted, for the bestiary)
 
@@ -34,7 +34,6 @@ SHEETS = {
     "behemoth": (f"{ANIMS}/abyssal_behemoth.tres", "entities/bosses/sprites/abyssal_behemoth.png", 160, (0, 0)),
     "golem": (f"{ANIMS}/golem.tres", "entities/player/sprites/tank.png", 128, (0, 0)),
     "orc": (f"{ANIMS}/orc.tres", "entities/enemies/sprites/tiny_rpg/orc/idle.png", 100, (0, 0)),
-    "demon": (f"{ANIMS}/demon.tres", "entities/enemies/sprites/tiny_rpg/demon/idle.png", 100, (0, 0)),
     "blood_monster": (f"{ANIMS}/blood_monster.tres", "entities/enemies/sprites/tiny_rpg/blood_monster/idle.png", 100, (0, 0)),
     "crowned": (f"{ANIMS}/bossenemy.tres", "entities/bosses/sprites/boss.png", 64, (0, 0)),
     "skeleton": ("res://entities/enemies/animations/skeleton.tres", "entities/enemies/sprites/skeleton.png", 64, (0, 8)),
@@ -50,27 +49,33 @@ SHEETS = {
     "evilwizard": (f"{ANIMS}/evilwizard.tres", "entities/bosses/sprites/evilwizard.png", 250, (0, 0)),
 }
 
+# The sheets made by build_front_boss_sheets.py; like the behemoth, they already
+# have their size on the screen.
+SHEETS |= {name: (f"{ANIMS}/{name}.tres", f"entities/bosses/sprites/{name}.png", 192, (0, 0))
+           for name in ("teal_king", "violet_lord", "ice_angel", "crimson_demon", "ice_king")}
+OWN_SIZE = ("behemoth", "teal_king", "violet_lord", "ice_angel", "crimson_demon", "ice_king")
+
 # boss id -> (sheet, tint)
 BOSSES = {
     "abyssal_behemoth": ("behemoth", "#FFFFFF"),
     "armored_crab": ("crowned", "#7DB4FF"),
     "ash_phoenix": ("firesprite", "#FFFFFF"),
     "awakened_statue": ("golem", "#D6CFC0"),
-    "bell_gargoyle": ("demon", "#A8AEB8"),
+    "bell_gargoyle": ("crimson_demon", "#FFFFFF"),
     "crimson_archmage": ("darkmage", "#FFFFFF"),
     "crowned_beholder": ("crowned", "#FFFFFF"),
     "crystal_spider": ("electricsprite", "#F0B0FF"),
     "flesh_warlock": ("evilwizard", "#FFFFFF"),
     "dune_scarab": ("blood_monster", "#F2CF7A"),
-    "glacial_colossus": ("golem", "#A8ECFF"),
+    "glacial_colossus": ("ice_king", "#FFFFFF"),
     "magma_smith": ("orc", "#FF9A5C"),
     "mire_hydra": ("slime", "#7FB04A"),
     "ore_golem": ("golem", "#C9935E"),
-    "ossuary_king": ("skeleton", "#FFE9A8"),
-    "profane_archbishop": ("mage", "#C08CFF"),
+    "ossuary_king": ("violet_lord", "#FFFFFF"),
+    "profane_archbishop": ("teal_king", "#FFFFFF"),
     "spectral_abbess": ("mage", "#D8F6FFCC"),
     "spore_queen": ("bushmage", "#F09CFF"),
-    "stained_glass_knight": ("orc", "#9FB2FF"),
+    "stained_glass_knight": ("ice_angel", "#FFFFFF"),
     "storm_griffin": ("electricsprite", "#FFFFFF"),
     "temple_prophet": ("cultleader", "#FFFFFF"),
     "vampire_lord": ("vampirelord", "#FFFFFF"),
@@ -120,6 +125,24 @@ def grid_frames(path, tex, frame, layout):
     write(path, textures, subs, out, n)
 
 
+def row_frames(path, tex, frame, anims):
+    """anims: [(name, frame count, loop, speed)], one row each on one sheet."""
+    subs, out = [], []
+    n = 0
+    for row, (name, count, loop, speed) in enumerate(anims):
+        ids = []
+        for col in range(count):
+            n += 1
+            subs.append(
+                f'[sub_resource type="AtlasTexture" id="Atlas_{n}"]\n'
+                f'atlas = ExtResource("1_tex")\n'
+                f"region = Rect2({col * frame}, {row * frame}, {frame}, {frame})\n"
+            )
+            ids.append(f"Atlas_{n}")
+        out.append(anim_entry(name, ids, loop, speed))
+    write(path, {tex: "1_tex"}, subs, out, n)
+
+
 def anim_entry(name, ids, loop, speed):
     frames = ", ".join('{\n"duration": 1.0,\n"texture": SubResource("%s")\n}' % i for i in ids)
     return '{\n"frames": [%s],\n"loop": %s,\n"name": &"%s",\n"speed": %.1f\n}' % (
@@ -149,7 +172,7 @@ def build_frames():
         "attack": ({"down": 8, "left": 9, "right": 10, "up": 11}, 7, True, 12.0),
         "death": ({"down": 12, "left": 12, "right": 12, "up": 12}, 6, False, 7.0),
     })
-    for name in ("orc", "demon", "blood_monster"):
+    for name in ("orc", "blood_monster"):
         folder = f"res://entities/enemies/sprites/tiny_rpg/{name}"
         counts = {f: Image.open(os.path.join(ROOT, "entities/enemies/sprites/tiny_rpg", name, f + ".png")).width // 100
                   for f in ("idle", "walk", "attack01", "death")}
@@ -196,8 +219,7 @@ def update_data(boss_id, sheet, colour):
     frame = first_frame(sheet)
     box = frame.getbbox()
     height = box[3] - box[1]
-    # The behemoth has its own art, already at its size on the screen.
-    scale = 1.0 if sheet == "behemoth" else round(min(max(TARGET_HEIGHT / height, 1.2), 4.0) * 20) / 20
+    scale = 1.0 if sheet in OWN_SIZE else round(min(max(TARGET_HEIGHT / height, 1.2), 4.0) * 20) / 20
     text = re.sub(r'(\[ext_resource type="SpriteFrames" path=")[^"]+(")', r"\g<1>" + SHEETS[sheet][0] + r"\2", text)
     text = re.sub(r"sprite_tint = Color\([^)]*\)\n", "", text)
     text = re.sub(r"sprite_scale = [\d.]+\n",

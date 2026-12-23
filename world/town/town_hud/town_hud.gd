@@ -16,6 +16,8 @@ signal events_refresh_due
 
 ## Acima do mundo, abaixo da faixa da invasão (5) e das janelas (6).
 const HUD_LAYER := 3
+## Connection, creature and boss of the day, and two for the event going on.
+const NOTICE_LINES := 5
 
 var hud_player: Label
 var hud_chat: Label
@@ -96,16 +98,23 @@ func _build_top_panel() -> PanelContainer:
 	top.add_child(column)
 	column.add_child(_build_character_row())
 
+	# The room is kept from the start: the notices arrive later, and the buttons
+	# below must not move away from a finger that is coming down.
+	var notices := VBoxContainer.new()
+	notices.name = "Notices"
+	notices.add_theme_constant_override("separation", 2)
+	column.add_child(notices)
 	hud_status = _info_label("NetStatusLabel", PixelUI.MUTED_TEXT)
-	column.add_child(hud_status)
+	notices.add_child(hud_status)
 	hud_creature = _info_label("DailyCreatureLabel", Color("#F4C95D"))
-	column.add_child(hud_creature)
+	notices.add_child(hud_creature)
 	hud_boss = _info_label("DailyBossLabel", Color("#FF9F7A"))
 	hud_boss.visible = false
-	column.add_child(hud_boss)
+	notices.add_child(hud_boss)
 	hud_event = _info_label("EventBanner", Color("#C9A2FF"))
 	hud_event.visible = false
-	column.add_child(hud_event)
+	notices.add_child(hud_event)
+	notices.custom_minimum_size.y = NOTICE_LINES * (hud_status.get_line_height() + 2)
 	return top
 
 
@@ -208,7 +217,12 @@ func set_player_info(player_name: String, vocation_id: String, level: int) -> vo
 	hud_player.text = player_name
 	_vocation.text = "%s  •  Nível %d" % [vocation, level]
 	_experience.show_level(vocation_id, level)
-	(_portrait.get_child(0) as TextureRect).texture = ClassManager.portrait_of(vocation_id)
+	show_portrait(vocation_id)
+
+
+## The character in the outfit it wears.
+func show_portrait(vocation_id: String) -> void:
+	Outfits.paint_portrait(_portrait, vocation_id, ApiClient.outfit_catalog, ApiClient.worn_outfit)
 
 
 func set_gold(gold: int) -> void:

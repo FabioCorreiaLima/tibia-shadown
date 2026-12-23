@@ -3,6 +3,7 @@ class_name AnimatedEnemy
 
 const FRAME_SIZE := 100
 const ATTACK_RANGE := 20.0
+const BOSS_SPEED := 28
 const ENEMY_GROUND_ATTACK_SCENE: PackedScene = preload(
 	"res://entities/enemies/scenes/enemy_ground_attack.tscn"
 )
@@ -40,7 +41,6 @@ var _facing_direction := "down"
 var _imported_tint := Color.WHITE
 var _imported_visual_scale := 1.0
 var _imported_sprite_y := -25.0
-var _imported_family := ""
 ## Reach, cooldown, attack kind and projectile of this monster family.
 var _profile := EnemyAttackProfile.for_family("", false)
 var _attack_cooldown_remaining := 0.0
@@ -120,16 +120,14 @@ func configure_imported_profile(profile: Dictionary, frames: SpriteFrames, balan
 	roster_id = str(profile.get("id", ""))
 	imported_sprite_frames = frames
 	max_health = balance.health_of(profile)
-	max_speed = 38 if not bool(profile.get("boss", false)) else 28
 	_imported_small = bool(profile.get("small", false))
 	var family := str(profile.get("family", ""))
-	if _imported_small and family == "poisonslime":
-		max_speed = 34
+	var is_boss := bool(profile.get("boss", false))
 	_imported_tint = Color(str(profile.get("tint", "#FFFFFF")))
-	_imported_visual_scale = 1.35 if bool(profile.get("boss", false)) else (0.7 if _imported_small else 1.0)
-	_imported_family = str(profile.get("family", ""))
 	_attack_damage = balance.damage_of(profile)
-	_profile = EnemyAttackProfile.for_family(_imported_family, _imported_small)
+	_profile = EnemyAttackProfile.for_family(family, _imported_small)
+	max_speed = BOSS_SPEED if is_boss else _profile.speed
+	_imported_visual_scale = _profile.sprite_scale * (1.35 if is_boss else (0.7 if _imported_small else 1.0))
 	_imported_sprite_y = _profile.sprite_y
 	name = str(profile.get("name", "ImportedEnemy")).replace(" ", "")
 

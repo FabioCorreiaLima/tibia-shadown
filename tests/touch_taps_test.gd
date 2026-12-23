@@ -32,6 +32,7 @@ func _run() -> void:
 		await process_frame
 	var town := current_scene
 	await _check_hud(town)
+	await _check_notices(town)
 	await _check_list(town)
 	for failure in _failures:
 		printerr("TOUCH_TAPS_TEST_FAILED: ", failure)
@@ -56,6 +57,31 @@ func _check_hud(town: Node) -> void:
 	_check(presses[0] == 1, "with a thumb on the joystick, one tap on the bag button counts %d" % presses[0])
 	await _touch(_center(stick), false, 0)
 	await _close_windows(town)
+
+
+## The notices of the day arrive after the town opens: the buttons stay in place.
+func _check_notices(town: Node) -> void:
+	# There is no server here, and its error must not land in the middle.
+	var network := root.get_node("NetworkManager")
+	for connection in network.status_changed.get_connections():
+		network.status_changed.disconnect(connection["callable"])
+	var notices: Array[Label] = []
+	for label_name in ["NetStatusLabel", "DailyCreatureLabel", "DailyBossLabel", "EventBanner"]:
+		notices.append(town.find_child(label_name, true, false) as Label)
+	var bag := town.find_child("BagButton", true, false) as Button
+	for label in notices:
+		label.visible = false
+	await process_frame
+	await process_frame
+	var before := _center(bag)
+	for label in notices:
+		label.text = "Aviso do dia"
+		label.visible = true
+	# The longest one takes two lines.
+	notices[3].text = "Invasão da cidade agora: Monstros cercam a praça. Quem lutar ganha ouro, e gemas se a cidade vencer. Vale até 22:00."
+	await process_frame
+	await process_frame
+	_check(_center(bag) == before, "the notices move the bag button from %s to %s" % [before, _center(bag)])
 
 
 func _check_list(town: Node) -> void:

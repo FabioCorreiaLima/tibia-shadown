@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyStageProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/stages/profiles/enemy_stage_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "lich_inferno"
+title = "Inferno de Lich"
+description = "A legião do lich: esqueletos de armadura, magos, liches e dragões, com as criaturas antigas do salão."
+enemy_profile_ids = PackedStringArray("skeletonwarrior", "hornedskeleton", "skeletonarcher", "reapermage", "lich", "bonedragon", "shadowdragon")
+with_classics = true

@@ -7,6 +7,8 @@ export interface Outfit {
   tint: string;
   /** How strongly the clothes take that color: 0 keeps the original colors. */
   strength: number;
+  /** The only vocation that wears it ("knight"); null for every one. */
+  vocation: string | null;
 }
 
 /** The outfit catalog, the outfits each character owns and the one each wears. */

@@ -5,9 +5,9 @@ export class PgOutfitRepository implements OutfitRepository {
   constructor(private readonly db: Db) {}
 
   async catalog() {
-    const { rows } = await this.db.query<{ game_key: string; title: string; price_gems: number; tint: string; strength: number }>(
-      "select game_key, title, price_gems, tint, strength from home_outfit where status order by game_order, game_key");
-    return rows.map((r) => ({ key: r.game_key, title: r.title, priceGems: Number(r.price_gems), tint: r.tint, strength: Number(r.strength) }));
+    const { rows } = await this.db.query<{ game_key: string; title: string; price_gems: number; tint: string; strength: number; vocation: string | null }>(
+      "select game_key, title, price_gems, tint, strength, vocation from home_outfit where status order by game_order, game_key");
+    return rows.map((r) => ({ key: r.game_key, title: r.title, priceGems: Number(r.price_gems), tint: r.tint, strength: Number(r.strength), vocation: r.vocation }));
   }
 
   async owned(playerId: number) {

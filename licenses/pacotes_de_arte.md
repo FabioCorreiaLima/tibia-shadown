@@ -10,4 +10,8 @@ ficam fora dele.
 | Free Vampire 4-Direction Pixel Character (208004) | CraftPix | vampiro, vampiro nobre e lorde vampiro | Licença de arquivos grátis da CraftPix, a conferir no site |
 | Free Forest Objects (505052), Free Top-Down Ruins (934618), Free Ruined Temple (160005), Free Undead Tileset (695666), Free Cursed Land (958568) | CraftPix | `world/stages/wild/art/`, `world/prefabs/props/art/` | Licença de arquivos grátis da CraftPix, a conferir no site |
 
-Mago das trevas, esqueleto mago e cultistas vieram das imagens enviadas pelo Fabio.
+Mago das trevas, esqueleto mago e cultistas vieram das imagens enviadas pelo Fabio. Lobo sombrio,
+esqueletos guerreiro, bárbaro e arqueiro, mago ceifador, lich coroado, louva-a-deus sombrio, dragão de
+ossos, dragão sombrio e o desenho de cinco chefões (gárgula, colosso glacial, rei ossário, arcebispo e
+cavaleiro do vitral) também: ele os gerou no GPT. O Cavaleiro, o Paladino e os trajes desenhados de
+`entities/player/outfits/` vieram do mesmo jeito.

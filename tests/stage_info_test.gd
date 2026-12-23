@@ -67,9 +67,11 @@ func _check_every_stage() -> void:
 		var scene: Node = load(str(stage["scene"])).instantiate()
 		var manager := scene.get_node("EnemyManager")
 		_check(load("res://entities/bosses/boss_registry.gd").for_stage(stage) == manager.data_boss, "%s shows another boss" % id)
-		_check((manager.stage_profile != null) == creatures.has_profile(id), "%s shows other monsters" % id)
-		if manager.stage_profile != null:
-			_check(manager.stage_profile.enemy_profile_ids.size() == monsters.size(), "%s misses a monster" % id)
+		var profile: Resource = manager.stage_profile
+		_check(profile != null and profile.id == id, "%s has another stage's monsters" % id)
+		if profile != null:
+			var classics: int = creatures.CLASSIC.size() if profile.with_classics else 0
+			_check(profile.enemy_profile_ids.size() + classics == monsters.size(), "%s misses a monster" % id)
 		scene.free()
 
 
@@ -94,7 +96,7 @@ func _check_window(town: Node) -> void:
 	var list := VBoxContainer.new()
 	town.add_child(list)
 	town.windows.stage_info.fill(list, {"id": "dark_forest", "title": "Floresta Sombria"}, INFO)
-	_check(list.find_child("Monsters", true, false).get_child_count() == 5, "the forest has 5 monsters")
+	_check(list.find_child("Monsters", true, false).get_child_count() == 6, "the forest has 6 monsters")
 	_check(list.find_child("Boss", true, false).get_child_count() == 1, "the forest has a boss")
 	for expected in [["poisonslime", 2], ["skeleton", 1], ["bushmage", 0]]:
 		var row := list.find_child("Monster_%s" % expected[0], true, false)

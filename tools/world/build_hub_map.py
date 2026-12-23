@@ -266,7 +266,17 @@ layout = {
              "Leve poções da Alquimista Nádia. Uma poção na hora certa vale mais que uma espada nova.",
              "Caçar junto de outros jogadores é mais seguro. Converse com eles pelo chat da cidade.",
          ]},
+        {"id": "adventurer", "name": "Aventureiro Téo", "pos": at(434, 432), "role": "lore",
+         "greeting": "Chegou agora? Eu também comecei com uma espada velha e muita vontade. Posso dar umas dicas.",
+         "lines": [
+             "Na caçada você começa só com a arma. As magias aparecem para escolher conforme você sobe de nível lá dentro.",
+             "Quando o tempo da fase acaba, o chefão aparece. Só sai de lá com a vitória quem derruba ele.",
+             "Equipamento gasta com o uso. Antes que a peça chegue a zero, leve para a Ferreira Tália consertar.",
+             "Item que não serve pode virar pó, e o pó melhora na forja o que você usa. Bloqueie as peças de que gosta para não perder.",
+             "Quer mudar de aparência? O Viajante Caio vende trajes. Alguns são só da sua vocação.",
+         ]},
     ],
+    "training": {"area": [*at(644, 388), *at(88, 52)], "dummies": [at(658, 420), at(688, 426), at(718, 420)]},
 }
 with open(os.path.join(ROOT, "world", "town", "data", "hub_layout.json"), "w", encoding="utf-8") as fh:
     json.dump(layout, fh, ensure_ascii=False, indent=1)

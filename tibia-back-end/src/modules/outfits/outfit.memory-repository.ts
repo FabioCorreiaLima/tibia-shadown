@@ -3,16 +3,18 @@ import type { Snapshottable } from "../../database/unit-of-work.js";
 import type { Player } from "../players/player.types.js";
 import type { Outfit, OutfitRepository } from "./outfit.repository.js";
 
-/** The catalog of migration 022, for tests. */
+/** The catalog of migrations 022 and 044, for tests. */
 export const DEFAULT_OUTFITS: Outfit[] = [
-  { key: "aventureiro", title: "Traje de aventureiro", priceGems: 0, tint: "#ffffff", strength: 0 },
-  { key: "cinzas", title: "Traje das cinzas", priceGems: 15, tint: "#c4c4cc", strength: 0.85 },
-  { key: "rubi", title: "Traje rubi", priceGems: 25, tint: "#ff5a5a", strength: 0.8 },
-  { key: "esmeralda", title: "Traje esmeralda", priceGems: 25, tint: "#5af07f", strength: 0.8 },
-  { key: "safira", title: "Traje safira", priceGems: 25, tint: "#668cff", strength: 0.8 },
-  { key: "sol_poente", title: "Traje do sol poente", priceGems: 40, tint: "#ffa640", strength: 0.85 },
-  { key: "noite_profunda", title: "Traje da noite profunda", priceGems: 40, tint: "#7a5ac8", strength: 0.85 },
-  { key: "ouro_real", title: "Traje de ouro real", priceGems: 60, tint: "#ffd95a", strength: 0.9 },
+  { key: "aventureiro", title: "Traje de aventureiro", priceGems: 0, tint: "#ffffff", strength: 0, vocation: null },
+  { key: "cinzas", title: "Traje das cinzas", priceGems: 15, tint: "#c4c4cc", strength: 0.85, vocation: null },
+  { key: "rubi", title: "Traje rubi", priceGems: 25, tint: "#ff5a5a", strength: 0.8, vocation: null },
+  { key: "esmeralda", title: "Traje esmeralda", priceGems: 25, tint: "#5af07f", strength: 0.8, vocation: null },
+  { key: "safira", title: "Traje safira", priceGems: 25, tint: "#668cff", strength: 0.8, vocation: null },
+  { key: "sol_poente", title: "Traje do sol poente", priceGems: 40, tint: "#ffa640", strength: 0.85, vocation: null },
+  { key: "noite_profunda", title: "Traje da noite profunda", priceGems: 40, tint: "#7a5ac8", strength: 0.85, vocation: null },
+  { key: "ouro_real", title: "Traje de ouro real", priceGems: 60, tint: "#ffd95a", strength: 0.9, vocation: null },
+  { key: "arqueiro_celeste", title: "Arqueiro Celeste", priceGems: 80, tint: "#ffffff", strength: 0, vocation: "paladin" },
+  { key: "arqueiro_espectral", title: "Arqueiro Espectral", priceGems: 80, tint: "#ffffff", strength: 0, vocation: "paladin" },
 ];
 
 export class InMemoryOutfitRepository implements OutfitRepository, Snapshottable {

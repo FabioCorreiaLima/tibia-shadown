@@ -1,5 +1,18 @@
 [
   {
+    "id": "bonedragon",
+    "name": "Dragão de Ossos",
+    "family": "bonedragon",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 4200,
+    "projectile_damage": 62,
+    "xp_reward": 1560,
+    "small": false,
+    "boss": false,
+    "weight": 3
+  },
+  {
     "id": "bossenemy",
     "name": "Olho Coroado",
     "family": "bossenemy",
@@ -264,6 +277,18 @@
     "boss": false
   },
   {
+    "id": "hornedskeleton",
+    "name": "Esqueleto Bárbaro",
+    "family": "hornedskeleton",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 1200,
+    "projectile_damage": 36,
+    "xp_reward": 450,
+    "small": false,
+    "boss": false
+  },
+  {
     "id": "iceboss",
     "name": "Olho Coroado de Gelo",
     "family": "bossenemy",
@@ -346,6 +371,19 @@
     "xp_reward": 125,
     "small": false,
     "boss": false
+  },
+  {
+    "id": "lich",
+    "name": "Lich Coroado",
+    "family": "lich",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 2000,
+    "projectile_damage": 42,
+    "xp_reward": 740,
+    "small": false,
+    "boss": false,
+    "weight": 4
   },
   {
     "id": "lightboss",
@@ -444,6 +482,56 @@
     "boss": false
   },
   {
+    "id": "reapermage",
+    "name": "Mago Ceifador",
+    "family": "reapermage",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 1300,
+    "projectile_damage": 46,
+    "xp_reward": 480,
+    "small": false,
+    "boss": false
+  },
+  {
+    "id": "shadowdragon",
+    "name": "Dragão Sombrio",
+    "family": "shadowdragon",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 4800,
+    "projectile_damage": 66,
+    "xp_reward": 1780,
+    "small": false,
+    "boss": false,
+    "weight": 3
+  },
+  {
+    "id": "shadowmantis",
+    "name": "Louva-a-Deus Sombrio",
+    "family": "shadowmantis",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 1450,
+    "projectile_damage": 36,
+    "xp_reward": 540,
+    "small": false,
+    "boss": false,
+    "weight": 6
+  },
+  {
+    "id": "shadowwolf",
+    "name": "Lobo Sombrio",
+    "family": "shadowwolf",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 160,
+    "projectile_damage": 12,
+    "xp_reward": 40,
+    "small": false,
+    "boss": false
+  },
+  {
     "id": "skeleton",
     "name": "Esqueleto",
     "family": "skeleton",
@@ -452,6 +540,18 @@
     "max_hp": 100,
     "projectile_damage": 10,
     "xp_reward": 25,
+    "small": false,
+    "boss": false
+  },
+  {
+    "id": "skeletonarcher",
+    "name": "Esqueleto Arqueiro",
+    "family": "skeletonarcher",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 900,
+    "projectile_damage": 38,
+    "xp_reward": 350,
     "small": false,
     "boss": false
   },
@@ -488,6 +588,18 @@
     "max_hp": 700,
     "projectile_damage": 30,
     "xp_reward": 260,
+    "small": false,
+    "boss": false
+  },
+  {
+    "id": "skeletonwarrior",
+    "name": "Esqueleto Guerreiro",
+    "family": "skeletonwarrior",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 1100,
+    "projectile_damage": 34,
+    "xp_reward": 410,
     "small": false,
     "boss": false
   },

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../../src/app.js";
@@ -106,6 +106,23 @@ describe.skipIf(!SERVER)("with a real database", () => {
     expect(Object.keys(items).length).toBeGreaterThan(300);
     expect(Object.keys(items).filter((id) => !sources.has(id))).toEqual([]);
     expect([...sources].filter((id) => !items[id])).toEqual([]);
+  });
+
+  it("knows every monster the game puts in a stage, with something to drop there", async () => {
+    const p = await newPlayer();
+    const profiles = join(import.meta.dirname, "../../../world/stages/profiles");
+    const files = (await readdir(profiles)).filter((f) => f.endsWith(".tres"));
+    expect(files.length).toBeGreaterThan(20);
+    const missing: string[] = [];
+    for (const file of files) {
+      const stage = file.replace(".tres", "");
+      const text = await readFile(join(profiles, file), "utf8");
+      const ids = [...text.match(/enemy_profile_ids = PackedStringArray\((.*)\)/)![1]!.matchAll(/"(\w+)"/g)].map((m) => m[1]!);
+      const { creatures } = (await call(p.token, "GET", `/stages/${stage}/info`)).body.loot.monsters;
+      const withItems = new Set((creatures as { key: string; items: unknown[] }[]).filter((c) => c.items.length > 0).map((c) => c.key));
+      missing.push(...ids.filter((id) => !withItems.has(id)).map((id) => `${stage}/${id}`));
+    }
+    expect(missing).toEqual([]);
   });
 
   it("answers that a text with a zero byte is invalid", async () => {
@@ -447,6 +464,15 @@ describe.skipIf(!SERVER)("with a real database", () => {
         where p.id = $1 and l.currency = 'gold' and l.reason = 'forge'`, [p.id]);
     expect(spent.rows[0]!.total).toBeLessThan(0);
     expect(spent.rows[0]!.left).toBe(5_000 + spent.rows[0]!.total);
+  });
+
+  it("sells an outfit drawn for one vocation only to it", async () => {
+    const [knight, paladin] = [await newPlayer("Knight"), await newPlayer("Paladin")];
+    await setGems(knight.id, 100);
+    await setGems(paladin.id, 100);
+    const bought = await Promise.all([knight, paladin].map((p) => call(p.token, "POST", `/players/${p.id}/outfits/buy`, { outfit: "arqueiro_celeste" })));
+    expect(bought.map((b) => b.status)).toEqual([404, 200]);
+    expect(bought[1]!.body).toMatchObject({ worn: "arqueiro_celeste", gems: 20 });
   });
 
   it("never makes the changes of one character wait on each other in a circle", async () => {

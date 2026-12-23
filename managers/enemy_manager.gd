@@ -2,10 +2,16 @@ extends Node
 
 ## Just past the sides of an upright phone screen (half of 432 px at zoom 1.3 = 166).
 const SPAWN_RADIUS: int = 200
-const ELUSION_ENEMY_SCENE: PackedScene = preload("res://entities/enemies/scenes/animated_enemy.tscn")
+const ROSTER_ENEMY_SCENE: PackedScene = preload("res://entities/enemies/scenes/animated_enemy.tscn")
 ## Above this many monsters alive the timer skips its turn, so a player who only
 ## runs away doesn't bring the frame rate down.
 const MAX_ALIVE := 80
+## In a stage where the classics live too, how many of the newcomers are of the roster.
+const ROSTER_SHARE := 0.5
+## How often a monster of the roster comes, unless its entry says another "weight".
+const USUAL_WEIGHT := 10
+## The roster's bosses only join the hunt from here on.
+const ROSTER_BOSS_DIFFICULTY := 24
 
 @export var basic_enemy_scene: PackedScene
 @export var wizard_enemy_scene: PackedScene
@@ -24,13 +30,13 @@ const MAX_ALIVE := 80
 
 var base_spawn_time := 0.0
 var enemy_table := WeightedTable.new()
-var _elusion_roster: Array[Dictionary] = []
-var _arena_difficulty := 0
+var _roster_table := WeightedTable.new()
+var _roster_bosses: Array[Dictionary] = []
 var _balance: StageBalance
 
 func _ready() -> void:
 	enemy_table.add_item(basic_enemy_scene, 10)
-	_load_elusion_roster()
+	_load_roster()
 	base_spawn_time = timer.wait_time
 	timer.timeout.connect(on_timer_timeout)
 	arena_time_manager.arena_difficulty_increased.connect(on_arena_difficulty_increased)
@@ -80,20 +86,20 @@ func on_timer_timeout() -> void:
 		_spawn_data_enemy(entities_layer)
 		return
 
-	if stage_profile != null:
-		_spawn_elusion_enemy(entities_layer)
-		return
-
-	if not _elusion_roster.is_empty() and randf() < 0.35:
-		_spawn_elusion_enemy(entities_layer)
+	if stage_profile != null and (not stage_profile.with_classics or randf() < ROSTER_SHARE):
+		_spawn_roster_enemy(entities_layer)
 	else:
-		var enemy_scene := enemy_table.pick_item() as PackedScene
-		if enemy_scene == null:
-			push_error("Cannot spawn an enemy: the enemy table is empty.")
-			return
-		var enemy := enemy_scene.instantiate() as Node2D
-		entities_layer.add_child(enemy)
-		enemy.global_position = get_spawn_position()
+		_spawn_classic_enemy(entities_layer)
+
+
+func _spawn_classic_enemy(entities_layer: Node) -> void:
+	var enemy_scene := enemy_table.pick_item() as PackedScene
+	if enemy_scene == null:
+		push_error("Cannot spawn an enemy: the enemy table is empty.")
+		return
+	var enemy := enemy_scene.instantiate() as Node2D
+	entities_layer.add_child(enemy)
+	enemy.global_position = get_spawn_position()
 
 
 func _spawn_data_enemy(entities_layer: Node) -> void:
@@ -140,45 +146,34 @@ func _spawn_data_boss(entities_layer: Node) -> void:
 	boss.boss_defeated.connect(arena_time_manager.on_boss_defeated)
 
 
-func _load_elusion_roster() -> void:
-	if stage_profile != null:
-		_elusion_roster = StageCreatures.roster_of(stage_profile)
-	else:
-		_elusion_roster.assign(StageCreatures.roster_by_id().values())
-	if _elusion_roster.is_empty():
+func _load_roster() -> void:
+	if stage_profile == null:
+		return
+	var residents := StageCreatures.roster_of(stage_profile)
+	if residents.is_empty():
 		push_error("The monster roster is missing or empty: %s" % StageCreatures.ROSTER_PATH)
-	_balance = StageBalance.new(StageRegistry.level_of(stage_profile.id) if stage_profile != null else 1, _elusion_roster)
+	_balance = StageBalance.new(StageRegistry.level_of(stage_profile.id), residents)
+	for monster in residents:
+		if bool(monster.get("boss", false)):
+			_roster_bosses.append(monster)
+		else:
+			_roster_table.add_item(monster, int(monster.get("weight", USUAL_WEIGHT)))
 
 
-func _spawn_elusion_enemy(entities_layer: Node) -> void:
-	var eligible_profiles := _get_eligible_elusion_profiles()
-	if eligible_profiles.is_empty():
+func _spawn_roster_enemy(entities_layer: Node) -> void:
+	var monster: Variant = _roster_table.pick_item()
+	if monster == null:
 		return
-
-	var profile: Dictionary = eligible_profiles[randi_range(0, eligible_profiles.size() - 1)]
-	var enemy := ELUSION_ENEMY_SCENE.instantiate() as AnimatedEnemy
+	var enemy := ROSTER_ENEMY_SCENE.instantiate() as AnimatedEnemy
 	if enemy == null:
-		push_error("Could not instantiate the imported Elusion enemy scene.")
+		push_error("Could not instantiate the roster's enemy scene.")
 		return
-	var sprite_frames := StageCreatures.frames_for(str(profile["family"]))
-	enemy.configure_imported_profile(profile, sprite_frames, _balance)
+	enemy.configure_imported_profile(monster, StageCreatures.frames_for(str(monster["family"])), _balance)
 	entities_layer.add_child(enemy)
 	enemy.global_position = get_spawn_position()
 
-func _get_eligible_elusion_profiles() -> Array[Dictionary]:
-	var eligible_profiles: Array[Dictionary] = []
-	var hp_limit := 150.0 * pow(1.22, _arena_difficulty)
-	for profile in _elusion_roster:
-		var is_boss := bool(profile.get("boss", false))
-		if is_boss and _arena_difficulty < 24:
-			continue
-		if stage_profile == null and float(profile.get("max_hp", 0.0)) > hp_limit:
-			continue
-		eligible_profiles.append(profile)
-	return eligible_profiles
 
 func on_arena_difficulty_increased(arena_difficulty: int) -> void:
-	_arena_difficulty = arena_difficulty
 	var time_off := (.1 / 12) * arena_difficulty
 	time_off = minf(time_off, .7)
 	timer.wait_time = base_spawn_time - time_off
@@ -188,6 +183,9 @@ func on_arena_difficulty_increased(arena_difficulty: int) -> void:
 		enemy_table.add_item(orc_enemy_scene, 12)
 	if arena_difficulty == 18:
 		enemy_table.add_item(bat_enemy_scene, 10)
+	if arena_difficulty == ROSTER_BOSS_DIFFICULTY:
+		for boss in _roster_bosses:
+			_roster_table.add_item(boss, USUAL_WEIGHT)
 	if arena_difficulty == 24:
 		enemy_table.add_item(demon_enemy_scene, 8)
 	if arena_difficulty == 36:

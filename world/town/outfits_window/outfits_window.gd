@@ -4,10 +4,10 @@ extends ServiceWindow
 
 
 ## Outfits from the traveler Caio: each one is bought once with gems and can be
-## worn again at any time. They only change the colors of the clothes.
+## worn again at any time. They only change how the character looks.
 func open_outfits() -> void:
 	_open_service("Outfit", "Trajes", "Viajante Caio trouxe tecidos de todas as terras do portal",
-		"Os trajes só mudam a cor da roupa, na cidade e nas fases. Todos os jogadores online veem.", "gem")
+		"Os trajes só mudam a aparência, na cidade, nas fases e na arena. Alguns são só da sua vocação. Todos os jogadores online veem.", "gem")
 	if ApiClient.outfit_catalog.is_empty():
 		_show_only(_list, LOADING_TEXT)
 	await ApiClient.refresh_outfits()
@@ -26,8 +26,7 @@ func _fill_list() -> void:
 ## The character in the clothes, whether it is theirs, and the way to get it.
 func _outfit_card(outfit: Dictionary, worn: String) -> IconCard:
 	var key := str(outfit.get("key", ""))
-	var picture := PixelUI.make_portrait(ClassManager.current_class.portrait(), 64.0)
-	Outfits.apply(picture.get_child(0) as CanvasItem, ApiClient.outfit_catalog, key)
+	var picture := Outfits.portrait(ClassManager.current_class.id, ApiClient.outfit_catalog, key, 64.0)
 	var card := IconCard.new(picture, str(outfit.get("title", key)), PixelUI.GOLD if key == worn else PixelUI.LIGHT_TEXT)
 	card.add_text(outfit_state_text(outfit, worn), IconCard.GOOD if key == worn else PixelUI.MUTED_TEXT)
 	if key == worn:

@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = "paladin"
-texture_path = "res://entities/enemies/sprites/busharcher.png"
-texture_region = Rect2(12, 16, 36, 36)
+texture_path = "res://entities/player/sprites/paladin.png"
+texture_region = Rect2(46, 23, 76, 76)
 sprite_frames_path = "res://entities/player/animations/paladin.tres"
 max_level = 10
 experience_cost = 10
