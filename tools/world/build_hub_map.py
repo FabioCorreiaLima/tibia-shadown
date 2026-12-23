@@ -151,7 +151,7 @@ TOWNSPEOPLE = [
     {"id": "quest", "name": "Mestra Iara", "role": "quests",
      "greeting": "Tenho missões para quem tem coragem. E uma recompensa por dia para quem aparece."},
     {"id": "guard", "name": "Guarda Rui", "role": "talk",
-     "greeting": "O portal leva às terras de caça. Novas regiões abrem conforme você fica mais forte."},
+     "greeting": "Diga para onde quer caçar e eu abro o portal. Depois é só entrar nele."},
     {"id": "hunter", "name": "Caçador Davi", "role": "bestiary",
      "greeting": "Já enfrentei cada um desses chefões e voltei para contar. Quer saber com o que está lidando?"},
     {"id": "alchemist", "name": "Alquimista Nádia", "role": "shop", "merchant": "alchemy",

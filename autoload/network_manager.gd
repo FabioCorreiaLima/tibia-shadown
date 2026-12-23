@@ -19,9 +19,6 @@ signal server_error(message: String)
 signal stage_recorded(result: Dictionary)
 ## The server's gem count for this character changed.
 signal gems_updated(gems: int)
-## Someone in town is about to go through the portal (only a notice).
-signal portal_countdown(player_id: int, player_name: String, stage_id: String, seconds: float)
-signal portal_cancelled(player_id: int)
 ## The world invasion as the server sees it: {active, endsAt, invaders: [{id, x, y, hp, max}]}.
 signal raid_changed(view: Dictionary)
 signal raid_started(count: int)
@@ -106,8 +103,6 @@ var _handlers: Dictionary = {
 	"chat": _on_chat,
 	"system": _on_system,
 	"guild": _on_guild,
-	"portal_countdown": _on_portal_countdown,
-	"portal_cancel": _on_portal_cancel,
 	"stage_entered": _on_stage_entered,
 	"stage_left": _on_stage_left,
 	"stage_recorded": _on_stage_recorded,
@@ -376,19 +371,6 @@ func _log_chat(entry: Dictionary) -> void:
 
 # Portal and stages
 
-func _on_portal_countdown(message: Dictionary) -> void:
-	portal_countdown.emit(
-		int(message.get("id", 0)),
-		ServerMessages.text(message, "name"),
-		ServerMessages.text(message, "stageId", ServerMessages.KEY_LIMIT),
-		clampf(float(message.get("seconds", 3)), 0.0, ServerMessages.PORTAL_SECONDS_LIMIT)
-	)
-
-
-func _on_portal_cancel(message: Dictionary) -> void:
-	portal_cancelled.emit(int(message.get("id", 0)))
-
-
 func _on_stage_entered(message: Dictionary) -> void:
 	if _asking != "stage":
 		# The answer came too late and the player is still in town: undo it.
@@ -606,17 +588,6 @@ func send_chat(text: String, channel: String = "global") -> void:
 ## Messages of one channel, oldest first.
 func chat_lines(channel: String) -> Array:
 	return chat_log.filter(func(e: Dictionary) -> bool: return str(e.get("channel", "global")) == channel)
-
-
-## Tells the others in town that this player is about to go through the portal.
-func send_portal_countdown(stage_id: String) -> void:
-	if is_online() and in_stage.is_empty():
-		_send({"t": "portal_countdown", "stageId": stage_id.substr(0, 64)})
-
-
-func send_portal_cancel() -> void:
-	if is_online() and in_stage.is_empty():
-		_send({"t": "portal_cancel"})
 
 
 ## Asks another character in town for a ranked duel: live in the arena, or

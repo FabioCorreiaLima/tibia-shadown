@@ -55,9 +55,9 @@ func _run() -> void:
 		for s in load("res://world/stages/stage_registry.gd").all():
 			if str(s["id"]) == "dark_forest":
 				stage = s
-		town.begin_departure(stage)
+		town.choose_stage(stage)
 		await _frames(2)
-		_check(not town.is_departing(), "the portal waits until training is collected")
+		_check(not town.is_portal_open(), "the portal waits until training is collected")
 	api.set_idle_training({})
 	api.active_player = {}
 	api.token = ""

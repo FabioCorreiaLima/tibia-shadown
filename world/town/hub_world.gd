@@ -15,9 +15,7 @@ const TALK_DISTANCE := 62.0
 ## Above the town's HUD (3) and the raid banner (5).
 const WINDOW_LAYER := 6
 ## What the player can talk to right now (the "kind" key of _nearby).
-const NEARBY_DEPARTURE := "departure"
 const NEARBY_NPC := "npc"
-const NEARBY_PORTAL := "portal"
 const NEARBY_PLAYER := "player"
 
 var player: Player
@@ -57,8 +55,6 @@ func _connect_network() -> void:
 	NetworkManager.position_corrected.connect(_on_server_position)
 	NetworkManager.server_error.connect(_toast)
 	NetworkManager.chat_received.connect(_on_chat)
-	NetworkManager.portal_countdown.connect(_portal.show_remote_departure)
-	NetworkManager.portal_cancelled.connect(_portal.remove_remote_departure)
 	NetworkManager.raid_changed.connect(_raid.sync)
 	_raid.player_knocked_out.connect(func(seconds: float) -> void:
 		notice("Você caiu! De volta à luta em %d segundos." % int(seconds)))
@@ -163,8 +159,8 @@ func _build_portal() -> void:
 	_portal.position = Vector2(float(pos[0]), float(pos[1]))
 	add_child(_portal)
 	_portal.setup(player, _layout.get("portal_art", {}))
-	_portal.departed.connect(_enter_stage)
-	_portal.walked_away.connect(_toast.bind("Você se afastou do portal."))
+	_portal.entered.connect(_enter_stage)
+	_portal.found_asleep.connect(_toast.bind("O portal está fechado. Escolha a fase com o Guarda Rui, ao lado."))
 
 
 func _build_raid() -> void:
@@ -266,10 +262,6 @@ func _update_nearby() -> void:
 		return
 	_nearby = found
 	match str(_nearby.get("kind", "")):
-		NEARBY_DEPARTURE:
-			_town_hud.show_talk_button("Cancelar saída")
-		NEARBY_PORTAL:
-			_town_hud.show_talk_button("Entrar no portal")
 		NEARBY_PLAYER:
 			_town_hud.show_talk_button("Desafiar %s" % str(_nearby["name"]))
 		NEARBY_NPC:
@@ -278,15 +270,10 @@ func _update_nearby() -> void:
 			_town_hud.hide_talk_button()
 
 
-## What the talk button would do from here: a running departure comes first,
-## then the portal, the townspeople and, with nobody else around, a duel with
-## the closest character.
+## What the talk button would do from here: talk to the closest townsperson or,
+## with none around, challenge the closest character to a duel.
 func _find_nearby() -> Dictionary:
-	if _portal.is_departing():
-		return {"kind": NEARBY_DEPARTURE}
 	var here := player.global_position
-	if here.distance_to(_portal.global_position) < TALK_DISTANCE + 10.0:
-		return {"kind": NEARBY_PORTAL}
 	var npc := _npcs.closest(here, TALK_DISTANCE)
 	if not npc.is_empty():
 		return {"kind": NEARBY_NPC, "id": str(npc["id"]), "name": str(npc["name"])}
@@ -305,10 +292,6 @@ func _find_nearby() -> Dictionary:
 # ---------------------------------------------------------------- talking
 func _interact() -> void:
 	match str(_nearby.get("kind", "")):
-		NEARBY_DEPARTURE:
-			cancel_departure()
-		NEARBY_PORTAL:
-			windows.portal.open_portal()
 		NEARBY_PLAYER:
 			windows.duels.open_duel_invite(int(_nearby["id"]))
 		NEARBY_NPC:
@@ -374,40 +357,49 @@ func open_missions() -> void:
 
 
 # ---------------------------------------------------------------- departures
-## Starts the countdown above the portal. Everyone online in town sees it.
-func begin_departure(stage: Dictionary, danger: int = 0) -> void:
-	if _entering:
+## The guard opens the portal to this stage; the trip starts when the player
+## walks into it.
+func choose_stage(stage: Dictionary, danger: int = 0) -> void:
+	if _entering or not _can_leave():
 		return
+	_portal.open(stage, danger)
+	notice("Portal aberto para %s. Entre nele para partir." % str(stage["title"]))
+
+
+func is_portal_open() -> bool:
+	return _portal.is_open()
+
+
+## Says why when the player can't leave town now.
+func _can_leave() -> bool:
 	if ApiClient.is_idle_training():
 		_toast("Receba o treino parado antes de caçar.")
-		return
+		return false
 	if not NetworkManager.is_online():
 		_toast(NetworkManager.OFFLINE_TEXT)
-		return
-	_portal.begin_departure(stage, danger, _player_name())
+		return false
+	return true
 
 
-func cancel_departure() -> void:
-	_portal.cancel_departure()
-
-
-func is_departing() -> bool:
-	return _portal.is_departing()
-
-
-func _enter_stage(scene_path: String, stage_id: String, danger: int) -> void:
+func _enter_stage(trip: Dictionary) -> void:
 	if _entering:
 		return
+	if not _can_leave():
+		_portal.turn_back()
+		return
 	_entering = true
+	_let_player_walk(false)
+	await get_tree().create_timer(TownPortal.WALK_IN_SECONDS).timeout
 	# The server checks the level and starts the clock for this run.
-	var reply: Dictionary = await NetworkManager.enter_stage(stage_id, danger)
+	var reply: Dictionary = await NetworkManager.enter_stage(trip["id"], int(trip["danger"]))
 	if not bool(reply.get("ok", false)):
 		_entering = false
-		_portal.rest()
+		_let_player_walk(true)
+		_portal.turn_back()
 		_toast(str(reply.get("message", "Não foi possível entrar na fase.")))
 		return
-	ApiClient.current_danger = danger
-	ScreenTransition.transition_to_scene(scene_path)
+	ApiClient.current_danger = int(trip["danger"])
+	ScreenTransition.transition_to_scene(trip["scene"])
 
 
 ## The server put this character in a live fight.

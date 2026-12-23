@@ -150,8 +150,6 @@ export class GameWorld {
         case "leave_stage": return await this.inOrder(s, () => this.leaveStage(s));
         case "stage_result": return await this.inOrder(s, () => this.stageResult(s, message.cleared, message.kills));
         case "revive": return await this.inOrder(s, () => this.revive(s));
-        case "portal_countdown": return this.portalCountdown(s, message.stageId);
-        case "portal_cancel": return this.portalCancel(s);
         case "raid_hit": return this.raidHit(s, message.id);
         case "duel_invite": return this.duels.invite(s, message.to, message.arena);
         case "duel_answer": return await this.duels.answer(s, message.from, message.accept);
@@ -313,20 +311,6 @@ export class GameWorld {
 
   // --- Portal and stages ----------------------------------------------------
 
-  /** Tells the town that this player is about to go through the portal. */
-  private portalCountdown(s: Session, stageId: string) {
-    if (s.room !== TOWN || !s.portal.hit(this.now())) return;
-    s.departing = true;
-    this.broadcast(TOWN, { t: "portal_countdown", id: s.id, name: s.name, stageId,
-      seconds: this.rules.portal.countdownSeconds }, s.id);
-  }
-
-  private portalCancel(s: Session) {
-    if (!s.departing) return;
-    s.departing = false;
-    if (s.room === TOWN) this.broadcast(TOWN, { t: "portal_cancel", id: s.id }, s.id);
-  }
-
   /** Runs a stage message after the ones of the same character that came before it. */
   private inOrder(s: Session, work: () => Promise<void>): Promise<void> {
     const next = s.stageWork.then(work);
@@ -335,12 +319,12 @@ export class GameWorld {
   }
 
   private async enterStage(s: Session, stageId: string, danger: number) {
+    // No duel can start while the run is being opened.
+    s.departing = true;
     try {
       await this.openStage(s, stageId, danger);
-    } catch (err) {
-      // Refused: they are staying in town, free again for a duel.
-      this.portalCancel(s);
-      throw err;
+    } finally {
+      s.departing = false;
     }
   }
 
@@ -398,7 +382,6 @@ export class GameWorld {
 
   private leaveTown(s: Session, room: string) {
     this.broadcast(s.room, { t: "left", id: s.id }, s.id);
-    s.departing = false;
     s.room = room;
   }
 

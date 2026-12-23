@@ -11,7 +11,6 @@ const NOTICE_LIMIT := 160
 const GUILD_LIMIT := 20
 const REASON_LIMIT := 40
 const RAID_INVADERS_LIMIT := 40
-const PORTAL_SECONDS_LIMIT := 10.0
 
 
 ## A text field, never longer than the limit.

@@ -35,11 +35,14 @@ func _run() -> void:
 	_check(change_scene_to_file(TOWN) == OK, "town opens")
 	await _frames(6)
 	var town := current_scene
-	town.begin_departure(STAGE)
-	_check(not town.is_departing(), "the countdown doesn't start without a connection")
-	# The connection drops during the countdown.
-	town._enter_stage(STAGE["scene"], STAGE["id"], 0)
+	town.choose_stage(STAGE)
+	_check(not town.is_portal_open(), "the portal doesn't open without a connection")
+	# The connection drops with the portal already open.
+	var portal: Node2D = town.get_node("Portal")
+	portal.open(STAGE, 0)
+	town.player.global_position = portal.global_position + Vector2(0, 8)
 	await _frames(3)
+	_check(not portal.is_open() and town.player.modulate.a == 1.0, "the portal turns the player back")
 	_check(current_scene == town and not town._entering, "the player stays in town and can try again")
 	net._set_status("Reconectando...")
 	var status := town.find_child("NetStatusLabel", true, false) as Label

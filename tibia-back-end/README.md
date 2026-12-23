@@ -194,7 +194,7 @@ várias vezes por segundo, e o jogo fica ouvindo o tempo todo.
 3. O jogo manda `move` (x, y, direção, andando ou parado) até 10 vezes por
    segundo; o servidor manda `state` com os outros da cidade até 10 vezes por
    segundo, só quando alguém se mexeu, além de `joined`, `left` e `chat`.
-4. No portal, `enter_stage` pede para entrar numa fase. O servidor confere o
+4. Ao atravessar o portal, `enter_stage` pede para entrar numa fase. O servidor confere o
    nível e começa a contar o tempo. No fim, `stage_result` diz se venceu e
    quantos monstros matou, e o servidor grava a partida com o tempo que ele
    mesmo mediu (`stage_recorded`) e devolve o jogador à cidade.

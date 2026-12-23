@@ -1,7 +1,7 @@
 /**
  * The numbers the server checks the game against. They mirror the Godot
- * project: the town comes from town-map.ts, the
- * fastest walker moves 90 px/s and a dash reaches 250 px/s.
+ * project: the town comes from town-map.ts, the fastest walker moves 90 px/s
+ * and a dash reaches 250 px/s.
  */
 import { DUEL_RULES } from "../modules/duels/duel.service.js";
 import { TOWN_LAYOUT } from "./town-map.js";
@@ -24,12 +24,6 @@ export const WORLD_RULES = {
   /** Largest message accepted, in bytes. */
   maxMessageBytes: 4096,
   chat: { maxLength: 120, burst: 5, windowMs: 5_000 },
-  /**
-   * The countdown before someone goes through the town portal. Everyone in
-   * town sees it; it is only a notice, the stage is still entered and checked
-   * with enter_stage. A few per window, so it can't be used to spam the town.
-   */
-  portal: { countdownSeconds: 3, burst: 3, windowMs: 10_000 },
   /** Hits on world-invasion monsters accepted per second (extras are dropped). */
   raidHits: { burst: 3, windowMs: 1_000 },
   /** Ranked duel invites: seconds to answer, and how many invites in a window. */

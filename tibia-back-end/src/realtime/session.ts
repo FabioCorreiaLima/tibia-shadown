@@ -33,11 +33,11 @@ export interface Session extends Mover {
   missedState: boolean;
   moves: RateWindow;
   chat: RateWindow;
-  portal: RateWindow;
   raidHits: RateWindow;
   duelInvites: RateWindow;
   stageEntries: RateWindow;
   dueling: boolean;
+  /** Asked to enter a stage and waiting for it to open. */
   departing: boolean;
   guild: { id: number; name: string } | null;
   stage: { id: string; runId: string; danger: number } | null;
@@ -65,7 +65,6 @@ export function newSession(player: Player, conn: Connection, rules: WorldRules, 
     missedState: false,
     moves: new RateWindow(rules.maxMovesPerSecond, 1000),
     chat: window(rules.chat),
-    portal: window(rules.portal),
     raidHits: window(rules.raidHits),
     duelInvites: window(rules.duel),
     stageEntries: window(rules.stageEntries),

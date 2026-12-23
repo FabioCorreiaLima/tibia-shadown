@@ -105,11 +105,8 @@ describe("online world", () => {
     await start();
     const a = await online("recusa1@example.com", "Lia");
     const b = await online("recusa2@example.com", "Teo");
-    await b.sock.send({ t: "portal_countdown", stageId: "catedral_profanada" });
-    await a.sock.next("portal_countdown");
     await b.sock.send({ t: "enter_stage", stageId: "catedral_profanada", danger: 0 });
     await b.sock.next("error");
-    await a.sock.next("portal_cancel");
     await a.sock.send({ t: "duel_invite", to: b.playerId });
     expect((await b.sock.next("duel_invited")).from).toBe(a.playerId);
 
@@ -334,27 +331,6 @@ describe("online world", () => {
     await second.next("welcome");
     expect((await a.sock.next("error")).code).toBe("REPLACED");
     expect((await a.sock.closed()).code).toBe(4009);
-  });
-
-  it("shows the town who is about to go through the portal, and when they give up", async () => {
-    await start();
-    const a = await online("a@example.com", "Aldo");
-    const b = await online("b@example.com", "Bia");
-    await a.sock.next("joined");
-
-    await b.sock.send({ t: "portal_countdown", stageId: "dark_forest" });
-    const notice = await a.sock.next("portal_countdown");
-    expect(notice).toMatchObject({ id: b.playerId, name: "Bia", stageId: "dark_forest", seconds: 3 });
-
-    await b.sock.send({ t: "portal_cancel" });
-    expect((await a.sock.next("portal_cancel")).id).toBe(b.playerId);
-
-    // Only a few notices per window: the fourth one is dropped.
-    for (let i = 0; i < 3; i++) await b.sock.send({ t: "portal_countdown", stageId: "dark_forest" });
-    for (let i = 0; i < 2; i++) await a.sock.next("portal_countdown");
-    await b.sock.send({ t: "chat", text: "pronto" });
-    await a.sock.next("chat");
-    await expect(a.sock.next("portal_countdown")).rejects.toThrow("no portal_countdown");
   });
 
   it("sends guild chat only to online members of the same guild", async () => {
