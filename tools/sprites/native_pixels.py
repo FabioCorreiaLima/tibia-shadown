@@ -7,8 +7,10 @@ the colour changes most, and none strays far from the usual step.
 The result is a still for build_puppet_mobs.py: the same figures in equal cells,
 each at the bottom left of its own. The picture itself stays out of the repository.
 
-Usage: python3 tools/sprites/native_pixels.py <picture> <rows> <columns> <N> <still.png> [fine]
-("fine" for a picture whose pixels are too small for the game: N of them make one.)
+Usage: python3 tools/sprites/native_pixels.py <picture> <rows> <columns> <N> <still.png> [fine|pale]
+("fine" for a picture whose pixels are too small for the game: N of them make one.
+"pale" is the same for a drawing with bright edges and nothing violet in it: the
+magenta mixed into its glow is taken out.)
 """
 import sys
 
@@ -77,13 +79,22 @@ def native(rgb, step):
     return Image.fromarray(_without_rim(out))
 
 
-def shrunk(rgb, step):
+def _shares(rgb, pale):
+    """How much of each pixel is drawing, and the colour of that part."""
+    a = rgb.astype(float)
+    if not pale:
+        return (~_near_paper(rgb)).astype(float), a
+    paper = np.clip((np.minimum(a[..., 0], a[..., 2]) - a[..., 1]) / 255, 0, 1)
+    share = np.where(paper > 0.75, 0, 1 - paper)
+    return share, np.clip((a - paper[..., None] * (255, 0, 255)) / np.maximum(share, 0.25)[..., None], 0, 255)
+
+
+def shrunk(rgb, step, pale=False):
     """For pictures drawn too fine for the game: each square of `step` pixels
     becomes one, the average of what in it isn't paper."""
     step = round(step)
     high, wide = (n // step * step for n in rgb.shape[:2])
-    a = rgb[:high, :wide].astype(float)
-    solid = ~_near_paper(rgb[:high, :wide])
+    solid, a = _shares(rgb[:high, :wide], pale)
 
     def squares(values):
         return values.reshape(high // step, step, wide // step, step, -1).sum(axis=(1, 3))
@@ -100,7 +111,7 @@ def _near_paper(rgb):
     return is_paper(rgb) | ((np.minimum(r, b) > g * 2 + 30) & (np.abs(r - b) < 45) & (np.minimum(r, b) > 70))
 
 
-def figures(path, rows, columns, step, fine=False):
+def figures(path, rows, columns, step, kind=""):
     """The rows x columns figures of a picture, as lists of native drawings. A
     figure that crosses into its neighbour's space is still told apart."""
     rgb = np.array(Image.open(path).convert("RGB"))
@@ -115,7 +126,8 @@ def figures(path, rows, columns, step, fine=False):
         mine = owner == i
         ys, xs = np.nonzero(mine)
         area = slice(max(ys.min() - rim, 0), ys.max() + rim), slice(max(xs.min() - rim, 0), xs.max() + rim)
-        drawing = (shrunk if fine else native)(np.where(mine[area][..., None], rgb[area], (255, 0, 255)), step)
+        alone = np.where(mine[area][..., None], rgb[area], (255, 0, 255))
+        drawing = shrunk(alone, step, kind == "pale") if kind else native(alone, step)
         found.append(drawing.crop(drawing.getbbox()))
     return [found[r * columns:(r + 1) * columns] for r in range(rows)]
 
@@ -128,8 +140,8 @@ def _few_colours(sheet):
     return Image.fromarray(solid)
 
 
-def main(picture, rows, columns, step, target, fine=""):
-    drawings = figures(picture, int(rows), int(columns), float(step), fine == "fine")
+def main(picture, rows, columns, step, target, kind=""):
+    drawings = figures(picture, int(rows), int(columns), float(step), kind)
     wide = max(d.width for row in drawings for d in row)
     high = max(d.height for row in drawings for d in row)
     sheet = Image.new("RGBA", (wide * int(columns), high * int(rows)))

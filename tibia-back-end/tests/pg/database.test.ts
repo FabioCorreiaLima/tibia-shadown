@@ -466,6 +466,15 @@ describe.skipIf(!SERVER)("with a real database", () => {
     expect(spent.rows[0]!.left).toBe(5_000 + spent.rows[0]!.total);
   });
 
+  it("sells an outfit drawn for one vocation only to it", async () => {
+    const [knight, paladin] = [await newPlayer("Knight"), await newPlayer("Paladin")];
+    await setGems(knight.id, 100);
+    await setGems(paladin.id, 100);
+    const bought = await Promise.all([knight, paladin].map((p) => call(p.token, "POST", `/players/${p.id}/outfits/buy`, { outfit: "cavaleiro_sombrio" })));
+    expect(bought.map((b) => b.status)).toEqual([200, 404]);
+    expect(bought[0]!.body).toMatchObject({ worn: "cavaleiro_sombrio", gems: 20 });
+  });
+
   it("never makes the changes of one character wait on each other in a circle", async () => {
     const p = await newPlayer();
     await setGold(p.id, 50_000);

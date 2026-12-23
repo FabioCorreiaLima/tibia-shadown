@@ -217,7 +217,12 @@ func set_player_info(player_name: String, vocation_id: String, level: int) -> vo
 	hud_player.text = player_name
 	_vocation.text = "%s  •  Nível %d" % [vocation, level]
 	_experience.show_level(vocation_id, level)
-	(_portrait.get_child(0) as TextureRect).texture = ClassManager.portrait_of(vocation_id)
+	show_portrait(vocation_id)
+
+
+## The character in the outfit it wears.
+func show_portrait(vocation_id: String) -> void:
+	Outfits.paint_portrait(_portrait, vocation_id, ApiClient.outfit_catalog, ApiClient.worn_outfit)
 
 
 func set_gold(gold: int) -> void:

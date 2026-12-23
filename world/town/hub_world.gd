@@ -447,9 +447,9 @@ func _toast(message: String) -> void:
 
 ## Puts the outfits on again: this character's and everyone else's in town.
 func apply_outfits() -> void:
-	var own := player.get_node_or_null("%PlayerTexture") as CanvasItem if player != null else null
-	if own != null:
-		Outfits.apply(own, ApiClient.outfit_catalog, ApiClient.worn_outfit)
+	if player != null:
+		player.wear_outfit()
+	_town_hud.show_portrait(PlayerInventory.vocation_id())
 	_remote_players.apply_outfits()
 
 

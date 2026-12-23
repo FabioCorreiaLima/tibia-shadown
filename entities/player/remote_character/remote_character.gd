@@ -3,32 +3,29 @@ extends Node2D
 ## Another player's character as this game draws it, in town and in the arena:
 ## it walks to where the server last saw it.
 
-const FRAMES := "res://entities/player/animations/%s.tres"
 const FOLLOW_SPEED := 10.0
 
 var sprite := AnimatedSprite2D.new()
 var _animation := "idledown"
+var _vocation := ""
 
 
 ## `state` has {name, vocation, outfit, pos}, as ServerMessages.remote_player gives.
 func _init(state: Dictionary) -> void:
 	position = state.get("pos", Vector2.ZERO)
 	add_child(TownSprites.shadow(10.0))
-	var vocation := str(state.get("vocation", ""))
-	var path := FRAMES % vocation
+	_vocation = str(state.get("vocation", ""))
 	sprite.name = "Sprite"
-	sprite.sprite_frames = load(path if ResourceLoader.exists(path) else FRAMES % "knight")
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.offset = Vector2(0, -14)
-	sprite.play(_animation)
 	sprite.animation_finished.connect(_on_animation_finished)
 	add_child(sprite)
 	wear(str(state.get("outfit", "")))
-	add_child(TownSprites.name_tag(str(state.get("name", "")), TownSprites.vocation_color(vocation), -50))
+	add_child(TownSprites.name_tag(str(state.get("name", "")), TownSprites.vocation_color(_vocation), -50))
 
 
 func wear(outfit: String) -> void:
-	Outfits.apply(sprite, ApiClient.outfit_catalog, outfit)
+	Outfits.dress(sprite, sprite, _vocation, ApiClient.outfit_catalog, outfit)
 
 
 ## Called every frame with the latest place and animation ("walkright").

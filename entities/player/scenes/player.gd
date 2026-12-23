@@ -10,6 +10,7 @@ class_name Player
 @export var town_mode: bool = false
 
 @onready var player_texture: PlayerTexture = %PlayerTexture
+@onready var figure: Node2D = $Visuals/Figure
 @onready var damage_interval_timer := $DamageIntervalTimer as Timer
 @onready var health_component := $HealthComponent as HealthComponent
 @onready var mobile_controls: MobileControls = $MobileControls
@@ -71,8 +72,12 @@ func _apply_skin(player_class: PlayerClass, vocation: VocationData) -> void:
 		)
 	else:
 		player_texture.set_sprite_frames_resource(player_class.sprite_frames_path)
-	# The outfit (traje) the character wears only changes the colors.
-	Outfits.apply(player_texture, ApiClient.outfit_catalog, ApiClient.worn_outfit)
+	wear_outfit()
+
+
+## Shows the outfit (traje) the character wears.
+func wear_outfit() -> void:
+	Outfits.dress(player_texture, figure, ClassManager.current_class.id, ApiClient.outfit_catalog, ApiClient.worn_outfit)
 
 
 # Dano por contato: a regra antiga, 1 de dano a cada meio segundo enquanto um

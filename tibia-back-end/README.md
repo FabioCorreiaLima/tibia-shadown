@@ -287,6 +287,7 @@ que se roda à mão.
 | 041 | "Continuar conectado": cria `home_remembered_login`, um aparelho por linha |
 | 042 | o ataque das armas do começo, para feiticeiros e druidas terem chance nos duelos |
 | 043 | nove monstros novos (lobo, três esqueletos, mago ceifador, lich, louva-a-deus e dois dragões), onde vivem e o que cada um solta |
+| 044 | quatro trajes com desenho próprio, um do Cavaleiro e três do Paladino |
 
 ### Render com o Blueprint (recomendado)
 

@@ -39,6 +39,9 @@ class Mob:
     side ("down", "right" or "up"; left is right in the mirror) and where in the
     animation the frame is: from 0 to 1, or its number for attack and hit."""
 
+    SHEET = "entities/enemies/sprites/{0}.png"  # where the game keeps it, by name
+    FRAMES = "entities/enemies/animations/{0}.tres"
+    LOOPS = ("idle", "walk", "attack")
     SIZE = 96
     GROUND = (48, 70)  # where the feet are in the frame
     COUNT = {"idle": 6, "walk": 8, "attack": 8, "hitflash": 3}

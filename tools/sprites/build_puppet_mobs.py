@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Builds the monsters whose drawings came as a few still poses.
+"""Builds the monsters and outfits whose drawings came as a few still poses.
 
 The poses of each one are in tools/sprites/stills/<name>.png (native_pixels.py
 makes them from the picture). puppet_mobs/ has a class for each monster, which
 says how the poses follow each other and moves by hand (puppet.py) what was not
 drawn. The sheets have the same layout as the ones of build_mob_sheets.py.
 
-Usage: python3 tools/sprites/build_puppet_mobs.py [family...]
+Usage: python3 tools/sprites/build_puppet_mobs.py [name...]
 """
 import sys
 from pathlib import Path
@@ -18,13 +18,16 @@ from build_boss_frames import ROOT, grid_frames  # noqa: E402
 from puppet_mobs.dragons import BoneDragon, ShadowDragon  # noqa: E402
 from puppet_mobs.mages import LichMage, ReaperMage  # noqa: E402
 from puppet_mobs.mob import DIRS  # noqa: E402
+from puppet_mobs.outfits import CelestialArcher, HoodedArcher, ShadowKnight, SpectralArcher  # noqa: E402
 from puppet_mobs.shadow_mantis import ShadowMantis  # noqa: E402
 from puppet_mobs.shadow_wolf import ShadowWolf  # noqa: E402
 from puppet_mobs.skeletons import HornedSkeleton, SkeletonArcher, SkeletonWarrior  # noqa: E402
 
 MOBS = {"shadowwolf": ShadowWolf, "skeletonwarrior": SkeletonWarrior, "reapermage": ReaperMage,
         "bonedragon": BoneDragon, "shadowdragon": ShadowDragon,
-        "hornedskeleton": HornedSkeleton, "skeletonarcher": SkeletonArcher, "lich": LichMage, "shadowmantis": ShadowMantis}
+        "hornedskeleton": HornedSkeleton, "skeletonarcher": SkeletonArcher, "lich": LichMage, "shadowmantis": ShadowMantis,
+        "cavaleiro_sombrio": ShadowKnight, "arqueiro_espectral": SpectralArcher, "arqueiro_celeste": CelestialArcher,
+        "arqueiro_encapuzado": HoodedArcher}
 
 
 def main():
@@ -39,9 +42,11 @@ def main():
             for side, line in lines.items():
                 for i, frame in enumerate(sides[side]):
                     sheet.paste(frame, (i * size, line * size))
-            layout[anim] = (lines, len(sides["down"]), anim != "hitflash", mob.SPEED[anim])
-        sheet.save(Path(ROOT) / f"entities/enemies/sprites/{name}.png", optimize=True)
-        grid_frames(f"res://entities/enemies/animations/{name}.tres", f"res://entities/enemies/sprites/{name}.png", size, layout)
+            layout[anim] = (lines, len(sides["down"]), anim in mob.LOOPS, mob.SPEED[anim])
+        target = mob.SHEET.format(name)
+        (Path(ROOT) / target).parent.mkdir(exist_ok=True)
+        sheet.save(Path(ROOT) / target, optimize=True)
+        grid_frames("res://" + mob.FRAMES.format(name), "res://" + target, size, layout)
         print(name, sheet.size)
 
 

@@ -6,11 +6,11 @@ describe("outfits", () => {
   let app: FastifyInstance;
   afterEach(async () => app?.close());
 
-  async function character(email: string, name: string) {
+  async function character(email: string, name: string, vocationId = 2) {
     const reg = await app.inject({ method: "POST", url: "/auth/register", payload: { email, password: "senha123", name } });
     const token = reg.json().token as string;
     const created = await app.inject({
-      method: "POST", url: "/players", headers: { authorization: `Bearer ${token}` }, payload: { name, vocationId: 2 },
+      method: "POST", url: "/players", headers: { authorization: `Bearer ${token}` }, payload: { name, vocationId },
     });
     return { token, playerId: created.json().id as number };
   }
@@ -53,5 +53,25 @@ describe("outfits", () => {
     const b = await character("traje-b@example.com", "Lino");
     const other = await app.inject({ method: "POST", url: `/players/${a.playerId}/outfits/wear`, headers: { authorization: `Bearer ${b.token}` }, payload: { outfit: "aventureiro" } });
     expect(other.statusCode).toBe(403);
+  });
+
+  it("keeps the outfits drawn for one vocation to that vocation", async () => {
+    const built = await buildTestApp();
+    app = built.app;
+    const outfitsOf = async (c: { token: string; playerId: number }) =>
+      (await app.inject({ method: "GET", url: `/players/${c.playerId}/outfits`, headers: { authorization: `Bearer ${c.token}` } }))
+        .json().catalog.map((o: { key: string }) => o.key) as string[];
+    const knight = await character("traje-c@example.com", "Bruna", 1);
+    const paladin = await character("traje-d@example.com", "Caio", 3);
+    expect(await outfitsOf(knight)).toContain("cavaleiro_sombrio");
+    expect(await outfitsOf(knight)).not.toContain("arqueiro_celeste");
+    expect(await outfitsOf(paladin)).toEqual(expect.arrayContaining(["rubi", "arqueiro_encapuzado", "arqueiro_celeste", "arqueiro_espectral"]));
+    for (const action of ["buy", "wear"]) {
+      const res = await app.inject({
+        method: "POST", url: `/players/${paladin.playerId}/outfits/${action}`,
+        headers: { authorization: `Bearer ${paladin.token}` }, payload: { outfit: "cavaleiro_sombrio" },
+      });
+      expect(res.json().error).toBe("OUTFIT_NOT_FOUND");
+    }
   });
 });

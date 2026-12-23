@@ -2,7 +2,7 @@ extends SceneTree
 ## Checks outfits (trajes) in town: the traveler Caio offers them, the window
 ## lists the catalog with prices, an outfit from the server dyes this
 ## character's sprite and another player's, and the adventurer's outfit takes
-## the dye off.
+## the dye off. Some outfits change the whole drawing instead.
 ##
 ## Run: godot --headless --path . --audio-driver Dummy --script res://tests/outfit_test.gd
 ## Prints "OUTFIT_TEST_PASSED" and exits 0 on success.
@@ -12,6 +12,7 @@ const CATALOG := [
 	{"key": "aventureiro", "title": "Traje de aventureiro", "priceGems": 0, "tint": "#ffffff", "strength": 0},
 	{"key": "rubi", "title": "Traje rubi", "priceGems": 25, "tint": "#ff5a5a", "strength": 0.8},
 	{"key": "safira", "title": "Traje safira", "priceGems": 25, "tint": "#668cff", "strength": 0.8},
+	{"key": "cavaleiro_sombrio", "title": "Cavaleiro das Sombras", "priceGems": 80, "tint": "#ffffff", "strength": 0},
 ]
 
 var _failures: Array[String] = []
@@ -43,7 +44,7 @@ func _run() -> void:
 func _check_outfits(town: Node) -> void:
 	var api: Node = root.get_node("ApiClient")
 	var net: Node = root.get_node("NetworkManager")
-	var own := town.player.get_node_or_null("%PlayerTexture") as CanvasItem
+	var own := town.player.get_node_or_null("%PlayerTexture") as AnimatedSprite2D
 
 	# The server's answer: the catalog, what the character owns and wears.
 	api.set_outfits({"catalog": CATALOG, "owned": ["aventureiro", "rubi"], "worn": "rubi", "gems": 5})
@@ -62,11 +63,26 @@ func _check_outfits(town: Node) -> void:
 	if str(api.worn_outfit) != "":
 		_fail("o traje de aventureiro se guarda como vazio, veio %s" % str(api.worn_outfit))
 
+	# An outfit with its own drawing changes the animations and the size, and back.
+	var knight: SpriteFrames = own.sprite_frames
+	api.set_outfits({"worn": "cavaleiro_sombrio"})
+	await _frames(2)
+	if own.sprite_frames == knight or not own.sprite_frames.has_animation("attackup"):
+		_fail("o Cavaleiro das Sombras deveria trocar o desenho do personagem")
+	if own.get_parent().scale.x >= 1.0:
+		_fail("o traje desenhado deveria ficar do tamanho do personagem")
+	if own.sprite_frames.get_animation_loop("attackdown"):
+		_fail("o golpe do traje não pode se repetir sozinho, ou o personagem trava")
+	api.set_outfits({"worn": "aventureiro"})
+	await _frames(2)
+	if own.sprite_frames != knight or own.get_parent().scale != Vector2.ONE:
+		_fail("o traje de aventureiro deveria trazer o desenho da vocação de volta")
+
 	# Another player in town arrives dressed, and changes outfit later.
 	net.remote_players[88] = {"name": "Gil", "vocation": "druid", "level": 3, "outfit": "safira", "pos": town.player.global_position + Vector2(200, 0)}
 	net.players_changed.emit()
 	await _frames(2)
-	var other: CanvasItem = town._remote_players._remote_nodes[88].get_node("Sprite")
+	var other: AnimatedSprite2D = town._remote_players._remote_nodes[88].get_node("Sprite")
 	var other_mat := other.material as ShaderMaterial
 	if other_mat == null or Color(other_mat.get_shader_parameter("tint")).to_html(false) != "668cff":
 		_fail("o outro jogador deveria aparecer com o traje safira")
@@ -74,6 +90,15 @@ func _check_outfits(town: Node) -> void:
 	await _frames(2)
 	if other.material != null:
 		_fail("quando o outro jogador volta ao traje de aventureiro, a tinta deveria sair")
+
+	net._handle({"t": "outfit", "id": 88, "outfit": "arqueiro_celeste"})
+	await _frames(2)
+	if not str(other.sprite_frames.resource_path).contains("arqueiro_celeste"):
+		_fail("o outro jogador deveria aparecer com o desenho do traje")
+	net._handle({"t": "outfit", "id": 88, "outfit": "../../enemies/animations/lich"})
+	await _frames(2)
+	if not str(other.sprite_frames.resource_path).ends_with("druid.tres"):
+		_fail("um traje desconhecido deveria mostrar a vocação")
 
 	# The traveler Caio offers the outfits; the window shows prices and what is owned.
 	town.open_npc("traveler")
@@ -92,7 +117,7 @@ func _check_outfits(town: Node) -> void:
 	var texts: Array[String] = []
 	for entry in CATALOG:
 		texts.append(town.windows.outfits.outfit_state_text(entry, "aventureiro"))
-	if texts != ["Você está usando", "Já é seu", "À venda"]:
+	if texts != ["Você está usando", "Já é seu", "À venda", "À venda"]:
 		_fail("os textos dos trajes vieram errados: %s" % str(texts))
 	if ErrorText.of("NOT_ENOUGH_GEMS").is_empty():
 		_fail("faltou o texto para quando não há gemas")
