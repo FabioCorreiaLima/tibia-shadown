@@ -101,10 +101,34 @@ const FAMILIES := {
 		"attack_range": 170.0, "cooldown": 2.6, "sprite_y": -31.0, "speed": 32, "hit_frame": 4, "shared_shot": "fireball",
 		"projectile_scale": 1.2, "projectile_hit_radius": 12.0, "projectile_speed": 210.0, "projectile_spread": [-0.2, 0.2],
 	},
+	"frostbear": {
+		"attack_range": 44.0, "cooldown": 1.7, "sprite_y": -20.0, "sprite_scale": 0.65, "speed": 42,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"frostshaman": {
+		"attack_range": 190.0, "cooldown": 2.3, "sprite_y": -20.0, "sprite_scale": 0.65, "hit_frame": 4, "shared_shot": "ice_shard",
+		"projectile_scale": 1.0, "projectile_hit_radius": 8.0, "projectile_speed": 230.0,
+	},
+	"orcwarrior": {
+		"attack_range": 44.0, "cooldown": 1.7, "sprite_y": -20.0, "sprite_scale": 0.65, "speed": 42,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"orcarcher": {
+		"attack_range": 210.0, "cooldown": 2.2, "sprite_y": -20.0, "sprite_scale": 0.65, "hit_frame": 5,
+		"projectile_scale": 0.8, "projectile_hit_radius": 4.0, "projectile_speed": 300.0,
+	},
+	"orcshaman": {
+		"attack_range": 190.0, "cooldown": 2.3, "sprite_y": -20.0, "sprite_scale": 0.65, "hit_frame": 4, "shared_shot": "fireball",
+		"projectile_scale": 1.0, "projectile_hit_radius": 9.0, "projectile_speed": 240.0,
+	},
+	"frostrider": {
+		"attack_range": 160.0, "cooldown": 2.6, "sprite_y": -23.0, "sprite_scale": 0.75, "hit_frame": 4, "shared_shot": "ice_shard",
+		"projectile_scale": 1.4, "projectile_hit_radius": 10.0, "projectile_speed": 210.0, "projectile_spread": [-0.2, 0.2],
+	},
 }
 
 ## The families that shoot arrows.
-const ARCHERS: Array[String] = ["bushsniper", "skeletonarcher"]
+const ARCHERS: Array[String] = ["bushsniper", "skeletonarcher", "orcarcher"]
 
 static var _frames_cache: Dictionary = {}
 

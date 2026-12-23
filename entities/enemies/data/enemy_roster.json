@@ -277,6 +277,43 @@
     "boss": false
   },
   {
+    "id": "frostbear",
+    "name": "Urso Guerreiro Polar",
+    "family": "frostbear",
+    "element": 3,
+    "tint": "#FFFFFF",
+    "max_hp": 900,
+    "projectile_damage": 28,
+    "xp_reward": 330,
+    "small": false,
+    "boss": false
+  },
+  {
+    "id": "frostrider",
+    "name": "Ginete do Dragão de Gelo",
+    "family": "frostrider",
+    "element": 3,
+    "tint": "#FFFFFF",
+    "max_hp": 1700,
+    "projectile_damage": 34,
+    "xp_reward": 630,
+    "small": false,
+    "boss": false,
+    "weight": 4
+  },
+  {
+    "id": "frostshaman",
+    "name": "Urso Xamã Polar",
+    "family": "frostshaman",
+    "element": 3,
+    "tint": "#FFFFFF",
+    "max_hp": 750,
+    "projectile_damage": 26,
+    "xp_reward": 280,
+    "small": false,
+    "boss": false
+  },
+  {
     "id": "hornedskeleton",
     "name": "Esqueleto Bárbaro",
     "family": "hornedskeleton",
@@ -466,6 +503,42 @@
     "max_hp": 214,
     "projectile_damage": 13,
     "xp_reward": 74,
+    "small": false,
+    "boss": false
+  },
+  {
+    "id": "orcarcher",
+    "name": "Orc Arqueiro",
+    "family": "orcarcher",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 700,
+    "projectile_damage": 29,
+    "xp_reward": 260,
+    "small": false,
+    "boss": false
+  },
+  {
+    "id": "orcshaman",
+    "name": "Orc Xamã",
+    "family": "orcshaman",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 800,
+    "projectile_damage": 31,
+    "xp_reward": 300,
+    "small": false,
+    "boss": false
+  },
+  {
+    "id": "orcwarrior",
+    "name": "Orc Guerreiro",
+    "family": "orcwarrior",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 950,
+    "projectile_damage": 32,
+    "xp_reward": 350,
     "small": false,
     "boss": false
   },

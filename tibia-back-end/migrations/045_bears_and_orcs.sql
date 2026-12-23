@@ -1,0 +1,104 @@
+-- 045: the polar bears of the ice stages and the orcs of the ruins and the mine,
+-- where they live and what each drops. Only new rows in home_monster, home_locationmonster and
+-- home_monsterloot, by the same rules as 043.
+set local lock_timeout = '10s';
+
+-- 1. The monsters.
+insert into home_monster (game_key, name, health, attack, defense, experience_reward, race, description, status)
+select v.game_key, v.name, v.health, v.attack, null, v.experience, v.game_key, v.description, true
+  from (values
+  ('frostbear', 'Urso Guerreiro Polar', 900, 28, 330, 'O machado é de gelo e nunca derreteu na mão dele.'),
+  ('frostshaman', 'Urso Xamã Polar', 750, 26, 280, 'Conversa com a nevasca, e ela costuma responder.'),
+  ('frostrider', 'Ginete do Dragão de Gelo', 1700, 34, 630, 'Ninguém sabe qual dos dois manda. Os dois mordem.'),
+  ('orcwarrior', 'Orc Guerreiro', 950, 32, 350, 'Mastiga pedra para afiar os dentes e usa o escudo de travesseiro.'),
+  ('orcarcher', 'Orc Arqueiro', 700, 29, 260, 'Conta as flechas em voz alta e sempre erra a conta. O alvo, nunca.'),
+  ('orcshaman', 'Orc Xamã', 800, 31, 300, 'Usa o crânio do antigo xamã. Diz que ele ainda dá conselhos.')
+  ) as v(game_key, name, health, attack, experience, description)
+on conflict (game_key) where game_key is not null do nothing;
+
+-- 2. Where they live.
+insert into home_locationmonster (quantity, location_id, monster_id)
+select 1, l.id, m.id
+  from (values
+  ('ice_caverns', 'frostbear'),
+  ('ice_caverns', 'frostshaman'),
+  ('ice_caverns', 'frostrider'),
+  ('caverna_de_cristal', 'frostbear'),
+  ('caverna_de_cristal', 'frostshaman'),
+  ('caverna_de_cristal', 'frostrider'),
+  ('ancient_ruins', 'orcwarrior'),
+  ('ancient_ruins', 'orcarcher'),
+  ('ancient_ruins', 'orcshaman'),
+  ('bosque_das_ruinas', 'orcwarrior'),
+  ('bosque_das_ruinas', 'orcarcher'),
+  ('bosque_das_ruinas', 'orcshaman'),
+  ('mina_abandonada', 'orcwarrior'),
+  ('mina_abandonada', 'orcarcher'),
+  ('mina_abandonada', 'orcshaman')
+  ) as v(stage, monster)
+  join home_location l on l.game_key = v.stage
+  join home_monster m on m.game_key = v.monster
+ where not exists (select 1 from home_locationmonster x where x.location_id = l.id and x.monster_id = m.id);
+
+-- 3. What they drop.
+create temp table carries (race text, item_type text, vocation text) on commit drop;
+insert into carries values
+  ('frostbear', 'axe', null), ('frostbear', 'shield', null), ('frostbear', 'head', 'knight'), ('frostbear', 'body', 'knight'), ('frostbear', 'legs', 'knight'), ('frostbear', 'boots', 'knight'),
+  ('frostshaman', 'rod', null), ('frostshaman', 'wand', null), ('frostshaman', 'spellbook', null), ('frostshaman', 'amulet', null), ('frostshaman', 'head', 'druid'), ('frostshaman', 'body', 'druid'), ('frostshaman', 'legs', 'sorcerer'), ('frostshaman', 'boots', 'sorcerer'),
+  ('frostrider', 'axe', null), ('frostrider', 'distance', null), ('frostrider', 'ammo', null), ('frostrider', 'ring', null), ('frostrider', 'trinket', null), ('frostrider', 'head', 'paladin'), ('frostrider', 'body', 'paladin'),
+  ('orcwarrior', 'axe', null), ('orcwarrior', 'club', null), ('orcwarrior', 'shield', null), ('orcwarrior', 'head', 'knight'), ('orcwarrior', 'body', 'knight'), ('orcwarrior', 'legs', 'knight'), ('orcwarrior', 'boots', 'knight'),
+  ('orcarcher', 'distance', null), ('orcarcher', 'ammo', null), ('orcarcher', 'head', 'paladin'), ('orcarcher', 'body', 'paladin'), ('orcarcher', 'legs', 'paladin'), ('orcarcher', 'boots', 'paladin'),
+  ('orcshaman', 'wand', null), ('orcshaman', 'rod', null), ('orcshaman', 'spellbook', null), ('orcshaman', 'amulet', null), ('orcshaman', 'trinket', null), ('orcshaman', 'head', 'sorcerer'), ('orcshaman', 'body', 'sorcerer'), ('orcshaman', 'legs', 'druid'), ('orcshaman', 'boots', 'druid');
+
+create temp table carries_item (race text, game_key text) on commit drop;
+insert into carries_item values
+  ('frostbear', 'potion_health'), ('frostbear', 'torch'),
+  ('frostshaman', 'potion_mana'), ('frostshaman', 'potion_strong_mana'),
+  ('frostrider', 'potion_strong_health'), ('frostrider', 'scroll_xp'),
+  ('orcwarrior', 'potion_health'), ('orcwarrior', 'torch'),
+  ('orcarcher', 'potion_health'), ('orcarcher', 'rope'),
+  ('orcshaman', 'potion_mana'), ('orcshaman', 'potion_strong_mana');
+
+insert into home_monsterloot (
+  monster_id, item_id, drop_chance, drop_min, drop_max,
+  max_bonus_attack, max_bonus_defense, max_bonus_food_heal_amount, max_bonus_food_mana_amount, max_bonus_magic,
+  max_bonus_potion_attack_amount, max_bonus_potion_defense_amount, max_bonus_potion_effect_duration,
+  max_bonus_potion_heal_amount, max_bonus_potion_mana_amount, max_bonus_movement_speed_to_travel, max_bonus_slot,
+  bonus_attack_chance, bonus_defense_chance, bonus_food_heal_amount_chance, bonus_food_mana_amount_chance,
+  bonus_magic_chance, bonus_potion_attack_amount_chance, bonus_potion_defense_amount_chance,
+  bonus_potion_effect_duration_chance, bonus_potion_heal_amount_chance, bonus_potion_mana_amount_chance,
+  bonus_movement_speed_to_travel_chance, bonus_slot_chance, bonus_potion_magic_amount_chance,
+  bonus_potion_movement_speed_to_travel_amount_chance, max_bonus_potion_magic_amount,
+  max_bonus_potion_movement_speed_to_travel_amount)
+select m.id, i.id,
+       case i.rarity when 'common' then 50 when 'uncommon' then 25 when 'rare' then 10 when 'epic' then 3 when 'legendary' then 0.6 else 1 end,
+       1, 1,
+       0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+  from home_monster m
+  join home_item i on i.game_key is not null and i.status and i.item_type not in ('material', 'backpack')
+ where (exists (select 1 from carries_item k where k.race = m.game_key and k.game_key = i.game_key)
+     or exists (select 1 from carries c where c.race = m.game_key and c.item_type = i.item_type
+          and (c.vocation is null or coalesce(i.equipment_vocation, '') = '' or i.equipment_vocation like '%' || c.vocation || '%')))
+   and exists (
+     select 1 from home_locationmonster lm join home_location l on l.id = lm.location_id
+      where lm.monster_id = m.id and l.game_key is not null
+        and greatest(i.level_to_use, 1) between greatest(l.level_requirement, 1) - 15 and greatest(l.level_requirement, 1) + 3)
+on conflict (item_id, monster_id) do nothing;
+
+-- 4. Each must have something to drop in every stage it lives in.
+do $$
+declare
+  missing text;
+begin
+  select string_agg(l.game_key || '/' || m.game_key, ', ') into missing
+    from home_location l
+    join home_locationmonster lm on lm.location_id = l.id
+    join home_monster m on m.id = lm.monster_id and m.game_key in (select race from carries)
+   where l.game_key is not null and not exists (
+     select 1 from home_monsterloot x join home_item i on i.id = x.item_id
+      where x.monster_id = m.id
+        and greatest(i.level_to_use, 1) between greatest(l.level_requirement, 1) - 15 and greatest(l.level_requirement, 1) + 3);
+  if missing is not null then
+    raise exception '045: nothing to drop for %', missing;
+  end if;
+end $$;

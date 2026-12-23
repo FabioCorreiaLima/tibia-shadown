@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageOps
 
 from puppet import Move
-from puppet_mobs.mob import DrawnMob, Pose, wave
+from puppet_mobs.mob import Archer, DrawnMob, Pose, wave
 
 
 class Swordsman(DrawnMob):
@@ -123,11 +123,9 @@ class HornedSkeleton(Swordsman):
         return front, side, back, attack
 
 
-class SkeletonArcher(DrawnMob):
-    """Seen from the front and from behind it only leans back and lets go."""
+class SkeletonArcher(Archer):
     STILL = "skeleton_archer"
     SIZE, GROUND = 128, (64, 98)
     MIDDLE = {"down": 20.5, "right": 20.0, "up": 33.0}
     ATTACK_MIDDLE = (23.0, 20.0, 21.0, 22.0)
     WALK = (0, 1, 2, 3, 0, 1, 2, 3)
-    LUNGE = ((0, 1.0, 0), (-1, 0.98, 0), (-2, 0.97, 0), (-3, 0.96, 0), (2, 1.03, 0), (2, 1.02, 0), (1, 1.0, 0), (0, 1.0, 0))

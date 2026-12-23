@@ -15,6 +15,8 @@ class Mage(DrawnMob):
     STAFF = {}
     ORB = {}
     LIGHT_FROM = 0  # where the light starts in the last drawing of the attack
+    # Or the light whole, from the third drawing: from this x, above this height.
+    BURST = ()
     # Slide of the staff, slide of the body and whether the light shows.
     SPELL = ()
 
@@ -29,6 +31,11 @@ class Mage(DrawnMob):
 
     def _light(self, image):
         """The burst at the end of the staff, alone: what is violet, blue or almost white."""
+        if self.BURST:
+            left, height = self.BURST
+            burst = self.attack_poses[2].image
+            burst = burst.crop((left, 0, burst.width, burst.height - height))
+            return burst.crop(burst.getbbox())
         a = np.array(image)
         shines = (a[..., 2] > 140) & (a[..., 2].astype(int) > a[..., 1].astype(int) + 25)
         shines[:, :self.LIGHT_FROM] = False

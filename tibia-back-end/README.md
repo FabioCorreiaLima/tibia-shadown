@@ -288,6 +288,7 @@ que se roda à mão.
 | 042 | o ataque das armas do começo, para feiticeiros e druidas terem chance nos duelos |
 | 043 | nove monstros novos (lobo, três esqueletos, mago ceifador, lich, louva-a-deus e dois dragões), onde vivem e o que cada um solta |
 | 044 | dois trajes com desenho próprio, só do Paladino |
+| 045 | três ursos polares nas fases de gelo e três orcs nas ruínas e na mina, com o que cada um solta |
 
 ### Render com o Blueprint (recomendado)
 

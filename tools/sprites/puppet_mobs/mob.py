@@ -134,3 +134,15 @@ class DrawnMob(Mob):
     def hit(self, side, push):
         x, y = self.AWAY[side]
         return self.poses[side][0].draw(self, lean=-2.0 * push * x, by=(x * push, y * push))
+
+
+class Archer(DrawnMob):
+    """Seen from the front and from behind it only leans back and lets go."""
+    LUNGE = ((0, 1.0, 0), (-1, 0.98, 0), (-2, 0.97, 0), (-3, 0.96, 0), (2, 1.03, 0), (2, 1.02, 0), (1, 1.0, 0), (0, 1.0, 0))
+
+
+class Axeman(DrawnMob):
+    """Seen from the front and from behind it lifts the axe and lunges. Those
+    rows have the drawing with the axe up as their fourth one."""
+    LUNGE = ((-1, 0.98, 3), (-3, 0.96, 3), (-4, 0.95, 3), (0, 1.0, 3), (4, 1.06, 0), (5, 1.07, 0), (3, 1.03, 0), (1, 1.0, 0))
+    WALK = (0, 1, 2, 1, 0, 1, 2, 1)

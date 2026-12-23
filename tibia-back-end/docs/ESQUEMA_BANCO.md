@@ -262,6 +262,12 @@ mais no Inferno de Lich; as linhas delas (`quantity = 0`) ficam sem uso. Desfaze
 `arqueiro_celeste` e `arqueiro_espectral` (Paladino).
 Desfazer: `migrations/undo/044_undo.sql`.
 
+**Migração 045** (ursos polares e orcs): só linhas novas. Em `home_monster`, `frostbear`, `frostshaman`,
+`frostrider`, `orcwarrior`, `orcarcher` e `orcshaman`, 72 no total; em `home_locationmonster`, 15 linhas (os
+ursos em `ice_caverns` e `caverna_de_cristal`; os orcs em `ancient_ruins`, `bosque_das_ruinas` e
+`mina_abandonada`); em `home_monsterloot`, o que cada um solta, pelas regras da 043. Desfazer:
+`migrations/undo/045_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).

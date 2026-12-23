@@ -2,7 +2,7 @@
 their own drawing. They are drawn bigger than the 64 pixel characters:
 Outfits.DRAWN_SCALE brings them to size, and GROUND puts the feet where a 64
 pixel character has them after that."""
-from puppet_mobs.mob import DrawnMob, Pose, drawings
+from puppet_mobs.mob import Archer, Pose, drawings
 from puppet_mobs.skeletons import Swordsman
 
 
@@ -39,25 +39,23 @@ class ShadowKnight(Vocation, Swordsman):
         return front, side, [back[0], back[0], back[2], back[2]], attack
 
 
-class Archer(DrawnMob):
-    """Seen from the front and from behind it leans back and lets go."""
-    LUNGE = ((0, 1.0, 0), (-1, 0.98, 0), (-2, 0.97, 0), (-2, 0.97, 0), (2, 1.03, 0), (2, 1.02, 0), (1, 1.0, 0), (0, 1.0, 0))
+class DressedArcher(Archer):
     CRUMB = 0  # the string of the bow is drawn in dots
 
 
-class SpectralArcher(Outfit, Archer):
+class SpectralArcher(Outfit, DressedArcher):
     STILL = "spectral_archer"
     MIDDLE = {"down": 22.0, "right": 34.0, "up": 34.0}
     ATTACK_MIDDLE = (31.0, 32.0, 32.0, 32.0)
 
 
-class CelestialArcher(Outfit, Archer):
+class CelestialArcher(Outfit, DressedArcher):
     STILL = "celestial_archer"
     MIDDLE = {"down": 21.0, "right": 29.0, "up": 19.0}
     ATTACK_MIDDLE = (30.0, 30.0, 30.0, 30.0)
 
 
-class HoodedArcher(Vocation, Archer):
+class HoodedArcher(Vocation, DressedArcher):
     """Three drawings to each side: front, back, two rows to the right, left and
     a row bringing the bow up."""
     STILL = "hooded_archer"
