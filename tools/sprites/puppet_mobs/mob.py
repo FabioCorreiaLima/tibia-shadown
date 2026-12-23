@@ -43,6 +43,17 @@ def with_feet(image, other, box):
     return step
 
 
+def dyed_metal(image, dye):
+    """`image` with what is grey in another colour. The dye says, for red, green
+    and blue, the share of the light that stays and how much is added to it."""
+    a = np.array(image).astype(float)
+    light = a[..., :3].max(axis=2)
+    grey = light - a[..., :3].min(axis=2) < 0.3 * light
+    for channel, (share, lift) in enumerate(dye):
+        a[grey, channel] = np.clip(light[grey] * share + lift * (light[grey] > 40), 0, 255)
+    return Image.fromarray(a.astype(np.uint8))
+
+
 class Mob:
     """A subclass draws each frame in idle, walk, attack and hit. They get the
     side ("down", "right" or "up"; left is right in the mirror) and where in the

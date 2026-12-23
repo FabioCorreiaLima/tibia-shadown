@@ -182,4 +182,17 @@ boss("dwarf_king", "Rei Durgan", "Senhor da Fortaleza dos Anões",
      "Mandou fundir todo o ouro do tesouro para fazer a própria armadura. Desde então ninguém entra no salão sem que ele pense que é ladrão.",
      "fortaleza_dos_anoes", 16500.0, 34.0, 15.0, 240.0, 1.0, 16800.0, ["FIRE"], 1.2, ph)
 
+# Orc Chief — orc camp
+a = spell("war_axe", "Machado de Guerra", "TARGET", "PHYSICAL", 34, 1.5, 0.3, 50)
+b = spell("flying_axe", "Machado Voador", "PROJECTILE", "PHYSICAL", 23, 1.7, 1.2, 14, 330)
+c = spell("ground_stomp", "Pisada do Chefe", "AREA", "EARTH", 40, 5.5, 0.6, 140)
+d = spell("war_cry", "Grito de Guerra", "BUFF", "PHYSICAL", 0, 14.0, 4.0, 48, 300, 0, 10)
+e = spell("horde_charge", "Investida da Horda", "WAVE", "PHYSICAL", 40, 7.5, 1.0, 240)
+ph = [phase("orc_chief", 1, "Chefe da Horda", 1.0, 1.0, 1.0, [a, b]),
+      phase("orc_chief", 2, "Tambores de guerra", 0.6, 1.25, 1.15, [a, b, c, d]),
+      phase("orc_chief", 3, "Fúria vermelha", 0.3, 1.6, 1.35, [a, b, c, d, e])]
+boss("orc_chief", "Chefe Urzok", "Senhor do Acampamento Orc",
+     "Ganhou o trono no grito e nunca mais baixou a voz. Pinta a armadura de vermelho a cada batalha para ninguém saber qual sangue é dele.",
+     "acampamento_orc", 5200.0, 36.0, 9.0, 200.0, 1.2, 3600.0, [], 1.2, ph)
+
 print("wild boss data written")

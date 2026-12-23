@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyStageProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/stages/profiles/enemy_stage_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "acampamento_orc"
+title = "Acampamento Orc"
+description = "A horda: guerreiros, arqueiros e xamãs orcs, os dois orcs de fogo e os lobos de guerra."
+enemy_profile_ids = PackedStringArray("orcwarrior", "orcarcher", "orcshaman", "fireorcshaman", "fireorcknight", "shadowwolf")

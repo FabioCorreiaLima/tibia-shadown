@@ -278,6 +278,11 @@ pelas regras da 043. Desfazer: `migrations/undo/045_undo.sql`.
 `home_locationmonster`, os quatro anões, o behemoth de lava, o espírito de fogo e o chefe; em `home_monsterloot`, o que
 cada um solta nesse nível, pelas regras da 030 e da 045. Desfazer: `migrations/undo/046_undo.sql`.
 
+**Migração 047** (Acampamento Orc): só linhas novas. Em `home_location`, a fase `acampamento_orc`,
+nível 28; em `home_monster`, o chefe `orc_chief`; em `home_locationmonster`, os cinco orcs, o lobo
+sombrio e o chefe; em `home_monsterloot`, o que cada um solta nesse nível, pelas regras da 043 e da
+045. Desfazer: `migrations/undo/047_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).

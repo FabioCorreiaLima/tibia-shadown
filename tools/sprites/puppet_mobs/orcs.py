@@ -1,6 +1,6 @@
 """The orcs: with an axe, with a bow, with a staff, and the two of fire."""
 from puppet_mobs.mages import Mage
-from puppet_mobs.mob import Archer, Axeman
+from puppet_mobs.mob import Archer, Axeman, dyed_metal
 from puppet_mobs.skeletons import Swordsman
 
 
@@ -16,6 +16,17 @@ class OrcWarrior(Axeman):
     def repaired(front, side, back, attack):
         # In two side drawings the shield hides the axe.
         return [front[0], front[1], front[0], front[2]], [side[1], side[3], side[1], side[3]], [back[0], back[1], back[0], back[2]], attack
+
+
+class OrcChief(OrcWarrior):
+    """The boss of the camp: the warrior in armour painted red."""
+    SHEET = "entities/bosses/sprites/{0}.png"
+    FRAMES = "entities/bosses/animations/{0}.tres"
+    WAR_PAINT = ((0.95, 14), (0.4, 0), (0.38, 0))
+
+    @classmethod
+    def repaired(cls, *rows):
+        return super().repaired(*([dyed_metal(image, cls.WAR_PAINT) for image in row] for row in rows))
 
 
 class OrcArcher(Archer):

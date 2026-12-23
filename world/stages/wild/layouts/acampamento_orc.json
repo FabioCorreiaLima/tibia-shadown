@@ -1,0 +1,490 @@
+{
+ "id": "acampamento_orc",
+ "size": [
+  1536,
+  768
+ ],
+ "origin": [
+  -320,
+  -176
+ ],
+ "tiles": {
+  "terrains": [
+   "camp_dirt",
+   "dirt_path",
+   "palisade",
+   "palisade_top",
+   "thicket",
+   "worn_grass"
+  ],
+  "rows": [
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddee",
+   "eedccccccccccccccccccccccccccccccccdccccccccccccccccccccccccccccccdccccccccccccccccccccccccccdee",
+   "eedffffffffffffffaaaaaaaaaaaaaaaaaadaaaaaffffffffffffffffaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedfffffffffffffaaaaaaaaaaaaaaaaaaadaaaaafffffffffffffffaaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedffffffffffffaaaaaaaaaaaaaaaaaaaadaaaaaffffffffffffffaaaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedfffffffffffaaaaaaaaaaaaaaaaaaaaadaaaaafffffffffffffaaaaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedffffffffffaaaaaaaaaaaaaaaaaaaaaadaaaaaafffffffffffaaaaaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedffffffffaaaaaaaaaaaaaaaaaaaaaaaadaaaaaafffffffffaaaaaaaaaaaaaaadaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedaffffaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaafffffffaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaafffffaabbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffffabbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbfffffbbbbaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbaaaaaaadee",
+   "eedbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdee",
+   "eedbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdee",
+   "eedbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaafffffffffbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaafffffffffffbbbbbbbdee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffffffffffffbbbbaaaaaaaaaaaaaaaaaaaaafffffffffffffffffaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaafffffffffffffffffbbbbaaaaaaaaaaaaaaaaaaaaffffffffffffffffffaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaafffffffffffffffffbbbbbaaaaaaaaaaaaaaaaaaaffffffffffffffffffaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaafffffffffffffffffbbbbbaaaaaaaaaaaaaaaaaaffffffffffffffffffaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffffffffffffaabbbbaaaaaaaaaaaaaaaaaaffffffffffffffffffaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffffffffaaaabbbbaaaaaaaaaaaaaaaaaafffffffffffffffffaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffffffffaaaaaabbbbaaaaaaaaaaaaaaaaaaafffffffffffffffaaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbaaaaaaaaaaaaaaaaaaafffffffffffffaaaaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbaaaaaaaaaaaaaaaaaaaafffffffffffaaaaaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbaaaaaaaaaaaaaaaaaaaaaffffffffaaaaaaaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbaaaaaaaaaaaaaaaaaaaaaaaffffaaaaaaaaaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadee",
+   "eeccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  ]
+ },
+ "props": [
+  {
+   "name": "orc_chief_tent",
+   "x": 816,
+   "y": 206
+  },
+  {
+   "name": "orc_throne",
+   "x": 720,
+   "y": 226
+  },
+  {
+   "name": "orc_war_drum",
+   "x": 912,
+   "y": 220
+  },
+  {
+   "name": "orc_banner",
+   "x": 744,
+   "y": 200
+  },
+  {
+   "name": "orc_totem",
+   "x": 626,
+   "y": 226
+  },
+  {
+   "name": "orc_skull_pike",
+   "x": 764,
+   "y": 290
+  },
+  {
+   "name": "orc_skull_pike",
+   "x": 764,
+   "y": 440
+  },
+  {
+   "name": "orc_skull_pike",
+   "x": 764,
+   "y": 590
+  },
+  {
+   "name": "orc_campfire",
+   "x": 706,
+   "y": 300
+  },
+  {
+   "name": "orc_banner",
+   "x": 888,
+   "y": 200
+  },
+  {
+   "name": "orc_totem",
+   "x": 1006,
+   "y": 226
+  },
+  {
+   "name": "orc_skull_pike",
+   "x": 868,
+   "y": 290
+  },
+  {
+   "name": "orc_skull_pike",
+   "x": 868,
+   "y": 440
+  },
+  {
+   "name": "orc_skull_pike",
+   "x": 868,
+   "y": 590
+  },
+  {
+   "name": "orc_campfire",
+   "x": 926,
+   "y": 300
+  },
+  {
+   "name": "orc_meat_spit",
+   "x": 290,
+   "y": 250
+  },
+  {
+   "name": "orc_tent",
+   "x": 140,
+   "y": 180
+  },
+  {
+   "name": "orc_tent",
+   "x": 290,
+   "y": 150
+  },
+  {
+   "name": "orc_tent",
+   "x": 440,
+   "y": 180
+  },
+  {
+   "name": "orc_tent",
+   "x": 120,
+   "y": 310
+  },
+  {
+   "name": "orc_tent",
+   "x": 450,
+   "y": 320
+  },
+  {
+   "name": "log",
+   "x": 226,
+   "y": 284
+  },
+  {
+   "name": "log",
+   "x": 354,
+   "y": 284
+  },
+  {
+   "name": "orc_banner",
+   "x": 366,
+   "y": 160
+  },
+  {
+   "name": "orc_campfire",
+   "x": 330,
+   "y": 580
+  },
+  {
+   "name": "orc_tent",
+   "x": 180,
+   "y": 510
+  },
+  {
+   "name": "orc_tent",
+   "x": 330,
+   "y": 480
+  },
+  {
+   "name": "orc_tent",
+   "x": 480,
+   "y": 510
+  },
+  {
+   "name": "orc_tent",
+   "x": 160,
+   "y": 640
+  },
+  {
+   "name": "orc_tent",
+   "x": 490,
+   "y": 650
+  },
+  {
+   "name": "log",
+   "x": 266,
+   "y": 614
+  },
+  {
+   "name": "log",
+   "x": 394,
+   "y": 614
+  },
+  {
+   "name": "orc_banner",
+   "x": 406,
+   "y": 490
+  },
+  {
+   "name": "orc_watchtower",
+   "x": 1180,
+   "y": 180
+  },
+  {
+   "name": "orc_watchtower",
+   "x": 1420,
+   "y": 180
+  },
+  {
+   "name": "weapon_rack",
+   "x": 1250,
+   "y": 160
+  },
+  {
+   "name": "weapon_rack",
+   "x": 1330,
+   "y": 160
+  },
+  {
+   "name": "weapon_rack",
+   "x": 1140,
+   "y": 330
+  },
+  {
+   "name": "weapon_rack",
+   "x": 1450,
+   "y": 330
+  },
+  {
+   "name": "orc_barricade",
+   "x": 1200,
+   "y": 270
+  },
+  {
+   "name": "orc_barricade",
+   "x": 1390,
+   "y": 270
+  },
+  {
+   "name": "orc_barricade",
+   "x": 1296,
+   "y": 340
+  },
+  {
+   "name": "orc_war_drum",
+   "x": 1296,
+   "y": 230
+  },
+  {
+   "name": "orc_banner",
+   "x": 1240,
+   "y": 230
+  },
+  {
+   "name": "orc_banner",
+   "x": 1352,
+   "y": 230
+  },
+  {
+   "name": "orc_cage",
+   "x": 1180,
+   "y": 520
+  },
+  {
+   "name": "orc_cage",
+   "x": 1260,
+   "y": 505
+  },
+  {
+   "name": "orc_cage",
+   "x": 1340,
+   "y": 520
+  },
+  {
+   "name": "orc_meat_spit",
+   "x": 1280,
+   "y": 610
+  },
+  {
+   "name": "bones",
+   "x": 1200,
+   "y": 580
+  },
+  {
+   "name": "bones",
+   "x": 1350,
+   "y": 640
+  },
+  {
+   "name": "crate",
+   "x": 1430,
+   "y": 490
+  },
+  {
+   "name": "crate",
+   "x": 1456,
+   "y": 510
+  },
+  {
+   "name": "barrel",
+   "x": 1434,
+   "y": 540
+  },
+  {
+   "name": "barrel",
+   "x": 1460,
+   "y": 560
+  },
+  {
+   "name": "orc_tent",
+   "x": 1420,
+   "y": 680
+  },
+  {
+   "name": "orc_totem",
+   "x": 1130,
+   "y": 600
+  },
+  {
+   "name": "orc_watchtower",
+   "x": 716,
+   "y": 690
+  },
+  {
+   "name": "orc_barricade",
+   "x": 626,
+   "y": 680
+  },
+  {
+   "name": "orc_watchtower",
+   "x": 916,
+   "y": 690
+  },
+  {
+   "name": "orc_barricade",
+   "x": 1006,
+   "y": 680
+  },
+  {
+   "name": "bush",
+   "x": 1413,
+   "y": 426
+  },
+  {
+   "name": "mossy_rock",
+   "x": 308,
+   "y": 683
+  },
+  {
+   "name": "mossy_rock",
+   "x": 220,
+   "y": 419
+  },
+  {
+   "name": "bush",
+   "x": 600,
+   "y": 469
+  },
+  {
+   "name": "fern",
+   "x": 82,
+   "y": 646
+  },
+  {
+   "name": "bush",
+   "x": 1383,
+   "y": 362
+  },
+  {
+   "name": "mossy_rock",
+   "x": 109,
+   "y": 383
+  },
+  {
+   "name": "fern",
+   "x": 498,
+   "y": 422
+  },
+  {
+   "name": "mossy_rock",
+   "x": 634,
+   "y": 402
+  },
+  {
+   "name": "bush",
+   "x": 972,
+   "y": 148
+  },
+  {
+   "name": "mossy_rock",
+   "x": 114,
+   "y": 466
+  },
+  {
+   "name": "bush",
+   "x": 1008,
+   "y": 567
+  },
+  {
+   "name": "fern",
+   "x": 1013,
+   "y": 469
+  },
+  {
+   "name": "mossy_rock",
+   "x": 811,
+   "y": 370
+  },
+  {
+   "name": "fern",
+   "x": 113,
+   "y": 554
+  },
+  {
+   "name": "fern",
+   "x": 593,
+   "y": 599
+  }
+ ],
+ "walls": [
+  [
+   0,
+   0,
+   1536,
+   16
+  ],
+  [
+   0,
+   752,
+   1536,
+   16
+  ],
+  [
+   0,
+   0,
+   16,
+   768
+  ],
+  [
+   1520,
+   0,
+   16,
+   768
+  ]
+ ],
+ "tint": [
+  0.98,
+  0.9,
+  0.82
+ ],
+ "particles": "embers"
+}

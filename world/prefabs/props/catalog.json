@@ -1465,6 +1465,149 @@
    0
   ]
  },
+ "orc_banner": {
+  "size": [
+   30,
+   74
+  ],
+  "solid": [
+   6,
+   6,
+   0
+  ],
+  "sway": 0.07
+ },
+ "orc_barricade": {
+  "size": [
+   62,
+   38
+  ],
+  "solid": [
+   52,
+   10,
+   2
+  ]
+ },
+ "orc_cage": {
+  "size": [
+   52,
+   54
+  ],
+  "solid": [
+   44,
+   12,
+   2
+  ]
+ },
+ "orc_campfire": {
+  "light": [
+   1.0,
+   0.6,
+   0.25
+  ],
+  "size": [
+   40,
+   36
+  ],
+  "solid": [
+   28,
+   10,
+   2
+  ]
+ },
+ "orc_chief_tent": {
+  "size": [
+   118,
+   98
+  ],
+  "solid": [
+   100,
+   24,
+   2
+  ]
+ },
+ "orc_meat_spit": {
+  "light": [
+   1.0,
+   0.6,
+   0.25
+  ],
+  "size": [
+   56,
+   46
+  ],
+  "solid": [
+   44,
+   8,
+   2
+  ]
+ },
+ "orc_skull_pike": {
+  "size": [
+   18,
+   50
+  ],
+  "solid": [
+   6,
+   6,
+   0
+  ]
+ },
+ "orc_tent": {
+  "size": [
+   70,
+   62
+  ],
+  "solid": [
+   56,
+   16,
+   2
+  ]
+ },
+ "orc_throne": {
+  "size": [
+   64,
+   74
+  ],
+  "solid": [
+   48,
+   14,
+   2
+  ]
+ },
+ "orc_totem": {
+  "size": [
+   38,
+   86
+  ],
+  "solid": [
+   20,
+   8,
+   2
+  ]
+ },
+ "orc_war_drum": {
+  "size": [
+   44,
+   44
+  ],
+  "solid": [
+   28,
+   10,
+   2
+  ]
+ },
+ "orc_watchtower": {
+  "size": [
+   56,
+   108
+  ],
+  "solid": [
+   42,
+   14,
+   2
+  ]
+ },
  "ore_copper": {
   "size": [
    38,

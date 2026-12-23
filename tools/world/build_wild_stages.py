@@ -1,8 +1,8 @@
-"""Builds nine wild stages from the shared tiles and prefabs.
+"""Builds ten wild stages from the shared tiles and prefabs.
 
   Oásis das Dunas, Porto Naufragado, Forja Vulcânica, Bosque dos Cogumelos,
-  Cidadela Celeste, Mina Abandonada, Caverna de Cristal, Campo de Cinzas and
-  Fortaleza dos Anões.
+  Cidadela Celeste, Mina Abandonada, Caverna de Cristal, Campo de Cinzas,
+  Fortaleza dos Anões and Acampamento Orc.
 
 Each stage is a grid of terrain tiles from world/tiles/terrain_tileset.tres
 (build_tileset.py) plus prefab props from world/prefabs/props/
@@ -22,6 +22,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 import dwarf_art as dwarf  # noqa: E402
+import orc_art as orc  # noqa: E402
 import wild_art as art  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -97,6 +98,18 @@ PROP_ART = {
     "gold_pile_gems": (lambda: dwarf.gold_pile(97, True), (38, 10, 2)),
     "ale_kegs": (dwarf.ale_kegs, (50, 12, 2)),
     "feast_table": (dwarf.feast_table, (68, 14, 2)),
+    "orc_tent": (orc.tent, (56, 16, 2)),
+    "orc_chief_tent": (orc.chief_tent, (100, 24, 2)),
+    "orc_watchtower": (orc.watchtower, (42, 14, 2)),
+    "orc_banner": (orc.banner, (6, 6, 0)),
+    "orc_campfire": (orc.campfire, (28, 10, 2)),
+    "orc_meat_spit": (orc.meat_spit, (44, 8, 2)),
+    "orc_barricade": (orc.barricade, (52, 10, 2)),
+    "orc_totem": (orc.totem, (20, 8, 2)),
+    "orc_skull_pike": (orc.skull_pike, (6, 6, 0)),
+    "orc_war_drum": (orc.war_drum, (28, 10, 2)),
+    "orc_cage": (orc.cage, (44, 12, 2)),
+    "orc_throne": (orc.throne, (48, 14, 2)),
 }
 
 
@@ -452,8 +465,65 @@ def fortaleza_dos_anoes():
     return s
 
 
+def acampamento_orc():
+    """The orc camp inside its palisade: the chief to the north, the tents
+    around the fires to the west, the war yard and the cages to the east."""
+    s = Stage("acampamento_orc", "camp_dirt", 210)
+    s.fill_where("worn_grass", lambda x, y: math.sin(x / 90.0) + math.sin(y / 60.0) + math.sin((x + y) / 130.0) > 1.35)
+    s.fill_where("dirt_path", lambda x, y: abs(x - (816 + 14 * math.sin(y / 70.0))) < 34 and y > 230)
+    s.fill_where("dirt_path", lambda x, y: abs(y - (400 + 16 * math.sin(x / 110.0))) < 24)
+    for r in ((0, 0, W, 64), (0, H - 32, W, H), (0, 0, 32, H), (W - 32, 0, W, H)):
+        s.fill("thicket", *r)
+    for r in ((32, 64, W - 32, 96), (32, H - 48, W - 32, H - 32), (32, 64, 48, H - 32), (W - 48, 64, W - 32, H - 32),
+              (560, 96, 576, 208), (1056, 96, 1072, 208)):
+        s.fill("palisade_top", *r)
+    show_wall_sides(s, "palisade_top", "palisade")
+    # the chief
+    s.prop("orc_chief_tent", 816, 206)
+    s.prop("orc_throne", 720, 226)
+    s.prop("orc_war_drum", 912, 220)
+    for side in (-1, 1):
+        s.prop("orc_banner", 816 + side * 72, 200)
+        s.prop("orc_totem", 816 + side * 190, 226)
+        for k in range(3):
+            s.prop("orc_skull_pike", 816 + side * 52, 290 + k * 150)
+        s.prop("orc_campfire", 816 + side * 110, 300)
+    # the tents, in two rings around the fires
+    for cx, cy in ((290, 250), (330, 580)):
+        s.prop("orc_meat_spit" if cy < 400 else "orc_campfire", cx, cy)
+        for x, y in ((-150, -70), (0, -100), (150, -70), (-170, 60), (160, 70)):
+            s.prop("orc_tent", cx + x, cy + y)
+        s.prop("log", cx - 64, cy + 34)
+        s.prop("log", cx + 64, cy + 34)
+        s.prop("orc_banner", cx + 76, cy - 90)
+    # the war yard
+    for x, y in ((1180, 180), (1420, 180)):
+        s.prop("orc_watchtower", x, y)
+    for x, y in ((1250, 160), (1330, 160), (1140, 330), (1450, 330)):
+        s.prop("weapon_rack", x, y)
+    for x, y in ((1200, 270), (1390, 270), (1296, 340)):
+        s.prop("orc_barricade", x, y)
+    s.prop("orc_war_drum", 1296, 230)
+    s.prop("orc_banner", 1240, 230)
+    s.prop("orc_banner", 1352, 230)
+    # the cages and the stores
+    for x, y in ((1180, 520), (1260, 505), (1340, 520)):
+        s.prop("orc_cage", x, y)
+    for name, x, y in (("orc_meat_spit", 1280, 610), ("bones", 1200, 580), ("bones", 1350, 640), ("crate", 1430, 490), ("crate", 1456, 510),
+                       ("barrel", 1434, 540), ("barrel", 1460, 560), ("orc_tent", 1420, 680), ("orc_totem", 1130, 600)):
+        s.prop(name, x, y)
+    # the gate
+    for side in (-1, 1):
+        s.prop("orc_watchtower", 816 + side * 100, 690)
+        s.prop("orc_barricade", 816 + side * 190, 680)
+    s.scatter(["bush", "fern", "mossy_rock"], 16, (70, 130, W - 70, H - 70), 64)
+    s.tint = [0.98, 0.90, 0.82]
+    s.particles = "embers"
+    return s
+
+
 STAGES = [oasis_das_dunas, porto_naufragado, forja_vulcanica, bosque_dos_cogumelos, cidadela_celeste,
-          mina_abandonada, caverna_de_cristal, campo_de_cinzas, fortaleza_dos_anoes]
+          mina_abandonada, caverna_de_cristal, campo_de_cinzas, fortaleza_dos_anoes, acampamento_orc]
 
 
 def main():

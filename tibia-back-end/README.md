@@ -290,6 +290,7 @@ que se roda à mão.
 | 044 | dois trajes com desenho próprio, só do Paladino |
 | 045 | 18 monstros com desenho próprio: ursos polares, orcs, anões, elfos, a formiga gigante, o behemoth de lava e o demônio do abismo, com o que cada um solta |
 | 046 | a Fortaleza dos Anões (nível 110), o Rei Durgan e o que cada um solta lá |
+| 047 | o Acampamento Orc (nível 28), o Chefe Urzok e o que cada um solta lá |
 
 ### Render com o Blueprint (recomendado)
 

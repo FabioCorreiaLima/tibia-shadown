@@ -23,7 +23,7 @@ from puppet_mobs.horned_beasts import AbyssDemon, LavaBehemoth  # noqa: E402
 from puppet_mobs.ice_bears import FrostBear, FrostRider, FrostShaman  # noqa: E402
 from puppet_mobs.mages import LichMage, ReaperMage  # noqa: E402
 from puppet_mobs.mob import DIRS  # noqa: E402
-from puppet_mobs.orcs import FireOrcKnight, FireOrcShaman, OrcArcher, OrcShaman, OrcWarrior  # noqa: E402
+from puppet_mobs.orcs import FireOrcKnight, FireOrcShaman, OrcArcher, OrcChief, OrcShaman, OrcWarrior  # noqa: E402
 from puppet_mobs.outfits import CelestialArcher, HoodedArcher, ShadowKnight, SpectralArcher  # noqa: E402
 from puppet_mobs.shadow_mantis import ShadowMantis  # noqa: E402
 from puppet_mobs.shadow_wolf import ShadowWolf  # noqa: E402
@@ -33,7 +33,7 @@ MOBS = {"shadowwolf": ShadowWolf, "skeletonwarrior": SkeletonWarrior, "reapermag
         "bonedragon": BoneDragon, "shadowdragon": ShadowDragon,
         "hornedskeleton": HornedSkeleton, "skeletonarcher": SkeletonArcher, "lich": LichMage, "shadowmantis": ShadowMantis,
         "frostbear": FrostBear, "frostshaman": FrostShaman, "frostrider": FrostRider,
-        "orcwarrior": OrcWarrior, "orcarcher": OrcArcher, "orcshaman": OrcShaman,
+        "orcwarrior": OrcWarrior, "orcarcher": OrcArcher, "orcshaman": OrcShaman, "orc_chief": OrcChief,
         "fireorcknight": FireOrcKnight, "fireorcshaman": FireOrcShaman,
         "dwarfsoldier": DwarfSoldier, "dwarfwarrior": DwarfWarrior, "dwarfgeomancer": DwarfGeomancer, "forgedwarf": ForgeDwarf, "dwarf_king": DwarfKing,
         "lavabehemoth": LavaBehemoth, "abyssdemon": AbyssDemon,

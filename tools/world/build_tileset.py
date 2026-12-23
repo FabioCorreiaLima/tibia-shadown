@@ -24,6 +24,7 @@ import church_art as church  # noqa: E402
 import wild_art as art  # noqa: E402
 import theme_art as theme  # noqa: E402
 import dwarf_art as dwarf  # noqa: E402
+import orc_art as orc  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "world", "tiles")
@@ -240,6 +241,11 @@ TERRAINS = [
     ("dwarf_road", dwarf.paint_road, False),
     ("dwarf_rampart", dwarf.paint_rampart, True),
     ("dwarf_frieze", dwarf.paint_frieze, True),
+    ("camp_dirt", orc.paint_camp_dirt, False),
+    ("worn_grass", orc.paint_worn_grass, False),
+    ("palisade_top", orc.paint_palisade_top, True),
+    ("palisade", orc.paint_palisade, True),
+    ("thicket", orc.paint_thicket, True),
 ]
 
 
