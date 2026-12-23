@@ -11,7 +11,7 @@ Usage: python3 tools/sprites/native_pixels.py <picture> <rows> <columns> <N> <st
 ("fine" for a picture whose pixels are too small for the game: N of them make one.
 "pale" is the same for a drawing with bright edges and nothing violet in it: the
 magenta mixed into its glow is taken out. "grey" is the same as fine for a picture
-on light grey paper, the one for violet drawings.)
+on light grey paper, the one for violet and red drawings.)
 """
 import sys
 
@@ -97,8 +97,7 @@ def _without_glare(pixels):
     for _ in range(2):
         empty = np.pad(pixels[..., 3] == 0, 1, constant_values=True)
         edge = empty[:-2, 1:-1] | empty[2:, 1:-1] | empty[1:-1, :-2] | empty[1:-1, 2:]
-        pale = (pixels[..., :3].min(axis=2) > 135) & (pixels[..., 2] > pixels[..., 1])
-        pixels[edge & pale] = 0
+        pixels[edge & (pixels[..., :3].min(axis=2) > 135)] = 0
     return pixels
 
 
