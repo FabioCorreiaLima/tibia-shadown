@@ -307,7 +307,7 @@ class Stage:
         return True
 
     def prop(self, name, x, y, anywhere=False):
-        assert name in PROPS, name
+        assert name in CATALOG, name
         info = CATALOG[name]
         half = info["size"][0] / 2
         near_start = abs(x - SPAWN[0]) < 50 + half and -50 < y - SPAWN[1] < 44 + info["size"][1]

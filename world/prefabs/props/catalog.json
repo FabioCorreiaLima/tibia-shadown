@@ -2069,6 +2069,79 @@
    2
   ]
  },
+ "sunken_column": {
+  "size": [
+   56,
+   118
+  ],
+  "solid": [
+   44,
+   18,
+   6
+  ],
+  "source": "Fabio"
+ },
+ "sunken_column_broken": {
+  "size": [
+   65,
+   104
+  ],
+  "solid": [
+   44,
+   14,
+   4
+  ],
+  "source": "Fabio"
+ },
+ "sunken_column_fallen": {
+  "size": [
+   85,
+   64
+  ],
+  "solid": [
+   72,
+   20,
+   6
+  ],
+  "source": "Fabio"
+ },
+ "sunken_king": {
+  "size": [
+   69,
+   125
+  ],
+  "solid": [
+   62,
+   20,
+   4
+  ],
+  "source": "Fabio"
+ },
+ "sunken_pearl": {
+  "light": [
+   1.0,
+   0.74,
+   0.36
+  ],
+  "size": [
+   15,
+   62
+  ],
+  "solid": null,
+  "source": "Fabio"
+ },
+ "sunken_pillar": {
+  "size": [
+   57,
+   116
+  ],
+  "solid": [
+   44,
+   18,
+   6
+  ],
+  "source": "Fabio"
+ },
  "support_beam": {
   "size": [
    40,
