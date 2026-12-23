@@ -31,6 +31,11 @@ func sync_remote_nodes() -> void:
 		_remote_nodes[id] = avatar
 
 
+## O avatar deste jogador, ou null se ele não está aqui.
+func figure(id: int) -> RemoteCharacter:
+	return _remote_nodes.get(id)
+
+
 ## Atualiza posições e animações dos avatares remotos.
 ## Chamado pelo hub_world no _process(delta).
 func update_remote_nodes(delta: float) -> void:

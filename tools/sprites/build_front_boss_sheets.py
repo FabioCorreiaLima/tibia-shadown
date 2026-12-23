@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Builds the sheets of the bosses that are only drawn facing the viewer.
+"""Builds the sheet of the Ice King, only drawn facing the viewer, and saves the
+sheets of build_bent_bosses.py, which are laid out the same way.
 
-The pictures (made by Fabio on GPT) are much bigger than the game's art; here
-each figure is brought to the size of a boss and stood on one ground line. One
-row for each animation: idle, walk, attack and death. The pictures themselves
-stay out of the repository; build_boss_frames.py says which boss uses which.
+The picture (made by Fabio on GPT) is much bigger than the game's art; here the
+figure is brought to the size of a boss and stood on one ground line. One row for
+each animation: idle, walk, attack and death. The picture itself stays out of the
+repository; build_boss_frames.py says which boss uses which sheet.
 
-Usage: python3 tools/sprites/build_front_boss_sheets.py <pictures dir>
-       (<name>.webp for each of GRIDS, and ice_king.png)
+Usage: python3 tools/sprites/build_front_boss_sheets.py <pictures dir>  (ice_king.png)
 """
 import sys
 from pathlib import Path
@@ -21,12 +21,7 @@ from build_boss_frames import ROOT, row_frames  # noqa: E402
 
 CELL = 192
 GROUND = 168
-HEIGHT = 112  # of the standing figure
 KING_HEIGHT = 128  # with the staff above his head
-# Pictures in a grid of 11 x 6: idle, walk, attack, cast, hit and death.
-GRIDS = ("teal_king", "violet_lord", "ice_angel", "crimson_demon")
-COLUMNS, LINES = 11, 6
-GRID_ROWS = {"idle": (0, 6), "walk": (1, 6), "attack": (2, 7), "death": (5, 10)}
 SPEED = {"idle": 7.0, "walk": 8.0, "attack": 12.0, "death": 9.0}
 # The Ice King's walk is drawn too small to use: it glides in its idle pose.
 KING = {"idle": ((34, 215), ((8, 155), (168, 308), (318, 462), (466, 606))),
@@ -44,18 +39,6 @@ def on_cell(figure, scale, middle, feet, soft=False):
     cell = Image.new("RGBA", (CELL, CELL))
     cell.paste(small, (round(CELL / 2 - middle * scale), round(GROUND - feet * scale)))
     return cell
-
-
-def grid_boss(path):
-    sheet = Image.open(path).convert("RGBA")
-    wide, high = sheet.width // COLUMNS, sheet.height // LINES
-
-    def drawing(row, column):
-        return sheet.crop((column * wide, row * high, (column + 1) * wide, (row + 1) * high))
-    left, top, right, bottom = drawing(0, 0).getbbox()
-    scale = HEIGHT / (bottom - top)
-    return {anim: [on_cell(drawing(row, i), scale, wide / 2, bottom, anim == "death") for i in range(count)]
-            for anim, (row, count) in GRID_ROWS.items()}
 
 
 def king_boss(path):
@@ -94,8 +77,6 @@ def save(name, rows):
 
 
 def main(pictures):
-    for name in GRIDS:
-        save(name, grid_boss(Path(pictures) / f"{name}.webp"))
     save("ice_king", king_boss(Path(pictures) / "ice_king.png"))
 
 

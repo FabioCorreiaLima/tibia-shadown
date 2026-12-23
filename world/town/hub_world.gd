@@ -173,6 +173,10 @@ func _build_raid() -> void:
 	_raid.name = "RaidLayer"
 	add_child(_raid)
 	_raid.setup(player, _training, _town_hud.raid_banner)
+	var blows := RaidBlows.new()
+	blows.name = "RaidBlows"
+	add_child(blows)
+	blows.setup(_remote_players, _raid.invader)
 
 
 func _build_training() -> void:

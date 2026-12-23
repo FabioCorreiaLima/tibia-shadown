@@ -63,7 +63,8 @@ Para gerar a arte de novo, rode na raiz do projeto:
 - `python3 tools/sprites/build_boss_frames.py` (aparência dos chefões; rode depois dos scripts de dados)
 - `python3 tools/items/build_items_from_sheet.py` (itens e lojas)
 - `python3 tools/sprites/build_mob_sheets.py <pasta das imagens> <pasta dos pacotes>` (cultistas, vampiros, magos e três chefões, nas quatro direções)
-- `python3 tools/sprites/build_front_boss_sheets.py <pasta das imagens>` (os cinco chefões desenhados só de frente; rode antes de `build_boss_frames.py`)
+- `python3 tools/sprites/build_bent_bosses.py` (os quatro chefões que vieram num desenho só: capa, asas, pés e arma dobram a partir dele; rode antes de `build_boss_frames.py`)
+- `python3 tools/sprites/build_front_boss_sheets.py <pasta das imagens>` (o Rei do Gelo, desenhado só de frente; rode antes de `build_boss_frames.py`)
 - `python3 tools/sprites/build_puppet_mobs.py` (lobo, esqueletos, magos, louva-a-deus, dragões, ursos polares, orcs, anões, elfos, formiga gigante, feras de chifres, slimes, golens, chacais, o povo do mar, os chefes com desenho próprio, o Cavaleiro, o Paladino e os trajes desenhados). Os desenhos ficam em `tools/sprites/stills/`, feitos da imagem recebida por `python3 tools/sprites/native_pixels.py`; cada monstro tem sua classe em `tools/sprites/puppet_mobs/`, que diz a ordem dos desenhos e anima o que não veio pronto
 - `python3 tools/sprites/build_effect_sheets.py <pasta dos pacotes>` (efeitos das magias)
 - `python3 tools/world/build_pack_stages.py <pasta dos pacotes>` (Bosque das Ruínas, Templo em Ruínas, Terra dos Mortos e Terra Amaldiçoada; depois rode `build_stage_previews.gd`)
@@ -644,7 +645,7 @@ O Behemoth Abissal tem desenho próprio, feito pelo Fabio
 (`tools/sprites/build_behemoth_sheet.py` tira o fundo e monta a folha; a morte é
 um efeito, porque não há desenho dela). Colosso Glacial, Rei Ossário, Gárgula do
 Campanário, Cavaleiro do Vitral e Arcebispo Profano também têm desenho próprio, só de
-frente (`tools/sprites/build_front_boss_sheets.py`). Rei Durgan, Chefe Urzok, Golem de Minério,
+frente (`tools/sprites/build_bent_bosses.py` e `build_front_boss_sheets.py`). Rei Durgan, Chefe Urzok, Golem de Minério,
 Estátua Desperta, Matriarca dos Espinhos, Ancião do Bosque, Senhor da Tempestade, Titã de Fogo e Gelo e Rei Afogado têm
 desenho de todos os lados (`tools/sprites/build_puppet_mobs.py`). A `game_key` de um chefe nunca muda, mesmo
 quando o nome muda. Os outros usam cada um um monstro que já veio com o
@@ -723,6 +724,9 @@ volta à cidade e pode entrar de novo enquanto o chefe estiver de pé.
 | `tibia-back-end/src/realtime/raid-arena.ts` | O chefe: mapa, vida (cresce com cada um que entra) e passos (`RAID_ARENA_RULES`). |
 | `tibia-back-end/src/realtime/raid-hall.ts` | Liga os dois aos jogadores: portal, entrada, saída, avisos e pagamento. |
 | `world/raid_arena/raid_arena.gd` | A cena. O chefe é o `RaidBoss` de `world/town/raid_boss/`, com o desenho, as fases e os ataques dele. |
+
+Na praça e na arena, os golpes dos outros aparecem (`world/town/raid_blows/`): a cada passo o
+servidor manda quem acertou quem (`raid_blows`), e o jogo desenha o ataque básico da vocação.
 
 O ouro é de quem ajudou em qualquer parte; as gemas, só de quem feriu o chefe.
 

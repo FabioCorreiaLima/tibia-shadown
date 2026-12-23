@@ -16,6 +16,7 @@ var boss := RaidBoss.new()
 var hud := RaidArenaHud.new()
 var _map := RaidArenaMap.new()
 var _others := RemotePlayers.new()
+var _blows := RaidBlows.new()
 var _send_in := 0.0
 ## Falling, walking out or the end of the invasion: nobody fights any more.
 var _over := false
@@ -85,7 +86,15 @@ func _add_boss(opened: Dictionary) -> bool:
 	add_child(hud)
 	hud.setup(boss.boss_data.display_name, opened["endsAt"])
 	hud.left.connect(_leave)
+	_blows.name = "RaidBlows"
+	add_child(_blows)
+	_blows.setup(_others, _target)
 	return true
+
+
+## What a blow of the others lands on.
+func _target(id: int) -> RaidBoss:
+	return boss if id == boss.invader_id and not _over else null
 
 
 func _connect_network() -> void:

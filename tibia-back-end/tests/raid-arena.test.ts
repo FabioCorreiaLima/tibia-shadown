@@ -94,6 +94,14 @@ describe("the arena of the invasion's boss", () => {
     pass(100);
     expect(a.last("raid_boss")?.max).toBe(2 * alone);
 
+    // Each one sees the blows of the others, once.
+    await a.say({ t: "raid_hit", id: entered.id });
+    pass(100);
+    expect(b.last("raid_blows")?.blows).toEqual([[1, entered.id]]);
+    const seen = b.got.length;
+    pass(100);
+    expect(b.got.slice(seen).some((m) => m.t === "raid_blows")).toBe(false);
+
     // Falling sends to town; the way back costs nothing and adds no life.
     await b.say({ t: "raid_arena_leave" });
     expect(b.last("stage_left")?.room).toBe("town");

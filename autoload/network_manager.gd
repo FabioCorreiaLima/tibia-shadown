@@ -28,6 +28,8 @@ signal raid_rewarded(gold: int, gems: int, gear: Dictionary)
 signal raid_boss_changed(state: Dictionary)
 ## The connection fell in there.
 signal raid_arena_lost
+## Hits of everyone in the room on the invasion: [{by, on}], the player and the monster.
+signal raid_blows_seen(blows: Array[Dictionary])
 ## Ranked duels: an invite came in, ours went out, an answer or a result arrived.
 signal duel_invited(from_id: int, from_name: String, level: int, seconds: float, live: bool)
 signal duel_sent(to_id: int, to_name: String)
@@ -121,6 +123,7 @@ var _handlers: Dictionary = {
 	"raid_reward": _on_raid_reward,
 	"raid_arena_entered": _on_raid_arena_entered,
 	"raid_boss": _on_raid_boss,
+	"raid_blows": _on_raid_blows,
 	"duel_invited": _on_duel_invited,
 	"duel_sent": _on_duel_sent,
 	"duel_declined": _on_duel_declined,
@@ -466,6 +469,10 @@ func _on_raid_arena_entered(message: Dictionary) -> void:
 func _on_raid_boss(message: Dictionary) -> void:
 	if not raid_arena.is_empty():
 		raid_boss_changed.emit(ServerMessages.raid_life(message))
+
+
+func _on_raid_blows(message: Dictionary) -> void:
+	raid_blows_seen.emit(ServerMessages.raid_blows(message))
 
 
 func _set_raid(view: Dictionary) -> void:
