@@ -263,9 +263,10 @@ mais no Inferno de Lich; as linhas delas (`quantity = 0`) ficam sem uso. Desfaze
 Desfazer: `migrations/undo/044_undo.sql`.
 
 **Migração 045** (ursos polares e orcs): só linhas novas. Em `home_monster`, `frostbear`, `frostshaman`,
-`frostrider`, `orcwarrior`, `orcarcher` e `orcshaman`, 72 no total; em `home_locationmonster`, 15 linhas (os
+`frostrider`, `orcwarrior`, `orcarcher`, `orcshaman`, `fireorcknight` e
+`fireorcshaman`, 74 no total; em `home_locationmonster`, 19 linhas (os
 ursos em `ice_caverns` e `caverna_de_cristal`; os orcs em `ancient_ruins`, `bosque_das_ruinas` e
-`mina_abandonada`); em `home_monsterloot`, o que cada um solta, pelas regras da 043. Desfazer:
+`mina_abandonada`; os de fogo em `forja_vulcanica` e `campo_de_cinzas`); em `home_monsterloot`, o que cada um solta, pelas regras da 043. Desfazer:
 `migrations/undo/045_undo.sql`.
 
 ## Como ler

@@ -121,6 +121,14 @@ const FAMILIES := {
 		"attack_range": 190.0, "cooldown": 2.3, "sprite_y": -20.0, "sprite_scale": 0.65, "hit_frame": 4, "shared_shot": "fireball",
 		"projectile_scale": 1.0, "projectile_hit_radius": 9.0, "projectile_speed": 240.0,
 	},
+	"fireorcknight": {
+		"attack_range": 46.0, "cooldown": 1.7, "sprite_y": -20.0, "sprite_scale": 0.62, "speed": 42,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"fireorcshaman": {
+		"attack_range": 190.0, "cooldown": 2.4, "sprite_y": -20.0, "sprite_scale": 0.62, "hit_frame": 4, "shared_shot": "fireball",
+		"projectile_scale": 1.0, "projectile_hit_radius": 9.0, "projectile_speed": 240.0, "projectile_spread": [-0.2, 0.2],
+	},
 	"frostrider": {
 		"attack_range": 160.0, "cooldown": 2.6, "sprite_y": -23.0, "sprite_scale": 0.75, "hit_frame": 4, "shared_shot": "ice_shard",
 		"projectile_scale": 1.4, "projectile_hit_radius": 10.0, "projectile_speed": 210.0, "projectile_spread": [-0.2, 0.2],

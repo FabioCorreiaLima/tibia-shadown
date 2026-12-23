@@ -1,4 +1,4 @@
--- 045: the polar bears of the ice stages and the orcs of the ruins and the mine,
+-- 045: the polar bears of the ice stages and the orcs of the ruins, mine and fire,
 -- where they live and what each drops. Only new rows in home_monster, home_locationmonster and
 -- home_monsterloot, by the same rules as 043.
 set local lock_timeout = '10s';
@@ -12,7 +12,9 @@ select v.game_key, v.name, v.health, v.attack, null, v.experience, v.game_key, v
   ('frostrider', 'Ginete do Dragão de Gelo', 1700, 34, 630, 'Ninguém sabe qual dos dois manda. Os dois mordem.'),
   ('orcwarrior', 'Orc Guerreiro', 950, 32, 350, 'Mastiga pedra para afiar os dentes e usa o escudo de travesseiro.'),
   ('orcarcher', 'Orc Arqueiro', 700, 29, 260, 'Conta as flechas em voz alta e sempre erra a conta. O alvo, nunca.'),
-  ('orcshaman', 'Orc Xamã', 800, 31, 300, 'Usa o crânio do antigo xamã. Diz que ele ainda dá conselhos.')
+  ('orcshaman', 'Orc Xamã', 800, 31, 300, 'Usa o crânio do antigo xamã. Diz que ele ainda dá conselhos.'),
+  ('fireorcknight', 'Orc Cavaleiro de Fogo', 1700, 46, 630, 'A armadura saiu da forja e ele nunca deixou esfriar.'),
+  ('fireorcshaman', 'Orc Xamã de Fogo', 1400, 44, 520, 'Guarda brasas no cinto para o caso de o vulcão apagar.')
   ) as v(game_key, name, health, attack, experience, description)
 on conflict (game_key) where game_key is not null do nothing;
 
@@ -34,7 +36,11 @@ select 1, l.id, m.id
   ('bosque_das_ruinas', 'orcshaman'),
   ('mina_abandonada', 'orcwarrior'),
   ('mina_abandonada', 'orcarcher'),
-  ('mina_abandonada', 'orcshaman')
+  ('mina_abandonada', 'orcshaman'),
+  ('forja_vulcanica', 'fireorcknight'),
+  ('forja_vulcanica', 'fireorcshaman'),
+  ('campo_de_cinzas', 'fireorcknight'),
+  ('campo_de_cinzas', 'fireorcshaman')
   ) as v(stage, monster)
   join home_location l on l.game_key = v.stage
   join home_monster m on m.game_key = v.monster
@@ -48,7 +54,9 @@ insert into carries values
   ('frostrider', 'axe', null), ('frostrider', 'distance', null), ('frostrider', 'ammo', null), ('frostrider', 'ring', null), ('frostrider', 'trinket', null), ('frostrider', 'head', 'paladin'), ('frostrider', 'body', 'paladin'),
   ('orcwarrior', 'axe', null), ('orcwarrior', 'club', null), ('orcwarrior', 'shield', null), ('orcwarrior', 'head', 'knight'), ('orcwarrior', 'body', 'knight'), ('orcwarrior', 'legs', 'knight'), ('orcwarrior', 'boots', 'knight'),
   ('orcarcher', 'distance', null), ('orcarcher', 'ammo', null), ('orcarcher', 'head', 'paladin'), ('orcarcher', 'body', 'paladin'), ('orcarcher', 'legs', 'paladin'), ('orcarcher', 'boots', 'paladin'),
-  ('orcshaman', 'wand', null), ('orcshaman', 'rod', null), ('orcshaman', 'spellbook', null), ('orcshaman', 'amulet', null), ('orcshaman', 'trinket', null), ('orcshaman', 'head', 'sorcerer'), ('orcshaman', 'body', 'sorcerer'), ('orcshaman', 'legs', 'druid'), ('orcshaman', 'boots', 'druid');
+  ('orcshaman', 'wand', null), ('orcshaman', 'rod', null), ('orcshaman', 'spellbook', null), ('orcshaman', 'amulet', null), ('orcshaman', 'trinket', null), ('orcshaman', 'head', 'sorcerer'), ('orcshaman', 'body', 'sorcerer'), ('orcshaman', 'legs', 'druid'), ('orcshaman', 'boots', 'druid'),
+  ('fireorcknight', 'sword', null), ('fireorcknight', 'shield', null), ('fireorcknight', 'ring', null), ('fireorcknight', 'head', 'knight'), ('fireorcknight', 'body', 'knight'), ('fireorcknight', 'legs', 'knight'), ('fireorcknight', 'boots', 'knight'),
+  ('fireorcshaman', 'wand', null), ('fireorcshaman', 'rod', null), ('fireorcshaman', 'spellbook', null), ('fireorcshaman', 'amulet', null), ('fireorcshaman', 'trinket', null), ('fireorcshaman', 'head', 'sorcerer'), ('fireorcshaman', 'body', 'druid'), ('fireorcshaman', 'legs', 'sorcerer'), ('fireorcshaman', 'boots', 'druid');
 
 create temp table carries_item (race text, game_key text) on commit drop;
 insert into carries_item values
@@ -57,7 +65,9 @@ insert into carries_item values
   ('frostrider', 'potion_strong_health'), ('frostrider', 'scroll_xp'),
   ('orcwarrior', 'potion_health'), ('orcwarrior', 'torch'),
   ('orcarcher', 'potion_health'), ('orcarcher', 'rope'),
-  ('orcshaman', 'potion_mana'), ('orcshaman', 'potion_strong_mana');
+  ('orcshaman', 'potion_mana'), ('orcshaman', 'potion_strong_mana'),
+  ('fireorcknight', 'potion_strong_health'), ('fireorcknight', 'torch'),
+  ('fireorcshaman', 'potion_strong_mana'), ('fireorcshaman', 'scroll_xp');
 
 insert into home_monsterloot (
   monster_id, item_id, drop_chance, drop_min, drop_max,

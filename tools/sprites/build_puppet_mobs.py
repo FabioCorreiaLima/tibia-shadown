@@ -19,7 +19,7 @@ from puppet_mobs.dragons import BoneDragon, ShadowDragon  # noqa: E402
 from puppet_mobs.ice_bears import FrostBear, FrostRider, FrostShaman  # noqa: E402
 from puppet_mobs.mages import LichMage, ReaperMage  # noqa: E402
 from puppet_mobs.mob import DIRS  # noqa: E402
-from puppet_mobs.orcs import OrcArcher, OrcShaman, OrcWarrior  # noqa: E402
+from puppet_mobs.orcs import FireOrcKnight, FireOrcShaman, OrcArcher, OrcShaman, OrcWarrior  # noqa: E402
 from puppet_mobs.outfits import CelestialArcher, HoodedArcher, ShadowKnight, SpectralArcher  # noqa: E402
 from puppet_mobs.shadow_mantis import ShadowMantis  # noqa: E402
 from puppet_mobs.shadow_wolf import ShadowWolf  # noqa: E402
@@ -30,6 +30,7 @@ MOBS = {"shadowwolf": ShadowWolf, "skeletonwarrior": SkeletonWarrior, "reapermag
         "hornedskeleton": HornedSkeleton, "skeletonarcher": SkeletonArcher, "lich": LichMage, "shadowmantis": ShadowMantis,
         "frostbear": FrostBear, "frostshaman": FrostShaman, "frostrider": FrostRider,
         "orcwarrior": OrcWarrior, "orcarcher": OrcArcher, "orcshaman": OrcShaman,
+        "fireorcknight": FireOrcKnight, "fireorcshaman": FireOrcShaman,
         "knight": ShadowKnight, "paladin": HoodedArcher,
         "arqueiro_espectral": SpectralArcher, "arqueiro_celeste": CelestialArcher}
 

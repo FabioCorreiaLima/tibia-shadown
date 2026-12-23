@@ -265,6 +265,30 @@
     "boss": false
   },
   {
+    "id": "fireorcknight",
+    "name": "Orc Cavaleiro de Fogo",
+    "family": "fireorcknight",
+    "element": 6,
+    "tint": "#FFFFFF",
+    "max_hp": 1700,
+    "projectile_damage": 46,
+    "xp_reward": 630,
+    "small": false,
+    "boss": false
+  },
+  {
+    "id": "fireorcshaman",
+    "name": "Orc Xamã de Fogo",
+    "family": "fireorcshaman",
+    "element": 6,
+    "tint": "#FFFFFF",
+    "max_hp": 1400,
+    "projectile_damage": 44,
+    "xp_reward": 520,
+    "small": false,
+    "boss": false
+  },
+  {
     "id": "firesprite",
     "name": "Espírito de Fogo",
     "family": "firesprite",
