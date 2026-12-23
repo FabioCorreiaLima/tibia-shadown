@@ -16,59 +16,139 @@
    "y": 212
   },
   {
-   "name": "sunken_column",
-   "x": 1090,
-   "y": 250
+   "name": "sunken_altar",
+   "x": 1200,
+   "y": 272
+  },
+  {
+   "name": "sunken_brazier",
+   "x": 1130,
+   "y": 262
+  },
+  {
+   "name": "sunken_brazier",
+   "x": 1270,
+   "y": 262
   },
   {
    "name": "sunken_column",
-   "x": 1310,
-   "y": 250
-  },
-  {
-   "name": "sunken_column",
-   "x": 500,
-   "y": 330
-  },
-  {
-   "name": "sunken_column",
-   "x": 766,
-   "y": 330
-  },
-  {
-   "name": "sunken_column_broken",
-   "x": 500,
-   "y": 480
-  },
-  {
-   "name": "sunken_column",
-   "x": 766,
-   "y": 480
-  },
-  {
-   "name": "sunken_column_fallen",
-   "x": 210,
+   "x": 1060,
    "y": 270
   },
   {
-   "name": "sunken_pillar",
-   "x": 120,
-   "y": 350
+   "name": "sunken_column",
+   "x": 1340,
+   "y": 270
   },
   {
    "name": "sunken_column_broken",
-   "x": 1070,
-   "y": 400
+   "x": 1060,
+   "y": 410
   },
   {
    "name": "sunken_column",
-   "x": 1330,
-   "y": 400
+   "x": 1340,
+   "y": 410
+  },
+  {
+   "name": "sunken_clam_open",
+   "x": 1410,
+   "y": 330
+  },
+  {
+   "name": "sunken_seahorse",
+   "x": 1000,
+   "y": 270
+  },
+  {
+   "name": "sunken_seahorse",
+   "x": 1420,
+   "y": 250
+  },
+  {
+   "name": "sunken_crystals",
+   "x": 1290,
+   "y": 440
+  },
+  {
+   "name": "sunken_column",
+   "x": 500,
+   "y": 330
+  },
+  {
+   "name": "sunken_column",
+   "x": 766,
+   "y": 330
+  },
+  {
+   "name": "sunken_column_broken",
+   "x": 500,
+   "y": 480
+  },
+  {
+   "name": "sunken_column",
+   "x": 766,
+   "y": 480
+  },
+  {
+   "name": "sunken_clam_open",
+   "x": 633,
+   "y": 290
+  },
+  {
+   "name": "sunken_brazier",
+   "x": 566,
+   "y": 288
+  },
+  {
+   "name": "sunken_brazier",
+   "x": 700,
+   "y": 288
+  },
+  {
+   "name": "sunken_chest",
+   "x": 206,
+   "y": 240
   },
   {
    "name": "sunken_column_fallen",
-   "x": 180,
+   "x": 270,
+   "y": 262
+  },
+  {
+   "name": "sunken_pillar",
+   "x": 108,
+   "y": 340
+  },
+  {
+   "name": "sunken_amphora",
+   "x": 150,
+   "y": 236
+  },
+  {
+   "name": "sunken_amphora",
+   "x": 126,
+   "y": 246
+  },
+  {
+   "name": "sunken_column_fallen",
+   "x": 176,
    "y": 664
+  },
+  {
+   "name": "sunken_anchor",
+   "x": 340,
+   "y": 612
+  },
+  {
+   "name": "sunken_crystals",
+   "x": 110,
+   "y": 640
+  },
+  {
+   "name": "sunken_rocks",
+   "x": 380,
+   "y": 690
   },
   {
    "name": "sunken_column_broken",
@@ -76,8 +156,28 @@
    "y": 672
   },
   {
-   "name": "sunken_column_fallen",
-   "x": 1100,
+   "name": "sunken_seahorse",
+   "x": 1010,
+   "y": 612
+  },
+  {
+   "name": "sunken_clam",
+   "x": 1090,
+   "y": 680
+  },
+  {
+   "name": "sunken_anchor",
+   "x": 1150,
+   "y": 640
+  },
+  {
+   "name": "sunken_bubbles",
+   "x": 720,
+   "y": 650
+  },
+  {
+   "name": "sunken_bubbles",
+   "x": 540,
    "y": 680
   },
   {
@@ -159,6 +259,126 @@
    "name": "sunken_pearl",
    "x": 1050,
    "y": 585
+  },
+  {
+   "name": "sunken_seaweed",
+   "x": 422,
+   "y": 412
+  },
+  {
+   "name": "sunken_seaweed",
+   "x": 287,
+   "y": 398
+  },
+  {
+   "name": "sunken_fish_bones",
+   "x": 624,
+   "y": 685
+  },
+  {
+   "name": "sunken_seaweed",
+   "x": 621,
+   "y": 524
+  },
+  {
+   "name": "sunken_seaweed",
+   "x": 1174,
+   "y": 365
+  },
+  {
+   "name": "sunken_fish_bones",
+   "x": 242,
+   "y": 616
+  },
+  {
+   "name": "sunken_seaweed",
+   "x": 164,
+   "y": 600
+  },
+  {
+   "name": "sunken_seaweed",
+   "x": 1244,
+   "y": 384
+  },
+  {
+   "name": "sunken_seaweed",
+   "x": 823,
+   "y": 677
+  },
+  {
+   "name": "sunken_fish_bones",
+   "x": 1320,
+   "y": 343
+  },
+  {
+   "name": "sunken_seaweed",
+   "x": 630,
+   "y": 612
+  },
+  {
+   "name": "sunken_fish_bones",
+   "x": 917,
+   "y": 326
+  },
+  {
+   "name": "sunken_seaweed",
+   "x": 1048,
+   "y": 342
+  },
+  {
+   "name": "sunken_shards",
+   "x": 1113,
+   "y": 554
+  },
+  {
+   "name": "sunken_shards",
+   "x": 204,
+   "y": 307
+  },
+  {
+   "name": "sunken_shards",
+   "x": 507,
+   "y": 398
+  },
+  {
+   "name": "sunken_shards",
+   "x": 756,
+   "y": 411
+  },
+  {
+   "name": "sunken_seaweed",
+   "x": 195,
+   "y": 489
+  },
+  {
+   "name": "sunken_seaweed",
+   "x": 964,
+   "y": 390
+  },
+  {
+   "name": "sunken_seaweed",
+   "x": 245,
+   "y": 541
+  },
+  {
+   "name": "sunken_seaweed",
+   "x": 466,
+   "y": 657
+  },
+  {
+   "name": "sunken_shards",
+   "x": 129,
+   "y": 423
+  },
+  {
+   "name": "sunken_amphora",
+   "x": 1121,
+   "y": 459
+  },
+  {
+   "name": "sunken_bubbles",
+   "x": 848,
+   "y": 407
   }
  ],
  "walls": [

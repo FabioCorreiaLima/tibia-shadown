@@ -13,6 +13,18 @@
     "weight": 3
   },
   {
+    "id": "abyssshark",
+    "name": "Tubarão do Abismo",
+    "family": "abyssshark",
+    "element": 7,
+    "tint": "#FFFFFF",
+    "max_hp": 1150,
+    "projectile_damage": 46,
+    "xp_reward": 425,
+    "small": false,
+    "boss": false
+  },
+  {
     "id": "bloodslime",
     "name": "Slime de Sangue",
     "family": "bloodslime",
@@ -83,6 +95,18 @@
     "max_hp": 175,
     "projectile_damage": 10,
     "xp_reward": 65,
+    "small": false,
+    "boss": false
+  },
+  {
+    "id": "coralcrab",
+    "name": "Caranguejo de Coral",
+    "family": "coralcrab",
+    "element": 7,
+    "tint": "#FFFFFF",
+    "max_hp": 1400,
+    "projectile_damage": 36,
+    "xp_reward": 520,
     "small": false,
     "boss": false
   },
@@ -387,6 +411,18 @@
     "boss": false
   },
   {
+    "id": "fishman",
+    "name": "Homem-Peixe",
+    "family": "fishman",
+    "element": 7,
+    "tint": "#FFFFFF",
+    "max_hp": 1250,
+    "projectile_damage": 42,
+    "xp_reward": 460,
+    "small": false,
+    "boss": false
+  },
+  {
     "id": "forgedwarf",
     "name": "Anão da Forja",
     "family": "forgedwarf",
@@ -471,6 +507,19 @@
     "xp_reward": 120,
     "small": false,
     "boss": false
+  },
+  {
+    "id": "hammerhead",
+    "name": "Tubarão-Martelo",
+    "family": "hammerhead",
+    "element": 7,
+    "tint": "#FFFFFF",
+    "max_hp": 2100,
+    "projectile_damage": 48,
+    "xp_reward": 780,
+    "small": false,
+    "boss": false,
+    "weight": 5
   },
   {
     "id": "hornedskeleton",
@@ -896,6 +945,18 @@
     "small": false,
     "boss": false,
     "weight": 5
+  },
+  {
+    "id": "tidepriestess",
+    "name": "Sacerdotisa das Marés",
+    "family": "tidepriestess",
+    "element": 3,
+    "tint": "#FFFFFF",
+    "max_hp": 1000,
+    "projectile_damage": 46,
+    "xp_reward": 370,
+    "small": false,
+    "boss": false
   },
   {
     "id": "vampire",

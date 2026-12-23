@@ -29,6 +29,7 @@ const BOSSES := [
 	"res://entities/bosses/data/dwarf_king.tres",
 	"res://entities/bosses/data/orc_chief.tres",
 	"res://entities/bosses/data/flesh_warlock.tres",
+	"res://entities/bosses/data/drowned_king.tres",
 ]
 
 

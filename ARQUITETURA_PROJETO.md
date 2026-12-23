@@ -64,9 +64,10 @@ Para gerar a arte de novo, rode na raiz do projeto:
 - `python3 tools/items/build_items_from_sheet.py` (itens e lojas)
 - `python3 tools/sprites/build_mob_sheets.py <pasta das imagens> <pasta dos pacotes>` (cultistas, vampiros, magos e três chefões, nas quatro direções)
 - `python3 tools/sprites/build_front_boss_sheets.py <pasta das imagens>` (os cinco chefões desenhados só de frente; rode antes de `build_boss_frames.py`)
-- `python3 tools/sprites/build_puppet_mobs.py` (lobo, esqueletos, magos, louva-a-deus, dragões, ursos polares, orcs, anões, elfos, formiga gigante, feras de chifres, slimes, golens, chacais, os chefes com desenho próprio, o Cavaleiro, o Paladino e os trajes desenhados). Os desenhos ficam em `tools/sprites/stills/`, feitos da imagem recebida por `python3 tools/sprites/native_pixels.py`; cada monstro tem sua classe em `tools/sprites/puppet_mobs/`, que diz a ordem dos desenhos e anima o que não veio pronto
+- `python3 tools/sprites/build_puppet_mobs.py` (lobo, esqueletos, magos, louva-a-deus, dragões, ursos polares, orcs, anões, elfos, formiga gigante, feras de chifres, slimes, golens, chacais, o povo do mar, os chefes com desenho próprio, o Cavaleiro, o Paladino e os trajes desenhados). Os desenhos ficam em `tools/sprites/stills/`, feitos da imagem recebida por `python3 tools/sprites/native_pixels.py`; cada monstro tem sua classe em `tools/sprites/puppet_mobs/`, que diz a ordem dos desenhos e anima o que não veio pronto
 - `python3 tools/sprites/build_effect_sheets.py <pasta dos pacotes>` (efeitos das magias)
 - `python3 tools/world/build_pack_stages.py <pasta dos pacotes>` (Bosque das Ruínas, Templo em Ruínas, Terra dos Mortos e Terra Amaldiçoada; depois rode `build_stage_previews.gd`)
+- `python3 tools/world/build_sunken_temple.py <pasta das três imagens>` (Templo Submerso: salões, pontes, paredes e luz pintados numa imagem só, e os objetos; depois rode `build_stage_previews.gd`)
 
 Os três últimos leem os pacotes originais já abertos, que ficam fora do git: as
 licenças deixam usar a arte no jogo, não republicar os pacotes (`licenses/pacotes_de_arte.md`).
@@ -633,7 +634,7 @@ O Behemoth Abissal tem desenho próprio, feito pelo Fabio
 um efeito, porque não há desenho dela). Colosso Glacial, Rei Ossário, Gárgula do
 Campanário, Cavaleiro do Vitral e Arcebispo Profano também têm desenho próprio, só de
 frente (`tools/sprites/build_front_boss_sheets.py`). Rei Durgan, Chefe Urzok, Golem de Minério,
-Estátua Desperta, Matriarca dos Espinhos, Ancião do Bosque, Senhor da Tempestade e Titã de Fogo e Gelo têm
+Estátua Desperta, Matriarca dos Espinhos, Ancião do Bosque, Senhor da Tempestade, Titã de Fogo e Gelo e Rei Afogado têm
 desenho de todos os lados (`tools/sprites/build_puppet_mobs.py`). A `game_key` de um chefe nunca muda, mesmo
 quando o nome muda. Os outros usam cada um um monstro que já veio com o
 projeto (orc e blood monster do pacote

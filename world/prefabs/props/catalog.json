@@ -2069,6 +2069,112 @@
    2
   ]
  },
+ "sunken_altar": {
+  "size": [
+   73,
+   62
+  ],
+  "solid": [
+   64,
+   22,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "sunken_amphora": {
+  "size": [
+   39,
+   68
+  ],
+  "solid": [
+   24,
+   10,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "sunken_anchor": {
+  "size": [
+   50,
+   66
+  ],
+  "solid": [
+   42,
+   12,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "sunken_brazier": {
+  "light": [
+   0.35,
+   0.72,
+   1.0
+  ],
+  "size": [
+   42,
+   70
+  ],
+  "solid": [
+   36,
+   14,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "sunken_bubbles": {
+  "size": [
+   44,
+   67
+  ],
+  "solid": [
+   32,
+   10,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "sunken_chest": {
+  "size": [
+   67,
+   62
+  ],
+  "solid": [
+   52,
+   16,
+   4
+  ],
+  "source": "Fabio"
+ },
+ "sunken_clam": {
+  "size": [
+   59,
+   50
+  ],
+  "solid": [
+   46,
+   14,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "sunken_clam_open": {
+  "light": [
+   1.0,
+   0.74,
+   0.36
+  ],
+  "size": [
+   58,
+   60
+  ],
+  "solid": [
+   46,
+   14,
+   3
+  ],
+  "source": "Fabio"
+ },
  "sunken_column": {
   "size": [
    56,
@@ -2103,6 +2209,55 @@
    20,
    6
   ],
+  "source": "Fabio"
+ },
+ "sunken_coral": {
+  "size": [
+   62,
+   64
+  ],
+  "solid": [
+   34,
+   10,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "sunken_coral_fan": {
+  "size": [
+   65,
+   59
+  ],
+  "solid": [
+   28,
+   8,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "sunken_crystals": {
+  "light": [
+   0.35,
+   0.72,
+   1.0
+  ],
+  "size": [
+   54,
+   65
+  ],
+  "solid": [
+   46,
+   12,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "sunken_fish_bones": {
+  "size": [
+   71,
+   58
+  ],
+  "solid": null,
   "source": "Fabio"
  },
  "sunken_king": {
@@ -2140,6 +2295,47 @@
    18,
    6
   ],
+  "source": "Fabio"
+ },
+ "sunken_rocks": {
+  "size": [
+   64,
+   57
+  ],
+  "solid": [
+   56,
+   16,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "sunken_seahorse": {
+  "size": [
+   37,
+   71
+  ],
+  "solid": [
+   32,
+   14,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "sunken_seaweed": {
+  "size": [
+   54,
+   70
+  ],
+  "solid": null,
+  "source": "Fabio",
+  "sway": 0.05
+ },
+ "sunken_shards": {
+  "size": [
+   63,
+   50
+  ],
+  "solid": null,
   "source": "Fabio"
  },
  "support_beam": {

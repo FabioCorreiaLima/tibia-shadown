@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Builds the Templo Submerso from the two pictures Fabio had drawn for it.
+"""Builds the Templo Submerso from the three pictures Fabio had drawn for it.
 
   floor.png   a flagstone floor with worn gold mosaic, 1254x1254
   walls.png   twelve pieces on magenta, 3 rows of 4: walls, arch, columns, statue, rail
+  objects.png sixteen objects on magenta, 4 rows of 4: shells, corals, chest, altar...
 
 It writes, for ChurchStage (world/stages/church/church_stage.gd):
   world/stages/wild/art/templo_submerso.png        halls, bridges, walls and light
@@ -12,7 +13,8 @@ The halls float over the deep: a wall follows the northern edge of each one, a
 low rail the southern edge, and what isn't floor blocks the way.
 The pictures themselves stay out of the repository.
 
-Usage: python3 tools/world/build_sunken_temple.py <folder with floor.png and walls.png>
+Usage: python3 tools/world/build_sunken_temple.py <folder with the three pictures>
+(then build_stage_previews.gd)
 """
 import json
 import os
@@ -35,15 +37,36 @@ SIDE = 14           # width of a wall seen from above
 OUTLINE = (12, 10, 16)
 
 GOLD, SUN = (1.0, 0.74, 0.36), (0.42, 0.86, 1.0)
+BLUE = (0.35, 0.72, 1.0)
+# name -> (colour, height of the light as a share of the drawing)
+LIGHTS = {"sunken_pearl": (GOLD, 0.88), "sunken_clam_open": (GOLD, 0.38), "sunken_brazier": (BLUE, 0.75), "sunken_crystals": (BLUE, 0.45)}
 DIM = np.array([0.58, 0.66, 0.74])   # the floor away from every light
 
-# name -> (row, column of walls.png, solid footprint (width, height, lift))
-PROPS = {
+# name -> (row, column of the picture, solid footprint (width, height, lift) or None)
+WALL_PROPS = {
     "sunken_pillar": (0, 2, (44, 18, 6)),
     "sunken_column": (1, 0, (44, 18, 6)),
     "sunken_column_broken": (1, 1, (44, 14, 4)),
     "sunken_column_fallen": (1, 2, (72, 20, 6)),
     "sunken_king": (1, 3, (62, 20, 4)),
+}
+OBJECTS = {
+    "sunken_clam_open": (0, 0, (46, 14, 3)),
+    "sunken_clam": (0, 1, (46, 14, 3)),
+    "sunken_coral": (0, 2, (34, 10, 3)),
+    "sunken_coral_fan": (0, 3, (28, 8, 3)),
+    "sunken_seaweed": (1, 0, None),
+    "sunken_chest": (1, 1, (52, 16, 4)),
+    "sunken_amphora": (1, 2, (24, 10, 2)),
+    "sunken_shards": (1, 3, None),
+    "sunken_altar": (2, 0, (64, 22, 3)),
+    "sunken_brazier": (2, 1, (36, 14, 3)),
+    "sunken_crystals": (2, 2, (46, 12, 3)),
+    "sunken_anchor": (2, 3, (42, 12, 3)),
+    "sunken_fish_bones": (3, 0, None),
+    "sunken_seahorse": (3, 1, (32, 14, 3)),
+    "sunken_rocks": (3, 2, (56, 16, 3)),
+    "sunken_bubbles": (3, 3, (32, 10, 3)),
 }
 
 # Halls: centre, half width, half height, corner cut. Bridges: x0, y0, x1, y1.
@@ -52,6 +75,16 @@ HALLS = [(633, 392, 232, 136, 88), (208, 312, 144, 120, 64), (1200, 312, 256, 15
 BRIDGES = [(280, 336, 416, 432), (848, 312, 960, 400), (176, 416, 288, 584), (576, 512, 688, 640),
            (416, 624, 848, 704), (1088, 448, 1184, 600)]
 PEARLS = [118, 208, 298, 520, 633, 746, 1000, 1130, 1270, 1400, 900, 1050]   # along the northern walls
+# What stands where: the king's hall, then the others from the west.
+PLACES = [("sunken_king", 1200, 212), ("sunken_altar", 1200, 272), ("sunken_brazier", 1130, 262), ("sunken_brazier", 1270, 262),
+          ("sunken_column", 1060, 270), ("sunken_column", 1340, 270), ("sunken_column_broken", 1060, 410), ("sunken_column", 1340, 410),
+          ("sunken_clam_open", 1410, 330), ("sunken_seahorse", 1000, 270), ("sunken_seahorse", 1420, 250), ("sunken_crystals", 1290, 440),
+          ("sunken_column", 500, 330), ("sunken_column", 766, 330), ("sunken_column_broken", 500, 480), ("sunken_column", 766, 480),
+          ("sunken_clam_open", 633, 290), ("sunken_brazier", 566, 288), ("sunken_brazier", 700, 288),
+          ("sunken_chest", 206, 240), ("sunken_column_fallen", 270, 262), ("sunken_pillar", 108, 340), ("sunken_amphora", 150, 236), ("sunken_amphora", 126, 246),
+          ("sunken_column_fallen", 176, 664), ("sunken_anchor", 340, 612), ("sunken_crystals", 110, 640), ("sunken_rocks", 380, 690),
+          ("sunken_column_broken", 930, 672), ("sunken_seahorse", 1010, 612), ("sunken_clam", 1090, 680), ("sunken_anchor", 1150, 640),
+          ("sunken_bubbles", 720, 650), ("sunken_bubbles", 540, 680)]
 # Columns of a drowned city, far below: x, y of the foot, which piece.
 SUNKEN_CITY = [(40, 90, 0), (440, 110, 1), (560, 60, 0), (770, 90, 1), (890, 190, 0), (1500, 420, 1), (1330, 600, 0), (1440, 700, 1),
                (1260, 740, 1), (480, 590, 1), (760, 600, 0), (40, 600, 1)]
@@ -152,6 +185,7 @@ def raise_walls(px, floor, bridge, pieces):
     tall = np.concatenate([np.array(one)[:95, 4:-4] for one in pieces[0][:2]], axis=1)
     low = np.array(pieces[2][0])[:, 16:84]
     slab = np.rot90(np.array(pieces[0][1])[:CAP, 4:-4])[:, 2:2 + SIDE]
+    ground = px.copy()
     edges = [(x, y0, y1) for x in range(W) for y0, y1 in runs(floor[:, x])]
     for x, _, y1 in edges:                                      # below the southern edge
         column = low[:, x % low.shape[1]]
@@ -160,6 +194,7 @@ def raise_walls(px, floor, bridge, pieces):
         under[:, :3] = under[:, :3] * fade + np.array((6, 15, 31)) * (1 - fade)
         put(px, under, x, y1 + CAP + 20 + len(under))
         put(px, column[:CAP + 22], x, y1 + CAP + 22)
+    px[floor] = ground[floor]                                   # it never hangs over another floor
     for x, y0, _ in sorted(edges, key=lambda e: e[1]):          # behind the northern edge
         low_here = bridge[y0, x]
         put(px, low[:, x % low.shape[1]] if low_here else tall[:, x % tall.shape[1]], x, y0 + 4)
@@ -200,12 +235,16 @@ def light(f, floor, spots):
 def main():
     folder = sys.argv[1]
     pieces = native_pixels.figures(os.path.join(folder, "walls.png"), 3, 4, STEP)
+    objects = native_pixels.figures(os.path.join(folder, "objects.png"), 4, 4, STEP)
     flags = native_pixels.native(np.array(Image.open(os.path.join(folder, "floor.png")).convert("RGB")), STEP).convert("RGB")
     flags = flags.crop((2, 2, flags.width - 2, flags.height - 2))   # the picture has a dark frame
     with open(os.path.join(prefabs.OUT, "catalog.json"), encoding="utf-8") as fh:
         catalog = json.load(fh)
-    for name, (row, column, foot) in PROPS.items():
-        art = pieces[row][column]
+    prefabs.LIGHTS.update({name: (colour, at, name == "sunken_brazier") for name, (colour, at) in LIGHTS.items()})
+    prefabs.SWAY["sunken_seaweed"] = 0.05
+    drawn = [(name, pieces[row][column], foot) for name, (row, column, foot) in WALL_PROPS.items()]
+    drawn += [(name, objects[row][column], foot) for name, (row, column, foot) in OBJECTS.items()]
+    for name, art, foot in drawn:
         art.save(os.path.join(prefabs.ART, name + ".png"), optimize=True)
         catalog[name] = prefabs.write_scene(name, art.width, art.height, foot)
         catalog[name]["source"] = "Fabio"
@@ -213,7 +252,6 @@ def main():
     pearl = Image.new("RGBA", (15, 62))
     pearl.paste(pieces[0][3].crop((8, 15, 23, 30)), (0, 0))
     pearl.save(os.path.join(prefabs.ART, "sunken_pearl.png"), optimize=True)
-    prefabs.LIGHTS["sunken_pearl"] = (GOLD, 0.88, False)
     catalog["sunken_pearl"] = {**prefabs.write_scene("sunken_pearl", *pearl.size, None), "source": "Fabio"}
     with open(os.path.join(prefabs.OUT, "catalog.json"), "w", encoding="utf-8") as fh:
         json.dump(catalog, fh, indent=1, sort_keys=True)
@@ -237,6 +275,7 @@ def main():
     hung = [(x, y0) for x in PEARLS for y0 in on_floor[x] if not bridge[y0, x] and not floor[y0 - 90:y0, x].any()]
     spots = [(cx, cy + 10, half_w * 1.1, SUN, 0.55) for cx, cy, half_w, _, _ in HALLS]
     spots += [(x, y0 + 4, 120, GOLD, 0.95) for x, y0 in hung]
+    spots += [(x, y, 90, LIGHTS[name][0], 0.6) for name, x, y in PLACES if name in LIGHTS]
     built = (px != water).any(axis=2)
     lit = px * np.where(built[..., None], light(f, floor, spots), 1.0)
     for x, y0 in hung:     # the pearls' own gold, or their light would look green on this stone
@@ -245,13 +284,12 @@ def main():
     f.px[:] = np.clip(lit, 0, 255)
 
     s = painted.Stage(STAGE, f, ~floor)
-    for name, x, y in (("sunken_king", 1200, 212), ("sunken_column", 1090, 250), ("sunken_column", 1310, 250),
-                       ("sunken_column", 500, 330), ("sunken_column", 766, 330), ("sunken_column_broken", 500, 480), ("sunken_column", 766, 480),
-                       ("sunken_column_fallen", 210, 270), ("sunken_pillar", 120, 350), ("sunken_column_broken", 1070, 400), ("sunken_column", 1330, 400),
-                       ("sunken_column_fallen", 180, 664), ("sunken_column_broken", 930, 672), ("sunken_column_fallen", 1100, 680)):
+    for name, x, y in PLACES:
         s.prop(name, x, y)
     for x, y0 in hung:
         s.prop("sunken_pearl", x, y0 + 1, anywhere=True)
+    s.scatter(["sunken_seaweed", "sunken_seaweed", "sunken_shards", "sunken_fish_bones"], 22, 34)
+    s.scatter(["sunken_coral", "sunken_coral_fan", "sunken_amphora", "sunken_rocks", "sunken_bubbles"], 12, 52)
     s.extra = {"tint": [0.86, 0.96, 1.0], "particles": "bubbles"}
     s.save()
 

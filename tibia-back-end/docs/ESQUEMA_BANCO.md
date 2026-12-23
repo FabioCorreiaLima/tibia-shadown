@@ -293,6 +293,12 @@ em `forgotten_crypt`, `catedral_profanada` e `terra_amaldicoada`; o cavaleiro em
 com a mesma `game_key`: `ash_phoenix` (Titã de Fogo e Gelo), `spore_queen` (Ancião do Bosque) e
 `storm_griffin` (Senhor da Tempestade); a descrição das fases deles acompanha. Desfazer: `migrations/undo/048_undo.sql`.
 
+**Migração 049** (Templo Submerso): só linhas novas. Em `home_location`, a fase `templo_submerso`, nível 130; em
+`home_monster`, o chefe `drowned_king` e os monstros `fishman`, `coralcrab`, `tidepriestess`, `hammerhead` e
+`abyssshark` (95 no total); em `home_locationmonster`, os cinco, dois que já existiam (`bubbleslime` e `watersprite`)
+e o chefe; em `home_monsterloot`, o que cada um solta nesse nível, pelas regras da 030,
+da 043 e da 045. Desfazer: `migrations/undo/049_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).

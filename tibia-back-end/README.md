@@ -292,6 +292,7 @@ que se roda à mão.
 | 046 | a Fortaleza dos Anões (nível 110), o Rei Durgan e o que cada um solta lá |
 | 047 | o Acampamento Orc (nível 28), o Chefe Urzok e o que cada um solta lá |
 | 048 | 6 monstros novos em fases que já existem (três slimes, o golem de pedra e dois chacais), com o que cada um solta, e o nome novo de três chefes |
+| 049 | o Templo Submerso (nível 130), o Rei Afogado, cinco monstros novos do mar e o que cada um solta lá |
 
 ### Render com o Blueprint (recomendado)
 

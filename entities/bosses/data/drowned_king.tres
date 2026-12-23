@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/base/boss_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://entities/bosses/base/boss_phase_data.gd" id="2_phase_script"]
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="3_spell_script"]
+[ext_resource type="SpriteFrames" path="res://entities/bosses/animations/drowned_king.tres" id="4_frames"]
+[ext_resource type="Texture2D" path="res://entities/bosses/portraits/drowned_king.png" id="5_portrait"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/drowned_king_1.tres" id="p0"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/drowned_king_2.tres" id="p1"]
+[ext_resource type="Resource" path="res://entities/bosses/data/phases/drowned_king_3.tres" id="p2"]
+
+[resource]
+script = ExtResource("1_script")
+title = "Rei do Templo Submerso"
+lore = "Mandou o mar recuar e o mar não obedeceu. Continua no trono, esperando as águas pedirem desculpa."
+stage_id = "templo_submerso"
+sprite_scale = 1.2
+sprite_tint = Color(1, 1, 1, 1)
+portrait = ExtResource("5_portrait")
+phases = Array[ExtResource("2_phase_script")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2")])
+enemy_id = "drowned_king"
+display_name = "Rei Afogado"
+sprite_frames = ExtResource("4_frames")
+max_health = 19400.0
+max_mana = 100.0
+mana_regeneration = 1.0
+movement_speed = 38.0
+defense = 15.0
+aggro_range = 3000.0
+attack_range = 260.0
+attack_interval = 1.0
+experience_reward = 21200.0
+target_group = &"player"
+immune_elements = PackedInt32Array(3)
