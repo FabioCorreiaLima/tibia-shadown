@@ -78,7 +78,7 @@ func _check_notices(town: Node) -> void:
 		label.text = "Aviso do dia"
 		label.visible = true
 	# The longest one takes two lines.
-	notices[3].text = "Invasão da cidade agora: Monstros cercam a praça. Quem lutar ganha ouro, e gemas se a cidade vencer. Vale até 22:00."
+	notices[3].text = "Invasão da cidade agora: Limpe a praça e vença o chefe no portal. Quem lutar ganha ouro e gemas. Vale até 22:00."
 	await process_frame
 	await process_frame
 	_check(_center(bag) == before, "the notices move the bag button from %s to %s" % [before, _center(bag)])

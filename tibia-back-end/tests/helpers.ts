@@ -45,6 +45,8 @@ import { RankingService } from "../src/modules/ranking/ranking.service.js";
 import { InMemoryDuelRepository } from "../src/modules/duels/duel.memory-repository.js";
 import { DuelService } from "../src/modules/duels/duel.service.js";
 import { InMemoryIdleTrainingRepository } from "../src/modules/idle-training/idle-training.memory-repository.js";
+import { InMemoryStaminaRepository } from "../src/modules/stamina/stamina.memory-repository.js";
+import { StaminaService } from "../src/modules/stamina/stamina.service.js";
 import { IdleTrainingService } from "../src/modules/idle-training/idle-training.service.js";
 import { DailyBossService } from "../src/modules/daily-boss/daily-boss.service.js";
 import { DjangoPasswordHasher } from "../src/shared/security/django-password.js";
@@ -88,8 +90,10 @@ export async function buildTestApp(options: { authRateLimit?: number; trustProxy
   const gems = new GemService(gemRepo, players);
   const dailyTaskRepo = new InMemoryDailyTaskRepository();
   const dailyTasks = new DailyTaskService(dailyTaskRepo, players, gems, uow, options.clock);
+  const staminaRepo = new InMemoryStaminaRepository();
+  const stamina = new StaminaService(staminaRepo, players, uow, options.clock);
   const trainingRepo = new InMemoryIdleTrainingRepository();
-  const idleTraining = new IdleTrainingService(trainingRepo, players, stageRepo, uow, options.clock);
+  const idleTraining = new IdleTrainingService(trainingRepo, players, stageRepo, stamina, uow, options.clock);
   const dailyBoss = new DailyBossService(stageRepo, players, gems, options.clock);
   const guildRepo = new InMemoryGuildRepository();
   const content = new ContentService(options.content ?? new InMemoryContentRepository());
@@ -133,7 +137,7 @@ export async function buildTestApp(options: { authRateLimit?: number; trustProxy
   const outfits = new OutfitService(outfitRepo, players, gems, uow);
   const dailyCreature = new DailyCreatureService(new InMemoryDailyCreatureRepository(), lootTables, options.clock);
   stores.push(users, playerRepo, stageRepo, gemRepo, goldRepo, bankRepo, dustRepo, itemsRepo, marketRepo, forgeRepo, enchantmentRepo, wearRepo, guildRepo,
-    dailyTaskRepo, trainingRepo, duelRepo, loyaltyRepo, outfitRepo);
+    dailyTaskRepo, staminaRepo, trainingRepo, duelRepo, loyaltyRepo, outfitRepo);
   const auth = new AuthService(users, hasher, uow, () => new Date((options.clock ?? Date.now)()));
   const rememberedRepo = new InMemoryRememberedLoginRepository();
   const services: AppServices = {
@@ -144,7 +148,7 @@ export async function buildTestApp(options: { authRateLimit?: number; trustProxy
     players,
     gameState: new GameStateService(gameStates, players),
     stages: new StageService({
-      stages: stageRepo, players, gems, gold, items: playerItems, wear, dailyTasks, dailyCreature, training: idleTraining, loyalty,
+      stages: stageRepo, players, gems, gold, items: playerItems, wear, dailyTasks, dailyCreature, training: idleTraining, stamina, loyalty,
       dailyBoss: options.dailyBoss ? dailyBoss : undefined, uow, now: options.clock, log: silentLog,
     }),
     gems,
@@ -155,6 +159,7 @@ export async function buildTestApp(options: { authRateLimit?: number; trustProxy
     dailyTasks,
     dailyCreature,
     idleTraining,
+    stamina,
     dailyBoss,
     vocations,
     content,

@@ -11,12 +11,14 @@ const MISSIONS_SCREEN := preload("res://ui/scenes/missions_screen.tscn")
 const PROFILE_SCREEN := preload("res://ui/scenes/profile_screen.tscn")
 const TALENT_SCREEN := preload("res://ui/scenes/talent_screen.tscn")
 const ARENA := "res://world/duel_arena/duel_arena.tscn"
+const RAID_ARENA := "res://world/raid_arena/raid_arena.tscn"
 const TALK_DISTANCE := 62.0
 ## Above the town's HUD (3) and the raid banner (5).
 const WINDOW_LAYER := 6
 ## What the player can talk to right now (the "kind" key of _nearby).
 const NEARBY_NPC := "npc"
 const NEARBY_PLAYER := "player"
+const NEARBY_RAID_PORTAL := "raid_portal"
 
 var player: Player
 ## The windows of the town, such as windows.market or windows.guild.
@@ -58,6 +60,8 @@ func _connect_network() -> void:
 	NetworkManager.raid_changed.connect(_raid.sync)
 	_raid.player_knocked_out.connect(func(seconds: float) -> void:
 		notice("Você caiu! De volta à luta em %d segundos." % int(seconds)))
+	_raid.portal_opened.connect(func(boss_name: String) -> void:
+		notice("A praça está livre! %s espera atrás do portal vermelho." % boss_name))
 	NetworkManager.raid_started.connect(func(_count: int) -> void:
 		notice("Invasão! Monstros cercam a praça. Quem lutar ganha ouro."))
 	NetworkManager.raid_ended.connect(func(won: bool) -> void:
@@ -114,6 +118,7 @@ func _enter_town() -> void:
 	ApiClient.refresh_gems()
 	ApiClient.refresh_gold()
 	ApiClient.refresh_idle_training()
+	ApiClient.refresh_stamina()
 
 
 ## What changes by the clock: the events and, when the day turns, its creature and boss.
@@ -266,14 +271,19 @@ func _update_nearby() -> void:
 			_town_hud.show_talk_button("Desafiar %s" % str(_nearby["name"]))
 		NEARBY_NPC:
 			_town_hud.show_talk_button("Falar com %s" % str(_nearby["name"]))
+		NEARBY_RAID_PORTAL:
+			_town_hud.show_talk_button("Enfrentar %s%s" % [_nearby["name"], StaminaApi.price_tag(NetworkManager.raid_arena_price())])
 		_:
 			_town_hud.hide_talk_button()
 
 
-## What the talk button would do from here: talk to the closest townsperson or,
-## with none around, challenge the closest character to a duel.
+## What the talk button would do from here: go through the portal of the
+## invasion, talk to the closest townsperson or, with none around, challenge the closest character to a duel.
 func _find_nearby() -> Dictionary:
 	var here := player.global_position
+	var raid_portal := _raid.portal()
+	if raid_portal != null and here.distance_to(raid_portal.global_position) < TALK_DISTANCE:
+		return {"kind": NEARBY_RAID_PORTAL, "name": raid_portal.boss_name}
 	var npc := _npcs.closest(here, TALK_DISTANCE)
 	if not npc.is_empty():
 		return {"kind": NEARBY_NPC, "id": str(npc["id"]), "name": str(npc["name"])}
@@ -296,6 +306,8 @@ func _interact() -> void:
 			windows.duels.open_duel_invite(int(_nearby["id"]))
 		NEARBY_NPC:
 			open_npc(str(_nearby["id"]))
+		NEARBY_RAID_PORTAL:
+			_enter_raid_arena()
 
 
 func open_npc(npc_id: String) -> void:
@@ -378,6 +390,9 @@ func _can_leave() -> bool:
 	if not NetworkManager.is_online():
 		_toast(NetworkManager.OFFLINE_TEXT)
 		return false
+	if not ApiClient.has_stamina(StaminaApi.STAGE):
+		_toast(ErrorText.of("NOT_ENOUGH_STAMINA"))
+		return false
 	return true
 
 
@@ -408,6 +423,22 @@ func _enter_arena() -> void:
 	ScreenTransition.transition_to_scene(ARENA)
 
 
+## Through the red portal, to the boss of the invasion.
+func _enter_raid_arena() -> void:
+	if _entering:
+		return
+	_entering = true
+	_let_player_walk(false)
+	var reply: Dictionary = await NetworkManager.enter_raid_arena()
+	if not bool(reply.get("ok", false)):
+		_entering = false
+		_let_player_walk(true)
+		_toast(str(reply.get("message", "")))
+		return
+	PortalEffects.teleport(self, RaidPortal.THEME, player.position)
+	ScreenTransition.transition_to_scene(RAID_ARENA)
+
+
 func _on_server_position(pos: Vector2) -> void:
 	if player != null and is_instance_valid(player):
 		player.global_position = pos
@@ -427,10 +458,7 @@ func notice(message: String) -> void:
 
 
 func _on_raid_reward(gold: int, gems: int, gear: Dictionary) -> void:
-	var text := "Pela invasão: %d de ouro" % gold
-	if gems > 0:
-		text += " e " + TownHud.PixelUI.count_text(gems, "gema", "gemas")
-	notice("\n".join([text] + GearNews.lines(gear)))
+	notice(GearNews.raid_prize(gold, gems, gear))
 
 
 func _toast(message: String) -> void:

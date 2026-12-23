@@ -43,7 +43,7 @@ as cenas, scripts, dados, sprites e animações do mesmo assunto.
 | `entities/npcs/` | Moradores da cidade: `animations/` (SpriteFrames e folhas) e `portraits/` (rosto do diálogo). Quem são e onde ficam está em `world/town/data/hub_layout.json`. |
 | `items/` | `item_database.gd`, `data/items.json` e as figuras separadas em `weapons/`, `equipment/` e `consumables/`; `pickups/` tem o frasco de experiência. |
 | `abilities/` | `base/` (SpellData, SpellCasterComponent, SpellEffect), `spells/` (magias das vocações, `enemies/` e `bosses/`), `scenes/` (efeitos em cena), `talents/`, `upgrades/`, `icons/` e `projectiles/`. |
-| `world/` | `town/` (cidade online, mapa e dados), `arena/` (cena principal de caçada), `duel_arena/` (luta ao vivo entre dois jogadores), `stages/` (uma cena por fase, `stage_registry.gd` e `profiles/`), `objects/` (lojas, portas, baú) e `tiles/`. |
+| `world/` | `town/` (cidade online, mapa e dados), `arena/` (cena principal de caçada), `duel_arena/` (luta ao vivo entre dois jogadores), `raid_arena/` (o chefe da invasão), `stages/` (uma cena por fase, `stage_registry.gd` e `profiles/`), `objects/` (lojas, portas, baú) e `tiles/`. |
 | `ui/` | `scenes/` e `scripts/` das telas, `art/` (molduras, botões, fontes e imagens) e `theme/`. |
 | `effects/` | `sprites/`, `scenes/` e `shaders/` de efeitos visuais. |
 | `audio/` | Músicas e sons. |
@@ -395,6 +395,7 @@ godot --headless --path . --audio-driver Dummy --script res://tests/player_compo
 | Seleção de personagem | `ui/scenes/CharacterSelectScreen.tscn` | Lista os personagens da conta (lidos do servidor), entra na cidade com o escolhido ou cria outro. O cartão e o painel "Novo personagem" ficam em `ui/scripts/character_select/`. |
 | Cidade | `world/town/hub_world.tscn` | Praça online com NPCs, portal das fases e a barra de Mochila, Personagem, Talentos e Chat. |
 | Arena | `world/duel_arena/duel_arena.tscn` | Luta ao vivo entre dois jogadores: vida dos dois, relógio, ataque e quatro magias. |
+| Arena da invasão | `world/raid_arena/raid_arena.tscn` | O chefe da invasão contra todos que entraram: vida dele, tempo que falta e quantos lutam. |
 | Opções | `ui/scenes/options_menu.tscn` | Janela/cheia, volume SFX/Música. |
 | Pausa | `ui/scenes/pause_menu.gd` | Retomar, Opções, Sair para o menu (jogo pausado). |
 | Fim de jogo | `ui/scenes/end_screen.tscn` | Vitória/derrota com jingle e botões Continuar/Sair. |
@@ -709,12 +710,29 @@ do sorteio. Os monstros vêm de `StageCreatures`
 `EnemyManager`. Ao criar uma fase ou mudar o mapa ou os monstros dela, rode
 `tools/world/build_stage_previews.gd` para refazer a imagem.
 
-### Chefão da invasão
+### Chefe da invasão
 
-Quando todos os invasores da praça caem, um chefão do jogo entra
-(`world/town/raid_boss/`), com o desenho, as fases e os ataques dele. A invasão
-só é vencida quando ele morre. A vida dele é do servidor
-(`tibia-back-end/src/realtime/world-raid.ts`) e cresce com o número de jogadores.
+Quando o último monstro da praça cai, abre um portal vermelho (`world/town/raid_portal/`).
+Quem entra vai para a arena do chefe (`world/raid_arena/`), uma sala só, onde todos lutam
+contra o mesmo chefe com a mesma vida. A invasão só é vencida quando ele morre. Quem cai
+volta à cidade e pode entrar de novo enquanto o chefe estiver de pé.
+
+| Onde | O que faz |
+|---|---|
+| `tibia-back-end/src/realtime/world-raid.ts` | A invasão: horário, monstros da praça, danos e prêmios (`RAID_RULES`). |
+| `tibia-back-end/src/realtime/raid-arena.ts` | O chefe: mapa, vida (cresce com cada um que entra) e passos (`RAID_ARENA_RULES`). |
+| `tibia-back-end/src/realtime/raid-hall.ts` | Liga os dois aos jogadores: portal, entrada, saída, avisos e pagamento. |
+| `world/raid_arena/raid_arena.gd` | A cena. O chefe é o `RaidBoss` de `world/town/raid_boss/`, com o desenho, as fases e os ataques dele. |
+
+O ouro é de quem ajudou em qualquer parte; as gemas, só de quem feriu o chefe.
+
+### Stamina
+
+O servidor cobra 5 por fase, 10 para começar o treino parado e 10 para enfrentar o chefe
+da invasão (uma vez por chefe). A barra cheia é 30 e volta 1 ponto a cada 10 minutos. Tudo
+fica em `STAMINA_RULES` (`tibia-back-end/src/modules/stamina/`); o plano do VIP entra ali, em
+`planOf`. No jogo, `StaminaApi` guarda a resposta e conta os pontos que voltam, e a
+`StaminaPill` mostra na cidade. Os bonecos do campo de treino não gastam. GM não gasta.
 
 Moradores novos na cidade: Caçador Davi (mostra o livro dos chefões),
 Alquimista Nádia (vende poções, antídotos e pergaminhos), Viajante Caio,

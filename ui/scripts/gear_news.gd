@@ -3,6 +3,7 @@ extends RefCounted
 ## Sentences about what a hunt or an invasion did to the gear: what broke, what
 ## is about to, and which enchantments ended. Empty when there is nothing to say.
 
+const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 ## From this many uses on, the player is warned.
 const FEW_USES := 5
 
@@ -21,6 +22,14 @@ static func lines(gear: Variant) -> Array[String]:
 	for kind in gear.get("endedEnchantments", []):
 		news.append("O encantamento %s acabou: o espaço está vazio." % ApiClient.enchantment_title(str(kind)))
 	return news
+
+
+## What an invasion paid, and what it did to the gear.
+static func raid_prize(gold: int, gems: int, gear: Dictionary) -> String:
+	var text := "Pela invasão: %d de ouro" % gold
+	if gems > 0:
+		text += " e " + PixelUI.count_text(gems, "gema", "gemas")
+	return "\n".join([text] + lines(gear))
 
 
 static func _name_of(item_id: String) -> String:

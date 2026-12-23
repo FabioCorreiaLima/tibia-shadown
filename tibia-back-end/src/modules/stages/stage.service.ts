@@ -13,6 +13,7 @@ import type { IdleTrainingService } from "../idle-training/idle-training.service
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { LoyaltyService } from "../loyalty/loyalty.service.js";
 import type { PlayerService } from "../players/player.service.js";
+import type { StaminaService, StaminaView } from "../stamina/stamina.service.js";
 import type { WearService } from "../wear/wear.service.js";
 import { LootPlans } from "./loot-plans.js";
 import { EXPERIENCE_RULES, runExperience } from "./run-experience.js";
@@ -47,6 +48,7 @@ export interface StageDeps {
   dailyTasks: DailyTaskService;
   dailyCreature: DailyCreatureService;
   training: IdleTrainingService;
+  stamina: StaminaService;
   loyalty: LoyaltyService;
   /** Left out by tests that count gems exactly. */
   dailyBoss?: DailyBossService;
@@ -90,38 +92,39 @@ export class StageService {
     const online = await this.onlineRun(playerId);
     const run = online && online.stageId === stageId && online.danger === danger
       ? (await this.assertCanEnter(accountId, playerId, stageId, danger), online)
-      : await this.openRun(accountId, playerId, stageId, danger);
+      : (await this.openRun(accountId, playerId, stageId, danger)).run;
     return { runId: run.id, stageId, danger, startedAt: run.startedAt.toISOString() };
   }
 
   /** Starts a run from the online world and says what the hunt will drop, so the game can show it. */
   async enterOnline(accountId: number, playerId: number, stageId: string, danger = 0) {
-    const run = await this.openRun(accountId, playerId, stageId, danger);
+    const { run, stamina } = await this.openRun(accountId, playerId, stageId, danger);
     this.onlineRuns.set(playerId, run.id);
     const loot = this.plans.get(playerId, stageId, danger)
       ?? this.plans.keep(playerId, stageId, danger, await this.deps.items.rollLoot(await this.requireStage(stageId), danger));
-    return { runId: run.id, loot };
+    return { runId: run.id, loot, stamina };
   }
 
-  /** Forgets this run, unpaid: the character walked out before the end. */
+  /** Forgets this run, unpaid and with its stamina spent: the character walked out before the end. */
   async leaveRun(playerId: number, runId: string) {
     if (this.onlineRuns.get(playerId) === runId) this.onlineRuns.delete(playerId);
     await this.stages.takeRun(runId);
   }
 
-  private async openRun(accountId: number, playerId: number, stageId: string, danger: number): Promise<OpenStageRun> {
+  private async openRun(accountId: number, playerId: number, stageId: string, danger: number): Promise<{ run: OpenStageRun; stamina: StaminaView }> {
     await this.assertCanEnter(accountId, playerId, stageId, danger);
     const startedAt = this.now();
     const run: OpenStageRun = { id: randomUUID(), playerId, stageId, danger, startedAt: new Date(startedAt) };
-    await this.deps.uow.run(async () => {
+    const stamina = await this.deps.uow.run(async () => {
       await this.players.lock(playerId);
       if (await this.deps.training.isTraining(playerId)) {
         throw new AppError("Finish idle training before hunting", 422, "TRAINING_ACTIVE");
       }
       await this.stages.openRun(run, new Date(startedAt - RUN_TTL_MS));
+      return this.deps.stamina.spend(accountId, playerId, "stage");
     });
     this.onlineRuns.delete(playerId);
-    return run;
+    return { run, stamina };
   }
 
   private async onlineRun(playerId: number) {

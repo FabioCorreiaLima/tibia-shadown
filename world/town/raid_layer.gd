@@ -1,11 +1,14 @@
 extends Node2D
 class_name RaidLayer
 ## Shows the world invasion in town: one RaidInvader per monster the server
-## sent, a banner with how many are left and how long the invasion lasts,
-## and the player's weapons switched on while it runs. Nobody dies in town: a
+## sent, a banner with how many are left and how long the invasion lasts, and
+## the player's weapons switched on while there is something to fight. When the
+## last one falls, the red portal to the boss opens. Nobody dies in town: a
 ## player who falls sits out for a moment and comes back with full life.
 
 signal player_knocked_out(seconds: float)
+## The square is clear and the way to this boss is open.
+signal portal_opened(boss_name: String)
 
 const KNOCK_OUT_SECONDS := 5.0
 
@@ -13,6 +16,9 @@ var player: Node2D
 var training: TrainingGround
 var _invaders: Dictionary = {}   # id -> RaidInvader
 var _active := false
+## There are monsters in the square.
+var _fighting := false
+var _portal: RaidPortal
 var _ends_at_ms := 0.0
 var _banner: Label
 var _knocked_out := false
@@ -55,7 +61,7 @@ func _restore_player() -> void:
 func _show_player_life() -> void:
 	var bar: CanvasItem = player.get("health_bar") if player != null and is_instance_valid(player) else null
 	if bar != null:
-		bar.visible = _active
+		bar.visible = _fighting
 
 
 func is_active() -> bool:
@@ -70,9 +76,15 @@ func invader(id: int) -> RaidInvader:
 	return _invaders.get(id)
 
 
-## Takes the server's view: {active, endsAt, invaders: [{id, pos, hp, max}]}.
+## The way to the boss, or null while it is closed.
+func portal() -> RaidPortal:
+	return _portal
+
+
+## Takes the server's view: see ServerMessages.raid().
 func sync(view: Dictionary) -> void:
 	var was_active := _active
+	var was_fighting := _fighting
 	_active = bool(view.get("active", false))
 	_ends_at_ms = float(view.get("endsAt", 0.0))
 	var seen := {}
@@ -84,7 +96,7 @@ func sync(view: Dictionary) -> void:
 			seen[id] = true
 			var node: RaidInvader = _invaders.get(id)
 			if node == null:
-				node = _new_invader(str(entry.get("boss", "")))
+				node = RaidInvader.new()
 				node.name = "Invader_%d" % id
 				node.invader_id = id
 				node.position = entry.get("pos", Vector2.ZERO)
@@ -94,28 +106,32 @@ func sync(view: Dictionary) -> void:
 	for id in _invaders.keys():
 		if not seen.has(id):
 			_remove(id)
-	if was_active != _active:
+	_fighting = not _invaders.is_empty()
+	if was_fighting != _fighting:
 		_set_weapons()
 		_show_player_life()
-		if not _active and not _knocked_out:
+		if not _fighting and not _knocked_out:
 			_restore_player()
+	_show_portal(view.get("portal", {}), was_active)
 	_refresh_banner()
 
 
-func _new_invader(boss_id: String) -> RaidInvader:
-	var data := BossRegistry.find(boss_id)
-	if data == null:
-		return RaidInvader.new()
-	var leader := RaidBoss.new()
-	leader.boss_data = data
-	return leader
-
-
-func boss() -> RaidBoss:
-	for node in _invaders.values():
-		if node is RaidBoss:
-			return node
-	return null
+## Opens or closes the way to the boss. `news` is false for who arrives in
+## town with it already open.
+func _show_portal(data: Dictionary, news: bool) -> void:
+	if not _active or data.is_empty():
+		if _portal != null:
+			_portal.queue_free()
+			_portal = null
+		return
+	if _portal != null:
+		return
+	var boss := BossRegistry.find(str(data["boss"]))
+	_portal = RaidPortal.new(boss.display_name if boss != null else "Chefe da invasão")
+	_portal.position = data["pos"]
+	add_child(_portal)
+	if news:
+		portal_opened.emit(_portal.boss_name)
 
 
 func _remove(id: int) -> void:
@@ -140,18 +156,14 @@ func _set_weapons() -> void:
 	if abilities == null:
 		return
 	var training_on := training != null and is_instance_valid(training) and training.is_active()
-	abilities.process_mode = Node.PROCESS_MODE_INHERIT if (_active or training_on) and not _knocked_out else Node.PROCESS_MODE_DISABLED
+	abilities.process_mode = Node.PROCESS_MODE_INHERIT if (_fighting or training_on) and not _knocked_out else Node.PROCESS_MODE_DISABLED
 
 
 func _process(_delta: float) -> void:
 	if _active:
-		# The boss leaves the player alone while they are down.
-		var raid_boss := boss()
-		if raid_boss != null:
-			raid_boss.set_physics_process(not _knocked_out)
 		# Leaving the training ground switches weapons off; keep them on.
 		var abilities := player.get_node_or_null("Abilities") if player != null and is_instance_valid(player) else null
-		if not _knocked_out and abilities != null and abilities.process_mode != Node.PROCESS_MODE_INHERIT:
+		if _fighting and not _knocked_out and abilities != null and abilities.process_mode != Node.PROCESS_MODE_INHERIT:
 			abilities.process_mode = Node.PROCESS_MODE_INHERIT
 		_refresh_banner()
 
@@ -162,9 +174,8 @@ func _refresh_banner() -> void:
 		return
 	var left := int(maxf(0.0, (_ends_at_ms - Time.get_unix_time_from_system() * 1000.0) / 1000.0))
 	var monsters := "1 monstro" if _invaders.size() == 1 else "%d monstros" % _invaders.size()
-	var raid_boss := boss()
-	if raid_boss != null:
-		monsters = "derrote %s" % raid_boss.boss_data.display_name
+	if _portal != null:
+		monsters = "%s espera no portal vermelho" % _portal.boss_name
 	var text := "Invasão na praça: %s, %d:%02d para acabar" % [monsters, left / 60, left % 60]
 	# Called every frame while the raid runs; only touch the label when the text changes.
 	if _banner.text != text:

@@ -27,6 +27,7 @@ import { outfitRoutes } from "./modules/outfits/outfit.routes.js";
 import { loyaltyRoutes } from "./modules/loyalty/loyalty.routes.js";
 import { guildRoutes } from "./modules/guilds/guild.routes.js";
 import { forgeRoutes } from "./modules/forge/forge.routes.js";
+import { staminaRoutes } from "./modules/stamina/stamina.routes.js";
 import { idleTrainingRoutes } from "./modules/idle-training/idle-training.routes.js";
 import { dailyBossRoutes } from "./modules/daily-boss/daily-boss.routes.js";
 import { inventoryRoutes } from "./modules/inventory/inventory.routes.js";
@@ -97,6 +98,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   if (s.dailyTasks) await app.register(dailyTaskRoutes, { dailyTasks: s.dailyTasks });
   if (s.dailyCreature) await app.register(dailyCreatureRoutes, { dailyCreature: s.dailyCreature });
   if (s.idleTraining) await app.register(idleTrainingRoutes, { idleTraining: s.idleTraining });
+  await app.register(staminaRoutes, { stamina: s.stamina });
   if (s.forge) await app.register(forgeRoutes, { forge: s.forge });
   if (s.bank) await app.register(bankRoutes, { bank: s.bank });
   if (s.chests) await app.register(chestRoutes, { chests: s.chests });
@@ -135,6 +137,11 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
         gear: await s.wear?.spendUse(playerId),
       };
     }),
+    // The boss of the invasion costs stamina, once per invasion.
+    raidFee: {
+      take: (who) => s.stamina.spend(who.accountId, who.id, "raidBoss"),
+      giveBack: (who) => s.stamina.giveBack(who.accountId, who.id, "raidBoss"),
+    },
     // A ranked duel the challenged character accepted: fought, saved and paid by the duel service.
     fightDuel: s.duels && ((a, b) => s.duels!.fight(a, b)),
     // The same duels when both fight them by hand, in the arena.

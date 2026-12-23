@@ -19,11 +19,15 @@ signal server_error(message: String)
 signal stage_recorded(result: Dictionary)
 ## The server's gem count for this character changed.
 signal gems_updated(gems: int)
-## The world invasion as the server sees it: {active, endsAt, invaders: [{id, x, y, hp, max}]}.
+## The world invasion as the server sees it: see ServerMessages.raid().
 signal raid_changed(view: Dictionary)
 signal raid_started(count: int)
 signal raid_ended(won: bool)
 signal raid_rewarded(gold: int, gems: int, gear: Dictionary)
+## In the arena of the invasion's boss: where it is and its life, {pos, hp, max}.
+signal raid_boss_changed(state: Dictionary)
+## The connection fell in there.
+signal raid_arena_lost
 ## Ranked duels: an invite came in, ours went out, an answer or a result arrived.
 signal duel_invited(from_id: int, from_name: String, level: int, seconds: float, live: bool)
 signal duel_sent(to_id: int, to_name: String)
@@ -73,6 +77,10 @@ var stage_loot: Dictionary = {}
 var chat_log: Array = []
 ## The last invasion state from the server; empty when none is running.
 var raid_view: Dictionary = {}
+## The arena of the invasion's boss as the server opened it; empty outside it.
+var raid_arena: Dictionary = {}
+## The end of the invasion whose boss this character already paid to face.
+var _raid_paid_until := 0.0
 ## The character's guild, as the server says; empty while it has none.
 var guild_name := ""
 ## The live fight this character is in, as the server opened it; empty outside the arena.
@@ -88,7 +96,7 @@ var _reconnect_in := -1.0
 var _status := "Desconectado"
 var _last_sent := {}
 var _connecting_for := 0.0
-## What _ask() waits for ("stage" or "revive"), and the answer once it comes.
+## What _ask() waits for ("stage", "revive" or "raid_arena"), and the answer once it comes.
 var _asking := ""
 var _answer: Dictionary = {}
 ## Message type ("t") -> who takes care of it. A new message of the server
@@ -111,6 +119,8 @@ var _handlers: Dictionary = {
 	"raid_start": _on_raid_start,
 	"raid_end": _on_raid_end,
 	"raid_reward": _on_raid_reward,
+	"raid_arena_entered": _on_raid_arena_entered,
+	"raid_boss": _on_raid_boss,
 	"duel_invited": _on_duel_invited,
 	"duel_sent": _on_duel_sent,
 	"duel_declined": _on_duel_declined,
@@ -207,6 +217,9 @@ func _close() -> void:
 	if not arena.is_empty():
 		arena = {}
 		arena_ended.emit({"lost": true})
+	if not raid_arena.is_empty():
+		raid_arena = {}
+		raid_arena_lost.emit()
 	if not remote_players.is_empty():
 		remote_players.clear()
 		players_changed.emit()
@@ -378,6 +391,7 @@ func _on_stage_entered(message: Dictionary) -> void:
 		return
 	in_stage = str(message.get("stageId", ""))
 	stage_loot = message["loot"] if message.get("loot") is Dictionary else {}
+	ApiClient.set_stamina(message.get("stamina"))
 	_set_raid({})
 	remote_players.clear()
 	players_changed.emit()
@@ -421,6 +435,7 @@ func _on_raid_start(message: Dictionary) -> void:
 
 
 func _on_raid_end(message: Dictionary) -> void:
+	raid_arena = {}
 	raid_ended.emit(bool(message.get("won", false)))
 
 
@@ -432,6 +447,25 @@ func _on_raid_reward(message: Dictionary) -> void:
 	var gear: Variant = message.get("gear")
 	ApiClient.apply_gear(gear)
 	raid_rewarded.emit(maxi(0, int(message.get("gold", 0))), maxi(0, int(message.get("gems", 0))), gear if gear is Dictionary else {})
+
+
+func _on_raid_arena_entered(message: Dictionary) -> void:
+	ApiClient.set_stamina(message.get("stamina"))
+	var opened := ServerMessages.raid_arena(message)
+	if _asking != "raid_arena" or opened.is_empty():
+		# The answer came too late and the player is still in town: walk back out.
+		_send({"t": "raid_arena_leave"})
+		return
+	raid_arena = opened
+	_raid_paid_until = opened["endsAt"]
+	_last_sent = {}
+	_set_raid({})
+	_reply("raid_arena", {"ok": true})
+
+
+func _on_raid_boss(message: Dictionary) -> void:
+	if not raid_arena.is_empty():
+		raid_boss_changed.emit(ServerMessages.raid_life(message))
 
 
 func _set_raid(view: Dictionary) -> void:
@@ -625,6 +659,27 @@ func send_duel_answer(from_id: int, accept: bool) -> void:
 func send_raid_hit(invader_id: int) -> void:
 	if is_online() and in_stage.is_empty() and invader_id > 0:
 		_send({"t": "raid_hit", "id": invader_id})
+
+
+## Asks to go through the red portal of the invasion. Returns {ok} or {ok: false, message}.
+func enter_raid_arena() -> Dictionary:
+	if not is_online():
+		return {"ok": false, "message": OFFLINE_TEXT}
+	return await _ask("raid_arena", {"t": "raid_arena_enter"})
+
+
+## Stamina the red portal would take now: nothing for who already went through it.
+func raid_arena_price() -> int:
+	if raid_view.is_empty() or is_equal_approx(_raid_paid_until, raid_view["endsAt"]):
+		return 0
+	return ApiClient.stamina_cost(StaminaApi.RAID_BOSS)
+
+
+## Fell or walked out; the portal stays open while the boss stands.
+func leave_raid_arena() -> void:
+	if not raid_arena.is_empty():
+		_send({"t": "raid_arena_leave"})
+	raid_arena = {}
 
 
 ## Asks the server to enter a stage. Returns {ok} or {ok: false, message}.

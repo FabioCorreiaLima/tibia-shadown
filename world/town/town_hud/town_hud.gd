@@ -153,6 +153,7 @@ func _build_character_row() -> HBoxContainer:
 	hud_gems.name = "GemsLabel"
 	_gems_pill = PixelUI.make_pill("gem", hud_gems)
 	purse.add_child(_gems_pill)
+	purse.add_child(StaminaPill.new())
 	on_gems_changed(-1)
 	return row
 

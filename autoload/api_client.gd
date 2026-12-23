@@ -13,6 +13,7 @@ signal gold_changed(gold: int)
 signal daily_creature_changed(creature: Dictionary)
 signal timed_events_changed(events: Dictionary)
 signal idle_training_changed(status: Dictionary)
+signal stamina_changed
 signal daily_boss_changed(boss: Dictionary)
 signal forge_changed(tiers: Dictionary)
 signal enchantments_changed(active: Dictionary)
@@ -79,6 +80,8 @@ var current_danger := 0
 ## Idle training from the server: {training, elapsedSeconds, experienceReady,
 ## rules}.
 var idle_training: Dictionary = {}
+## Stamina from the server: {current, max, secondsPerPoint, nextIn, costs}; empty until known.
+var stamina: Dictionary = {}
 ## Today's boss for the active character: {day, bonusGems, stage: {id, title,
 ## levelRequired} or null, claimed}. Empty until known.
 var daily_boss: Dictionary = {}
@@ -246,6 +249,7 @@ func _leave_active_player() -> void:
 	set_wear({})
 	set_enchantments({})
 	set_idle_training({})
+	set_stamina({})
 	set_daily_boss({})
 	# The bag of who left must not show for who comes next.
 	items_changed.emit({"bag": []})
@@ -615,6 +619,42 @@ func is_idle_training() -> bool:
 ## with the server's rules. The server still decides what is paid.
 func idle_training_experience_now() -> int:
 	return _idle_training_api.idle_training_experience_now()
+
+
+# --- Stamina -----------------------------------------------------------------
+
+var _stamina_api := StaminaApi.new(self)
+
+
+func refresh_stamina() -> Dictionary:
+	return await _stamina_api.refresh_stamina()
+
+
+## Stores the server's answer; public so tests can feed it.
+func set_stamina(data: Variant) -> void:
+	_stamina_api.set_stamina(data)
+
+
+func stamina_points() -> int:
+	return _stamina_api.points()
+
+
+func stamina_max() -> int:
+	return _stamina_api.most()
+
+
+## Seconds until the next point; 0 when full.
+func stamina_next_in() -> int:
+	return _stamina_api.next_in()
+
+
+## `use` is one of the names in StaminaApi.
+func stamina_cost(use: String) -> int:
+	return _stamina_api.cost(use)
+
+
+func has_stamina(use: String) -> bool:
+	return _stamina_api.has_enough(use)
 
 
 # --- Danger levels ---------------------------------------------------------

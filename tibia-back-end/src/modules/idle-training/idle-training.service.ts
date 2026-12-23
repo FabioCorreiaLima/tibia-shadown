@@ -2,6 +2,7 @@ import type { UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
 import type { PlayerService } from "../players/player.service.js";
 import type { StageRepository } from "../stages/stage.repository.js";
+import type { StaminaService } from "../stamina/stamina.service.js";
 import type { IdleTrainingRepository } from "./idle-training.repository.js";
 
 /**
@@ -28,6 +29,7 @@ export class IdleTrainingService {
     private readonly sessions: IdleTrainingRepository,
     private readonly players: PlayerService,
     private readonly runs: Pick<StageRepository, "dropRuns">,
+    private readonly stamina: StaminaService,
     /** Ending the training and giving its experience are one transaction. */
     private readonly uow: UnitOfWork,
     private readonly now: () => number = Date.now,
@@ -46,15 +48,16 @@ export class IdleTrainingService {
   async start(accountId: number, playerId: number) {
     await this.players.getOwned(accountId, playerId);
     const startedAt = new Date(this.now());
-    await this.uow.run(async () => {
+    const stamina = await this.uow.run(async () => {
       await this.players.lock(playerId);
       if (!(await this.sessions.start(playerId, startedAt))) {
         throw new AppError("This character is already training", 409, "TRAINING_ACTIVE");
       }
       // A hunt left open would count at the same time as the training.
       await this.runs.dropRuns(playerId);
+      return this.stamina.spend(accountId, playerId, "training");
     });
-    return this.describe(startedAt);
+    return { ...this.describe(startedAt), stamina };
   }
 
   /** Ends training and gives the experience it earned. */
