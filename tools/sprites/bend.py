@@ -3,15 +3,15 @@ turn and ripple while what holds them stays still, like cloth over a skeleton.
 
 A part is one or more ramps. A ramp goes from a point that doesn't move to one
 that moves whole, both on the drawing; everything past it moves whole too.
-build_bent_bosses.py says how each boss bends.
+puppet_mobs/great_bosses.py says how each boss bends.
 """
 import math
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 
 from build_behemoth_sheet import parts
-from puppet import CRUMB, ZOOM, Move, View
+from puppet import CRUMB, ZOOM, View
 
 STEPS = 12  # enough to undo the strongest bend in use
 
@@ -60,40 +60,18 @@ def weigh(ramps, x, y):
 
 
 class Drawing:
-    """A figure on its cell. `front` maps a name to the outline of something held
-    beside the body, that moves on its own."""
+    """A figure on its cell."""
 
-    def __init__(self, image, front=None):
+    def __init__(self, image):
         self.size = image.width
-        pixels = np.array(image.convert("RGBA"))
-        body = pixels.copy()
-        self._layers = {}
-        for name, outline in (front or {}).items():
-            inside = self._inside(outline)
-            self._layers[name] = View._smooth(np.where(inside[..., None], pixels, 0))
-            body[inside] = 0
-        self._layers = {"body": View._smooth(body), **self._layers}
+        self._layer = View._smooth(np.array(image.convert("RGBA")))
 
-    def _inside(self, outline):
-        mask = Image.new("1", (self.size * 4, self.size * 4))
-        ImageDraw.Draw(mask).polygon([(x * 4, y * 4) for x, y in outline], fill=1)
-        return np.array(mask)[2::4, 2::4]
-
-    def pose(self, moves, over=None):
-        """The figure with `moves` on all of it. `over[name]` is what the
-        thing held in front does before them: a puppet's Move and a list of moves of its own."""
+    def pose(self, moves):
+        x, y = self._source(moves, *self._grid())
+        col, row = np.floor(x * ZOOM).astype(int), np.floor(y * ZOOM).astype(int)
+        valid = (col >= 0) & (row >= 0) & (col < self._layer.shape[1]) & (row < self._layer.shape[0])
         frame = np.zeros((self.size, self.size, 4), np.uint8)
-        for name, layer in self._layers.items():
-            x, y = self._source(moves, *self._grid())
-            whole, own = (over or {}).get(name, (Move(), []))
-            x, y, _ = np.einsum("ij,jkl->ikl", np.linalg.inv(whole.matrix), np.stack([x, y, np.ones_like(x)]))
-            x, y = self._source(own, x, y)
-            col, row = np.floor(x * ZOOM).astype(int), np.floor(y * ZOOM).astype(int)
-            valid = (col >= 0) & (row >= 0) & (col < layer.shape[1]) & (row < layer.shape[0])
-            found = np.zeros_like(frame)
-            found[valid] = layer[row[valid], col[valid]]
-            seen = found[..., 3] > 0
-            frame[seen] = found[seen]
+        frame[valid] = self._layer[row[valid], col[valid]]
         for bit in parts(frame[..., 3] > 0, 1):
             if bit.sum() < CRUMB:
                 frame[bit] = 0

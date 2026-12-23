@@ -41,6 +41,16 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+## Kills the boss and looks at the animation of the body it leaves.
+func _check_body(boss: BossBase, pose: String, message: String) -> void:
+	var holder := boss.get_parent()
+	boss.take_damage(boss.base_max_health * 2.0)
+	await process_frame
+	await process_frame
+	var bodies := holder.get_children().filter(func(child: Node) -> bool: return child is Corpse)
+	_check(not bodies.is_empty() and str((bodies.back().get_child(0) as AnimatedSprite2D).animation).begins_with(pose), message)
+
+
 func _check(condition: bool, message: String) -> void:
 	if not condition and not _failed:
 		_failed = true
@@ -99,14 +109,12 @@ func _run() -> void:
 	_check(boss.current_phase_index == 1, "second phase at half health, got %d" % boss.current_phase_index)
 	boss.take_damage(boss.base_max_health * 0.3)
 	_check(boss.current_phase_index == 2, "last phase near the end")
-	boss.take_damage(boss.base_max_health * 2.0)
+	await _check_body(boss, "idle", "a boss with no death drawn falls as it stood")
+	var vampire := load("res://entities/bosses/base/boss_base.tscn").instantiate() as BossBase
+	vampire.boss_data = load("res://entities/bosses/data/vampire_lord.tres") as BossData
+	holder.add_child(vampire)
 	await process_frame
-	await process_frame
-	var corpse_found := false
-	for corpse in holder.get_children():
-		if corpse is Corpse:
-			corpse_found = str((corpse.get_child(0) as AnimatedSprite2D).animation).begins_with("death")
-	_check(corpse_found, "boss leaves a body that plays its death")
+	await _check_body(vampire, "death", "a boss with its death drawn plays it")
 
 	# Townspeople.
 	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://world/town/data/hub_layout.json"))

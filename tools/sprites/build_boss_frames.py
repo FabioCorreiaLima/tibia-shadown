@@ -50,11 +50,11 @@ SHEETS = {
 SHEETS |= {name: (f"{ANIMS}/{name}.tres", f"entities/bosses/sprites/{name}.png", 160, (0, 0))
            for name in ("ore_golem", "stone_king", "storm_lord", "twin_titan", "forest_elder", "evil_tree", "drowned_king")}
 
-# The sheets made by build_front_boss_sheets.py and build_bent_bosses.py, and the shadow king; like the behemoth, they already
+# The great bosses of puppet_mobs/great_bosses.py; like the behemoth, they already
 # have their size on the screen.
 SHEETS |= {name: (f"{ANIMS}/{name}.tres", f"entities/bosses/sprites/{name}.png", 192, (0, 0))
-           for name in ("teal_king", "ice_angel", "crimson_demon", "ice_king", "shadow_king")}
-OWN_SIZE = ("behemoth", "shadow_king", "teal_king", "ice_angel", "crimson_demon", "ice_king")
+           for name in ("jade_archbishop", "glass_angel", "winged_demon", "frost_king", "shadow_king")}
+OWN_SIZE = ("behemoth", "jade_archbishop", "glass_angel", "winged_demon", "frost_king", "shadow_king")
 
 # boss id -> (sheet, tint). An id never changes, because the database and the
 # bestiary know the boss by it, even when its drawing and its name do.
@@ -63,7 +63,7 @@ BOSSES = {
     "armored_crab": ("crowned", "#7DB4FF"),
     "ash_phoenix": ("twin_titan", "#FFFFFF"),
     "awakened_statue": ("stone_king", "#FFFFFF"),
-    "bell_gargoyle": ("crimson_demon", "#FFFFFF"),
+    "bell_gargoyle": ("winged_demon", "#FFFFFF"),
     "crimson_archmage": ("darkmage", "#FFFFFF"),
     "crowned_beholder": ("crowned", "#FFFFFF"),
     "crystal_spider": ("electricsprite", "#F0B0FF"),
@@ -72,15 +72,15 @@ BOSSES = {
     "orc_chief": ("orc_chief", "#FFFFFF"),
     "drowned_king": ("drowned_king", "#FFFFFF"),
     "dune_scarab": ("blood_monster", "#F2CF7A"),
-    "glacial_colossus": ("ice_king", "#FFFFFF"),
+    "glacial_colossus": ("frost_king", "#FFFFFF"),
     "magma_smith": ("orc", "#FF9A5C"),
     "mire_hydra": ("slime", "#7FB04A"),
     "ore_golem": ("ore_golem", "#FFFFFF"),
     "ossuary_king": ("shadow_king", "#FFFFFF"),
-    "profane_archbishop": ("teal_king", "#FFFFFF"),
+    "profane_archbishop": ("jade_archbishop", "#FFFFFF"),
     "spectral_abbess": ("mage", "#D8F6FFCC"),
     "spore_queen": ("forest_elder", "#FFFFFF"),
-    "stained_glass_knight": ("ice_angel", "#FFFFFF"),
+    "stained_glass_knight": ("glass_angel", "#FFFFFF"),
     "storm_griffin": ("storm_lord", "#FFFFFF"),
     "temple_prophet": ("cultleader", "#FFFFFF"),
     "vampire_lord": ("vampirelord", "#FFFFFF"),

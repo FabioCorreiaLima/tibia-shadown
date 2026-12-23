@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bovdc2cjwsehv"
-path="res://.godot/imported/ice_angel.png-b20ecff0656672a37ffbbd83d1cb8c8f.ctex"
+uid="uid://dyh4td4tyy4mr"
+path="res://.godot/imported/jade_archbishop.png-59e93e6c1362606b61d1a8442050ceeb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://entities/bosses/sprites/ice_angel.png"
-dest_files=["res://.godot/imported/ice_angel.png-b20ecff0656672a37ffbbd83d1cb8c8f.ctex"]
+source_file="res://entities/bosses/sprites/jade_archbishop.png"
+dest_files=["res://.godot/imported/jade_archbishop.png-59e93e6c1362606b61d1a8442050ceeb.ctex"]
 
 [params]
 

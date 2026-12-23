@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dyum0o66y2ly6"
-path="res://.godot/imported/ice_king.png-54c563421863d0b31f8631a84d9a37ae.ctex"
+uid="uid://cj1j7i368wiwa"
+path="res://.godot/imported/frost_king.png-cf8ccf870c8ed91ba9ccf99148c6f83d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://entities/bosses/sprites/ice_king.png"
-dest_files=["res://.godot/imported/ice_king.png-54c563421863d0b31f8631a84d9a37ae.ctex"]
+source_file="res://entities/bosses/sprites/frost_king.png"
+dest_files=["res://.godot/imported/frost_king.png-cf8ccf870c8ed91ba9ccf99148c6f83d.ctex"]
 
 [params]
 

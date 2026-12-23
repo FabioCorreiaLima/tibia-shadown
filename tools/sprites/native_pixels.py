@@ -7,11 +7,11 @@ the colour changes most, and none strays far from the usual step.
 The result is a still for build_puppet_mobs.py: the same figures in equal cells,
 each at the bottom left of its own. The picture itself stays out of the repository.
 
-Usage: python3 tools/sprites/native_pixels.py <picture> <rows> <columns> <N> <still.png> [fine|pale|grey]
+Usage: python3 tools/sprites/native_pixels.py <picture> <rows> <columns> <N> <still.png> [fine|pale|grey|white]
 ("fine" for a picture whose pixels are too small for the game: N of them make one.
 "pale" is the same for a drawing with bright edges and nothing violet in it: the
 magenta mixed into its glow is taken out. "grey" is the same as fine for a picture
-on light grey paper, the one for violet and red drawings.)
+on light grey paper, the one for violet and red drawings. "white" is grey for a drawing with white parts.)
 """
 import sys
 
@@ -22,6 +22,8 @@ from build_behemoth_sheet import parts
 
 OUTLINE = (12, 10, 16)
 COLOURS = 96
+GREY = 215  # the paper of the pictures on grey
+SPOT = 40  # the smallest piece of paper between two parts of a white drawing, in pixels
 EVENNESS = 0.35  # how much a line pays for each pixel off the usual step
 
 
@@ -42,6 +44,24 @@ def is_grey_paper(rgb):
         for way in (1, -1):
             beside |= np.roll(paper, way, axis=axis)
     return paper | (beside & plain & (light > 70))
+
+
+def is_grey_paper_only(rgb):
+    """The same for a drawing with white in it: what is lighter than the paper is
+    drawing, and so are the small spots of its colour inside a white part."""
+    a = rgb.astype(int)
+    flat = (a.max(axis=2) - a.min(axis=2) < 12) & (np.abs(a.mean(axis=2) - GREY) < 10)
+    paper = np.zeros(flat.shape, bool)
+    for part in parts(flat, SPOT):
+        paper |= part
+    pale = (a.max(axis=2) - a.min(axis=2) < 24) & (a.min(axis=2) > 190)
+    for _ in range(2):  # the light ring the picture has where paper meets outline
+        beside = np.zeros_like(paper)
+        for axis in (0, 1):
+            for way in (1, -1):
+                beside |= np.roll(paper, way, axis=axis)
+        paper |= beside & pale
+    return paper
 
 
 def _without_rim(pixels):
@@ -92,12 +112,15 @@ def native(rgb, step):
     return Image.fromarray(_without_rim(out))
 
 
-def _without_glare(pixels):
-    """The flames without the pale edge where they blend with the grey paper."""
+def _without_glare(pixels, white=False):
+    """The flames without the pale edge where they blend with the grey paper. In a
+    `white` drawing only what is nearly the paper itself goes."""
     for _ in range(2):
         empty = np.pad(pixels[..., 3] == 0, 1, constant_values=True)
         edge = empty[:-2, 1:-1] | empty[2:, 1:-1] | empty[1:-1, :-2] | empty[1:-1, 2:]
-        pixels[edge & (pixels[..., :3].min(axis=2) > 135)] = 0
+        light = pixels[..., :3].astype(int)
+        glare = (np.abs(light - GREY) < 24).all(axis=2) if white else light.min(axis=2) > 135
+        pixels[edge & glare] = 0
     return pixels
 
 
@@ -143,7 +166,7 @@ def figures(path, rows, columns, step, kind=""):
     rgb = np.array(Image.open(path).convert("RGB"))
     height, width = rgb.shape[:2]
     rim = round(step * 2)
-    paper = is_grey_paper(rgb) if kind == "grey" else is_paper(rgb)
+    paper = {"grey": is_grey_paper, "white": is_grey_paper_only}.get(kind, is_paper)(rgb)
     owner = np.full((height, width), -1)
     for part in parts(~paper, round(step * step)):
         ys, xs = np.nonzero(part)
@@ -153,8 +176,9 @@ def figures(path, rows, columns, step, kind=""):
         mine = owner == i
         ys, xs = np.nonzero(mine)
         area = slice(max(ys.min() - rim, 0), ys.max() + rim), slice(max(xs.min() - rim, 0), xs.max() + rim)
-        if kind == "grey":
-            drawing = Image.fromarray(_without_glare(_squared(mine[area].astype(float), rgb[area], round(step))))
+        if kind in ("grey", "white"):
+            squares = _squared(mine[area].astype(float), rgb[area], round(step))
+            drawing = Image.fromarray(_without_glare(squares, kind == "white"))
             found.append(drawing.crop(drawing.getbbox()))
             continue
         alone = np.where(mine[area][..., None], rgb[area], (255, 0, 255))

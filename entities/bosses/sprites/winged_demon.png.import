@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dk6p8s1min2uk"
-path="res://.godot/imported/crimson_demon.png-70e6f7b1a7676aa8ec329e6a072b5acf.ctex"
+uid="uid://vw41g1rs3mo6"
+path="res://.godot/imported/winged_demon.png-f9f1d80b8207f8bee679e833225893a0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://entities/bosses/sprites/crimson_demon.png"
-dest_files=["res://.godot/imported/crimson_demon.png-70e6f7b1a7676aa8ec329e6a072b5acf.ctex"]
+source_file="res://entities/bosses/sprites/winged_demon.png"
+dest_files=["res://.godot/imported/winged_demon.png-f9f1d80b8207f8bee679e833225893a0.ctex"]
 
 [params]
 
