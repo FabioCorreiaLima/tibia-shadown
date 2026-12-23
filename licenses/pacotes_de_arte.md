@@ -14,5 +14,5 @@ Mago das trevas, esqueleto mago e cultistas vieram das imagens enviadas pelo Fab
 esqueletos guerreiro, bárbaro e arqueiro, mago ceifador, lich coroado, louva-a-deus sombrio, ursos polares, orcs, anões, elfos, formiga gigante, behemoth de lava, demônio do abismo, slimes borbulhante, de sangue e cavaleiro, golem de pedra, chacais, homem-peixe, caranguejo de coral, sacerdotisa das marés, tubarões, dragão de
 ossos, dragão sombrio e o desenho de doze chefões (gárgula, colosso glacial, rei ossário, arcebispo,
 cavaleiro do vitral, golem de minério, estátua desperta, matriarca dos espinhos, ancião do bosque, senhor da
-tempestade, titã de fogo e gelo e rei afogado) também: ele os gerou no GPT, assim como o piso, as paredes e os objetos do Templo Submerso. O Cavaleiro, o Paladino e os trajes desenhados de
+tempestade, titã de fogo e gelo e rei afogado) também: ele os gerou no GPT, assim como o piso, as paredes e os objetos do Templo Submerso e as casas, o chão e os objetos da cidade. O Cavaleiro, o Paladino e os trajes desenhados de
 `entities/player/outfits/` vieram do mesmo jeito.

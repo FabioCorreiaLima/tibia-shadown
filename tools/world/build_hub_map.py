@@ -1,283 +1,322 @@
 #!/usr/bin/env python3
-"""Builds the hub town (assets/world/hub_map.png) from the project's own
-dungeon tileset (assets/tilemap/Tilemap/tilemap_packed.png), plus
-data/world/hub_layout.json (walls, NPC spots, portal, spawn).
+"""Builds the town from the pictures Fabio had drawn for it.
 
-The tileset has no grass or trees, so those are drawn here in the same
-palette and outline.  The map is laid out on a 16px grid and saved at 2x,
-so one tile is 32px in game and matches the 64px character frames.
+  stone.png     cobblestones                 grass.png    grass with flowers
+  houses_a.png  shop, smithy, bank, tower    houses_b.png alchemist, chapel, hunter, guild
+  places.png    portal, fountain, wagon, tent (2 x 2 like the houses)
+  objects.png   sixteen things of the square, 4 x 4
 
-Run:  python3 tools/world/build_hub_map.py
-NPC and character sprites come from tools/sprites/build_character_frames.py.
+It writes:
+  world/town/art/hub_map.png          the ground: grass, paved roads and shadows
+  world/town/art/portal_*.png         the portal's arch and the whirl inside it
+  world/prefabs/props/town_*.tscn     what stands on the ground, one scene each
+  world/town/data/hub_layout.json     props, walls, townspeople, portal and training ground
+Every prop's footprint is also in "walls", because the server checks those
+(run `npm run sync:town` in tibia-back-end afterwards).
+The pictures themselves stay out of the repository.
+
+Usage: python3 tools/world/build_hub_map.py <folder with the six pictures>
 """
-import colorsys
 import json
+import math
 import os
-import random
+import sys
 
-from PIL import Image, ImageDraw
+import numpy as np
+from PIL import Image
 
-ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
-TILESET = os.path.join(ROOT, "world", "tiles", "tilemap", "Tilemap", "tilemap_packed.png")
-T = 16                      # tile size on the source grid
-S = 2                       # saved scale
-W, H = 48, 40               # map size in tiles
-rng = random.Random(7)
+sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "sprites"))
+import build_pack_stages as painted  # noqa: E402
+import build_prefabs as prefabs  # noqa: E402
+import native_pixels  # noqa: E402
+from quilt import quilt  # noqa: E402
 
-sheet = Image.open(TILESET).convert("RGBA")
-COLS = sheet.width // T
+TOWN = os.path.join(prefabs.ROOT, "world", "town")
+W, H = 1216, 1168
+EDGE, SOUTH = 72, 100           # how deep the woods around the town are
+STEP, FINE = 4.2, 6             # pixels of the pictures that make one of the game: buildings, objects
+GOLD, FIRE = (1.0, 0.78, 0.4), (1.0, 0.6, 0.25)
 
-
-def tile(index):
-    x, y = (index % COLS) * T, (index // COLS) * T
-    return sheet.crop((x, y, x + T, y + T))
-
-
-def c(h, a=255):
-    h = h.lstrip("#")
-    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
-
-
-def tinted(index, hue, sat=0.55):
-    """Recolour the light stone of a tile to a roof colour, keep outlines."""
-    im = tile(index)
-    px = im.load()
-    for y in range(T):
-        for x in range(T):
-            r, g, b, a = px[x, y]
-            if a == 0:
-                continue
-            h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
-            if 0.18 < v and (200 / 360 < h < 240 / 360) and s < 0.5:
-                rr, gg, bb = colorsys.hsv_to_rgb(hue / 360, sat, min(1.0, v * 0.95))
-                px[x, y] = (round(rr * 255), round(gg * 255), round(bb * 255), a)
-    return im
-
-
-OUT = c("#262B44")
-DARK = c("#3F2631")
-GRASS = [c("#5A8C3C"), c("#5E903E"), c("#57893A"), c("#5C8E3D")]
-GRASS_HI = c("#76A84A")
-GRASS_LO = c("#467030")
-
-img = Image.new("RGBA", (W * T, H * T), GRASS[0])
-d = ImageDraw.Draw(img)
-walls = []          # rects in source pixels [x, y, w, h]
-
-
-def put(index, tx, ty, im=None):
-    t = im if im is not None else tile(index)
-    img.alpha_composite(t, (tx * T, ty * T))
-
-
-def wall(tx, ty, tw, th):
-    walls.append([tx * T, ty * T, tw * T, th * T])
-
-
-# ---------------------------------------------------------------- grass
-for ty in range(H):
-    for tx in range(W):
-        x, y = tx * T, ty * T
-        d.rectangle([x, y, x + T - 1, y + T - 1], fill=rng.choice(GRASS))
-        for _ in range(2):
-            px, py = x + rng.randrange(1, T - 2), y + rng.randrange(3, T)
-            d.point((px, py), fill=GRASS_HI)
-            d.point((px + 1, py - 1), fill=GRASS_HI)
-            d.point((px, py + 1), fill=GRASS_LO)
-
-cx, cy = 24, 21     # plaza centre in tiles
-SAND = [48, 48, 48, 49, 50, 51]
-
-
-def sand(tx, ty):
-    put(rng.choice(SAND), tx, ty)
-
-
-# roads, then the paved plaza over them
-for ty in range(3, H - 2):
-    for tx in range(cx - 1, cx + 2):
-        sand(tx, ty)
-for tx in range(2, W - 2):
-    for ty in range(cy - 1, cy + 2):
-        sand(tx, ty)
-for tx, ty in [(12, 15), (12, 16), (12, 17), (36, 15), (36, 16), (36, 17),
-               (12, 25), (12, 26), (12, 27), (36, 25), (36, 26), (36, 27)]:
-    for k in (-1, 0, 1):
-        sand(tx + k, ty)
-for ty in range(H):
-    for tx in range(W):
-        dist = (tx - cx) ** 2 + (ty - cy) ** 2
-        if dist <= 6.5 ** 2:
-            put(42 if rng.random() < 0.7 else 48, tx, ty)
-
-# fountain in the middle of the plaza: spout over a basin of water
-put(20, cx, cy - 1)
-put(32, cx, cy)
-put(31, cx - 1, cy)
-put(31, cx + 1, cy)
-wall(cx - 1, cy - 1, 3, 2)
-
-
-# ---------------------------------------------------------------- buildings
-ROOF_HUES = {"red": 4, "green": 110, "blue": 215, "purple": 275}
-
-
-def house(tx, ty, tw, th, roof, sign):
-    hue = ROOF_HUES[roof]
-    # roof: two rows of the stone ledge, tinted
-    for row in range(2):
-        for k in range(tw):
-            idx = 36 if k == 0 else 39 if k == tw - 1 else (37 if k % 2 else 38)
-            put(idx, tx + k, ty + row, tinted(idx, hue, 0.5 if row == 0 else 0.42))
-    # walls with windows
-    for row in range(2, th):
-        for k in range(tw):
-            idx = 40
-            if row == 3 and k in (1, tw - 2):
-                idx = 28
-            put(idx, tx + k, ty + row)
-    door_x = tx + tw // 2
-    put(45, door_x, ty + th - 1)
-    put(29, door_x - 2, ty + th - 2)
-    put(29, door_x + 2, ty + th - 2)
-    put(sign, door_x, ty + th - 2)
-    wall(tx, ty, tw, th)
-
-
-house(8, 8, 9, 7, "red", 115)      # Mercado: red potion sign
-house(31, 8, 9, 7, "green", 104)   # Ferreiro: sword sign
-house(8, 28, 9, 7, "blue", 89)     # Banco: chest sign
-house(31, 28, 9, 7, "purple", 126) # Loja de magia: blue potion sign
-
-
-def prop(index, tx, ty, solid=True):
-    put(index, tx, ty)
-    if solid:
-        walls.append([tx * T + 2, ty * T + 6, T - 4, T - 6])
-
-
-# market stalls and storage
-prop(63, 17, 12); prop(75, 17, 13); prop(66, 18, 13); prop(66, 7, 13)
-# smithy: anvil, weapon rack and a crate of ore
-prop(74, 41, 13); prop(103, 42, 12, False); prop(105, 43, 12, False); prop(75, 42, 13)
-prop(117, 30, 13, False)
-# bank: chests by the door
-prop(90, 17, 33); prop(91, 7, 33)
-# magic shop: table with potions
-prop(72, 41, 33); put(113, 41, 33); prop(72, 42, 33); put(116, 42, 33)
-prop(63, 30, 33)
-# mission corner west of the plaza: a table, a stool and barrels
-prop(72, 16, 20); prop(73, 16, 22, False); prop(66, 15, 19); prop(66, 15, 23)
-# barrels and crates along the roads
-for tx, ty in [(21, 30), (27, 12), (20, 12), (28, 30)]:
-    prop(rng.choice([66, 63, 75]), tx, ty)
-
-
-# ---------------------------------------------------------------- trees (no trees in the tileset)
-def tree(px, py, big=False):
-    r = 9 if big else 7
-    d.ellipse([px - r + 1, py - 1, px + r - 1, py + 3], fill=(38, 43, 68, 90))
-    d.rectangle([px - 2, py - 6, px + 1, py + 1], fill=c("#763B36"), outline=DARK)
-    d.ellipse([px - r, py - r * 2 - 2, px + r, py - 3], fill=c("#2E5E2A"), outline=OUT)
-    d.ellipse([px - r + 2, py - r * 2, px + r - 3, py - 6], fill=c("#3E7A34"))
-    d.ellipse([px - r + 3, py - r * 2 + 1, px - 1, py - r - 1], fill=c("#5AA048"))
-
-
-for tx in range(0, W):
-    for ty in (0, 1, H - 2, H - 1):
-        tree(tx * T + 8 + rng.randint(-2, 2), ty * T + 14, rng.random() < .3)
-for ty in range(2, H - 2):
-    for tx in (0, 1, W - 2, W - 1):
-        tree(tx * T + 8 + rng.randint(-2, 2), ty * T + 14, rng.random() < .3)
-wall(0, 0, W, 2); wall(0, H - 2, W, 2); wall(0, 0, 2, H); wall(W - 2, 0, 2, H)
-for px, py in [(5 * T, 20 * T), (6 * T, 24 * T), (42 * T, 19 * T), (43 * T, 24 * T), (20 * T, 35 * T), (28 * T, 35 * T)]:
-    tree(px, py, True)
-    walls.append([px - 6, py - 6, 12, 8])
-for _ in range(80):
-    tx, ty = rng.randrange(3, W - 3), rng.randrange(3, H - 3)
-    px, py = tx * T + rng.randrange(2, T - 2), ty * T + rng.randrange(2, T - 2)
-    if img.getpixel((px, py))[:3] in [g[:3] for g in GRASS]:
-        col = rng.choice([c("#F7C282"), c("#FF706D"), c("#FFFFFF"), c("#C0CBDC")])
-        d.point((px, py), fill=col); d.point((px + 1, py), fill=col)
-        d.point((px, py + 1), fill=GRASS_LO)
-
-# iron fence along the north road with a gap for the portal path
-for tx in range(3, W - 3):
-    if cx - 3 <= tx <= cx + 3:
-        continue
-    put(77, tx, 5)
-wall(3, 5, cx - 3 - 3, 1); wall(cx + 4, 5, W - 3 - (cx + 4), 1)
-
-# ---------------------------------------------------------------- portal dais (stone frame from the tileset)
-for row, (left, right) in enumerate([(2, 3), (14, 15), (26, 27)]):
-    put(left, cx - 1, 2 + row)
-    put(right, cx, 2 + row)
-    put(0, cx + 1, 2 + row, tile(left).transpose(Image.FLIP_LEFT_RIGHT))
-put(7, cx - 2, 2); put(7, cx + 2, 2)
-put(19, cx - 2, 3); put(19, cx + 2, 3)
-wall(cx - 2, 2, 1, 2); wall(cx + 2, 2, 1, 2)
-px, py = cx * T + T // 2, 3 * T + T // 2
-
-big = img.resize((W * T * S, H * T * S), Image.NEAREST)
-big.save(os.path.join(ROOT, "world", "town", "art", "hub_map.png"))
-
-# ---------------------------------------------------------------- layout (in saved pixels)
-def at(x, y):
-    return [x * S, y * S]
-
-
-layout = {
-    "tile": T * S,
-    "size": [W * T * S, H * T * S],
-    "spawn": at(cx * T + 8, 28 * T),
-    "walls": [[v * S for v in r] for r in walls],
-    "portal": at(px, py),
-    "npcs": [
-        {"id": "merchant", "name": "Mercador Bruno", "pos": at(12 * T + 8, 16 * T + 8), "role": "shop", "merchant": "general",
-         "greeting": "Bem-vindo! Poções, cordas, anéis e amuletos. Quer dar uma olhada?"},
-        {"id": "smith", "name": "Ferreira Tália", "pos": at(36 * T + 8, 16 * T + 8), "role": "shop", "merchant": "smith",
-         "greeting": "Armas e armaduras feitas aqui mesmo, na forja. Escolha com calma."},
-        {"id": "banker", "name": "Banqueira Odete", "pos": at(12 * T + 8, 26 * T + 12), "role": "bank",
-         "greeting": "Ouro guardado aqui rende todo dia. Quer depositar, sacar ou abrir um baú?"},
-        {"id": "mage", "name": "Maga Selene", "pos": at(36 * T + 8, 26 * T + 12), "role": "shop", "merchant": "magic",
-         "greeting": "Varinhas, bastões e grimórios para quem usa magia."},
-        {"id": "quest", "name": "Mestra Iara", "pos": at(17 * T + 12, 21 * T + 8), "role": "quests",
-         "greeting": "Tenho missões para quem tem coragem. E uma recompensa por dia para quem aparece."},
-        {"id": "guard", "name": "Guarda Rui", "pos": at(cx * T - 34, 7 * T), "role": "talk",
-         "greeting": "O portal leva às terras de caça. Novas regiões abrem conforme você fica mais forte."},
-        {"id": "hunter", "name": "Caçador Davi", "pos": at(500, 345), "role": "bestiary",
-         "greeting": "Já enfrentei cada um desses chefões e voltei para contar. Quer saber com o que está lidando?"},
-        {"id": "alchemist", "name": "Alquimista Nádia", "pos": at(700, 345), "role": "shop", "merchant": "alchemy",
-         "greeting": "Poções fortes, antídotos e pergaminhos. Não saia para o pântano sem antídoto."},
-        {"id": "traveler", "name": "Viajante Caio", "pos": at(80, 345), "role": "lore",
-         "greeting": "Andei por todas as terras que o portal alcança. Sente aqui que eu conto.",
-         "lines": [
-             "Na Floresta Sombria, a árvore mais velha acordou. Chamam de Matriarca dos Espinhos. Fique longe quando as raízes racharem o chão.",
-             "Nas Ruínas Antigas flutua o Olho Coroado. Ele pulsa magia em volta de si; ataque e se afaste.",
-             "O Colosso Glacial não sente frio. Use fogo, energia ou aço contra ele.",
-             "Na Cripta Esquecida, o Rei Ossário ignora magia da morte. Só vá depois do nível 20.",
-             "No Pântano Venenoso vive a Hidra do Lodo. Ela cura as próprias cabeças, então não pare de bater. Nível 35, no mínimo.",
-         ]},
-        {"id": "priest", "name": "Sacerdotisa Lúcia", "pos": at(360, 545), "role": "lore",
-         "greeting": "A luz acompanha quem volta para casa. Que conselho você quer ouvir?",
-         "lines": [
-             "Guarde ouro no banco antes de caçar. O que fica na bolsa pode se perder.",
-             "Cada chefão muda de comportamento quando perde vida. Na última fase ele bate bem mais forte.",
-             "Leve poções da Alquimista Nádia. Uma poção na hora certa vale mais que uma espada nova.",
-             "Caçar junto de outros jogadores é mais seguro. Converse com eles pelo chat da cidade.",
-         ]},
-        {"id": "adventurer", "name": "Aventureiro Téo", "pos": at(434, 432), "role": "lore",
-         "greeting": "Chegou agora? Eu também comecei com uma espada velha e muita vontade. Posso dar umas dicas.",
-         "lines": [
-             "Na caçada você começa só com a arma. As magias aparecem para escolher conforme você sobe de nível lá dentro.",
-             "Quando o tempo da fase acaba, o chefão aparece. Só sai de lá com a vitória quem derruba ele.",
-             "Equipamento gasta com o uso. Antes que a peça chegue a zero, leve para a Ferreira Tália consertar.",
-             "Item que não serve pode virar pó, e o pó melhora na forja o que você usa. Bloqueie as peças de que gosta para não perder.",
-             "Quer mudar de aparência? O Viajante Caio vende trajes. Alguns são só da sua vocação.",
-         ]},
-    ],
-    "training": {"area": [*at(644, 388), *at(88, 52)], "dummies": [at(658, 420), at(688, 426), at(718, 420)]},
+# name -> (picture, row, column, solid footprint (width, height, lift) or None)
+BUILDINGS = {
+    "town_shop": ("houses_a", 0, 0, (136, 84, 6)),
+    "town_smithy": ("houses_a", 0, 1, (132, 84, 6)),
+    "town_bank": ("houses_a", 1, 0, (142, 76, 4)),
+    "town_mage_tower": ("houses_a", 1, 1, (96, 70, 8)),
+    "town_alchemist": ("houses_b", 0, 0, (134, 84, 6)),
+    "town_chapel": ("houses_b", 0, 1, (120, 84, 4)),
+    "town_hunter_lodge": ("houses_b", 1, 0, (146, 78, 4)),
+    "town_guild_hall": ("houses_b", 1, 1, (132, 84, 4)),
+    "town_fountain": ("places", 0, 1, (126, 62, 5)),
+    "town_wagon": ("places", 1, 0, (136, 46, 8)),
+    "town_tent": ("places", 1, 1, (120, 58, 8)),
 }
-with open(os.path.join(ROOT, "world", "town", "data", "hub_layout.json"), "w", encoding="utf-8") as fh:
-    json.dump(layout, fh, ensure_ascii=False, indent=1)
-print("map", big.size, "walls", len(walls))
+OBJECTS = {
+    "town_lamp": (0, 0, (12, 8, 2)),
+    "town_bench": (0, 1, (40, 10, 2)),
+    "town_well": (0, 2, (34, 18, 2)),
+    "town_fruit_stall": (0, 3, (44, 18, 2)),
+    "town_cloth_stall": (1, 0, (44, 18, 2)),
+    "town_wheelbarrow": (1, 1, (34, 12, 3)),
+    "town_barrels": (1, 2, (34, 12, 2)),
+    "town_crates": (1, 3, (42, 16, 2)),
+    "town_sacks": (2, 0, (42, 14, 2)),
+    "town_target": (2, 2, (30, 10, 2)),
+    "town_weapon_rack": (2, 3, (44, 10, 2)),
+    "town_fence": (3, 0, (46, 8, 4)),
+    "town_palisade": (3, 1, (40, 10, 4)),
+    "town_sign": (3, 2, (16, 8, 2)),
+    "town_banner": (3, 3, (14, 8, 2)),
+}
+DUMMY = (2, 1)                  # the training dummy: drawn by the game, not a prop
+# name -> (colour, height of the light as a share of the drawing, flickers)
+LIGHTS = {"town_lamp": (GOLD, 0.58, True), "town_tent": (FIRE, 0.12, True), "town_chapel": (GOLD, 0.65, False)}
+SWAY = {"town_banner": 0.03}
+
+PORTAL = (608, 204)
+SPAWN = (608, 690)
+SQUARE = (608, 540, 196, 142)   # centre and half sizes
+# Paved ways: from, to, half width.
+ROADS = [((608, 190), (608, 1070), 40), ((84, 544), (1132, 544), 40), ((120, 846), (1096, 846), 30),
+         ((170, 384), (170, 544), 20), ((372, 384), (372, 544), 20), ((820, 384), (820, 544), 20), ((1044, 384), (1044, 544), 20),
+         ((170, 800), (170, 846), 20), ((372, 800), (372, 846), 24), ((844, 800), (844, 846), 24), ((1044, 800), (1044, 846), 22)]
+TRAINING = (724, 912, 256, 104)
+DUMMIES = [(788, 974), (852, 984), (916, 974)]
+PLACES = [
+    ("town_alchemist", 170, 384), ("town_shop", 372, 384), ("town_smithy", 844, 384), ("town_mage_tower", 1044, 384),
+    ("town_hunter_lodge", 170, 800), ("town_bank", 372, 800), ("town_guild_hall", 844, 800), ("town_chapel", 1044, 800),
+    ("town_fountain", 608, 572), ("town_wagon", 210, 990), ("town_tent", 420, 990),
+    # the square
+    ("town_bench", 500, 456), ("town_bench", 716, 456), ("town_bench", 500, 654), ("town_bench", 716, 654),
+    ("town_lamp", 440, 486), ("town_lamp", 776, 486), ("town_lamp", 440, 612), ("town_lamp", 776, 612),
+    ("town_lamp", 550, 330), ("town_lamp", 666, 330), ("town_lamp", 550, 780), ("town_lamp", 666, 780),
+    ("town_banner", 508, 206), ("town_banner", 708, 206),
+    # along the western road: the market
+    ("town_fruit_stall", 270, 496), ("town_cloth_stall", 100, 496), ("town_barrels", 282, 384), ("town_crates", 462, 384),
+    ("town_sacks", 470, 408), ("town_wheelbarrow", 268, 420),
+    # along the eastern road: smithy and tower
+    ("town_weapon_rack", 936, 392), ("town_crates", 754, 384), ("town_well", 940, 490), ("town_sign", 772, 660),
+    # the southern lane
+    ("town_target", 268, 800), ("town_barrels", 466, 800), ("town_banner", 756, 800), ("town_barrels", 936, 800),
+    ("town_sign", 556, 884), ("town_lamp", 90, 822), ("town_lamp", 1122, 812),
+    # camps and training ground
+    ("town_crates", 310, 1000), ("town_sacks", 500, 992),
+    ("town_fence", 750, 914), ("town_fence", 801, 914), ("town_fence", 852, 914), ("town_fence", 903, 914), ("town_fence", 954, 914),
+    ("town_weapon_rack", 1016, 940), ("town_target", 1016, 990), ("town_banner", 712, 928),
+    # the southern gate
+    ("town_palisade", 520, 1066), ("town_palisade", 480, 1066), ("town_palisade", 696, 1066), ("town_palisade", 736, 1066),
+]
+TREES = ["tree"]
+BUSHES = ["bush", "bush_b"]
+# Who stands where, before saying the words of TOWNSPEOPLE.
+SPOTS = {"merchant": (404, 402), "smith": (868, 404), "banker": (410, 816), "mage": (1076, 402), "quest": (884, 818),
+         "guard": (536, 224), "hunter": (206, 818), "alchemist": (206, 402), "traveler": (250, 1014), "priest": (1072, 818),
+         "adventurer": (384, 1016)}
+TOWNSPEOPLE = [
+    {"id": "merchant", "name": "Mercador Bruno", "role": "shop", "merchant": "general",
+     "greeting": "Bem-vindo! Poções, cordas, anéis e amuletos. Quer dar uma olhada?"},
+    {"id": "smith", "name": "Ferreira Tália", "role": "shop", "merchant": "smith",
+     "greeting": "Armas e armaduras feitas aqui mesmo, na forja. Escolha com calma."},
+    {"id": "banker", "name": "Banqueira Odete", "role": "bank",
+     "greeting": "Ouro guardado aqui rende todo dia. Quer depositar, sacar ou abrir um baú?"},
+    {"id": "mage", "name": "Maga Selene", "role": "shop", "merchant": "magic",
+     "greeting": "Varinhas, bastões e grimórios para quem usa magia."},
+    {"id": "quest", "name": "Mestra Iara", "role": "quests",
+     "greeting": "Tenho missões para quem tem coragem. E uma recompensa por dia para quem aparece."},
+    {"id": "guard", "name": "Guarda Rui", "role": "talk",
+     "greeting": "O portal leva às terras de caça. Novas regiões abrem conforme você fica mais forte."},
+    {"id": "hunter", "name": "Caçador Davi", "role": "bestiary",
+     "greeting": "Já enfrentei cada um desses chefões e voltei para contar. Quer saber com o que está lidando?"},
+    {"id": "alchemist", "name": "Alquimista Nádia", "role": "shop", "merchant": "alchemy",
+     "greeting": "Poções fortes, antídotos e pergaminhos. Não saia para o pântano sem antídoto."},
+    {"id": "traveler", "name": "Viajante Caio", "role": "lore",
+     "greeting": "Andei por todas as terras que o portal alcança. Sente aqui que eu conto.",
+     "lines": [
+         "Na Floresta Sombria, a árvore mais velha acordou. Chamam de Matriarca dos Espinhos. Fique longe quando as raízes racharem o chão.",
+         "Nas Ruínas Antigas flutua o Olho Coroado. Ele pulsa magia em volta de si; ataque e se afaste.",
+         "O Colosso Glacial não sente frio. Use fogo, energia ou aço contra ele.",
+         "Na Cripta Esquecida, o Rei Ossário ignora magia da morte. Só vá depois do nível 20.",
+         "No Pântano Venenoso vive a Hidra do Lodo. Ela cura as próprias cabeças, então não pare de bater. Nível 35, no mínimo.",
+     ]},
+    {"id": "priest", "name": "Sacerdotisa Lúcia", "role": "lore",
+     "greeting": "A luz acompanha quem volta para casa. Que conselho você quer ouvir?",
+     "lines": [
+         "Guarde ouro no banco antes de caçar. O que fica na bolsa pode se perder.",
+         "Cada chefão muda de comportamento quando perde vida. Na última fase ele bate bem mais forte.",
+         "Leve poções da Alquimista Nádia. Uma poção na hora certa vale mais que uma espada nova.",
+         "Caçar junto de outros jogadores é mais seguro. Converse com eles pelo chat da cidade.",
+     ]},
+    {"id": "adventurer", "name": "Aventureiro Téo", "role": "lore",
+     "greeting": "Chegou agora? Eu também comecei com uma espada velha e muita vontade. Posso dar umas dicas.",
+     "lines": [
+         "Na caçada você começa só com a arma. As magias aparecem para escolher conforme você sobe de nível lá dentro.",
+         "Quando o tempo da fase acaba, o chefão aparece. Só sai de lá com a vitória quem derruba ele.",
+         "Equipamento gasta com o uso. Antes que a peça chegue a zero, leve para a Ferreira Tália consertar.",
+         "Item que não serve pode virar pó, e o pó melhora na forja o que você usa. Bloqueie as peças de que gosta para não perder.",
+         "Quer mudar de aparência? O Viajante Caio vende trajes. Alguns são só da sua vocação.",
+     ]},
+]
+
+
+def even(f, points, half):
+    """Below 0 on a way of this half width."""
+    (x0, y0), (x1, y1) = points
+    long = max((x1 - x0) ** 2 + (y1 - y0) ** 2, 1)
+    at = np.clip(((f.xs - x0) * (x1 - x0) + (f.ys - y0) * (y1 - y0)) / long, 0, 1)
+    return np.hypot(f.xs - x0 - at * (x1 - x0), f.ys - y0 - at * (y1 - y0)) - half
+
+
+def meadow(texture):
+    """The picture's grass is brighter than anyone who walks on it: calmer."""
+    px = np.array(texture).astype(float)
+    grey = px.mean(axis=2, keepdims=True)
+    green = (px[..., 1] > px[..., 0]) & (px[..., 0] < 170)
+    calm = grey + (px - grey) * 0.62
+    calm = calm.mean(axis=(0, 1)) + (calm - calm.mean(axis=(0, 1))) * 0.7
+    return np.where(green[..., None], calm * (0.86, 0.84, 0.96), px * 0.9).clip(0, 255).astype(np.uint8)
+
+
+def earth(f):
+    """Trodden earth, in four browns."""
+    tone = f.noise(40, 4) + f.np.normal(0, 0.16, (H, W))
+    browns = np.array([(112, 82, 52), (124, 92, 58), (136, 102, 66), (148, 113, 74)], np.uint8)
+    return browns[np.clip((tone * 2.2 + 2).astype(int), 0, 3)]
+
+
+def ground(folder):
+    f = painted.Floor(77, W, H)
+
+    def texture(name, step):
+        rgb = np.array(Image.open(os.path.join(folder, name + ".png")).convert("RGB"))
+        art = native_pixels.shrunk(rgb, step).convert("RGB")
+        return art.crop((2, 2, art.width - 2, art.height - 2))
+    rough = f.noise(34, 3) * 13
+    cx, cy, rx, ry = SQUARE
+    paved = np.hypot((f.xs - cx) / rx, (f.ys - cy) / ry) * ry - ry
+    for start, end, half in ROADS:
+        paved = np.minimum(paved, even(f, (start, end), half))
+    stone = paved + rough < 0
+    x, y, wide, high = TRAINING
+    away = np.hypot(np.maximum(np.abs(f.xs - x - wide / 2) - wide / 2 + 14, 0), np.maximum(np.abs(f.ys - y - high / 2) - high / 2 + 14, 0))
+    dirt = (away - 14 + rough * 0.7 < 0) & ~stone
+    f.px[:] = quilt(meadow(texture("grass", 5)), f.rng, W, H)
+    f.lay(dirt, earth(f), (72, 78, 34))
+    f.lay(stone, quilt(np.array(texture("stone", 5)), f.rng, W, H), (66, 62, 40))
+    near = painted.grow(stone, 3) & ~stone            # the grass is lower beside the stones
+    f.px[near] = f.px[near] * 0.8
+    return f
+
+
+def shadow(f, x, y, wide, high):
+    """What stands here darkens the ground at its foot."""
+    far = np.hypot((f.xs - x - wide * 0.04) / (wide * 0.56), (f.ys - y + high * 0.3) / high)
+    f.px[:] = (f.px * np.where(far < 0.86, 0.66, np.where(far < 1, 0.82, 1.0))[..., None]).astype(np.uint8)
+
+
+def portal_art(gate):
+    """The arch with nothing inside, and the whirl of its opening as a grey disc
+    the game turns and colours. Returns where the opening is."""
+    px = np.array(gate)
+    r, g, b = (px[..., i].astype(int) for i in range(3))
+    blue = (b > r + 50) & (b > 90) & (px[..., 3] > 0)
+    ys, xs = np.mgrid[0:px.shape[0], 0:px.shape[1]]
+    inside = np.zeros(blue.shape, bool)
+    for part in painted.parts(blue, 0):
+        if part.sum() > inside.sum():
+            inside = part
+    left, right, top, bottom = xs[inside].min(), xs[inside].max(), ys[inside].min(), ys[inside].max()
+    # Its darkest arms are nearly black: everything between its two sides is opening.
+    for row in range(top, bottom + 1):
+        line = np.flatnonzero(inside[row])
+        inside[row, line.min():line.max() + 1] = True
+    cx, cy = (left + right) / 2, (top + bottom) / 2 + 2
+    size = 2 * math.ceil(math.hypot(right - left, bottom - top) / 2) + 6
+    half = size / 2
+    yy, xx = np.mgrid[0:size, 0:size] + 0.5 - half
+    turn, far = np.arctan2(yy, xx), np.hypot(xx, yy)
+    # Past the sides of the opening the disc repeats what is closer to its centre.
+    reach = (right - left) / 2 - 1
+    close = np.where(far > reach, 2 * reach - far, far).clip(0)
+    light = np.array(gate)[..., 1]      # its green goes from the dark arms to the bright ones
+    whirl = light[(cy + np.sin(turn) * close).round().astype(int), (cx + np.cos(turn) * close).round().astype(int)]
+    disc = np.dstack([whirl] * 3 + [np.where(far < half, 255, 0)]).astype(np.uint8)
+    px[inside] = 0
+    Image.fromarray(px).save(os.path.join(TOWN, "art", "portal_arch.png"), optimize=True)
+    Image.fromarray(disc).save(os.path.join(TOWN, "art", "portal_whirl.png"), optimize=True)
+    opening = {"arch": [round(-cx), -px.shape[0]], "center": [0, round(cy - px.shape[0])]}
+    return opening, [round(-cx) + 8, -36, px.shape[1] - 14, 32]
+
+
+def make_props(folder):
+    """Writes the prop scenes. Returns the catalog and the portal's drawing."""
+    path = os.path.join(prefabs.OUT, "catalog.json")
+    with open(path, encoding="utf-8") as fh:
+        catalog = json.load(fh)
+    prefabs.LIGHTS.update(LIGHTS)
+    prefabs.SWAY.update(SWAY)
+    pictures = {name: native_pixels.figures(os.path.join(folder, name + ".png"), 2, 2, STEP) for name in ("houses_a", "houses_b", "places")}
+    objects = native_pixels.figures(os.path.join(folder, "objects.png"), 4, 4, FINE, "fine")
+    drawn = [(name, pictures[picture][row][column], foot) for name, (picture, row, column, foot) in BUILDINGS.items()]
+    drawn += [(name, objects[row][column], foot) for name, (row, column, foot) in OBJECTS.items()]
+    for name, art, foot in drawn:
+        art.save(os.path.join(prefabs.ART, name + ".png"), optimize=True)
+        catalog[name] = {**prefabs.write_scene(name, art.width, art.height, foot), "source": "Fabio"}
+    objects[DUMMY[0]][DUMMY[1]].save(os.path.join(TOWN, "art", "training_dummy.png"), optimize=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(catalog, fh, indent=1, sort_keys=True)
+    return catalog, pictures["places"][0][0]
+
+
+def woods(f):
+    """The trees around the town: the ones nobody walks behind become part of
+    the ground, and the southern ones are returned to stand in front of people."""
+    rng, behind, front = f.rng, [], []
+    for x in range(10, W, 46):
+        behind += [(x + rng.randint(-8, 8) + shift, y + rng.randint(-6, 6)) for y, shift in ((40, 0), (66, 23))]
+        front += [(x + rng.randint(-8, 8) + shift, y + rng.randint(-6, 6)) for y, shift in ((H - 6, 0), (H + 26, 23))]
+    for y in range(100, H - 20, 44):
+        behind += [(x + rng.randint(-5, 5), y + rng.randint(-8, 8) + shift) for x, shift in ((4, 0), (36, 22), (W - 36, 22), (W - 4, 0))]
+    painting = Image.fromarray(f.px).convert("RGBA")
+    for x, y in sorted(behind, key=lambda at: at[1]):
+        art = Image.open(os.path.join(prefabs.ART, rng.choice(TREES) + ".png")).convert("RGBA")
+        painting.paste(art, (x - art.width // 2, y - art.height), art)
+    f.px[:] = np.array(painting.convert("RGB"))
+    found = [(rng.choice(TREES), x, y) for x, y in front]
+    for _ in range(16):
+        side = rng.choice((90, W - 90))
+        found.append((rng.choice(BUSHES), side + rng.randint(-8, 8), rng.randint(150, H - 130)))
+    return found
+
+
+def main():
+    folder = sys.argv[1]
+    catalog, gate = make_props(folder)
+    opening, gate_foot = portal_art(gate)
+    f = ground(folder)
+    props = PLACES + woods(f)
+    walls = [[0, 0, W, EDGE], [0, H - SOUTH, W, SOUTH], [0, 0, EDGE, H], [W - EDGE, 0, EDGE, H],
+             [PORTAL[0] + gate_foot[0], PORTAL[1] + gate_foot[1], *gate_foot[2:]]]
+    shadow(f, PORTAL[0] + gate_foot[0] + gate_foot[2] / 2, PORTAL[1], gate_foot[2], 20)
+    for name, x, y in props:
+        foot = catalog[name]["solid"]
+        if foot:
+            shadow(f, x, y, foot[0], max(8, min(foot[1] * 0.4, 20)))
+            if y < H - SOUTH:
+                walls.append([x - foot[0] // 2, y - foot[2] - foot[1], foot[0], foot[1]])
+    Image.fromarray(f.px).quantize(220, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(
+        os.path.join(TOWN, "art", "hub_map.png"), optimize=True)
+    layout = {
+        "size": [W, H], "spawn": list(SPAWN), "portal": list(PORTAL), "portal_art": opening,
+        "props": [{"name": name, "x": x, "y": y} for name, x, y in props],
+        "walls": walls,
+        "npcs": [{"id": who["id"], "name": who["name"], "pos": list(SPOTS[who["id"]]), **who} for who in TOWNSPEOPLE],
+        "training": {"area": list(TRAINING), "dummies": [list(spot) for spot in DUMMIES]},
+    }
+    with open(os.path.join(TOWN, "data", "hub_layout.json"), "w", encoding="utf-8") as fh:
+        json.dump(layout, fh, ensure_ascii=False, indent=1)
+    print("town", (W, H), "props", len(props), "walls", len(walls))
+
+
+if __name__ == "__main__":
+    main()

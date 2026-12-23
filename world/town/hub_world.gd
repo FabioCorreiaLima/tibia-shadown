@@ -146,7 +146,7 @@ func _build_map() -> void:
 	var map := TownMap.new()
 	map.name = "TownMap"
 	add_child(map)
-	map.setup(_layout.get("walls", []))
+	map.setup(_layout.get("props", []), _layout.get("walls", []))
 
 
 func _build_npcs() -> void:
@@ -162,7 +162,7 @@ func _build_portal() -> void:
 	_portal.name = "Portal"
 	_portal.position = Vector2(float(pos[0]), float(pos[1]))
 	add_child(_portal)
-	_portal.setup(player)
+	_portal.setup(player, _layout.get("portal_art", {}))
 	_portal.departed.connect(_enter_stage)
 	_portal.walked_away.connect(_toast.bind("Você se afastou do portal."))
 

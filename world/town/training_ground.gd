@@ -1,6 +1,6 @@
 extends Node2D
 class_name TrainingGround
-## The training corner of the town: a fenced patch with straw dummies. While
+## The training corner of the town: a patch of trodden earth with wooden dummies. While
 ## the player stands inside, their weapon attacks and every spell their level
 ## allows fire at the dummies, so damage and spells can be tried without a
 ## stage. Nothing here gives experience, loot or costs life.
@@ -20,7 +20,7 @@ func setup(layout: Dictionary, player_node: Node2D) -> void:
 	var rect: Array = layout.get("area", [])
 	if rect.size() == 4:
 		area = Rect2(float(rect[0]), float(rect[1]), float(rect[2]), float(rect[3]))
-	_build_ground()
+	_build_title()
 	for pos in layout.get("dummies", []):
 		var dummy := TrainingDummy.new()
 		dummy.name = "Dummy_%d" % get_child_count()
@@ -36,24 +36,9 @@ func spell_book() -> StageSpellBook:
 	return _book
 
 
-func _build_ground() -> void:
+func _build_title() -> void:
 	if area.size == Vector2.ZERO:
 		return
-	var ground := Polygon2D.new()
-	ground.name = "Ground"
-	ground.color = Color(0.45, 0.32, 0.18, 0.28)
-	ground.polygon = PackedVector2Array([
-		area.position, Vector2(area.end.x, area.position.y), area.end, Vector2(area.position.x, area.end.y)])
-	ground.z_index = -1
-	add_child(ground)
-	var fence := Line2D.new()
-	fence.name = "Fence"
-	fence.width = 2.0
-	fence.default_color = Color("#7A5632")
-	fence.closed = true
-	fence.points = ground.polygon
-	fence.z_index = -1
-	add_child(fence)
 	var title := Label.new()
 	title.name = "Title"
 	title.text = "Campo de treino"
@@ -64,7 +49,7 @@ func _build_ground() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.scale = Vector2(0.5, 0.5)
 	title.size = Vector2(240, 24)
-	title.position = Vector2(area.get_center().x - 60, area.position.y - 14)
+	title.position = Vector2(area.get_center().x - 60, area.position.y - 42)
 	title.z_index = 20
 	add_child(title)
 

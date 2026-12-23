@@ -1,6 +1,6 @@
 /**
  * The numbers the server checks the game against. They mirror the Godot
- * project: the town map is 1536 x 1280 with the spawn point at 784, 896, the
+ * project: the town comes from town-map.ts, the
  * fastest walker moves 90 px/s and a dash reaches 250 px/s.
  */
 import { DUEL_RULES } from "../modules/duels/duel.service.js";

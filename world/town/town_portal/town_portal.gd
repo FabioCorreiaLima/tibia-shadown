@@ -20,9 +20,10 @@ var _gate: PortalGate
 var _trip: Dictionary = {}   # {scene, id, danger} while the local countdown runs
 
 
-func setup(player: Node2D) -> void:
+## `art` is the "portal_art" entry of hub_layout.json.
+func setup(player: Node2D, art: Dictionary) -> void:
 	_player = player
-	_build()
+	_build(art)
 
 
 func is_departing() -> bool:
@@ -50,7 +51,7 @@ func cancel_departure() -> void:
 
 ## Back to its own colour: nobody is leaving.
 func rest() -> void:
-	_gate.show_theme(PortalEffects.DEFAULT_THEME)
+	_gate.show_theme(PortalGate.REST_THEME)
 
 
 func show_remote_departure(player_id: int, player_name: String, stage_id: String, seconds: float) -> void:
@@ -87,11 +88,12 @@ func _clear_trip() -> void:
 	_gate.clear_runes()
 
 
-func _build() -> void:
+func _build(art: Dictionary) -> void:
 	_gate = PortalGate.new()
 	_gate.name = "Gate"
 	add_child(_gate)
-	add_child(TownSprites.name_tag("Portal", Color("#C8A0F0"), -78))
+	_gate.setup(art)
+	add_child(TownSprites.name_tag("Portal", Color("#A8D8F8"), -160))
 	_departures = PortalDepartures.new()
 	_departures.name = "Departures"
 	add_child(_departures)

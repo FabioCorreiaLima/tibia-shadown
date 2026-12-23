@@ -1,5 +1,5 @@
 import { activeEvents, TIMED_EVENTS, type TimedEvent } from "../modules/events/timed-events.js";
-import { insideWall } from "./town-map.js";
+import { insideWall, TOWN_LAYOUT } from "./town-map.js";
 
 /**
  * The world invasion: during an "invasao" timed event, monsters appear around
@@ -11,8 +11,8 @@ import { insideWall } from "./town-map.js";
 export const RAID_RULES = {
   /** Timed events whose key starts with this start an invasion. */
   eventPrefix: "invasao",
-  /** The middle of the ring the invaders stand on (north of the spawn). */
-  center: [784, 800] as const,
+  /** The middle of the ring the invaders stand on: just south of the fountain. */
+  center: [608, 600] as const,
   rings: [150, 230] as const,
   baseInvaders: 6,
   perPlayer: 2,
@@ -47,13 +47,14 @@ export interface RaidEnd { won: boolean; ref: string; payouts: RaidPayout[] }
 export function invaderSpots(rules: RaidRules = RAID_RULES): [number, number][] {
   const spots: [number, number][] = [];
   const [cx, cy] = rules.center;
+  const [width, height] = TOWN_LAYOUT.size;
   for (const radius of rules.rings) {
     const count = Math.round((2 * Math.PI * radius) / 70);
     for (let i = 0; i < count; i++) {
       const a = (2 * Math.PI * i) / count + (radius === rules.rings[0] ? 0 : Math.PI / count);
       const x = Math.round(cx + Math.cos(a) * radius);
       const y = Math.round(cy + Math.sin(a) * radius);
-      if (x < 80 || y < 80 || x > 1456 || y > 1200) continue;
+      if (x < 80 || y < 80 || x > width - 80 || y > height - 80) continue;
       if (insideWall(x, y) || insideWall(x - 12, y) || insideWall(x + 12, y) || insideWall(x, y - 16) || insideWall(x, y + 8)) continue;
       spots.push([x, y]);
     }

@@ -23,7 +23,8 @@ describe("town map", () => {
   });
 
   it("blocks a straight line through a wall", () => {
-    expect(pathBlocked(784, 760, 784, 600)).toBe(true);
-    expect(pathBlocked(860, 760, 860, 600)).toBe(false);
+    // The fountain, and the paving beside it.
+    expect(pathBlocked(608, 620, 608, 470)).toBe(true);
+    expect(pathBlocked(700, 620, 700, 470)).toBe(false);
   });
 });

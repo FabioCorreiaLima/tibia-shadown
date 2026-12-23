@@ -199,20 +199,22 @@ def build_prop(name):
 
 # ----------------------------------------------------------------- painting
 class Floor:
-    def __init__(self, seed):
+    def __init__(self, seed, width=W, height=H):
         self.rng = random.Random(seed)
         self.np = np.random.default_rng(seed)
-        self.px = np.zeros((H, W, 3), np.uint8)
-        self.ys, self.xs = np.mgrid[0:H, 0:W]
+        self.width, self.height = width, height
+        self.px = np.zeros((height, width, 3), np.uint8)
+        self.ys, self.xs = np.mgrid[0:height, 0:width]
 
     def noise(self, size, octaves=3):
         """Smooth noise from -1 to 1 with blotches about this many pixels wide."""
-        total, weight = np.zeros((H, W)), 0.0
+        wide, high = self.width, self.height
+        total, weight = np.zeros((high, wide)), 0.0
         for o in range(octaves):
             step = max(2, size >> o)
-            coarse = self.np.random((H // step + 3, W // step + 3)).astype(np.float32)
-            big = Image.fromarray(coarse).resize(((W // step + 3) * step, (H // step + 3) * step), Image.BICUBIC)
-            total += np.array(big)[:H, :W] * .5 ** o
+            coarse = self.np.random((high // step + 3, wide // step + 3)).astype(np.float32)
+            big = Image.fromarray(coarse).resize(((wide // step + 3) * step, (high // step + 3) * step), Image.BICUBIC)
+            total += np.array(big)[:high, :wide] * .5 ** o
             weight += .5 ** o
         return np.clip(total / weight * 2 - 1, -1, 1)
 

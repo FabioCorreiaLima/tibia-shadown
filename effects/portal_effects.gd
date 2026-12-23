@@ -1,6 +1,6 @@
 class_name PortalEffects
 extends RefCounted
-## The portals pack (effects/sprites/portals): portals and their rune circles
+## The portals pack (effects/sprites/portals): rune circles and their glyphs
 ## in four colours, the beam of who travels, and how a boss arrives.
 
 const DIR := "res://effects/sprites/portals/"

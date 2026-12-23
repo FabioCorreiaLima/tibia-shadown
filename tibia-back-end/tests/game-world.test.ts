@@ -4,6 +4,7 @@ import type { StageService } from "../src/modules/stages/stage.service.js";
 import { GameWorld } from "../src/realtime/game-world.js";
 import type { Connection } from "../src/realtime/session.js";
 import { silentLog } from "../src/shared/log.js";
+import { TOWN_LAYOUT } from "../src/realtime/town-map.js";
 
 const player = (id: number) => ({ id, accountId: id, name: `P${id}`, vocationName: "Knight", outfitName: "", level: 1 }) as Player;
 
@@ -31,7 +32,8 @@ function town(stages: Partial<StageService> = {}) {
   world.join(player(2), b);
   return { world, a, b, pass: (ms: number) => { now += ms; } };
 }
-const step = (x: number) => ({ t: "move", x, y: 896, dir: "left", anim: "walk" }) as const;
+const [SPAWN_X, SPAWN_Y] = TOWN_LAYOUT.spawn;
+const step = (x: number) => ({ t: "move", x, y: SPAWN_Y, dir: "left", anim: "walk" }) as const;
 
 describe("game world", () => {
   it("sends positions only when someone moved, and never one's own", async () => {
@@ -39,11 +41,11 @@ describe("game world", () => {
     world.tick();
     expect(a.of("state")).toHaveLength(0);
     pass(200);
-    await world.handle(1, step(774));
+    await world.handle(1, step(SPAWN_X - 10));
     world.tick();
     world.tick();
     expect(b.of("state")).toHaveLength(1);
-    expect(b.of("state")[0]!.players).toEqual([expect.objectContaining({ id: 1, x: 774 })]);
+    expect(b.of("state")[0]!.players).toEqual([expect.objectContaining({ id: 1, x: SPAWN_X - 10 })]);
     expect(a.of("state")[0]!.players).toEqual([expect.objectContaining({ id: 2 })]);
   });
 
@@ -51,7 +53,7 @@ describe("game world", () => {
     const { world, a, b, pass } = town();
     b.behind = true;
     pass(200);
-    await world.handle(1, step(774));
+    await world.handle(1, step(SPAWN_X - 10));
     world.tick();
     expect(b.of("state")).toHaveLength(0);
     b.behind = false;
@@ -62,7 +64,7 @@ describe("game world", () => {
 
   it("lets no one go faster by sending many small moves", async () => {
     const { world, a, b, pass } = town();
-    let x = 784;
+    let x: number = SPAWN_X;
     for (let i = 0; i < 40; i++) {
       pass(40);
       await world.handle(1, step((x -= 20)));
@@ -71,7 +73,7 @@ describe("game world", () => {
     expect(a.of("correction").length).toBeGreaterThan(0);
     world.tick();
     const seen = (b.of("state").at(-1)!.players as { x: number }[])[0]!.x;
-    expect(784 - seen).toBeLessThanOrEqual(world.rules.maxSpeed * 1.6 + world.rules.moveSlack);
+    expect(SPAWN_X - seen).toBeLessThanOrEqual(world.rules.maxSpeed * 1.6 + world.rules.moveSlack);
   });
 
   it("waits for what is being saved before it stops", async () => {

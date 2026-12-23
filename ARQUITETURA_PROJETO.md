@@ -71,7 +71,7 @@ Para gerar a arte de novo, rode na raiz do projeto:
 
 Os três últimos leem os pacotes originais já abertos, que ficam fora do git: as
 licenças deixam usar a arte no jogo, não republicar os pacotes (`licenses/pacotes_de_arte.md`).
-- `python3 tools/world/build_hub_map.py` (mapa da cidade e moradores)
+- `python3 tools/world/build_hub_map.py <pasta com os desenhos>` (cidade: chão, casas, objetos e moradores)
 
 ## 3. Classes e fluxo de execução
 
@@ -529,7 +529,8 @@ O `main.gd` instancia o HUD automaticamente ao carregar a cena principal (`_setu
 - **Detalhes de um item:** um toque abre, outro fecha. Numa lista, use `ItemInfo.toggle()` (`ui/scripts/item_info.gd`).
 - **Linha de janela:** nunca texto solto. Use `IconCard` (`ui/scripts/icon_card.gd`): `for_item()` (item, com a cor da raridade), `for_player()` (personagem, com a posição ou o cargo) ou `for_art()` (figura de `ArtIcons`, `ui/scripts/art_icons.gd`). Depois `add_text()`, `add_bar()`, `add_price()` e `add_action()`. Opção nova de NPC ganha a figura em `PICTURES` de `npc_window.gd`.
 - **Experiência:** `ExperienceBar` (`ui/scripts/experience_bar.gd`), no topo da cidade e no perfil.
-- **Cidade:** `world/town/hub_world.tscn` abre depois da escolha do personagem. Tem Mercador, Ferreira, Maga (lojas com estoques diferentes), Banqueira, Mestra de missões (recompensa diária) e um portal. O mapa e os NPCs são gerados por `python3 tools/world/build_hub_map.py` (`world/town/data/hub_layout.json`).
+- **Cidade:** `world/town/hub_world.tscn` abre depois da escolha do personagem. Tem Mercador, Ferreira, Maga (lojas com estoques diferentes), Banqueira, Mestra de missões (recompensa diária) e um portal. O mapa, as casas e os moradores são gerados por `python3 tools/world/build_hub_map.py <pasta com os desenhos>` (`world/town/data/hub_layout.json`).
+  - **Mudar a cidade:** casas e objetos ficam em `PLACES`, caminhos em `ROADS`, moradores em `SPOTS` e `TOWNSPEOPLE`, no próprio script. Depois rode `npm run sync:town` em `tibia-back-end/`, porque o servidor confere as mesmas paredes. Casas e objetos são cenas `world/prefabs/props/town_*`; o arco do portal fica em `town_portal/portal_gate.gd`.
   - `hub_world.gd` só monta a cidade, liga os sinais e repassa pedidos. Cada parte tem a própria pasta em `world/town/`: `town_map/` (chão, paredes e camadas), `town_npcs/` (moradores), `town_portal/` (portal e contagem da saída), `idle_training/` (botão do treino parado), `town_hud/` (painel e outros jogadores), `npc_window/` (conversa) e uma `<nome>_window/` por janela.
   - **Janelas:** toda janela herda de `TownWindow` (`town_window.gd`) e tem uma linha em `TownWindows` (`town_windows.gd`). Abra com `windows`, por exemplo `town.windows.market.open_market("sell")`; de dentro de uma janela, `_hub.windows.guild.open_guild()`. Quem abre a partir da conversa fecha a conversa antes (`_close_then` em `npc_window.gd`).
   - `town_sprites.gd` tem a sombra, o nome sobre a cabeça e a cor de cada vocação, usados pelo jogador, pelos moradores e pelos outros jogadores.
@@ -546,8 +547,8 @@ O `main.gd` instancia o HUD automaticamente ao carregar a cena principal (`_setu
   folhas 64x64 de `entities/player/sprites/`. Sorcerer usa `mage.png` e Druid `2.png`;
   Knight e Paladin vêm de `tools/sprites/build_puppet_mobs.py`; os NPCs da cidade
   ficam em `entities/npcs/animations/`.
-- `tools/world/build_hub_map.py` monta a cidade com o tileset do projeto
-  (`world/tiles/tilemap/Tilemap/tilemap_packed.png`), salvo em 2x (tile de 32px).
+- `tools/world/build_hub_map.py` monta a cidade com os desenhos do Fabio, em tamanho 1:1
+  com os personagens. `tools/world/quilt.py` espalha uma textura sem repetição visível.
 - O jogador toca `hitflash` ao levar dano, ajusta a velocidade da caminhada ao
   movimento e envia a animação atual para os outros jogadores online.
 

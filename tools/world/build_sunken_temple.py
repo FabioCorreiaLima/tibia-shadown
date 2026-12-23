@@ -29,6 +29,7 @@ import build_pack_stages as painted  # noqa: E402
 import build_prefabs as prefabs  # noqa: E402
 import native_pixels  # noqa: E402
 from build_wild_stages import H, W  # noqa: E402
+from quilt import quilt  # noqa: E402
 
 STAGE = "templo_submerso"
 STEP = 4            # pixels of the pictures that make one of the game
@@ -95,54 +96,6 @@ def octagon(f, cx, cy, half_w, half_h, cut):
     dx, dy = np.abs(f.xs + 0.5 - cx), np.abs(f.ys + 0.5 - cy)
     corner = (dx - (half_w - cut)) * 0.6 + (dy - (half_h - cut * 0.6))
     return (dx < half_w) & (dy < half_h) & (corner < cut * 0.6)
-
-
-def quilt(texture, rng, patch=104, overlap=28):
-    """A floor as big as the map from pieces of the texture, each joined to its
-    neighbours along the line where they differ least: no pattern to spot."""
-    source = np.concatenate([np.concatenate([texture, texture], 1)] * 2).astype(np.int32)
-    size, step = len(texture), patch - overlap
-    out = np.zeros((H + patch, W + patch, 3), np.int32)
-    for y in range(0, H, step):
-        for x in range(0, W, step):
-            old = out[y:y + patch, x:x + patch]
-            tried = []
-            for _ in range(260):
-                sy, sx = rng.randrange(size), rng.randrange(size)
-                new = source[sy:sy + patch, sx:sx + patch]
-                cost = 0
-                if x:
-                    cost += np.square(new[::2, :overlap:2] - old[::2, :overlap:2]).sum()
-                if y:
-                    cost += np.square(new[:overlap:2, ::2] - old[:overlap:2, ::2]).sum()
-                tried.append((cost, sy, sx))
-            tried.sort()
-            _, sy, sx = rng.choice(tried[:6])   # not always the best: that repeats itself
-            best = source[sy:sy + patch, sx:sx + patch]
-            take = np.ones((patch, patch), bool)
-            gap = np.square(best - old).sum(axis=2)
-            if x:
-                take &= _after_seam(gap[:, :overlap], patch)
-            if y:
-                take &= _after_seam(gap[:overlap].T, patch).T
-            old[take] = best[take]
-    return out[:H, :W].astype(np.uint8)
-
-
-def _after_seam(gap, patch):
-    """Which pixels are past the cheapest way down this strip."""
-    cost = gap.astype(float)
-    for i in range(1, len(cost)):
-        near = np.pad(cost[i - 1], 1, constant_values=np.inf)
-        cost[i] += np.minimum(np.minimum(near[:-2], near[1:-1]), near[2:])
-    at = int(cost[-1].argmin())
-    take = np.ones((len(cost), patch), bool)
-    for i in range(len(cost) - 1, -1, -1):
-        take[i, :at] = False
-        if i:
-            low = max(at - 1, 0)
-            at = low + int(cost[i - 1, low:at + 2].argmin())
-    return take
 
 
 def deep(f, columns):
@@ -268,7 +221,7 @@ def main():
     floor = halls | bridge
     px = deep(f, pieces[1][:2])
     water = px.copy()
-    px[floor] = quilt(np.array(flags), f.rng)[floor]
+    px[floor] = quilt(np.array(flags), f.rng, W, H)[floor]
     raise_walls(px, floor, bridge, pieces)
     corner_pillars(px, floor, np.array(pieces[0][2]))
     on_floor = {x: [y0 for y0, _ in runs(floor[:, x])] for x in PEARLS}

@@ -1,10 +1,15 @@
 class_name PortalGate
 extends Node2D
-## The drawing of the town portal: the gate standing over a rune circle. A
-## trip gives it the colour of the stage and lights one rune a second.
+## The town portal: a stone arch with a whirl turning inside and a rune circle
+## at its steps. A trip gives them the colour of the stage and lights one rune
+## a second.
 
-const GATE_SCALE := 1.25
-const GATE_CENTER := Vector2(0, -26)
+const ARCH := preload("res://world/town/art/portal_arch.png")
+const WHIRL := preload("res://world/town/art/portal_whirl.png")
+## The colour of the picture, while nobody is leaving.
+const REST_THEME := "tide"
+const TURN_SECONDS := 9.0
+const CHANGE_SECONDS := 0.5
 const CIRCLE_SCALE := Vector2(1.7, 0.8)
 const CIRCLE_CENTER := Vector2(0, 14)
 ## The runes light up on the ground, in front of the circle.
@@ -12,49 +17,50 @@ const RUNE_SPACING := 30.0
 const RUNES_Y := 42.0
 const LIGHTS := {
 	"arcane": Color("#B48CF0"), "verdant": Color("#7ED88A"),
-	"ember": Color("#F09A5A"), "tide": Color("#6CC8F0"),
+	"ember": Color("#F09A5A"), "tide": Color("#4CB4FF"),
 }
 
 var theme := ""
-var _gate: AnimatedSprite2D
 var _circle: AnimatedSprite2D
+var _whirl: Sprite2D
 var _glow: PointLight2D
 var _runes: Node2D
 var _lighting: Tween
 
 
-func _ready() -> void:
-	_circle = PixelEffect.add(self, _loop("rune_circle", PortalEffects.DEFAULT_THEME), CIRCLE_CENTER)
+## `art` tells where the opening of the arch is: {arch: top left of the
+## picture, center: middle of the opening}, from the foot of the steps.
+func setup(art: Dictionary) -> void:
+	var center := _point(art.get("center", [0, -64]))
+	_whirl = _sprite("Whirl", WHIRL, center)
+	_whirl.create_tween().set_loops().tween_property(_whirl, "rotation", TAU, TURN_SECONDS).from(0.0)
+	_sprite("Arch", ARCH, _point(art.get("arch", [0, 0])) + ARCH.get_size() / 2.0)
+	_circle = PixelEffect.add(self, _circle_frames(REST_THEME), CIRCLE_CENTER)
 	_circle.name = "Circle"
 	_circle.scale = CIRCLE_SCALE
-	_circle.z_index = 0
-	_gate = PixelEffect.add(self, _loop("portal_idle", PortalEffects.DEFAULT_THEME), GATE_CENTER)
-	_gate.name = "Gate"
-	_gate.scale = Vector2.ONE * GATE_SCALE
-	_gate.z_index = 0
-	_gate.animation_finished.connect(_gate.play.bind("idle"))
+	# On the ground: under whoever stands on it.
+	_circle.z_index = -1
 	_glow = PointLight2D.new()
 	_glow.texture = _light_texture()
 	_glow.energy = 0.6
-	_glow.position = GATE_CENTER
+	_glow.position = center
 	add_child(_glow)
 	_runes = Node2D.new()
 	_runes.name = "Runes"
 	_runes.position = Vector2(0, RUNES_Y)
 	add_child(_runes)
-	show_theme(PortalEffects.DEFAULT_THEME)
+	show_theme(REST_THEME)
 
 
-## Opens the gate in another colour.
+## Turns the whirl to another colour.
 func show_theme(new_theme: String) -> void:
 	if theme == new_theme:
 		return
 	theme = new_theme
 	_glow.color = LIGHTS[theme]
-	_circle.sprite_frames = _loop("rune_circle", theme)
+	_circle.sprite_frames = _circle_frames(theme)
 	_circle.play()
-	_gate.sprite_frames = _gate_frames(theme)
-	_gate.play("open")
+	create_tween().tween_property(_whirl, "modulate", LIGHTS[theme], CHANGE_SECONDS)
 
 
 ## Lights the runes one by one over the countdown.
@@ -78,18 +84,22 @@ func _light_rune(index: int) -> void:
 	PortalEffects.play(_runes, "%s_rune_%d" % [theme, index + 1], at, true).z_index = 0
 
 
-static func _loop(sheet: String, of_theme: String) -> SpriteFrames:
-	return PixelEffect.frames(PortalEffects.path("%s_%s" % [of_theme, sheet]), true)
+func _sprite(node_name: String, texture: Texture2D, at: Vector2) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.name = node_name
+	sprite.texture = texture
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.position = at
+	add_child(sprite)
+	return sprite
 
 
-static func _gate_frames(of_theme: String) -> SpriteFrames:
-	var out := SpriteFrames.new()
-	for part in ["open", "idle"]:
-		out.add_animation(part)
-		out.set_animation_loop(part, part == "idle")
-		out.set_animation_speed(part, PixelEffect.FPS)
-		PixelEffect.add_sheet(out, part, PortalEffects.path("%s_portal_%s" % [of_theme, part]))
-	return out
+static func _point(pair: Array) -> Vector2:
+	return Vector2(float(pair[0]), float(pair[1]))
+
+
+static func _circle_frames(of_theme: String) -> SpriteFrames:
+	return PixelEffect.frames(PortalEffects.path("%s_rune_circle" % of_theme), true)
 
 
 ## A soft round light.

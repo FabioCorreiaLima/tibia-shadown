@@ -2577,6 +2577,334 @@
    0
   ]
  },
+ "town_alchemist": {
+  "size": [
+   143,
+   145
+  ],
+  "solid": [
+   134,
+   84,
+   6
+  ],
+  "source": "Fabio"
+ },
+ "town_bank": {
+  "size": [
+   150,
+   127
+  ],
+  "solid": [
+   142,
+   76,
+   4
+  ],
+  "source": "Fabio"
+ },
+ "town_banner": {
+  "size": [
+   35,
+   51
+  ],
+  "solid": [
+   14,
+   8,
+   2
+  ],
+  "source": "Fabio",
+  "sway": 0.03
+ },
+ "town_barrels": {
+  "size": [
+   37,
+   33
+  ],
+  "solid": [
+   34,
+   12,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "town_bench": {
+  "size": [
+   41,
+   28
+  ],
+  "solid": [
+   40,
+   10,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "town_chapel": {
+  "light": [
+   1.0,
+   0.78,
+   0.4
+  ],
+  "size": [
+   127,
+   148
+  ],
+  "solid": [
+   120,
+   84,
+   4
+  ],
+  "source": "Fabio"
+ },
+ "town_cloth_stall": {
+  "size": [
+   45,
+   46
+  ],
+  "solid": [
+   44,
+   18,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "town_crates": {
+  "size": [
+   43,
+   38
+  ],
+  "solid": [
+   42,
+   16,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "town_fence": {
+  "size": [
+   44,
+   27
+  ],
+  "solid": [
+   46,
+   8,
+   4
+  ],
+  "source": "Fabio"
+ },
+ "town_fountain": {
+  "size": [
+   141,
+   146
+  ],
+  "solid": [
+   126,
+   62,
+   5
+  ],
+  "source": "Fabio"
+ },
+ "town_fruit_stall": {
+  "size": [
+   45,
+   45
+  ],
+  "solid": [
+   44,
+   18,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "town_guild_hall": {
+  "size": [
+   146,
+   141
+  ],
+  "solid": [
+   132,
+   84,
+   4
+  ],
+  "source": "Fabio"
+ },
+ "town_hunter_lodge": {
+  "size": [
+   157,
+   131
+  ],
+  "solid": [
+   146,
+   78,
+   4
+  ],
+  "source": "Fabio"
+ },
+ "town_lamp": {
+  "light": [
+   1.0,
+   0.78,
+   0.4
+  ],
+  "size": [
+   26,
+   47
+  ],
+  "solid": [
+   12,
+   8,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "town_mage_tower": {
+  "size": [
+   109,
+   149
+  ],
+  "solid": [
+   96,
+   70,
+   8
+  ],
+  "source": "Fabio"
+ },
+ "town_palisade": {
+  "size": [
+   40,
+   43
+  ],
+  "solid": [
+   40,
+   10,
+   4
+  ],
+  "source": "Fabio"
+ },
+ "town_sacks": {
+  "size": [
+   46,
+   36
+  ],
+  "solid": [
+   42,
+   14,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "town_shop": {
+  "size": [
+   150,
+   147
+  ],
+  "solid": [
+   136,
+   84,
+   6
+  ],
+  "source": "Fabio"
+ },
+ "town_sign": {
+  "size": [
+   35,
+   43
+  ],
+  "solid": [
+   16,
+   8,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "town_smithy": {
+  "size": [
+   142,
+   143
+  ],
+  "solid": [
+   132,
+   84,
+   6
+  ],
+  "source": "Fabio"
+ },
+ "town_target": {
+  "size": [
+   38,
+   43
+  ],
+  "solid": [
+   30,
+   10,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "town_tent": {
+  "light": [
+   1.0,
+   0.6,
+   0.25
+  ],
+  "size": [
+   137,
+   144
+  ],
+  "solid": [
+   120,
+   58,
+   8
+  ],
+  "source": "Fabio"
+ },
+ "town_wagon": {
+  "size": [
+   151,
+   134
+  ],
+  "solid": [
+   136,
+   46,
+   8
+  ],
+  "source": "Fabio"
+ },
+ "town_weapon_rack": {
+  "size": [
+   45,
+   42
+  ],
+  "solid": [
+   44,
+   10,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "town_well": {
+  "size": [
+   43,
+   46
+  ],
+  "solid": [
+   34,
+   18,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "town_wheelbarrow": {
+  "size": [
+   44,
+   29
+  ],
+  "solid": [
+   34,
+   12,
+   3
+  ],
+  "source": "Fabio"
+ },
  "toxic_bubbles": {
   "light": [
    0.6,
