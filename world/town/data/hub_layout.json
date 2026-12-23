@@ -303,354 +303,519 @@
    "y": 1066
   },
   {
-   "name": "tree",
+   "name": "town_blue_flowers",
+   "x": 522,
+   "y": 384
+  },
+  {
+   "name": "town_yellow_flowers",
+   "x": 1118,
+   "y": 392
+  },
+  {
+   "name": "town_yellow_flowers",
+   "x": 312,
+   "y": 820
+  },
+  {
+   "name": "town_blue_flowers",
+   "x": 972,
+   "y": 818
+  },
+  {
+   "name": "town_hedge",
+   "x": 520,
+   "y": 272
+  },
+  {
+   "name": "town_hedge",
+   "x": 696,
+   "y": 272
+  },
+  {
+   "name": "town_hedge",
+   "x": 520,
+   "y": 730
+  },
+  {
+   "name": "town_hedge",
+   "x": 696,
+   "y": 730
+  },
+  {
+   "name": "town_oak",
+   "x": 270,
+   "y": 214
+  },
+  {
+   "name": "town_maple",
+   "x": 400,
+   "y": 190
+  },
+  {
+   "name": "town_round_tree",
+   "x": 130,
+   "y": 206
+  },
+  {
+   "name": "town_maple",
+   "x": 824,
+   "y": 196
+  },
+  {
+   "name": "town_oak",
+   "x": 948,
+   "y": 224
+  },
+  {
+   "name": "town_round_tree",
+   "x": 1080,
+   "y": 200
+  },
+  {
+   "name": "town_pine",
+   "x": 176,
+   "y": 186
+  },
+  {
+   "name": "town_pine",
+   "x": 1030,
+   "y": 176
+  },
+  {
+   "name": "town_round_tree",
+   "x": 276,
+   "y": 636
+  },
+  {
+   "name": "town_maple",
+   "x": 944,
+   "y": 652
+  },
+  {
+   "name": "town_oak",
+   "x": 940,
+   "y": 338
+  },
+  {
+   "name": "town_round_tree",
+   "x": 268,
+   "y": 330
+  },
+  {
+   "name": "town_rock",
+   "x": 350,
+   "y": 236
+  },
+  {
+   "name": "town_stump",
+   "x": 772,
+   "y": 246
+  },
+  {
+   "name": "town_berry_bush",
+   "x": 212,
+   "y": 250
+  },
+  {
+   "name": "town_bush",
+   "x": 884,
+   "y": 252
+  },
+  {
+   "name": "town_berry_bush",
+   "x": 1112,
+   "y": 246
+  },
+  {
+   "name": "town_rock",
+   "x": 1112,
+   "y": 660
+  },
+  {
+   "name": "town_berry_bush",
+   "x": 112,
+   "y": 640
+  },
+  {
+   "name": "town_stump",
+   "x": 400,
+   "y": 632
+  },
+  {
+   "name": "town_bush",
+   "x": 830,
+   "y": 636
+  },
+  {
+   "name": "town_oak",
+   "x": 1096,
+   "y": 1010
+  },
+  {
+   "name": "town_stump",
+   "x": 1064,
+   "y": 1046
+  },
+  {
+   "name": "town_rock",
+   "x": 330,
+   "y": 1060
+  },
+  {
+   "name": "town_bush",
+   "x": 124,
+   "y": 1042
+  },
+  {
+   "name": "town_round_tree",
    "x": 17,
    "y": 1162
   },
   {
-   "name": "tree",
+   "name": "town_maple",
    "x": 27,
    "y": 1192
   },
   {
-   "name": "tree",
+   "name": "town_round_tree",
    "x": 59,
    "y": 1168
   },
   {
-   "name": "tree",
+   "name": "town_oak",
    "x": 85,
    "y": 1192
   },
   {
-   "name": "tree",
+   "name": "town_oak",
    "x": 98,
    "y": 1156
   },
   {
-   "name": "tree",
+   "name": "town_maple",
    "x": 126,
    "y": 1191
   },
   {
-   "name": "tree",
+   "name": "town_pine",
    "x": 151,
    "y": 1164
   },
   {
-   "name": "tree",
+   "name": "town_round_tree",
    "x": 171,
    "y": 1198
   },
   {
-   "name": "tree",
+   "name": "town_round_tree",
    "x": 191,
    "y": 1161
   },
   {
-   "name": "tree",
+   "name": "town_oak",
    "x": 209,
    "y": 1194
   },
   {
-   "name": "tree",
+   "name": "town_round_tree",
    "x": 241,
    "y": 1156
   },
   {
-   "name": "tree",
+   "name": "town_maple",
    "x": 269,
    "y": 1192
   },
   {
-   "name": "tree",
+   "name": "town_oak",
    "x": 280,
    "y": 1164
   },
   {
-   "name": "tree",
+   "name": "town_oak",
    "x": 311,
    "y": 1188
   },
   {
-   "name": "tree",
+   "name": "town_round_tree",
    "x": 336,
    "y": 1159
   },
   {
-   "name": "tree",
+   "name": "town_round_tree",
    "x": 358,
    "y": 1192
   },
   {
-   "name": "tree",
+   "name": "town_round_tree",
    "x": 378,
    "y": 1166
   },
   {
-   "name": "tree",
+   "name": "town_maple",
    "x": 409,
    "y": 1189
   },
   {
-   "name": "tree",
+   "name": "town_pine",
    "x": 426,
    "y": 1157
   },
   {
-   "name": "tree",
+   "name": "town_maple",
    "x": 454,
    "y": 1197
   },
   {
-   "name": "tree",
+   "name": "town_pine",
    "x": 472,
    "y": 1166
   },
   {
-   "name": "tree",
+   "name": "town_pine",
    "x": 491,
    "y": 1197
   },
   {
-   "name": "tree",
+   "name": "town_pine",
    "x": 513,
    "y": 1159
   },
   {
-   "name": "tree",
+   "name": "town_pine",
    "x": 543,
    "y": 1199
   },
   {
-   "name": "tree",
+   "name": "town_round_tree",
    "x": 568,
    "y": 1166
   },
   {
-   "name": "tree",
+   "name": "town_round_tree",
    "x": 586,
    "y": 1197
   },
   {
-   "name": "tree",
+   "name": "town_round_tree",
    "x": 616,
    "y": 1163
   },
   {
-   "name": "tree",
+   "name": "town_pine",
    "x": 636,
    "y": 1200
   },
   {
-   "name": "tree",
+   "name": "town_oak",
    "x": 648,
    "y": 1159
   },
   {
-   "name": "tree",
+   "name": "town_pine",
    "x": 672,
    "y": 1190
   },
   {
-   "name": "tree",
+   "name": "town_oak",
    "x": 695,
    "y": 1156
   },
   {
-   "name": "tree",
+   "name": "town_maple",
    "x": 729,
    "y": 1195
   },
   {
-   "name": "tree",
+   "name": "town_oak",
    "x": 739,
    "y": 1156
   },
   {
-   "name": "tree",
+   "name": "town_pine",
    "x": 770,
    "y": 1193
   },
   {
-   "name": "tree",
+   "name": "town_maple",
    "x": 791,
    "y": 1165
   },
   {
-   "name": "tree",
+   "name": "town_maple",
    "x": 815,
    "y": 1190
   },
   {
-   "name": "tree",
+   "name": "town_oak",
    "x": 841,
    "y": 1162
   },
   {
-   "name": "tree",
+   "name": "town_pine",
    "x": 856,
    "y": 1193
   },
   {
-   "name": "tree",
+   "name": "town_round_tree",
    "x": 881,
    "y": 1157
   },
   {
-   "name": "tree",
+   "name": "town_round_tree",
    "x": 906,
    "y": 1192
   },
   {
-   "name": "tree",
+   "name": "town_maple",
    "x": 933,
    "y": 1159
   },
   {
-   "name": "tree",
+   "name": "town_pine",
    "x": 961,
    "y": 1189
   },
   {
-   "name": "tree",
+   "name": "town_oak",
    "x": 983,
    "y": 1158
   },
   {
-   "name": "tree",
+   "name": "town_pine",
    "x": 1003,
    "y": 1200
   },
   {
-   "name": "tree",
+   "name": "town_round_tree",
    "x": 1028,
    "y": 1167
   },
   {
-   "name": "tree",
+   "name": "town_round_tree",
    "x": 1043,
    "y": 1193
   },
   {
-   "name": "tree",
+   "name": "town_round_tree",
    "x": 1066,
    "y": 1164
   },
   {
-   "name": "tree",
+   "name": "town_oak",
    "x": 1086,
    "y": 1194
   },
   {
-   "name": "tree",
+   "name": "town_round_tree",
    "x": 1109,
    "y": 1165
   },
   {
-   "name": "tree",
+   "name": "town_round_tree",
    "x": 1142,
    "y": 1188
   },
   {
-   "name": "tree",
+   "name": "town_round_tree",
    "x": 1155,
    "y": 1161
   },
   {
-   "name": "tree",
+   "name": "town_pine",
    "x": 1185,
    "y": 1200
   },
   {
-   "name": "tree",
+   "name": "town_pine",
    "x": 1208,
    "y": 1159
   },
   {
-   "name": "tree",
+   "name": "town_pine",
    "x": 1233,
    "y": 1200
   },
   {
-   "name": "bush_b",
-   "x": 1122,
-   "y": 615
+   "name": "town_berry_bush",
+   "x": 1121,
+   "y": 770
   },
   {
-   "name": "bush_b",
-   "x": 1133,
-   "y": 968
+   "name": "town_tall_grass",
+   "x": 95,
+   "y": 413
   },
   {
-   "name": "bush_b",
-   "x": 1126,
-   "y": 1024
+   "name": "town_berry_bush",
+   "x": 1127,
+   "y": 965
   },
   {
-   "name": "bush",
-   "x": 1131,
-   "y": 1018
-  },
-  {
-   "name": "bush_b",
+   "name": "town_tall_grass",
    "x": 1130,
-   "y": 765
+   "y": 580
   },
   {
-   "name": "bush_b",
-   "x": 82,
-   "y": 465
-  },
-  {
-   "name": "bush",
-   "x": 1131,
-   "y": 903
-  },
-  {
-   "name": "bush",
-   "x": 98,
-   "y": 304
-  },
-  {
-   "name": "bush",
-   "x": 82,
-   "y": 410
-  },
-  {
-   "name": "bush",
-   "x": 1129,
-   "y": 225
-  },
-  {
-   "name": "bush_b",
-   "x": 88,
-   "y": 840
-  },
-  {
-   "name": "bush",
-   "x": 94,
-   "y": 361
-  },
-  {
-   "name": "bush_b",
-   "x": 83,
-   "y": 849
-  },
-  {
-   "name": "bush_b",
+   "name": "town_berry_bush",
    "x": 1122,
-   "y": 974
+   "y": 915
   },
   {
-   "name": "bush",
+   "name": "town_berry_bush",
+   "x": 89,
+   "y": 831
+  },
+  {
+   "name": "town_bush",
+   "x": 1127,
+   "y": 1030
+  },
+  {
+   "name": "town_rock",
+   "x": 88,
+   "y": 345
+  },
+  {
+   "name": "town_rock",
+   "x": 1124,
+   "y": 749
+  },
+  {
+   "name": "town_bush",
+   "x": 82,
+   "y": 730
+  },
+  {
+   "name": "town_rock",
    "x": 96,
-   "y": 991
+   "y": 759
   },
   {
-   "name": "bush",
-   "x": 1123,
-   "y": 335
+   "name": "town_tall_grass",
+   "x": 1132,
+   "y": 607
+  },
+  {
+   "name": "town_tall_grass",
+   "x": 1128,
+   "y": 224
+  },
+  {
+   "name": "town_bush",
+   "x": 82,
+   "y": 270
+  },
+  {
+   "name": "town_tall_grass",
+   "x": 92,
+   "y": 573
+  },
+  {
+   "name": "town_tall_grass",
+   "x": 1125,
+   "y": 550
   }
  ],
  "walls": [
@@ -1019,6 +1184,264 @@
    1052,
    40,
    10
+  ],
+  [
+   500,
+   371,
+   44,
+   12
+  ],
+  [
+   1097,
+   379,
+   42,
+   12
+  ],
+  [
+   291,
+   807,
+   42,
+   12
+  ],
+  [
+   950,
+   805,
+   44,
+   12
+  ],
+  [
+   496,
+   257,
+   48,
+   12
+  ],
+  [
+   672,
+   257,
+   48,
+   12
+  ],
+  [
+   496,
+   715,
+   48,
+   12
+  ],
+  [
+   672,
+   715,
+   48,
+   12
+  ],
+  [
+   253,
+   195,
+   34,
+   14
+  ],
+  [
+   391,
+   177,
+   18,
+   10
+  ],
+  [
+   122,
+   193,
+   16,
+   10
+  ],
+  [
+   815,
+   183,
+   18,
+   10
+  ],
+  [
+   931,
+   205,
+   34,
+   14
+  ],
+  [
+   1072,
+   187,
+   16,
+   10
+  ],
+  [
+   168,
+   173,
+   16,
+   10
+  ],
+  [
+   1022,
+   163,
+   16,
+   10
+  ],
+  [
+   268,
+   623,
+   16,
+   10
+  ],
+  [
+   935,
+   639,
+   18,
+   10
+  ],
+  [
+   923,
+   319,
+   34,
+   14
+  ],
+  [
+   260,
+   317,
+   16,
+   10
+  ],
+  [
+   330,
+   219,
+   40,
+   14
+  ],
+  [
+   756,
+   230,
+   32,
+   12
+  ],
+  [
+   197,
+   235,
+   30,
+   12
+  ],
+  [
+   869,
+   237,
+   30,
+   12
+  ],
+  [
+   1097,
+   231,
+   30,
+   12
+  ],
+  [
+   1092,
+   643,
+   40,
+   14
+  ],
+  [
+   97,
+   625,
+   30,
+   12
+  ],
+  [
+   384,
+   616,
+   32,
+   12
+  ],
+  [
+   815,
+   621,
+   30,
+   12
+  ],
+  [
+   1079,
+   991,
+   34,
+   14
+  ],
+  [
+   1048,
+   1030,
+   32,
+   12
+  ],
+  [
+   310,
+   1043,
+   40,
+   14
+  ],
+  [
+   109,
+   1027,
+   30,
+   12
+  ],
+  [
+   1106,
+   755,
+   30,
+   12
+  ],
+  [
+   1112,
+   950,
+   30,
+   12
+  ],
+  [
+   1107,
+   900,
+   30,
+   12
+  ],
+  [
+   74,
+   816,
+   30,
+   12
+  ],
+  [
+   1112,
+   1015,
+   30,
+   12
+  ],
+  [
+   68,
+   328,
+   40,
+   14
+  ],
+  [
+   1104,
+   732,
+   40,
+   14
+  ],
+  [
+   67,
+   715,
+   30,
+   12
+  ],
+  [
+   76,
+   742,
+   40,
+   14
+  ],
+  [
+   67,
+   255,
+   30,
+   12
   ]
  ],
  "npcs": [

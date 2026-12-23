@@ -2638,6 +2638,42 @@
   ],
   "source": "Fabio"
  },
+ "town_berry_bush": {
+  "size": [
+   44,
+   44
+  ],
+  "solid": [
+   30,
+   12,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "town_blue_flowers": {
+  "size": [
+   50,
+   33
+  ],
+  "solid": [
+   44,
+   12,
+   1
+  ],
+  "source": "Fabio"
+ },
+ "town_bush": {
+  "size": [
+   44,
+   40
+  ],
+  "solid": [
+   30,
+   12,
+   3
+  ],
+  "source": "Fabio"
+ },
  "town_chapel": {
   "light": [
    1.0,
@@ -2727,6 +2763,18 @@
   ],
   "source": "Fabio"
  },
+ "town_hedge": {
+  "size": [
+   53,
+   29
+  ],
+  "solid": [
+   48,
+   12,
+   3
+  ],
+  "source": "Fabio"
+ },
  "town_hunter_lodge": {
   "size": [
    157,
@@ -2768,6 +2816,32 @@
   ],
   "source": "Fabio"
  },
+ "town_maple": {
+  "size": [
+   76,
+   102
+  ],
+  "solid": [
+   18,
+   10,
+   3
+  ],
+  "source": "Fabio",
+  "sway": 0.018
+ },
+ "town_oak": {
+  "size": [
+   89,
+   111
+  ],
+  "solid": [
+   34,
+   14,
+   5
+  ],
+  "source": "Fabio",
+  "sway": 0.012
+ },
  "town_palisade": {
   "size": [
    40,
@@ -2779,6 +2853,44 @@
    4
   ],
   "source": "Fabio"
+ },
+ "town_pine": {
+  "size": [
+   66,
+   103
+  ],
+  "solid": [
+   16,
+   10,
+   3
+  ],
+  "source": "Fabio",
+  "sway": 0.012
+ },
+ "town_rock": {
+  "size": [
+   47,
+   35
+  ],
+  "solid": [
+   40,
+   14,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "town_round_tree": {
+  "size": [
+   64,
+   95
+  ],
+  "solid": [
+   16,
+   10,
+   3
+  ],
+  "source": "Fabio",
+  "sway": 0.018
  },
  "town_sacks": {
   "size": [
@@ -2827,6 +2939,27 @@
    6
   ],
   "source": "Fabio"
+ },
+ "town_stump": {
+  "size": [
+   44,
+   38
+  ],
+  "solid": [
+   32,
+   12,
+   4
+  ],
+  "source": "Fabio"
+ },
+ "town_tall_grass": {
+  "size": [
+   45,
+   44
+  ],
+  "solid": null,
+  "source": "Fabio",
+  "sway": 0.06
  },
  "town_target": {
   "size": [
@@ -2902,6 +3035,18 @@
    34,
    12,
    3
+  ],
+  "source": "Fabio"
+ },
+ "town_yellow_flowers": {
+  "size": [
+   46,
+   34
+  ],
+  "solid": [
+   42,
+   12,
+   1
   ],
   "source": "Fabio"
  },

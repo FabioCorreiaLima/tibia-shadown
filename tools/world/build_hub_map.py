@@ -5,6 +5,7 @@
   houses_a.png  shop, smithy, bank, tower    houses_b.png alchemist, chapel, hunter, guild
   places.png    portal, fountain, wagon, tent (2 x 2 like the houses)
   objects.png   sixteen things of the square, 4 x 4
+  plants.png    trees, bushes and flower beds, 3 x 4
 
 It writes:
   world/town/art/hub_map.png          the ground: grass, paved roads and shadows
@@ -15,7 +16,7 @@ Every prop's footprint is also in "walls", because the server checks those
 (run `npm run sync:town` in tibia-back-end afterwards).
 The pictures themselves stay out of the repository.
 
-Usage: python3 tools/world/build_hub_map.py <folder with the six pictures>
+Usage: python3 tools/world/build_hub_map.py <folder with the seven pictures>
 """
 import json
 import math
@@ -69,10 +70,26 @@ OBJECTS = {
     "town_sign": (3, 2, (16, 8, 2)),
     "town_banner": (3, 3, (14, 8, 2)),
 }
+TREES = {
+    "town_oak": (0, 0, (34, 14, 5)),
+    "town_round_tree": (0, 1, (16, 10, 3)),
+    "town_pine": (0, 2, (16, 10, 3)),
+    "town_maple": (0, 3, (18, 10, 3)),
+}
+PLANTS = {
+    "town_bush": (1, 0, (30, 12, 3)),
+    "town_berry_bush": (1, 1, (30, 12, 3)),
+    "town_hedge": (1, 2, (48, 12, 3)),
+    "town_yellow_flowers": (1, 3, (42, 12, 1)),
+    "town_blue_flowers": (2, 0, (44, 12, 1)),
+    "town_stump": (2, 1, (32, 12, 4)),
+    "town_rock": (2, 2, (40, 14, 3)),
+    "town_tall_grass": (2, 3, None),
+}
 DUMMY = (2, 1)                  # the training dummy: drawn by the game, not a prop
 # name -> (colour, height of the light as a share of the drawing, flickers)
 LIGHTS = {"town_lamp": (GOLD, 0.58, True), "town_tent": (FIRE, 0.12, True), "town_chapel": (GOLD, 0.65, False)}
-SWAY = {"town_banner": 0.03}
+SWAY = {"town_banner": 0.03, "town_oak": 0.012, "town_round_tree": 0.018, "town_pine": 0.012, "town_maple": 0.018, "town_tall_grass": 0.06}
 
 PORTAL = (608, 204)
 SPAWN = (608, 690)
@@ -106,9 +123,18 @@ PLACES = [
     ("town_weapon_rack", 1016, 940), ("town_target", 1016, 990), ("town_banner", 712, 928),
     # the southern gate
     ("town_palisade", 520, 1066), ("town_palisade", 480, 1066), ("town_palisade", 696, 1066), ("town_palisade", 736, 1066),
+    # gardens
+    ("town_blue_flowers", 522, 384), ("town_yellow_flowers", 1118, 392), ("town_yellow_flowers", 312, 820), ("town_blue_flowers", 972, 818),
+    ("town_hedge", 520, 272), ("town_hedge", 696, 272), ("town_hedge", 520, 730), ("town_hedge", 696, 730),
+    ("town_oak", 270, 214), ("town_maple", 400, 190), ("town_round_tree", 130, 206), ("town_maple", 824, 196), ("town_oak", 948, 224),
+    ("town_round_tree", 1080, 200), ("town_pine", 176, 186), ("town_pine", 1030, 176),
+    ("town_round_tree", 276, 636), ("town_maple", 944, 652), ("town_oak", 940, 338), ("town_round_tree", 268, 330),
+    ("town_rock", 350, 236), ("town_stump", 772, 246), ("town_berry_bush", 212, 250), ("town_bush", 884, 252), ("town_berry_bush", 1112, 246),
+    ("town_rock", 1112, 660), ("town_berry_bush", 112, 640), ("town_stump", 400, 632), ("town_bush", 830, 636),
+    ("town_oak", 1096, 1010), ("town_stump", 1064, 1046), ("town_rock", 330, 1060), ("town_bush", 124, 1042),
 ]
-TREES = ["tree"]
-BUSHES = ["bush", "bush_b"]
+WOODS = ["town_oak", "town_round_tree", "town_round_tree", "town_pine", "town_pine", "town_maple"]
+UNDERGROWTH = ["town_bush", "town_berry_bush", "town_tall_grass", "town_tall_grass", "town_rock"]
 # Who stands where, before saying the words of TOWNSPEOPLE.
 SPOTS = {"merchant": (404, 402), "smith": (868, 404), "banker": (410, 816), "mage": (1076, 402), "quest": (884, 818),
          "guard": (536, 224), "hunter": (206, 818), "alchemist": (206, 402), "traveler": (250, 1014), "priest": (1072, 818),
@@ -257,8 +283,12 @@ def make_props(folder):
     prefabs.SWAY.update(SWAY)
     pictures = {name: native_pixels.figures(os.path.join(folder, name + ".png"), 2, 2, STEP) for name in ("houses_a", "houses_b", "places")}
     objects = native_pixels.figures(os.path.join(folder, "objects.png"), 4, 4, FINE, "fine")
+    trees = native_pixels.figures(os.path.join(folder, "plants.png"), 3, 4, STEP)
+    plants = native_pixels.figures(os.path.join(folder, "plants.png"), 3, 4, FINE, "fine")
     drawn = [(name, pictures[picture][row][column], foot) for name, (picture, row, column, foot) in BUILDINGS.items()]
     drawn += [(name, objects[row][column], foot) for name, (row, column, foot) in OBJECTS.items()]
+    drawn += [(name, trees[row][column], foot) for name, (row, column, foot) in TREES.items()]
+    drawn += [(name, plants[row][column], foot) for name, (row, column, foot) in PLANTS.items()]
     for name, art, foot in drawn:
         art.save(os.path.join(prefabs.ART, name + ".png"), optimize=True)
         catalog[name] = {**prefabs.write_scene(name, art.width, art.height, foot), "source": "Fabio"}
@@ -279,13 +309,13 @@ def woods(f):
         behind += [(x + rng.randint(-5, 5), y + rng.randint(-8, 8) + shift) for x, shift in ((4, 0), (36, 22), (W - 36, 22), (W - 4, 0))]
     painting = Image.fromarray(f.px).convert("RGBA")
     for x, y in sorted(behind, key=lambda at: at[1]):
-        art = Image.open(os.path.join(prefabs.ART, rng.choice(TREES) + ".png")).convert("RGBA")
+        art = Image.open(os.path.join(prefabs.ART, rng.choice(WOODS) + ".png")).convert("RGBA")
         painting.paste(art, (x - art.width // 2, y - art.height), art)
     f.px[:] = np.array(painting.convert("RGB"))
-    found = [(rng.choice(TREES), x, y) for x, y in front]
+    found = [(rng.choice(WOODS), x, y) for x, y in front]
     for _ in range(16):
         side = rng.choice((90, W - 90))
-        found.append((rng.choice(BUSHES), side + rng.randint(-8, 8), rng.randint(150, H - 130)))
+        found.append((rng.choice(UNDERGROWTH), side + rng.randint(-8, 8), rng.randint(150, H - 130)))
     return found
 
 
