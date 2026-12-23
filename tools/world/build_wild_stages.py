@@ -1,7 +1,8 @@
-"""Builds five wild stages from the shared tiles and prefabs.
+"""Builds nine wild stages from the shared tiles and prefabs.
 
-  Oásis das Dunas, Porto Naufragado, Forja Vulcânica, Bosque dos Cogumelos
-  and Cidadela Celeste.
+  Oásis das Dunas, Porto Naufragado, Forja Vulcânica, Bosque dos Cogumelos,
+  Cidadela Celeste, Mina Abandonada, Caverna de Cristal, Campo de Cinzas and
+  Fortaleza dos Anões.
 
 Each stage is a grid of terrain tiles from world/tiles/terrain_tileset.tres
 (build_tileset.py) plus prefab props from world/prefabs/props/
@@ -20,6 +21,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
+import dwarf_art as dwarf  # noqa: E402
 import wild_art as art  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -83,6 +85,18 @@ PROP_ART = {
     "charred_tree_b": (lambda: art.charred_tree(57), (12, 8, 0)),
     "ember_rock": (lambda: art.ember_rock(53), (28, 10, 0)),
     "fire_pillar": (art.fire_pillar, None),
+    "dwarf_column": (dwarf.column, (32, 12, 2)),
+    "dwarf_statue": (dwarf.king_statue, (50, 14, 2)),
+    "dwarf_throne": (dwarf.throne, (54, 14, 2)),
+    "dwarf_banner": (dwarf.banner, (6, 6, 0)),
+    "stone_brazier": (dwarf.stone_brazier, (18, 8, 2)),
+    "rune_stone": (dwarf.rune_stone, (22, 8, 2)),
+    "furnace": (dwarf.furnace, (58, 16, 2)),
+    "weapon_rack": (dwarf.weapon_rack, (42, 8, 2)),
+    "gold_pile": (dwarf.gold_pile, (38, 10, 2)),
+    "gold_pile_gems": (lambda: dwarf.gold_pile(97, True), (38, 10, 2)),
+    "ale_kegs": (dwarf.ale_kegs, (50, 12, 2)),
+    "feast_table": (dwarf.feast_table, (68, 14, 2)),
 }
 
 
@@ -184,6 +198,15 @@ def ring(stage, solid_terrain, rim_terrain):
                     break
     for tx, ty in marks:
         g[ty][tx] = rim_terrain
+
+
+def show_wall_sides(stage, wall, side):
+    """The last tile of a wall above open ground shows its side."""
+    g = stage.grid
+    for ty in range(ROWS - 1):
+        for tx in range(COLS):
+            if g[ty][tx] == wall and g[ty + 1][tx] != wall:
+                g[ty][tx] = side
 
 
 # ------------------------------------------------------------------ stages
@@ -371,8 +394,66 @@ def campo_de_cinzas():
     return s
 
 
+def fortaleza_dos_anoes():
+    """The dwarf fortress: the throne behind two pools of lava, the forges to the
+    west, the treasure and the feast to the east."""
+    s = Stage("fortaleza_dos_anoes", "dwarf_hall", 209)
+    s.fill("dwarf_road", 768, 96, 864, H - 48)       # from the gate to the throne
+    s.fill("dwarf_road", 48, 352, W - 48, 400)       # and across the three halls
+    for r in ((0, 0, W, 96), (0, H - 48, W, H), (0, 0, 48, H), (W - 48, 0, W, H),
+              (496, 96, 528, 224), (496, 512, 528, 576), (1104, 96, 1136, 224), (1104, 512, 1136, 576),
+              (1168, 416, 1360, 448)):
+        s.fill("dwarf_rampart", *r)
+    show_wall_sides(s, "dwarf_rampart", "dwarf_frieze")
+    # the throne
+    for r in ((608, 208, 736, 240), (896, 208, 1024, 240)):
+        s.fill("lava", *r)
+    s.prop("dwarf_throne", 816, 176)
+    for side in (-1, 1):
+        s.prop("dwarf_banner", 816 + side * 56, 150)
+        s.prop("dwarf_statue", 816 + side * 118, 196)
+        s.prop("stone_brazier", 816 + side * 64, 276)
+        for y in (290, 500, 660):
+            s.prop("dwarf_column", 816 + side * 170, y)
+        for y in (460, 600):
+            s.prop("stone_brazier", 816 + side * 72, y)
+        s.prop("dwarf_banner", 816 + side * 250, 340)
+        s.prop("rune_stone", 816 + side * 250, 680)
+    # the forges
+    for x in (112, 304):
+        s.fill("lava", x, 288, x + 112, 320)
+    for x in (110, 230, 350, 450):
+        s.prop("furnace", x, 172)
+    for x in (170, 290, 400):
+        s.prop("anvil", x, 236)
+    for x, y in ((80, 260), (460, 270)):
+        s.prop("barrel", x, y)
+    s.fill("rails_h", 48, 592, 768, 624)
+    s.fill("rails_v", 208, 400, 240, 592)
+    for name, x, y in (("minecart", 380, 616), ("minecart_empty", 560, 616), ("minecart", 224, 500),
+                       ("ore_gold", 90, 480), ("ore_copper", 130, 540), ("ore_gold", 420, 690), ("ore_copper", 330, 480),
+                       ("crate", 440, 480), ("crate", 466, 500), ("weapon_rack", 120, 680), ("weapon_rack", 200, 690)):
+        s.prop(name, x, y)
+    # the treasure
+    for name, x, y in (("gold_pile_gems", 1310, 170), ("gold_pile", 1250, 190), ("gold_pile", 1372, 196), ("gold_pile", 1306, 222),
+                       ("gold_pile_gems", 1200, 250), ("gold_pile", 1420, 266), ("rune_stone", 1180, 150), ("rune_stone", 1450, 150),
+                       ("weapon_rack", 1190, 320), ("weapon_rack", 1420, 330), ("stone_brazier", 1250, 300), ("stone_brazier", 1366, 300)):
+        s.prop(name, x, y)
+    # the feast
+    for x, y in ((1230, 550), (1370, 550), (1230, 640), (1370, 640)):
+        s.prop("feast_table", x, y)
+    for x in (1180, 1250, 1320):
+        s.prop("ale_kegs", x, 498)
+    for x, y in ((1300, 560), (1300, 660), (1450, 600)):
+        s.prop("stone_brazier", x, y)
+    s.prop("dwarf_banner", 1420, 500)
+    s.tint = [0.95, 0.89, 0.88]
+    s.particles = "embers"
+    return s
+
+
 STAGES = [oasis_das_dunas, porto_naufragado, forja_vulcanica, bosque_dos_cogumelos, cidadela_celeste,
-          mina_abandonada, caverna_de_cristal, campo_de_cinzas]
+          mina_abandonada, caverna_de_cristal, campo_de_cinzas, fortaleza_dos_anoes]
 
 
 def main():

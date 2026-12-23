@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyStageProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/stages/profiles/enemy_stage_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "fortaleza_dos_anoes"
+title = "Fortaleza dos Anões"
+description = "A guarda do rei: soldados, guerreiros, geomantes e ferreiros anões, com um behemoth de lava e os espíritos do fogo das forjas."
+enemy_profile_ids = PackedStringArray("dwarfsoldier", "dwarfwarrior", "dwarfgeomancer", "forgedwarf", "lavabehemoth", "firesprite")

@@ -67,7 +67,7 @@ ph = [phase("spore_queen", 1, "Rainha do Bosque", 1.0, 1.0, 1.0, [a]),
       phase("spore_queen", 3, "Floração", 0.3, 1.8, 1.4, [a, b, c, d])]
 boss("spore_queen", "Rainha dos Esporos", "Senhora do Bosque dos Cogumelos",
      "Governa o bosque escuro onde os cogumelos brilham. Solta nuvens de esporos que envenenam e faz o próprio chapéu crescer de novo.",
-     "bosque_dos_cogumelos", 7200.0, 30.0, 10.0, 270.0, 1.0, 6900.0, ["EARTH"], 1.3, ph)
+     "bosque_dos_cogumelos", 9400.0, 30.0, 10.0, 270.0, 1.0, 6900.0, ["EARTH"], 1.3, ph)
 
 # Storm Griffin — sky citadel
 a = spell("talon_dive", "Mergulho das Garras", "TARGET", "PHYSICAL", 66, 1.4, 0.3, 50)
@@ -80,7 +80,7 @@ ph = [phase("storm_griffin", 1, "Guardião da Cidadela Celeste", 1.0, 1.0, 1.0, 
       phase("storm_griffin", 3, "Olho da tempestade", 0.3, 1.85, 1.45, [a, b, c, d, e])]
 boss("storm_griffin", "Grifo da Tempestade", "Guardião da Cidadela Celeste",
      "Metade águia, metade leão, faz ninho no alto da cidadela entre as nuvens. Os raios não o ferem, e cada bater de asas traz uma rajada de vento.",
-     "cidadela_celeste", 8000.0, 44.0, 11.0, 280.0, 0.9, 8300.0, ["ENERGY"], 1.3, ph)
+     "cidadela_celeste", 10400.0, 44.0, 11.0, 280.0, 0.9, 8300.0, ["ENERGY"], 1.3, ph)
 
 # Ore Golem — abandoned mine
 a = spell("pickaxe_strike", "Golpe de Picareta", "TARGET", "PHYSICAL", 72, 1.5, 0.3, 52)
@@ -92,7 +92,7 @@ ph = [phase("ore_golem", 1, "Guardião da Mina", 1.0, 1.0, 1.0, [a, b]),
       phase("ore_golem", 3, "Galeria desabando", 0.3, 1.8, 1.3, [a, b, c, d])]
 boss("ore_golem", "Golem de Minério", "Guardião da Mina Abandonada",
      "Os mineiros foram embora, mas a mina continuou de pé. As pedras com veios de ouro se juntaram em volta de uma lanterna esquecida e passaram a vigiar as galerias.",
-     "mina_abandonada", 8800.0, 24.0, 16.0, 200.0, 1.2, 9600.0, ["EARTH"], 1.35, ph)
+     "mina_abandonada", 11400.0, 24.0, 16.0, 200.0, 1.2, 9600.0, ["EARTH"], 1.35, ph)
 
 # Crystal Spider — crystal cave
 a = spell("crystal_bite", "Picada de Cristal", "TARGET", "PHYSICAL", 70, 1.3, 0.3, 48)
@@ -105,7 +105,7 @@ ph = [phase("crystal_spider", 1, "Senhora da Caverna", 1.0, 1.0, 1.0, [a, b]),
       phase("crystal_spider", 3, "Teia de luz", 0.3, 1.85, 1.4, [a, b, c, d, e])]
 boss("crystal_spider", "Aranha de Cristal", "Senhora da Caverna de Cristal",
      "Os cristais cresceram nas costas dela durante séculos de sono. Quando acorda, eles vibram e soltam estilhaços de luz por toda a caverna.",
-     "caverna_de_cristal", 9600.0, 40.0, 13.0, 260.0, 1.0, 11000.0, ["ENERGY"], 1.3, ph)
+     "caverna_de_cristal", 12500.0, 40.0, 13.0, 260.0, 1.0, 11000.0, ["ENERGY"], 1.3, ph)
 
 # Ash Phoenix — ash fields
 a = spell("ember_talon", "Garra em Brasa", "TARGET", "FIRE", 78, 1.3, 0.3, 50)
@@ -118,7 +118,7 @@ ph = [phase("ash_phoenix", 1, "Ave das Cinzas", 1.0, 1.0, 1.0, [a, b]),
       phase("ash_phoenix", 3, "Renascida no fogo", 0.3, 1.9, 1.45, [a, b, c, d, e])]
 boss("ash_phoenix", "Fênix de Cinzas", "Senhora do Campo de Cinzas",
      "Uma ave feita das cinzas do campo queimado. Cada vez que parece cair, o fogo dentro dela volta a acender e cura as feridas.",
-     "campo_de_cinzas", 10600.0, 46.0, 12.0, 280.0, 0.9, 12800.0, ["FIRE"], 1.35, ph)
+     "campo_de_cinzas", 13800.0, 46.0, 12.0, 280.0, 0.9, 12800.0, ["FIRE"], 1.35, ph)
 
 # Crimson Archmage — forest of ruins
 a = spell("crimson_bolt", "Chama Rubra", "PROJECTILE", "FIRE", 26, 1.4, 1.2, 14, 340)
@@ -141,7 +141,7 @@ ph = [phase("temple_prophet", 1, "Voz do Templo em Ruínas", 1.0, 1.0, 1.0, [a])
       phase("temple_prophet", 3, "Última oração", 0.3, 1.75, 1.35, [a, b, c, d])]
 boss("temple_prophet", "Profeta do Templo", "Voz do Templo em Ruínas",
      "Ouviu a gárgula de pedra falar e juntou um culto em volta dela. Enquanto o fogo do altar arde, ele acredita que não pode morrer.",
-     "templo_em_ruinas", 7600.0, 34.0, 10.0, 260.0, 1.0, 7600.0, ["HOLY"], 2.4, ph)
+     "templo_em_ruinas", 9900.0, 34.0, 10.0, 260.0, 1.0, 7600.0, ["HOLY"], 2.4, ph)
 
 # Vampire Lord — land of the dead
 a = spell("blood_scythe", "Foice de Sangue", "TARGET", "PHYSICAL", 84, 1.3, 0.3, 52)
@@ -154,7 +154,7 @@ ph = [phase("vampire_lord", 1, "Senhor da Terra dos Mortos", 1.0, 1.0, 1.0, [a, 
       phase("vampire_lord", 3, "Noite sem fim", 0.3, 1.9, 1.45, [a, b, c, d, e])]
 boss("vampire_lord", "Lorde Vampiro", "Senhor da Terra dos Mortos",
      "Quando o rei gigante caiu, ele tomou o trono de ossos. Bebe o sangue de quem invade o vale e fecha as próprias feridas com ele.",
-     "terra_dos_mortos", 11600.0, 46.0, 13.0, 270.0, 0.9, 14800.0, ["DEATH"], 2.1, ph)
+     "terra_dos_mortos", 15100.0, 46.0, 13.0, 270.0, 0.9, 14800.0, ["DEATH"], 2.1, ph)
 
 # Flesh Warlock — cursed land
 a = spell("void_flame", "Chama do Vazio", "PROJECTILE", "DEATH", 68, 0.9, 1.1, 14, 440)
@@ -167,6 +167,19 @@ ph = [phase("flesh_warlock", 1, "Criador da Terra Amaldiçoada", 1.0, 1.0, 1.0, 
       phase("flesh_warlock", 3, "O olho se abre", 0.3, 1.95, 1.4, [a, b, c, d, e])]
 boss("flesh_warlock", "Feiticeiro da Carne", "Criador da Terra Amaldiçoada",
      "Plantou carne no lugar de sementes e a terra respondeu. O espectro preso no cajado dele come tudo o que o olho gigante enxerga.",
-     "terra_amaldicoada", 13800.0, 40.0, 14.0, 290.0, 0.9, 19000.0, ["DEATH"], 1.3, ph)
+     "terra_amaldicoada", 17900.0, 40.0, 14.0, 290.0, 0.9, 19000.0, ["DEATH"], 1.3, ph)
+
+# Dwarf King — dwarf fortress
+a = spell("kings_hammer", "Martelo do Rei", "TARGET", "FIRE", 90, 1.4, 0.3, 56)
+b = spell("burning_rune", "Runa em Brasa", "PROJECTILE", "FIRE", 65, 0.9, 1.1, 14, 420)
+c = spell("anvil_strike", "Golpe na Bigorna", "AREA", "PHYSICAL", 99, 4.5, 0.7, 185)
+d = spell("rune_armour", "Armadura de Runas", "BUFF", "PHYSICAL", 0, 15.0, 4.0, 48, 300, 0, 18)
+e = spell("river_of_lava", "Rio de Lava", "WAVE", "FIRE", 95, 7.0, 1.1, 305)
+ph = [phase("dwarf_king", 1, "Rei da Fortaleza", 1.0, 1.0, 1.0, [a, b]),
+      phase("dwarf_king", 2, "As runas acendem", 0.6, 1.35, 1.15, [a, b, c, d]),
+      phase("dwarf_king", 3, "A montanha treme", 0.3, 1.9, 1.35, [a, b, c, d, e])]
+boss("dwarf_king", "Rei Durgan", "Senhor da Fortaleza dos Anões",
+     "Mandou fundir todo o ouro do tesouro para fazer a própria armadura. Desde então ninguém entra no salão sem que ele pense que é ladrão.",
+     "fortaleza_dos_anoes", 16500.0, 34.0, 15.0, 240.0, 1.0, 16800.0, ["FIRE"], 1.2, ph)
 
 print("wild boss data written")

@@ -1,0 +1,421 @@
+{
+ "id": "fortaleza_dos_anoes",
+ "size": [
+  1536,
+  768
+ ],
+ "origin": [
+  -320,
+  -176
+ ],
+ "tiles": {
+  "terrains": [
+   "dwarf_frieze",
+   "dwarf_hall",
+   "dwarf_rampart",
+   "dwarf_road",
+   "lava",
+   "rails_h",
+   "rails_v"
+  ],
+  "rows": [
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaccc",
+   "cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbccbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbccbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbccbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbccbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbccbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbccbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbccbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbccbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbccbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbccbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbccbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbccbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbccbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbccbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabbbbbeeeeeeeebbddddddbbeeeeeeeebbbbbaabbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeeeeebbddddddbbeeeeeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbeeeeeeebbbbbeeeeeeebbbbbbbbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbeeeeeeebbbbbeeeeeeebbbbbbbbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddccc",
+   "cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddccc",
+   "cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddccc",
+   "cccbbbbbbbbbbggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbbbbbccccccccccccbbbbbbbbccc",
+   "cccbbbbbbbbbbggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaabbbbbbbbccc",
+   "cccbbbbbbbbbbggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbggbbbbbbbbbbbbbbbbccbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbccbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbggbbbbbbbbbbbbbbbbccbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbccbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbggbbbbbbbbbbbbbbbbccbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbccbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbggbbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbaabbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbggbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccfffffffffffffffffffffffffffffffffffffffffffffddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccfffffffffffffffffffffffffffffffffffffffffffffddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  ]
+ },
+ "props": [
+  {
+   "name": "dwarf_throne",
+   "x": 816,
+   "y": 176
+  },
+  {
+   "name": "dwarf_banner",
+   "x": 760,
+   "y": 150
+  },
+  {
+   "name": "dwarf_statue",
+   "x": 698,
+   "y": 196
+  },
+  {
+   "name": "stone_brazier",
+   "x": 752,
+   "y": 276
+  },
+  {
+   "name": "dwarf_column",
+   "x": 646,
+   "y": 290
+  },
+  {
+   "name": "dwarf_column",
+   "x": 646,
+   "y": 500
+  },
+  {
+   "name": "dwarf_column",
+   "x": 646,
+   "y": 660
+  },
+  {
+   "name": "stone_brazier",
+   "x": 744,
+   "y": 460
+  },
+  {
+   "name": "stone_brazier",
+   "x": 744,
+   "y": 600
+  },
+  {
+   "name": "dwarf_banner",
+   "x": 566,
+   "y": 340
+  },
+  {
+   "name": "rune_stone",
+   "x": 566,
+   "y": 680
+  },
+  {
+   "name": "dwarf_banner",
+   "x": 872,
+   "y": 150
+  },
+  {
+   "name": "dwarf_statue",
+   "x": 934,
+   "y": 196
+  },
+  {
+   "name": "stone_brazier",
+   "x": 880,
+   "y": 276
+  },
+  {
+   "name": "dwarf_column",
+   "x": 986,
+   "y": 290
+  },
+  {
+   "name": "dwarf_column",
+   "x": 986,
+   "y": 660
+  },
+  {
+   "name": "stone_brazier",
+   "x": 888,
+   "y": 460
+  },
+  {
+   "name": "stone_brazier",
+   "x": 888,
+   "y": 600
+  },
+  {
+   "name": "dwarf_banner",
+   "x": 1066,
+   "y": 340
+  },
+  {
+   "name": "rune_stone",
+   "x": 1066,
+   "y": 680
+  },
+  {
+   "name": "furnace",
+   "x": 110,
+   "y": 172
+  },
+  {
+   "name": "furnace",
+   "x": 230,
+   "y": 172
+  },
+  {
+   "name": "furnace",
+   "x": 350,
+   "y": 172
+  },
+  {
+   "name": "furnace",
+   "x": 450,
+   "y": 172
+  },
+  {
+   "name": "anvil",
+   "x": 170,
+   "y": 236
+  },
+  {
+   "name": "anvil",
+   "x": 290,
+   "y": 236
+  },
+  {
+   "name": "anvil",
+   "x": 400,
+   "y": 236
+  },
+  {
+   "name": "barrel",
+   "x": 80,
+   "y": 260
+  },
+  {
+   "name": "barrel",
+   "x": 460,
+   "y": 270
+  },
+  {
+   "name": "minecart",
+   "x": 380,
+   "y": 616
+  },
+  {
+   "name": "minecart_empty",
+   "x": 560,
+   "y": 616
+  },
+  {
+   "name": "minecart",
+   "x": 224,
+   "y": 500
+  },
+  {
+   "name": "ore_gold",
+   "x": 90,
+   "y": 480
+  },
+  {
+   "name": "ore_copper",
+   "x": 130,
+   "y": 540
+  },
+  {
+   "name": "ore_gold",
+   "x": 420,
+   "y": 690
+  },
+  {
+   "name": "ore_copper",
+   "x": 330,
+   "y": 480
+  },
+  {
+   "name": "crate",
+   "x": 440,
+   "y": 480
+  },
+  {
+   "name": "crate",
+   "x": 466,
+   "y": 500
+  },
+  {
+   "name": "weapon_rack",
+   "x": 120,
+   "y": 680
+  },
+  {
+   "name": "weapon_rack",
+   "x": 200,
+   "y": 690
+  },
+  {
+   "name": "gold_pile_gems",
+   "x": 1310,
+   "y": 170
+  },
+  {
+   "name": "gold_pile",
+   "x": 1250,
+   "y": 190
+  },
+  {
+   "name": "gold_pile",
+   "x": 1372,
+   "y": 196
+  },
+  {
+   "name": "gold_pile",
+   "x": 1306,
+   "y": 222
+  },
+  {
+   "name": "gold_pile_gems",
+   "x": 1200,
+   "y": 250
+  },
+  {
+   "name": "gold_pile",
+   "x": 1420,
+   "y": 266
+  },
+  {
+   "name": "rune_stone",
+   "x": 1180,
+   "y": 150
+  },
+  {
+   "name": "rune_stone",
+   "x": 1450,
+   "y": 150
+  },
+  {
+   "name": "weapon_rack",
+   "x": 1190,
+   "y": 320
+  },
+  {
+   "name": "weapon_rack",
+   "x": 1420,
+   "y": 330
+  },
+  {
+   "name": "stone_brazier",
+   "x": 1250,
+   "y": 300
+  },
+  {
+   "name": "stone_brazier",
+   "x": 1366,
+   "y": 300
+  },
+  {
+   "name": "feast_table",
+   "x": 1230,
+   "y": 550
+  },
+  {
+   "name": "feast_table",
+   "x": 1370,
+   "y": 550
+  },
+  {
+   "name": "feast_table",
+   "x": 1230,
+   "y": 640
+  },
+  {
+   "name": "feast_table",
+   "x": 1370,
+   "y": 640
+  },
+  {
+   "name": "ale_kegs",
+   "x": 1180,
+   "y": 498
+  },
+  {
+   "name": "ale_kegs",
+   "x": 1250,
+   "y": 498
+  },
+  {
+   "name": "ale_kegs",
+   "x": 1320,
+   "y": 498
+  },
+  {
+   "name": "stone_brazier",
+   "x": 1300,
+   "y": 560
+  },
+  {
+   "name": "stone_brazier",
+   "x": 1300,
+   "y": 660
+  },
+  {
+   "name": "stone_brazier",
+   "x": 1450,
+   "y": 600
+  },
+  {
+   "name": "dwarf_banner",
+   "x": 1420,
+   "y": 500
+  }
+ ],
+ "walls": [
+  [
+   0,
+   0,
+   1536,
+   16
+  ],
+  [
+   0,
+   752,
+   1536,
+   16
+  ],
+  [
+   0,
+   0,
+   16,
+   768
+  ],
+  [
+   1520,
+   0,
+   16,
+   768
+  ]
+ ],
+ "tint": [
+  0.95,
+  0.89,
+  0.88
+ ],
+ "particles": "embers"
+}

@@ -26,6 +26,7 @@ const BOSSES := [
 	"res://entities/bosses/data/crimson_archmage.tres",
 	"res://entities/bosses/data/temple_prophet.tres",
 	"res://entities/bosses/data/vampire_lord.tres",
+	"res://entities/bosses/data/dwarf_king.tres",
 	"res://entities/bosses/data/flesh_warlock.tres",
 ]
 

@@ -171,6 +171,14 @@ const STAGES := [
 		"level": 100,
 	},
 	{
+		"id": "fortaleza_dos_anoes",
+		"title": "Fortaleza dos Anões",
+		"description": "Salões de pedra e ouro em volta de um rio de lava, com forjas, tesouro e banquete. Chefe: Rei Durgan.",
+		"scene": "res://world/stages/fortaleza_dos_anoes.tscn",
+		"level": 110,
+		"portal": "ember",
+	},
+	{
 		"id": "terra_amaldicoada",
 		"title": "Terra Amaldiçoada",
 		"description": "A terra virou carne: raízes vermelhas, plantas com dentes e olhos por toda parte. Chefe: Feiticeiro da Carne.",

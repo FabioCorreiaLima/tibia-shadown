@@ -177,6 +177,22 @@
   "puddle_sand": {
    "row": 43,
    "solid": false
+  },
+  "dwarf_hall": {
+   "row": 44,
+   "solid": false
+  },
+  "dwarf_road": {
+   "row": 45,
+   "solid": false
+  },
+  "dwarf_rampart": {
+   "row": 46,
+   "solid": true
+  },
+  "dwarf_frieze": {
+   "row": 47,
+   "solid": true
   }
  }
 }

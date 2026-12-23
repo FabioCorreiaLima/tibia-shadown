@@ -16,7 +16,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).parent))
 from build_boss_frames import ROOT, grid_frames  # noqa: E402
 from puppet_mobs.dragons import BoneDragon, ShadowDragon  # noqa: E402
-from puppet_mobs.dwarves import DwarfGeomancer, DwarfSoldier, DwarfWarrior, ForgeDwarf  # noqa: E402
+from puppet_mobs.dwarves import DwarfGeomancer, DwarfKing, DwarfSoldier, DwarfWarrior, ForgeDwarf  # noqa: E402
 from puppet_mobs.elves import ElfRaider, FrostElf, FrostLancer  # noqa: E402
 from puppet_mobs.giant_ant import GiantAnt  # noqa: E402
 from puppet_mobs.horned_beasts import AbyssDemon, LavaBehemoth  # noqa: E402
@@ -35,7 +35,7 @@ MOBS = {"shadowwolf": ShadowWolf, "skeletonwarrior": SkeletonWarrior, "reapermag
         "frostbear": FrostBear, "frostshaman": FrostShaman, "frostrider": FrostRider,
         "orcwarrior": OrcWarrior, "orcarcher": OrcArcher, "orcshaman": OrcShaman,
         "fireorcknight": FireOrcKnight, "fireorcshaman": FireOrcShaman,
-        "dwarfsoldier": DwarfSoldier, "dwarfwarrior": DwarfWarrior, "dwarfgeomancer": DwarfGeomancer, "forgedwarf": ForgeDwarf,
+        "dwarfsoldier": DwarfSoldier, "dwarfwarrior": DwarfWarrior, "dwarfgeomancer": DwarfGeomancer, "forgedwarf": ForgeDwarf, "dwarf_king": DwarfKing,
         "lavabehemoth": LavaBehemoth, "abyssdemon": AbyssDemon,
         "elfraider": ElfRaider, "frostelf": FrostElf, "frostlancer": FrostLancer, "giantant": GiantAnt,
         "knight": ShadowKnight, "paladin": HoodedArcher,

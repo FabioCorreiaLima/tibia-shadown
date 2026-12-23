@@ -47,6 +47,8 @@ SHEETS = {
     "cultleader": (f"{ANIMS}/cultleader.tres", "entities/bosses/sprites/cultleader.png", 48, (0, 0)),
     "vampirelord": (f"{ANIMS}/vampirelord.tres", "entities/bosses/sprites/vampirelord.png", 64, (0, 0)),
     "evilwizard": (f"{ANIMS}/evilwizard.tres", "entities/bosses/sprites/evilwizard.png", 250, (0, 0)),
+    # Made by build_puppet_mobs.py.
+    "dwarf_king": (f"{ANIMS}/dwarf_king.tres", "entities/bosses/sprites/dwarf_king.png", 160, (0, 0)),
 }
 
 # The sheets made by build_front_boss_sheets.py; like the behemoth, they already
@@ -66,6 +68,7 @@ BOSSES = {
     "crowned_beholder": ("crowned", "#FFFFFF"),
     "crystal_spider": ("electricsprite", "#F0B0FF"),
     "flesh_warlock": ("evilwizard", "#FFFFFF"),
+    "dwarf_king": ("dwarf_king", "#FFFFFF"),
     "dune_scarab": ("blood_monster", "#F2CF7A"),
     "glacial_colossus": ("ice_king", "#FFFFFF"),
     "magma_smith": ("orc", "#FF9A5C"),

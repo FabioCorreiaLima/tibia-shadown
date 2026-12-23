@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import church_art as church  # noqa: E402
 import wild_art as art  # noqa: E402
 import theme_art as theme  # noqa: E402
+import dwarf_art as dwarf  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "world", "tiles")
@@ -235,6 +236,10 @@ TERRAINS = [
     ("necro_floor", theme.paint_necro_floor, False),
     ("soul_fire", theme.paint_soul_fire, True),
     ("puddle_sand", lambda i, r, g: theme.paint_puddle(i, r, g, art.paint_sand, (96, 120, 140)), False),
+    ("dwarf_hall", dwarf.paint_hall, False),
+    ("dwarf_road", dwarf.paint_road, False),
+    ("dwarf_rampart", dwarf.paint_rampart, True),
+    ("dwarf_frieze", dwarf.paint_frieze, True),
 ]
 
 

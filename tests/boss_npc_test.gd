@@ -25,6 +25,7 @@ const STAGE_BOSSES := {
 	"bosque_das_ruinas": "crimson_archmage",
 	"templo_em_ruinas": "temple_prophet",
 	"terra_dos_mortos": "vampire_lord",
+	"fortaleza_dos_anoes": "dwarf_king",
 	"terra_amaldicoada": "flesh_warlock",
 }
 ## The common monsters are up to 60 pixels tall on the screen.
@@ -48,7 +49,7 @@ func _check(condition: bool, message: String) -> void:
 func _run() -> void:
 	await process_frame
 	var bosses := BossRegistry.all()
-	_check(bosses.size() == 23, "twenty-three bosses in the registry, got %d" % bosses.size())
+	_check(bosses.size() == 24, "twenty-four bosses in the registry, got %d" % bosses.size())
 	for boss in bosses:
 		_check(not boss.display_name.is_empty() and not boss.title.is_empty(), "%s has a name and title" % boss.enemy_id)
 		_check(boss.phases.size() >= 3, "%s has three phases" % boss.enemy_id)
@@ -58,7 +59,7 @@ func _run() -> void:
 			for spell in phase.spells:
 				_check(spell != null and spell.effect_scene != null, "%s spell has an effect" % boss.enemy_id)
 		_check(StageRegistry.is_available(_stage(boss.stage_id)), "%s stage %s is open" % [boss.enemy_id, boss.stage_id])
-	for boss_id in ["thorn_matriarch", "glacial_colossus", "ossuary_king", "mire_hydra", "bell_gargoyle", "stained_glass_knight", "spectral_abbess", "awakened_statue", "profane_archbishop", "dune_scarab", "armored_crab", "magma_smith", "spore_queen", "storm_griffin", "ore_golem", "crystal_spider", "ash_phoenix", "crimson_archmage", "temple_prophet", "vampire_lord", "flesh_warlock"]:
+	for boss_id in ["thorn_matriarch", "glacial_colossus", "ossuary_king", "mire_hydra", "bell_gargoyle", "stained_glass_knight", "spectral_abbess", "awakened_statue", "profane_archbishop", "dune_scarab", "armored_crab", "magma_smith", "spore_queen", "storm_griffin", "ore_golem", "crystal_spider", "ash_phoenix", "crimson_archmage", "temple_prophet", "vampire_lord", "dwarf_king", "flesh_warlock"]:
 		var data := load("res://entities/bosses/data/%s.tres" % boss_id) as BossData
 		# Bosses reuse monster sheets from the project: plain or one per
 		# direction, and not every sheet has attack or death rows.
