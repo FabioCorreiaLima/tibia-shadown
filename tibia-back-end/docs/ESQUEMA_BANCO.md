@@ -273,6 +273,11 @@ fogo; o demônio em `catedral_profanada` e `terra_amaldicoada`; os elfos do gelo
 em `oasis_das_dunas` e `bosque_dos_cogumelos`. Em `home_monsterloot`, o que cada um solta,
 pelas regras da 043. Desfazer: `migrations/undo/045_undo.sql`.
 
+**Migração 046** (Fortaleza dos Anões): só linhas novas. Em `home_location`, a fase
+`fortaleza_dos_anoes`, nível 110; em `home_monster`, o chefe `dwarf_king`; em
+`home_locationmonster`, os quatro anões, o behemoth de lava, o espírito de fogo e o chefe; em `home_monsterloot`, o que
+cada um solta nesse nível, pelas regras da 030 e da 045. Desfazer: `migrations/undo/046_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).

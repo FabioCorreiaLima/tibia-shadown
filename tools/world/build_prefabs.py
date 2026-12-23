@@ -60,12 +60,15 @@ LIGHTS = {
     "candles": ((1.0, 0.78, 0.4), None, True),
     "soul_brazier": ((0.4, 1.0, 0.7), None, True),
     "necro_obelisk": ((0.5, 1.0, 0.7), 0.5, False),
+    "stone_brazier": ((1.0, 0.6, 0.25), 0.75, True),
+    "rune_stone": ((0.45, 0.82, 1.0), 0.5, False),
+    "furnace": ((1.0, 0.55, 0.2), 0.25, True),
 }
 SWAY = {
     "banner": 0.07, "tree": 0.025, "plant": 0.05, "flowers": 0.06, "hedge": 0.015,
     "hedge_long": 0.01, "palm": 0.035, "palm_b": 0.035, "fern": 0.08,
     "sky_banner": 0.08, "broken_mast": 0.012, "dark_tree": 0.015, "dark_tree_b": 0.015,
-    "bush": 0.03, "bush_b": 0.03, "reeds": 0.09, "snow_pine": 0.012,
+    "bush": 0.03, "bush_b": 0.03, "reeds": 0.09, "snow_pine": 0.012, "dwarf_banner": 0.05,
 }
 
 

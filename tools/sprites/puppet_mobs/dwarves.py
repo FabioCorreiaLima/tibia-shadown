@@ -62,6 +62,26 @@ class ForgeDwarf(Swordsman):
         return [front[0], step] * 2, side, [back[0], back[3]] * 2, [*attack[:3], side[0]]
 
 
+class DwarfKing(ForgeDwarf):
+    """The boss of the fortress: the forge dwarf in armour of gold."""
+    SHEET = "entities/bosses/sprites/{0}.png"
+    FRAMES = "entities/bosses/animations/{0}.tres"
+
+    @classmethod
+    def repaired(cls, *rows):
+        return super().repaired(*([cls._gilded(image) for image in row] for row in rows))
+
+    @staticmethod
+    def _gilded(image):
+        """What is grey turns to gold."""
+        a = np.array(image).astype(float)
+        light = a[..., :3].max(axis=2)
+        grey = light - a[..., :3].min(axis=2) < 0.3 * light
+        for channel, (share, lift) in enumerate(((1.5, 22), (1.12, 6), (0.5, 0))):
+            a[grey, channel] = np.clip(light[grey] * share + lift * (light[grey] > 40), 0, 255)
+        return Image.fromarray(a.astype(np.uint8))
+
+
 class DwarfGeomancer(Mage):
     STILL = "dwarfgeomancer"
     SIZE, GROUND = 144, (72, 104)

@@ -22,6 +22,7 @@ const CHURCH_STAGES := {
 	"bosque_das_ruinas": "crimson_archmage",
 	"templo_em_ruinas": "temple_prophet",
 	"terra_dos_mortos": "vampire_lord",
+	"fortaleza_dos_anoes": "dwarf_king",
 	"terra_amaldicoada": "flesh_warlock",
 }
 
