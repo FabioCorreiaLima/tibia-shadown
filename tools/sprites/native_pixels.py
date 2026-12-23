@@ -7,10 +7,11 @@ the colour changes most, and none strays far from the usual step.
 The result is a still for build_puppet_mobs.py: the same figures in equal cells,
 each at the bottom left of its own. The picture itself stays out of the repository.
 
-Usage: python3 tools/sprites/native_pixels.py <picture> <rows> <columns> <N> <still.png> [fine|pale]
+Usage: python3 tools/sprites/native_pixels.py <picture> <rows> <columns> <N> <still.png> [fine|pale|grey]
 ("fine" for a picture whose pixels are too small for the game: N of them make one.
 "pale" is the same for a drawing with bright edges and nothing violet in it: the
-magenta mixed into its glow is taken out.)
+magenta mixed into its glow is taken out. "grey" is the same as fine for a picture
+on light grey paper, the one for violet drawings.)
 """
 import sys
 
@@ -29,6 +30,18 @@ def is_paper(rgb):
     r, g, b = (rgb[..., i].astype(int) for i in range(3))
     light = np.minimum(r, b)
     return (light > 110) & (g < light * 0.3) & (np.abs(r - b) < 45)
+
+
+def is_grey_paper(rgb):
+    """Light grey paper and the pixels where it blends with an outline."""
+    a = rgb.astype(int)
+    light, plain = a.max(axis=2), a.max(axis=2) - a.min(axis=2) < 14
+    paper = plain & (light > 196)
+    beside = paper.copy()
+    for axis in (0, 1):
+        for way in (1, -1):
+            beside |= np.roll(paper, way, axis=axis)
+    return paper | (beside & plain & (light > 70))
 
 
 def _without_rim(pixels):
@@ -79,6 +92,16 @@ def native(rgb, step):
     return Image.fromarray(_without_rim(out))
 
 
+def _without_glare(pixels):
+    """The flames without the pale edge where they blend with the grey paper."""
+    for _ in range(2):
+        empty = np.pad(pixels[..., 3] == 0, 1, constant_values=True)
+        edge = empty[:-2, 1:-1] | empty[2:, 1:-1] | empty[1:-1, :-2] | empty[1:-1, 2:]
+        pale = (pixels[..., :3].min(axis=2) > 135) & (pixels[..., 2] > pixels[..., 1])
+        pixels[edge & pale] = 0
+    return pixels
+
+
 def _shares(rgb, pale):
     """How much of each pixel is drawing, and the colour of that part."""
     a = rgb.astype(float)
@@ -92,9 +115,13 @@ def _shares(rgb, pale):
 def shrunk(rgb, step, pale=False):
     """For pictures drawn too fine for the game: each square of `step` pixels
     becomes one, the average of what in it isn't paper."""
-    step = round(step)
-    high, wide = (n // step * step for n in rgb.shape[:2])
-    solid, a = _shares(rgb[:high, :wide], pale)
+    return Image.fromarray(_without_rim(_squared(*_shares(rgb, pale), round(step))))
+
+
+def _squared(solid, a, step):
+    """`solid` is how much of each pixel of `a` is drawing."""
+    high, wide = (n // step * step for n in solid.shape)
+    solid, a = solid[:high, :wide], a[:high, :wide].astype(float)
 
     def squares(values):
         return values.reshape(high // step, step, wide // step, step, -1).sum(axis=(1, 3))
@@ -102,7 +129,7 @@ def shrunk(rgb, step, pale=False):
     colour = squares(a * solid[..., None]) / np.maximum(count, 1)
     out = np.dstack([colour.round(), np.where(count[..., 0] * 2 >= step * step, 255, 0)]).astype(np.uint8)
     out[out[..., 3] == 0] = 0
-    return Image.fromarray(_without_rim(out))
+    return out
 
 
 def _near_paper(rgb):
@@ -117,8 +144,9 @@ def figures(path, rows, columns, step, kind=""):
     rgb = np.array(Image.open(path).convert("RGB"))
     height, width = rgb.shape[:2]
     rim = round(step * 2)
+    paper = is_grey_paper(rgb) if kind == "grey" else is_paper(rgb)
     owner = np.full((height, width), -1)
-    for part in parts(~is_paper(rgb), round(step * step)):
+    for part in parts(~paper, round(step * step)):
         ys, xs = np.nonzero(part)
         owner[part] = int(ys.mean() * rows / height) * columns + int(xs.mean() * columns / width)
     found = []
@@ -126,6 +154,10 @@ def figures(path, rows, columns, step, kind=""):
         mine = owner == i
         ys, xs = np.nonzero(mine)
         area = slice(max(ys.min() - rim, 0), ys.max() + rim), slice(max(xs.min() - rim, 0), xs.max() + rim)
+        if kind == "grey":
+            drawing = Image.fromarray(_without_glare(_squared(mine[area].astype(float), rgb[area], round(step))))
+            found.append(drawing.crop(drawing.getbbox()))
+            continue
         alone = np.where(mine[area][..., None], rgb[area], (255, 0, 255))
         drawing = shrunk(alone, step, kind == "pale") if kind else native(alone, step)
         found.append(drawing.crop(drawing.getbbox()))

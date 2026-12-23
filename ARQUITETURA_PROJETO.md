@@ -643,10 +643,10 @@ sem conseguir matar o chefão.
 
 O Behemoth Abissal tem desenho próprio, feito pelo Fabio
 (`tools/sprites/build_behemoth_sheet.py` tira o fundo e monta a folha; a morte é
-um efeito, porque não há desenho dela). Colosso Glacial, Rei Ossário, Gárgula do
+um efeito, porque não há desenho dela). Colosso Glacial, Gárgula do
 Campanário, Cavaleiro do Vitral e Arcebispo Profano também têm desenho próprio, só de
 frente (`tools/sprites/build_bent_bosses.py` e `build_front_boss_sheets.py`). Rei Durgan, Chefe Urzok, Golem de Minério,
-Estátua Desperta, Matriarca dos Espinhos, Ancião do Bosque, Senhor da Tempestade, Titã de Fogo e Gelo e Rei Afogado têm
+Estátua Desperta, Matriarca dos Espinhos, Ancião do Bosque, Senhor da Tempestade, Titã de Fogo e Gelo, Rei Afogado e Rei Ossário têm
 desenho de todos os lados (`tools/sprites/build_puppet_mobs.py`). A `game_key` de um chefe nunca muda, mesmo
 quando o nome muda. Os outros usam cada um um monstro que já veio com o
 projeto (orc e blood monster do pacote

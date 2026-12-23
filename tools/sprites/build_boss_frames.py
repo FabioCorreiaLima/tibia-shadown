@@ -50,11 +50,11 @@ SHEETS = {
 SHEETS |= {name: (f"{ANIMS}/{name}.tres", f"entities/bosses/sprites/{name}.png", 160, (0, 0))
            for name in ("ore_golem", "stone_king", "storm_lord", "twin_titan", "forest_elder", "evil_tree", "drowned_king")}
 
-# The sheets made by build_front_boss_sheets.py and build_bent_bosses.py; like the behemoth, they already
+# The sheets made by build_front_boss_sheets.py and build_bent_bosses.py, and the bone king; like the behemoth, they already
 # have their size on the screen.
 SHEETS |= {name: (f"{ANIMS}/{name}.tres", f"entities/bosses/sprites/{name}.png", 192, (0, 0))
-           for name in ("teal_king", "violet_lord", "ice_angel", "crimson_demon", "ice_king")}
-OWN_SIZE = ("behemoth", "teal_king", "violet_lord", "ice_angel", "crimson_demon", "ice_king")
+           for name in ("teal_king", "violet_lord", "ice_angel", "crimson_demon", "ice_king", "bone_king")}
+OWN_SIZE = ("behemoth", "bone_king", "teal_king", "violet_lord", "ice_angel", "crimson_demon", "ice_king")
 
 # boss id -> (sheet, tint). An id never changes, because the database and the
 # bestiary know the boss by it, even when its drawing and its name do.
@@ -76,7 +76,7 @@ BOSSES = {
     "magma_smith": ("orc", "#FF9A5C"),
     "mire_hydra": ("slime", "#7FB04A"),
     "ore_golem": ("ore_golem", "#FFFFFF"),
-    "ossuary_king": ("violet_lord", "#FFFFFF"),
+    "ossuary_king": ("bone_king", "#FFFFFF"),
     "profane_archbishop": ("teal_king", "#FFFFFF"),
     "spectral_abbess": ("mage", "#D8F6FFCC"),
     "spore_queen": ("forest_elder", "#FFFFFF"),
