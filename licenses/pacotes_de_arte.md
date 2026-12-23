@@ -13,5 +13,5 @@ ficam fora dele.
 Mago das trevas, esqueleto mago e cultistas vieram das imagens enviadas pelo Fabio. Lobo sombrio,
 esqueletos guerreiro, bárbaro e arqueiro, mago ceifador, lich coroado, louva-a-deus sombrio, dragão de
 ossos, dragão sombrio e o desenho de cinco chefões (gárgula, colosso glacial, rei ossário, arcebispo e
-cavaleiro do vitral) também: ele os gerou no GPT. Os trajes desenhados de `entities/player/outfits/`
-vieram do mesmo jeito.
+cavaleiro do vitral) também: ele os gerou no GPT. O Cavaleiro, o Paladino e os trajes desenhados de
+`entities/player/outfits/` vieram do mesmo jeito.

@@ -9,8 +9,9 @@ const SHADER := preload("res://entities/player/outfits/outfit_tint.gdshader")
 const DEFAULT := "aventureiro"
 const VOCATION_FRAMES := "res://entities/player/animations/%s.tres"
 const DRAWN_FRAMES := "res://entities/player/outfits/%s/%s.tres"
-## The outfits with their own drawing are drawn bigger than the vocations.
+## Some characters are drawn bigger than the 64 pixel ones; this brings them to size.
 const DRAWN_SCALE := 0.54
+const PLAIN_SIDE := 64
 
 
 static func has_drawing(key: String) -> bool:
@@ -34,7 +35,8 @@ static func dress(sprite: AnimatedSprite2D, body: Node2D, vocation: String, cata
 		var playing := sprite.animation
 		sprite.sprite_frames = frames
 		sprite.play(playing if frames.has_animation(playing) else &"idledown")
-	body.scale = Vector2.ONE * (DRAWN_SCALE if has_drawing(key) else 1.0)
+	var side := frames.get_frame_texture(&"idledown", 0).get_width()
+	body.scale = Vector2.ONE * (DRAWN_SCALE if side > PLAIN_SIDE else 1.0)
 	apply(sprite, catalog, key)
 
 

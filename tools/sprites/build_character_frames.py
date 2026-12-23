@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Builds 4-direction SpriteFrames for every vocation and town NPC.
+"""Builds 4-direction SpriteFrames for the sorcerer, the druid and the town NPCs.
 
 Source sheets are 64x64 character sheets in entities/player/sprites/.
-Every vocation uses a sheet that came with the project (see
-licenses/elusion/assetlicense.md): the knight is warrior.png, the paladin
-the green archer (entities/enemies/sprites/busharcher.png), the sorcerer
-mage.png and the druid the haloed healer 2.png. The town NPCs are palette
-swaps of warrior.png and mage.png.
+They came with the project (see licenses/elusion/assetlicense.md): the sorcerer
+is mage.png and the druid the haloed healer 2.png. The town NPCs are palette
+swaps of warrior.png and mage.png; the adventurer is warrior.png as it came.
+The knight and the paladin come from build_puppet_mobs.py.
 
 Run:  python3 tools/sprites/build_character_frames.py
 """
@@ -45,11 +44,6 @@ HEALER = {
     "death": ("main", {"down": 3, "right": 8, "left": 13, "up": 18}, 7),
     # The sheet has no attack rows: the druid casts holding the staff pose.
     "attack": ("main", {"down": 0, "right": 5, "left": 10, "up": 15}, 8),
-}
-BUSHARCHER = {  # entities/enemies/sprites/busharcher.png (no hit or death rows)
-    "idle": ("main", {"down": 0, "right": 1, "left": 2, "up": 3}, 6),
-    "walk": ("main", {"down": 5, "right": 6, "left": 7, "up": 8}, 6),
-    "attack": ("main", {"down": 10, "right": 11, "left": 12, "up": 13}, 9),
 }
 SPEED = {"idle": 6.0, "walk": 10.0, "attack": 14.0, "hitflash": 14.0, "death": 10.0}
 LOOP = {"idle": True, "walk": True, "attack": False, "hitflash": False, "death": False}
@@ -193,10 +187,7 @@ def main():
     mage = "res://entities/player/sprites/mage.png"
     healer = "res://entities/player/sprites/2.png"
 
-    archer = "res://entities/enemies/sprites/busharcher.png"
     vocations = {
-        "knight": ({"main": warrior, "fx": warrior_fx}, WARRIOR),
-        "paladin": ({"main": archer}, BUSHARCHER),
         "sorcerer": ({"main": mage}, MAGE),
         "druid": ({"main": healer}, HEALER),
     }
@@ -216,6 +207,7 @@ def main():
     priest = recoloured("mage.png", "priest.png", PRIEST, "entities/npcs/animations")
     alchemist = recoloured("mage.png", "alchemist.png", ALCHEMIST, "entities/npcs/animations")
     npcs = {
+        "adventurer": ({"main": warrior, "fx": warrior_fx}, WARRIOR, 0),
         "merchant": ({"main": merchant}, MAGE, 0),
         "smith": ({"main": smith, "fx": smith_fx}, WARRIOR, 10),
         "banker": ({"main": banker}, MAGE, 0),

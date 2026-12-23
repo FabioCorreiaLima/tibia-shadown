@@ -470,9 +470,9 @@ describe.skipIf(!SERVER)("with a real database", () => {
     const [knight, paladin] = [await newPlayer("Knight"), await newPlayer("Paladin")];
     await setGems(knight.id, 100);
     await setGems(paladin.id, 100);
-    const bought = await Promise.all([knight, paladin].map((p) => call(p.token, "POST", `/players/${p.id}/outfits/buy`, { outfit: "cavaleiro_sombrio" })));
-    expect(bought.map((b) => b.status)).toEqual([200, 404]);
-    expect(bought[0]!.body).toMatchObject({ worn: "cavaleiro_sombrio", gems: 20 });
+    const bought = await Promise.all([knight, paladin].map((p) => call(p.token, "POST", `/players/${p.id}/outfits/buy`, { outfit: "arqueiro_celeste" })));
+    expect(bought.map((b) => b.status)).toEqual([404, 200]);
+    expect(bought[1]!.body).toMatchObject({ worn: "arqueiro_celeste", gems: 20 });
   });
 
   it("never makes the changes of one character wait on each other in a circle", async () => {

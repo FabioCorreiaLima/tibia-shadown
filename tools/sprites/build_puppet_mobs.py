@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the monsters and outfits whose drawings came as a few still poses.
+"""Builds the monsters, vocations and outfits whose drawings came as a few still poses.
 
 The poses of each one are in tools/sprites/stills/<name>.png (native_pixels.py
 makes them from the picture). puppet_mobs/ has a class for each monster, which
@@ -26,8 +26,8 @@ from puppet_mobs.skeletons import HornedSkeleton, SkeletonArcher, SkeletonWarrio
 MOBS = {"shadowwolf": ShadowWolf, "skeletonwarrior": SkeletonWarrior, "reapermage": ReaperMage,
         "bonedragon": BoneDragon, "shadowdragon": ShadowDragon,
         "hornedskeleton": HornedSkeleton, "skeletonarcher": SkeletonArcher, "lich": LichMage, "shadowmantis": ShadowMantis,
-        "cavaleiro_sombrio": ShadowKnight, "arqueiro_espectral": SpectralArcher, "arqueiro_celeste": CelestialArcher,
-        "arqueiro_encapuzado": HoodedArcher}
+        "knight": ShadowKnight, "paladin": HoodedArcher,
+        "arqueiro_espectral": SpectralArcher, "arqueiro_celeste": CelestialArcher}
 
 
 def main():

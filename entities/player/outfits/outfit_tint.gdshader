@@ -15,11 +15,11 @@ vec3 rgb_to_hsv(vec3 c) {
 }
 
 void fragment() {
-	vec4 c = texture(TEXTURE, UV);
+	vec4 c = COLOR;  // the drawing's pixel already, the texture is in it
 	vec3 hsv = rgb_to_hsv(c.rgb);
 	float lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));
 	bool skin = hsv.x > 0.04 && hsv.x < 0.12 && hsv.y > 0.2 && hsv.y < 0.65 && hsv.z > 0.6;
 	float k = (skin || lum < 0.12) ? 0.0 : strength;
 	vec3 dyed = clamp(lum * tint.rgb * 1.6, 0.0, 1.0);
-	COLOR = vec4(mix(c.rgb, dyed, k), c.a) * COLOR;
+	COLOR.rgb = mix(c.rgb, dyed, k);
 }

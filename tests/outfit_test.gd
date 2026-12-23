@@ -12,7 +12,7 @@ const CATALOG := [
 	{"key": "aventureiro", "title": "Traje de aventureiro", "priceGems": 0, "tint": "#ffffff", "strength": 0},
 	{"key": "rubi", "title": "Traje rubi", "priceGems": 25, "tint": "#ff5a5a", "strength": 0.8},
 	{"key": "safira", "title": "Traje safira", "priceGems": 25, "tint": "#668cff", "strength": 0.8},
-	{"key": "cavaleiro_sombrio", "title": "Cavaleiro das Sombras", "priceGems": 80, "tint": "#ffffff", "strength": 0},
+	{"key": "arqueiro_celeste", "title": "Arqueiro Celeste", "priceGems": 80, "tint": "#ffffff", "strength": 0},
 ]
 
 var _failures: Array[String] = []
@@ -65,17 +65,17 @@ func _check_outfits(town: Node) -> void:
 
 	# An outfit with its own drawing changes the animations and the size, and back.
 	var knight: SpriteFrames = own.sprite_frames
-	api.set_outfits({"worn": "cavaleiro_sombrio"})
+	api.set_outfits({"worn": "arqueiro_celeste"})
 	await _frames(2)
 	if own.sprite_frames == knight or not own.sprite_frames.has_animation("attackup"):
-		_fail("o Cavaleiro das Sombras deveria trocar o desenho do personagem")
+		_fail("o Arqueiro Celeste deveria trocar o desenho do personagem")
 	if own.get_parent().scale.x >= 1.0:
 		_fail("o traje desenhado deveria ficar do tamanho do personagem")
 	if own.sprite_frames.get_animation_loop("attackdown"):
 		_fail("o golpe do traje não pode se repetir sozinho, ou o personagem trava")
 	api.set_outfits({"worn": "aventureiro"})
 	await _frames(2)
-	if own.sprite_frames != knight or own.get_parent().scale != Vector2.ONE:
+	if own.sprite_frames != knight or own.get_parent().scale.x >= 1.0:
 		_fail("o traje de aventureiro deveria trazer o desenho da vocação de volta")
 
 	# Another player in town arrives dressed, and changes outfit later.
@@ -95,9 +95,11 @@ func _check_outfits(town: Node) -> void:
 	await _frames(2)
 	if not str(other.sprite_frames.resource_path).contains("arqueiro_celeste"):
 		_fail("o outro jogador deveria aparecer com o desenho do traje")
+	if other.scale.x >= 1.0:
+		_fail("o traje desenhado do outro jogador deveria ficar do tamanho do personagem")
 	net._handle({"t": "outfit", "id": 88, "outfit": "../../enemies/animations/lich"})
 	await _frames(2)
-	if not str(other.sprite_frames.resource_path).ends_with("druid.tres"):
+	if not str(other.sprite_frames.resource_path).ends_with("druid.tres") or other.scale != Vector2.ONE:
 		_fail("um traje desconhecido deveria mostrar a vocação")
 
 	# The traveler Caio offers the outfits; the window shows prices and what is owned.

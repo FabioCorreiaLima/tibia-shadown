@@ -1,20 +1,29 @@
-"""Outfits a player character wears, with their own drawings. They are drawn
-bigger than the game's characters: Outfits.DRAWN_SCALE brings them to size, and
-GROUND puts the feet where a 64 pixel character has them after that."""
+"""The characters of the players: the look of a vocation and the outfits with
+their own drawing. They are drawn bigger than the 64 pixel characters:
+Outfits.DRAWN_SCALE brings them to size, and GROUND puts the feet where a 64
+pixel character has them after that."""
 from puppet_mobs.mob import DrawnMob, Pose, drawings
 from puppet_mobs.skeletons import Swordsman
 
 
-class Outfit:
-    SHEET = "entities/player/outfits/{0}/{0}.png"
-    FRAMES = "entities/player/outfits/{0}/{0}.tres"
+class Character:
     LOOPS = ("idle", "walk")
     SIZE, GROUND = 160, (80, 98)
     SPEED = {"idle": 6.0, "walk": 9.0, "attack": 16.0, "hitflash": 14.0}
     WALK = (0, 1, 2, 3, 0, 1, 2, 3)
 
 
-class ShadowKnight(Outfit, Swordsman):
+class Vocation(Character):
+    SHEET = "entities/player/sprites/{0}.png"
+    FRAMES = "entities/player/animations/{0}.tres"
+
+
+class Outfit(Character):
+    SHEET = "entities/player/outfits/{0}/{0}.png"
+    FRAMES = "entities/player/outfits/{0}/{0}.tres"
+
+
+class ShadowKnight(Vocation, Swordsman):
     STILL = "shadow_knight"
     MIDDLE = {"down": 40.0, "right": 36.0, "up": 20.0}
     ATTACK_MIDDLE = (39.0, 40.0, 35.0, 34.0)
@@ -30,25 +39,25 @@ class ShadowKnight(Outfit, Swordsman):
         return front, side, [back[0], back[0], back[2], back[2]], attack
 
 
-class Archer(Outfit, DrawnMob):
+class Archer(DrawnMob):
     """Seen from the front and from behind it leans back and lets go."""
     LUNGE = ((0, 1.0, 0), (-1, 0.98, 0), (-2, 0.97, 0), (-2, 0.97, 0), (2, 1.03, 0), (2, 1.02, 0), (1, 1.0, 0), (0, 1.0, 0))
     CRUMB = 0  # the string of the bow is drawn in dots
 
 
-class SpectralArcher(Archer):
+class SpectralArcher(Outfit, Archer):
     STILL = "spectral_archer"
     MIDDLE = {"down": 22.0, "right": 34.0, "up": 34.0}
     ATTACK_MIDDLE = (31.0, 32.0, 32.0, 32.0)
 
 
-class CelestialArcher(Archer):
+class CelestialArcher(Outfit, Archer):
     STILL = "celestial_archer"
     MIDDLE = {"down": 21.0, "right": 29.0, "up": 19.0}
     ATTACK_MIDDLE = (30.0, 30.0, 30.0, 30.0)
 
 
-class HoodedArcher(Archer):
+class HoodedArcher(Vocation, Archer):
     """Three drawings to each side: front, back, two rows to the right, left and
     a row bringing the bow up."""
     STILL = "hooded_archer"

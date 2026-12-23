@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bw5rvi2ghng4j"
-path="res://.godot/imported/cavaleiro_sombrio.png-d6efc3910b7313574f5b11a5032701e8.ctex"
+uid="uid://y0vway6k66i"
+path="res://.godot/imported/knight.png-10c1e2b52303193a26b3fa7c264c6384.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://entities/player/outfits/cavaleiro_sombrio/cavaleiro_sombrio.png"
-dest_files=["res://.godot/imported/cavaleiro_sombrio.png-d6efc3910b7313574f5b11a5032701e8.ctex"]
+source_file="res://entities/player/sprites/knight.png"
+dest_files=["res://.godot/imported/knight.png-10c1e2b52303193a26b3fa7c264c6384.ctex"]
 
 [params]
 

@@ -63,13 +63,13 @@ describe("outfits", () => {
         .json().catalog.map((o: { key: string }) => o.key) as string[];
     const knight = await character("traje-c@example.com", "Bruna", 1);
     const paladin = await character("traje-d@example.com", "Caio", 3);
-    expect(await outfitsOf(knight)).toContain("cavaleiro_sombrio");
+    expect(await outfitsOf(knight)).toContain("rubi");
     expect(await outfitsOf(knight)).not.toContain("arqueiro_celeste");
-    expect(await outfitsOf(paladin)).toEqual(expect.arrayContaining(["rubi", "arqueiro_encapuzado", "arqueiro_celeste", "arqueiro_espectral"]));
+    expect(await outfitsOf(paladin)).toEqual(expect.arrayContaining(["rubi", "arqueiro_celeste", "arqueiro_espectral"]));
     for (const action of ["buy", "wear"]) {
       const res = await app.inject({
-        method: "POST", url: `/players/${paladin.playerId}/outfits/${action}`,
-        headers: { authorization: `Bearer ${paladin.token}` }, payload: { outfit: "cavaleiro_sombrio" },
+        method: "POST", url: `/players/${knight.playerId}/outfits/${action}`,
+        headers: { authorization: `Bearer ${knight.token}` }, payload: { outfit: "arqueiro_celeste" },
       });
       expect(res.json().error).toBe("OUTFIT_NOT_FOUND");
     }

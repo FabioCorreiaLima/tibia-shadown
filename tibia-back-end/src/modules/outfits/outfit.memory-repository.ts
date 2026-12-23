@@ -13,8 +13,6 @@ export const DEFAULT_OUTFITS: Outfit[] = [
   { key: "sol_poente", title: "Traje do sol poente", priceGems: 40, tint: "#ffa640", strength: 0.85, vocation: null },
   { key: "noite_profunda", title: "Traje da noite profunda", priceGems: 40, tint: "#7a5ac8", strength: 0.85, vocation: null },
   { key: "ouro_real", title: "Traje de ouro real", priceGems: 60, tint: "#ffd95a", strength: 0.9, vocation: null },
-  { key: "cavaleiro_sombrio", title: "Cavaleiro das Sombras", priceGems: 80, tint: "#ffffff", strength: 0, vocation: "knight" },
-  { key: "arqueiro_encapuzado", title: "Arqueiro Encapuzado", priceGems: 60, tint: "#ffffff", strength: 0, vocation: "paladin" },
   { key: "arqueiro_celeste", title: "Arqueiro Celeste", priceGems: 80, tint: "#ffffff", strength: 0, vocation: "paladin" },
   { key: "arqueiro_espectral", title: "Arqueiro Espectral", priceGems: 80, tint: "#ffffff", strength: 0, vocation: "paladin" },
 ];

@@ -29,7 +29,7 @@ const STAGE_BOSSES := {
 }
 ## The common monsters are up to 60 pixels tall on the screen.
 const BOSS_HEIGHT := 60.0
-const NEW_NPCS := ["hunter", "alchemist", "traveler", "priest"]
+const NEW_NPCS := ["hunter", "alchemist", "traveler", "priest", "adventurer"]
 
 var _failed := false
 

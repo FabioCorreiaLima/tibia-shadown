@@ -64,7 +64,7 @@ Para gerar a arte de novo, rode na raiz do projeto:
 - `python3 tools/items/build_items_from_sheet.py` (itens e lojas)
 - `python3 tools/sprites/build_mob_sheets.py <pasta das imagens> <pasta dos pacotes>` (cultistas, vampiros, magos e três chefões, nas quatro direções)
 - `python3 tools/sprites/build_front_boss_sheets.py <pasta das imagens>` (os cinco chefões desenhados só de frente; rode antes de `build_boss_frames.py`)
-- `python3 tools/sprites/build_puppet_mobs.py` (lobo, esqueletos, magos, louva-a-deus, dragões e os trajes desenhados). Os desenhos ficam em `tools/sprites/stills/`, feitos da imagem recebida por `python3 tools/sprites/native_pixels.py`; cada monstro tem sua classe em `tools/sprites/puppet_mobs/`, que diz a ordem dos desenhos e anima o que não veio pronto
+- `python3 tools/sprites/build_puppet_mobs.py` (lobo, esqueletos, magos, louva-a-deus, dragões, o Cavaleiro, o Paladino e os trajes desenhados). Os desenhos ficam em `tools/sprites/stills/`, feitos da imagem recebida por `python3 tools/sprites/native_pixels.py`; cada monstro tem sua classe em `tools/sprites/puppet_mobs/`, que diz a ordem dos desenhos e anima o que não veio pronto
 - `python3 tools/sprites/build_effect_sheets.py <pasta dos pacotes>` (efeitos das magias)
 - `python3 tools/world/build_pack_stages.py <pasta dos pacotes>` (Bosque das Ruínas, Templo em Ruínas, Terra dos Mortos e Terra Amaldiçoada; depois rode `build_stage_previews.gd`)
 
@@ -542,8 +542,8 @@ O `main.gd` instancia o HUD automaticamente ao carregar a cena principal (`_setu
 
 - `tools/sprites/build_character_frames.py` gera os SpriteFrames de 4 direções
   (idle, walk, attack, hitflash, death) em `entities/player/animations/` a partir das
-  folhas 64x64 de `entities/player/sprites/`. Knight usa `warrior.png` + `warrior3.png`;
-  Paladin e Druid são trocas de paleta de `warrior` e `mage`; os NPCs da cidade
+  folhas 64x64 de `entities/player/sprites/`. Sorcerer usa `mage.png` e Druid `2.png`;
+  Knight e Paladin vêm de `tools/sprites/build_puppet_mobs.py`; os NPCs da cidade
   ficam em `entities/npcs/animations/`.
 - `tools/world/build_hub_map.py` monta a cidade com o tileset do projeto
   (`world/tiles/tilemap/Tilemap/tilemap_packed.png`), salvo em 2x (tile de 32px).
@@ -639,10 +639,11 @@ monstro coroado), desenhado maior (`sprite_scale`) e com a cor da fase
 (`sprite_tint`). O monstro comum continua do tamanho dele. A tabela de qual
 monstro cada chefão usa fica em `tools/sprites/build_boss_frames.py`.
 
-As vocações também usam folhas que vieram com o projeto: Knight
-`warrior.png`, Paladin o arqueiro `entities/enemies/sprites/busharcher.png`,
-Sorcerer `mage.png` e Druid a curandeira `2.png`
-(`tools/sprites/build_character_frames.py`).
+O Cavaleiro e o Paladino têm desenho próprio (`entities/player/sprites/knight.png`
+e `paladin.png`, de `tools/sprites/build_puppet_mobs.py`). Sorcerer `mage.png` e
+Druid a curandeira `2.png` vieram com o projeto
+(`tools/sprites/build_character_frames.py`). O guerreiro `warrior.png` é o morador
+Aventureiro Téo e o arqueiro verde `busharcher.png` é o monstro Arqueiro do Mato.
 
 `BossBase` desenha o chefão maior (`sprite_scale`), vira para o jogador, usa a
 animação de ataque, mostra uma barra com nome e fase no alto da tela e deixa o
@@ -702,7 +703,7 @@ só é vencida quando ele morre. A vida dele é do servidor
 (`tibia-back-end/src/realtime/world-raid.ts`) e cresce com o número de jogadores.
 
 Moradores novos na cidade: Caçador Davi (mostra o livro dos chefões),
-Alquimista Nádia (vende poções, antídotos e pergaminhos), Viajante Caio e
-Sacerdotisa Lúcia (contam histórias e dicas, uma por vez em "Contar mais").
+Alquimista Nádia (vende poções, antídotos e pergaminhos), Viajante Caio,
+Sacerdotisa Lúcia e Aventureiro Téo (contam histórias e dicas, uma por vez em "Contar mais").
 
 Teste: `godot --headless --path . --script res://tests/boss_npc_test.gd`.

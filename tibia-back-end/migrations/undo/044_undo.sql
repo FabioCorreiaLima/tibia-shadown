@@ -1,4 +1,4 @@
--- Undo 044: removes the four outfits (whoever wears one goes back to the
+-- Undo 044: removes the two outfits (whoever wears one goes back to the
 -- adventurer's; the gems paid stay in home_gold_ledger) and the vocation column.
 -- Run by hand only, in one transaction (psql -1), and put the game from before
 -- 044 back at the same time. Then:

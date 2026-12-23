@@ -258,8 +258,8 @@ chance nos duelos. Nenhuma coluna ou linha nova, e um valor já mudado à mão f
 `home_monsterloot`, o que cada um solta, pelas regras da 030. As criaturas dos elementos não aparecem
 mais no Inferno de Lich; as linhas delas (`quantity = 0`) ficam sem uso. Desfazer: `migrations/undo/043_undo.sql`.
 
-**Migração 044** (trajes desenhados): coluna `vocation` (anulável) em `home_outfit` e 4 linhas novas:
-`cavaleiro_sombrio` (Cavaleiro) e `arqueiro_encapuzado`, `arqueiro_celeste`, `arqueiro_espectral` (Paladino).
+**Migração 044** (trajes desenhados): coluna `vocation` (anulável) em `home_outfit` e 2 linhas novas:
+`arqueiro_celeste` e `arqueiro_espectral` (Paladino).
 Desfazer: `migrations/undo/044_undo.sql`.
 
 ## Como ler

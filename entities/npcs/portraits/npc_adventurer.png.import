@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://u6mbp8pk1ptu"
-path="res://.godot/imported/arqueiro_encapuzado.png-75263ac49cc2005c7fb617b77f2964ed.ctex"
+uid="uid://be7c4konpinri"
+path="res://.godot/imported/npc_adventurer.png-b9f4f38fac2639901fd494ca68407cf8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://entities/player/outfits/arqueiro_encapuzado/arqueiro_encapuzado.png"
-dest_files=["res://.godot/imported/arqueiro_encapuzado.png-75263ac49cc2005c7fb617b77f2964ed.ctex"]
+source_file="res://entities/npcs/portraits/npc_adventurer.png"
+dest_files=["res://.godot/imported/npc_adventurer.png-b9f4f38fac2639901fd494ca68407cf8.ctex"]
 
 [params]
 
