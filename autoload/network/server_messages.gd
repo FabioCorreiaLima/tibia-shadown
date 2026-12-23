@@ -53,26 +53,54 @@ static func guild_name(message: Dictionary) -> String:
 	return text(guild, "name", GUILD_LIMIT) if guild is Dictionary else ""
 
 
-## The world invasion: {active, endsAt, invaders: [{id, pos, hp, max, boss}]}.
+## The world invasion: {active, endsAt, invaders: [{id, pos, hp, max}], portal}. The portal is
+## {boss, pos}, empty while there are monsters in the square.
 static func raid(message: Dictionary) -> Dictionary:
 	var invaders: Array = []
 	var raw: Variant = message.get("invaders", [])
 	if raw is Array:
 		for invader in (raw as Array).slice(0, RAID_INVADERS_LIMIT):
 			if invader is Dictionary:
-				invaders.append({
-					"id": int(invader.get("id", 0)),
-					"pos": position(invader),
-					"hp": maxf(0.0, float(invader.get("hp", 0))),
-					"max": maxf(1.0, float(invader.get("max", 1))),
-					"boss": text(invader, "boss", KEY_LIMIT),
-				})
-	var ends: Variant = message.get("endsAt")
+				var one := raid_life(invader)
+				one["id"] = int(invader.get("id", 0))
+				invaders.append(one)
+	var portal: Variant = message.get("portal")
 	return {
 		"active": bool(message.get("active", false)),
-		"endsAt": float(ends) if ends != null else 0.0,
+		"endsAt": _ends_at(message),
 		"invaders": invaders,
+		"portal": {"boss": text(portal, "boss", KEY_LIMIT), "pos": position(portal)} if portal is Dictionary else {},
 	}
+
+
+## Where a monster of the invasion stands and its life: {pos, hp, max}.
+static func raid_life(message: Dictionary) -> Dictionary:
+	return {
+		"pos": position(message),
+		"hp": maxf(0.0, float(message.get("hp", 0))),
+		"max": maxf(1.0, float(message.get("max", 1))),
+	}
+
+
+## The arena of the boss as this character enters: {id, boss, pos, hp, max, endsAt, you, map}.
+## Empty when the message has no map or no known place.
+static func raid_arena(message: Dictionary) -> Dictionary:
+	if not message.get("map") is Dictionary or not message.get("you") is Dictionary:
+		return {}
+	var opened := raid_life(message)
+	opened.merge({
+		"id": int(message.get("id", 0)),
+		"boss": text(message, "boss", KEY_LIMIT),
+		"endsAt": _ends_at(message),
+		"you": position(message["you"]),
+		"map": message["map"],
+	})
+	return opened
+
+
+static func _ends_at(message: Dictionary) -> float:
+	var ends: Variant = message.get("endsAt")
+	return float(ends) if ends != null else 0.0
 
 
 ## The live fight as it opens: {you, countdown, seconds, walk_speed, map,

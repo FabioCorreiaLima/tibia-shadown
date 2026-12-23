@@ -510,6 +510,19 @@ describe.skipIf(!SERVER)("with a real database", () => {
     expect(JSON.stringify(table)).toContain(duel.opponent.name);
   });
 
+  it("takes stamina once for each trip, even when two leave together", async () => {
+    const p = await newPlayer();
+    // The site fills the column with its own 2520: that is a full bar.
+    expect((await call(p.token, "GET", `/players/${p.id}/stamina`)).body).toMatchObject({ current: 30, max: 30, nextIn: 0 });
+    await db.query("update home_player set stamina_amount = 4, stamina_updated_at = now() - interval '11 minutes' where id = $1", [p.id]);
+    const trips = await Promise.all([1, 2].map(() => call(p.token, "POST", `/players/${p.id}/stages/dark_forest/start`, {})));
+    expect(statuses(trips)).toEqual([201, 422]);
+    const { current, nextIn } = (await call(p.token, "GET", `/players/${p.id}/stamina`)).body;
+    expect(current).toBe(0);
+    expect(nextIn).toBeGreaterThan(500);
+    expect(nextIn).toBeLessThanOrEqual(540);
+  });
+
   it("closes the open hunt when the character starts training", async () => {
     const p = await newPlayer();
     const { body: run } = await call(p.token, "POST", `/players/${p.id}/stages/dark_forest/start`, {});

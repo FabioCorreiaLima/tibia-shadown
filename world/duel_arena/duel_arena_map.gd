@@ -6,12 +6,13 @@ extends Node2D
 const TILE := 16
 const TILE_SET := preload("res://world/tiles/terrain_tileset.tres")
 const TERRAINS := "res://world/tiles/terrains.json"
-const FLOOR := "sand"
-const WALL := "ruin_wall"
-const OUTSIDE := "forest_floor"
 ## Tiles around the arena, for screens wider or taller than it.
 const OUTSIDE_TILES := 48
 
+## Terrains of terrains.json; another arena has its own.
+var floor_terrain := "sand"
+var wall_terrain := "ruin_wall"
+var outside_terrain := "forest_floor"
 var size := Vector2.ZERO
 var _walls: Array[Rect2] = []
 
@@ -43,11 +44,14 @@ func _paint() -> void:
 	for y in range(-OUTSIDE_TILES, int(size.y / TILE) + OUTSIDE_TILES):
 		for x in range(-OUTSIDE_TILES, int(size.x / TILE) + OUTSIDE_TILES):
 			var middle := Vector2(x + 0.5, y + 0.5) * TILE
-			var terrain := OUTSIDE
-			if inside.has_point(middle):
-				terrain = WALL if is_wall(middle) else FLOOR
+			var terrain := _terrain_at(middle) if inside.has_point(middle) else outside_terrain
 			var variant := posmod(x * 7 + y * 13, int(data["variants"]))
 			layer.set_cell(Vector2i(x, y), 0, Vector2i(variant, int(data["terrains"][terrain]["row"])))
+
+
+## The terrain of a tile inside the arena, by its middle.
+func _terrain_at(middle: Vector2) -> String:
+	return wall_terrain if is_wall(middle) else floor_terrain
 
 
 func _block() -> void:

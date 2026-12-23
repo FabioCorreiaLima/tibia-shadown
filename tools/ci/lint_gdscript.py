@@ -29,7 +29,23 @@ def scripts():
 
 
 class Server:
+    """The editor and its language server."""
+
     def __init__(self):
+        self.editor = subprocess.Popen(
+            [os.environ.get("GODOT", "godot"), "--headless", "--editor", "--path", ROOT, "--lsp-port", str(PORT)],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        try:
+            self.connect()
+        except BaseException:
+            self.close()
+            raise
+
+    def close(self):
+        os.killpg(self.editor.pid, signal.SIGKILL)
+        self.editor.wait()
+
+    def connect(self):
         self.buffer = b""
         end = time.time() + START_SECONDS
         while True:
@@ -41,6 +57,10 @@ class Server:
                     sys.exit("o servidor de linguagem do Godot não abriu")
                 time.sleep(0.5)
         self.socket.settimeout(REPLY_SECONDS)
+        self.send(id=1, method="initialize", params={"processId": None, "rootUri": "file://" + ROOT, "capabilities": {}})
+        while self.receive().get("id") != 1:
+            pass
+        self.send(method="initialized", params={})
 
     def send(self, **message):
         body = json.dumps({"jsonrpc": "2.0", **message}).encode()
@@ -73,27 +93,28 @@ class Server:
 
 
 def main():
-    editor = subprocess.Popen(
-        [os.environ.get("GODOT", "godot"), "--headless", "--editor", "--path", ROOT, "--lsp-port", str(PORT)],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    files = scripts()
+    problems = 0
+    server = Server()
     try:
-        server = Server()
-        server.send(id=1, method="initialize", params={"processId": None, "rootUri": "file://" + ROOT, "capabilities": {}})
-        while server.receive().get("id") != 1:
-            pass
-        server.send(method="initialized", params={})
-        files = scripts()
-        problems = 0
         for path in files:
-            for found in server.diagnostics(path):
-                text = found["message"].replace("\n", " ")
+            try:
+                found = server.diagnostics(path)
+            except TimeoutError:
+                # Godot's server sometimes stops for good after a script that preloads
+                # a scene. A new one answers; if it doesn't, the script is the problem.
+                server.close()
+                server = Server()
+                found = server.diagnostics(path)
+            for one in found:
+                text = one["message"].replace("\n", " ")
                 if '"for" iterator' in text:
                     continue
                 problems += 1
-                print(f"{path}:{found['range']['start']['line'] + 1}: {text}")
+                print(f"{path}:{one['range']['start']['line'] + 1}: {text}")
         print(f"{len(files)} scripts, {problems} problemas")
     finally:
-        os.killpg(editor.pid, signal.SIGKILL)
+        server.close()
     sys.exit(1 if problems else 0)
 
 

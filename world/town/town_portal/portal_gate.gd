@@ -39,7 +39,7 @@ func setup(art: Dictionary) -> void:
 	# On the ground: under whoever stands on it.
 	_circle.z_index = -1
 	_glow = PointLight2D.new()
-	_glow.texture = _light_texture()
+	_glow.texture = light_texture()
 	_glow.energy = 0.6
 	_glow.position = center
 	add_child(_glow)
@@ -96,7 +96,7 @@ static func _point(pair: Array) -> Vector2:
 
 
 ## A soft round light.
-static func _light_texture() -> GradientTexture2D:
+static func light_texture() -> GradientTexture2D:
 	var fade := Gradient.new()
 	fade.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
 	var texture := GradientTexture2D.new()

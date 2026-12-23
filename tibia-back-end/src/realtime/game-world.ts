@@ -8,20 +8,17 @@ import { ArenaHall, type ArenaDuels } from "./arena-hall.js";
 import { DuelLobby, type DuelRunner } from "./duel-lobby.js";
 import type { Anim, ChatChannel, ClientMessage, Direction, PublicPlayer, ServerMessage } from "./protocol.js";
 import { cleanChatText } from "./rate-window.js";
-import { newSession, publicView, stageRoom, TOWN, type Connection, type Session } from "./session.js";
+import { newSession, publicView, RAID_ARENA, stageRoom, TOWN, type Connection, type Session } from "./session.js";
 import { tryMove, type Ground } from "./movement.js";
 import { TOWN_LAYOUT } from "./town-map.js";
 import { WORLD_RULES, type WorldRules } from "./world-rules.js";
-import { WorldRaid, type RaidEnd } from "./world-raid.js";
-
-/** Pays one helper of a finished invasion and wears down their gear; `ref` keeps it to once per invasion, null when it was already paid. */
-export type RaidPay = (playerId: number, gold: number, gems: number, ref: string) =>
-  Promise<{ goldBalance: number | null; gemsBalance: number | null; gear?: unknown } | null>;
+import { RaidHall, type RaidFee, type RaidPay } from "./raid-hall.js";
 
 export interface WorldDeps {
   stages: StageService;
   guilds?: GuildRepository;
   raidPay?: RaidPay;
+  raidFee?: RaidFee;
   fightDuel?: DuelRunner;
   arenaDuels?: ArenaDuels;
   now?: () => number;
@@ -41,7 +38,7 @@ export class GameWorld {
     maxSpeed: this.rules.maxSpeed, moveSlack: this.rules.moveSlack,
   };
   private readonly sessions = new Map<number, Session>();
-  private readonly raid = new WorldRaid();
+  private readonly raid: RaidHall;
   private readonly duels: DuelLobby;
   private readonly arena: ArenaHall;
   private readonly now: () => number;
@@ -49,8 +46,8 @@ export class GameWorld {
   /** Work started by a message or a tick and not finished yet, waited for when the server stops. */
   private readonly running = new Set<Promise<unknown>>();
   private timer: NodeJS.Timeout | null = null;
-  /** True when someone in town moved since the last tick. */
-  private townMoved = false;
+  /** The rooms where someone moved since the last tick. */
+  private readonly movedIn = new Set<string>();
 
   constructor(private readonly deps: WorldDeps) {
     this.now = deps.now ?? Date.now;
@@ -65,6 +62,25 @@ export class GameWorld {
       backToTown: (s) => this.backToTown(s),
       announce,
       bracketOf: (level) => bracketOfLevel(level).key,
+      now: this.now,
+      log: this.log,
+    });
+    this.raid = new RaidHall({
+      pay: deps.raidPay ?? null,
+      fee: deps.raidFee ?? null,
+      isHere: (s) => this.isHere(s),
+      sessionOf: (id) => this.sessions.get(id),
+      free,
+      inRoom: (room) => this.inRoom(room),
+      broadcast: (room, message) => this.broadcast(room, message),
+      enter: (s, room, at) => {
+        this.arena.stopLooking(s);
+        this.leaveTown(s, room);
+        this.place(s, at);
+        s.conn.send({ t: "state", players: this.others(s) });
+        this.broadcast(room, { t: "joined", player: publicView(s) }, s.id);
+      },
+      backToTown: (s) => this.backToTown(s),
       now: this.now,
       log: this.log,
     });
@@ -113,7 +129,7 @@ export class GameWorld {
     this.sessions.set(s.id, s);
     conn.send({ t: "welcome", you: publicView(s), room: s.room, players: this.others(s), tickRate: this.rules.tickRate });
     this.broadcast(s.room, { t: "joined", player: publicView(s) }, s.id);
-    if (this.raid.active) conn.send({ t: "raid_state", ...this.raid.view() });
+    this.raid.greet(s);
     this.track(this.loadGuild(s));
   }
 
@@ -150,7 +166,9 @@ export class GameWorld {
         case "leave_stage": return await this.inOrder(s, () => this.leaveStage(s));
         case "stage_result": return await this.inOrder(s, () => this.stageResult(s, message.cleared, message.kills));
         case "revive": return await this.inOrder(s, () => this.revive(s));
-        case "raid_hit": return this.raidHit(s, message.id);
+        case "raid_hit": return await this.raid.hit(s, message.id);
+        case "raid_arena_enter": return await this.inOrder(s, () => this.raid.enterArena(s));
+        case "raid_arena_leave": return this.raid.leaveArena(s);
         case "duel_invite": return this.duels.invite(s, message.to, message.arena);
         case "duel_answer": return await this.duels.answer(s, message.from, message.accept);
         case "arena_look": return message.on ? await this.arena.look(s) : this.arena.stopLooking(s);
@@ -180,19 +198,24 @@ export class GameWorld {
 
   // --- Moving around --------------------------------------------------------
 
-  /** Sends the town the latest positions of everyone in it, when they changed. */
   tick() {
-    this.raidTick();
+    const paying = this.raid.tick();
+    if (paying) this.track(paying);
     this.duels.expire();
     for (const closing of this.arena.tick()) this.track(closing);
     this.track(this.arena.pair());
-    const town = [...this.sessions.values()].filter((s) => s.room === TOWN);
-    const moved = this.townMoved;
-    this.townMoved = false;
-    if (town.length < 2 || (!moved && !town.some((s) => s.missedState))) return;
+    this.sendPositions(TOWN);
+    this.sendPositions(RAID_ARENA);
+  }
+
+  /** Sends a room the latest positions of everyone in it, when they changed. */
+  private sendPositions(room: string) {
+    const here = this.inRoom(room);
+    const moved = this.movedIn.delete(room);
+    if (here.length < 2 || (!moved && !here.some((s) => s.missedState))) return;
     // Each character becomes text once; what each one receives only leaves themselves out.
-    const views = town.map((s) => JSON.stringify(publicView(s)));
-    town.forEach((s, i) => {
+    const views = here.map((s) => JSON.stringify(publicView(s)));
+    here.forEach((s, i) => {
       if (!moved && !s.missedState) return;
       const players = views.filter((_, j) => j !== i).join(",");
       s.missedState = !s.conn.sendText(`{"t":"state","players":[${players}]}`, true);
@@ -201,15 +224,15 @@ export class GameWorld {
 
   private move(s: Session, x: number, y: number, dir: Direction, anim: Anim) {
     if (this.arena.has(s.id)) return this.arena.move(s, x, y, dir, anim);
-    if (s.room !== TOWN) return;
+    if (s.room !== TOWN && s.room !== RAID_ARENA) return;
     const now = this.now();
     if (!s.moves.hit(now)) return;
     // Walls are checked on the server too, so a changed client can't walk through them.
-    if (!tryMove(s, x, y, dir, anim, now, this.townGround)) {
+    if (!tryMove(s, x, y, dir, anim, now, s.room === TOWN ? this.townGround : this.raid.ground)) {
       s.conn.send({ t: "correction", x: s.x, y: s.y });
       return;
     }
-    this.townMoved = true;
+    this.movedIn.add(s.room);
   }
 
   /** Shows a new outfit on a character who is online, to everyone in the same room. */
@@ -224,55 +247,6 @@ export class GameWorld {
   setLevel(playerId: number, level: number) {
     const s = this.sessions.get(playerId);
     if (s) s.level = level;
-  }
-
-  // --- World invasion -------------------------------------------------------
-
-  /** Starts or ends the world invasion on time and tells the town what changed. */
-  private raidTick() {
-    let inTown = 0;
-    for (const s of this.sessions.values()) if (s.room === TOWN) inTown++;
-    const { started, ended } = this.raid.update(this.now(), inTown);
-    if (started) {
-      const v = this.raid.view();
-      this.broadcast(TOWN, { t: "raid_start", endsAt: v.endsAt, count: v.invaders.length });
-    }
-    if (ended) this.track(this.finishRaid(ended));
-    this.sendRaidIfChanged();
-  }
-
-  private sendRaidIfChanged() {
-    if (!this.raid.dirty) return;
-    this.raid.dirty = false;
-    this.broadcast(TOWN, { t: "raid_state", ...this.raid.view() });
-  }
-
-  /**
-   * A hit on an invader. The server checks where the character stands and how
-   * hard they hit; the next tick tells the town.
-   */
-  private raidHit(s: Session, invaderId: number) {
-    if (s.room !== TOWN || !this.raid.active) return;
-    if (!s.raidHits.hit(this.now())) return;
-    const { ended } = this.raid.hit(s.id, s.level, invaderId, s.x, s.y);
-    if (ended) this.track(this.finishRaid(ended));
-  }
-
-  /** Tells the town how it went and pays everyone who helped. */
-  private async finishRaid(end: RaidEnd) {
-    this.broadcast(TOWN, { t: "raid_end", won: end.won });
-    this.sendRaidIfChanged();
-    if (!this.deps.raidPay) return;
-    for (const p of end.payouts) {
-      try {
-        const paid = await this.deps.raidPay(p.playerId, p.gold, p.gems, end.ref);
-        if (!paid) continue;
-        this.sessions.get(p.playerId)?.conn.send({ t: "raid_reward", gold: p.gold, gems: p.gems, ...paid });
-      } catch (err) {
-        // One failed payment must not stop the others.
-        this.log.error({ err, playerId: p.playerId, ref: end.ref }, "raid reward not paid");
-      }
-    }
   }
 
   // --- Chat and guild -------------------------------------------------------
@@ -331,14 +305,14 @@ export class GameWorld {
   private async openStage(s: Session, stageId: string, danger: number) {
     if (!this.isHere(s)) return;
     if (s.dueling) throw new AppError("You are in a duel", 409, "DUEL_NOT_FREE");
-    if (s.stage) throw new AppError("Already in a stage", 409, "IN_STAGE");
+    if (s.room !== TOWN) throw new AppError("Already in a stage", 409, "IN_STAGE");
     if (!s.stageEntries.hit(this.now())) throw new AppError("Wait a moment before entering again", 429, "ENTER_TOO_FAST");
-    const { runId, loot } = await this.deps.stages.enterOnline(s.accountId, s.id, stageId, danger);
+    const { runId, loot, stamina } = await this.deps.stages.enterOnline(s.accountId, s.id, stageId, danger);
     if (!this.isHere(s)) return;
     this.arena.stopLooking(s);
     this.leaveTown(s, stageRoom(stageId));
     s.stage = { id: stageId, runId, danger };
-    s.conn.send({ t: "stage_entered", stageId, danger, loot });
+    s.conn.send({ t: "stage_entered", stageId, danger, loot, stamina });
   }
 
   private async leaveStage(s: Session) {
@@ -386,21 +360,31 @@ export class GameWorld {
   }
 
   private backToTown(s: Session) {
-    const { town, moveSlack } = this.rules;
+    const { spawnX, spawnY } = this.rules.town;
+    if (s.room === RAID_ARENA) this.broadcast(s.room, { t: "left", id: s.id }, s.id);
     s.stage = null;
     s.room = TOWN;
-    s.x = town.spawnX;
-    s.y = town.spawnY;
-    s.anim = "idle";
-    s.lastMoveAt = this.now();
-    s.reach = moveSlack;
+    this.place(s, [spawnX, spawnY]);
     s.conn.send({ t: "stage_left", room: TOWN, x: s.x, y: s.y });
     s.conn.send({ t: "state", players: this.others(s) });
-    if (this.raid.active) s.conn.send({ t: "raid_state", ...this.raid.view() });
+    this.raid.greet(s);
     this.broadcast(TOWN, { t: "joined", player: publicView(s) }, s.id);
   }
 
+  /** Stands the character here, with no steps left over from where they were. */
+  private place(s: Session, [x, y]: readonly [number, number]) {
+    s.x = x;
+    s.y = y;
+    s.anim = "idle";
+    s.lastMoveAt = this.now();
+    s.reach = this.rules.moveSlack;
+  }
+
   // --- Rooms ----------------------------------------------------------------
+
+  private inRoom(room: string) {
+    return [...this.sessions.values()].filter((s) => s.room === room);
+  }
 
   private remove(s: Session) {
     this.sessions.delete(s.id);
@@ -415,7 +399,7 @@ export class GameWorld {
   }
 
   private broadcast(room: string, message: ServerMessage, exceptId?: number) {
-    this.sendTo([...this.sessions.values()].filter((o) => o.room === room && o.id !== exceptId), message);
+    this.sendTo(this.inRoom(room).filter((o) => o.id !== exceptId), message);
   }
 
   private sendTo(sessions: Session[], message: ServerMessage) {

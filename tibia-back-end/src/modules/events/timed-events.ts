@@ -45,7 +45,7 @@ export const TIMED_EVENTS: readonly TimedEvent[] = [
   {
     key: "invasao_meio_dia",
     title: "Invasão da cidade",
-    description: "Monstros cercam a praça. Quem lutar ganha ouro, e gemas se a cidade vencer.",
+    description: "Limpe a praça e vença o chefe no portal. Quem lutar ganha ouro e gemas.",
     days: EVERY_DAY,
     startHour: 12,
     endHour: 13,
@@ -53,7 +53,7 @@ export const TIMED_EVENTS: readonly TimedEvent[] = [
   {
     key: "invasao_noite",
     title: "Invasão da cidade",
-    description: "Monstros cercam a praça. Quem lutar ganha ouro, e gemas se a cidade vencer.",
+    description: "Limpe a praça e vença o chefe no portal. Quem lutar ganha ouro e gemas.",
     days: EVERY_DAY,
     startHour: 21,
     endHour: 22,

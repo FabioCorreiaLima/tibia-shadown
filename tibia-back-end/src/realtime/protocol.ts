@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ArenaSpell } from "./arena-rules.js";
+import type { StaminaView } from "../modules/stamina/stamina.service.js";
 import type { LootPlan } from "../modules/inventory/player-items.service.js";
 
 /**
@@ -32,6 +33,8 @@ export const clientMessage = z.discriminatedUnion("t", [
   }).strict(),
   z.object({ t: z.literal("revive") }).strict(),
   z.object({ t: z.literal("raid_hit"), id: z.number().int().positive() }).strict(),
+  z.object({ t: z.literal("raid_arena_enter") }).strict(),
+  z.object({ t: z.literal("raid_arena_leave") }).strict(),
   z.object({ t: z.literal("duel_invite"), to: z.number().int().positive(), arena: z.boolean().default(false) }).strict(),
   z.object({ t: z.literal("duel_answer"), from: z.number().int().positive(), accept: z.boolean() }).strict(),
   z.object({ t: z.literal("arena_look"), on: z.boolean() }).strict(),
@@ -79,7 +82,7 @@ export type ServerMessage =
   | { t: "guild"; guild: { name: string } | null }
   | { t: "system"; text: string }
   | { t: "correction"; x: number; y: number }
-  | { t: "stage_entered"; stageId: string; danger: number; loot: LootPlan | null }
+  | { t: "stage_entered"; stageId: string; danger: number; loot: LootPlan | null; stamina: StaminaView }
   | { t: "stage_left"; room: string; x: number; y: number }
   | { t: "stage_recorded"; stageId: string; cleared: boolean; timeSeconds: number; score: number; kills: number;
       gemsGained: number; gems: number;
@@ -88,9 +91,14 @@ export type ServerMessage =
       /** What the hunt earned, how many drops didn't fit, and the bag after it, all from the server. */
       loot: unknown[]; lootLost: number; items: unknown; gear: unknown }
   | { t: "revived"; gems: number; spent: number }
-  | { t: "raid_state"; active: boolean; endsAt: number | null; invaders: { id: number; x: number; y: number; hp: number; max: number; boss?: string }[] }
+  | { t: "raid_state"; active: boolean; endsAt: number | null; invaders: { id: number; x: number; y: number; hp: number; max: number }[]; portal: { boss: string; x: number; y: number } | null }
   | { t: "raid_start"; endsAt: number | null; count: number }
   | { t: "raid_end"; won: boolean }
+  /** Inside the boss's arena; `stamina` is null for who had already paid for this boss. */
+  | { t: "raid_arena_entered"; id: number; boss: string; x: number; y: number; hp: number; max: number; endsAt: number | null;
+      stamina: StaminaView | null; you: { x: number; y: number };
+      map: { width: number; height: number; walls: ReadonlyArray<readonly [number, number, number, number]> } }
+  | { t: "raid_boss"; x: number; y: number; hp: number; max: number }
   | { t: "raid_reward"; gold: number; gems: number; goldBalance: number | null; gemsBalance: number | null; gear?: unknown }
   | { t: "duel_invited"; from: number; name: string; level: number; arena: boolean; expiresAt: number }
   | { t: "duel_sent"; to: number; name: string; expiresAt: number }

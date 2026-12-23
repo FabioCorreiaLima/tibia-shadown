@@ -1,15 +1,21 @@
 class_name RaidBoss
 extends RaidInvader
-## The boss that closes the world invasion: one of the stage bosses, with its
-## own look, phases and attacks. As with every invader the server owns its place
-## and its life; the attacks run on each player's game and hurt that player only.
+## The boss behind the portal of the world invasion: one of the stage bosses, with
+## its own look, phases and attacks. As with every invader the server owns its
+## place and its life; the attacks run on each player's game and hurt that player only.
 
 const FEET_OFFSET := 2.0
 ## The strongest attack takes about this much life before the phase bonus,
 ## whichever boss comes, since players of any level defend the town.
 const STRONGEST_HIT := 22.0
 
+## How fast it catches up with where the server says it is.
+const FOLLOW_SPEED := 8.0
+const STANDING_STILL := 1.5
+
 var boss_data: BossData
+## Where the server last had it.
+var place := Vector2.ZERO
 var spell_caster: SpellCasterComponent
 var _sprite: AnimatedSprite2D
 var _phase := -1
@@ -19,6 +25,7 @@ var _facing := "down"
 
 
 func _ready() -> void:
+	place = position
 	super._ready()
 	add_to_group(Groups.BOSS)
 	spell_caster = SpellCasterComponent.new()
@@ -37,6 +44,8 @@ func _physics_process(delta: float) -> void:
 		return
 	_attack_wait = maxf(0.0, _attack_wait - delta)
 	_attack_left = maxf(0.0, _attack_left - delta)
+	var walking := position.distance_to(place) > STANDING_STILL
+	position = position.lerp(place, clampf(delta * FOLLOW_SPEED, 0.0, 1.0))
 	var player := Groups.first_player(self)
 	if player != null:
 		_face(player.global_position - global_position)
@@ -44,7 +53,15 @@ func _physics_process(delta: float) -> void:
 		and spell_caster.cast_next_available(player):
 			_attack_wait = boss_data.attack_interval
 			_attack_left = 0.5
-	_play("attack" if _attack_left > 0.0 else "idle")
+	_play("attack" if _attack_left > 0.0 else ("walk" if walking else "idle"))
+
+
+## The last hit landed: leaves its body on the ground.
+func fall() -> void:
+	set_physics_process(false)
+	remove_from_group(Groups.ENEMY)
+	Corpse.leave(_sprite, get_parent(), global_position)
+	visible = false
 
 
 func _update_phase() -> void:

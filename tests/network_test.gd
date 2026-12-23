@@ -75,6 +75,7 @@ func _run(base_url: String) -> void:
 	_check(not locked.ok, "a level 35 stage should be refused")
 	var entered: Dictionary = await net.enter_stage("dark_forest")
 	_check(entered.ok and net.in_stage == "dark_forest", "enter stage: %s" % str(entered))
+	_check(api.stamina_points() == 25, "the stage takes 5 of the 30 stamina, got %d" % api.stamina_points())
 	net.stage_recorded.connect(func(r: Dictionary) -> void: _recorded = r)
 	_check(net.report_stage_result(true, 9999), "result should go to the server")
 	await _until(func() -> bool: return not _recorded.is_empty(), 5.0, "stage result was not recorded")

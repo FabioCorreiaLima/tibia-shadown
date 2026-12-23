@@ -16,6 +16,8 @@ export interface Connection {
 }
 
 export const TOWN = "town";
+/** Where the boss of the world invasion is fought. */
+export const RAID_ARENA = "raid_arena";
 export const stageRoom = (stageId: string) => `stage:${stageId}`;
 
 /** A character online now. */

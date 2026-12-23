@@ -58,6 +58,8 @@ import { PgDuelRepository } from "./modules/duels/duel.pg-repository.js";
 import { DuelService } from "./modules/duels/duel.service.js";
 import { PgIdleTrainingRepository } from "./modules/idle-training/idle-training.pg-repository.js";
 import { IdleTrainingService } from "./modules/idle-training/idle-training.service.js";
+import { PgStaminaRepository } from "./modules/stamina/stamina.pg-repository.js";
+import { StaminaService } from "./modules/stamina/stamina.service.js";
 import { DailyBossService } from "./modules/daily-boss/daily-boss.service.js";
 import { PgBankRepository } from "./modules/bank/bank.pg-repository.js";
 import { BankService } from "./modules/bank/bank.service.js";
@@ -90,6 +92,7 @@ export interface AppServices {
   dailyTasks?: DailyTaskService;
   dailyCreature?: DailyCreatureService;
   idleTraining?: IdleTrainingService;
+  stamina: StaminaService;
   dailyBoss?: DailyBossService;
   forge?: ForgeService;
   enchantments?: EnchantmentService;
@@ -124,7 +127,8 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const gems = new GemService(new PgGemRepository(db), players);
   const dailyTasks = new DailyTaskService(new PgDailyTaskRepository(db), players, gems, uow);
   const stageRepo = new PgStageRepository(db);
-  const idleTraining = new IdleTrainingService(new PgIdleTrainingRepository(db), players, stageRepo, uow);
+  const stamina = new StaminaService(new PgStaminaRepository(db), players, uow);
+  const idleTraining = new IdleTrainingService(new PgIdleTrainingRepository(db), players, stageRepo, stamina, uow);
   const dailyBoss = new DailyBossService(stageRepo, players, gems);
   const content = new ContentService(new PgContentRepository(db));
   const lootTables = new PgLootTableRepository(db);
@@ -147,7 +151,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     players,
     gameState: new GameStateService(gameStates, players),
     stages: new StageService({
-      stages: stageRepo, players, gems, gold, items: playerItems, wear, dailyTasks, dailyCreature, dailyBoss, training: idleTraining, loyalty, uow,
+      stages: stageRepo, players, gems, gold, items: playerItems, wear, dailyTasks, dailyCreature, dailyBoss, training: idleTraining, stamina, loyalty, uow,
     }),
     gems,
     gold,
@@ -157,6 +161,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     dailyTasks,
     dailyCreature,
     idleTraining,
+    stamina,
     dailyBoss,
     enchantments,
     wear,

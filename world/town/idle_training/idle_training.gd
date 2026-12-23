@@ -18,6 +18,7 @@ func setup(hud: TownHud, camp: TrainingGround) -> void:
 	if _camp != null:
 		_camp.training_changed.connect(func(_active: bool) -> void: refresh())
 	ApiClient.idle_training_changed.connect(func(_status: Dictionary) -> void: refresh())
+	ApiClient.stamina_changed.connect(refresh)
 	var timer := Timer.new()
 	timer.name = "IdleTrainingTimer"
 	timer.wait_time = REFRESH_SECONDS
@@ -32,7 +33,7 @@ func setup(hud: TownHud, camp: TrainingGround) -> void:
 func refresh() -> void:
 	var training := ApiClient.is_idle_training()
 	var at_camp := _camp != null and _camp.is_active()
-	var text := "Começar treino parado"
+	var text := "Começar treino parado" + StaminaApi.price_tag(ApiClient.stamina_cost(StaminaApi.TRAINING))
 	if training:
 		var ready_now := ApiClient.idle_training_experience_now()
 		text = "Treino parado: %d de experiência (receber)" % ready_now if ready_now > 0 \
@@ -69,7 +70,7 @@ func _claim() -> void:
 func _start() -> void:
 	var result: Dictionary = await ApiClient.start_idle_training()
 	if not result.ok:
-		_hud.toast("Não deu para começar o treino agora.")
+		_hud.toast(str(result.error))
 		return
 	_hud.toast("Treino parado começou: %d de experiência por hora, até %d horas. Para caçar, receba o treino antes." % [
 		_rule("experiencePerHour", 6), _rule("maxHours", 12)])

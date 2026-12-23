@@ -11,7 +11,7 @@ var _danger_choice: Dictionary = {}
 ## The portal has one button per kind of trip: Caçar for the hunting
 ## grounds, and Desafio once stages of that kind exist.
 func open_portal(mode: String = "hunt") -> void:
-	var shell: Dictionary = _hub.open_modal("Portal", "Escolha a fase e depois entre no portal", Vector2(560, 760))
+	var shell: Dictionary = _hub.open_modal("Portal", _subtitle(), Vector2(560, 760))
 	var body: VBoxContainer = shell["body"]
 	var modes := portal_modes()
 	if modes.size() > 1:
@@ -23,6 +23,14 @@ func open_portal(mode: String = "hunt") -> void:
 	for stage in StageRegistry.all():
 		if _stage_mode(stage) == mode:
 			list.add_child(_stage_card(stage, shell["close"]))
+
+
+## What a trip costs, once the server said it.
+func _subtitle() -> String:
+	var price := ApiClient.stamina_cost(StaminaApi.STAGE)
+	if price <= 0:
+		return "Escolha a fase e depois entre no portal"
+	return "Cada fase gasta %d de stamina. Você tem %d." % [price, ApiClient.stamina_points()]
 
 
 ## One stage: title, description, danger level (once unlocked) and the button that picks it.
@@ -105,11 +113,14 @@ func _go_button(available: bool, strong_enough: bool, needed_level: int) -> Butt
 	btn.name = "Go"
 	btn.custom_minimum_size = Vector2(96, 44)
 	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	btn.disabled = not (available and strong_enough)
+	var rested := ApiClient.has_stamina(StaminaApi.STAGE)
+	btn.disabled = not (available and strong_enough and rested)
 	if not available:
 		btn.text = "Em breve"
 	elif not strong_enough:
 		btn.text = "Nível %d" % needed_level
+	elif not rested:
+		btn.text = "Sem stamina"
 	else:
 		btn.text = "Escolher"
 	FantasySkin.apply_button(btn, "navy" if btn.disabled else "green", 14 if btn.disabled else 16)

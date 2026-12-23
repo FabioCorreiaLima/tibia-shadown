@@ -24,6 +24,7 @@ func refresh_idle_training() -> Dictionary:
 func start_idle_training() -> Dictionary:
 	var result: Dictionary = await _api.player_request("POST", "/training/start", {})
 	if result.ok and result.data is Dictionary:
+		_api.set_stamina(result.data.get("stamina"))
 		set_idle_training(result.data)
 	return result
 

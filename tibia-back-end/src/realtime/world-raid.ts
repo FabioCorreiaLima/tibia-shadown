@@ -1,12 +1,14 @@
 import { activeEvents, TIMED_EVENTS, type TimedEvent } from "../modules/events/timed-events.js";
+import { RaidArena } from "./raid-arena.js";
 import { insideWall, TOWN_LAYOUT } from "./town-map.js";
 
 /**
  * The world invasion: during an "invasao" timed event, monsters appear around
  * the town square for everyone online. The server owns them: their places,
- * their life and every hit. When the last one falls a boss comes, one of the
- * stage bosses, and only its defeat wins the invasion. Whoever helped gets gold
- * (and gems on a win) when it ends, more for more damage.
+ * their life and every hit. When the last one falls a portal opens to one of
+ * the stage bosses (see raid-arena.ts), and only its defeat wins the invasion.
+ * Whoever helped gets gold when it ends, more for more damage, and whoever hurt
+ * the boss gets gems too on a win.
  */
 export const RAID_RULES = {
   /** Timed events whose key starts with this start an invasion. */
@@ -20,11 +22,13 @@ export const RAID_RULES = {
   invaderHealth: 400,
   /** How close, in pixels, a character must stand to hit an invader: the reach of a bow or a wand, plus a little. */
   hitRange: 400,
-  /** One of these comes when the monsters fall; the game knows them by these ids. */
+  /** Where the way to the boss opens, clear of the fountain. */
+  portal: [608, 628] as const,
+  /** How close to the portal a character must stand to go in. */
+  portalRange: 110,
+  /** One of these waits behind the portal when the monsters fall; the game knows them by these ids. */
   bosses: ["abyssal_behemoth", "thorn_matriarch", "crowned_beholder", "glacial_colossus", "ossuary_king", "bell_gargoyle",
     "stained_glass_knight", "dune_scarab", "armored_crab", "magma_smith", "storm_griffin", "ore_golem"],
-  /** The boss's life: this many hits from everyone who helped so far. */
-  bossHitsPerHelper: 90,
   hitsPerSecond: 3,
   damageBase: 10,
   damagePerLevel: 2,
@@ -35,11 +39,15 @@ export const RAID_RULES = {
 
 export type RaidRules = typeof RAID_RULES;
 
-export interface Invader { id: number; x: number; y: number; hp: number; max: number; boss?: string }
+export interface Invader { id: number; x: number; y: number; hp: number; max: number }
 
-export interface RaidView { active: boolean; endsAt: number | null; invaders: Invader[] }
+/** `portal` is where it opened and the boss behind it; null while there are monsters in the square. */
+export interface RaidView { active: boolean; endsAt: number | null; invaders: Invader[]; portal: { boss: string; x: number; y: number } | null }
 
 export interface RaidPayout { playerId: number; gold: number; gems: number; damage: number }
+
+/** `ended` comes with the hit that wins the invasion. */
+export interface RaidHit { dealt: number; ended?: RaidEnd }
 
 export interface RaidEnd { won: boolean; ref: string; payouts: RaidPayout[] }
 
@@ -65,9 +73,7 @@ export function invaderSpots(rules: RaidRules = RAID_RULES): [number, number][] 
 export class WorldRaid {
   private readonly invaders = new Map<number, Invader>();
   private readonly damage = new Map<number, number>();
-  /** The damage of one hit of each helper, to size the boss. */
-  private readonly hitPower = new Map<number, number>();
-  private bossCame = false;
+  readonly arena = new RaidArena();
   private readonly spots: [number, number][];
   private ranWindow: string | null = null;
   private endsAt: number | null = null;
@@ -87,12 +93,17 @@ export class WorldRaid {
   }
 
   view(): RaidView {
-    return { active: this.active, endsAt: this.endsAt, invaders: [...this.invaders.values()].map((i) => ({ ...i })) };
+    const boss = this.arena.view()?.boss;
+    const [x, y] = this.rules.portal;
+    return {
+      active: this.active, endsAt: this.endsAt, invaders: [...this.invaders.values()].map((i) => ({ ...i })),
+      portal: boss ? { boss, x, y } : null,
+    };
   }
 
   /**
    * Called on every tick. Starts the invasion once per event window and ends
-   * it when the window closes with invaders still standing.
+   * it when the window closes with the boss still standing.
    */
   update(now: number, playersInTown: number): { started?: true; ended?: RaidEnd } {
     if (this.active) {
@@ -106,8 +117,6 @@ export class WorldRaid {
     this.ranWindow = key;
     this.endsAt = window.endsAt.getTime();
     this.damage.clear();
-    this.hitPower.clear();
-    this.bossCame = false;
     this.invaders.clear();
     const count = Math.min(this.rules.maxInvaders, this.spots.length,
       this.rules.baseInvaders + this.rules.perPlayer * Math.max(0, playersInTown));
@@ -124,36 +133,49 @@ export class WorldRaid {
 
   /**
    * A hit from a character standing at x, y. Returns the damage dealt, or 0
-   * when the hit doesn't count (no invasion, unknown invader, too far away),
-   * and the end of the invasion when this hit felled the last invader.
+   * when the hit doesn't count (no invasion, unknown invader, too far away).
+   * The last one to fall opens the portal.
    */
-  hit(playerId: number, level: number, invaderId: number, x: number, y: number): { dealt: number; ended?: RaidEnd } {
+  hit(playerId: number, level: number, invaderId: number, x: number, y: number): RaidHit {
     if (!this.active) return { dealt: 0 };
     const inv = this.invaders.get(invaderId);
     if (!inv || inv.hp <= 0) return { dealt: 0 };
     if (Math.hypot(inv.x - x, inv.y - y) > this.rules.hitRange) return { dealt: 0 };
-    const power = this.rules.damageBase + this.rules.damagePerLevel * Math.max(1, level);
-    const dealt = Math.min(inv.hp, power);
-    this.hitPower.set(playerId, power);
+    const dealt = Math.min(inv.hp, this.power(level));
     inv.hp -= dealt;
-    this.damage.set(playerId, (this.damage.get(playerId) ?? 0) + dealt);
+    this.count(playerId, dealt);
     this.dirty = true;
     if (inv.hp <= 0) this.invaders.delete(invaderId);
-    if (this.invaders.size > 0) return { dealt };
-    if (this.bossCame) return { dealt, ended: this.finish(true) };
-    this.callBoss();
+    if (this.invaders.size === 0) this.openPortal();
     return { dealt };
   }
 
-  private callBoss() {
-    this.bossCame = true;
-    const id = this.nextId++;
-    const power = [...this.hitPower.values()].reduce((sum, p) => sum + p, 0);
-    const life = power * this.rules.bossHitsPerHelper;
-    // Another boss each time: the start of the window picks it.
+  /** A hit on the boss, from inside its arena; the one that fells it wins the invasion. */
+  hitBoss(playerId: number, level: number, bossId: number, x: number, y: number): RaidHit {
+    if (!this.active || this.arena.view()?.id !== bossId) return { dealt: 0 };
+    const dealt = this.arena.hit(playerId, this.power(level), { x, y });
+    this.count(playerId, dealt);
+    return this.arena.isWon ? { dealt, ended: this.finish(true) } : { dealt };
+  }
+
+  /** Someone comes in to fight the boss. */
+  welcome(playerId: number, level: number) {
+    this.arena.welcome(playerId, this.power(level));
+  }
+
+  /** The damage of one hit. */
+  private power(level: number) {
+    return this.rules.damageBase + this.rules.damagePerLevel * Math.max(1, level);
+  }
+
+  private count(playerId: number, dealt: number) {
+    this.damage.set(playerId, (this.damage.get(playerId) ?? 0) + dealt);
+  }
+
+  private openPortal() {
+    // Another boss each time: the end of the window picks it.
     const turn = Math.floor(this.endsAt! / 3_600_000) % this.rules.bosses.length;
-    const [x, y] = this.rules.center;
-    this.invaders.set(id, { id, x, y, hp: life, max: life, boss: this.rules.bosses[turn]! });
+    this.arena.open(this.nextId++, this.rules.bosses[turn]!);
   }
 
   private finish(won: boolean): RaidEnd {
@@ -167,9 +189,10 @@ export class WorldRaid {
       playerId,
       damage,
       gold: Math.round(base * (0.4 + 0.6 * Math.min(1, damage / fairShare))),
-      gems: won ? this.rules.winGems : 0,
+      gems: won && this.arena.hasHurtIt(playerId) ? this.rules.winGems : 0,
     }));
     this.invaders.clear();
+    this.arena.close();
     this.damage.clear();
     this.endsAt = null;
     this.dirty = true;
