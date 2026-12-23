@@ -98,6 +98,8 @@ export type ServerMessage =
   | { t: "raid_arena_entered"; id: number; boss: string; x: number; y: number; hp: number; max: number; endsAt: number | null;
       stamina: StaminaView | null; you: { x: number; y: number };
       map: { width: number; height: number; walls: ReadonlyArray<readonly [number, number, number, number]> } }
+  /** Who hit which monster since the last tick, as [player, monster], for the room to see. */
+  | { t: "raid_blows"; blows: [number, number][] }
   | { t: "raid_boss"; x: number; y: number; hp: number; max: number }
   | { t: "raid_reward"; gold: number; gems: number; goldBalance: number | null; gemsBalance: number | null; gear?: unknown }
   | { t: "duel_invited"; from: number; name: string; level: number; arena: boolean; expiresAt: number }

@@ -85,6 +85,14 @@ func _check_fight(arena: Node, net: Node) -> void:
 	await process_frame
 	_check(arena.find_child("Remote_88", true, false) != null, "another fighter shows up")
 	_check((arena.find_child("Fighters", true, false) as Label).text == "2 lutando", "it counts who fights")
+	net._handle({"t": "raid_blows", "blows": [[88, 9], [77, 9], [88, 5], "x"]})
+	var blows: Node = arena.get_node("RaidBlows")
+	_check(blows.get_child_count() == 1, "only a known fighter on the boss shows a shot: %d" % blows.get_child_count())
+	_check(arena.find_child("Remote_88", true, false).is_attacking(), "the other fighter strikes")
+	var shot: WeakRef = weakref(blows.get_child(0))
+	await create_timer(1.0).timeout
+	_check(shot.get_ref() == null, "the shot ends on the boss")
+	_check(is_equal_approx(arena.boss.life(), 900.0), "a shown blow takes no life")
 	net.remote_players.clear()
 	net.raid_boss_changed.emit({"pos": Vector2(320, 500), "hp": 400.0, "max": 1000.0})
 	_check(is_equal_approx(arena.boss.life(), 400.0), "the server's life reaches the boss")

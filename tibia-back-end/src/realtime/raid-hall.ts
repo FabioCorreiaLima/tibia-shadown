@@ -34,6 +34,8 @@ interface HallDeps {
 /** The world invasion as the players live it: the monsters in the square, then the boss behind a portal. */
 export class RaidHall {
   private readonly raid = new WorldRaid();
+  /** The blows of each room that it has not seen yet. */
+  private readonly blows = new Map<string, [number, number][]>();
 
   constructor(private readonly deps: HallDeps) {}
 
@@ -61,6 +63,8 @@ export class RaidHall {
   }
 
   private tellChanges() {
+    for (const [room, blows] of this.blows) this.deps.broadcast(room, { t: "raid_blows", blows });
+    this.blows.clear();
     if (this.raid.dirty) {
       this.raid.dirty = false;
       this.deps.broadcast(TOWN, { t: "raid_state", ...this.raid.view() });
@@ -79,7 +83,8 @@ export class RaidHall {
   hit(s: Session, id: number): Promise<void> | void {
     if (!this.raid.active || (s.room !== TOWN && s.room !== RAID_ARENA)) return;
     if (!s.raidHits.hit(this.deps.now())) return;
-    const { ended } = s.room === TOWN ? this.raid.hit(s.id, s.level, id, s.x, s.y) : this.raid.hitBoss(s.id, s.level, id, s.x, s.y);
+    const { dealt, ended } = s.room === TOWN ? this.raid.hit(s.id, s.level, id, s.x, s.y) : this.raid.hitBoss(s.id, s.level, id, s.x, s.y);
+    if (dealt > 0) this.blows.set(s.room, [...(this.blows.get(s.room) ?? []), [s.id, id]]);
     if (ended) return this.finish(ended);
   }
 

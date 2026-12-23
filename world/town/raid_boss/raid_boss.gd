@@ -12,6 +12,8 @@ const STRONGEST_HIT := 22.0
 ## How fast it catches up with where the server says it is.
 const FOLLOW_SPEED := 8.0
 const STANDING_STILL := 1.5
+## A whole strike of the sheets of the bosses.
+const ATTACK_SECONDS := 0.58
 
 var boss_data: BossData
 ## Where the server last had it.
@@ -52,7 +54,7 @@ func _physics_process(delta: float) -> void:
 		if _attack_wait <= 0.0 and global_position.distance_to(player.global_position) <= boss_data.attack_range \
 		and spell_caster.cast_next_available(player):
 			_attack_wait = boss_data.attack_interval
-			_attack_left = 0.5
+			_attack_left = ATTACK_SECONDS
 	_play("attack" if _attack_left > 0.0 else ("walk" if walking else "idle"))
 
 

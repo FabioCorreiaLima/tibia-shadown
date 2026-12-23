@@ -11,6 +11,7 @@ const NOTICE_LIMIT := 160
 const GUILD_LIMIT := 20
 const REASON_LIMIT := 40
 const RAID_INVADERS_LIMIT := 40
+const RAID_BLOWS_LIMIT := 60
 
 
 ## A text field, never longer than the limit.
@@ -80,6 +81,17 @@ static func raid_life(message: Dictionary) -> Dictionary:
 		"hp": maxf(0.0, float(message.get("hp", 0))),
 		"max": maxf(1.0, float(message.get("max", 1))),
 	}
+
+
+## Who hit which monster of the invasion: [{by, on}].
+static func raid_blows(message: Dictionary) -> Array[Dictionary]:
+	var blows: Array[Dictionary] = []
+	var raw: Variant = message.get("blows")
+	if raw is Array:
+		for pair in (raw as Array).slice(0, RAID_BLOWS_LIMIT):
+			if pair is Array and (pair as Array).size() == 2:
+				blows.append({"by": int(pair[0]), "on": int(pair[1])})
+	return blows
 
 
 ## The arena of the boss as this character enters: {id, boss, pos, hp, max, endsAt, you, map}.

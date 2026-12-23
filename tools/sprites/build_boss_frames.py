@@ -50,7 +50,7 @@ SHEETS = {
 SHEETS |= {name: (f"{ANIMS}/{name}.tres", f"entities/bosses/sprites/{name}.png", 160, (0, 0))
            for name in ("ore_golem", "stone_king", "storm_lord", "twin_titan", "forest_elder", "evil_tree", "drowned_king")}
 
-# The sheets made by build_front_boss_sheets.py; like the behemoth, they already
+# The sheets made by build_front_boss_sheets.py and build_bent_bosses.py; like the behemoth, they already
 # have their size on the screen.
 SHEETS |= {name: (f"{ANIMS}/{name}.tres", f"entities/bosses/sprites/{name}.png", 192, (0, 0))
            for name in ("teal_king", "violet_lord", "ice_angel", "crimson_demon", "ice_king")}

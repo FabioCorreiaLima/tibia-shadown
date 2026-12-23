@@ -17,6 +17,8 @@ var _bar_width := 26.0
 var _bar_top := -30.0
 var _body: Node2D
 var _last_sent := -10.0
+## What weapons hit, around its feet.
+var _hurt_box := Rect2()
 
 
 func _init() -> void:
@@ -56,6 +58,12 @@ func apply_damage(amount: float) -> float:
 		NetworkManager.send_raid_hit(invader_id)
 		hit_sent.emit(invader_id)
 	return amount
+
+
+## Some point of the body, from its feet, for a blow to land on.
+func any_hit_point() -> Vector2:
+	var middle := _hurt_box.grow_individual(-_hurt_box.size.x * 0.25, -_hurt_box.size.y * 0.25, -_hurt_box.size.x * 0.25, -_hurt_box.size.y * 0.25)
+	return Vector2(randf_range(middle.position.x, middle.end.x), randf_range(middle.position.y, middle.end.y))
 
 
 func _on_area_entered(area: Area2D) -> void:
@@ -100,6 +108,7 @@ func _build_body() -> void:
 
 ## The body that stops spells and the area weapons hit.
 func _add_hit_areas(body_radius: float, hurt_size: Vector2, hurt_y: float) -> void:
+	_hurt_box = Rect2(Vector2(0, hurt_y) - hurt_size * 0.5, hurt_size)
 	var shape := CircleShape2D.new()
 	shape.radius = body_radius
 	var col := CollisionShape2D.new()
