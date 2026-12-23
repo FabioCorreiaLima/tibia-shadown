@@ -6,5 +6,5 @@
 script = ExtResource("1")
 id = "cidadela_celeste"
 title = "Cidadela Celeste"
-description = "Espíritos elétricos e de luz, magos de luz e criaturas do gelo."
-enemy_profile_ids = PackedStringArray("electricsprite", "lightsprite", "windfiresprite", "lightbushmage", "iceslimelarge", "icesprite")
+description = "Elfos do gelo a pé e a cavalo, espíritos elétricos e de luz, magos de luz e criaturas do gelo."
+enemy_profile_ids = PackedStringArray("electricsprite", "lightsprite", "windfiresprite", "lightbushmage", "iceslimelarge", "icesprite", "frostelf", "frostlancer")

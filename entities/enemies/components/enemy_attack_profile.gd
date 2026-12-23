@@ -153,6 +153,22 @@ const FAMILIES := {
 		"attack_range": 190.0, "cooldown": 2.3, "sprite_y": -18.0, "sprite_scale": 0.58, "hit_frame": 4, "shared_shot": "spark_orb",
 		"projectile_scale": 1.0, "projectile_hit_radius": 8.0, "projectile_speed": 240.0,
 	},
+	"elfraider": {
+		"attack_range": 44.0, "cooldown": 1.6, "sprite_y": -20.0, "sprite_scale": 0.63, "speed": 44,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"frostelf": {
+		"attack_range": 44.0, "cooldown": 1.6, "sprite_y": -20.0, "sprite_scale": 0.63, "speed": 44,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"frostlancer": {
+		"attack_range": 56.0, "cooldown": 1.9, "sprite_y": -22.0, "sprite_scale": 0.7, "speed": 50,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"giantant": {
+		"attack_range": 40.0, "cooldown": 1.5, "sprite_y": -19.0, "sprite_scale": 0.6, "speed": 46,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
 	"frostrider": {
 		"attack_range": 160.0, "cooldown": 2.6, "sprite_y": -23.0, "sprite_scale": 0.75, "hit_frame": 4, "shared_shot": "ice_shard",
 		"projectile_scale": 1.4, "projectile_hit_radius": 10.0, "projectile_speed": 210.0, "projectile_spread": [-0.2, 0.2],

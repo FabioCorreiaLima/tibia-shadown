@@ -1,7 +1,7 @@
--- 045: the polar bears of the ice stages, the orcs of the ruins and of fire, the
--- dwarves of the mine and of the forge, the lava behemoth and the abyss demon,
--- where they live and what each drops. Only new rows in home_monster,
--- home_locationmonster and home_monsterloot, by the same rules as 043.
+-- 045: eighteen monsters with drawings of their own (polar bears, orcs, dwarves,
+-- elves, the giant ant, the lava behemoth and the abyss demon), where they live
+-- and what each drops. Only new rows in home_monster, home_locationmonster and
+-- home_monsterloot, by the same rules as 043.
 set local lock_timeout = '10s';
 
 -- 1. The monsters.
@@ -20,8 +20,12 @@ select v.game_key, v.name, v.health, v.attack, null, v.experience, v.game_key, v
   ('dwarfwarrior', 'Anão Guerreiro', 1000, 32, 370, 'Chama o machado pelo nome e briga com quem erra a pronúncia.'),
   ('dwarfgeomancer', 'Anão Geomante', 800, 31, 300, 'Pede licença à pedra antes de jogar a pedra em alguém.'),
   ('forgedwarf', 'Anão da Forja', 1800, 46, 660, 'Bate na bigorna, na lava e em visita, sempre com o mesmo martelo.'),
-  ('lavabehemoth', 'Behemoth de Lava', 2600, 52, 960, 'Quando ele se coça, abre um vulcão novo.'),
-  ('abyssdemon', 'Demônio do Abismo', 2600, 56, 960, 'O brilho no peito é tudo o que ele já engoliu e ainda não apagou.')
+  ('lavabehemoth', 'Behemoth de Lava', 2600, 45, 960, 'Quando ele se coça, abre um vulcão novo.'),
+  ('abyssdemon', 'Demônio do Abismo', 2200, 42, 820, 'O brilho no peito é tudo o que ele já engoliu e ainda não apagou.'),
+  ('elfraider', 'Elfo Bárbaro', 900, 30, 330, 'Trocou o arco por dois machados. A família finge que não conhece.'),
+  ('frostelf', 'Elfo do Gelo', 850, 27, 310, 'A trança congelou no inverno passado e ele achou que combinava.'),
+  ('frostlancer', 'Lanceiro do Gelo', 1300, 31, 480, 'O cavalo escolhe o alvo. Ele só segura a lança.'),
+  ('giantant', 'Formiga Gigante', 320, 16, 120, 'Carrega dez vezes o próprio peso. Você pesa bem menos que isso.')
   ) as v(game_key, name, health, attack, experience, description)
 on conflict (game_key) where game_key is not null do nothing;
 
@@ -55,7 +59,15 @@ select 1, l.id, m.id
   ('forja_vulcanica', 'lavabehemoth'),
   ('campo_de_cinzas', 'lavabehemoth'),
   ('catedral_profanada', 'abyssdemon'),
-  ('terra_amaldicoada', 'abyssdemon')
+  ('terra_amaldicoada', 'abyssdemon'),
+  ('ice_caverns', 'frostelf'),
+  ('ice_caverns', 'frostlancer'),
+  ('cidadela_celeste', 'frostelf'),
+  ('cidadela_celeste', 'frostlancer'),
+  ('bosque_das_ruinas', 'elfraider'),
+  ('bosque_dos_cogumelos', 'elfraider'),
+  ('bosque_dos_cogumelos', 'giantant'),
+  ('oasis_das_dunas', 'giantant')
   ) as v(stage, monster)
   join home_location l on l.game_key = v.stage
   join home_monster m on m.game_key = v.monster
@@ -77,7 +89,11 @@ insert into carries values
   ('dwarfgeomancer', 'rod', null), ('dwarfgeomancer', 'wand', null), ('dwarfgeomancer', 'spellbook', null), ('dwarfgeomancer', 'amulet', null), ('dwarfgeomancer', 'ring', null), ('dwarfgeomancer', 'head', 'druid'), ('dwarfgeomancer', 'body', 'druid'), ('dwarfgeomancer', 'legs', 'druid'), ('dwarfgeomancer', 'boots', 'druid'),
   ('forgedwarf', 'club', null), ('forgedwarf', 'axe', null), ('forgedwarf', 'shield', null), ('forgedwarf', 'trinket', null), ('forgedwarf', 'head', 'knight'), ('forgedwarf', 'body', 'knight'), ('forgedwarf', 'legs', 'knight'), ('forgedwarf', 'boots', 'knight'),
   ('lavabehemoth', 'axe', null), ('lavabehemoth', 'club', null), ('lavabehemoth', 'wand', null), ('lavabehemoth', 'amulet', null), ('lavabehemoth', 'ring', null), ('lavabehemoth', 'head', 'sorcerer'), ('lavabehemoth', 'body', 'sorcerer'), ('lavabehemoth', 'legs', 'knight'), ('lavabehemoth', 'boots', 'knight'),
-  ('abyssdemon', 'sword', null), ('abyssdemon', 'distance', null), ('abyssdemon', 'spellbook', null), ('abyssdemon', 'amulet', null), ('abyssdemon', 'ring', null), ('abyssdemon', 'trinket', null), ('abyssdemon', 'head', 'paladin'), ('abyssdemon', 'body', 'knight'), ('abyssdemon', 'legs', 'paladin'), ('abyssdemon', 'boots', 'sorcerer');
+  ('abyssdemon', 'sword', null), ('abyssdemon', 'distance', null), ('abyssdemon', 'spellbook', null), ('abyssdemon', 'amulet', null), ('abyssdemon', 'ring', null), ('abyssdemon', 'trinket', null), ('abyssdemon', 'head', 'paladin'), ('abyssdemon', 'body', 'knight'), ('abyssdemon', 'legs', 'paladin'), ('abyssdemon', 'boots', 'sorcerer'),
+  ('elfraider', 'axe', null), ('elfraider', 'distance', null), ('elfraider', 'ammo', null), ('elfraider', 'amulet', null), ('elfraider', 'head', 'paladin'), ('elfraider', 'body', 'paladin'), ('elfraider', 'legs', 'knight'), ('elfraider', 'boots', 'paladin'),
+  ('frostelf', 'axe', null), ('frostelf', 'ring', null), ('frostelf', 'amulet', null), ('frostelf', 'head', 'knight'), ('frostelf', 'body', 'knight'), ('frostelf', 'legs', 'knight'), ('frostelf', 'boots', 'knight'),
+  ('frostlancer', 'sword', null), ('frostlancer', 'distance', null), ('frostlancer', 'shield', null), ('frostlancer', 'trinket', null), ('frostlancer', 'head', 'paladin'), ('frostlancer', 'body', 'paladin'), ('frostlancer', 'legs', 'paladin'), ('frostlancer', 'boots', 'paladin'),
+  ('giantant', 'ammo', null), ('giantant', 'shield', null), ('giantant', 'ring', null), ('giantant', 'head', null), ('giantant', 'legs', null), ('giantant', 'boots', null);
 
 create temp table carries_item (race text, game_key text) on commit drop;
 insert into carries_item values
@@ -94,7 +110,11 @@ insert into carries_item values
   ('dwarfgeomancer', 'potion_mana'), ('dwarfgeomancer', 'torch'),
   ('forgedwarf', 'potion_strong_health'), ('forgedwarf', 'torch'),
   ('lavabehemoth', 'potion_strong_health'), ('lavabehemoth', 'scroll_xp'),
-  ('abyssdemon', 'potion_strong_mana'), ('abyssdemon', 'scroll_xp');
+  ('abyssdemon', 'potion_strong_mana'), ('abyssdemon', 'scroll_xp'),
+  ('elfraider', 'potion_health'), ('elfraider', 'rope'),
+  ('frostelf', 'potion_health'), ('frostelf', 'potion_mana'),
+  ('frostlancer', 'potion_strong_health'), ('frostlancer', 'scroll_xp'),
+  ('giantant', 'potion_health'), ('giantant', 'rope');
 
 insert into home_monsterloot (
   monster_id, item_id, drop_chance, drop_min, drop_max,

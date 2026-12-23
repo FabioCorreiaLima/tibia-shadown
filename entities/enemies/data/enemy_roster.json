@@ -5,12 +5,12 @@
     "family": "abyssdemon",
     "element": 1,
     "tint": "#FFFFFF",
-    "max_hp": 2600,
-    "projectile_damage": 56,
-    "xp_reward": 960,
+    "max_hp": 2200,
+    "projectile_damage": 42,
+    "xp_reward": 820,
     "small": false,
     "boss": false,
-    "weight": 4
+    "weight": 3
   },
   {
     "id": "bonedragon",
@@ -290,6 +290,18 @@
     "boss": false
   },
   {
+    "id": "elfraider",
+    "name": "Elfo Bárbaro",
+    "family": "elfraider",
+    "element": 0,
+    "tint": "#FFFFFF",
+    "max_hp": 900,
+    "projectile_damage": 30,
+    "xp_reward": 330,
+    "small": false,
+    "boss": false
+  },
+  {
     "id": "fireboss",
     "name": "Olho Coroado de Fogo",
     "family": "bossenemy",
@@ -374,6 +386,31 @@
     "boss": false
   },
   {
+    "id": "frostelf",
+    "name": "Elfo do Gelo",
+    "family": "frostelf",
+    "element": 3,
+    "tint": "#FFFFFF",
+    "max_hp": 850,
+    "projectile_damage": 27,
+    "xp_reward": 310,
+    "small": false,
+    "boss": false
+  },
+  {
+    "id": "frostlancer",
+    "name": "Lanceiro do Gelo",
+    "family": "frostlancer",
+    "element": 3,
+    "tint": "#FFFFFF",
+    "max_hp": 1300,
+    "projectile_damage": 31,
+    "xp_reward": 480,
+    "small": false,
+    "boss": false,
+    "weight": 4
+  },
+  {
     "id": "frostrider",
     "name": "Ginete do Dragão de Gelo",
     "family": "frostrider",
@@ -395,6 +432,18 @@
     "max_hp": 750,
     "projectile_damage": 26,
     "xp_reward": 280,
+    "small": false,
+    "boss": false
+  },
+  {
+    "id": "giantant",
+    "name": "Formiga Gigante",
+    "family": "giantant",
+    "element": 5,
+    "tint": "#FFFFFF",
+    "max_hp": 320,
+    "projectile_damage": 16,
+    "xp_reward": 120,
     "small": false,
     "boss": false
   },
@@ -501,7 +550,7 @@
     "element": 6,
     "tint": "#FFFFFF",
     "max_hp": 2600,
-    "projectile_damage": 52,
+    "projectile_damage": 45,
     "xp_reward": 960,
     "small": false,
     "boss": false,

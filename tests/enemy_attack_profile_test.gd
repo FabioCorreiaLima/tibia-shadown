@@ -51,6 +51,10 @@ const BEFORE := [
 	["lavabehemoth", false, 50.0, 2.0, -25.0, "melee", 4, "melee", 4, "melee", 4, "melee", 4],
 	["abyssdemon", false, 50.0, 1.8, -25.0, "melee", 4, "melee", 4, "melee", 4, "melee", 4],
 	["dwarfgeomancer", false, 190.0, 2.3, -18.0, "projectile", 4, "projectile", 4, "projectile", 4, "projectile", 4],
+	["elfraider", false, 44.0, 1.6, -20.0, "melee", 4, "melee", 4, "melee", 4, "melee", 4],
+	["frostelf", false, 44.0, 1.6, -20.0, "melee", 4, "melee", 4, "melee", 4, "melee", 4],
+	["frostlancer", false, 56.0, 1.9, -22.0, "melee", 4, "melee", 4, "melee", 4, "melee", 4],
+	["giantant", false, 40.0, 1.5, -19.0, "melee", 4, "melee", 4, "melee", 4, "melee", 4],
 	["other", false, 0.0, 1.0, -25.0, "projectile", 0, "projectile", 0, "projectile", 0, "projectile", 0],
 	["other", true, 0.0, 1.0, -25.0, "projectile", 0, "projectile", 0, "projectile", 0, "projectile", 0],
 ]
