@@ -43,7 +43,7 @@ class StoneKing(HornedBeast):
     SHOULDER = {"down": (21, 48), "up": (49, 48)}
     PAULDRON = {"down": [(14, 64), (30, 64), (30, 45), (14, 45)], "up": [(40, 62), (55, 62), (55, 45), (40, 45)]}
     SPLIT = 84  # the last two drawings of the attack touch each other: here ends the first
-    FLOOR = (52, 13)  # from this x and below this height there are loose floor stones
+    FLOOR = (43, 13)  # from this x and below this height there are loose floor stones
 
     @classmethod
     def repaired(cls, front, side, back, attack):
