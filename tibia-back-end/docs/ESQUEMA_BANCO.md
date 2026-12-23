@@ -262,6 +262,17 @@ mais no Inferno de Lich; as linhas delas (`quantity = 0`) ficam sem uso. Desfaze
 `arqueiro_celeste` e `arqueiro_espectral` (Paladino).
 Desfazer: `migrations/undo/044_undo.sql`.
 
+**Migração 045** (monstros com desenho próprio): só linhas novas. Em `home_monster`, 18, com 84
+no total: `frostbear`, `frostshaman`, `frostrider`, `orcwarrior`, `orcarcher`, `orcshaman`, `fireorcknight`,
+`fireorcshaman`, `dwarfsoldier`, `dwarfwarrior`, `dwarfgeomancer`, `forgedwarf`, `lavabehemoth`,
+`abyssdemon`, `elfraider`, `frostelf`, `frostlancer` e `giantant`. Em `home_locationmonster`, 35 linhas: os ursos em `ice_caverns` e `caverna_de_cristal`; os orcs
+em `ancient_ruins` e `bosque_das_ruinas`, e os de fogo em `forja_vulcanica` e `campo_de_cinzas`; os anões em
+`mina_abandonada` e `salao_das_estatuas`, e o da forja em `forja_vulcanica`; o behemoth nas duas fases de
+fogo; o demônio em `catedral_profanada` e `terra_amaldicoada`; os elfos do gelo em
+`ice_caverns` e `cidadela_celeste`, e o bárbaro em `bosque_das_ruinas` e `bosque_dos_cogumelos`; a formiga
+em `oasis_das_dunas` e `bosque_dos_cogumelos`. Em `home_monsterloot`, o que cada um solta,
+pelas regras da 043. Desfazer: `migrations/undo/045_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).

@@ -6,5 +6,5 @@
 script = ExtResource("1")
 id = "bosque_dos_cogumelos"
 title = "Bosque dos Cogumelos"
-description = "Slimes venenosos e do vento, espíritos do vento e arqueiros sombrios."
-enemy_profile_ids = PackedStringArray("poisonslime", "windslime", "windsprite", "darkbushsniper", "windbushmage", "windslimelarge")
+description = "Elfos bárbaros, formigas gigantes, slimes venenosos e do vento, espíritos do vento e arqueiros sombrios."
+enemy_profile_ids = PackedStringArray("poisonslime", "windslime", "windsprite", "darkbushsniper", "windbushmage", "windslimelarge", "elfraider", "giantant")

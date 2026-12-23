@@ -101,10 +101,82 @@ const FAMILIES := {
 		"attack_range": 170.0, "cooldown": 2.6, "sprite_y": -31.0, "speed": 32, "hit_frame": 4, "shared_shot": "fireball",
 		"projectile_scale": 1.2, "projectile_hit_radius": 12.0, "projectile_speed": 210.0, "projectile_spread": [-0.2, 0.2],
 	},
+	"frostbear": {
+		"attack_range": 44.0, "cooldown": 1.7, "sprite_y": -20.0, "sprite_scale": 0.65, "speed": 42,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"frostshaman": {
+		"attack_range": 190.0, "cooldown": 2.3, "sprite_y": -20.0, "sprite_scale": 0.65, "hit_frame": 4, "shared_shot": "ice_shard",
+		"projectile_scale": 1.0, "projectile_hit_radius": 8.0, "projectile_speed": 230.0,
+	},
+	"orcwarrior": {
+		"attack_range": 44.0, "cooldown": 1.7, "sprite_y": -20.0, "sprite_scale": 0.65, "speed": 42,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"orcarcher": {
+		"attack_range": 210.0, "cooldown": 2.2, "sprite_y": -20.0, "sprite_scale": 0.65, "hit_frame": 5,
+		"projectile_scale": 0.8, "projectile_hit_radius": 4.0, "projectile_speed": 300.0,
+	},
+	"orcshaman": {
+		"attack_range": 190.0, "cooldown": 2.3, "sprite_y": -20.0, "sprite_scale": 0.65, "hit_frame": 4, "shared_shot": "fireball",
+		"projectile_scale": 1.0, "projectile_hit_radius": 9.0, "projectile_speed": 240.0,
+	},
+	"fireorcknight": {
+		"attack_range": 46.0, "cooldown": 1.7, "sprite_y": -20.0, "sprite_scale": 0.62, "speed": 42,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"fireorcshaman": {
+		"attack_range": 190.0, "cooldown": 2.4, "sprite_y": -20.0, "sprite_scale": 0.62, "hit_frame": 4, "shared_shot": "fireball",
+		"projectile_scale": 1.0, "projectile_hit_radius": 9.0, "projectile_speed": 240.0, "projectile_spread": [-0.2, 0.2],
+	},
+	"dwarfsoldier": {
+		"attack_range": 42.0, "cooldown": 1.6, "sprite_y": -18.0, "sprite_scale": 0.58, "speed": 42,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"dwarfwarrior": {
+		"attack_range": 42.0, "cooldown": 1.8, "sprite_y": -18.0, "sprite_scale": 0.58, "speed": 40,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"forgedwarf": {
+		"attack_range": 44.0, "cooldown": 1.9, "sprite_y": -19.0, "sprite_scale": 0.6, "speed": 38,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"lavabehemoth": {
+		"attack_range": 50.0, "cooldown": 2.0, "sprite_y": -25.0, "sprite_scale": 0.8, "speed": 36,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"abyssdemon": {
+		"attack_range": 50.0, "cooldown": 1.8, "sprite_y": -25.0, "sprite_scale": 0.8, "speed": 42,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"dwarfgeomancer": {
+		"attack_range": 190.0, "cooldown": 2.3, "sprite_y": -18.0, "sprite_scale": 0.58, "hit_frame": 4, "shared_shot": "spark_orb",
+		"projectile_scale": 1.0, "projectile_hit_radius": 8.0, "projectile_speed": 240.0,
+	},
+	"elfraider": {
+		"attack_range": 44.0, "cooldown": 1.6, "sprite_y": -20.0, "sprite_scale": 0.63, "speed": 44,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"frostelf": {
+		"attack_range": 44.0, "cooldown": 1.6, "sprite_y": -20.0, "sprite_scale": 0.63, "speed": 44,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"frostlancer": {
+		"attack_range": 56.0, "cooldown": 1.9, "sprite_y": -22.0, "sprite_scale": 0.7, "speed": 50,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"giantant": {
+		"attack_range": 40.0, "cooldown": 1.5, "sprite_y": -19.0, "sprite_scale": 0.6, "speed": 46,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"frostrider": {
+		"attack_range": 160.0, "cooldown": 2.6, "sprite_y": -23.0, "sprite_scale": 0.75, "hit_frame": 4, "shared_shot": "ice_shard",
+		"projectile_scale": 1.4, "projectile_hit_radius": 10.0, "projectile_speed": 210.0, "projectile_spread": [-0.2, 0.2],
+	},
 }
 
 ## The families that shoot arrows.
-const ARCHERS: Array[String] = ["bushsniper", "skeletonarcher"]
+const ARCHERS: Array[String] = ["bushsniper", "skeletonarcher", "orcarcher"]
 
 static var _frames_cache: Dictionary = {}
 

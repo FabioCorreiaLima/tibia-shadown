@@ -6,5 +6,5 @@
 script = ExtResource("1")
 id = "catedral_profanada"
 title = "Catedral Profanada"
-description = "Criaturas sombrias e esqueletos de elite na catedral tomada."
-enemy_profile_ids = PackedStringArray("darkslime", "darksprite", "darkfiresprite", "darkbushmage", "skeletonelite", "darkslimelarge")
+description = "Criaturas sombrias, demônios do abismo e esqueletos de elite na catedral tomada."
+enemy_profile_ids = PackedStringArray("darkslime", "darksprite", "darkfiresprite", "darkbushmage", "skeletonelite", "darkslimelarge", "abyssdemon")

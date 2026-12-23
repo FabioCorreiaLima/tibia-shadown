@@ -6,5 +6,5 @@
 script = ExtResource("1")
 id = "ancient_ruins"
 title = "Ruínas Antigas"
-description = "Soldado esqueleto, slime sombrio, espírito da terra, espírito de fogo e arqueiro de terra."
-enemy_profile_ids = PackedStringArray("skeletonsoldier", "darkslime", "earthsprite", "earthfiresprite", "earthbushsniper")
+description = "Soldado esqueleto, slime sombrio, espírito da terra, espírito de fogo, arqueiro de terra e um bando de orcs."
+enemy_profile_ids = PackedStringArray("skeletonsoldier", "darkslime", "earthsprite", "earthfiresprite", "earthbushsniper", "orcwarrior", "orcarcher", "orcshaman")
