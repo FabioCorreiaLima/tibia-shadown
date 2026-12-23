@@ -1,5 +1,5 @@
 extends SceneTree
-## Checks the portal countdown and the training ground in the town.
+## Checks the trip through the portal and the training ground in the town.
 ##
 ## Run: godot --headless --path . --audio-driver Dummy --script res://tests/town_portal_training_test.gd
 ## Prints "TOWN_PORTAL_TRAINING_TEST_PASSED" and exits 0 on success.
@@ -26,7 +26,6 @@ func _run() -> void:
 		net._ws = WebSocketPeer.new()
 		net._welcomed = true
 		await _check_portal(town)
-		await _check_remote_departure(town)
 		await _check_training(town)
 	if _failures.is_empty():
 		print("TOWN_PORTAL_TRAINING_TEST_PASSED")
@@ -43,48 +42,50 @@ func _check_portal(town: Node) -> void:
 		_fail("sem fases de desafio, o portal deveria ter só Caçar: %s" % str(modes))
 	var player: Node2D = town.player
 	var portal: Node2D = town.get_node("Portal")
-	player.global_position = portal.global_position + Vector2(0, 40)
-	var stage: Dictionary = {}
-	for s in load("res://world/stages/stage_registry.gd").all():
-		if str(s["id"]) == "dark_forest":
-			stage = s
-	town.begin_departure(stage)
+	var asleep := [0]
+	portal.found_asleep.connect(func() -> void: asleep[0] += 1)
+	await _walk_to_portal(player, portal)
+	if asleep[0] != 1 or town._entering:
+		_fail("sem fase escolhida o portal deveria só avisar, uma vez: %d" % asleep[0])
+	player.global_position = portal.global_position + Vector2(0, 80)
 	await _frames(2)
-	var departures: Node = portal.get_node("Departures")
-	if not departures.has_countdown(0):
-		_fail("Entrar não começou a contagem em cima do portal")
-		return
-	var label := departures.get_node("Departure_0") as Label
-	if label == null or not label.text.begins_with("Você vai para Floresta Sombria em"):
-		_fail("texto da contagem errado: %s" % (label.text if label != null else "<sem texto>"))
-	if town.get_node("TownHud").find_child("TalkButton", true, false).text.strip_edges() != "Cancelar saída":
-		_fail("durante a contagem o botão deveria ser Cancelar saída")
-	# Walking away from the portal stops the trip.
-	player.global_position = portal.global_position + Vector2(0, 400)
+
+	# Picking a stage opens the portal, and nobody leaves before walking in.
+	town.choose_stage(_stage("dark_forest"))
 	await _frames(3)
-	if departures.has_countdown(0) or town.is_departing():
-		_fail("se afastar do portal não cancelou a saída")
-	# Pressing Cancelar also stops it.
-	player.global_position = portal.global_position + Vector2(0, 40)
-	town.begin_departure(stage)
-	await _frames(2)
-	town.cancel_departure()
-	await _frames(2)
-	if departures.has_countdown(0):
-		_fail("Cancelar saída não tirou a contagem")
+	if not town.is_portal_open() or portal.get_node("Sign").text != "Floresta Sombria":
+		_fail("escolher a fase não abriu o portal")
+	if town._entering or player.modulate.a < 1.0:
+		_fail("o jogador saiu sem passar pelo portal")
+	await _walk_to_portal(player, portal)
+	if not town._entering:
+		_fail("entrar no portal não começou a viagem")
+	await create_timer(0.75).timeout
+	if player.modulate.a > 0.01:
+		_fail("o jogador não sumiu no portal")
+
+	# The server refuses the hunt: back at the door, with the portal closed.
+	root.get_node("NetworkManager")._on_error({"code": "LEVEL_TOO_LOW", "message": ""})
+	await _frames(3)
+	if town.is_portal_open() or town._entering or player.modulate.a < 1.0 or player.position.y < portal.position.y + 20.0:
+		_fail("a fase recusada deveria devolver o jogador à frente do portal")
 
 
-func _check_remote_departure(town: Node) -> void:
-	var departures: Node = town.get_node("Portal/Departures")
-	root.get_node("NetworkManager").portal_countdown.emit(77, "Bia", "dark_forest", 3.0)
+func _stage(id: String) -> Dictionary:
+	for stage in load("res://world/stages/stage_registry.gd").all():
+		if str(stage["id"]) == id:
+			return stage
+	return {}
+
+
+## Walks up with the body, against the walls, like a player would.
+func _walk_to_portal(player: CharacterBody2D, portal: Node2D) -> void:
+	player.global_position = portal.global_position + Vector2(0, 60)
+	await physics_frame
+	for i in 12:
+		player.move_and_collide(Vector2(0, -6))
+		await physics_frame
 	await _frames(2)
-	var label := departures.get_node_or_null("Departure_77") as Label
-	if label == null or not label.text.begins_with("Bia vai para Floresta Sombria em"):
-		_fail("contagem de outro jogador não apareceu: %s" % (label.text if label != null else "<nada>"))
-	root.get_node("NetworkManager").portal_cancelled.emit(77)
-	await _frames(2)
-	if departures.has_countdown(77):
-		_fail("a contagem de outro jogador não saiu quando ele desistiu")
 
 
 func _check_training(town: Node) -> void:

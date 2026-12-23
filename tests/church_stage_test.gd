@@ -25,6 +25,7 @@ const CHURCH_STAGES := {
 	"fortaleza_dos_anoes": "dwarf_king",
 	"acampamento_orc": "orc_chief",
 	"terra_amaldicoada": "flesh_warlock",
+	"templo_submerso": "drowned_king",
 }
 
 var _failed := false

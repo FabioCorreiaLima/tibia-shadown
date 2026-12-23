@@ -28,6 +28,7 @@ from puppet_mobs.mages import LichMage, ReaperMage  # noqa: E402
 from puppet_mobs.mob import DIRS  # noqa: E402
 from puppet_mobs.orcs import FireOrcKnight, FireOrcShaman, OrcArcher, OrcChief, OrcShaman, OrcWarrior  # noqa: E402
 from puppet_mobs.outfits import CelestialArcher, HoodedArcher, ShadowKnight, SpectralArcher  # noqa: E402
+from puppet_mobs.sea_folk import AbyssShark, CoralCrab, DrownedKing, Fishman, Hammerhead, TidePriestess  # noqa: E402
 from puppet_mobs.shadow_mantis import ShadowMantis  # noqa: E402
 from puppet_mobs.shadow_wolf import ShadowWolf  # noqa: E402
 from puppet_mobs.skeletons import HornedSkeleton, SkeletonArcher, SkeletonWarrior  # noqa: E402
@@ -44,6 +45,8 @@ MOBS = {"shadowwolf": ShadowWolf, "skeletonwarrior": SkeletonWarrior, "reapermag
         "elfraider": ElfRaider, "frostelf": FrostElf, "frostlancer": FrostLancer, "giantant": GiantAnt,
         "bubbleslime": BubbleSlime, "bloodslime": BloodSlime, "knightslime": KnightSlime,
         "stonegolem": StoneGolem, "jackal": Jackal, "shadowjackal": ShadowJackal,
+        "fishman": Fishman, "coralcrab": CoralCrab, "tidepriestess": TidePriestess, "hammerhead": Hammerhead, "abyssshark": AbyssShark,
+        "drowned_king": DrownedKing,
         "ore_golem": OreGolem, "stone_king": StoneKing,
         "storm_lord": StormLord, "twin_titan": TwinTitan, "forest_elder": ForestElder, "evil_tree": EvilTree,
         "knight": ShadowKnight, "paladin": HoodedArcher,

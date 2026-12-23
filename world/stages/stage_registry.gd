@@ -193,6 +193,14 @@ const STAGES := [
 		"scene": "res://world/stages/terra_amaldicoada.tscn",
 		"level": 120,
 	},
+	{
+		"id": "templo_submerso",
+		"title": "Templo Submerso",
+		"description": "Salões de mosaico e coral ligados por pontes sobre o abismo, à luz de pérolas gigantes. Chefe: Rei Afogado.",
+		"scene": "res://world/stages/templo_submerso.tscn",
+		"level": 130,
+		"portal": "tide",
+	},
 ]
 
 

@@ -1,15 +1,14 @@
 extends EntityBase
 class_name TrainingDummy
-## A straw dummy in the town's training ground. It never moves, never fights
+## A wooden dummy in the town's training ground. It never moves, never fights
 ## back and never breaks: each hit only shows the damage, and the label above
 ## it adds up the damage of the last few seconds.
 
 const WINDOW_SECONDS := 5.0
-const WOOD := Color("#6B4A2B")
+const ART := preload("res://world/town/art/training_dummy.png")
 
 var _hits: Array = []   # [time, amount]
 var _total_label: Label
-var _body: Node2D
 
 
 func _init() -> void:
@@ -28,32 +27,16 @@ func _ready() -> void:
 
 
 func _build_body() -> void:
-	_body = Node2D.new()
-	_body.name = "Visuals"
-	add_child(_body)
-	visual_root = _body
-	_add_part(WOOD, _box(-2, -6, 2, 10)) # post
-	_add_part(WOOD, _box(-12, -14, 12, -11)) # arms
-	_add_part(Color("#D9B45A"), PackedVector2Array([Vector2(-7, -20), Vector2(7, -20), Vector2(8, -4), Vector2(-8, -4)])) # straw
-	var head := PackedVector2Array()
-	for i in 12:
-		head.append(Vector2.from_angle(TAU * i / 12.0) * 5.0 + Vector2(0, -25))
-	_add_part(Color("#E7CB7C"), head)
-	_add_part(Color("#B23A2E"), _box(-2, -14, 2, -10)) # target mark
+	var body := Sprite2D.new()
+	body.name = "Visuals"
+	body.texture = ART
+	body.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	body.offset = Vector2(0, 10 - ART.get_height() / 2.0)
+	add_child(body)
+	visual_root = body
 	_build_collision()
 	_build_total_label()
 	_refresh_total()
-
-
-func _add_part(color: Color, points: PackedVector2Array) -> void:
-	var part := Polygon2D.new()
-	part.color = color
-	part.polygon = points
-	_body.add_child(part)
-
-
-func _box(left: float, top: float, right: float, bottom: float) -> PackedVector2Array:
-	return PackedVector2Array([Vector2(left, top), Vector2(right, top), Vector2(right, bottom), Vector2(left, bottom)])
 
 
 func _build_collision() -> void:
@@ -89,7 +72,7 @@ func _build_total_label() -> void:
 	_total_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_total_label.scale = Vector2(0.5, 0.5)
 	_total_label.size = Vector2(200, 20)
-	_total_label.position = Vector2(-50, -46)
+	_total_label.position = Vector2(-50, -56)
 	_total_label.z_index = 20
 	add_child(_total_label)
 

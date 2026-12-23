@@ -65,7 +65,7 @@ func _check_portals() -> void:
 		var theme: String = registry.portal_theme(stage["id"])
 		_check(theme in _portals.THEMES and theme == registry.portal_theme(stage["scene"]), "cor do portal de " + stage["id"])
 	for theme in _portals.THEMES:
-		for sheet in ["portal_open", "portal_idle", "rune_circle", "teleport", "rune_1", "rune_2", "rune_3"]:
+		for sheet in ["rune_circle", "teleport", "rune_1", "rune_2", "rune_3"]:
 			_check(ResourceLoader.exists(_portals.path("%s_%s" % [theme, sheet])), "falta %s_%s" % [theme, sheet])
 	for look in _portals.ARRIVALS.values() + [_portals.DEFAULT_ARRIVAL]:
 		for sheet in [look["rift"] + "_rift_open", look["rift"] + "_rift_close", look["spawn"] + "_spawn_warning", look["spawn"] + "_spawn_pop"]:

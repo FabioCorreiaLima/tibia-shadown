@@ -5,6 +5,9 @@ import { buildTestApp } from "./helpers.js";
 import type { InMemoryUserRepository } from "../src/modules/auth/user.memory-repository.js";
 import type { PlayerService } from "../src/modules/players/player.service.js";
 import type { InMemoryGuildRepository } from "../src/modules/guilds/guild.memory-repository.js";
+import { TOWN_LAYOUT } from "../src/realtime/town-map.js";
+
+const SPAWN = { x: TOWN_LAYOUT.spawn[0], y: TOWN_LAYOUT.spawn[1] };
 
 let app: FastifyInstance;
 let guilds: InMemoryGuildRepository;
@@ -102,11 +105,8 @@ describe("online world", () => {
     await start();
     const a = await online("recusa1@example.com", "Lia");
     const b = await online("recusa2@example.com", "Teo");
-    await b.sock.send({ t: "portal_countdown", stageId: "catedral_profanada" });
-    await a.sock.next("portal_countdown");
     await b.sock.send({ t: "enter_stage", stageId: "catedral_profanada", danger: 0 });
     await b.sock.next("error");
-    await a.sock.next("portal_cancel");
     await a.sock.send({ t: "duel_invite", to: b.playerId });
     expect((await b.sock.next("duel_invited")).from).toBe(a.playerId);
 
@@ -126,7 +126,7 @@ describe("online world", () => {
     expect((await a.sock.next("raid_start")).count).toBeGreaterThan(0);
     const state = await a.sock.next("raid_state", (m) => m.active);
     const near = state.invaders
-      .map((i: any) => ({ ...i, d: Math.hypot(i.x - 784, i.y - 896) }))
+      .map((i: any) => ({ ...i, d: Math.hypot(i.x - SPAWN.x, i.y - SPAWN.y) }))
       .sort((x: any, y: any) => x.d - y.d)[0];
     expect(near.d).toBeLessThanOrEqual(400);
 
@@ -205,18 +205,18 @@ describe("online world", () => {
     await start();
     const a = await online("a@example.com", "Aldo");
     expect(a.welcome.room).toBe("town");
-    expect(a.welcome.you).toMatchObject({ name: "Aldo", x: 784, y: 896 });
+    expect(a.welcome.you).toMatchObject({ name: "Aldo", ...SPAWN });
 
     const b = await online("b@example.com", "Bia");
     expect(b.welcome.players.map((p: any) => p.name)).toEqual(["Aldo"]);
     expect((await a.sock.next("joined")).player.name).toBe("Bia");
 
     now += 500;
-    await a.sock.send({ t: "move", x: 800, y: 900, dir: "right", anim: "walk" });
+    await a.sock.send({ t: "move", x: SPAWN.x + 16, y: SPAWN.y + 4, dir: "right", anim: "walk" });
     await new Promise((r) => setTimeout(r, 50));
     app.gameWorld.tick();
-    const state = await b.sock.next("state", (m) => m.players.some((p: any) => p.x === 800));
-    expect(state.players[0]).toMatchObject({ name: "Aldo", x: 800, y: 900, dir: "right", anim: "walk" });
+    const state = await b.sock.next("state", (m) => m.players.some((p: any) => p.x === SPAWN.x + 16));
+    expect(state.players[0]).toMatchObject({ name: "Aldo", x: SPAWN.x + 16, y: SPAWN.y + 4, dir: "right", anim: "walk" });
 
     await b.sock.send({ t: "chat", text: "  Olá\u0007 pessoal!  " });
     const heard = await a.sock.next("chat");
@@ -250,11 +250,11 @@ describe("online world", () => {
     await start();
     const a = await online("a@example.com", "Aldo");
     now += 100;
-    await a.sock.send({ t: "move", x: 1400, y: 200 });
-    expect(await a.sock.next("correction")).toMatchObject({ x: 784, y: 896 });
+    await a.sock.send({ t: "move", x: 1100, y: 200 });
+    expect(await a.sock.next("correction")).toMatchObject(SPAWN);
     now += 100;
-    await a.sock.send({ t: "move", x: -50, y: 896 });
-    expect(await a.sock.next("correction")).toMatchObject({ x: 784, y: 896 });
+    await a.sock.send({ t: "move", x: -50, y: SPAWN.y });
+    expect(await a.sock.next("correction")).toMatchObject(SPAWN);
   });
 
   it("measures stage time on the server and caps impossible results", async () => {
@@ -300,23 +300,23 @@ describe("online world", () => {
   it("does not let a player walk through the town's walls", async () => {
     await start();
     const a = await online("a@example.com", "Aldo");
-    // The fountain block sits at 736..832 x 640..704, right above the spawn point.
+    // The fountain block sits at 545..671 x 505..567, above the spawn point.
     now += 1_000;
-    await a.sock.send({ t: "move", x: 784, y: 760 });
+    await a.sock.send({ t: "move", x: 608, y: 600 });
     now += 1_000;
-    await a.sock.send({ t: "move", x: 784, y: 680 });
-    expect(await a.sock.next("correction")).toMatchObject({ x: 784, y: 760 });
+    await a.sock.send({ t: "move", x: 608, y: 540 });
+    expect(await a.sock.next("correction")).toMatchObject({ x: 608, y: 600 });
     // Stepping right through it in one move is refused too.
     now += 1_000;
-    await a.sock.send({ t: "move", x: 784, y: 600 });
-    expect(await a.sock.next("correction")).toMatchObject({ x: 784, y: 760 });
+    await a.sock.send({ t: "move", x: 608, y: 470 });
+    expect(await a.sock.next("correction")).toMatchObject({ x: 608, y: 600 });
     // Going round it works.
     now += 1_000;
-    await a.sock.send({ t: "move", x: 860, y: 760 });
+    await a.sock.send({ t: "move", x: 700, y: 600 });
     now += 1_000;
-    await a.sock.send({ t: "move", x: 860, y: 600 });
+    await a.sock.send({ t: "move", x: 700, y: 480 });
     now += 1_000;
-    await a.sock.send({ t: "move", x: 860, y: 590 });
+    await a.sock.send({ t: "move", x: 700, y: 470 });
     expect(a.sock.closedNow).toBeNull();
   });
 
@@ -331,27 +331,6 @@ describe("online world", () => {
     await second.next("welcome");
     expect((await a.sock.next("error")).code).toBe("REPLACED");
     expect((await a.sock.closed()).code).toBe(4009);
-  });
-
-  it("shows the town who is about to go through the portal, and when they give up", async () => {
-    await start();
-    const a = await online("a@example.com", "Aldo");
-    const b = await online("b@example.com", "Bia");
-    await a.sock.next("joined");
-
-    await b.sock.send({ t: "portal_countdown", stageId: "dark_forest" });
-    const notice = await a.sock.next("portal_countdown");
-    expect(notice).toMatchObject({ id: b.playerId, name: "Bia", stageId: "dark_forest", seconds: 3 });
-
-    await b.sock.send({ t: "portal_cancel" });
-    expect((await a.sock.next("portal_cancel")).id).toBe(b.playerId);
-
-    // Only a few notices per window: the fourth one is dropped.
-    for (let i = 0; i < 3; i++) await b.sock.send({ t: "portal_countdown", stageId: "dark_forest" });
-    for (let i = 0; i < 2; i++) await a.sock.next("portal_countdown");
-    await b.sock.send({ t: "chat", text: "pronto" });
-    await a.sock.next("chat");
-    await expect(a.sock.next("portal_countdown")).rejects.toThrow("no portal_countdown");
   });
 
   it("sends guild chat only to online members of the same guild", async () => {

@@ -91,7 +91,7 @@ func _options(data: Dictionary, shell: Dictionary, speech: Control) -> Array:
 				options.append(["Ver trajes", "OutfitsButton", _close_then(shell, _hub.windows.outfits.open_outfits)])
 			return options
 		"talk":
-			return [["Abrir o portal", "PortalButton", _close_then(shell, _hub.windows.portal.open_portal)]]
+			return [["Escolher a fase", "PortalButton", _close_then(shell, _hub.windows.portal.open_portal)]]
 	return []
 
 

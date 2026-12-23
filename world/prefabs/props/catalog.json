@@ -2069,6 +2069,275 @@
    2
   ]
  },
+ "sunken_altar": {
+  "size": [
+   73,
+   62
+  ],
+  "solid": [
+   64,
+   22,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "sunken_amphora": {
+  "size": [
+   39,
+   68
+  ],
+  "solid": [
+   24,
+   10,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "sunken_anchor": {
+  "size": [
+   50,
+   66
+  ],
+  "solid": [
+   42,
+   12,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "sunken_brazier": {
+  "light": [
+   0.35,
+   0.72,
+   1.0
+  ],
+  "size": [
+   42,
+   70
+  ],
+  "solid": [
+   36,
+   14,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "sunken_bubbles": {
+  "size": [
+   44,
+   67
+  ],
+  "solid": [
+   32,
+   10,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "sunken_chest": {
+  "size": [
+   67,
+   62
+  ],
+  "solid": [
+   52,
+   16,
+   4
+  ],
+  "source": "Fabio"
+ },
+ "sunken_clam": {
+  "size": [
+   59,
+   50
+  ],
+  "solid": [
+   46,
+   14,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "sunken_clam_open": {
+  "light": [
+   1.0,
+   0.74,
+   0.36
+  ],
+  "size": [
+   58,
+   60
+  ],
+  "solid": [
+   46,
+   14,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "sunken_column": {
+  "size": [
+   56,
+   118
+  ],
+  "solid": [
+   44,
+   18,
+   6
+  ],
+  "source": "Fabio"
+ },
+ "sunken_column_broken": {
+  "size": [
+   65,
+   104
+  ],
+  "solid": [
+   44,
+   14,
+   4
+  ],
+  "source": "Fabio"
+ },
+ "sunken_column_fallen": {
+  "size": [
+   85,
+   64
+  ],
+  "solid": [
+   72,
+   20,
+   6
+  ],
+  "source": "Fabio"
+ },
+ "sunken_coral": {
+  "size": [
+   62,
+   64
+  ],
+  "solid": [
+   34,
+   10,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "sunken_coral_fan": {
+  "size": [
+   65,
+   59
+  ],
+  "solid": [
+   28,
+   8,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "sunken_crystals": {
+  "light": [
+   0.35,
+   0.72,
+   1.0
+  ],
+  "size": [
+   54,
+   65
+  ],
+  "solid": [
+   46,
+   12,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "sunken_fish_bones": {
+  "size": [
+   71,
+   58
+  ],
+  "solid": null,
+  "source": "Fabio"
+ },
+ "sunken_king": {
+  "size": [
+   69,
+   125
+  ],
+  "solid": [
+   62,
+   20,
+   4
+  ],
+  "source": "Fabio"
+ },
+ "sunken_pearl": {
+  "light": [
+   1.0,
+   0.74,
+   0.36
+  ],
+  "size": [
+   15,
+   62
+  ],
+  "solid": null,
+  "source": "Fabio"
+ },
+ "sunken_pillar": {
+  "size": [
+   57,
+   116
+  ],
+  "solid": [
+   44,
+   18,
+   6
+  ],
+  "source": "Fabio"
+ },
+ "sunken_rocks": {
+  "size": [
+   64,
+   57
+  ],
+  "solid": [
+   56,
+   16,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "sunken_seahorse": {
+  "size": [
+   37,
+   71
+  ],
+  "solid": [
+   32,
+   14,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "sunken_seaweed": {
+  "size": [
+   54,
+   70
+  ],
+  "solid": null,
+  "source": "Fabio",
+  "sway": 0.05
+ },
+ "sunken_shards": {
+  "size": [
+   63,
+   50
+  ],
+  "solid": null,
+  "source": "Fabio"
+ },
  "support_beam": {
   "size": [
    40,
@@ -2307,6 +2576,479 @@
    16,
    0
   ]
+ },
+ "town_alchemist": {
+  "size": [
+   143,
+   145
+  ],
+  "solid": [
+   134,
+   84,
+   6
+  ],
+  "source": "Fabio"
+ },
+ "town_bank": {
+  "size": [
+   150,
+   127
+  ],
+  "solid": [
+   142,
+   76,
+   4
+  ],
+  "source": "Fabio"
+ },
+ "town_banner": {
+  "size": [
+   35,
+   51
+  ],
+  "solid": [
+   14,
+   8,
+   2
+  ],
+  "source": "Fabio",
+  "sway": 0.03
+ },
+ "town_barrels": {
+  "size": [
+   37,
+   33
+  ],
+  "solid": [
+   34,
+   12,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "town_bench": {
+  "size": [
+   41,
+   28
+  ],
+  "solid": [
+   40,
+   10,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "town_berry_bush": {
+  "size": [
+   44,
+   44
+  ],
+  "solid": [
+   30,
+   12,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "town_blue_flowers": {
+  "size": [
+   50,
+   33
+  ],
+  "solid": [
+   44,
+   12,
+   1
+  ],
+  "source": "Fabio"
+ },
+ "town_bush": {
+  "size": [
+   44,
+   40
+  ],
+  "solid": [
+   30,
+   12,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "town_chapel": {
+  "light": [
+   1.0,
+   0.78,
+   0.4
+  ],
+  "size": [
+   127,
+   148
+  ],
+  "solid": [
+   120,
+   84,
+   4
+  ],
+  "source": "Fabio"
+ },
+ "town_cloth_stall": {
+  "size": [
+   45,
+   46
+  ],
+  "solid": [
+   44,
+   18,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "town_crates": {
+  "size": [
+   43,
+   38
+  ],
+  "solid": [
+   42,
+   16,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "town_fence": {
+  "size": [
+   44,
+   27
+  ],
+  "solid": [
+   46,
+   8,
+   4
+  ],
+  "source": "Fabio"
+ },
+ "town_fountain": {
+  "size": [
+   141,
+   146
+  ],
+  "solid": [
+   126,
+   62,
+   5
+  ],
+  "source": "Fabio"
+ },
+ "town_fruit_stall": {
+  "size": [
+   45,
+   45
+  ],
+  "solid": [
+   44,
+   18,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "town_guild_hall": {
+  "size": [
+   146,
+   141
+  ],
+  "solid": [
+   132,
+   84,
+   4
+  ],
+  "source": "Fabio"
+ },
+ "town_hedge": {
+  "size": [
+   53,
+   29
+  ],
+  "solid": [
+   48,
+   12,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "town_hunter_lodge": {
+  "size": [
+   157,
+   131
+  ],
+  "solid": [
+   146,
+   78,
+   4
+  ],
+  "source": "Fabio"
+ },
+ "town_lamp": {
+  "light": [
+   1.0,
+   0.78,
+   0.4
+  ],
+  "size": [
+   26,
+   47
+  ],
+  "solid": [
+   12,
+   8,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "town_mage_tower": {
+  "size": [
+   109,
+   149
+  ],
+  "solid": [
+   96,
+   70,
+   8
+  ],
+  "source": "Fabio"
+ },
+ "town_maple": {
+  "size": [
+   76,
+   102
+  ],
+  "solid": [
+   18,
+   10,
+   3
+  ],
+  "source": "Fabio",
+  "sway": 0.018
+ },
+ "town_oak": {
+  "size": [
+   89,
+   111
+  ],
+  "solid": [
+   34,
+   14,
+   5
+  ],
+  "source": "Fabio",
+  "sway": 0.012
+ },
+ "town_palisade": {
+  "size": [
+   40,
+   43
+  ],
+  "solid": [
+   40,
+   10,
+   4
+  ],
+  "source": "Fabio"
+ },
+ "town_pine": {
+  "size": [
+   66,
+   103
+  ],
+  "solid": [
+   16,
+   10,
+   3
+  ],
+  "source": "Fabio",
+  "sway": 0.012
+ },
+ "town_rock": {
+  "size": [
+   47,
+   35
+  ],
+  "solid": [
+   40,
+   14,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "town_round_tree": {
+  "size": [
+   64,
+   95
+  ],
+  "solid": [
+   16,
+   10,
+   3
+  ],
+  "source": "Fabio",
+  "sway": 0.018
+ },
+ "town_sacks": {
+  "size": [
+   46,
+   36
+  ],
+  "solid": [
+   42,
+   14,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "town_shop": {
+  "size": [
+   150,
+   147
+  ],
+  "solid": [
+   136,
+   84,
+   6
+  ],
+  "source": "Fabio"
+ },
+ "town_sign": {
+  "size": [
+   35,
+   43
+  ],
+  "solid": [
+   16,
+   8,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "town_smithy": {
+  "size": [
+   142,
+   143
+  ],
+  "solid": [
+   132,
+   84,
+   6
+  ],
+  "source": "Fabio"
+ },
+ "town_stump": {
+  "size": [
+   44,
+   38
+  ],
+  "solid": [
+   32,
+   12,
+   4
+  ],
+  "source": "Fabio"
+ },
+ "town_tall_grass": {
+  "size": [
+   45,
+   44
+  ],
+  "solid": null,
+  "source": "Fabio",
+  "sway": 0.06
+ },
+ "town_target": {
+  "size": [
+   38,
+   43
+  ],
+  "solid": [
+   30,
+   10,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "town_tent": {
+  "light": [
+   1.0,
+   0.6,
+   0.25
+  ],
+  "size": [
+   137,
+   144
+  ],
+  "solid": [
+   120,
+   58,
+   8
+  ],
+  "source": "Fabio"
+ },
+ "town_wagon": {
+  "size": [
+   151,
+   134
+  ],
+  "solid": [
+   136,
+   46,
+   8
+  ],
+  "source": "Fabio"
+ },
+ "town_weapon_rack": {
+  "size": [
+   45,
+   42
+  ],
+  "solid": [
+   44,
+   10,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "town_well": {
+  "size": [
+   43,
+   46
+  ],
+  "solid": [
+   34,
+   18,
+   2
+  ],
+  "source": "Fabio"
+ },
+ "town_wheelbarrow": {
+  "size": [
+   44,
+   29
+  ],
+  "solid": [
+   34,
+   12,
+   3
+  ],
+  "source": "Fabio"
+ },
+ "town_yellow_flowers": {
+  "size": [
+   46,
+   34
+  ],
+  "solid": [
+   42,
+   12,
+   1
+  ],
+  "source": "Fabio"
  },
  "toxic_bubbles": {
   "light": [

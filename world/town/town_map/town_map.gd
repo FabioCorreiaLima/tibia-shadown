@@ -1,14 +1,20 @@
 class_name TownMap
 extends Node2D
-## The town's floor, its walls and the layers the player's abilities and
-## effects look for.
+## The town's floor, what stands on it, its walls and the layers the player's
+## abilities and effects look for.
 
 const MAP_TEXTURE := preload("res://world/town/art/hub_map.png")
+const PREFABS := "res://world/prefabs/props/%s.tscn"
 
 
-## `walls` is the list of [x, y, w, h] of hub_layout.json.
-func setup(walls: Array) -> void:
+func _init() -> void:
+	y_sort_enabled = true
+
+
+## `props` ({name, x, y}) and `walls` ([x, y, w, h]) are lists of hub_layout.json.
+func setup(props: Array, walls: Array) -> void:
 	_build_ground()
+	_build_props(props)
 	_build_walls(walls)
 	for group_name in ["entities_layer", "foreground_layer"]:
 		var layer := Node2D.new()
@@ -20,7 +26,7 @@ func setup(walls: Array) -> void:
 func _build_ground() -> void:
 	var backdrop := ColorRect.new()
 	backdrop.name = "Backdrop"
-	backdrop.color = Color("#2E5A22")
+	backdrop.color = Color("#256B2B")
 	backdrop.position = Vector2(-400, -400)
 	backdrop.size = Vector2(2400, 2200)
 	backdrop.z_index = -20
@@ -32,6 +38,14 @@ func _build_ground() -> void:
 	ground.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	ground.z_index = -10
 	add_child(ground)
+
+
+## Houses, trees and lamps: whoever stands further up is behind them.
+func _build_props(props: Array) -> void:
+	for entry in props:
+		var prop: Node2D = (load(PREFABS % str(entry["name"])) as PackedScene).instantiate()
+		prop.position = Vector2(float(entry["x"]), float(entry["y"]))
+		add_child(prop)
 
 
 func _build_walls(walls: Array) -> void:

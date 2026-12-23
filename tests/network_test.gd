@@ -6,6 +6,11 @@ extends SceneTree
 ##   godot --headless --path . --script res://tests/network_test.gd -- b http://127.0.0.1:3456
 ## Prints NETWORK_TEST_PASSED <role> on success.
 
+## The town's "spawn" in hub_layout.json, and where each game walks to.
+const SPAWN := Vector2(608, 690)
+const EAST := Vector2(640, 690)
+const WEST := Vector2(570, 694)
+
 var _role := "a"
 var _heard := ""
 var _corrected := Vector2.INF
@@ -39,18 +44,18 @@ func _run(base_url: String) -> void:
 	var err: String = net.connect_online()
 	_check(err.is_empty(), err)
 	await _until(func() -> bool: return net.is_online(), 5.0, "never got into the world")
-	_check(_corrected == Vector2(784, 896), "welcome should place us at the town spawn, got %s" % _corrected)
+	_check(_corrected == SPAWN, "welcome should place us at the town spawn, got %s" % _corrected)
 
 	# Walk a few steps so the other game sees us move.
-	var mine := Vector2(784, 896)
-	var target := Vector2(840, 896) if _role == "a" else Vector2(730, 900)
+	var mine := SPAWN
+	var target := EAST if _role == "a" else WEST
 	for i in 30:
 		mine = mine.move_toward(target, 9.0)
 		net.send_state(mine, "walkright" if _role == "a" else "walkleft")
 		await create_timer(0.1).timeout
 	net.send_state(mine, "idleright" if _role == "a" else "idleleft")
 
-	var expected := Vector2(730, 900) if _role == "a" else Vector2(840, 896)
+	var expected := WEST if _role == "a" else EAST
 	await _until(func() -> bool:
 		for p in net.remote_players.values():
 			if str(p["name"]).begins_with("Teste %s" % other.to_upper()) and (p["pos"] as Vector2).distance_to(expected) < 2.0:

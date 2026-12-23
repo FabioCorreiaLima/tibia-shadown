@@ -47,9 +47,9 @@ func _check_raid(town: Node) -> void:
 
 	# The server's view arrives through the network signal, like online.
 	root.get_node("NetworkManager").raid_changed.emit(_view([
-		{"id": 1, "pos": Vector2(700, 760), "hp": 400.0, "max": 400.0},
-		{"id": 2, "pos": Vector2(860, 760), "hp": 400.0, "max": 400.0},
-		{"id": 3, "pos": Vector2(784, 650 + 300), "hp": 120.0, "max": 400.0},
+		{"id": 1, "pos": Vector2(530, 620), "hp": 400.0, "max": 400.0},
+		{"id": 2, "pos": Vector2(690, 620), "hp": 400.0, "max": 400.0},
+		{"id": 3, "pos": Vector2(608, 760), "hp": 120.0, "max": 400.0},
 	]))
 	await _frames(2)
 	if raid.invader_count() != 3:
@@ -74,8 +74,8 @@ func _check_raid(town: Node) -> void:
 
 	# The server says one fell and another lost life.
 	root.get_node("NetworkManager").raid_changed.emit(_view([
-		{"id": 1, "pos": Vector2(700, 760), "hp": 300.0, "max": 400.0},
-		{"id": 2, "pos": Vector2(860, 760), "hp": 400.0, "max": 400.0},
+		{"id": 1, "pos": Vector2(530, 620), "hp": 300.0, "max": 400.0},
+		{"id": 2, "pos": Vector2(690, 620), "hp": 400.0, "max": 400.0},
 	]))
 	await _frames(2)
 	if raid.invader_count() != 2 or not is_equal_approx(raid.invader(1).life(), 300.0):

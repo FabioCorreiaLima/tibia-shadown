@@ -196,3 +196,16 @@ boss("orc_chief", "Chefe Urzok", "Senhor do Acampamento Orc",
      "acampamento_orc", 5200.0, 36.0, 9.0, 200.0, 1.2, 3600.0, [], 1.2, ph)
 
 print("wild boss data written")
+
+# Drowned King — sunken temple
+a = spell("royal_trident", "Tridente Real", "TARGET", "PHYSICAL", 90, 1.5, 0.3, 64)
+b = spell("cold_current", "Corrente Gelada", "PROJECTILE", "ICE", 58, 0.9, 1.1, 14, 440)
+c = spell("whirlpool", "Redemoinho", "AREA", "ICE", 88, 4.5, 0.7, 190)
+d = spell("crown_of_coral", "Coroa de Coral", "BUFF", "ICE", 0, 15.0, 4.0, 48, 300, 0, 18)
+e = spell("drowned_tide", "Maré dos Afogados", "WAVE", "ICE", 86, 7.0, 1.1, 310)
+ph = [phase("drowned_king", 1, "Rei do Templo Submerso", 1.0, 1.0, 1.0, [a, b]),
+      phase("drowned_king", 2, "A água sobe", 0.6, 1.35, 1.2, [a, b, c, d]),
+      phase("drowned_king", 3, "Sem fôlego", 0.3, 1.95, 1.4, [a, b, c, d, e])]
+boss("drowned_king", "Rei Afogado", "Rei do Templo Submerso",
+     "Mandou o mar recuar e o mar não obedeceu. Continua no trono, esperando as águas pedirem desculpa.",
+     "templo_submerso", 19400.0, 38.0, 15.0, 260.0, 1.0, 21200.0, ["ICE"], 1.3, ph)

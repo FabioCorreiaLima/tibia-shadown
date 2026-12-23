@@ -44,7 +44,7 @@ SHIELDS = ["arcane", "frost", "holy", "nature"]
 AURAS = ["heal", "haste", "strength_up", "burn", "freeze", "poison", "stun", "weaken"]
 GROUNDED = ("flame_pillar", "flame_pillar_fade", "burning_ground", "frost_crystal", "ice_spikes", "acid_splash", "lightning_strike", "acid_puddle", "flame_pillar_large", "ice_spikes_large")
 
-# Portals pack: <theme>_portal and the like, one file per part.
+# Portals pack: <rift>_rift and the like, one file per part.
 THEMES = ["arcane", "verdant", "ember", "tide"]
 RIFTS = ["starlit", "abyssal", "ichor", "solar"]
 WARNINGS = ["danger", "toxic", "hexed", "frostbite"]
@@ -58,8 +58,7 @@ def find(zips, name, size):
 
 
 def build_portals(zips):
-    parts = [(f"{t}_portal", ("open", "idle", "close")) for t in THEMES]
-    parts += [(f"{r}_rift", ("open", "idle", "close")) for r in RIFTS]
+    parts = [(f"{r}_rift", ("open", "idle", "close")) for r in RIFTS]
     parts += [(f"{w}_spawn", ("warning", "pop")) for w in WARNINGS]
     parts += [("prism_blink", ("blink_in",))]
     jobs = {f"{name}_{part}": find(zips, f"{name}_64x64_{part}_strip", 64) for name, among in parts for part in among}

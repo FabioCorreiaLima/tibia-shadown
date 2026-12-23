@@ -193,6 +193,26 @@ const FAMILIES := {
 		"attack_range": 40.0, "cooldown": 1.4, "sprite_y": -19.0, "sprite_scale": 0.58, "speed": 50,
 		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
 	},
+	"fishman": {
+		"attack_range": 50.0, "cooldown": 1.6, "sprite_y": -20.0, "sprite_scale": 0.64, "speed": 44,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"coralcrab": {
+		"attack_range": 42.0, "cooldown": 1.8, "sprite_y": -18.0, "sprite_scale": 0.56, "speed": 38,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"tidepriestess": {
+		"attack_range": 190.0, "cooldown": 2.3, "sprite_y": -20.0, "sprite_scale": 0.64, "hit_frame": 4, "shared_shot": "ice_shard",
+		"projectile_scale": 1.2, "projectile_hit_radius": 9.0, "projectile_speed": 230.0,
+	},
+	"hammerhead": {
+		"attack_range": 52.0, "cooldown": 2.0, "sprite_y": -23.0, "sprite_scale": 0.72, "speed": 36,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"abyssshark": {
+		"attack_range": 46.0, "cooldown": 1.6, "sprite_y": -20.0, "sprite_scale": 0.64, "speed": 54,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
 	"shadowjackal": {
 		"attack_range": 42.0, "cooldown": 1.5, "sprite_y": -20.0, "sprite_scale": 0.63, "speed": 52,
 		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,

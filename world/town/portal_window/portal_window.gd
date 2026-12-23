@@ -1,6 +1,7 @@
 class_name PortalWindow
 extends TownWindow
-## Portal window: one tab per kind of trip, stage cards, danger level choice.
+## Where the portal should open to, asked by the guard: one tab per kind of
+## trip, stage cards, danger level choice.
 
 
 ## Danger level the player last picked for each stage, by stage id.
@@ -10,7 +11,7 @@ var _danger_choice: Dictionary = {}
 ## The portal has one button per kind of trip: Caçar for the hunting
 ## grounds, and Desafio once stages of that kind exist.
 func open_portal(mode: String = "hunt") -> void:
-	var shell: Dictionary = _hub.open_modal("Portal", "Escolha para onde ir", Vector2(560, 760))
+	var shell: Dictionary = _hub.open_modal("Portal", "Escolha a fase e depois entre no portal", Vector2(560, 760))
 	var body: VBoxContainer = shell["body"]
 	var modes := portal_modes()
 	if modes.size() > 1:
@@ -24,7 +25,7 @@ func open_portal(mode: String = "hunt") -> void:
 			list.add_child(_stage_card(stage, shell["close"]))
 
 
-## One stage: title, description, danger level (once unlocked) and the way in.
+## One stage: title, description, danger level (once unlocked) and the button that picks it.
 func _stage_card(stage: Dictionary, close: Callable) -> PanelContainer:
 	var stage_id := str(stage["id"])
 	var available := StageRegistry.is_available(stage)
@@ -55,7 +56,7 @@ func _stage_card(stage: Dictionary, close: Callable) -> PanelContainer:
 	if not go.disabled:
 		go.pressed.connect(func() -> void:
 			close.call()
-			_hub.begin_departure(stage, _danger_for(stage_id))
+			_hub.choose_stage(stage, _danger_for(stage_id))
 		)
 	row.add_child(go)
 	return card
@@ -110,7 +111,7 @@ func _go_button(available: bool, strong_enough: bool, needed_level: int) -> Butt
 	elif not strong_enough:
 		btn.text = "Nível %d" % needed_level
 	else:
-		btn.text = "Entrar"
+		btn.text = "Escolher"
 	FantasySkin.apply_button(btn, "navy" if btn.disabled else "green", 14 if btn.disabled else 16)
 	return btn
 

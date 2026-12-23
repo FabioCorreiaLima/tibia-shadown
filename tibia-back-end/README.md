@@ -194,7 +194,7 @@ várias vezes por segundo, e o jogo fica ouvindo o tempo todo.
 3. O jogo manda `move` (x, y, direção, andando ou parado) até 10 vezes por
    segundo; o servidor manda `state` com os outros da cidade até 10 vezes por
    segundo, só quando alguém se mexeu, além de `joined`, `left` e `chat`.
-4. No portal, `enter_stage` pede para entrar numa fase. O servidor confere o
+4. Ao atravessar o portal, `enter_stage` pede para entrar numa fase. O servidor confere o
    nível e começa a contar o tempo. No fim, `stage_result` diz se venceu e
    quantos monstros matou, e o servidor grava a partida com o tempo que ele
    mesmo mediu (`stage_recorded`) e devolve o jogador à cidade.
@@ -292,6 +292,7 @@ que se roda à mão.
 | 046 | a Fortaleza dos Anões (nível 110), o Rei Durgan e o que cada um solta lá |
 | 047 | o Acampamento Orc (nível 28), o Chefe Urzok e o que cada um solta lá |
 | 048 | 6 monstros novos em fases que já existem (três slimes, o golem de pedra e dois chacais), com o que cada um solta, e o nome novo de três chefes |
+| 049 | o Templo Submerso (nível 130), o Rei Afogado, cinco monstros novos do mar e o que cada um solta lá |
 
 ### Render com o Blueprint (recomendado)
 

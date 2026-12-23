@@ -5,7 +5,7 @@ class_name StageAtmosphere
 ##   weather    "rain": rain over the visible area, its looping sound on the
 ##              AMBIENT bus, and now and then a lightning flash with thunder
 ##   particles  "dust", "embers", "fireflies", "snow", "spores", "souls",
-##              "sparkles" or "petals": slow specks drifting over the stage
+##              "sparkles", "petals" or "bubbles": slow specks drifting over the stage
 ## The node follows the camera, so the effects always cover the screen, and
 ## the particles live in world space, so they don't slide when the camera moves.
 
@@ -27,6 +27,7 @@ const SPECKS := {
 	"spores": [Color(0.6, 1.0, 0.35, 0.7), 6.0, 7.0, 7.0, 1.0, true],
 	"souls": [Color(0.45, 1.0, 0.75, 0.8), 5.0, 5.0, 14.0, 1.5, true],
 	"sparkles": [Color(0.8, 0.9, 1.0, 0.9), 5.0, 3.0, 4.0, 1.0, true],
+	"bubbles": [Color(0.7, 0.95, 1.0, 0.6), 6.0, 6.0, 20.0, 1.2, true],
 	"petals": [Color(1.0, 0.75, 0.85, 0.85), 4.0, 8.0, 12.0, 1.5, false],
 }
 
@@ -141,7 +142,7 @@ func _build_specks(kind: String) -> void:
 	specks.scale_amount_min = float(spec[4]) * 0.6
 	specks.scale_amount_max = float(spec[4])
 	match kind:
-		"embers", "souls":
+		"embers", "souls", "bubbles":
 			specks.direction = Vector2(0, -1)
 			specks.spread = 25.0
 		"snow", "petals":

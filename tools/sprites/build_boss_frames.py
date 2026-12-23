@@ -48,7 +48,7 @@ SHEETS = {
     "orc_chief": (f"{ANIMS}/orc_chief.tres", "entities/bosses/sprites/orc_chief.png", 144, (0, 0)),
 }
 SHEETS |= {name: (f"{ANIMS}/{name}.tres", f"entities/bosses/sprites/{name}.png", 160, (0, 0))
-           for name in ("ore_golem", "stone_king", "storm_lord", "twin_titan", "forest_elder", "evil_tree")}
+           for name in ("ore_golem", "stone_king", "storm_lord", "twin_titan", "forest_elder", "evil_tree", "drowned_king")}
 
 # The sheets made by build_front_boss_sheets.py; like the behemoth, they already
 # have their size on the screen.
@@ -70,6 +70,7 @@ BOSSES = {
     "flesh_warlock": ("evilwizard", "#FFFFFF"),
     "dwarf_king": ("dwarf_king", "#FFFFFF"),
     "orc_chief": ("orc_chief", "#FFFFFF"),
+    "drowned_king": ("drowned_king", "#FFFFFF"),
     "dune_scarab": ("blood_monster", "#F2CF7A"),
     "glacial_colossus": ("ice_king", "#FFFFFF"),
     "magma_smith": ("orc", "#FF9A5C"),

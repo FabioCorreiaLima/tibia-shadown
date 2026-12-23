@@ -31,8 +31,6 @@ export const clientMessage = z.discriminatedUnion("t", [
     kills: z.number().int().min(0).max(1_000_000),
   }).strict(),
   z.object({ t: z.literal("revive") }).strict(),
-  z.object({ t: z.literal("portal_countdown"), stageId: z.string().min(1).max(64) }).strict(),
-  z.object({ t: z.literal("portal_cancel") }).strict(),
   z.object({ t: z.literal("raid_hit"), id: z.number().int().positive() }).strict(),
   z.object({ t: z.literal("duel_invite"), to: z.number().int().positive(), arena: z.boolean().default(false) }).strict(),
   z.object({ t: z.literal("duel_answer"), from: z.number().int().positive(), accept: z.boolean() }).strict(),
@@ -90,8 +88,6 @@ export type ServerMessage =
       /** What the hunt earned, how many drops didn't fit, and the bag after it, all from the server. */
       loot: unknown[]; lootLost: number; items: unknown; gear: unknown }
   | { t: "revived"; gems: number; spent: number }
-  | { t: "portal_countdown"; id: number; name: string; stageId: string; seconds: number }
-  | { t: "portal_cancel"; id: number }
   | { t: "raid_state"; active: boolean; endsAt: number | null; invaders: { id: number; x: number; y: number; hp: number; max: number; boss?: string }[] }
   | { t: "raid_start"; endsAt: number | null; count: number }
   | { t: "raid_end"; won: boolean }
