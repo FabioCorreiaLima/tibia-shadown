@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c4eiyn42kupai"
-path="res://.godot/imported/teal_king.png-d0c5b18021ffb712e598b4e1b7379115.ctex"
+uid="uid://dhmf0sbqh6rv8"
+path="res://.godot/imported/glass_angel.png-58aea2a65524531f39d19163ccba34e6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://entities/bosses/sprites/teal_king.png"
-dest_files=["res://.godot/imported/teal_king.png-d0c5b18021ffb712e598b4e1b7379115.ctex"]
+source_file="res://entities/bosses/sprites/glass_angel.png"
+dest_files=["res://.godot/imported/glass_angel.png-58aea2a65524531f39d19163ccba34e6.ctex"]
 
 [params]
 

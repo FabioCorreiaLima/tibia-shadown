@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://f3ir5copove5"
-path="res://.godot/imported/violet_lord.png-b6e4e42bebc5715c758d9ff101c64a5f.ctex"
+uid="uid://vw41g1rs3mo6"
+path="res://.godot/imported/winged_demon.png-f9f1d80b8207f8bee679e833225893a0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://entities/bosses/sprites/violet_lord.png"
-dest_files=["res://.godot/imported/violet_lord.png-b6e4e42bebc5715c758d9ff101c64a5f.ctex"]
+source_file="res://entities/bosses/sprites/winged_demon.png"
+dest_files=["res://.godot/imported/winged_demon.png-f9f1d80b8207f8bee679e833225893a0.ctex"]
 
 [params]
 
