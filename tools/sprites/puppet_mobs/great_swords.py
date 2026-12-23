@@ -12,7 +12,8 @@ RED, VIOLET = 0, 2
 def only_glow(image, colour):
     """The fire of `image`, without the body beside it."""
     a = np.array(image)
-    a[a[..., colour] < a[..., 1].astype(int) + 45] = 0
+    glow = (a[..., colour] >= a[..., 1].astype(int) + 45) | (a[..., :3].min(axis=2) > 170)
+    a[~glow] = 0
     return Image.fromarray(a)
 
 
@@ -40,7 +41,7 @@ class GreatSword(Mob):
     BLAST = (0, 0, 0, 0)
     GLOW = VIOLET
     TIP = {"down": 0, "up": 0}
-    CAPE = {"down": 1, "right": -1, "up": -1}  # the side of the body where it hangs free
+    CAPE = {"down": (1,), "right": (-1,), "up": (-1,)}  # the sides where it hangs free, the first one also while walking
 
     def __init__(self):
         front, side, back, attack = self.repaired(*drawings(self.STILL, 4, 4))
@@ -73,12 +74,12 @@ class GreatSword(Mob):
         """What moves on the head, `ahead` pixels to the right of the middle."""
         return []
 
-    def alive(self, image, side, turn, press=0.0, strength=1.0, ahead=0):
+    def alive(self, image, side, turn, press=0.0, strength=1.0, ahead=0, capes=2):
         x, ground = self.GROUND
-        way = self.CAPE[side]
-        hem = [((x + way * 12, ground - 55), (x + way * 24, ground - 20)), ((x + way * 13, ground), (x + way * 22, ground))]
+        hems = [[((x + way * 12, ground - 55), (x + way * 24, ground - 20)), ((x + way * 13, ground), (x + way * 22, ground))]
+                for way in self.CAPE[side][:capes]]
         return Drawing(image).pose([
-            Ripple(hem, (2.2 * strength, 1.4 * strength), 34, turn), *self.head(side, turn, ahead),
+            *(Ripple(hem, (2.2 * strength, 1.4 * strength), 34, turn) for hem in hems), *self.head(side, turn, ahead),
             Bend([((x, ground - 25), (x, ground - 75))], by=(0, press + wave(turn)))])
 
     def idle(self, side, turn):
@@ -86,7 +87,7 @@ class GreatSword(Mob):
 
     def walk(self, side, turn):
         steps = self.STEPS[side]
-        return self.alive(self.poses[side][steps[int(turn * len(steps))]], side, turn, strength=1.5, ahead=4 if side == "right" else 0)
+        return self.alive(self.poses[side][steps[int(turn * len(steps))]], side, turn, strength=1.5, ahead=4 if side == "right" else 0, capes=1)
 
     def attack(self, side, i):
         blow = self.blows[side][self.ATTACK[i] if side == "right" else self.BLOW[side][i]]
@@ -97,6 +98,18 @@ class GreatSword(Mob):
         frame = Image.new("RGBA", (self.SIZE, self.SIZE))
         frame.paste(self.still(side), (dx * push, dy * push))
         return frame
+
+
+class ShadowKing(GreatSword):
+    """From behind, the drawings standing still came without the sword."""
+    STILL = "shadow_king"
+    MIDDLE = {"down": (59, 60, 58, 58), "right": (55, 64, 57, 64), "up": (51, 54, 51, 53)}
+    ATTACK_MIDDLE = (58, 55, 53, 58)
+    STANDING = {"down": 0, "right": 0, "up": 1}
+    STEPS = {"down": (1, 1, 3, 3) * 2, "right": (1, 1, 2, 2, 3, 3, 2, 2), "up": (1, 1, 3, 3) * 2}
+    BLAST = (78, 122, 0, 92)
+    TIP = {"down": 21, "up": 58}
+    CAPE = {"down": (1, -1), "right": (-1,), "up": (-1,)}
 
 
 class BoneKing(GreatSword):
@@ -134,7 +147,7 @@ class BoneKing(GreatSword):
 
 
 class CrimsonKnight(GreatSword):
-    """Not used: the first drawing of the side has two swords, the last ones of
+    """Drawings left out: the first drawing of the side has two swords, the last ones of
     the front and of the attack hold it on the other side, and the second one of
     the back has no plume."""
     STILL = "crimson_knight"

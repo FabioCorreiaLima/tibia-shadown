@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cm0q2b7nhx1r0"
-path="res://.godot/imported/bone_king.png-2aed08cd019200845ef2b57dd1501510.ctex"
+uid="uid://dn14yp48v17s7"
+path="res://.godot/imported/shadow_king.png-71ddcb11edf01d9140f8fac62c6b8c32.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://entities/bosses/sprites/bone_king.png"
-dest_files=["res://.godot/imported/bone_king.png-2aed08cd019200845ef2b57dd1501510.ctex"]
+source_file="res://entities/bosses/sprites/shadow_king.png"
+dest_files=["res://.godot/imported/shadow_king.png-71ddcb11edf01d9140f8fac62c6b8c32.ctex"]
 
 [params]
 

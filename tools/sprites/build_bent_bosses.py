@@ -33,12 +33,11 @@ class FrontBoss:
     """What they all do. Each one says where its parts are."""
 
     FRONT = None
-    MIRROR = None
     # The ramps of each foot.
     FEET = ()
 
     def __init__(self, stills):
-        self.drawing = Drawing(stills.crop((0, 0, CELL, CELL)), self.FRONT, self.MIRROR)
+        self.drawing = Drawing(stills.crop((0, 0, CELL, CELL)), self.FRONT)
         self.death = [stills.crop((x, 0, x + CELL, CELL)) for x in range(CELL, stills.width, CELL)]
 
     def rows(self):
@@ -76,28 +75,6 @@ class FrontBoss:
 
     def attack(self, strike, turn):
         return self.lean(strike) + self.cloth(turn, 1.6), {}
-
-
-class VioletLord(FrontBoss):
-    """Lifts the great sword and drives it into the ground."""
-    FRONT = {"sword": [(106, 97), (113, 92), (124, 92), (130, 100), (130, 130), (126, 150), (127, 162), (124, 169),
-                       (113, 169), (111, 160), (114, 150), (107, 125)]}
-    MIRROR = 97
-    FEET = ([((74, 140), (74, 156)), ((92, 150), (84, 150))], [((102, 140), (102, 156)), ((90, 150), (97, 150))])
-    LEFT = [((82, 100), (48, 138)), ((86, 110), (66, 110))]
-    RIGHT = [((114, 100), (146, 138)), ((122, 110), (138, 110))]
-
-    def cloth(self, turn, strength):
-        return [Ripple(self.LEFT, (3.2 * strength, 2.0 * strength), 52, turn), Ripple(self.RIGHT, (-3.2 * strength, 2.0 * strength), 52, turn),
-                Bend(self.LEFT, angle=-4 * strength * wave(turn)), Bend(self.RIGHT, angle=4 * strength * wave(turn)),
-                # The flames on the shoulders and over the cloak.
-                Ripple([((MIDDLE, 88), (MIDDLE, 58))], (1.6, 0), 24, turn)]
-
-    def attack(self, strike, turn):
-        up = max(0.0, -strike)
-        spread = 10 * up - 8 * max(0.0, strike)
-        moves = self.lean(strike) + self.cloth(turn, 0.8) + [Bend(self.LEFT, angle=-spread), Bend(self.RIGHT, angle=spread)]
-        return moves, {"sword": (Move((118, 96), 14 * up, by=(3 * up, -26 * up)), [])}
 
 
 class TealKing(FrontBoss):
@@ -176,7 +153,7 @@ class CrimsonDemon(FrontBoss):
         return moves, {}
 
 
-BOSSES = {"violet_lord": VioletLord, "teal_king": TealKing, "ice_angel": IceAngel, "crimson_demon": CrimsonDemon}
+BOSSES = {"teal_king": TealKing, "ice_angel": IceAngel, "crimson_demon": CrimsonDemon}
 
 
 def main():

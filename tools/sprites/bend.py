@@ -61,10 +61,9 @@ def weigh(ramps, x, y):
 
 class Drawing:
     """A figure on its cell. `front` maps a name to the outline of something held
-    in front of the body; behind it goes what is `mirror` pixels to the side of
-    the line x = mirror, so lifting it leaves no hole."""
+    beside the body, that moves on its own."""
 
-    def __init__(self, image, front=None, mirror=None):
+    def __init__(self, image, front=None):
         self.size = image.width
         pixels = np.array(image.convert("RGBA"))
         body = pixels.copy()
@@ -72,8 +71,7 @@ class Drawing:
         for name, outline in (front or {}).items():
             inside = self._inside(outline)
             self._layers[name] = View._smooth(np.where(inside[..., None], pixels, 0))
-            other = np.roll(pixels[:, ::-1], 2 * mirror - self.size + 1, axis=1) if mirror else np.zeros_like(pixels)
-            body[inside] = other[inside]
+            body[inside] = 0
         self._layers = {"body": View._smooth(body), **self._layers}
 
     def _inside(self, outline):
