@@ -120,7 +120,7 @@ const STAGES := [
 	{
 		"id": "bosque_dos_cogumelos",
 		"title": "Bosque dos Cogumelos",
-		"description": "Um bosque escuro de cogumelos gigantes que brilham. Chefe: Rainha dos Esporos.",
+		"description": "Um bosque escuro de cogumelos gigantes que brilham. Chefe: Ancião do Bosque.",
 		"scene": "res://world/stages/bosque_dos_cogumelos.tscn",
 		"level": 55,
 		"portal": "verdant",
@@ -128,7 +128,7 @@ const STAGES := [
 	{
 		"id": "cidadela_celeste",
 		"title": "Cidadela Celeste",
-		"description": "Plataformas de pedra sobre as nuvens, ligadas por pontes. Chefe: Grifo da Tempestade.",
+		"description": "Plataformas de pedra sobre as nuvens, ligadas por pontes. Chefe: Senhor da Tempestade.",
 		"scene": "res://world/stages/cidadela_celeste.tscn",
 		"level": 65,
 		"portal": "tide",
@@ -151,7 +151,7 @@ const STAGES := [
 	{
 		"id": "campo_de_cinzas",
 		"title": "Campo de Cinzas",
-		"description": "Uma planície queimada, com árvores mortas, colunas de fogo e rachaduras em chamas. Chefe: Fênix de Cinzas.",
+		"description": "Uma planície queimada, com árvores mortas, colunas de fogo e rachaduras em chamas. Chefe: Titã de Fogo e Gelo.",
 		"scene": "res://world/stages/campo_de_cinzas.tscn",
 		"level": 90,
 		"portal": "ember",

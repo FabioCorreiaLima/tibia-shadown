@@ -43,6 +43,27 @@ def with_feet(image, other, box):
     return step
 
 
+def with_pointed_end(image, tip):
+    """`image` with what the picture cut in a straight line at the right edge
+    (a breath, a beam) ending in a point, in its last `tip` columns."""
+    a = np.array(image)
+    lines = np.flatnonzero(a[:, -1, 3])
+    middle, half = (lines[0] + lines[-1]) / 2, max((lines[-1] - lines[0]) / 2, 1)
+    away = np.abs(np.arange(len(a)) - middle)
+    for x in range(1, tip + 1):
+        a[(away > half * (x - 1) / tip) & (away <= half + 2), -x] = 0
+    return Image.fromarray(a)
+
+
+def without(image, box):
+    """`image` with a box see-through: its left, right, lower and upper side,
+    the last two counted from the ground."""
+    left, right, low, high = box
+    a = np.array(image)
+    a[image.height - high:image.height - low, left:right] = 0
+    return Image.fromarray(a)
+
+
 def dyed_metal(image, dye):
     """`image` with what is grey in another colour. The dye says, for red, green
     and blue, the share of the light that stays and how much is added to it."""

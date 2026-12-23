@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = "nave_da_catedral"
 title = "Nave da Catedral"
 description = "Magos de luz, slimes grandes e soldados esqueleto entre os bancos."
-enemy_profile_ids = PackedStringArray("lightbushmage", "lightsprite", "lightslimelarge", "skeletonsoldier", "lightfiresprite")
+enemy_profile_ids = PackedStringArray("lightbushmage", "lightsprite", "lightslimelarge", "skeletonsoldier", "lightfiresprite", "knightslime")

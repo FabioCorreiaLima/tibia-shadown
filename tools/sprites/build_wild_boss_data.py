@@ -57,29 +57,29 @@ boss("magma_smith", "Ferreiro de Magma", "Mestre da Forja Vulcânica",
      "Um ferreiro feito de pedra esfriada, com fogo correndo pelas rachaduras. O fogo não o machuca, e cada martelada solta brasas pela forja.",
      "forja_vulcanica", 6400.0, 26.0, 12.0, 200.0, 1.2, 5600.0, ["FIRE"], 1.3, ph)
 
-# Spore Queen — mushroom grove
+# Forest Elder (id spore_queen) — mushroom grove
 a = spell("spore_bolt", "Esporo Venenoso", "PROJECTILE", "EARTH", 40, 1.1, 1.3, 14, 360)
 b = spell("spore_cloud", "Nuvem de Esporos", "AREA", "EARTH", 60, 4.5, 0.7, 170)
 c = spell("mycelium_wave", "Onda de Micélio", "WAVE", "EARTH", 64, 7.0, 1.1, 280)
-d = spell("regrow_cap", "Chapéu Renascido", "BUFF", "EARTH", 0, 15.0, 0.5, 48, 300, 480)
-ph = [phase("spore_queen", 1, "Rainha do Bosque", 1.0, 1.0, 1.0, [a]),
+d = spell("regrow_cap", "Seiva Renovada", "BUFF", "EARTH", 0, 15.0, 0.5, 48, 300, 480)
+ph = [phase("spore_queen", 1, "Guardião do Bosque", 1.0, 1.0, 1.0, [a]),
       phase("spore_queen", 2, "Esporos no ar", 0.6, 1.3, 1.15, [a, b, d]),
       phase("spore_queen", 3, "Floração", 0.3, 1.8, 1.4, [a, b, c, d])]
-boss("spore_queen", "Rainha dos Esporos", "Senhora do Bosque dos Cogumelos",
-     "Governa o bosque escuro onde os cogumelos brilham. Solta nuvens de esporos que envenenam e faz o próprio chapéu crescer de novo.",
+boss("spore_queen", "Ancião do Bosque", "Guardião do Bosque dos Cogumelos",
+     "Os cogumelos cresceram em volta dele enquanto dormia, e agora ele cuida de cada um. Solta esporos que envenenam e fecha as próprias feridas com seiva.",
      "bosque_dos_cogumelos", 9400.0, 30.0, 10.0, 270.0, 1.0, 6900.0, ["EARTH"], 1.3, ph)
 
-# Storm Griffin — sky citadel
-a = spell("talon_dive", "Mergulho das Garras", "TARGET", "PHYSICAL", 66, 1.4, 0.3, 50)
-b = spell("lightning_feather", "Pena de Raio", "PROJECTILE", "ENERGY", 46, 1.0, 1.1, 14, 440)
+# Storm Lord (id storm_griffin) — sky citadel
+a = spell("talon_dive", "Lanças de Raio", "TARGET", "PHYSICAL", 66, 1.4, 0.3, 50)
+b = spell("lightning_feather", "Orbe de Raio", "PROJECTILE", "ENERGY", 46, 1.0, 1.1, 14, 440)
 c = spell("thunder_clap", "Trovão", "AREA", "ENERGY", 70, 4.5, 0.6, 170)
 d = spell("gale_wave", "Rajada do Vendaval", "WAVE", "ENERGY", 72, 7.0, 1.0, 300)
-e = spell("storm_wings", "Asas da Tempestade", "BUFF", "ENERGY", 0, 14.0, 4.0, 48, 300, 0, 14)
+e = spell("storm_wings", "Manto da Tempestade", "BUFF", "ENERGY", 0, 14.0, 4.0, 48, 300, 0, 14)
 ph = [phase("storm_griffin", 1, "Guardião da Cidadela Celeste", 1.0, 1.0, 1.0, [a, b]),
       phase("storm_griffin", 2, "Nuvens carregadas", 0.6, 1.3, 1.25, [a, b, c, e]),
       phase("storm_griffin", 3, "Olho da tempestade", 0.3, 1.85, 1.45, [a, b, c, d, e])]
-boss("storm_griffin", "Grifo da Tempestade", "Guardião da Cidadela Celeste",
-     "Metade águia, metade leão, faz ninho no alto da cidadela entre as nuvens. Os raios não o ferem, e cada bater de asas traz uma rajada de vento.",
+boss("storm_griffin", "Senhor da Tempestade", "Guardião da Cidadela Celeste",
+     "Quatro braços, nenhum pé no chão. Nasceu da primeira nuvem que bateu na cidadela, e os raios não o ferem porque são parte dele.",
      "cidadela_celeste", 10400.0, 44.0, 11.0, 280.0, 0.9, 8300.0, ["ENERGY"], 1.3, ph)
 
 # Ore Golem — abandoned mine
@@ -107,17 +107,17 @@ boss("crystal_spider", "Aranha de Cristal", "Senhora da Caverna de Cristal",
      "Os cristais cresceram nas costas dela durante séculos de sono. Quando acorda, eles vibram e soltam estilhaços de luz por toda a caverna.",
      "caverna_de_cristal", 12500.0, 40.0, 13.0, 260.0, 1.0, 11000.0, ["ENERGY"], 1.3, ph)
 
-# Ash Phoenix — ash fields
-a = spell("ember_talon", "Garra em Brasa", "TARGET", "FIRE", 78, 1.3, 0.3, 50)
-b = spell("cinder_feather", "Pena de Cinza", "PROJECTILE", "FIRE", 58, 0.9, 1.1, 14, 440)
+# Titan of Fire and Ice (id ash_phoenix) — ash fields
+a = spell("ember_talon", "Punho em Brasa", "TARGET", "FIRE", 78, 1.3, 0.3, 50)
+b = spell("cinder_feather", "Lança de Gelo", "PROJECTILE", "ICE", 58, 0.9, 1.1, 14, 440)
 c = spell("ash_storm", "Tempestade de Cinzas", "AREA", "FIRE", 90, 4.5, 0.7, 180)
 d = spell("rebirth_flame", "Chama do Renascer", "BUFF", "FIRE", 0, 18.0, 0.5, 48, 300, 900)
 e = spell("firewall_wave", "Muralha de Fogo", "WAVE", "FIRE", 86, 7.0, 1.1, 300)
-ph = [phase("ash_phoenix", 1, "Ave das Cinzas", 1.0, 1.0, 1.0, [a, b]),
+ph = [phase("ash_phoenix", 1, "Duas metades", 1.0, 1.0, 1.0, [a, b]),
       phase("ash_phoenix", 2, "Brasas acesas", 0.6, 1.35, 1.25, [a, b, c, d]),
-      phase("ash_phoenix", 3, "Renascida no fogo", 0.3, 1.9, 1.45, [a, b, c, d, e])]
-boss("ash_phoenix", "Fênix de Cinzas", "Senhora do Campo de Cinzas",
-     "Uma ave feita das cinzas do campo queimado. Cada vez que parece cair, o fogo dentro dela volta a acender e cura as feridas.",
+      phase("ash_phoenix", 3, "Fogo e gelo soltos", 0.3, 1.9, 1.45, [a, b, c, d, e])]
+boss("ash_phoenix", "Titã de Fogo e Gelo", "Senhor do Campo de Cinzas",
+     "Metade dele queimou o campo e a outra metade tentou apagar. As duas ainda discutem de quem é a culpa, e o fogo sempre volta a acender e cura as feridas.",
      "campo_de_cinzas", 13800.0, 46.0, 12.0, 280.0, 0.9, 12800.0, ["FIRE"], 1.35, ph)
 
 # Crimson Archmage — forest of ruins

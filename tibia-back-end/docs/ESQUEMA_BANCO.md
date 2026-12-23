@@ -283,6 +283,16 @@ nível 28; em `home_monster`, o chefe `orc_chief`; em `home_locationmonster`, os
 sombrio e o chefe; em `home_monsterloot`, o que cada um solta nesse nível, pelas regras da 043 e da
 045. Desfazer: `migrations/undo/047_undo.sql`.
 
+**Migração 048** (monstros novos e nomes de chefes): em `home_monster`, 6 linhas novas (`bubbleslime`,
+`bloodslime`, `knightslime`, `stonegolem`, `jackal` e `shadowjackal`), 90 monstros no total. Em
+`home_locationmonster`, 14 linhas: o slime borbulhante em `porto_naufragado` e `poison_swamp`; o de sangue
+em `forgotten_crypt`, `catedral_profanada` e `terra_amaldicoada`; o cavaleiro em `nave_da_catedral` e
+`claustro_dos_monges`; o golem em `salao_das_estatuas`, `mina_abandonada` e `templo_em_ruinas`; o chacal em
+`oasis_das_dunas`, e o das tumbas em `forgotten_crypt`, `templo_em_ruinas` e `terra_dos_mortos`. Em
+`home_monsterloot`, o que cada um solta, pelas regras da 045. Três chefes do jogo mudam de nome e descrição,
+com a mesma `game_key`: `ash_phoenix` (Titã de Fogo e Gelo), `spore_queen` (Ancião do Bosque) e
+`storm_griffin` (Senhor da Tempestade); a descrição das fases deles acompanha. Desfazer: `migrations/undo/048_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).

@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_script")
 spell_name = "regrow_cap"
-display_name = "Chapéu Renascido"
+display_name = "Seiva Renovada"
 mana_cost = 0.0
 cooldown = 15.0
 damage = 0

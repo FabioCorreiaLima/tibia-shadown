@@ -10,7 +10,7 @@
 
 [resource]
 script = ExtResource("1_script")
-phase_name = "Renascida no fogo"
+phase_name = "Fogo e gelo soltos"
 minimum_health_fraction = 0.3
 damage_multiplier = 1.9
 movement_multiplier = 1.45

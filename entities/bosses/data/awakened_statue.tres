@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://entities/bosses/base/boss_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://entities/bosses/base/boss_phase_data.gd" id="2_phase_script"]
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="3_spell_script"]
-[ext_resource type="SpriteFrames" path="res://entities/bosses/animations/golem.tres" id="4_frames"]
+[ext_resource type="SpriteFrames" path="res://entities/bosses/animations/stone_king.tres" id="4_frames"]
 [ext_resource type="Texture2D" path="res://entities/bosses/portraits/awakened_statue.png" id="5_portrait"]
 [ext_resource type="Resource" path="res://entities/bosses/data/phases/awakened_statue_1.tres" id="p0"]
 [ext_resource type="Resource" path="res://entities/bosses/data/phases/awakened_statue_2.tres" id="p1"]
@@ -14,8 +14,8 @@ script = ExtResource("1_script")
 title = "Guardião do Salão das Estátuas"
 lore = "A maior estátua do salão acordou e desceu do pedestal. É lenta, mas cada golpe racha o chão, e só a magia corta a pedra com facilidade."
 stage_id = "salao_das_estatuas"
-sprite_scale = 2.1
-sprite_tint = Color(0.8392, 0.8118, 0.7529, 1)
+sprite_scale = 1.2
+sprite_tint = Color(1, 1, 1, 1)
 portrait = ExtResource("5_portrait")
 phases = Array[ExtResource("2_phase_script")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2")])
 enemy_id = "awakened_statue"

@@ -19,8 +19,11 @@ from puppet_mobs.dragons import BoneDragon, ShadowDragon  # noqa: E402
 from puppet_mobs.dwarves import DwarfGeomancer, DwarfKing, DwarfSoldier, DwarfWarrior, ForgeDwarf  # noqa: E402
 from puppet_mobs.elves import ElfRaider, FrostElf, FrostLancer  # noqa: E402
 from puppet_mobs.giant_ant import GiantAnt  # noqa: E402
+from puppet_mobs.golems import OreGolem, StoneGolem, StoneKing  # noqa: E402
 from puppet_mobs.horned_beasts import AbyssDemon, LavaBehemoth  # noqa: E402
 from puppet_mobs.ice_bears import FrostBear, FrostRider, FrostShaman  # noqa: E402
+from puppet_mobs.jackals import Jackal, ShadowJackal  # noqa: E402
+from puppet_mobs.lords import EvilTree, ForestElder, StormLord, TwinTitan  # noqa: E402
 from puppet_mobs.mages import LichMage, ReaperMage  # noqa: E402
 from puppet_mobs.mob import DIRS  # noqa: E402
 from puppet_mobs.orcs import FireOrcKnight, FireOrcShaman, OrcArcher, OrcChief, OrcShaman, OrcWarrior  # noqa: E402
@@ -28,6 +31,7 @@ from puppet_mobs.outfits import CelestialArcher, HoodedArcher, ShadowKnight, Spe
 from puppet_mobs.shadow_mantis import ShadowMantis  # noqa: E402
 from puppet_mobs.shadow_wolf import ShadowWolf  # noqa: E402
 from puppet_mobs.skeletons import HornedSkeleton, SkeletonArcher, SkeletonWarrior  # noqa: E402
+from puppet_mobs.slimes import BloodSlime, BubbleSlime, KnightSlime  # noqa: E402
 
 MOBS = {"shadowwolf": ShadowWolf, "skeletonwarrior": SkeletonWarrior, "reapermage": ReaperMage,
         "bonedragon": BoneDragon, "shadowdragon": ShadowDragon,
@@ -38,6 +42,10 @@ MOBS = {"shadowwolf": ShadowWolf, "skeletonwarrior": SkeletonWarrior, "reapermag
         "dwarfsoldier": DwarfSoldier, "dwarfwarrior": DwarfWarrior, "dwarfgeomancer": DwarfGeomancer, "forgedwarf": ForgeDwarf, "dwarf_king": DwarfKing,
         "lavabehemoth": LavaBehemoth, "abyssdemon": AbyssDemon,
         "elfraider": ElfRaider, "frostelf": FrostElf, "frostlancer": FrostLancer, "giantant": GiantAnt,
+        "bubbleslime": BubbleSlime, "bloodslime": BloodSlime, "knightslime": KnightSlime,
+        "stonegolem": StoneGolem, "jackal": Jackal, "shadowjackal": ShadowJackal,
+        "ore_golem": OreGolem, "stone_king": StoneKing,
+        "storm_lord": StormLord, "twin_titan": TwinTitan, "forest_elder": ForestElder, "evil_tree": EvilTree,
         "knight": ShadowKnight, "paladin": HoodedArcher,
         "arqueiro_espectral": SpectralArcher, "arqueiro_celeste": CelestialArcher}
 

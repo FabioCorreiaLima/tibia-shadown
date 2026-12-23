@@ -173,6 +173,30 @@ const FAMILIES := {
 		"attack_range": 160.0, "cooldown": 2.6, "sprite_y": -23.0, "sprite_scale": 0.75, "hit_frame": 4, "shared_shot": "ice_shard",
 		"projectile_scale": 1.4, "projectile_hit_radius": 10.0, "projectile_speed": 210.0, "projectile_spread": [-0.2, 0.2],
 	},
+	"bubbleslime": {
+		"attack_range": 160.0, "cooldown": 2.3, "sprite_y": -19.0, "sprite_scale": 0.6, "hit_frame": 4, "shared_shot": "ice_shard",
+		"projectile_scale": 0.8, "projectile_hit_radius": 8.0, "projectile_speed": 200.0,
+	},
+	"bloodslime": {
+		"attack_range": 170.0, "cooldown": 2.4, "sprite_y": -21.0, "sprite_scale": 0.65, "hit_frame": 4, "shared_shot": "fireball",
+		"projectile_scale": 1.0, "projectile_hit_radius": 9.0, "projectile_speed": 220.0,
+	},
+	"knightslime": {
+		"attack_range": 42.0, "cooldown": 1.8, "sprite_y": -20.0, "sprite_scale": 0.62, "speed": 36,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"stonegolem": {
+		"attack_range": 46.0, "cooldown": 2.0, "sprite_y": -22.0, "sprite_scale": 0.68, "speed": 34,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"jackal": {
+		"attack_range": 40.0, "cooldown": 1.4, "sprite_y": -19.0, "sprite_scale": 0.58, "speed": 50,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
+	"shadowjackal": {
+		"attack_range": 42.0, "cooldown": 1.5, "sprite_y": -20.0, "sprite_scale": 0.63, "speed": 52,
+		"close_mode": "melee", "far_mode": "melee", "hit_frame": 4,
+	},
 }
 
 ## The families that shoot arrows.

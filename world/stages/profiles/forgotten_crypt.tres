@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = "forgotten_crypt"
 title = "Cripta Esquecida"
 description = "Esqueletos de elite, soldados esqueleto, espíritos e slimes sombrios; o Rei Ossário surge depois."
-enemy_profile_ids = PackedStringArray("skeleton", "skeletonelite", "skeletonsoldier", "darksprite", "darkslime", "darkfiresprite")
+enemy_profile_ids = PackedStringArray("skeleton", "skeletonelite", "skeletonsoldier", "darksprite", "darkslime", "darkfiresprite", "bloodslime", "shadowjackal")

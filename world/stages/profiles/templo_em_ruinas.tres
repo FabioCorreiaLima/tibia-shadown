@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = "templo_em_ruinas"
 title = "Templo em Ruínas"
 description = "O culto do templo, seus magos mortos-vivos e chamas sombrias."
-enemy_profile_ids = PackedStringArray("cultist", "cursedcultist", "skeletonmage", "darkmage", "darksprite", "darkfiresprite")
+enemy_profile_ids = PackedStringArray("cultist", "cursedcultist", "skeletonmage", "darkmage", "darksprite", "darkfiresprite", "shadowjackal", "stonegolem")
