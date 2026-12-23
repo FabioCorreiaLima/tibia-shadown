@@ -103,9 +103,9 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	var corpse_found := false
-	for child in holder.get_children():
-		if child is AnimatedSprite2D and str((child as AnimatedSprite2D).animation).begins_with("death"):
-			corpse_found = true
+	for corpse in holder.get_children():
+		if corpse is Corpse:
+			corpse_found = str((corpse.get_child(0) as AnimatedSprite2D).animation).begins_with("death")
 	_check(corpse_found, "boss leaves a body that plays its death")
 
 	# Townspeople.

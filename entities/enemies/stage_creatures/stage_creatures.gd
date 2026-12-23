@@ -98,12 +98,15 @@ static func trimmed(texture: Texture2D) -> Texture2D:
 
 
 static func _from_roster(entry: Dictionary, balance: StageBalance) -> Dictionary:
+	var frames := frames_for(str(entry.get("family", "")))
+	var small := bool(entry.get("small", false))
+	var size := EnemyAttackProfile.for_family(str(entry.get("family", "")), small).size
 	return {
 		"id": str(entry.get("id", "")),
 		"name": str(entry.get("name", "")),
 		"health": balance.health_of(entry),
-		"picture": picture(frames_for(str(entry.get("family", ""))), bool(entry.get("small", false))),
-		"scale": EnemyAttackProfile.for_family(str(entry.get("family", "")), false).sprite_scale,
+		"picture": picture(frames, small),
+		"scale": EnemyFigure.of(frames, "smallidledown" if small else "idledown", size).scale,
 	}
 
 
@@ -118,7 +121,7 @@ static func _from_scene(entry: Dictionary) -> Dictionary:
 		var sprite := enemy.get_node("Visuals/Texture") as Sprite2D
 		still = _first_frame(sprite.texture, sprite.texture.get_size() / Vector2(sprite.hframes, sprite.vframes))
 	enemy.free()
-	return {"id": entry["id"], "name": entry["name"], "health": health, "picture": still, "scale": 1.0}
+	return {"id": entry["id"], "name": entry["name"], "health": health, "picture": still, "scale": WalkingEnemy.DRAWN_SCALE}
 
 
 static func _first_frame(strip: Texture2D, frame_size: Vector2) -> Texture2D:

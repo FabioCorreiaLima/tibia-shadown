@@ -39,8 +39,6 @@ var _imported_small := false
 var _facing_direction := "down"
 ## Colour of the monster's attacks; its own art is already coloured.
 var _imported_tint := Color.WHITE
-var _imported_visual_scale := 1.0
-var _imported_sprite_y := -25.0
 ## Reach, cooldown, attack kind and projectile of this monster family.
 var _profile := EnemyAttackProfile.for_family("", false)
 var _attack_cooldown_remaining := 0.0
@@ -67,17 +65,21 @@ func _ready() -> void:
 	vial_drop_component.drop_percent = drop_percent
 
 	if imported_sprite_frames != null:
-		visuals.scale = Vector2.ONE * _imported_visual_scale
-		sprite.sprite_frames = imported_sprite_frames
-		sprite.position.y = _imported_sprite_y
-		var idle_animation := "smallidledown" if _imported_small else "idledown"
-		sprite.play(idle_animation)
+		_stand(imported_sprite_frames, "smallidledown" if _imported_small else "idledown", _profile.size)
 		_attack_cooldown_remaining = _profile.cooldown * 0.5
 	else:
-		sprite.sprite_frames = _get_sprite_frames()
-		sprite.play("walk")
+		_stand(_get_sprite_frames(), "idle", "small")
 	hurtbox_component.hit.connect(on_hit)
 	health_component.health_decreased.connect(on_health_decreased)
+
+## Shows the drawing in the size of its class, feet on the monster's position.
+func _stand(frames: SpriteFrames, standing: StringName, size: String) -> void:
+	var figure := EnemyFigure.of(frames, standing, size)
+	sprite.sprite_frames = frames
+	sprite.scale = Vector2.ONE * figure.scale
+	sprite.position.y = figure.sprite_y
+	($Visuals/ShadowComponent as Node2D).scale *= figure.bulk
+	sprite.play(standing)
 
 func _physics_process(delta: float) -> void:
 	if imported_sprite_frames != null:
@@ -127,8 +129,6 @@ func configure_imported_profile(profile: Dictionary, frames: SpriteFrames, balan
 	_attack_damage = balance.damage_of(profile)
 	_profile = EnemyAttackProfile.for_family(family, _imported_small)
 	max_speed = BOSS_SPEED if is_boss else _profile.speed
-	_imported_visual_scale = _profile.sprite_scale * (1.35 if is_boss else (0.7 if _imported_small else 1.0))
-	_imported_sprite_y = _profile.sprite_y
 	name = str(profile.get("name", "ImportedEnemy")).replace(" ", "")
 
 func _play_combat_animation() -> bool:

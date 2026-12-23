@@ -67,7 +67,8 @@ func _on_life_changed(_current: float, _maximum: float) -> void:
 
 func _on_defeated() -> void:
 	super._on_defeated()
-	_leave_corpse()
+	if character_sprite != null and get_parent() != null:
+		Corpse.leave(character_sprite, get_parent(), global_position)
 	if _bar != null:
 		_bar.queue_free()
 	boss_defeated.emit(self)
@@ -174,26 +175,6 @@ func _fit_hurtbox() -> void:
 func _refresh_bar() -> void:
 	if _bar != null:
 		_bar.show_life(current_health / maxf(base_max_health, 1.0))
-
-
-## The body stays behind for a moment and plays its death animation.
-func _leave_corpse() -> void:
-	var death := _anim_name("death")
-	if death == "":
-		return
-	var parent := get_parent()
-	if parent == null:
-		return
-	var corpse := AnimatedSprite2D.new()
-	corpse.sprite_frames = character_sprite.sprite_frames
-	corpse.flip_h = character_sprite.flip_h
-	corpse.modulate = character_sprite.modulate
-	corpse.scale = Vector2.ONE * (boss_data.sprite_scale if boss_data != null else 1.0)
-	corpse.position = character_sprite.position * corpse.scale
-	corpse.global_position = global_position + corpse.position
-	corpse.animation_finished.connect(corpse.queue_free)
-	parent.add_child.call_deferred(corpse)
-	corpse.play.call_deferred(death)
 
 
 func _update_boss_phase() -> void:
