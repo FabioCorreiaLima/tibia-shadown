@@ -8,7 +8,7 @@ import { canHaveQuality } from "../src/modules/inventory/item-quality.js";
 import { EXPERIENCE_RULES } from "../src/modules/stages/run-experience.js";
 import { InMemoryContentRepository } from "../src/modules/content/content.memory-repository.js";
 import type { ContentItem } from "../src/modules/content/content.repository.js";
-import type { RaidPay } from "../src/realtime/game-world.js";
+import type { RaidPay } from "../src/realtime/raid-hall.js";
 
 let app: FastifyInstance;
 afterEach(async () => app?.close());
