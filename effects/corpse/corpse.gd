@@ -17,7 +17,10 @@ var _falls_by_itself := true
 ## it stood.
 static func leave(source: Node2D, layer: Node, feet: Vector2) -> void:
 	var corpse := Corpse.new()
-	corpse._sprite = corpse._animated(source) if source is AnimatedSprite2D else corpse._still(source as Sprite2D)
+	if source is AnimatedSprite2D:
+		corpse._sprite = corpse._animated(source as AnimatedSprite2D)
+	else:
+		corpse._sprite = corpse._still(source as Sprite2D)
 	corpse._sprite.transform = Transform2D(0.0, -feet) * source.global_transform
 	corpse._sprite.modulate = source.modulate
 	corpse._sprite.texture_filter = source.texture_filter
