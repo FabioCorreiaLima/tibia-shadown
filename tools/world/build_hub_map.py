@@ -88,57 +88,63 @@ PLANTS = {
 }
 DUMMY = (2, 1)                  # the training dummy: drawn by the game, not a prop
 # name -> (colour, height of the light as a share of the drawing, flickers)
-LIGHTS = {"town_lamp": (GOLD, 0.58, True), "town_tent": (FIRE, 0.12, True), "town_chapel": (GOLD, 0.65, False)}
+LIGHTS = {"town_lamp": (GOLD, 0.58, True), "town_tent": (FIRE, 0.12, True), "town_wagon": (FIRE, 0.12, True),
+          "town_chapel": (GOLD, 0.45, False), "town_smithy": (FIRE, 0.25, True), "town_guild_hall": (GOLD, 0.3, False),
+          "town_shop": (GOLD, 0.3, False)}
 SWAY = {"town_banner": 0.03, "town_oak": 0.012, "town_round_tree": 0.018, "town_pine": 0.012, "town_maple": 0.018, "town_tall_grass": 0.06}
 
 PORTAL = (608, 204)
 SPAWN = (608, 690)
-SQUARE = (608, 540, 196, 142)   # centre and half sizes
-# Paved ways: from, to, half width.
-ROADS = [((608, 190), (608, 1070), 40), ((84, 544), (1132, 544), 40), ((120, 846), (1096, 846), 30),
-         ((170, 384), (170, 544), 20), ((372, 384), (372, 544), 20), ((820, 384), (820, 544), 20), ((1044, 384), (1044, 544), 20),
-         ((170, 800), (170, 846), 20), ((372, 800), (372, 846), 24), ((844, 800), (844, 846), 24), ((1044, 800), (1044, 846), 22)]
+SQUARE = (608, 556, 156, 116)   # centre and half sizes
+# Paved streets, as bent lines, with half their width; the paths of trodden earth too.
+STREETS = [([(608, 190), (592, 300), (612, 430)], 32), ([(608, 640), (640, 770), (598, 890), (610, 1080)], 30),
+           ([(500, 540), (400, 506), (270, 474), (170, 478)], 24), ([(712, 540), (830, 506), (970, 474), (1066, 492)], 24)]
+PATHS = [([(172, 384), (190, 478)], 26), ([(322, 404), (332, 480)], 28), ([(806, 254), (712, 276), (610, 280)], 22),
+         ([(820, 446), (838, 506)], 30), ([(972, 408), (976, 474)], 28),
+         ([(560, 660), (470, 736), (352, 764), (230, 700), (164, 656)], 24), ([(352, 764), (322, 880), (300, 1000)], 26),
+         ([(650, 690), (780, 728), (900, 746), (1000, 722)], 24), ([(890, 746), (850, 830), (852, 920)], 24),
+         ([(190, 1010), (420, 978)], 34), ([(322, 890), (470, 900), (600, 880)], 18)]
 TRAINING = (724, 912, 256, 104)
 DUMMIES = [(788, 974), (852, 984), (916, 974)]
 PLACES = [
-    ("town_alchemist", 170, 384), ("town_shop", 372, 384), ("town_smithy", 844, 384), ("town_mage_tower", 1044, 384),
-    ("town_hunter_lodge", 170, 800), ("town_bank", 372, 800), ("town_guild_hall", 844, 800), ("town_chapel", 1044, 800),
-    ("town_fountain", 608, 572), ("town_wagon", 210, 990), ("town_tent", 420, 990),
+    ("town_alchemist", 172, 380), ("town_shop", 322, 404), ("town_mage_tower", 806, 250), ("town_smithy", 820, 444),
+    ("town_guild_hall", 972, 408), ("town_hunter_lodge", 164, 650), ("town_bank", 352, 742), ("town_chapel", 1000, 716),
+    ("town_fountain", 608, 572), ("town_wagon", 214, 1000), ("town_tent", 396, 962),
     # the square
-    ("town_bench", 500, 456), ("town_bench", 716, 456), ("town_bench", 500, 654), ("town_bench", 716, 654),
-    ("town_lamp", 440, 486), ("town_lamp", 776, 486), ("town_lamp", 440, 612), ("town_lamp", 776, 612),
-    ("town_lamp", 550, 330), ("town_lamp", 666, 330), ("town_lamp", 550, 780), ("town_lamp", 666, 780),
-    ("town_banner", 508, 206), ("town_banner", 708, 206),
-    # along the western road: the market
-    ("town_fruit_stall", 270, 496), ("town_cloth_stall", 100, 496), ("town_barrels", 282, 384), ("town_crates", 462, 384),
-    ("town_sacks", 470, 408), ("town_wheelbarrow", 268, 420),
-    # along the eastern road: smithy and tower
-    ("town_weapon_rack", 936, 392), ("town_crates", 754, 384), ("town_well", 940, 490), ("town_sign", 772, 660),
-    # the southern lane
-    ("town_target", 268, 800), ("town_barrels", 466, 800), ("town_banner", 756, 800), ("town_barrels", 936, 800),
-    ("town_sign", 556, 884), ("town_lamp", 90, 822), ("town_lamp", 1122, 812),
+    ("town_bench", 486, 600), ("town_bench", 742, 616), ("town_well", 716, 428), ("town_sign", 566, 712),
+    ("town_lamp", 520, 462), ("town_lamp", 700, 652), ("town_lamp", 556, 322), ("town_lamp", 450, 566), ("town_lamp", 682, 806),
+    ("town_banner", 508, 206), ("town_banner", 708, 206), ("town_crates", 742, 208), ("town_barrels", 470, 214),
+    # the market street
+    ("town_fruit_stall", 408, 566), ("town_cloth_stall", 352, 550), ("town_barrels", 414, 404), ("town_crates", 424, 430),
+    ("town_sacks", 292, 548), ("town_wheelbarrow", 118, 444), ("town_barrels", 98, 392), ("town_lamp", 252, 446),
+    # the smithy and the guild
+    ("town_weapon_rack", 744, 466), ("town_crates", 896, 450), ("town_barrels", 1068, 412), ("town_banner", 1050, 430),
+    ("town_sacks", 1096, 430), ("town_lamp", 906, 540),
+    # behind the bank
+    ("town_barrels", 446, 744), ("town_crates", 262, 742), ("town_target", 94, 690), ("town_stump", 262, 640), ("town_lamp", 452, 800),
+    # the chapel and its graves
+    ("gravestone", 1094, 620), ("gravestone_cross", 1124, 634), ("undead_grave", 1096, 662), ("gravestone_cross", 1088, 704),
+    ("gravestone", 1122, 682), ("undead_grave_b", 1118, 724), ("town_fence", 1088, 752), ("town_lamp", 912, 706), ("town_maple", 1104, 584),
     # camps and training ground
-    ("town_crates", 310, 1000), ("town_sacks", 500, 992),
-    ("town_fence", 750, 914), ("town_fence", 801, 914), ("town_fence", 852, 914), ("town_fence", 903, 914), ("town_fence", 954, 914),
+    ("town_crates", 314, 1026), ("town_sacks", 484, 978), ("town_barrels", 116, 1016),
+    ("town_fence", 750, 914), ("town_fence", 801, 914), ("town_fence", 903, 914), ("town_fence", 954, 914),
     ("town_weapon_rack", 1016, 940), ("town_target", 1016, 990), ("town_banner", 712, 928),
     # the southern gate
-    ("town_palisade", 520, 1066), ("town_palisade", 480, 1066), ("town_palisade", 696, 1066), ("town_palisade", 736, 1066),
-    # gardens
-    ("town_blue_flowers", 522, 384), ("town_yellow_flowers", 1118, 392), ("town_yellow_flowers", 312, 820), ("town_blue_flowers", 972, 818),
-    ("town_hedge", 520, 272), ("town_hedge", 696, 272), ("town_hedge", 520, 730), ("town_hedge", 696, 730),
-    ("town_oak", 270, 214), ("town_maple", 400, 190), ("town_round_tree", 130, 206), ("town_maple", 824, 196), ("town_oak", 948, 224),
-    ("town_round_tree", 1080, 200), ("town_pine", 176, 186), ("town_pine", 1030, 176),
-    ("town_round_tree", 276, 636), ("town_maple", 944, 652), ("town_oak", 940, 338), ("town_round_tree", 268, 330),
-    ("town_rock", 350, 236), ("town_stump", 772, 246), ("town_berry_bush", 212, 250), ("town_bush", 884, 252), ("town_berry_bush", 1112, 246),
-    ("town_rock", 1112, 660), ("town_berry_bush", 112, 640), ("town_stump", 400, 632), ("town_bush", 830, 636),
-    ("town_oak", 1096, 1010), ("town_stump", 1064, 1046), ("town_rock", 330, 1060), ("town_bush", 124, 1042),
+    ("town_lamp", 556, 1050), ("town_lamp", 666, 1050),
+    # what grew where nobody walks
+    ("town_oak", 262, 226), ("town_pine", 122, 214), ("town_pine", 414, 238), ("town_pine", 380, 172), ("town_oak", 966, 236),
+    ("town_pine", 1092, 246), ("town_pine", 1052, 180), ("town_oak", 470, 366), ("town_pine", 108, 836), ("town_oak", 206, 846),
+    ("town_oak", 1090, 872), ("town_pine", 1112, 1030), ("town_oak", 486, 866), ("town_pine", 754, 846), ("town_oak", 852, 640),
+    ("town_rock", 330, 246), ("town_stump", 904, 262), ("town_rock", 690, 352), ("town_bush", 460, 300), ("town_rock", 782, 610),
+    ("town_bush", 930, 596), ("town_tall_grass", 520, 380), ("town_tall_grass", 246, 610), ("town_tall_grass", 1010, 860),
+    ("town_rock", 984, 836), ("town_tall_grass", 480, 1040), ("town_stump", 742, 1050), ("town_bush", 836, 1052), ("town_tall_grass", 700, 740),
 ]
-WOODS = ["town_oak", "town_round_tree", "town_round_tree", "town_pine", "town_pine", "town_maple"]
-UNDERGROWTH = ["town_bush", "town_berry_bush", "town_tall_grass", "town_tall_grass", "town_rock"]
+WOODS = ["town_oak", "town_oak", "town_pine", "town_pine", "town_pine", "town_maple"]
+UNDERGROWTH = ["town_bush", "town_stump", "town_tall_grass", "town_tall_grass", "town_rock"]
 # Who stands where, before saying the words of TOWNSPEOPLE.
-SPOTS = {"merchant": (404, 402), "smith": (868, 404), "banker": (410, 816), "mage": (1076, 402), "quest": (884, 818),
-         "guard": (536, 224), "hunter": (206, 818), "alchemist": (206, 402), "traveler": (250, 1014), "priest": (1072, 818),
-         "adventurer": (384, 1016)}
+SPOTS = {"merchant": (356, 424), "smith": (848, 466), "banker": (392, 760), "mage": (838, 268), "quest": (1010, 426),
+         "guard": (536, 224), "hunter": (200, 670), "alchemist": (208, 400), "traveler": (254, 1024), "priest": (1034, 734),
+         "adventurer": (430, 984)}
 TOWNSPEOPLE = [
     {"id": "merchant", "name": "Mercador Bruno", "role": "shop", "merchant": "general",
      "greeting": "Bem-vindo! Poções, cordas, anéis e amuletos. Quer dar uma olhada?"},
@@ -185,28 +191,45 @@ TOWNSPEOPLE = [
 ]
 
 
-def even(f, points, half):
-    """Below 0 on a way of this half width."""
-    (x0, y0), (x1, y1) = points
+def ways(f, lines):
+    """Below 0 on any of these bent ways."""
+    return np.minimum.reduce([stretch(f, start, end, half) for points, half in lines for start, end in zip(points, points[1:])])
+
+
+def stretch(f, start, end, half):
+    (x0, y0), (x1, y1) = start, end
     long = max((x1 - x0) ** 2 + (y1 - y0) ** 2, 1)
     at = np.clip(((f.xs - x0) * (x1 - x0) + (f.ys - y0) * (y1 - y0)) / long, 0, 1)
     return np.hypot(f.xs - x0 - at * (x1 - x0), f.ys - y0 - at * (y1 - y0)) - half
 
 
+def aged(art, fire=True):
+    """The pictures came in toy colours. This town is old and seldom sees the sun:
+    duller and darker, and only what burns keeps its colour."""
+    px = np.array(art.convert("RGBA")).astype(float)
+    rgb = px[..., :3]
+    grey = (rgb @ (0.3, 0.59, 0.11))[..., None]
+    burns = (rgb[..., 0] > 225) & (rgb[..., 1] > 110) & (rgb[..., 2] < 110)
+    dull = ((grey + (rgb - grey) * 0.52) / 255) ** 1.18 * 255 * (0.86, 0.84, 0.86)
+    px[..., :3] = np.where(burns[..., None] & fire, rgb, dull).clip(0, 255)
+    return Image.fromarray(px.astype(np.uint8))
+
+
 def meadow(texture):
-    """The picture's grass is brighter than anyone who walks on it: calmer."""
+    """Grass that nobody waters; its flowers are gone."""
     px = np.array(texture).astype(float)
     grey = px.mean(axis=2, keepdims=True)
     green = (px[..., 1] > px[..., 0]) & (px[..., 0] < 170)
-    calm = grey + (px - grey) * 0.62
-    calm = calm.mean(axis=(0, 1)) + (calm - calm.mean(axis=(0, 1))) * 0.7
-    return np.where(green[..., None], calm * (0.86, 0.84, 0.96), px * 0.9).clip(0, 255).astype(np.uint8)
+    middle = px[green].mean(axis=0)
+    calm = np.where(green[..., None], middle + (px - middle) * 0.6, middle)
+    grey = calm.mean(axis=2, keepdims=True)
+    return ((grey + (calm - grey) * 0.42) * (0.84, 0.74, 0.8)).clip(0, 255).astype(np.uint8)
 
 
 def earth(f):
     """Trodden earth, in four browns."""
     tone = f.noise(40, 4) + f.np.normal(0, 0.16, (H, W))
-    browns = np.array([(112, 82, 52), (124, 92, 58), (136, 102, 66), (148, 113, 74)], np.uint8)
+    browns = np.array([(74, 62, 50), (82, 69, 55), (90, 76, 60), (99, 84, 67)], np.uint8)
     return browns[np.clip((tone * 2.2 + 2).astype(int), 0, 3)]
 
 
@@ -219,16 +242,17 @@ def ground(folder):
         return art.crop((2, 2, art.width - 2, art.height - 2))
     rough = f.noise(34, 3) * 13
     cx, cy, rx, ry = SQUARE
-    paved = np.hypot((f.xs - cx) / rx, (f.ys - cy) / ry) * ry - ry
-    for start, end, half in ROADS:
-        paved = np.minimum(paved, even(f, (start, end), half))
-    stone = paved + rough < 0
+    square = np.hypot((f.xs - cx) / rx, (f.ys - cy) / ry) * ry - ry
+    paved = np.minimum(square, ways(f, STREETS)) + rough * 1.3
     x, y, wide, high = TRAINING
-    away = np.hypot(np.maximum(np.abs(f.xs - x - wide / 2) - wide / 2 + 14, 0), np.maximum(np.abs(f.ys - y - high / 2) - high / 2 + 14, 0))
-    dirt = (away - 14 + rough * 0.7 < 0) & ~stone
+    yard = np.hypot(np.maximum(np.abs(f.xs - x - wide / 2) - wide / 2 + 14, 0), np.maximum(np.abs(f.ys - y - high / 2) - high / 2 + 14, 0)) - 14
+    # Stones sank here and there, and people walk beside the street as well.
+    worn = f.noise(26, 2)
+    stone = (paved < 0) & ~((worn > 0.62) & (paved > -26))
+    dirt = (np.minimum(np.minimum(paved - 26, yard), ways(f, PATHS) + rough) + f.noise(18, 2) * 9 < 0) & ~stone
     f.px[:] = quilt(meadow(texture("grass", 5)), f.rng, W, H)
-    f.lay(dirt, earth(f), (72, 78, 34))
-    f.lay(stone, quilt(np.array(texture("stone", 5)), f.rng, W, H), (66, 62, 40))
+    f.lay(dirt, earth(f), (52, 50, 34))
+    f.lay(stone, quilt(np.array(aged(texture("stone", 5)).convert("RGB")), f.rng, W, H), (44, 40, 34))
     near = painted.grow(stone, 3) & ~stone            # the grass is lower beside the stones
     f.px[near] = f.px[near] * 0.8
     return f
@@ -290,12 +314,13 @@ def make_props(folder):
     drawn += [(name, trees[row][column], foot) for name, (row, column, foot) in TREES.items()]
     drawn += [(name, plants[row][column], foot) for name, (row, column, foot) in PLANTS.items()]
     for name, art, foot in drawn:
+        art = aged(art, name not in TREES)
         art.save(os.path.join(prefabs.ART, name + ".png"), optimize=True)
         catalog[name] = {**prefabs.write_scene(name, art.width, art.height, foot), "source": "Fabio"}
-    objects[DUMMY[0]][DUMMY[1]].save(os.path.join(TOWN, "art", "training_dummy.png"), optimize=True)
+    aged(objects[DUMMY[0]][DUMMY[1]]).save(os.path.join(TOWN, "art", "training_dummy.png"), optimize=True)
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(catalog, fh, indent=1, sort_keys=True)
-    return catalog, pictures["places"][0][0]
+    return catalog, aged(pictures["places"][0][0])
 
 
 def woods(f):

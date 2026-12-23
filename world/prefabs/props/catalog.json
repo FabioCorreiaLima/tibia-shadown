@@ -2752,6 +2752,11 @@
   "source": "Fabio"
  },
  "town_guild_hall": {
+  "light": [
+   1.0,
+   0.78,
+   0.4
+  ],
   "size": [
    146,
    141
@@ -2905,6 +2910,11 @@
   "source": "Fabio"
  },
  "town_shop": {
+  "light": [
+   1.0,
+   0.78,
+   0.4
+  ],
   "size": [
    150,
    147
@@ -2929,6 +2939,11 @@
   "source": "Fabio"
  },
  "town_smithy": {
+  "light": [
+   1.0,
+   0.6,
+   0.25
+  ],
   "size": [
    142,
    143
@@ -2991,6 +3006,11 @@
   "source": "Fabio"
  },
  "town_wagon": {
+  "light": [
+   1.0,
+   0.6,
+   0.25
+  ],
   "size": [
    151,
    134

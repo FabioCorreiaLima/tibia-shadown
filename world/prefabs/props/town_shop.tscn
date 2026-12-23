@@ -8,6 +8,9 @@ size = Vector2(136, 84)
 
 [node name="TownShop" type="Node2D"]
 script = ExtResource("1_script")
+light_color = Color(1.0, 0.78, 0.4, 1)
+light_height = 44.1
+light_size = 1.40
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture_filter = 1
