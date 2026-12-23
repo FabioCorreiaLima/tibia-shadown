@@ -4,7 +4,7 @@ from PIL import Image
 
 from puppet_mobs.dragons import Dragon
 from puppet_mobs.mages import Mage
-from puppet_mobs.mob import Axeman
+from puppet_mobs.mob import Axeman, with_feet
 
 
 class FrostBear(Axeman):
@@ -14,16 +14,12 @@ class FrostBear(Axeman):
     MIDDLE = {"down": 39.0, "right": 35.0, "up": 36.0}
     ATTACK_MIDDLE = (36.0, 30.0, 30.0, 34.0)
     ATTACK = (0, 0, 0, 2, 1, 1, 3, 3)
-    FEET = (20, 57, 11, 2)  # left, right and top of the feet, and how far the second drawing is
 
-    @classmethod
-    def repaired(cls, front, side, back, attack):
+    @staticmethod
+    def repaired(front, side, back, attack):
         # The axe changes hands from one drawing to the next: every step keeps
         # the axe of the first and takes only the feet of the second.
-        left, right, top, off = cls.FEET
-        step = front[0].copy()
-        feet = front[1].crop((left + off, front[1].height - top, right + off, front[1].height))
-        step.paste(feet, (left, step.height - top))
+        step = with_feet(front[0], front[1], (20, 57, 11, 2))
         return [front[0], step, front[0], front[2]], side, [back[0], back[1], back[0], back[2]], attack
 
 

@@ -34,6 +34,15 @@ def step_between(first, other, reach=8):
     return min(slides, key=lambda d: (np.abs(still - on_page(other, *d)).sum(), abs(d[0]) + abs(d[1])))
 
 
+def with_feet(image, other, box):
+    """`image` with the feet of `other`. The box is the left, the right and the
+    top of the feet in `image`, and how far to the right `other` has them."""
+    left, right, top, off = box
+    step = image.copy()
+    step.paste(other.crop((left + off, other.height - top, right + off, other.height)), (left, step.height - top))
+    return step
+
+
 class Mob:
     """A subclass draws each frame in idle, walk, attack and hit. They get the
     side ("down", "right" or "up"; left is right in the mirror) and where in the

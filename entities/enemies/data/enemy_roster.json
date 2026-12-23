@@ -1,5 +1,18 @@
 [
   {
+    "id": "abyssdemon",
+    "name": "Demônio do Abismo",
+    "family": "abyssdemon",
+    "element": 1,
+    "tint": "#FFFFFF",
+    "max_hp": 2600,
+    "projectile_damage": 56,
+    "xp_reward": 960,
+    "small": false,
+    "boss": false,
+    "weight": 4
+  },
+  {
     "id": "bonedragon",
     "name": "Dragão de Ossos",
     "family": "bonedragon",
@@ -157,6 +170,42 @@
     "boss": false
   },
   {
+    "id": "dwarfgeomancer",
+    "name": "Anão Geomante",
+    "family": "dwarfgeomancer",
+    "element": 5,
+    "tint": "#FFFFFF",
+    "max_hp": 800,
+    "projectile_damage": 31,
+    "xp_reward": 300,
+    "small": false,
+    "boss": false
+  },
+  {
+    "id": "dwarfsoldier",
+    "name": "Anão Soldado",
+    "family": "dwarfsoldier",
+    "element": 5,
+    "tint": "#FFFFFF",
+    "max_hp": 900,
+    "projectile_damage": 30,
+    "xp_reward": 330,
+    "small": false,
+    "boss": false
+  },
+  {
+    "id": "dwarfwarrior",
+    "name": "Anão Guerreiro",
+    "family": "dwarfwarrior",
+    "element": 5,
+    "tint": "#FFFFFF",
+    "max_hp": 1000,
+    "projectile_damage": 32,
+    "xp_reward": 370,
+    "small": false,
+    "boss": false
+  },
+  {
     "id": "earthboss",
     "name": "Olho Coroado da Terra",
     "family": "bossenemy",
@@ -301,6 +350,18 @@
     "boss": false
   },
   {
+    "id": "forgedwarf",
+    "name": "Anão da Forja",
+    "family": "forgedwarf",
+    "element": 6,
+    "tint": "#FFFFFF",
+    "max_hp": 1800,
+    "projectile_damage": 46,
+    "xp_reward": 660,
+    "small": false,
+    "boss": false
+  },
+  {
     "id": "frostbear",
     "name": "Urso Guerreiro Polar",
     "family": "frostbear",
@@ -432,6 +493,19 @@
     "xp_reward": 125,
     "small": false,
     "boss": false
+  },
+  {
+    "id": "lavabehemoth",
+    "name": "Behemoth de Lava",
+    "family": "lavabehemoth",
+    "element": 6,
+    "tint": "#FFFFFF",
+    "max_hp": 2600,
+    "projectile_damage": 52,
+    "xp_reward": 960,
+    "small": false,
+    "boss": false,
+    "weight": 4
   },
   {
     "id": "lich",

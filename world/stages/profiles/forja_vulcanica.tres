@@ -6,5 +6,5 @@
 script = ExtResource("1")
 id = "forja_vulcanica"
 title = "Forja Vulcânica"
-description = "Orcs, espíritos e magos de fogo, slimes grandes da terra e esqueletos de elite."
-enemy_profile_ids = PackedStringArray("firesprite", "firebushmage", "earthfiresprite", "earthslimelarge", "skeletonelite", "fireorcknight", "fireorcshaman")
+description = "Orcs e anões da forja, o behemoth de lava, espíritos e magos de fogo, slimes grandes da terra e esqueletos de elite."
+enemy_profile_ids = PackedStringArray("firesprite", "firebushmage", "earthfiresprite", "earthslimelarge", "skeletonelite", "fireorcknight", "fireorcshaman", "forgedwarf", "lavabehemoth")
