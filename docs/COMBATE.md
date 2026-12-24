@@ -13,6 +13,31 @@
 
 Contas em `core/combat/damage_calculator.gd` e `autoload/player_inventory.gd`.
 
+## O que aparece na tela
+
+- Todo golpe mostra o dano sobre o inimigo, na cor do elemento. No personagem, `-` vermelho é vida perdida e `+` verde é vida recuperada.
+- A barra de vida do personagem e a do chefe vão do verde ao amarelo e ao vermelho.
+- As **Estatísticas** (na pausa e no fim da caçada) somam o dano de cada magia, os abates e quem mais feriu. São só para o jogador ver: o pagamento é conta do servidor. Quem conta é `world/arena/hunt_statistics/hunt_statistics.gd`.
+
+## Magias na fase
+
+Toda fase começa só com o golpe da arma. A barra azul enche com o que os monstros soltam; cheia, abre a escolha e sobe o nível da partida.
+
+- **Ataque:** 4 espaços (5 com o talento Grimório Ampliado).
+- **Suporte:** 2 espaços, iguais para todas as vocações. Só aparece depois da primeira magia de ataque.
+
+| Suporte | No começo | Com 5 estrelas |
+|---|---|---|
+| Exura Ico, San, Vita, Sio | 4 a 6% da vida a cada 4 a 6 s | 50% mais cura, 1 s a menos de recarga |
+| Exura Med Ico, Gran San, Gran Mas Res, Utura Sio | 10 a 12% da vida a cada 10 a 12 s | 50% mais cura, 2 s a menos de recarga |
+| Utito, Utamo, Utori | Dano, defesa ou velocidade por 7 a 10 s | 40% mais forte, 1 s a mais e 2 s a menos de recarga |
+
+Toda cura vale 1% da vida por segundo de recarga, para nenhuma vocação se curar mais que as outras. Ela sai sozinha com a vida abaixo de 70%; o reforço, com um inimigo perto. Os números estão em `abilities/spells/<vocação>/` e as contas em `abilities/base/stage_spell_book.gd`.
+
+## Corações
+
+Você entra na fase com 2 corações. Ao cair, perde um e volta na hora com a vida cheia, com os monstros de perto derrubados. Sem corações, ainda pode voltar uma vez pagando gemas. O código está em `world/arena/stage_lives/stage_lives.gd`.
+
 ## Elementos
 
 Físico, fogo, energia, gelo, terra, luz e morte.

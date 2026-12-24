@@ -1,6 +1,6 @@
 extends CanvasLayer
-## Shown in the middle of the screen when the player falls in a stage. A
-## countdown runs while the game is paused; the player can pay gems to get
+## Shown in the middle of the screen when the player falls in a stage
+## with no heart left (see StageLives). A countdown runs while the game is paused; the player can pay gems to get
 ## back up once per stage or give up, and when the count ends the stage is
 ## lost. The server takes the gems; this window only asks and shows the answer.
 
@@ -38,7 +38,7 @@ func _ready() -> void:
 	content.add_child(_build_buttons())
 	content.add_child(_build_wallet())
 	content.add_child(_build_message())
-	content.add_child(PixelUI.make_label("Você pode reviver uma vez por fase.", 12, PixelUI.MUTED_TEXT, true))
+	content.add_child(PixelUI.make_label("Com gemas, só uma vez por fase.", 12, PixelUI.MUTED_TEXT, true))
 	_refresh_wallet()
 
 

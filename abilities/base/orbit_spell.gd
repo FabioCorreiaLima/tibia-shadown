@@ -114,7 +114,7 @@ func _hit_inside() -> void:
 		if center.distance_to(enemy.global_position) > reach:
 			continue
 		if enemy.has_method("take_damage"):
-			enemy.call("take_damage", spell.damage * caster.damage_multiplier, spell.element)
+			caster.damage_dealt.emit(spell.spell_name, enemy.call("take_damage", spell.damage * caster.damage_multiplier, spell.element))
 			if _look.has("hit"):
 				SpellVisuals.play(get_tree().current_scene, _look, _look["hit"], enemy.global_position + Vector2(0, -10))
 

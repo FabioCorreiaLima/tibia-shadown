@@ -248,7 +248,10 @@ func _apply_to_target(entity: Node2D) -> void:
 		if spell_data.cast_type == SpellData.CastType.TARGET:
 			SpellVisuals.land(get_parent(), _look, entity.global_position + CHEST, 0.12)
 	if spell_data.damage > 0.0 and entity.has_method("take_damage"):
-		entity.call("take_damage", spell_data.damage * caster.damage_multiplier, spell_data.element)
+		var lost: float = entity.call("take_damage", spell_data.damage * caster.damage_multiplier, spell_data.element)
+		caster.damage_dealt.emit(spell_data.spell_name, lost)
+		if entity is EntityBase:
+			(entity as EntityBase).damage_taken.emit(caster.title(), spell_data.element, lost)
 		SpellVisuals.mark(entity, _look)
 		if spell_data.cast_type != SpellData.CastType.CHAIN:
 			CombatSfx.play(self, CombatSfx.impact_sound(spell_data), entity.global_position, _sound_offset())

@@ -15,6 +15,32 @@ func _check(ok: bool, what: String) -> void:
 func _initialize() -> void:
 	_run.call_deferred()
 
+## Heals and buffs have slots of their own and are cast by themselves.
+func _check_support(book, learn: Array) -> void:
+	_check(learn.any(func(o): return o.spell.is_support()), "support is offered after the first attack")
+	var heal: SpellData = load("res://abilities/spells/knight/exura_ico.tres")
+	var buff: SpellData = load("res://abilities/spells/knight/utamo_tempo.tres")
+	var player = book.player
+	var life: float = player.health_component.max_health
+	_check(is_equal_approx(book.improved_copy(heal, {"stars": 1}).heal_amount, life * heal.heal_share), "the heal is a share of the whole life")
+	_check(is_equal_approx(book.improved_copy(heal, {"stars": 5}).heal_amount, life * heal.heal_share * 1.5), "stars make the heal bigger")
+	var top: SpellData = book.improved_copy(buff, {"stars": 5})
+	_check(is_equal_approx(top.defense_buff, buff.defense_buff * 1.4) and is_equal_approx(top.speed_buff_multiplier, buff.speed_buff_multiplier),
+		"stars make the buff stronger, not what it takes")
+	_check(is_equal_approx(top.duration, buff.duration + 1.0), "a star makes the buff longer")
+	book.learn(heal)
+	paused = false
+	player.health_component.current_health = life * 0.9
+	await create_timer(0.4).timeout
+	_check(book.cooldown_seconds(heal.spell_name) == 0.0, "no heal with plenty of life")
+	player.health_component.current_health = life * 0.3
+	await create_timer(0.4).timeout
+	_check(book.cooldown_seconds(heal.spell_name) > 0.0, "low life casts the heal by itself")
+	book.learn(buff)
+	_check(book.spell_offers().all(func(o): return o.kind != SpellUpgrade.Kind.LEARN or not o.spell.is_support()), "no third support spell")
+	_check(book.spell_offers().any(func(o): return o.kind == SpellUpgrade.Kind.LEARN), "support takes no attack slot")
+
+
 func _run() -> void:
 	await process_frame
 	var tree_script = load("res://abilities/talents/talent_tree.gd")
@@ -38,7 +64,7 @@ func _run() -> void:
 	await create_timer(3.0).timeout
 	_check(book.caster.spells.is_empty() and current_scene.get_children().all(func(c): return not c is SpellEffect), "no spell comes out before the first choice")
 	book.learn(load("res://abilities/spells/knight/exori_hur.tres"))
-	_check(book.slot_count() == 4, "four spell slots")
+	_check(book.slot_count(false) == 4 and book.slot_count(true) == 2, "four attack slots and two of support")
 	_check(um.MAX_CHARGES == 38, "bar fills up to 38 times")
 	# Always three cards: with no spells to offer, potions/vigor/speed fill in.
 	var saved_book = um.spell_book
@@ -58,7 +84,7 @@ func _run() -> void:
 	_check(um.charges_used == 1, "full bar opens a choice")
 	_check(paused, "choice pauses the stage")
 	var offers: Array = book.spell_offers()
-	# Only the list's spells (with stars) in a stage: no heals, buffs or old upgrades.
+	# Only the list's spells (with stars) in a stage: no old upgrades.
 	_check(book.vocation_spells().all(func(s): return s.has_stars()), "stage spells all come from the list")
 	_check(um.pick_upgrades().all(func(u): return u is SpellUpgrade and u.spell.has_stars()), "choices are only spells of the list")
 	var cam: Camera2D = current_scene.get_viewport().get_camera_2d()
@@ -67,7 +93,7 @@ func _run() -> void:
 	var stars = offers.filter(func(o): return o.kind == SpellUpgrade.Kind.STAR)
 	_check(learn.size() > 0, "offers a new spell")
 	# Exori Hur follows the list's stars: +1 shot, +10% speed, +20% speed and damage, +1 shot.
-	_check(book.learned_spells().size() == 1 and book.learned_spells()[0].spell_name == first, "the choice shows the learned spell in a slot")
+	_check(book.learned_spells(false).size() == 1 and book.learned_spells(false)[0].spell_name == first, "the choice shows the learned spell in a slot")
 	_check(stars.size() == 1 and offers.filter(func(o): return o.kind == SpellUpgrade.Kind.DAMAGE).is_empty(),
 		"a spell with stars offers only its next star")
 	_check(stars.size() == 1 and stars[0].description.begins_with("+1 disparo adicional") and stars[0].stars_now == 1 and stars[0].stars_next == 2, "star 2 shows the list's text and the star flow")
@@ -94,6 +120,7 @@ func _run() -> void:
 	_check(is_equal_approx(amp_top.damage, amp.damage * 1.45), "Exori Amp Kor: +15% and +30% damage")
 	var flam: SpellData = load("res://abilities/spells/sorcerer/exevo_gran_mas_flam.tres")
 	_check(is_equal_approx(book.improved_copy(flam, {"stars": 5}).damage, flam.damage * 1.5), "Exevo Gran Mas Flam: +5+10+15+20%")
+	await _check_support(book, learn)
 	# the extra shots leave the caster as separate effects
 	var effects_before := current_scene.get_children().filter(func(c): return c is SpellEffect).size()
 	var shot: SpellData = book._copies[first]
@@ -109,8 +136,8 @@ func _run() -> void:
 	book._refresh(first)
 	_check(wait > 0.0 and is_equal_approx(book.cooldown_seconds(first), wait), "a better copy of the spell keeps the wait")
 	enemy.queue_free()
-	book.apply_upgrade(learn[0])
-	_check(book.order.size() == 2, "learned a second spell")
+	book.apply_upgrade(learn.filter(func(o): return not o.spell.is_support())[0])
+	_check(book.learned_spells(false).size() == 2, "learned a second attack")
 	print("spells: ", book.order, " ranks ", book.order.map(func(k): return book.rank(k)))
 	# close the choice and check the top bar and the revive flow
 	for c in um.get_children():
@@ -122,7 +149,7 @@ func _run() -> void:
 	var hud := current_scene.get_node_or_null("GameHUD")
 	_check(hud != null, "stage has the HUD")
 	var bar: Node = hud.find_child("SpellBar", true, false) if hud != null else null
-	_check(bar != null and bar.get_child_count() == 2, "spell icons sit in the top panel")
+	_check(bar != null and bar.get_child_count() == book.order.size(), "spell icons sit in the top panel")
 	var player = current_scene.get_node("%Player")
 	var health = player.health_component
 	# A vida tem uma fonte só: o jogador lê e escreve no HealthComponent.
@@ -139,19 +166,30 @@ func _run() -> void:
 		hunt.increment_experience(1.0)
 	_check(hunt.current_level > 1 and saves.get_class_stat("knight", "level", 1) == level_before, "the vials of a hunt don't change the level of the character")
 	paused = false
+	var lives = current_scene.get_node("StageLives")
+	for left in [1, 0]:
+		health.damage(health.current_health + 10.0)
+		await process_frame
+		await process_frame
+		_check(not paused and health.current_health == health.max_health, "a heart brings the player back at once")
+		_check(lives.hearts == left and hud.find_child("Hearts", true, false).get_children().filter(func(h): return not h.is_queued_for_deletion()).size() == left, "a fall takes a heart")
 	health.damage(health.current_health + 10.0)
 	await process_frame
 	var popup: Node = null
-	for c in current_scene.get_children():
+	for c in lives.get_children():
 		if c.has_signal("revived"):
 			popup = c
-	_check(popup != null, "death shows the revive window")
+	_check(popup != null, "with no heart left, the revive window")
 	_check(paused, "revive window pauses the stage")
 	if popup != null:
 		popup.revived.emit()
 	await process_frame
 	_check(not paused, "revive resumes the stage")
 	_check(is_instance_valid(player) and health.current_health == health.max_health, "revive restores full life")
+	health.damage(health.current_health + 10.0)
+	await process_frame
+	await process_frame
+	_check(not is_instance_valid(player) and current_scene.find_children("*", "", true, false).any(func(n): return n.has_method("set_defeat")), "after the gems, a fall loses the stage")
 	if failures == 0:
 		print("STAGE_SPELLS_TEST_PASSED")
 	else:

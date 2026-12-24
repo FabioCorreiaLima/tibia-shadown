@@ -182,7 +182,7 @@ func _check_blow() -> void:
 	var animated: GDScript = load("res://entities/enemies/scenes/animated_enemy.gd")
 	var lost := func(element: int) -> float:
 		var before: float = player.health_component.current_health
-		animated.strike(player, 10.0, element)
+		animated.strike(player, 10.0, element, "Orc")
 		return before - player.health_component.current_health
 	var ice: float = lost.call(ICE)
 	var fire: float = lost.call(FIRE)

@@ -28,9 +28,11 @@ func _run() -> void:
 	_check("41" in texts.call(), "kills are counted: %s" % [texts.call()])
 
 	var charge: Node = get_first_node_in_group("stage_charge")
-	charge.charge_updated.emit(3.0, 12.0, 2, 38)
+	charge.charge_updated.emit(3.0, 12.0, 2)
 	var bar: ProgressBar = hud.find_child("ChargeBar", true, false)
-	_check(bar.value == 3.0 and bar.max_value == 12.0 and "Magias 2/38" in texts.call(), "the spell charge shows")
+	await create_timer(0.4).timeout
+	_check(bar.value == 3.0 and bar.max_value == 12.0, "the spell charge shows")
+	_check((bar.get_node("LevelLabel") as Label).text == "3", "the bar shows the level of the hunt")
 
 	var clock: Label = hud.find_child("TimeLabel", true, false)
 	await process_frame

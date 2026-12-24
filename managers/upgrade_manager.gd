@@ -14,7 +14,7 @@ const CHARGE_GROWTH_EVERY := 5
 ## How many times per stage the choice can be drawn again.
 const REROLLS_PER_STAGE := 4
 ## Choices that complete the three cards when there aren't enough spells to
-## offer (the heal and support spells will join later). max_quantity 0 = no
+## offer. max_quantity 0 = no
 ## limit, so three cards can always be shown.
 const FILLERS: Array[AbilityUpgrade] = [
 	preload("res://abilities/upgrades/stage_heal.tres"),
@@ -23,7 +23,7 @@ const FILLERS: Array[AbilityUpgrade] = [
 	preload("res://abilities/upgrades/player_speed.tres"),
 ]
 
-signal charge_updated(current: float, target: float, charges: int, max_charges: int)
+signal charge_updated(current: float, target: float, charges: int)
 ## The stage HUD listens for this to show the spells at the top.
 signal spell_book_ready(book: StageSpellBook)
 
@@ -50,10 +50,10 @@ func _on_experience_collected(amount: float) -> void:
 	if charge >= charge_target():
 		charge = 0.0
 		charges_used += 1
-		charge_updated.emit(charge, charge_target(), charges_used, MAX_CHARGES)
+		charge_updated.emit(charge, charge_target(), charges_used)
 		open_choice()
 	else:
-		charge_updated.emit(charge, charge_target(), charges_used, MAX_CHARGES)
+		charge_updated.emit(charge, charge_target(), charges_used)
 
 
 func _setup_spell_book() -> void:
@@ -144,7 +144,7 @@ func open_choice() -> void:
 		return
 	add_child(upgrade_screen_instance)
 	if spell_book != null:
-		upgrade_screen_instance.set_spell_slots(spell_book.learned_spells(), spell_book.slot_count())
+		upgrade_screen_instance.set_spell_slots(spell_book)
 	upgrade_screen_instance.set_ability_upgrades(chosen_upgrades as Array[AbilityUpgrade])
 	upgrade_screen_instance.set_reroll(rerolls_left, reroll_choice.bind(upgrade_screen_instance))
 	upgrade_screen_instance.upgrade_selected.connect(on_upgrade_selected)

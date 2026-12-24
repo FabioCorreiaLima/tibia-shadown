@@ -5,7 +5,7 @@ class_name StageSpellBook
 ## or raises its rank. Spells with stars (the list's power-ups, see
 ## SpellData.star_effects) go up one star per pick, star 5 at most; the others
 ## get more damage, a bigger area or a faster recharge. Learned spells are
-## cast on their own whenever an enemy is in reach.
+## cast on their own: attacks and buffs when an enemy is in reach, heals when life is low.
 
 signal spells_changed
 
@@ -14,6 +14,7 @@ const AREA_TYPES: Array[SpellData.CastType] = [
 	SpellData.CastType.AREA, SpellData.CastType.WAVE, SpellData.CastType.GRENADE,
 ]
 const BASE_SLOTS := 4
+const SUPPORT_SLOTS := 2                # the same for every vocation
 const MAX_IMPROVEMENTS := 8           # per spell
 const DAMAGE_STEP := 0.25             # +25% damage (or healing) per pick
 const AREA_STEP := 0.20               # +20% area per pick
@@ -61,17 +62,27 @@ func stop() -> void:
 		caster.configure(none, player as EntityBase, &"enemy", 420.0)
 
 
-## The spells learned in this stage, in the order they were learned.
-func learned_spells() -> Array[SpellData]:
+## The attacks, or the support spells, learned in this stage, in the order they were learned.
+func learned_spells(support: bool) -> Array[SpellData]:
 	var out: Array[SpellData] = []
-	for spell_name in learned:
-		if _source.has(spell_name):
-			out.append(_source[spell_name])
+	for spell_name in order:
+		var spell: SpellData = _source[spell_name]
+		if spell.is_support() == support:
+			out.append(spell)
 	return out
 
 
-func slot_count() -> int:
-	return BASE_SLOTS + int(_bonuses.get("spell_slots", 0.0))
+## The spell with this name as it is now, or null when it was not learned.
+func spell_named(spell_name: String) -> SpellData:
+	return _source.get(spell_name) if learned.has(spell_name) else null
+
+
+func slot_count(support: bool) -> int:
+	return SUPPORT_SLOTS if support else BASE_SLOTS + int(_bonuses.get("spell_slots", 0.0))
+
+
+func has_room_for(spell: SpellData) -> bool:
+	return learned_spells(spell.is_support()).size() < slot_count(spell.is_support())
 
 
 func character_level() -> int:
@@ -80,9 +91,8 @@ func character_level() -> int:
 	return int(SaveManager.get_class_stat(ClassManager.current_class.id, "level", 1))
 
 
-## The vocation spells the character's level allows. Only the spells of the
-## list (the ones with stars) go into a stage: heals and buffs are left for
-## another time.
+## The vocation spells the character's level allows. Only the ones with stars
+## go into a stage.
 func vocation_spells() -> Array[SpellData]:
 	var out: Array[SpellData] = []
 	var vocation: VocationData = ClassManager.current_vocation_data
@@ -208,7 +218,12 @@ func _starred_copy(spell: SpellData, stars: int) -> SpellData:
 	var s := spell.duplicate() as SpellData
 	s.mana_cost = 0.0
 	s.damage = spell.damage * (1.0 + float(total["damage"])) * (1.0 + float(_bonuses.get("spell_damage", 0.0)))
-	s.heal_amount = spell.heal_amount * (1.0 + float(_bonuses.get("heal", 0.0)))
+	var heal := spell.heal_share * _whole_life() if spell.heal_share > 0.0 else spell.heal_amount
+	s.heal_amount = heal * (1.0 + float(total["heal"])) * (1.0 + float(_bonuses.get("heal", 0.0)))
+	s.damage_buff_multiplier = _stronger(spell.damage_buff_multiplier, total["buff"])
+	s.speed_buff_multiplier = _stronger(spell.speed_buff_multiplier, total["buff"])
+	s.defense_buff = spell.defense_buff * (1.0 + float(total["buff"]))
+	s.duration = spell.duration + float(total["duration"])
 	s.area_radius = spell.area_radius * (1.0 + float(_bonuses.get("spell_area", 0.0)))
 	s.projectile_count = spell.projectile_count + int(total["projectiles"])
 	s.projectile_speed = spell.projectile_speed * (1.0 + float(total["speed"]))
@@ -219,9 +234,19 @@ func _starred_copy(spell: SpellData, stars: int) -> SpellData:
 	return s
 
 
+func _whole_life() -> float:
+	return (player as EntityBase).base_max_health if player is EntityBase else 0.0
+
+
+## x1.2 made 50% stronger is x1.3; what a buff takes (x0.85) stays as it is.
+static func _stronger(multiplier: float, more: float) -> float:
+	return 1.0 + (multiplier - 1.0) * (1.0 + more) if multiplier > 1.0 else multiplier
+
+
 ## What stars 2 to `stars` of the spell add together.
 static func star_totals(spell: SpellData, stars: int) -> Dictionary:
-	var total := {"damage": 0.0, "cooldown": 0.0, "projectiles": 0, "speed": 0.0, "chain_hits": 0}
+	var total := {"damage": 0.0, "cooldown": 0.0, "projectiles": 0, "speed": 0.0, "chain_hits": 0,
+		"heal": 0.0, "buff": 0.0, "duration": 0.0}
 	for i in clampi(stars - 1, 0, spell.star_effects.size()):
 		var effect: Dictionary = spell.star_effects[i]
 		for key in effect:
@@ -234,7 +259,8 @@ static func spell_title(spell: SpellData) -> String:
 
 
 ## Choices for the spells: new ones while there are free slots, and one
-## improvement of each kind that fits each spell already learned.
+## improvement of each kind that fits each spell already learned. Support
+## comes after the first attack.
 func spell_offers() -> Array[SpellUpgrade]:
 	var out: Array[SpellUpgrade] = []
 	for key in order:
@@ -259,10 +285,10 @@ func spell_offers() -> Array[SpellUpgrade]:
 			out.append(_make_offer(spell, SpellUpgrade.Kind.AREA))
 		if now.cooldown - COOLDOWN_STEP >= MIN_COOLDOWN:
 			out.append(_make_offer(spell, SpellUpgrade.Kind.COOLDOWN))
-	if learned.size() < slot_count():
-		for spell in vocation_spells():
-			if not learned.has(spell.spell_name):
-				out.append(_make_offer(spell, SpellUpgrade.Kind.LEARN))
+	var attacks := not learned_spells(false).is_empty()
+	for spell in vocation_spells():
+		if not learned.has(spell.spell_name) and has_room_for(spell) and (attacks or not spell.is_support()):
+			out.append(_make_offer(spell, SpellUpgrade.Kind.LEARN))
 	return out
 
 
@@ -292,7 +318,8 @@ func _describe(spell: SpellData, kind: SpellUpgrade.Kind) -> String:
 			parts.append("Dano %d" % roundi(s.damage))
 		if s.heal_amount > 0.0:
 			parts.append("Cura %d" % roundi(s.heal_amount))
-		if spell.cast_type in AREA_TYPES:
+		parts.append_array(_buff_lines(s))
+		if spell.cast_type in AREA_TYPES and not spell.is_support():
 			parts.append("Área %d" % roundi(s.area_radius))
 		parts.append("Recarga %s" % _secs(s.cooldown))
 		if s.projectile_count > 1:
@@ -334,6 +361,10 @@ func _describe_star(spell: SpellData, star: int, now: SpellData, nxt: SpellData)
 	lines.append(text)
 	if roundi(nxt.damage) != roundi(now.damage):
 		lines.append("Dano %d para %d" % [roundi(now.damage), roundi(nxt.damage)])
+	if roundi(nxt.heal_amount) != roundi(now.heal_amount):
+		lines.append("Cura %d para %d" % [roundi(now.heal_amount), roundi(nxt.heal_amount)])
+	if _buff_lines(nxt) != _buff_lines(now):
+		lines.append_array(_buff_lines(nxt))
 	if not is_equal_approx(nxt.cooldown, now.cooldown):
 		lines.append("Recarga %s para %s" % [_secs(now.cooldown), _secs(nxt.cooldown)])
 	if nxt.projectile_count != now.projectile_count:
@@ -343,6 +374,20 @@ func _describe_star(spell: SpellData, star: int, now: SpellData, nxt: SpellData)
 	if nxt.chain_jumps != now.chain_jumps:
 		lines.append("Saltos %d para %d" % [now.chain_jumps, nxt.chain_jumps])
 	return "\n".join(lines)
+
+
+## What a buff gives and for how long; empty for the other spells.
+static func _buff_lines(spell: SpellData) -> Array[String]:
+	var lines: Array[String] = []
+	if not is_equal_approx(spell.damage_buff_multiplier, 1.0):
+		lines.append("Dano %+d%%" % roundi((spell.damage_buff_multiplier - 1.0) * 100.0))
+	if not is_equal_approx(spell.speed_buff_multiplier, 1.0):
+		lines.append("Velocidade %+d%%" % roundi((spell.speed_buff_multiplier - 1.0) * 100.0))
+	if spell.defense_buff > 0.0:
+		lines.append("Defesa +%d" % roundi(spell.defense_buff))
+	if not lines.is_empty():
+		lines.append("Dura %s" % _secs(spell.duration))
+	return lines
 
 
 static func _secs(v: float) -> String:

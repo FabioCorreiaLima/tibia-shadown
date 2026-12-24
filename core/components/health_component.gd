@@ -4,8 +4,15 @@ class_name HealthComponent
 signal died
 signal health_changed
 signal health_decreased
+## A blow landed: how strong it was and its element (-1 for none).
+signal hurt(amount: float, element: int)
+## Life came back, this much of it.
+signal healed(amount: float)
 ## Sent instead of died while hold_death is on, so the stage can offer a revive.
 signal downed
+
+## The answer of hit() for something with no life of its own.
+const CANT_BE_HURT := -1.0
 
 @export var max_health: float = 10
 var current_health: float
@@ -27,16 +34,14 @@ func _ready() -> void:
 
 ## A weapon hit on anything that can be hurt: straight to its HealthComponent,
 ## or through take_damage when its life is kept somewhere else (the server's
-## invaders, the training dummies). Returns false when it can't be hurt.
-static func hit(target: Node, amount: float, element: int = -1) -> bool:
+## invaders, the training dummies). Returns the life it took, or CANT_BE_HURT.
+static func hit(target: Node, amount: float, element: int = -1) -> float:
 	var health := target.get_node_or_null("HealthComponent") as HealthComponent
 	if health != null:
-		health.damage(health.resist(amount, element))
-		return true
+		return health.damage(health.resist(amount, element), element)
 	if target.has_method("take_damage"):
-		target.call("take_damage", amount, element)
-		return true
-	return false
+		return target.call("take_damage", amount, element)
+	return CANT_BE_HURT
 
 
 ## A blow after what its owner resists of the element. Weapons go through armor.
@@ -45,14 +50,22 @@ func resist(amount: float, element: int) -> float:
 	return amount if entity == null else DamageCalculator.resist(amount, entity.stats.resistance_to(element))
 
 
-func damage(damage_amount: float) -> void:
+## Returns the life it took.
+func damage(damage_amount: float, element: int = -1) -> float:
 	if invulnerable and damage_amount > 0.0:
-		return
+		return 0.0
+	var before := current_health
 	current_health = clamp(current_health - damage_amount, 0, max_health)
 	health_changed.emit()
 	if damage_amount > 0:
 		health_decreased.emit()
+	var lost := before - current_health
+	if lost > 0.0:
+		hurt.emit(damage_amount, element)
+	elif lost < 0.0:
+		healed.emit(-lost)
 	Callable(check_death).call_deferred()
+	return lost
 
 func heal(heal_amount: float) -> void:
 	damage(-heal_amount)

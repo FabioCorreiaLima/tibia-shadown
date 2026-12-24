@@ -14,7 +14,7 @@ signal upgrade_selected(upgrade: AbilityUpgrade)
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 
 var _box: VBoxContainer
-var _slots_row: HBoxContainer
+var _slots: HBoxContainer
 var _reroll_button: Button
 var _reroll: Callable
 var _choosing := false
@@ -42,21 +42,35 @@ func _frame_cards() -> void:
 
 
 ## The spells already learned in this stage, one slot each, and the free
-## slots still to fill.
-func set_spell_slots(learned: Array[SpellData], slot_count: int) -> void:
-	if _slots_row != null:
-		_slots_row.get_parent().queue_free()
+## slots still to fill: the attacks on the left, the support on the right.
+func set_spell_slots(book: StageSpellBook) -> void:
+	if _slots != null:
+		_slots.queue_free()
+	_slots = HBoxContainer.new()
+	_slots.name = "SpellSlots"
+	_slots.alignment = BoxContainer.ALIGNMENT_CENTER
+	_slots.add_theme_constant_override("separation", 14)
+	_slots.add_child(_make_slots("Ataque", book, false))
+	_slots.add_child(VSeparator.new())
+	_slots.add_child(_make_slots("Suporte", book, true))
+	_box.add_child(_slots)
+	_box.move_child(_slots, 1)
+
+
+func _make_slots(title: String, book: StageSpellBook, support: bool) -> VBoxContainer:
 	var block := VBoxContainer.new()
+	block.name = title
 	block.add_theme_constant_override("separation", 4)
-	block.add_child(PixelUI.make_label("Suas magias", 13, PixelUI.MUTED_TEXT, true))
-	_slots_row = HBoxContainer.new()
-	_slots_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_slots_row.add_theme_constant_override("separation", 5)
-	block.add_child(_slots_row)
-	for i in maxi(slot_count, learned.size()):
-		_slots_row.add_child(_make_slot(learned[i] if i < learned.size() else null))
-	_box.add_child(block)
-	_box.move_child(block, 1)
+	block.add_child(PixelUI.make_label(title, 13, PixelUI.MUTED_TEXT, true))
+	var row := HBoxContainer.new()
+	row.name = "Slots"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 5)
+	block.add_child(row)
+	var learned := book.learned_spells(support)
+	for i in book.slot_count(support):
+		row.add_child(_make_slot(learned[i] if i < learned.size() else null))
+	return block
 
 
 func _make_slot(spell: SpellData) -> Control:

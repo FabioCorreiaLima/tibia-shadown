@@ -12,15 +12,18 @@ var _direction := "down"
 var _damage := 1.0
 var _element := -1
 var _tint := Color.WHITE
+## The name of the monster, which may be dead when the vine hits.
+var _attacker := ""
 var _has_damaged := false
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
 
-func configure(direction: Vector2, damage: float, element: int, tint: Color) -> void:
+func configure(direction: Vector2, damage: float, element: int, tint: Color, attacker: String) -> void:
 	_direction = AnimationComponent.direction_suffix(direction)
 	_damage = damage
 	_element = element
 	_tint = tint
+	_attacker = attacker
 
 func _ready() -> void:
 	collision_layer = 0
@@ -40,7 +43,7 @@ func _on_frame_changed() -> void:
 	_has_damaged = true
 	for body in get_overlapping_bodies():
 		if body.is_in_group(Groups.PLAYER):
-			AnimatedEnemy.strike(body, _damage, _element)
+			AnimatedEnemy.strike(body, _damage, _element, _attacker)
 
 static func _make_vine_frames() -> SpriteFrames:
 	var frames := SpriteFrames.new()

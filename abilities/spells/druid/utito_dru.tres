@@ -17,3 +17,5 @@ duration = 8.0
 damage_buff_multiplier = 1.2
 speed_buff_multiplier = 1.1
 icon = ExtResource("icon_tex")
+power_ups = PackedStringArray("Aumenta o dano e a velocidade por um tempo", "Dura 1 s a mais", "Efeito 15% mais forte", "-2 s de recarga", "Efeito 25% mais forte")
+star_effects = Array[Dictionary]([{"duration": 1.0}, {"buff": 0.15}, {"cooldown": 2.0}, {"buff": 0.25}])

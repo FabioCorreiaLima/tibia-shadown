@@ -14,8 +14,8 @@ Vida 140 no nível 1 e 279 no 100. Velocidade 75.
 | exori | 1 | Área | Físico | 50 |  | 4 |
 | exori hur | 1 | Disparo | Físico | 16 |  | 2 |
 | exori mas | 1 | Área | Físico | 60 |  | 8 |
-| exura ico | 1 | Alvo | Luz |  | 35 | 5 |
-| exura med ico | 1 | Alvo | Luz |  | 70 | 10 |
+| exura ico | 1 | Alvo | Luz |  | 5% | 5 |
+| exura med ico | 1 | Alvo | Luz |  | 10% | 10 |
 | utamo tempo | 1 | Postura | Luz |  |  | 25 |
 | exeta res | 8 | Área | Físico |  |  | 8 |
 | exori amp kor | 8 | Corrente | Físico | 90 |  | 10 |
@@ -34,8 +34,8 @@ Vida 105 no nível 1 e 209 no 100. Velocidade 85.
 | exori arco | 1 | Área | Físico | 24 |  | 1.5 |
 | exori mas san | 1 | Área | Luz | 50 |  | 4 |
 | exori san | 1 | Disparo | Luz | 16 |  | 2 |
-| exura gran san | 1 | Alvo | Luz |  | 85 | 10 |
-| exura san | 1 | Alvo | Luz |  | 45 | 5 |
+| exura gran san | 1 | Alvo | Luz |  | 10% | 10 |
+| exura san | 1 | Alvo | Luz |  | 5% | 5 |
 | utori con | 1 | Postura | Luz |  |  | 15 |
 | exevo tempo mas san | 8 | Granada | Luz | 90 |  | 8 |
 | exori con | 8 | Disparo | Físico | 40 |  | 6 |
@@ -58,7 +58,7 @@ Vida 80 no nível 1 e 159 no 100. Velocidade 80.
 | exori moe tempo | 1 | Área | Morte | 45 |  | 5 |
 | exori mort | 1 | Disparo | Morte | 40 |  | 4 |
 | exori vis | 1 | Disparo | Energia | 16 |  | 2 |
-| exura vita | 1 | Alvo | Luz |  | 60 | 6 |
+| exura vita | 1 | Alvo | Luz |  | 6% | 6 |
 | utamo vita | 1 | Postura | Morte |  |  | 25 |
 | exevo gran mas flam | 8 | Área | Fogo | 240 |  | 12 |
 | exevo max mort | 8 | Área | Morte | 95 |  | 7 |
@@ -76,9 +76,9 @@ Vida 90 no nível 1 e 179 no 100. Velocidade 78.
 | exori frigo | 1 | Disparo | Gelo | 16 |  | 2 |
 | exori moe ico | 1 | Disparo | Físico | 40 |  | 4 |
 | exori tera | 1 | Disparo | Terra | 40 |  | 6 |
-| exura gran mas res | 1 | Área | Luz |  | 45 | 12 |
-| exura sio | 1 | Alvo | Luz |  | 55 | 4 |
+| exura gran mas res | 1 | Área | Luz |  | 12% | 12 |
+| exura sio | 1 | Alvo | Luz |  | 4% | 4 |
 | utito dru | 1 | Postura | Terra |  |  | 18 |
-| utura sio | 1 | Reforço | Luz |  | 30 | 12 |
+| utura sio | 1 | Reforço | Luz |  | 12% | 12 |
 | exevo gran mas tera | 8 | Onda | Terra | 78 |  | 10 |
 | exevo ulus tera | 8 | Área | Terra | 90 |  | 8 |

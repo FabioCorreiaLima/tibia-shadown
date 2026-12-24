@@ -110,18 +110,18 @@ func _build_body() -> void:
 	var figure := _place_feet()
 	_add_hit_areas(maxf(figure.x * 0.35, 12.0), Vector2(maxf(figure.x * 0.8, 24.0), maxf(figure.y, 30.0)), -figure.y * 0.5)
 	_add_life_bar(56.0, -figure.y - 10.0)
-	var title := Label.new()
-	title.name = "BossName"
-	title.text = boss_data.display_name
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 11)
-	title.add_theme_color_override("font_color", Color("#F2D27A"))
-	title.add_theme_color_override("font_outline_color", Color("#140E16"))
-	title.add_theme_constant_override("outline_size", 4)
-	title.size = Vector2(200, 14)
-	title.position = Vector2(-100, -figure.y - 28.0)
-	title.z_index = 21
-	add_child(title)
+	var boss_name := Label.new()
+	boss_name.name = "BossName"
+	boss_name.text = boss_data.display_name
+	boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	boss_name.add_theme_font_size_override("font_size", 11)
+	boss_name.add_theme_color_override("font_color", Color("#F2D27A"))
+	boss_name.add_theme_color_override("font_outline_color", Color("#140E16"))
+	boss_name.add_theme_constant_override("outline_size", 4)
+	boss_name.size = Vector2(200, 14)
+	boss_name.position = Vector2(-100, -figure.y - 28.0)
+	boss_name.z_index = 21
+	add_child(boss_name)
 
 
 ## Puts the drawn feet on the boss's position and returns the size of the figure.

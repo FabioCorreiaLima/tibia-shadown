@@ -48,7 +48,7 @@ func life() -> float:
 
 ## A weapon or spell hit: asks the server and shows the blow. The life only
 ## drops when the server says so.
-func apply_damage(amount: float) -> float:
+func apply_damage(amount: float, _element: int = -1) -> float:
 	if amount <= 0.0 or _hp <= 0.0:
 		return 0.0
 	_play_hit_feedback()

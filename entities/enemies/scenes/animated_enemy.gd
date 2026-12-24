@@ -134,6 +134,9 @@ func configure_imported_profile(profile: Dictionary, frames: SpriteFrames, balan
 	max_speed = BOSS_SPEED if is_boss else _profile.speed
 	name = str(profile.get("name", "ImportedEnemy")).replace(" ", "")
 
+func title() -> String:
+	return StageCreatures.name_of(self)
+
 func _play_combat_animation() -> bool:
 	if sprite.animation == "hurt" and sprite.is_playing():
 		return true
@@ -217,7 +220,7 @@ func _apply_imported_attack() -> void:
 	var distance := global_position.distance_to(player.global_position)
 	if _attack_mode == "melee":
 		if distance <= _profile.attack_range:
-			strike(player, _attack_damage, attack_element)
+			strike(player, _attack_damage, attack_element, title())
 		return
 
 	var direction := (player.global_position - global_position).normalized()
@@ -235,7 +238,7 @@ func _spawn_vine_attack(direction: Vector2) -> void:
 	if vine == null:
 		push_error("Could not create a bush mage vine attack.")
 		return
-	vine.configure(direction, _attack_damage, attack_element, _imported_tint)
+	vine.configure(direction, _attack_damage, attack_element, _imported_tint, title())
 	entities_layer.add_child(vine)
 	vine.global_position = global_position
 
@@ -256,6 +259,7 @@ func _spawn_imported_projectile(direction: Vector2) -> void:
 			directions[index],
 			_attack_damage,
 			attack_element,
+			title(),
 			frames,
 			_imported_tint,
 			_profile.projectile_scale,
@@ -271,11 +275,11 @@ func _spawn_imported_projectile(direction: Vector2) -> void:
 			+ direction.orthogonal() * side_offset
 		)
 
-## A monster's blow: the player's gear softens it.
-static func strike(target: Node, damage: float, element: int) -> void:
+## A monster's blow: the player's gear softens it. `attacker` is the monster's name.
+static func strike(target: Node, damage: float, element: int, attacker: String) -> void:
 	if target is Player:
-		(target as Player).take_monster_hit(damage, element)
-	elif not HealthComponent.hit(target, damage):
+		(target as Player).take_monster_hit(damage, element, attacker)
+	elif HealthComponent.hit(target, damage) == HealthComponent.CANT_BE_HURT:
 		push_error("A monster hit something that can't be hurt: %s" % target.name)
 
 ## The one the monster chases and attacks: respects forced target (taunt).

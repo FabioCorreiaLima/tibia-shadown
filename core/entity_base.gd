@@ -7,6 +7,10 @@ class_name EntityBase
 ## to those components, so the scenes and data that set them keep working.
 
 signal health_changed(current_health: float, maximum_health: float)
+## Took this much life from someone; `source` is the name of the spell, or WEAPON.
+signal damage_dealt(source: String, amount: float)
+## Someone with this title took life from here; element is -1 for none.
+signal damage_taken(attacker: String, element: int, amount: float)
 signal entity_died(entity: EntityBase)
 
 @export var base_max_health: float = 100.0:
@@ -92,6 +96,9 @@ var bonus_defense: float:
 	get:
 		return stats.bonus_defense
 
+## The source of a blow that is not a spell.
+const WEAPON := ""
+
 ## The most defense and immunities take from a blow, from 0 to 1 (all of it).
 var max_blocked_share := 1.0
 
@@ -139,18 +146,18 @@ func take_damage(amount: float, element: int = -1) -> float:
 	if _is_dead or amount <= 0.0:
 		return 0.0
 	var result := DamageCalculator.calculate(amount, stats.defense, stats.resistance_to(element))
-	return apply_damage(maxf(result.final_damage, amount * (1.0 - max_blocked_share)))
+	return apply_damage(maxf(result.final_damage, amount * (1.0 - max_blocked_share)), element)
 
 
 ## Removes damage that was already calculated (defense and resistances done).
 ## Delegates to HealthComponent when present, otherwise uses local storage.
-func apply_damage(amount: float) -> float:
+## Returns the life it took.
+func apply_damage(amount: float, element: int = -1) -> float:
 	if _is_dead or amount <= 0.0:
 		return 0.0
 	if _health_node != null:
 		# The HealthComponent reports the change, handles death and the hit effect.
-		_health_node.damage(amount)
-		return amount
+		return _health_node.damage(amount, element)
 	current_health = maxf(current_health - amount, 0.0)
 	_update_health_bar()
 	health_changed.emit(current_health, base_max_health)
@@ -227,6 +234,12 @@ func _on_health_node_died() -> void:
 ## Dados de jogo desta entidade (EnemyData, BossData...). A base não tem.
 func get_game_data() -> GameData:
 	return null
+
+
+## What the player calls it.
+func title() -> String:
+	var data := get_game_data()
+	return String(name) if data == null else data.display_name
 
 
 func _setup_health_bar_component() -> void:
