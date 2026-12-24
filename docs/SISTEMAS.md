@@ -1,0 +1,196 @@
+# Sistemas do jogo
+
+Quem decide é sempre o servidor. Cada seção diz o arquivo com os números, em `tibia-back-end/src/`. Ao mudar um número lá, mude aqui também.
+
+## Moradores da cidade
+
+| Morador | O que faz |
+|---|---|
+| Guarda Rui | Fases e caça offline |
+| Mercador Bruno | Loja geral, mercado dos jogadores e catálogo de itens |
+| Ferreira Tália | Armas e armaduras, forja e conserto |
+| Maga Selene | Varinhas, bastões, livros e encantamentos |
+| Alquimista Nádia | Poções, antídotos e pergaminhos |
+| Banqueira Odete | Banco, baús e roleta |
+| Mestra Iara | Ouro do dia, tarefas, ranking, duelos e fidelidade |
+| Caçador Davi | Livro dos chefes e catálogo de itens |
+| Viajante Caio | Trajes e histórias |
+| Sacerdotisa Lúcia, Aventureiro Téo | Conselhos e dicas |
+
+## Nível e experiência
+
+- Para passar do nível N são precisos N × 5 de experiência. O máximo é 400.
+- Uma fase paga, por monstro, 0,45 × (1 + (nível da fase − 1) ÷ 40). A de nível 41 paga o dobro das primeiras.
+- Um ponto de talento a cada 2 níveis.
+
+`modules/stages/run-experience.ts`
+
+## Ouro
+
+- O personagem começa com 300.
+- Cada monstro da fase vale 1, com mais 25% por nível de perigo.
+- **Banco:** o ouro guardado rende 1% por dia, até 1.000 por dia. Quem fica fora recebe no máximo 30 dias.
+
+`modules/gold/gold.service.ts`, `modules/bank/bank.service.ts`
+
+## Gemas
+
+| De onde vêm | Gemas |
+|---|---|
+| Boas-vindas, uma vez por conta | 30 |
+| Vencer uma fase | 5, mais 2 por nível de perigo |
+| Primeira vitória na fase | 20 a mais |
+| Fase do chefe do dia | 10 a mais |
+| Tarefas do dia | 4 a 18 cada |
+| Invasão vencida | 3 |
+
+Gastam gemas: levantar na fase (15), fundar guilda (20), trajes e compras no mercado. O jogo não vende gemas por dinheiro.
+
+`modules/gems/gem.service.ts`
+
+## Perigo
+
+Cada fase pode ser jogada do perigo 0 ao 10. Cada nível dá aos monstros 30% a mais de vida e 15% a mais de dano. Em troca, dá 25% a mais de experiência, itens melhores e mais chaves.
+
+`modules/stages/stage.service.ts`
+
+## Itens que caem
+
+- Cai um item a cada 12 a 36 monstros, até 6 por fase. O nível dos itens acompanha o nível da **fase**: de 15 abaixo a 3 acima.
+- O chefe solta 2 itens, de 5 níveis abaixo a 10 acima, material e, às vezes, uma chave.
+- A **raridade é da peça**, sorteada quando ela cai:
+
+| Raridade | Chance normal | A mais nos atributos |
+|---|---|---|
+| Comum | 60% | nada |
+| Incomum | 25% | 5 a 10% |
+| Raro | 10% | 10 a 20% |
+| Épico | 4% | 20 a 30% |
+| Lendário | 1% | 30 a 45% |
+
+Chefes e perigo maior aumentam a chance das melhores.
+
+`modules/inventory/item-quality.ts`, `modules/inventory/player-items.service.ts`
+
+## Mochila
+
+São 20 espaços. Um item **travado** não pode ser vendido, gasto nem desmanchado. **Desmanchar** destrói o item e dá pó, usado na forja.
+
+## Forja
+
+Cada nível soma 10% ao ataque, à defesa e à armadura do item. Se a tentativa falha, o nível fica como estava, mas o ouro e o pó são gastos.
+
+| Para o nível | +1 | +2 | +3 | +4 | +5 | +6 | +7 | +8 | +9 | +10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Ouro | 300 | 600 | 1.200 | 2.000 | 3.000 | 3.500 | 4.000 | 4.500 | 5.000 | 6.000 |
+| Pó | 20 | 50 | 100 | 200 | 400 | 450 | 500 | 550 | 600 | 700 |
+| Chance | 100% | 85% | 70% | 55% | 40% | 40% | 35% | 30% | 30% | 25% |
+
+No +10, a peça vestida pode subir de raridade. Sempre dá certo e o nível não se perde:
+
+| Para | Incomum | Raro | Épico | Lendário |
+|---|---|---|---|---|
+| Ouro | 2.000 | 4.000 | 8.000 | 15.000 |
+| Pó | 300 | 600 | 1.200 | 2.400 |
+
+`modules/forge/forge-rules.ts`
+
+## Desgaste e conserto
+
+Um equipamento tem 40 usos. Cada fase terminada, caça offline ou invasão gasta 1. Com 0 ele deixa de valer até ser consertado. O conserto custa, por uso perdido: comum 1, incomum 2, raro 4, épico 7 e lendário 12 de ouro.
+
+`modules/wear/wear.service.ts`
+
+## Encantamentos
+
+Cada um dura 40 usos, contados à parte dos usos da peça, e pede materiais além do ouro. Uma peça guarda um só.
+
+| Encantamento | Lugar | Efeito | Ouro |
+|---|---|---|---|
+| Lâmina ardente | Arma | +10% de dano | 400 |
+| Fúria elemental | Arma | +20% de dano | 1.500 |
+| Mente veloz | Arma | Magias recarregam 10% mais rápido nas fases | 1.000 |
+| Golpe amplo | Arma | +15% de área das magias nas fases | 700 |
+| Pele de pedra | Corpo | +3 de defesa | 400 |
+| Couraça rúnica | Corpo | +8 de defesa | 1.500 |
+| Sangue forte | Corpo | +40 de vida | 400 |
+| Bênção vital | Corpo | Recupera vida durante a fase | 1.000 |
+| Passo leve | Corpo | +10% de velocidade nas fases | 700 |
+
+`modules/enchantments/enchantment-rules.ts`
+
+## Baús
+
+Os chefes soltam as chaves. A chance aumenta com o perigo.
+
+| Baú | Chave cai em fases de nível | Chance | Níveis do item |
+|---|---|---|---|
+| Madeira | 1 ou mais | 30% | 1 a 24 |
+| Ferro | 20 ou mais | 30% | 25 a 49 |
+| Bronze | 40 ou mais | 30% | 50 a 100 |
+| Prata | 60 ou mais | 30% | 101 a 200 |
+| Ouro | 90 ou mais | 10% | 201 a 300 |
+| Platina | 120 ou mais | 4% | 301 a 400 |
+
+Todo baú dá também ouro e pó.
+
+`modules/chests/chest-rules.ts`
+
+## Roleta
+
+São 10 giros por dia, somando as três: Simples (200 de ouro), Grande (2.000) e Real (20.000). Prêmios: ouro, gemas, pó, experiência, poções e chaves. A janela mostra a chance de cada um.
+
+`modules/roulette/roulette-rules.ts`
+
+## Mercado dos jogadores
+
+- Até 10 ofertas por personagem, em ouro ou gemas, por 7 dias.
+- O mercado fica com 5% da venda, no mínimo 1.
+
+`modules/market/market.service.ts`
+
+## Guildas
+
+Fundar custa 20 gemas. São até 30 membros, com pedidos aceitos pelo líder e um chat próprio.
+
+`modules/guilds/guild.service.ts`
+
+## Duelos e arena
+
+- Valem para personagens da mesma faixa de nível: 1–9, 10–29, 30–49, 50–100, 101–200, 201–300 e 301–400.
+- **Duelo automático:** o servidor luta sozinho. **Arena:** os dois andam, atacam e usam magias por até 2 minutos.
+- 10 lutas por dia, no máximo 3 contra a mesma pessoa. A vitória dá 3 pontos e 20 de ouro; o empate, 1 ponto. A temporada dura um mês.
+
+`modules/duels/duel.service.ts`, `realtime/arena-rules.ts`
+
+## Eventos
+
+Horário de Brasília.
+
+| Evento | Quando | O que dá |
+|---|---|---|
+| Invasão da cidade | Todo dia, 12h às 13h e 21h às 22h | Limpe a praça e vença o chefe no portal vermelho: 150 de ouro e 3 gemas; sem a vitória, 60 de ouro para quem ajudou |
+| Hora dourada | Todo dia, 20h às 21h | 50% a mais de experiência nas fases |
+| Chuva de gemas | Sábado e domingo, 14h às 17h | 3 gemas a mais por fase vencida |
+
+As gemas da invasão são só de quem feriu o chefe. Na arena dele, todos lutam contra o mesmo chefe, e a vida cresce a cada um que entra.
+
+`modules/events/timed-events.ts`, `realtime/world-raid.ts`
+
+## Fidelidade
+
+Cada 7 dias em que a conta joga valem um nível, até 10. Não precisam ser seguidos. Cada nível dá 1% a mais de experiência e um título novo.
+
+`modules/loyalty/loyalty.service.ts`
+
+## Trajes
+
+Só mudam a aparência. Custam de 15 a 80 gemas com o Viajante Caio, e alguns são de uma vocação só.
+
+## Sugestões dos jogadores
+
+O jogador manda sugestão, problema ou elogio pelo próprio jogo, até 10 por dia. Tudo fica na tabela `home_feedback`.
+
+## Conta de GM
+
+Para testes: todas as fases abertas, nível 400 emprestado, sem perder vida e sem gastar stamina. Como marcar uma conta está em [Servidor e API](../tibia-back-end/README.md#conta-de-gm-testes).

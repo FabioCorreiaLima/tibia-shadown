@@ -162,7 +162,7 @@ TOWNSPEOPLE = [
          "Na Floresta Sombria, a árvore mais velha acordou. Chamam de Matriarca dos Espinhos. Fique longe quando as raízes racharem o chão.",
          "Nas Ruínas Antigas flutua o Olho Coroado. Ele pulsa magia em volta de si; ataque e se afaste.",
          "O Colosso Glacial não sente frio. Use fogo, energia ou aço contra ele.",
-         "Na Cripta Esquecida, o Rei Ossário ignora magia da morte. Só vá depois do nível 20.",
+         "Na Cripta Esquecida, o Rei Ossário resiste à magia da morte. Só vá depois do nível 20.",
          "No Pântano Venenoso vive a Hidra do Lodo. Ela cura as próprias cabeças, então não pare de bater. Nível 35, no mínimo.",
      ]},
     {"id": "priest", "name": "Sacerdotisa Lúcia", "role": "lore",

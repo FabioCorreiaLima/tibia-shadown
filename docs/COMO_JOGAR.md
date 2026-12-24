@@ -1,0 +1,70 @@
+# Como jogar
+
+O jogo é online: conta, personagens, ouro e itens ficam no servidor. Roda no navegador e em um aplicativo de Android.
+
+## Começo
+
+1. Crie a conta com e-mail e senha e o primeiro personagem. Cada conta pode ter 6.
+2. Escolha a vocação:
+
+| Vocação | Arma | Jeito de lutar |
+|---|---|---|
+| Cavaleiro | Espada, machado, clava e escudo | De perto, com mais vida e armadura |
+| Paladino | Arco, besta, lança e estrela | De longe, com flechas e magias físicas e de luz |
+| Feiticeiro | Varinha e livro | Magias de fogo, energia e morte |
+| Druida | Bastão e livro | Magias de gelo e terra, e cura |
+
+3. Você chega à cidade. Vá até o **Guarda Rui**, escolha a fase e entre no portal que ele abre.
+
+## Controles
+
+| Ação | Teclado | Celular |
+|---|---|---|
+| Andar | W A S D | Alavanca na tela |
+| Correr (na cidade) | Espaço | Botão DASH |
+| Pausa | Esc ou P | Botão na tela |
+| Falar com um morador | Clique no botão que aparece perto dele | Toque no botão |
+
+Ataques e magias saem sozinhos quando há um inimigo por perto.
+
+## Uma fase
+
+- Você começa só com o golpe da arma. Os monstros deixam frascos de experiência; a cada nível da partida, escolha uma de três cartas: magia nova, melhoria ou reforço.
+- São 5 minutos contra os monstros. Quando o tempo acaba, aparece o chefe.
+- A fase só é vencida quando o chefe morre. Cada fase pede um nível mínimo.
+- Caiu? Levante uma vez por partida com 15 gemas.
+- No fim, o servidor paga experiência, ouro, gemas e os itens que caíram.
+- Terminar uma fase gasta 1 uso de cada equipamento que está vestido.
+
+Antes de entrar, "Informações" mostra a fraqueza de cada monstro e o que ele solta.
+
+## Stamina
+
+Cada personagem tem até 30 pontos e recupera 1 a cada 10 minutos.
+
+| Aventura | Custo |
+|---|---|
+| Fase, jogada ou offline | 5 |
+| Treino offline | 10 |
+| Chefe da invasão | 10 |
+
+## Treinar e caçar offline
+
+O personagem continua com o jogo fechado, some da cidade e faz uma coisa de cada vez.
+
+| | Treino | Caça |
+|---|---|---|
+| Onde começa | Campo de treino | Guarda Rui, "Caçar offline" |
+| Tempo máximo | 12 horas | 8 horas |
+| Ganhos | 6 de experiência por hora | Experiência, ouro e itens da fase escolhida |
+
+Sair antes de 10 minutos não dá nada. A caça rende mais nas fases de nível maior e gasta 1 uso do equipamento. Ela não conta para ranking, chefe do dia nem tarefas.
+
+## Todo dia
+
+O dia vira à meia-noite de Brasília.
+
+- 100 de ouro e 3 tarefas pagas em gemas, com a **Mestra Iara**.
+- 10 gemas a mais para vencer a fase do chefe do dia.
+- Um tipo de monstro deixa experiência em dobro.
+- Eventos com hora marcada: veja em [Sistemas](SISTEMAS.md#eventos).
