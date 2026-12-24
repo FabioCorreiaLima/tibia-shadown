@@ -7,6 +7,14 @@
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>Tibia Shadown</title>
+		<!-- On the phone's home screen; the files come from tools/app/web/. -->
+		<link rel="manifest" href="manifest.json">
+		<link rel="icon" href="app-192.png">
+		<link rel="apple-touch-icon" href="app-180.png">
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-title" content="Shadown">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black">
+		<meta name="theme-color" content="#000000">
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -100,9 +108,7 @@ body {
 	white-space: pre-line;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-
+		
 	</head>
 	<body>
 		<canvas id="canvas">Seu navegador não consegue mostrar o jogo.</canvas>
@@ -120,7 +126,7 @@ body {
 		<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <script>
 (function () {
-	var pack = "index-2466023f53.pck";
+	var pack = "index-19e950e764.pck";
 	var key = "tibia_fresh_reload";
 	var lines = [];
 	var shown = false;
@@ -226,9 +232,28 @@ body {
 	});
 })();
 </script>
-<script src="index.js?v=2466023f53"></script>
+<script src="index.js?v=19e950e764"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.wasm":39513091,"index-2466023f53.pck":35039180},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index-2466023f53.pck"};
+// For the game (ui/scripts/login/install_button.gd): how this phone keeps the
+// game on its home screen. An iPhone never offers it, the player does it by hand.
+window.gameInstall = { way: '', ask: function () {} };
+(function () {
+	const kept = navigator.standalone || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+	if (!kept && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+		window.gameInstall.way = 'by_hand';
+	}
+	window.addEventListener('beforeinstallprompt', function (offer) {
+		offer.preventDefault();
+		window.gameInstall.way = 'ask';
+		window.gameInstall.ask = function () {
+			window.gameInstall.way = '';
+			offer.prompt();
+		};
+	});
+	window.addEventListener('appinstalled', function () { window.gameInstall.way = ''; });
+}());
+
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.wasm":39513091,"index-19e950e764.pck":35042328},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index-19e950e764.pck"};
 const GODOT_THREADS_ENABLED = false;
 
 (function () {
