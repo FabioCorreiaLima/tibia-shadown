@@ -100,7 +100,7 @@ export async function brokenByHostileInputs(app: FastifyInstance, token: string,
   for (let i = 0; i < requests.length; i += 8) {
     await Promise.all(requests.slice(i, i + 8).map(async ([method, url, body]) => {
       const res = await send(app, method, url, token, body);
-      if (res.statusCode >= 500 && res.statusCode !== 501) broken.push(`${res.statusCode} ${method} ${url} ${JSON.stringify(body)}`);
+      if (res.statusCode >= 500) broken.push(`${res.statusCode} ${method} ${url} ${JSON.stringify(body)}`);
     }));
   }
   return broken;

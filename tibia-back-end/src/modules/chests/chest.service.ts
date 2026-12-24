@@ -1,6 +1,5 @@
-import { randomInt } from "node:crypto";
 import type { UnitOfWork } from "../../database/unit-of-work.js";
-import { indexAt } from "../../shared/chance.js";
+import { between, indexAt, randomRoll, type Roll } from "../../shared/chance.js";
 import { AppError } from "../../shared/errors.js";
 import type { ContentService } from "../content/content.service.js";
 import type { DustRepository } from "../forge/dust.repository.js";
@@ -19,7 +18,7 @@ export class ChestService {
     private readonly dust: DustRepository,
     /** Taking the key and giving what was inside are one transaction: with a full bag the key stays. */
     private readonly uow: UnitOfWork,
-    private readonly roll: (max: number) => number = (max) => randomInt(max),
+    private readonly roll: Roll = randomRoll,
   ) {}
 
   async open(accountId: number, playerId: number, chestKey: string) {
@@ -30,7 +29,7 @@ export class ChestService {
       throw new AppError("This chest needs its key", 422, "NO_KEY");
     }
     const found = {
-      gold: this.between(chest.gold), dust: this.between(chest.dust),
+      gold: between(this.roll, ...chest.gold), dust: between(this.roll, ...chest.dust),
       ...await this.pickPiece(chest),
     };
     return this.uow.run(async () => {
@@ -53,9 +52,5 @@ export class ChestService {
 
   private pickRarity(chest: ChestRule): string {
     return Object.keys(chest.rarities)[indexAt(Object.values(chest.rarities), this.roll(100))]!;
-  }
-
-  private between([low, high]: readonly [number, number]) {
-    return low + this.roll(high - low + 1);
   }
 }

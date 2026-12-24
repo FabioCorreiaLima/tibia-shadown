@@ -1,6 +1,6 @@
 import type { UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
-import { gameDay, nextGameDay } from "../../shared/game-day.js";
+import { DAY_MS, gameDay, nextGameDay } from "../../shared/game-day.js";
 import type { GoldService } from "../gold/gold.service.js";
 import type { PlayerService } from "../players/player.service.js";
 import type { BankRepository } from "./bank.repository.js";
@@ -13,8 +13,6 @@ export const BANK_RULES = {
   /** Days paid at most to who stays away. */
   maxDays: 30,
 } as const;
-
-const DAY_MS = 86_400_000;
 
 /** What this much gold earns in one day. */
 export function dailyInterest(balance: number): number {

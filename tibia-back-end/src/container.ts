@@ -1,5 +1,5 @@
 import type { Db } from "./database/pool.js";
-import { PgUnitOfWork, type UnitOfWork } from "./database/unit-of-work.js";
+import { PgUnitOfWork } from "./database/unit-of-work.js";
 import { DjangoPasswordHasher } from "./shared/security/django-password.js";
 import { AuthService } from "./modules/auth/auth.service.js";
 import { PgUserRepository } from "./modules/auth/user.pg-repository.js";
@@ -71,52 +71,47 @@ import { PgContentRepository } from "./modules/content/content.pg-repository.js"
 import { ContentService } from "./modules/content/content.service.js";
 import { GuildService } from "./modules/guilds/guild.service.js";
 import { PgGuildRepository } from "./modules/guilds/guild.pg-repository.js";
-import type { GuildRepository } from "./modules/guilds/guild.repository.js";
+import { RaidRewardService } from "./modules/raid/raid-reward.service.js";
 
-/**
- * Everything the routes need. Required parts carry the game's core flow;
- * the catalog parts are optional so tests can build only what they check.
- */
+/** Everything the routes and the online world need. */
 export interface AppServices {
-  /** Joins changes of more than one service, such as the gold and gems of an invasion. */
-  uow: UnitOfWork;
   auth: AuthService;
-  resets?: PasswordResetService;
-  remembered?: RememberedLoginService;
+  resets: PasswordResetService;
+  remembered: RememberedLoginService;
   players: PlayerService;
   gameState: GameStateService;
   stages: StageService;
   gems: GemService;
-  gold?: GoldService;
-  bank?: BankService;
-  chests?: ChestService;
-  roulette?: RouletteService;
-  dailyTasks?: DailyTaskService;
-  dailyCreature?: DailyCreatureService;
-  idleTraining?: IdleTrainingService;
+  gold: GoldService;
+  bank: BankService;
+  chests: ChestService;
+  roulette: RouletteService;
+  dailyTasks: DailyTaskService;
+  dailyCreature: DailyCreatureService;
+  idleTraining: IdleTrainingService;
   stamina: StaminaService;
-  dailyBoss?: DailyBossService;
-  forge?: ForgeService;
-  enchantments?: EnchantmentService;
-  wear?: WearService;
-  outfits?: OutfitService;
-  loyalty?: LoyaltyService;
-  feedback?: FeedbackService;
-  inventory?: InventoryService;
+  dailyBoss: DailyBossService;
+  forge: ForgeService;
+  enchantments: EnchantmentService;
+  wear: WearService;
+  outfits: OutfitService;
+  loyalty: LoyaltyService;
+  feedback: FeedbackService;
+  inventory: InventoryService;
   /** The bag and gear the game plays with, kept in home_inventoryitem and home_equipmentitem. */
-  playerItems?: PlayerItemsService;
-  items?: ItemService;
-  vocations?: VocationRepository;
-  world?: WorldService;
-  npcs?: NpcService;
-  monsters?: MonsterService;
-  spells?: SpellRepository;
-  market?: MarketService;
-  ranking?: RankingService;
-  duels?: DuelService;
-  content?: ContentService;
-  guilds?: GuildRepository;
-  guildService?: GuildService;
+  playerItems: PlayerItemsService;
+  items: ItemService;
+  vocations: VocationRepository;
+  world: WorldService;
+  npcs: NpcService;
+  monsters: MonsterService;
+  spells: SpellRepository;
+  market: MarketService;
+  ranking: RankingService;
+  duels: DuelService;
+  content: ContentService;
+  guilds: GuildService;
+  raidRewards: RaidRewardService;
 }
 
 /** Wires the PostgreSQL repositories into the services. The only place that knows both. */
@@ -140,7 +135,6 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const dailyCreature = new DailyCreatureService(new PgDailyCreatureRepository(db), lootTables);
   const gold = new GoldService(new PgGoldRepository(db), players, content, playerItems, uow);
   const gameStates = new PgGameStateRepository(db);
-  const guildRepo = new PgGuildRepository(db);
   const enchantments = new EnchantmentService(new PgEnchantmentRepository(db), players, gold, playerItems, uow);
   const wear = new WearService(wearRepo, players, content, playerItems, gold, enchantments, uow);
   const loyalty = new LoyaltyService(new PgLoyaltyRepository(db), players);
@@ -150,7 +144,6 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     stages: stageRepo, players, gems, gold, items: playerItems, wear, dailyTasks, dailyCreature, dailyBoss, offline, stamina, loyalty, uow,
   });
   return {
-    uow,
     auth,
     remembered: new RememberedLoginService(new PgRememberedLoginRepository(db), auth),
     resets: new PasswordResetService(users, new PgPasswordResetRepository(db), hasher, mailer, uow),
@@ -185,7 +178,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     market: new MarketService(new PgMarketRepository(db), players, gems, gold, playerItems, content, uow),
     ranking: new RankingService(new PgRankingRepository(db), players),
     content,
-    guilds: guildRepo,
-    guildService: new GuildService(guildRepo, players, gems, uow),
+    guilds: new GuildService(new PgGuildRepository(db), players, gems, uow),
+    raidRewards: new RaidRewardService(players, gold, gems, wear, uow),
   };
 }

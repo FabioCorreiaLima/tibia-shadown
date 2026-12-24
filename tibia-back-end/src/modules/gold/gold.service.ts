@@ -81,10 +81,9 @@ export class GoldService {
     const cost = item.price * quantity;
     // Paying and delivering are one transaction: if the bag fails, the gold stays.
     return this.uow.run(async () => {
-      const change = await this.gold.spend(playerId, cost, "npc_buy", null);
-      if (!change.done) throw new AppError(`This costs ${cost} gold`, 422, "NOT_ENOUGH_GOLD");
+      const gold = await this.spend(playerId, cost, "npc_buy", null);
       const items = await this.items.give(playerId, wanted);
-      return { itemKey, quantity, spent: cost, gold: change.balance, items };
+      return { itemKey, quantity, spent: cost, gold, items };
     });
   }
 
@@ -97,11 +96,9 @@ export class GoldService {
     const value = item.sell * quantity;
     // Taking the item and paying are one transaction: if the payment fails, the item stays in the bag.
     return this.uow.run(async () => {
-      const items = index !== undefined && quantity === 1
-        ? (await this.items.takePiece(playerId, index, itemKey)).items
-        : await this.items.take(playerId, [{ id: itemKey, qty: quantity }]);
-      const change = await this.gold.grant(playerId, value, "npc_sale", null);
-      return { itemKey, quantity, earned: value, gold: change.balance, items };
+      const { items } = await this.items.takeForSale(playerId, itemKey, quantity, index);
+      const gold = await this.grant(playerId, value, "npc_sale", null);
+      return { itemKey, quantity, earned: value, gold, items };
     });
   }
 

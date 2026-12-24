@@ -1,5 +1,6 @@
 import type { UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
+import { DAY_MS } from "../../shared/game-day.js";
 import type { ContentService } from "../content/content.service.js";
 import type { GemService } from "../gems/gem.service.js";
 import type { GoldService } from "../gold/gold.service.js";
@@ -21,7 +22,6 @@ export const MARKET_RULES = {
   days: 7,
 } as const;
 
-const DAY_MS = 86_400_000;
 const GONE = { message: "This offer is no longer on sale", code: "LISTING_GONE" };
 
 export const marketFee = (price: number) => Math.max(1, Math.ceil((price * MARKET_RULES.feePercent) / 100));
@@ -40,12 +40,17 @@ export class MarketService {
   ) {}
 
   private expired(l: MarketListing) {
-    return l.createdAt.getTime() < this.clock() - MARKET_RULES.days * DAY_MS;
+    return l.createdAt < this.oldest();
+  }
+
+  /** Offers from before this are off the market. */
+  private oldest() {
+    return new Date(this.clock() - MARKET_RULES.days * DAY_MS);
   }
 
   /** Offers still on sale, newest first. */
   async list(filter: MarketFilter) {
-    const page = await this.market.list({ ...filter, since: new Date(this.clock() - MARKET_RULES.days * DAY_MS) });
+    const page = await this.market.list({ ...filter, since: this.oldest() });
     return { ...page, rules: MARKET_RULES };
   }
 
@@ -71,9 +76,7 @@ export class MarketService {
     return this.uow.run(async () => {
       // Taking the item first locks the seller's bag, so two offers at once
       // from the same seller are counted one after the other.
-      const { items: bag, piece } = offer.index !== undefined && offer.quantity === 1
-        ? await this.items.takePiece(playerId, offer.index, offer.item)
-        : { items: await this.items.take(playerId, [{ id: offer.item, qty: offer.quantity }]), piece: undefined };
+      const { items: bag, piece } = await this.items.takeForSale(playerId, offer.item, offer.quantity, offer.index);
       if ((await this.market.bySeller(playerId)).length >= MARKET_RULES.maxListings) {
         throw new AppError(`At most ${MARKET_RULES.maxListings} offers at a time`, 422, "TOO_MANY_LISTINGS");
       }
@@ -92,7 +95,7 @@ export class MarketService {
   async buy(accountId: number, playerId: number, listingId: number) {
     await this.players.getOwned(accountId, playerId);
     const listing = await this.market.find(listingId);
-    if (!listing || this.expired(listing) || !listing.itemKey) throw new AppError("This offer is no longer on sale", 404, "LISTING_GONE");
+    if (!listing || this.expired(listing) || !listing.itemKey) throw new AppError(GONE.message, 404, GONE.code);
     if (listing.sellerId === playerId) throw new AppError("This offer is yours", 422, "OWN_LISTING");
     const ref = String(listingId);
     const inGold = listing.currency === "gold";
@@ -104,7 +107,7 @@ export class MarketService {
     }
     return this.uow.run(async () => {
       const taken = await this.market.take(listingId);
-      if (!taken) throw new AppError("This offer is no longer on sale", 409, "LISTING_GONE");
+      if (!taken) throw new AppError(GONE.message, 409, GONE.code);
       const earned = taken.price - marketFee(taken.price);
       // Both wallets are locked in the order of the characters' ids, so two
       // players buying from each other at once never wait on each other.
@@ -136,7 +139,7 @@ export class MarketService {
     await this.players.getOwned(accountId, playerId);
     return this.uow.run(async () => {
       const taken = await this.market.takeBack(listingId, playerId);
-      if (!taken) throw new AppError("This offer is no longer on sale", 404, "LISTING_GONE");
+      if (!taken) throw new AppError(GONE.message, 404, GONE.code);
       // A full bag throws here and the offer stays on the market.
       const bag = taken.itemKey ? await this.items.give(playerId, [{ id: taken.itemKey, qty: taken.quantity, quality: taken.quality }]) : undefined;
       return { itemKey: taken.itemKey, quantity: taken.quantity, items: bag };

@@ -45,7 +45,7 @@ import { rankingRoutes } from "./modules/ranking/ranking.routes.js";
 import { duelRoutes } from "./modules/duels/duel.routes.js";
 import { eventRoutes } from "./modules/events/events.routes.js";
 import { goldRoutes } from "./modules/gold/gold.routes.js";
-import { GameWorld } from "./realtime/game-world.js";
+import { createWorld } from "./realtime/create-world.js";
 import { realtimeRoutes } from "./realtime/realtime.routes.js";
 
 export interface AppDeps {
@@ -97,78 +97,39 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   await app.register(gameStateRoutes, { gameState: s.gameState });
   await app.register(stageRoutes, { stages: s.stages });
   await app.register(gemRoutes, { gems: s.gems });
-  if (s.dailyTasks) await app.register(dailyTaskRoutes, { dailyTasks: s.dailyTasks });
-  if (s.dailyCreature) await app.register(dailyCreatureRoutes, { dailyCreature: s.dailyCreature });
-  if (s.idleTraining) await app.register(idleTrainingRoutes, { idleTraining: s.idleTraining });
+  await app.register(dailyTaskRoutes, { dailyTasks: s.dailyTasks });
+  await app.register(dailyCreatureRoutes, { dailyCreature: s.dailyCreature });
+  await app.register(idleTrainingRoutes, { idleTraining: s.idleTraining });
   await app.register(staminaRoutes, { stamina: s.stamina });
-  if (s.forge) await app.register(forgeRoutes, { forge: s.forge });
-  if (s.bank) await app.register(bankRoutes, { bank: s.bank });
-  if (s.chests) await app.register(chestRoutes, { chests: s.chests });
-  if (s.roulette) await app.register(rouletteRoutes, { roulette: s.roulette });
-  if (s.wear) await app.register(wearRoutes, { wear: s.wear });
-  if (s.enchantments) await app.register(enchantmentRoutes, { enchantments: s.enchantments });
-  if (s.outfits) await app.register(outfitRoutes, { outfits: s.outfits });
-  if (s.loyalty) await app.register(loyaltyRoutes, { loyalty: s.loyalty });
-  if (s.feedback) await app.register(feedbackRoutes, { feedback: s.feedback });
-  if (s.dailyBoss) await app.register(dailyBossRoutes, { dailyBoss: s.dailyBoss });
-  if (s.inventory) await app.register(inventoryRoutes, { inventory: s.inventory });
-  if (s.playerItems) await app.register(playerItemsRoutes, { items: s.playerItems });
-  if (s.items) await app.register(itemRoutes, { items: s.items });
-  if (s.vocations) await app.register(vocationRoutes, { vocations: s.vocations });
-  if (s.world) await app.register(worldRoutes, { world: s.world });
-  if (s.npcs) await app.register(npcRoutes, { npcs: s.npcs });
-  if (s.monsters) await app.register(monsterRoutes, { monsters: s.monsters });
-  if (s.spells) await app.register(spellRoutes, { spells: s.spells });
-  if (s.market) await app.register(marketRoutes, { market: s.market });
-  if (s.ranking) await app.register(rankingRoutes, { ranking: s.ranking });
-  if (s.duels) await app.register(duelRoutes, { duels: s.duels });
+  await app.register(forgeRoutes, { forge: s.forge });
+  await app.register(bankRoutes, { bank: s.bank });
+  await app.register(chestRoutes, { chests: s.chests });
+  await app.register(rouletteRoutes, { roulette: s.roulette });
+  await app.register(wearRoutes, { wear: s.wear });
+  await app.register(enchantmentRoutes, { enchantments: s.enchantments });
+  await app.register(outfitRoutes, { outfits: s.outfits });
+  await app.register(loyaltyRoutes, { loyalty: s.loyalty });
+  await app.register(feedbackRoutes, { feedback: s.feedback });
+  await app.register(dailyBossRoutes, { dailyBoss: s.dailyBoss });
+  await app.register(inventoryRoutes, { inventory: s.inventory });
+  await app.register(playerItemsRoutes, { items: s.playerItems });
+  await app.register(itemRoutes, { items: s.items });
+  await app.register(vocationRoutes, { vocations: s.vocations });
+  await app.register(worldRoutes, { world: s.world });
+  await app.register(npcRoutes, { npcs: s.npcs });
+  await app.register(monsterRoutes, { monsters: s.monsters });
+  await app.register(spellRoutes, { spells: s.spells });
+  await app.register(marketRoutes, { market: s.market });
+  await app.register(rankingRoutes, { ranking: s.ranking });
+  await app.register(duelRoutes, { duels: s.duels });
   await app.register(eventRoutes, { clock });
-  if (s.gold) await app.register(goldRoutes, { gold: s.gold });
-  if (s.content) await app.register(contentRoutes, { content: s.content });
+  await app.register(goldRoutes, { gold: s.gold });
+  await app.register(contentRoutes, { content: s.content });
+  await app.register(guildRoutes, { guilds: s.guilds });
 
   // The online world lives in the same process, behind the same login.
-  // Everyone who fought a world invasion gets gold, and gems on a win, once per invasion.
-  const world = new GameWorld({
-    stages: s.stages,
-    guilds: s.guilds,
-    // A server that restarts in the middle of the event runs the invasion again: that one pays nothing.
-    raidPay: (playerId, gold, gems, ref) => s.uow.run(async () => {
-      if (await s.gold?.wasPaid(playerId, "raid", ref) || await s.gems.wasPaid(playerId, "raid", ref)) return null;
-      return {
-        goldBalance: s.gold && gold > 0 ? await s.gold.grant(playerId, gold, "raid", ref) : null,
-        gemsBalance: gems > 0 ? (await s.gems.reward(playerId, gems, "raid", ref)).balance : null,
-        gear: await s.wear?.spendUse(playerId),
-      };
-    }),
-    // The boss of the invasion costs stamina, once per invasion.
-    raidFee: {
-      take: (who) => s.stamina.spend(who.accountId, who.id, "raidBoss"),
-      giveBack: (who) => s.stamina.giveBack(who.accountId, who.id, "raidBoss"),
-    },
-    // A ranked duel the challenged character accepted: fought, saved and paid by the duel service.
-    fightDuel: s.duels && ((a, b) => s.duels!.fight(a, b)),
-    // The same duels when both fight them by hand, in the arena.
-    arenaDuels: s.duels,
-    now: clock,
-    log: app.log,
-  });
+  const world = createWorld(s, app.log, clock);
   app.decorate("gameWorld", world);
-  // A new password ends every older login, here and in the online world.
-  if (s.resets) s.resets.onPasswordChanged = (userId, accountId) => {
-    s.auth.forget(userId);
-    if (accountId !== null) world.signOut(accountId);
-  };
-  // A new outfit shows at once on the character, for everyone in the same room.
-  if (s.outfits) s.outfits.onChange = (playerId, outfit) => world.setOutfit(playerId, outfit);
-  // Who trains or hunts offline disappears from the town until they come back.
-  if (s.idleTraining) s.idleTraining.onChange = (playerId, away) => world.setAway(playerId, away);
-  // Experience earned in town (idle training) counts at once in the invasion and the arena.
-  s.players.onLevel = (playerId, level) => world.setLevel(playerId, level);
-  if (s.guildService) {
-    // Joining or leaving updates the guild chat of a character who is online.
-    s.guildService.onMembershipChange = (playerId) => world.refreshGuild(playerId);
-    await app.register(guildRoutes, { guilds: s.guildService });
-  }
   await app.register(realtimeRoutes, { world, players: s.players, loyalty: s.loyalty, offline: s.idleTraining });
   app.addHook("onReady", async () => world.start());
   app.addHook("preClose", () => world.stop());

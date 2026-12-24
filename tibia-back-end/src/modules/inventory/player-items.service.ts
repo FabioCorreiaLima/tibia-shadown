@@ -1,12 +1,11 @@
-import { randomInt } from "node:crypto";
-import { indexAt } from "../../shared/chance.js";
+import { between, indexAt, randomRoll, type Roll } from "../../shared/chance.js";
 import { AppError } from "../../shared/errors.js";
 import type { ContentService } from "../content/content.service.js";
 import { CHEST_RULES, keyOfStage } from "../chests/chest-rules.js";
 import { EXPERIENCE_RULES } from "../stages/run-experience.js";
 import type { PlayerService } from "../players/player.service.js";
 import {
-  addItem, canFit, countOf, EQUIPMENT_COLUMNS, equip, itemsView, lockAt, lockWorn, moveInBag, removeAt, removeItem, unequip, useAt,
+  addItem, canFit, countOf, EQUIPMENT_COLUMNS, equip, itemsView, lockAt, lockWorn, moveInBag, plainestAt, removeAt, removeItem, unequip, useAt,
   type BagStack, type ItemCatalog, type PlayerItems,
 } from "./bag.js";
 import { lootLuck, qualityOdds, qualityOf, rarityRank, rollQuality, type Rarity } from "./item-quality.js";
@@ -74,7 +73,7 @@ export class PlayerItemsService {
     private readonly content: ContentService,
     private readonly lootTables: LootTableRepository,
     private readonly wear: WearRepository,
-    private readonly roll: (max: number) => number = (max) => randomInt(max),
+    private readonly roll: Roll = randomRoll,
   ) {}
 
   async view(accountId: number, playerId: number) {
@@ -164,11 +163,18 @@ export class PlayerItemsService {
     return itemsView(items);
   }
 
-  /** Takes the piece at this place of the bag, with what makes it better; throws if another item is there or it is locked. */
-  async takePiece(playerId: number, index: number, expected: string) {
+  /**
+   * Takes out of the bag what the character sells. One piece leaves with what
+   * makes it better: the one at `index`, or the most ordinary when no place is
+   * named. Throws, changing nothing, if it isn't there or is locked.
+   */
+  async takeForSale(playerId: number, id: string, qty: number, index?: number) {
     const { items, result } = await this.items.update(playerId, (it) => {
-      assertThere(it, index, expected);
-      return removeAt(it, index, 1);
+      if (index !== undefined && qty === 1) assertThere(it, index, id);
+      const place = index ?? plainestAt(it, id);
+      if (qty === 1 && place >= 0) return removeAt(it, place, 1);
+      takeAll(it, [{ id, qty }]);
+      return undefined;
     });
     return { items: itemsView(items), piece: result };
   }
@@ -189,13 +195,7 @@ export class PlayerItemsService {
 
   /** Takes items out of the bag; throws, changing nothing, if any is missing. */
   async take(playerId: number, wanted: BagStack[]) {
-    const { items } = await this.items.update(playerId, (it) => {
-      for (const { id, qty } of wanted) {
-        if (removeItem(it, id, qty)) continue;
-        if (countOf(it, id) >= qty) throw new AppError(`${id} is locked`, 422, "ITEM_LOCKED");
-        throw new AppError(`Missing ${qty} ${id}`, 422, "ITEM_NOT_IN_BAG");
-      }
-    });
+    const { items } = await this.items.update(playerId, (it) => takeAll(it, wanted));
     return itemsView(items);
   }
 
@@ -212,7 +212,7 @@ export class PlayerItemsService {
     const drops: LootPlan["drops"] = [];
     let kill = 0;
     for (let i = 0; i < LOOT_RULES.maxMonsterDrops; i++) {
-      kill += this.between(LOOT_RULES.killsPerDropMin, LOOT_RULES.killsPerDropMax);
+      kill += between(this.roll, LOOT_RULES.killsPerDropMin, LOOT_RULES.killsPerDropMax);
       const monster = this.pick(monsters);
       const item = monster && this.pick(monster.items);
       if (item) drops.push({ kill, monster: monster.key, ...this.dropOf(catalog, item, lootLuck(danger, false), best) });
@@ -223,7 +223,7 @@ export class PlayerItemsService {
       if (item) boss.push(this.dropOf(catalog, item, lootLuck(danger, true), best));
     }
     for (const id of this.stageMaterials(catalog, stage.id)) {
-      boss.push({ id, qty: this.between(LOOT_RULES.materialMin, LOOT_RULES.materialMax) });
+      boss.push({ id, qty: between(this.roll, LOOT_RULES.materialMin, LOOT_RULES.materialMax) });
     }
     const key = stageKey(catalog, stage, danger);
     if (key && this.roll(1000) < key.chance * 1000) boss.push({ id: key.id, qty: 1 });
@@ -278,7 +278,7 @@ export class PlayerItemsService {
   /** How many of the item fall and, for equipment, how good the piece is. */
   private dropOf(catalog: ItemCatalog, item: LootTableItem, luck: number, best: Rarity): BagStack {
     const quality = rollQuality(catalog[item.id], luck, this.roll, best);
-    return { id: item.id, qty: this.between(item.min, item.max), ...(quality && { quality }) };
+    return { id: item.id, qty: between(this.roll, item.min, item.max), ...(quality && { quality }) };
   }
 
   /** The materials the boss of this stage always leaves. */
@@ -322,10 +322,6 @@ export class PlayerItemsService {
     return pool[indexAt(pool.map((entry) => entry.weight), point)]!;
   }
 
-  private between(min: number, max: number): number {
-    return min + this.roll(max - min + 1);
-  }
-
   private addAll(items: PlayerItems, catalog: ItemCatalog, wanted: BagStack[]) {
     for (const { id, qty, quality } of wanted) {
       if (!catalog[id]) throw new AppError("Unknown item", 404, "ITEM_NOT_FOUND");
@@ -344,6 +340,15 @@ export class PlayerItemsService {
 function stageKey(catalog: ItemCatalog, stage: LootStage, danger: number): DropChance | null {
   const key = keyOfStage(stage.levelRequired, danger);
   return catalog[key.id] ? key : null;
+}
+
+/** Takes these out of the bag; throws at the first one missing. */
+function takeAll(items: PlayerItems, wanted: BagStack[]) {
+  for (const { id, qty } of wanted) {
+    if (removeItem(items, id, qty)) continue;
+    if (countOf(items, id) >= qty) throw new AppError(`${id} is locked`, 422, "ITEM_LOCKED");
+    throw new AppError(`Missing ${qty} ${id}`, 422, "ITEM_NOT_IN_BAG");
+  }
 }
 
 /** The bag may have changed since the player looked. */

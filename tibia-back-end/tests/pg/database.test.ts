@@ -10,6 +10,7 @@ import { applyMigrations } from "../../src/database/migrations.js";
 import { createPool, type Database } from "../../src/database/pool.js";
 import { PgFeedbackRepository } from "../../src/modules/feedback/feedback.pg-repository.js";
 import { GEM_RULES } from "../../src/modules/gems/gem.service.js";
+import { PgUnitOfWork } from "../../src/database/unit-of-work.js";
 import { MemoryMailer } from "../../src/shared/mail/mailer.js";
 import { brokenByHostileInputs } from "../hostile-inputs.js";
 import { MIGRATIONS, siteSchemaSql } from "./site-schema.js";
@@ -400,7 +401,8 @@ describe.skipIf(!SERVER)("with a real database", () => {
     const left = async () => (await call(p.token, "GET", `/players/${p.id}/wear`)).body.wear.find((w: { itemKey: string }) => w.itemKey === "espada_basica")?.usesLeft;
     expect(await left()).toBe(39);
     // Several at once are counted one after the other.
-    await Promise.all(Array.from({ length: 5 }, () => services.uow.run(() => services.wear!.spendUse(p.id))));
+    const uow = new PgUnitOfWork(db);
+    await Promise.all(Array.from({ length: 5 }, () => uow.run(() => services.wear.spendUse(p.id))));
     expect(await left()).toBe(34);
     expect((await call(p.token, "GET", `/players/${p.id}/enchantments`)).body.active[0].usesLeft).toBe(34);
 

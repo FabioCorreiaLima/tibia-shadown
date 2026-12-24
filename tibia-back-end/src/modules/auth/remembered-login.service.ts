@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { UnauthorizedError } from "../../shared/errors.js";
 import type { AuthService, SessionClaims, SignedIn } from "./auth.service.js";
 import type { RememberedLoginRepository } from "./remembered-login.repository.js";
+import { DAY_MS } from "../../shared/game-day.js";
 
 export const REMEMBER_RULES = {
   /** Counted from the last time the device came back. */
@@ -10,7 +11,6 @@ export const REMEMBER_RULES = {
   maxDevices: 5,
 } as const;
 
-const DAY_MS = 86_400_000;
 const hashOf = (token: string) => createHash("sha256").update(token).digest("hex");
 
 /**

@@ -111,13 +111,24 @@ export function addItem(items: PlayerItems, catalog: ItemCatalog, key: string, q
   return true;
 }
 
+/** The stacks of an item that can be spent, the most ordinary and the last ones first. */
+function freeStacks(items: PlayerItems, key: string): BagStack[] {
+  return items.bag.filter((s) => s.id === key && !s.locked).reverse()
+    .sort((a, b) => rarityRank(a.quality?.rarity ?? "common") - rarityRank(b.quality?.rarity ?? "common"));
+}
+
+/** The place in the bag of the first of these stacks; -1 when there is none. */
+export function plainestAt(items: PlayerItems, key: string): number {
+  const [plainest] = freeStacks(items, key);
+  return plainest ? items.bag.indexOf(plainest) : -1;
+}
+
 /**
  * Takes `qty` of an item from as many stacks as needed, the most ordinary and
  * the last ones first; false, changing nothing, without enough. Locked stacks don't count.
  */
 export function removeItem(items: PlayerItems, key: string, qty = 1): boolean {
-  const free = items.bag.filter((s) => s.id === key && !s.locked).reverse()
-    .sort((a, b) => rarityRank(a.quality?.rarity ?? "common") - rarityRank(b.quality?.rarity ?? "common"));
+  const free = freeStacks(items, key);
   if (qty < 1 || free.reduce((sum, s) => sum + s.qty, 0) < qty) return false;
   let left = qty;
   for (const entry of free) {

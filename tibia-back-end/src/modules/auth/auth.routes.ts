@@ -50,11 +50,11 @@ const registerBody = credentials.extend({
 interface AuthRouteOptions {
   auth: AuthService;
   attemptsPer15Min: number;
-  players?: PlayerService;
-  vocations?: VocationRepository;
-  world?: WorldService;
-  resets?: PasswordResetService;
-  remembered?: RememberedLoginService;
+  players: PlayerService;
+  vocations: VocationRepository;
+  world: WorldService;
+  resets: PasswordResetService;
+  remembered: RememberedLoginService;
 }
 
 export async function authRoutes(app: FastifyInstance, opts: AuthRouteOptions) {
@@ -77,8 +77,6 @@ export async function authRoutes(app: FastifyInstance, opts: AuthRouteOptions) {
     if (!body.character) {
       return reply.status(201).send(issue(await opts.auth.register({ email: body.email, password: body.password, name })));
     }
-    if (!opts.players) throw new AppError("Characters are not available here", 501, "NOT_AVAILABLE");
-    const players = opts.players;
     const character = {
       name: body.character.name,
       vocationId: await resolveVocation(body.character),
@@ -86,26 +84,26 @@ export async function authRoutes(app: FastifyInstance, opts: AuthRouteOptions) {
     };
     // Name and vocation are checked before the account exists, so a taken
     // name doesn't leave an account with no character behind.
-    await players.checkNew(character);
+    await opts.players.checkNew(character);
     const { extra: playerId, ...signedIn } = await opts.auth.registerWith(
       { email: body.email, password: body.password, name },
-      (accountId) => players.insert(accountId, character),
+      (accountId) => opts.players.insert(accountId, character),
     );
-    const player: Player = await players.load(playerId!);
+    const player: Player = await opts.players.load(playerId!);
     return reply.status(201).send({ ...issue(signedIn), player });
   });
 
   async function resolveVocation(c: { vocationId?: number; vocation?: string }): Promise<number> {
     if (c.vocationId !== undefined) return c.vocationId;
     const wanted = c.vocation!.toLowerCase();
-    const found = (await opts.vocations?.list())?.find((v) => v.name.toLowerCase() === wanted);
+    const found = (await opts.vocations.list()).find((v) => v.name.toLowerCase() === wanted);
     if (!found) throw new NotFoundError("Vocation");
     return found.id;
   }
 
   async function resolveServer(serverId?: number): Promise<number | null> {
     if (serverId === undefined) return null;
-    const servers = (await opts.world?.servers()) ?? [];
+    const servers = await opts.world.servers();
     if (!servers.some((s) => s.id === serverId)) throw new NotFoundError("World");
     return serverId;
   }
@@ -118,29 +116,24 @@ export async function authRoutes(app: FastifyInstance, opts: AuthRouteOptions) {
     return issue(signedIn);
   });
 
-  if (opts.remembered) {
-    const remembered = opts.remembered;
+  app.post("/auth/remember", { preHandler: requireAuth }, async (request, reply) => {
+    if (Date.now() / 1000 - (request.user.iat ?? 0) > REMEMBER_WITHIN_SECONDS) {
+      throw new AppError("Sign in again to stay signed in", 422, "LOGIN_TOO_OLD");
+    }
+    return reply.status(201).send({ token: await opts.remembered.remember(request.user) });
+  });
 
-    app.post("/auth/remember", { preHandler: requireAuth }, async (request, reply) => {
-      if (Date.now() / 1000 - (request.user.iat ?? 0) > REMEMBER_WITHIN_SECONDS) {
-        throw new AppError("Sign in again to stay signed in", 422, "LOGIN_TOO_OLD");
-      }
-      return reply.status(201).send({ token: await remembered.remember(request.user) });
-    });
+  // The token can't be guessed, so the general limit of requests is enough here.
+  app.post("/auth/resume", async (request) => issue(await opts.remembered.resume(deviceBody.parse(request.body).token)));
 
-    // The token can't be guessed, so the general limit of requests is enough here.
-    app.post("/auth/resume", async (request) => issue(await remembered.resume(deviceBody.parse(request.body).token)));
-
-    // Whoever holds the token may give it up, even after the session ended.
-    app.post("/auth/forget", async (request) => {
-      await remembered.forget(deviceBody.parse(request.body).token);
-      return { ok: true };
-    });
-  }
+  // Whoever holds the token may give it up, even after the session ended.
+  app.post("/auth/forget", async (request) => {
+    await opts.remembered.forget(deviceBody.parse(request.body).token);
+    return { ok: true };
+  });
 
   // Always 202 for a valid address, whether or not it has an account.
   app.post("/auth/forgot-password", limited, async (request, reply) => {
-    if (!opts.resets) throw new AppError("Password reset is not available here", 501, "NOT_AVAILABLE");
     const body = forgotBody.parse(request.body);
     forgets.hit(keyOf(body.email));
     await opts.resets.request(body.email);
@@ -148,7 +141,6 @@ export async function authRoutes(app: FastifyInstance, opts: AuthRouteOptions) {
   });
 
   app.post("/auth/reset-password", limited, async (request) => {
-    if (!opts.resets) throw new AppError("Password reset is not available here", 501, "NOT_AVAILABLE");
     const body = resetBody.parse(request.body);
     resets.hit(keyOf(body.email));
     await opts.resets.reset(body.email, body.code, body.password);
