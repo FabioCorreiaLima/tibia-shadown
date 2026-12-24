@@ -5,6 +5,8 @@ extends RefCounted
 
 ## Item pictures live in one folder per kind: weapons, equipment, consumables.
 const ICON_DIRS := ["res://items/weapons/", "res://items/equipment/", "res://items/consumables/", "res://items/materials/"]
+## How long each picture of a moving icon stays.
+const FRAME_SECONDS := 0.12
 
 ## Equipment slots in the order the paperdoll shows them.
 const SLOTS := ["amulet", "head", "backpack", "weapon", "body", "shield", "ring", "legs", "ammo", "boots", "trinket"]
@@ -100,6 +102,8 @@ static var _order: Array[String] = []
 static var _merchants: Dictionary = {}
 ## Version of the content in use; 0 means the file that ships with the game.
 static var _version := 0
+## Item -> its moving picture, one for every place that shows it.
+static var _moving_icons: Dictionary = {}
 
 
 ## Replaces every item and merchant with content from the server.
@@ -193,12 +197,31 @@ static func sellers(item_id: String) -> Array[String]:
 	return names
 
 
+## The picture of the item. One that moves (a torch) has its frames side by side
+## in <id>_frames.png, next to the still picture.
 static func icon(item_id: String) -> Texture2D:
+	if _moving_icons.has(item_id):
+		return _moving_icons[item_id]
 	for dir in ICON_DIRS:
+		var frames: String = dir + item_id + "_frames.png"
+		if ResourceLoader.exists(frames):
+			_moving_icons[item_id] = _moving_icon(load(frames) as Texture2D)
+			return _moving_icons[item_id]
 		var path: String = dir + item_id + ".png"
 		if ResourceLoader.exists(path):
 			return load(path) as Texture2D
 	return null
+
+
+static func _moving_icon(strip: Texture2D) -> AnimatedTexture:
+	var image := strip.get_image()
+	var side := image.get_height()
+	var moving := AnimatedTexture.new()
+	moving.frames = image.get_width() / side
+	for frame in moving.frames:
+		moving.set_frame_texture(frame, ImageTexture.create_from_image(image.get_region(Rect2i(frame * side, 0, side, side))))
+		moving.set_frame_duration(frame, FRAME_SECONDS)
+	return moving
 
 
 ## What makes this piece of the bag, of the loot or of an offer better than the

@@ -25,6 +25,7 @@ PATTERNS = {
     "effects/sprites/portals/": r"\w+_(portal|rift)_(open|idle|close)|\w+_rune_(\d|circle)|\w+_teleport|\w+_spawn_(warning|pop)",
     "effects/sprites/spells/": r"\w+_(raise|bubble|break|start|loop|end)",
     "entities/npcs/portraits/": r"npc_\w+",
+    "items/": r"\w+_frames",
     "ui/art/fantasy/": r"button_\w+",
     "ui/art/icons/": r"bar_\w+",
 }
