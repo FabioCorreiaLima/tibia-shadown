@@ -31,6 +31,11 @@ export class GemService {
   /** The character's gems and what a revive costs. */
   async wallet(accountId: number, playerId: number) {
     await this.players.getOwned(accountId, playerId);
+    return this.walletOf(playerId);
+  }
+
+  /** The same for other services (ownership already checked). */
+  async walletOf(playerId: number) {
     return { gems: await this.balanceOf(playerId), reviveCost: GEM_RULES.revive };
   }
 

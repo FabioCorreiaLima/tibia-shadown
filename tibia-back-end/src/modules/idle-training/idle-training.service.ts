@@ -100,6 +100,11 @@ export class IdleTrainingService {
 
   async status(accountId: number, playerId: number) {
     await this.deps.players.getOwned(accountId, playerId);
+    return this.statusOf(playerId);
+  }
+
+  /** The same for other services (ownership already checked). */
+  async statusOf(playerId: number) {
     return this.describe(await this.deps.sessions.find(playerId));
   }
 

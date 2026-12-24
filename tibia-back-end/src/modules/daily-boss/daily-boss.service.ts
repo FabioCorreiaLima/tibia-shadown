@@ -20,9 +20,13 @@ export class DailyBossService {
 
   /** Today's boss for this character and whether its bonus was paid. */
   async today(accountId: number, playerId: number) {
-    const player = await this.players.getOwned(accountId, playerId);
+    return this.todayOf(await this.players.getOwned(accountId, playerId));
+  }
+
+  /** The same for other services (ownership already checked). */
+  async todayOf({ id: playerId, level }: Player) {
     const day = gameDay(this.now());
-    const stage = await this.pick(playerId, player.level, day);
+    const stage = await this.pick(playerId, level, day);
     return {
       day,
       resetsAt: nextGameDay(this.now()).toISOString(),

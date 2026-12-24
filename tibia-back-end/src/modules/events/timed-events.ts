@@ -130,3 +130,9 @@ export function eventBonuses(now: number, events: readonly TimedEvent[] = TIMED_
   }
   return { experienceMultiplier, clearGems, events: [...running] };
 }
+
+/** The events running now and the next ones, as the game shows them. */
+export function eventsView(now: number) {
+  const withText = (w: EventWindow) => ({ ...w, when: whenText(w, now) });
+  return { now: new Date(now), timezone: EVENT_TIMEZONE, active: activeEvents(now).map(withText), upcoming: upcomingEvents(now).map(withText) };
+}

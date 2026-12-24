@@ -51,6 +51,11 @@ export class StaminaService {
 
   async status(accountId: number, playerId: number): Promise<StaminaView> {
     await this.players.getOwned(accountId, playerId);
+    return this.statusOf(playerId);
+  }
+
+  /** The same for other services (ownership already checked). */
+  async statusOf(playerId: number): Promise<StaminaView> {
     return this.view(await this.current(playerId));
   }
 

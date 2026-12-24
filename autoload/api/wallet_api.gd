@@ -15,9 +15,14 @@ func _init(api: Node) -> void:
 func refresh_gems() -> Dictionary:
 	var result: Dictionary = await _api.player_request("GET", "/gems")
 	if result.ok and result.data is Dictionary:
-		_api.revive_cost = int(result.data.get("reviveCost", _api.revive_cost))
-		_api.set_gems(int(result.data.get("gems", 0)))
+		set_gem_wallet(result.data)
 	return result
+
+
+## Stores the wallet answer; public so tests can feed it.
+func set_gem_wallet(data: Dictionary) -> void:
+	_api.revive_cost = int(data.get("reviveCost", _api.revive_cost))
+	_api.set_gems(int(data.get("gems", 0)))
 
 
 ## The active character's three tasks for today, drawn by the server.

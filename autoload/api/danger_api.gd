@@ -11,14 +11,6 @@ func _init(api: Node) -> void:
 	_api = api
 
 
-## Reads which danger level each stage is open to for the active character.
-func refresh_danger_levels() -> Dictionary:
-	var result: Dictionary = await _api.player_request("GET", "/stages/danger")
-	if result.ok and result.data is Dictionary:
-		set_danger_levels(result.data)
-	return result
-
-
 ## Stores the server's answer; public so tests can feed it.
 func set_danger_levels(data: Dictionary) -> void:
 	if data.get("rules") is Dictionary:

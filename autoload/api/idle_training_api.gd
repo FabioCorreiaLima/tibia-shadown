@@ -14,14 +14,6 @@ func _init(api: Node) -> void:
 	_api = api
 
 
-## Reads whether the active character is away and what it earned.
-func refresh_idle_training() -> Dictionary:
-	var result: Dictionary = await _api.player_request("GET", "/training")
-	if result.ok and result.data is Dictionary:
-		set_idle_training(result.data)
-	return result
-
-
 ## Leaves to hunt offline in this stage; without one, to train.
 func start_idle_training(stage_id: String = "") -> Dictionary:
 	var body := {} if stage_id.is_empty() else {"stageId": stage_id}

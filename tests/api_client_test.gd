@@ -44,6 +44,20 @@ func _run() -> void:
 	var state: Dictionary = await api.request("GET", "/players/%d/state" % int(api.active_player.id))
 	_check(state.ok and state.data.state.has("player"), "server should hold the save")
 
+	# Picking a character already asks for everything the town shows; the town's first refresh uses that answer.
+	await api.refresh_town()
+	for i in 200:
+		if not api.forge_rules.is_empty():
+			break
+		await process_frame
+	_check(api.gems == 30 and api.gold == 300 and not api.gold_wallet.is_empty(), "the wallets came with the town: %d, %d" % [api.gems, api.gold])
+	_check(api.stamina_max() == 30 and api.offline_rule("maxHours") > 0.0, "and the stamina and the training")
+	_check(api.danger_unlocked.has("dark_forest") and not api.daily_boss.is_empty() and not api.timed_events.is_empty(), "and the danger levels, the boss and the events")
+	_check(not api.wear_rules.is_empty() and not api.enchantment_rules.is_empty() and api.outfit_catalog.size() > 1, "and the smith, the enchantments and the outfits")
+	api.set_gems(-1)
+	await api.refresh_town()
+	_check(api.gems == 30, "the next time in town it asks again")
+
 	# The bag and gear live on the server: a new character gets the starter kit there,
 	# changes made in the game reach it in order, and the save no longer carries them.
 	var inv: Node = root.get_node("PlayerInventory")

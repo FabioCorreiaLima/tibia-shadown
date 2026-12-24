@@ -96,7 +96,7 @@ describe.skipIf(!SERVER)("with a real database", () => {
   it("answers every page a character reads", async () => {
     const p = await newPlayer();
     const mine = ["", "/daily-tasks", "/enchantments", "/wear", "/forge", "/outfits", "/equipment", "/inventory", "/items", "/gold", "/gems", "/state", "/duels",
-      "/ranking", "/spells", "/market", "/guild", "/stages", "/stages/danger", "/daily-boss", "/loyalty", "/training"].map((path) => `/players/${p.id}${path}`);
+      "/ranking", "/spells", "/market", "/guild", "/stages", "/stages/danger", "/daily-boss", "/loyalty", "/training", "/stamina", "/bank", "/roulette", "/town"].map((path) => `/players/${p.id}${path}`);
     const shared = ["/auth/me", "/players", "/cities", "/content", "/content/version", "/monsters", "/npcs", "/items", "/items/types", "/spells", "/vocations",
       "/servers", "/locations", "/guilds", "/market", "/ranking", "/duels", "/events", "/daily-creature", "/stages", "/stages/drops", "/stages/dark_forest/info",
       "/stages/dark_forest/leaderboard", "/health"];
@@ -599,6 +599,12 @@ describe.skipIf(!SERVER)("with a real database", () => {
     expect((await Promise.all([pay(10), pay(10), pay(10)])).filter((r) => r.done)).toHaveLength(1);
     expect(await pay(1_000_000)).toEqual({ done: false, repeated: true, balance: before - 10 });
     expect(await goldLedger.spend(p.id, 1_000_000, "market_buy", "another")).toEqual({ done: false, repeated: false, balance: before - 10 });
+  });
+
+  it("shows the welcome gems in every part of the first town, paid once", async () => {
+    const p = await newPlayer();
+    const answers = await Promise.all([1, 2, 3].map(() => call(p.token, "GET", `/players/${p.id}/town`)));
+    for (const { status, body } of answers) expect([status, body.gems.gems, body.outfits.gems, body.gold.gold]).toEqual([200, 30, 30, 300]);
   });
 
   it("fights a ranked duel and puts both in the season", async () => {

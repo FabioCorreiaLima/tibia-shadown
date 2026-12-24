@@ -44,6 +44,8 @@ import { marketRoutes } from "./modules/market/market.routes.js";
 import { rankingRoutes } from "./modules/ranking/ranking.routes.js";
 import { duelRoutes } from "./modules/duels/duel.routes.js";
 import { eventRoutes } from "./modules/events/events.routes.js";
+import { townRoutes } from "./modules/town/town.routes.js";
+import { TownService } from "./modules/town/town.service.js";
 import { goldRoutes } from "./modules/gold/gold.routes.js";
 import { createWorld } from "./realtime/create-world.js";
 import { realtimeRoutes } from "./realtime/realtime.routes.js";
@@ -124,6 +126,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   await app.register(rankingRoutes, { ranking: s.ranking });
   await app.register(duelRoutes, { duels: s.duels });
   await app.register(eventRoutes, { clock });
+  await app.register(townRoutes, { town: new TownService(s, clock) });
   await app.register(goldRoutes, { gold: s.gold });
   await app.register(contentRoutes, { content: s.content });
   await app.register(guildRoutes, { guilds: s.guilds });
