@@ -8,6 +8,9 @@ const ENEMY := "res://entities/enemies/scenes/animated_enemy.tscn"
 ## The widest a monster may be, seen from any side.
 const WIDEST := 110.0
 
+## How high a beast may jump before it lands on its back.
+const HOP := 60.0
+
 var failures := 0
 
 
@@ -35,7 +38,10 @@ func _run() -> void:
 		_check_size(enemy, str(entry["id"]))
 		enemy.free()
 
+	_check_styles(creatures)
 	await _check_death(creatures, balance, layer, "orcwarrior", "idle")
+	for id in ["jackal", "stonegolem", "bloodslime", "firesprite"]:
+		await _check_death(creatures, balance, layer, id, "idle")
 	await _check_death(creatures, balance, layer, "darkmage", "death")
 
 	if failures == 0:
@@ -55,6 +61,14 @@ func _check_size(enemy: Node2D, who: String) -> void:
 	_check(is_equal_approx(feet, EnemyFigure.FEET), "%s: pés em %.1f" % [who, feet])
 
 
+## A name typed wrong would only fall to its side, and nobody would notice.
+func _check_styles(creatures: GDScript) -> void:
+	for style: StringName in DeathStyle.STYLES:
+		for family: String in DeathStyle.STYLES[style]:
+			var frames: SpriteFrames = creatures.frames_for(family)
+			_check(frames != null and DeathStyle.of(frames) == style, "%s: não existe ou não morre como '%s'" % [family, style])
+
+
 func _check_death(creatures: GDScript, balance: StageBalance, layer: Node2D, id: String, pose: String) -> void:
 	var entry: Dictionary = creatures.roster_by_id()[id]
 	var enemy: Node2D = (load(ENEMY) as PackedScene).instantiate()
@@ -70,10 +84,10 @@ func _check_death(creatures: GDScript, balance: StageBalance, layer: Node2D, id:
 	for child in layer.get_children():
 		if child is Corpse:
 			body = child
-	_check(body != null and body.global_position == Vector2(50, 70), id + ": o corpo fica onde caiu")
+	_check(body != null and body.global_position.x == 50.0 and absf(body.global_position.y - 70.0) < HOP, id + ": o corpo fica onde caiu")
 	if body == null:
 		return
 	var drawing := body.get_child(0) as AnimatedSprite2D
-	_check(str(drawing.animation) == pose + "down", "%s: corpo em '%s'" % [id, drawing.animation])
-	await create_timer(2.5).timeout
+	_check(str(drawing.animation) == pose + ("left" if DeathStyle.of(drawing.sprite_frames) == DeathStyle.FLIP else "down"), "%s: corpo em '%s'" % [id, drawing.animation])
+	await create_timer(2.0).timeout
 	_check(not is_instance_valid(body), id + ": o corpo some")

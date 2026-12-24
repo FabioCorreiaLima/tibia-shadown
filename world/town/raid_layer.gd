@@ -143,6 +143,10 @@ func _remove(id: int) -> void:
 	node.remove_from_group(&"raid_invader")
 	node.set_physics_process(false)
 	var fade := node.create_tween()
+	if _active:
+		# Beaten, and not gone because the invasion is over.
+		fade.tween_property(node, "rotation", PI * (0.5 if randf() < 0.5 else -0.5), 0.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
+		fade.tween_interval(0.4)
 	fade.tween_property(node, "modulate:a", 0.0, 0.35)
 	fade.tween_callback(node.queue_free)
 

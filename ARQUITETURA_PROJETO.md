@@ -191,7 +191,8 @@ O tamanho na tela não é um número por monstro: o perfil diz a classe (`size`:
 jogador) e `EnemyFigure` (`entities/enemies/components/enemy_figure.gd`) mede o
 desenho, ajusta a escala e põe os pés no chão. Ao morrer, monstros e chefões
 deixam um `Corpse` (`effects/corpse/`): toca a animação de morte, se houver, ou
-cai, e vira cinza. `tests/enemy_figure_test.gd` confere todos os monstros.
+morre do jeito do corpo dele, e some. O jeito fica em `effects/corpse/death_style.gd`: tomba (padrão), vira de
+barriga para cima, despedaça, derrete ou sobe em pedaços. `tests/enemy_figure_test.gd` confere todos os monstros.
 
 ### `BossBase`, `BossData` e fases
 
