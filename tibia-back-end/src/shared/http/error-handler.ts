@@ -22,6 +22,11 @@ function takenBy(error: { code?: string; table?: string; constraint?: string }):
   return null;
 }
 
+/** An address the API doesn't have, in the same shape as every other refusal. */
+export function unknownAddress(_request: FastifyRequest, reply: FastifyReply) {
+  return reply.status(404).send({ error: "NOT_FOUND", message: "Not found" });
+}
+
 export function errorHandler(raw: FastifyError | Error, request: FastifyRequest, reply: FastifyReply) {
   const error = takenBy(raw as { code?: string }) ?? raw;
   // Even on a route whose answers a browser may keep.
@@ -30,7 +35,7 @@ export function errorHandler(raw: FastifyError | Error, request: FastifyRequest,
     return reply.status(error.statusCode).send({ error: error.code, message: error.message });
   }
   if (error instanceof ZodError) {
-    return reply.status(400).send({ error: "VALIDATION", message: "Invalid data", issues: error.issues });
+    return reply.status(400).send({ error: "VALIDATION", message: "Invalid data", issues: error.issues.map(({ path, message }) => ({ path, message })) });
   }
   const statusCode = (error as FastifyError).statusCode;
   if (statusCode && statusCode < 500) {

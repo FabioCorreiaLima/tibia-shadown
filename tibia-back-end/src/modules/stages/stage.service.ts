@@ -158,9 +158,9 @@ export class StageService {
     // Playing a stage counts the day for loyalty.
     await this.quietly("loyalty day", () => this.deps.loyalty.markPlayed(accountId));
     const bonus = eventBonuses(this.now());
-    const experienceMultiplier = bonus.experienceMultiplier
-      * (await this.deps.loyalty.experienceMultiplier(accountId))
-      * (await this.deps.dailyCreature.experienceMultiplier(stageId));
+    const [loyal, creature] = await Promise.all([
+      this.deps.loyalty.experienceMultiplier(accountId), this.deps.dailyCreature.experienceMultiplier(stageId)]);
+    const experienceMultiplier = bonus.experienceMultiplier * loyal * creature;
 
     const done = await this.deps.uow.run(async () => {
       await this.players.lock(playerId);
@@ -188,7 +188,8 @@ export class StageService {
 
     // The run is saved and paid; a failure here only costs that extra.
     // Both go by the level the character entered with.
-    const { player, result, gems, ...rest } = done;
+    // The plan stays here: what didn't fall may still wait for the next hunt.
+    const { player, plan: _plan, result, gems, ...rest } = done;
     const boss = await this.quietly("daily boss", async () => this.deps.dailyBoss?.recordRun(player, stageId, result.cleared));
     await this.quietly("daily tasks", () => this.deps.dailyTasks.recordRun(player, result));
     return {

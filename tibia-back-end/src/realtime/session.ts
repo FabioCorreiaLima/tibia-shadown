@@ -81,7 +81,10 @@ export function newSession(player: Player, conn: Connection, rules: WorldRules, 
   };
 }
 
+/** A tenth of a pixel is enough to draw; the rest would only make each message longer. */
+const shown = (at: number) => Math.round(at * 10) / 10;
+
 /** What other players see of this one. */
 export function publicView(s: Session): PublicPlayer {
-  return { id: s.id, name: s.name, vocation: s.vocation, outfit: s.outfit, level: s.level, x: s.x, y: s.y, dir: s.dir, anim: s.anim };
+  return { id: s.id, name: s.name, vocation: s.vocation, outfit: s.outfit, level: s.level, x: shown(s.x), y: shown(s.y), dir: s.dir, anim: s.anim };
 }

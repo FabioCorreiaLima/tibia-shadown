@@ -422,7 +422,7 @@ docker run --env-file .env -p 3333:3333 tibia-back-end
 | conteúdo (itens, magias, lojas) | memória do servidor; no navegador com ETag | até a versão mudar |
 | lista de fases / o que cada uma solta | memória do servidor e navegador | 1 min / 5 min |
 | baús e vocações | navegador | 5 min |
-| monstros e itens de cada fase | memória do servidor | 1 min |
+| monstros e itens de cada fase, criaturas do dia | memória do servidor | 1 min |
 | recordes de cada fase | memória do servidor | 30 s |
 | classificação | memória do servidor | 15 s |
 | tabela de duelos | memória do servidor | 30 s, ou até o próximo duelo |
@@ -430,6 +430,19 @@ docker run --env-file .env -p 3333:3333 tibia-back-end
 
 Tudo o que é de um jogador vai com `Cache-Control: no-store`. Na memória use `TtlCache`
 (`src/shared/ttl-cache.ts`); no navegador, `publicFor` (`src/shared/http/cache.ts`).
+
+### O que sai da API
+
+- Toda recusa tem a mesma forma: `{ "error": "CODIGO", "message": "..." }`. Dado inválido traz
+  também `issues`, só com o campo e o motivo. O jogo traduz pelo código (`autoload/api/error_text.gd`).
+- O que o jogador ainda não ganhou não sai na resposta. O sorteio de uma caçada vai para o jogo
+  só ao entrar na fase, porque o jogo precisa mostrar os itens caindo.
+
+### Servidor e banco na mesma região
+
+Cada consulta é uma viagem até o banco. Na mesma região custa 1 ou 2 ms; entre os Estados Unidos
+e São Paulo, mais de 100 ms, e encerrar uma fase faz mais de vinte. Para conferir, compare o tempo
+de `/health` (uma consulta) com o de um endereço que não existe (nenhuma).
 
 ### Pontos em aberto
 
