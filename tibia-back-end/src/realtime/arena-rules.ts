@@ -10,6 +10,8 @@ export type ArenaSpell = {
   key: string;
   /** Milliseconds before it can be cast again. */
   cooldown: number;
+  /** What the gear of the opponent may protect from; the basic attack has the weapon's. */
+  element?: string;
 } & (
   /** Hits at once when the opponent is within `range`. */
   | { kind: "strike"; range: number; power: number }
@@ -26,9 +28,9 @@ export type ArenaSpell = {
 );
 
 const ATTACK = "attack";
-const bolt = (key: string, power: number, cooldown: number, speed = 260): ArenaSpell => ({ key, kind: "bolt", power, cooldown, speed, range: 320 });
-const burst = (key: string, power: number, cooldown: number, radius: number): ArenaSpell => ({ key, kind: "burst", power, cooldown, radius });
-const mark = (key: string, power: number, cooldown: number, radius: number): ArenaSpell => ({ key, kind: "mark", power, cooldown, radius, range: 300, delay: 900 });
+const bolt = (key: string, power: number, cooldown: number, speed = 260, element?: string): ArenaSpell => ({ key, element, kind: "bolt", power, cooldown, speed, range: 320 });
+const burst = (key: string, power: number, cooldown: number, radius: number, element: string): ArenaSpell => ({ key, element, kind: "burst", power, cooldown, radius });
+const mark = (key: string, power: number, cooldown: number, radius: number, element: string): ArenaSpell => ({ key, element, kind: "mark", power, cooldown, radius, range: 300, delay: 900 });
 const heal = (key: string, share: number, cooldown: number): ArenaSpell => ({ key, kind: "heal", share, cooldown });
 const guard = (key: string, share: number, duration: number, cooldown: number): ArenaSpell => ({ key, kind: "guard", share, duration, cooldown });
 
@@ -36,19 +38,19 @@ const guard = (key: string, share: number, duration: number, cooldown: number): 
 const SPELLS: Record<string, readonly ArenaSpell[]> = {
   knight: [
     { key: ATTACK, kind: "strike", power: 0.7, cooldown: 700, range: 58 },
-    bolt("exori hur", 0.9, 4_000, 300), burst("exori", 1.3, 5_000, 90), guard("utamo tempo", 0.5, 4_000, 14_000), heal("exura ico", 0.15, 12_000),
+    bolt("exori hur", 0.9, 4_000, 300, "physical"), burst("exori", 1.3, 5_000, 90, "physical"), guard("utamo tempo", 0.5, 4_000, 14_000), heal("exura ico", 0.15, 12_000),
   ],
   paladin: [
     bolt(ATTACK, 0.6, 800, 300),
-    bolt("exori san", 1.1, 4_000, 280), burst("exori mas san", 1, 6_000, 90), mark("exevo tempo mas san", 1.6, 9_000, 90), heal("exura san", 0.15, 12_000),
+    bolt("exori san", 1.1, 4_000, 280, "holy"), burst("exori mas san", 1, 6_000, 90, "holy"), mark("exevo tempo mas san", 1.6, 9_000, 90, "holy"), heal("exura san", 0.15, 12_000),
   ],
   sorcerer: [
     bolt(ATTACK, 0.6, 800),
-    bolt("exori flam", 1.2, 4_000), mark("exevo gran mas flam", 1.8, 9_000, 95), guard("utamo vita", 0.5, 4_000, 14_000), heal("exura vita", 0.12, 12_000),
+    bolt("exori flam", 1.2, 4_000, 260, "fire"), mark("exevo gran mas flam", 1.8, 9_000, 95, "fire"), guard("utamo vita", 0.5, 4_000, 14_000), heal("exura vita", 0.12, 12_000),
   ],
   druid: [
     bolt(ATTACK, 0.6, 800),
-    bolt("exori frigo", 1.1, 4_000), burst("exevo tera hur", 1.1, 6_000, 95), mark("exevo gran mas frigo", 1.5, 9_000, 95), heal("exura sio", 0.2, 12_000),
+    bolt("exori frigo", 1.1, 4_000, 260, "ice"), burst("exevo tera hur", 1.1, 6_000, 95, "earth"), mark("exevo gran mas frigo", 1.5, 9_000, 95, "ice"), heal("exura sio", 0.2, 12_000),
   ],
 };
 

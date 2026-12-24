@@ -700,8 +700,10 @@ dos chefões a partir da fase 50 e dos monstros a partir da fase 100 (`LOOT_RULE
 - **Elementos:** cada monstro só diz a natureza dele (`nature`, em `enemy_roster.json` ou na própria cena); o que
   ela ataca, resiste e teme fica em `EnemyNature` (`entities/enemies/components/enemy_nature.gd`). O chefe tem
   `resistances` próprias no `.tres` (negativo é fraqueza). As peças protegem por `protects`, somado em
-  `PlayerInventory.resistances()` até 30% por elemento. O golpe básico da arma não tem elemento.
+  `PlayerInventory.resistances()` até 30% por elemento. O golpe básico tem o elemento da arma, ou da flecha no arco
+  (`element`, em `PlayerInventory.weapon_element()`). Nos duelos vale um quarto da proteção (`protectionShare`, em `DUEL_RULES`).
   `tests/elements_test.gd` avisa se uma fase ou chefe novo favorecer demais uma vocação.
+- **Habilidade:** cada "+1 habilidade" de uma peça dá 1% de dano nas fases (`DAMAGE_PER_SKILL`) e 1 de ataque nos duelos (`gear-effects.ts`).
 - **Experiência da fase:** o servidor paga mais nas fases de nível maior (`stageShare`, em `run-experience.ts`), a mesma
   conta da caça offline. Os frascos da partida não mudam, porque também abrem as escolhas de magia.
 - **Chefe:** números próprios em `entities/bosses/data/`. Procure uma luta de 20 a 45 segundos.

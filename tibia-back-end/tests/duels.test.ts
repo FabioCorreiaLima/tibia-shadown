@@ -4,7 +4,7 @@ import { buildTestApp } from "./helpers.js";
 import { DUEL_RULES, seasonOf, simulateDuel, type DuelStats } from "../src/modules/duels/duel.service.js";
 
 const side = (over: Partial<DuelStats>): DuelStats => ({
-  playerId: 1, name: "A", level: 10, vocation: "knight", health: 200, attack: 40, defense: 10, ...over,
+  playerId: 1, name: "A", level: 10, vocation: "knight", health: 200, attack: 40, defense: 10, element: "physical", protects: {}, ...over,
 });
 /** Always the middle of the spread and never a critical hit. */
 const steady = (max: number) => (max === 100 ? 99 : 15);
@@ -18,6 +18,12 @@ describe("duel fight", () => {
     expect(fight.healthLeft[1]).toBe(0);
     // Each hit: attack less half the other side's defense.
     expect(fight.turns[1]!.damage).toBe(60 - 5);
+  });
+
+  it("softens the element of the weapon with what the gear protects from", () => {
+    const target = side({ playerId: 2, level: 10, defense: 0, health: 5_000, protects: { fire: 0.2, ice: -0.2 } });
+    const hit = (element: string) => simulateDuel(side({ level: 9, attack: 100, element }), target, steady).turns[0]!.damage;
+    expect([hit("physical"), hit("fire"), hit("ice")]).toEqual([100, 95, 105]);
   });
 
   it("ends in a draw when both keep the same share of health after the last turn", () => {

@@ -17,10 +17,11 @@ func _ready() -> void:
 	hitbox_component.collision_mask = 8
 	hitbox_component.body_entered.connect(_on_body_entered)
 
-func launch(direction: Vector2, damage: float) -> void:
+func launch(direction: Vector2, damage: float, element: int) -> void:
 	_direction = direction.normalized()
 	rotation = _direction.angle() + PI / 2.0
 	hitbox_component.damage = damage
+	hitbox_component.element = element
 
 func _physics_process(delta: float) -> void:
 	global_position += _direction * speed * delta

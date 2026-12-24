@@ -98,12 +98,14 @@ static func _stats_grid(item_id: String, quality: Dictionary, worn_id: String) -
 	if not worn_id.is_empty():
 		worn = ItemDatabase.attributes(worn_id, PlayerInventory.equipped_quality(str(item.get("slot", ""))))
 	_add_compared_stats(grid, item_id, ItemDatabase.attributes(item_id, quality), worn, quality)
-	if item.has("element"):
-		_stat(grid, "Elemento", str(item["element"]), ELEMENT)
+	if Elements.KEYS.has(item.get("element", "")):
+		_stat(grid, "Elemento", Elements.NAMES[Elements.KEYS.find(item["element"])], ELEMENT)
 	if int(item.get("hands", 1)) == 2:
 		_stat(grid, "Mãos", "Duas mãos", PixelUI.LIGHT_TEXT)
 	if item.has("bonus"):
 		_stat(grid, "Bônus", str(item["bonus"]), GOOD)
+	if ItemDatabase.skill(item_id) > 0:
+		_stat(grid, "Dano", "+%d%% pela habilidade" % roundi(ItemDatabase.skill(item_id) * PlayerInventory.DAMAGE_PER_SKILL * 100.0), GOOD)
 	if item.has("effect"):
 		_stat(grid, "Efeito", str(item["effect"]), PROTECTION)
 	if item.has("protects"):

@@ -295,6 +295,7 @@ que se roda à mão.
 | 049 | o Templo Submerso (nível 130), o Rei Afogado, cinco monstros novos do mar e o que cada um solta lá |
 | 050 | caça offline: a coluna `stage_key` em `home_idle_training` diz em qual fase o personagem caça |
 | 051 | elementos: `protecao_elementos` em `home_item` diz de que cada peça protege, e as bugigangas ganham lugar em `home_equipment` (`trinket_id`) |
+| 052 | elemento das armas: preenche `dano_elemental` em `home_item` nas 50 armas e munições elementais |
 
 ### Render com o Blueprint (recomendado)
 

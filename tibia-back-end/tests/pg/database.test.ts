@@ -324,15 +324,26 @@ describe.skipIf(!SERVER)("with a real database", () => {
     await db.query("update home_item set equipment_attack = 20 where game_key = 'maca'");
   });
 
+  it("gives the weapons their element with 052 and takes it back with its undo", async () => {
+    const run = async (file: string) => db.transaction(async (client) => client.query(await readFile(join(MIGRATIONS, file), "utf8")));
+    const elemental = async () => (await db.query<{ n: number }>("select count(*)::int as n from home_item where dano_elemental is not null")).rows[0]!.n;
+    const filled = await elemental();
+    await run("undo/052_undo.sql");
+    expect(await elemental()).toBe(filled - 50);
+    await run("052_weapon_elements.sql");
+    expect(await elemental()).toBe(filled);
+  });
+
   it("says what each piece protects from with 051, wears a trinket, and puts it back in the bag with its undo", async () => {
     const p = await newPlayer();
     const run = async (file: string) => db.transaction(async (client) => client.query(await readFile(join(MIGRATIONS, file), "utf8")));
     const { items } = JSON.parse(await readFile(new URL("../../../items/data/items.json", import.meta.url), "utf8")) as
-      { items: Record<string, { slot: string; protects?: Record<string, number> }> };
+      { items: Record<string, { slot: string; protects?: Record<string, number>; element?: string }> };
     const sent = (await call(p.token, "GET", "/content")).body.items as typeof items;
     for (const [key, item] of Object.entries(items)) {
       expect(sent[key]?.protects, key).toEqual(item.protects);
       expect(sent[key]?.slot, key).toBe(item.slot);
+      expect(sent[key]?.element, key).toBe(item.element);
     }
     await db.query("update home_player set level = 20 where id = $1", [p.id]);
     await services.playerItems!.give(p.id, [{ id: "tocha_acesa", qty: 1 }]);

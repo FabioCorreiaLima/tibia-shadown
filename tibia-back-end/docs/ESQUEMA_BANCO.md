@@ -307,6 +307,10 @@ que têm `protecao`: os elementos na mesma ordem dos números ("fire,ice"). As 6
 `equipment_slot` = `trinket`, que estava vazio, e `home_equipment` ganha `trinket_id` (anulável).
 Desfazer: `migrations/undo/051_undo.sql` (a bugiganga vestida volta para a mochila).
 
+**Migração 052** (elemento das armas): preenche `dano_elemental` em `home_item`, que já existia e estava vazio,
+nas 50 armas e munições que a planilha marca como elementais. Sem valor, o golpe é físico.
+Desfazer: `migrations/undo/052_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).
