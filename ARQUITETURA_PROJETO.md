@@ -449,7 +449,8 @@ Botões, textos, painéis, abas e busca saem de `ui/scripts/pixel_ui.gd`, e os �
 | `TapCard` | Cartão clicável por toque, mouse e teclado. |
 | `Toasts` | Avisos curtos que somem: `Toasts.say(self, "texto", cor)`. |
 | Tela de carregamento do site | `tools/web/shell.html`: a página do jogo na web, com a logo, a barra e o texto do que está carregando (`STEPS`). |
-| `UpdateNotice` | Botão "Versão nova! Toque para atualizar", só na cidade e no login. A página do site descobre a versão (`tools/web/cache_bust.py`). |
+| `UpdateNotice` | Botão "Versão nova! Toque para atualizar", só na cidade e no login. A página do site descobre a versão (`tools/web/cache_bust.py`); o aplicativo de Android compara o número dele com o do último publicado. |
+| `InstallButton` | Botão "Instalar no celular", só no login do site e só quando o celular aceita (`tools/web/shell.html`, `window.gameInstall`). O nome e os ícones da tela inicial ficam em `tools/app/web/`. |
 | `ConfirmDialog` | Pergunta antes do que não tem volta (largar item, sair da guilda). |
 
 ### Balanceamento de magias
@@ -522,6 +523,15 @@ Nova cena `ui/scenes/game_hud.tscn` (CanvasLayer) que reúne em uma única inter
 - Botão de pausa: emite `pause_requested`, e a fase abre o `pause_menu.tscn`.
 
 O `main.gd` instancia o HUD automaticamente ao carregar a cena principal (`_setup_game_hud`). Se o `game_hud_scene` não for atribuído no Inspector, o jogo segue sem o HUD (sem quebrar o fluxo existente).
+
+### Aplicativo de Android
+
+`tools/app/build_android.sh` monta e assina o `Shadown.apk`; os ícones saem de
+`python3 tools/app/build_icons.py`. O workflow `.github/workflows/aplicativo.yml`
+olha de hora em hora a versão do site e, quando ela ainda não tem aplicativo,
+publica um em Releases. Precisa dos segredos `ANDROID_KEYSTORE` e
+`ANDROID_KEYSTORE_PASSWORD`. A chave e o nome do pacote (`br.com.shadown.jogo`)
+nunca mudam: com outros, o Android trata como outro aplicativo e não atualiza.
 
 ## Equipamentos, cidade e modo online
 

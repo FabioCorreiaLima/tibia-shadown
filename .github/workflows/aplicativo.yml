@@ -1,0 +1,101 @@
+# Publishes the Android app (Shadown.apk) as a release of this repository.
+#
+# Every hour it looks at which version the site is on. When that one has no app
+# yet, it builds it: an app never comes out before its server and site are up,
+# since both go up by hand on Render. Players download it from
+#   https://github.com/<owner>/<repository>/releases/latest/download/Shadown.apk
+# and a running app sees the new number and offers it (ui/scripts/update_notice.gd).
+#
+# Needs two secrets (Settings > Secrets and variables > Actions):
+#   ANDROID_KEYSTORE           the key file, in base64
+#   ANDROID_KEYSTORE_PASSWORD  its password
+# Without them only a warning is shown. The key can't be changed: Android refuses
+# to update an app signed with another one.
+name: Aplicativo
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aplicativo
+  cancel-in-progress: false
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: 4.7.1
+      SITE_URL: ${{ vars.SITE_URL || 'https://tibia-shadown-jogo.onrender.com' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: O site tem uma versão sem aplicativo?
+        id: alvo
+        env:
+          KEY: ${{ secrets.ANDROID_KEYSTORE }}
+        run: |
+          skip() { echo "$1"; exit 0; }
+          [ -n "$KEY" ] || skip "::warning::Falta o segredo ANDROID_KEYSTORE: nenhum aplicativo foi montado."
+          sha=$(curl -fsS -m 60 "$SITE_URL/version.txt?$RANDOM" | head -c 40)
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::O site não disse a versão dele."; exit 1; }
+          git checkout -q "$sha"
+          [ -x tools/app/build_android.sh ] || skip "A versão do site é de antes do aplicativo."
+          tag="app-$(git rev-list --count HEAD)"
+          if gh release view "$tag" > /dev/null 2>&1; then skip "O aplicativo $tag já saiu."; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Godot e modelo de Android (em cache)
+        if: steps.alvo.outputs.tag
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-android-${{ env.GODOT_VERSION }}
+
+      - name: Baixar Godot e o modelo de Android
+        if: steps.alvo.outputs.tag && steps.cache.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          curl -fsSL --retry 5 --retry-all-errors -o godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d ~/godot && rm godot.zip
+          curl -fsSL --retry 5 --retry-all-errors -o templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          dest=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p "$dest"
+          unzip -q -j templates.tpz templates/android_release.apk templates/android_debug.apk templates/version.txt -d "$dest"
+          rm templates.tpz
+
+      - name: Montar e assinar
+        if: steps.alvo.outputs.tag
+        env:
+          KEY: ${{ secrets.ANDROID_KEYSTORE }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ runner.temp }}/shadown.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: shadown
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          base64 -d <<< "$KEY" > "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"
+          mkdir -p "$RUNNER_TEMP/app"
+          export GODOT=~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 JAVA_HOME="$JAVA_HOME_17_X64"
+          tools/app/build_android.sh "$RUNNER_TEMP/app"
+          rm "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | tail -n1)/apksigner" verify "$RUNNER_TEMP/app/Shadown.apk"
+
+      - name: Publicar
+        if: steps.alvo.outputs.tag
+        env:
+          TAG: ${{ steps.alvo.outputs.tag }}
+        run: |
+          gh release create "$TAG" --target "$(git rev-parse HEAD)" --latest --title "Shadown para Android ($TAG)" \
+            --notes "Baixe o Shadown.apk no celular e abra para instalar." \
+            "$RUNNER_TEMP/app/Shadown.apk" "$RUNNER_TEMP/app/version.txt"

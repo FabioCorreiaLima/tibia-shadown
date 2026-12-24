@@ -56,3 +56,6 @@ func _open_new_version() -> void: opened += 1
 	_check(notice.get("opened") == 1, "one tap opens the new game")
 	_check(notice.disabled, "a second tap does nothing")
 	notice.queue_free()
+	_check(fake.call("_is_newer", 12, "11"), "a newer app is news")
+	_check(not fake.call("_is_newer", 11, "11"), "the same app is not")
+	_check(not fake.call("_is_newer", 12, ""), "an app without a number is not compared")

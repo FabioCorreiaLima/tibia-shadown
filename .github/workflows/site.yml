@@ -141,6 +141,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/site"
           timeout 600 "$godot" --headless --export-release "Web" "$RUNNER_TEMP/site/index.html"
           python3 tools/web/cache_bust.py "$RUNNER_TEMP/site"
+          cp tools/app/web/* "$RUNNER_TEMP/site/"
           git rev-parse HEAD > "$RUNNER_TEMP/site/version.txt"
 
       - name: Conferir a exportação
@@ -148,7 +149,7 @@ jobs:
         working-directory: ${{ runner.temp }}/site
         run: |
           ls -la
-          for f in index.html index.js index.wasm; do
+          for f in index.html index.js index.wasm manifest.json app-180.png app-192.png app-512.png; do
             test -s "$f" || { echo "Faltou $f"; exit 1; }
           done
           pack=$(ls index-*.pck 2>/dev/null | head -n1)
