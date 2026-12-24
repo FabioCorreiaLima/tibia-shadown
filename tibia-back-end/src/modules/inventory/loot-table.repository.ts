@@ -21,6 +21,11 @@ export interface StageCreature {
   items: LootTableItem[];
 }
 
+/** Where the lists are read from: all the stages at once, by the stage's key. */
+export interface LootTableSource {
+  all(): Promise<Map<string, StageCreature[]>>;
+}
+
 export interface LootTableRepository {
   forStage(stageId: string): Promise<StageCreature[]>;
 }

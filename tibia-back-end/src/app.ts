@@ -9,7 +9,7 @@ import type { AppServices } from "./container.js";
 import type { SessionClaims } from "./modules/auth/auth.service.js";
 import { clientAddress } from "./shared/http/client-address.js";
 import { neverStoreByDefault } from "./shared/http/cache.js";
-import { errorHandler } from "./shared/http/error-handler.js";
+import { errorHandler, unknownAddress } from "./shared/http/error-handler.js";
 import { healthRoutes } from "./modules/health/health.routes.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
 import { playerRoutes } from "./modules/players/player.routes.js";
@@ -87,6 +87,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   await app.register(jwt, { secret: env.JWT_SECRET, sign: { expiresIn: "24h", algorithm: "HS256" }, verify: { algorithms: ["HS256"] } });
   neverStoreByDefault(app);
   app.setErrorHandler(errorHandler);
+  app.setNotFoundHandler(unknownAddress);
   app.decorate("checkSession", (claims: SessionClaims) => s.auth.assertSession(claims));
 
   await app.register(healthRoutes, { db });
