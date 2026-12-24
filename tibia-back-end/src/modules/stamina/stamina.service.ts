@@ -66,8 +66,7 @@ export class StaminaService {
 
   private change(accountId: number, playerId: number, amount: number) {
     return this.uow.run(async () => {
-      await this.players.lock(playerId);
-      const player = await this.players.getOwned(accountId, playerId);
+      const player = await this.players.lockOwned(accountId, playerId);
       const before = await this.current(playerId);
       if (player.isGm) return this.view(before);
       const points = before.points + amount;

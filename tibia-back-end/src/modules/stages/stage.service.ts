@@ -163,8 +163,7 @@ export class StageService {
     const experienceMultiplier = bonus.experienceMultiplier * loyal * creature;
 
     const done = await this.deps.uow.run(async () => {
-      await this.players.lock(playerId);
-      const player = await this.players.getOwned(accountId, playerId);
+      const player = await this.players.lockOwned(accountId, playerId);
       const run = await this.stages.takeRun(runId);
       if (!run || run.playerId !== playerId || run.stageId !== stageId || this.expired(run)) throw runNotOpen();
       const { danger } = run;
@@ -180,7 +179,7 @@ export class StageService {
       const gold = await this.deps.gold.rewardRun(playerId, runId, result.kills, danger);
       const earned = await this.deps.items.grantLoot(playerId, plan, result.kills, result.cleared);
       // Win or lose, the hunt spends one use of what the character wore.
-      const gear = await this.deps.wear.spendUse(playerId);
+      const gear = await this.deps.wear.spendUse(playerId, earned.items.equipment);
       return { player, danger, plan, result, progress, gems, experience, gold, ...earned, gear };
     });
     this.onlineRuns.delete(playerId);

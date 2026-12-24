@@ -77,7 +77,8 @@ Ao escrever um passo novo:
 - A ordem das travas é sempre personagem, depois conta ou mochila; outra ordem
   faz duas mudanças esperarem uma pela outra.
 - Cada passo trava o personagem com `db.lockPlayer`; só o primeiro da transação
-  vai ao banco, então repetir não custa nada.
+  vai ao banco, então repetir não custa nada. Se também vai ler o personagem, use
+  `players.lockOwned`, que faz os dois de uma vez.
 - Trave o que vai contar ou somar antes de ler (`players.lock`,
   `players.lockAccount`, `guilds.lock`). As carteiras dos dois lados de uma
   venda são travadas na ordem do id. Se o Postgres ainda desfizer uma transação

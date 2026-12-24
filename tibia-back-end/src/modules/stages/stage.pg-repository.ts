@@ -31,7 +31,8 @@ const SELECT_PROGRESS = `select l.game_key as stage_id, count(*) as runs,
          min(g.time_combat) filter (where g.status_combat = 'victory') as best_time_seconds,
          max(g.score) as best_score, sum(g.monsters_killed)::bigint as total_kills, max(g.date) as last_played_at
     from home_pvecombatlog g join home_location l on l.id = g.location_id`;
-const SELECT_OPEN_RUN = `select c.run_id as id, c.player_id, l.game_key as stage_id, c.start_time as started_at, c.danger
+const OPEN_RUN_COLUMNS = "c.run_id as id, c.player_id, l.game_key as stage_id, c.start_time as started_at, c.danger";
+const SELECT_OPEN_RUN = `select ${OPEN_RUN_COLUMNS}
     from home_activepvecombat c
     join home_locationmonster lm on lm.id = c.location_monster_id
     join home_location l on l.id = lm.location_id
@@ -60,12 +61,11 @@ export class PgStageRepository implements StageRepository {
   }
 
   async takeRun(id: string): Promise<OpenStageRun | null> {
-    return this.db.transaction(async (client) => {
-      const { rows } = await client.query<OpenRunRow>(`${SELECT_OPEN_RUN} for update of c`, [id]);
-      if (!rows[0]) return null;
-      await client.query(`delete from home_activepvecombat where run_id = $1`, [id]);
-      return toOpenRun(rows[0]);
-    });
+    const { rows } = await this.db.query<OpenRunRow>(
+      `delete from home_activepvecombat c using home_locationmonster lm, home_location l
+        where c.run_id = $1 and lm.id = c.location_monster_id and l.id = lm.location_id
+        returning ${OPEN_RUN_COLUMNS}`, [id]);
+    return rows[0] ? toOpenRun(rows[0]) : null;
   }
 
   async dropRuns(playerId: number): Promise<void> {

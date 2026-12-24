@@ -66,9 +66,7 @@ export class DailyTaskService {
     const day = this.today();
     await this.uow.run(async () => {
       await this.ensureDrawn(player.id, player.level, day);
-      await this.tasks.addProgress(player.id, day, "runs", 1);
-      if (result.kills > 0) await this.tasks.addProgress(player.id, day, "kills", result.kills);
-      if (result.cleared) await this.tasks.addProgress(player.id, day, "clears", 1);
+      await this.tasks.addProgress(player.id, day, { runs: 1, kills: result.kills, clears: result.cleared ? 1 : 0 });
     });
   }
 

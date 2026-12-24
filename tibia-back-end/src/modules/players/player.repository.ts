@@ -6,6 +6,8 @@ export interface PlayerRepository {
   findById(id: number): Promise<Player | null>;
   /** Makes other changes to this character wait until the current unit of work ends. */
   lock(playerId: number): Promise<void>;
+  /** Locks the character and reads it as the change before this one left it, in one trip. */
+  findLocked(id: number): Promise<Player | null>;
   /** The same for an account, for changes that count its characters. */
   lockAccount(accountId: number): Promise<void>;
   nameExists(name: string): Promise<boolean>;

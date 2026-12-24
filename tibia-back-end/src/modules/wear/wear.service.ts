@@ -40,13 +40,13 @@ export class WearService {
    * Spends one use of everything worn, and one of each enchantment on it. The
    * two counts are apart: what is already broken gives nothing, so it spends
    * none, and its enchantment waits for the repair. Called inside the transaction that records the
-   * hunt or pays the invasion.
+   * hunt or pays the invasion; `equipment` is what is worn, when that change already read it.
    */
-  async spendUse(playerId: number) {
+  async spendUse(playerId: number, equipment?: Record<string, string>) {
     await this.players.lock(playerId);
     const catalog = (await this.content.get()).items;
     const left = new Map((await this.wear.list(playerId)).map((w) => [w.itemKey, w.usesLeft]));
-    const worn = new Set(Object.values((await this.items.load(playerId)).equipment));
+    const worn = new Set(Object.values(equipment ?? (await this.items.load(playerId)).equipment));
     const used = new Set<string>();
     const spent: { itemKey: string; usesLeft: number }[] = [];
     for (const itemKey of worn) {

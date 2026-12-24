@@ -41,12 +41,12 @@ export class PgDailyTaskRepository implements DailyTaskRepository {
     );
   }
 
-  async addProgress(playerId: number, day: string, kind: DailyTaskKind, amount: number): Promise<void> {
+  async addProgress(playerId: number, day: string, counted: Record<DailyTaskKind, number>): Promise<void> {
     await this.db.query(
-      `update home_daily_task_progress p set progress = least(t.target, p.progress + $4), updated_at = now()
-         from home_daily_task t
-        where p.task_key = t.game_key and p.player_id = $1 and p.day = $2 and t.kind = $3 and p.claimed_at is null`,
-      [playerId, day, kind, amount],
+      `update home_daily_task_progress p set progress = least(t.target, p.progress + c.amount), updated_at = now()
+         from home_daily_task t join unnest($3::text[], $4::int[]) as c(kind, amount) on c.kind = t.kind and c.amount > 0
+        where p.task_key = t.game_key and p.player_id = $1 and p.day = $2 and p.claimed_at is null`,
+      [playerId, day, Object.keys(counted), Object.values(counted)],
     );
   }
 

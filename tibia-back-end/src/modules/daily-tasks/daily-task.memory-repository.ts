@@ -37,10 +37,10 @@ export class InMemoryDailyTaskRepository implements DailyTaskRepository, Snapsho
     if (!this.days.has(id)) this.days.set(id, keys.map((key) => ({ key, progress: 0, claimed: false })));
   }
 
-  async addProgress(playerId: number, day: string, kind: DailyTaskKind, amount: number) {
+  async addProgress(playerId: number, day: string, counted: Record<DailyTaskKind, number>) {
     for (const p of this.days.get(`${playerId}:${day}`) ?? []) {
       const task = this.tasks.find((t) => t.key === p.key);
-      if (task && task.kind === kind && !p.claimed) p.progress = Math.min(task.target, p.progress + amount);
+      if (task && !p.claimed) p.progress = Math.min(task.target, p.progress + counted[task.kind]);
     }
   }
 

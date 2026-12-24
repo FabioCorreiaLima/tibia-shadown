@@ -10,6 +10,7 @@ import { applyMigrations } from "../../src/database/migrations.js";
 import { createPool, type Database } from "../../src/database/pool.js";
 import { PgFeedbackRepository } from "../../src/modules/feedback/feedback.pg-repository.js";
 import { GEM_RULES } from "../../src/modules/gems/gem.service.js";
+import { PgGoldRepository } from "../../src/modules/gold/gold.pg-repository.js";
 import { PgUnitOfWork } from "../../src/database/unit-of-work.js";
 import { MemoryMailer } from "../../src/shared/mail/mailer.js";
 import { brokenByHostileInputs } from "../hostile-inputs.js";
@@ -578,6 +579,26 @@ describe.skipIf(!SERVER)("with a real database", () => {
     await Promise.all([first, second]);
     await db.transaction(() => db.lockPlayer(p.id));
     expect(order).toEqual(["first", "second"]);
+  });
+
+  it("pays the same thing once, even asked by two characters of the account at the same time", async () => {
+    const p = await newPlayer();
+    const vocationId = (await call(p.token, "GET", `/players/${p.id}`)).body.vocationId;
+    const sister = await call(p.token, "POST", "/players", { name: "Irma gemea", vocationId });
+    const both = [p.id, sister.body.id as number];
+    await Promise.all([...both, ...both].map((id) => services.gems.ensureWelcome(id)));
+    const { rows } = await db.query<{ coins: number; entries: number }>(
+      `select a.coins, (select count(*)::int from home_gold_ledger where reason = 'welcome' and player_id = any($2)) as entries
+         from home_player p join home_account a on a.id = p.account_id where p.id = $1`, [p.id, both]);
+    expect(rows[0]).toEqual({ coins: 30, entries: 1 });
+
+    // A price already paid says so, with or without what to pay it again.
+    const goldLedger = new PgGoldRepository(db);
+    const before = await services.gold.balance(p.id);
+    const pay = (amount: number) => goldLedger.spend(p.id, amount, "market_buy", "one-offer");
+    expect((await Promise.all([pay(10), pay(10), pay(10)])).filter((r) => r.done)).toHaveLength(1);
+    expect(await pay(1_000_000)).toEqual({ done: false, repeated: true, balance: before - 10 });
+    expect(await goldLedger.spend(p.id, 1_000_000, "market_buy", "another")).toEqual({ done: false, repeated: false, balance: before - 10 });
   });
 
   it("fights a ranked duel and puts both in the season", async () => {

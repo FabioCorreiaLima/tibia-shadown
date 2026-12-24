@@ -32,10 +32,18 @@ export class PlayerService {
 
   /** Loads a character and checks that it belongs to the signed-in account. */
   async getOwned(accountId: number, playerId: number): Promise<Player> {
-    const player = await this.players.findById(playerId);
-    if (!player) throw new NotFoundError("Player");
-    if (player.accountId !== accountId) throw new ForbiddenError("This character belongs to another account");
-    return asPlayed(player);
+    return this.owned(accountId, await this.players.findById(playerId));
+  }
+
+  /** The same inside a change: other changes to this character wait until it ends. */
+  async lockOwned(accountId: number, playerId: number): Promise<Player> {
+    return this.owned(accountId, await this.players.findLocked(playerId));
+  }
+
+  private owned(accountId: number, player: Player | null): Player {
+    const known = this.known(player);
+    if (known.accountId !== accountId) throw new ForbiddenError("This character belongs to another account");
+    return known;
   }
 
   async create(accountId: number, input: CreatePlayerInput): Promise<Player> {
@@ -76,7 +84,10 @@ export class PlayerService {
 
   /** Loads a character without checking the account; for the server's own use. */
   async load(id: number): Promise<Player> {
-    const player = await this.players.findById(id);
+    return this.known(await this.players.findById(id));
+  }
+
+  private known(player: Player | null): Player {
     if (!player) throw new NotFoundError("Player");
     return asPlayed(player);
   }
@@ -116,8 +127,7 @@ export class PlayerService {
     const amount = Math.max(0, Math.floor(gained));
     return this.uow.run(async () => {
       // Locked, so two rewards at once both count.
-      await this.players.lock(playerId);
-      const player = await this.load(playerId);
+      const player = this.known(await this.players.findLocked(playerId));
       if (player.isGm) {
         // Tests don't grow the character, so they don't climb the ranking either.
         return { gained: amount, level: player.level, experience: player.experience, levelsGained: 0 };
