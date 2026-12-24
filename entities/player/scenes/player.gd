@@ -21,6 +21,8 @@ const CONTACT_DAMAGE := 1.0
 const REGENERATION_SECONDS := 5.0
 
 var number_colliding_bodies: int = 0
+## The element of the last monster that touched the character.
+var _touch_element := -1
 
 
 func _ready() -> void:
@@ -87,16 +89,18 @@ func check_deal_damage() -> void:
 		return
 	damage_interval_timer.start()
 	if not movement.dashing:
-		take_monster_hit(CONTACT_DAMAGE)
+		take_monster_hit(CONTACT_DAMAGE, _touch_element)
 
 
-## A monster's blow or touch, softened by the armor.
-func take_monster_hit(damage: float) -> void:
-	apply_damage(DamageCalculator.soften(damage, stats.defense))
+## A monster's blow or touch, softened by what the gear protects from and by the armor.
+func take_monster_hit(damage: float, element: int = -1) -> void:
+	apply_damage(DamageCalculator.soften(DamageCalculator.resist(damage, stats.resistance_to(element)), stats.defense))
 
 
-func on_body_entered(_body: Node2D) -> void:
+func on_body_entered(body: Node2D) -> void:
 	number_colliding_bodies += 1
+	if body is EnemyBase:
+		_touch_element = (body as EnemyBase).attack_element
 	check_deal_damage()
 
 
@@ -152,3 +156,4 @@ func _apply_equipment_bonuses() -> void:
 	base_movement_speed = maxf(base_movement_speed + float(bonus.get("speed", 0.0)) * 0.5, 10.0)
 	base_defense += float(bonus.get("defense", 0.0))
 	base_damage_multiplier = float(bonus.get("damage_multiplier", 1.0))
+	resistances = PlayerInventory.resistances()

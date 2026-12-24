@@ -32,3 +32,4 @@ experience_reward = 1000.0
 target_group = "player"
 spells = Array[ExtResource("3_spell_script")]([ExtResource("5_claw"), ExtResource("6_pulse")])
 phases = Array[ExtResource("2_phase_script")]([ExtResource("7_opening"), ExtResource("8_enraged"), ExtResource("9_final")])
+resistances = Dictionary[int, float]({2: 0.3, 4: -0.15})

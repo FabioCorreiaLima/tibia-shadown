@@ -13,6 +13,7 @@ class_name EnemyData
 @export_range(0.05, 120.0, 0.05) var attack_interval: float = 1.0
 @export_range(0.0, 100000.0, 0.1) var experience_reward: float = 1.0
 @export var target_group: StringName = Groups.PLAYER
-@export var immune_elements: PackedInt32Array = PackedInt32Array()
+## Element -> share of the blow it doesn't take; below zero it takes more.
+@export var resistances: Dictionary[int, float] = {}
 @export var spells: Array[SpellData] = []
 @export var loot_scene: PackedScene

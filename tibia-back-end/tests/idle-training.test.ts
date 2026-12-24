@@ -25,9 +25,9 @@ describe("idle training", () => {
 
   it("pays more in the harder stages, for eight hours", () => {
     const night = (level: number) => gainsOf(30 * HOUR, paceOf(level));
-    expect(night(1)).toEqual({ experience: 36, gold: 82, kills: 80 });
-    expect(night(60)).toEqual({ experience: 90, gold: 200, kills: 80 });
-    expect(night(130)).toEqual({ experience: 153, gold: 340, kills: 80 });
+    expect(night(1)).toEqual({ experience: 36, gold: 80, kills: 80 });
+    expect(night(60)).toEqual({ experience: 89, gold: 198, kills: 80 });
+    expect(night(130)).toEqual({ experience: 152, gold: 338, kills: 80 });
   });
 
   it("keeps the best pieces for the higher stages", async () => {

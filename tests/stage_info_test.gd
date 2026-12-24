@@ -98,6 +98,8 @@ func _check_window(town: Node) -> void:
 	town.windows.stage_info.fill(list, {"id": "dark_forest", "title": "Floresta Sombria"}, INFO)
 	_check(list.find_child("Monsters", true, false).get_child_count() == 6, "the forest has 6 monsters")
 	_check(list.find_child("Boss", true, false).get_child_count() == 1, "the forest has a boss")
+	var slime := list.find_child("Monster_poisonslime", true, false)
+	_check(slime.find_child("Weak", true, false).text == "Fraco: Fogo", "the card says what the slime fears")
 	for expected in [["poisonslime", 2], ["skeleton", 1], ["bushmage", 0]]:
 		var row := list.find_child("Monster_%s" % expected[0], true, false)
 		_check(row != null and row.get_node("Items").get_child_count() == expected[1], "%s should show %d items" % expected)

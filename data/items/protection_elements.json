@@ -1,0 +1,450 @@
+{
+ "anel_do_dragao": [
+  "fire"
+ ],
+ "colar_do_dragao": [
+  "fire"
+ ],
+ "calcas_magicas_de_minotauro": [
+  "physical"
+ ],
+ "capacete_magico_de_minotauro": [
+  "physical"
+ ],
+ "amuleto_azul": [
+  "fire",
+  "energy",
+  "ice",
+  "earth",
+  "holy",
+  "death"
+ ],
+ "anel_de_poder": [
+  "physical",
+  "fire",
+  "energy",
+  "ice",
+  "earth",
+  "holy",
+  "death"
+ ],
+ "tocha_acesa": [
+  "fire"
+ ],
+ "espelho_lunar": [
+  "energy"
+ ],
+ "ocarina_escaravelho": [
+  "earth"
+ ],
+ "trompa_de_concha": [
+  "ice"
+ ],
+ "violino_osseo": [
+  "death"
+ ],
+ "capturador_de_sol": [
+  "holy"
+ ],
+ "armadura_real": [
+  "physical"
+ ],
+ "mascara_represiva": [
+  "energy"
+ ],
+ "livro_magico_nobre": [
+  "energy"
+ ],
+ "mochila_da_sustentacao": [
+  "earth"
+ ],
+ "mochila_fantasma": [
+  "death"
+ ],
+ "mochila_livro": [
+  "energy"
+ ],
+ "mochila_do_dragao": [
+  "fire"
+ ],
+ "bolsa_de_racao": [
+  "physical"
+ ],
+ "mochila_alforje": [
+  "ice"
+ ],
+ "mochila_alada": [
+  "holy"
+ ],
+ "botas_de_terra": [
+  "earth",
+  "fire"
+ ],
+ "tunica_magica_nobre": [
+  "energy"
+ ],
+ "calcas_magicas_nobres": [
+  "energy"
+ ],
+ "calcas_reais": [
+  "physical"
+ ],
+ "calcas_de_terra": [
+  "earth",
+  "fire"
+ ],
+ "botas_vermelhas": [
+  "fire"
+ ],
+ "calcas_vermelhas": [
+  "fire"
+ ],
+ "calcas_de_dragao": [
+  "fire"
+ ],
+ "botas_de_escamas_de_dragao": [
+  "fire"
+ ],
+ "capacete_de_terra": [
+  "earth",
+  "fire"
+ ],
+ "chapeu_de_dragao": [
+  "fire"
+ ],
+ "capacete_de_dragao": [
+  "fire"
+ ],
+ "escudo_de_escamas_de_dragao": [
+  "fire"
+ ],
+ "livro_da_alma": [
+  "death"
+ ],
+ "anel_da_natureza": [
+  "earth"
+ ],
+ "manto_da_terra": [
+  "earth",
+  "fire"
+ ],
+ "calcas_demoniacas": [
+  "fire"
+ ],
+ "tunica_vermelha": [
+  "fire"
+ ],
+ "calcas_do_trovao": [
+  "energy"
+ ],
+ "capacete_do_trovao": [
+  "energy"
+ ],
+ "amuleto_de_pedra_preta": [
+  "death"
+ ],
+ "colar_da_corrupcao": [
+  "earth"
+ ],
+ "amuleto_da_terra": [
+  "fire",
+  "earth"
+ ],
+ "anel_da_corrupcao": [
+  "earth"
+ ],
+ "capa_do_trovao": [
+  "energy"
+ ],
+ "escudo_matador_de_dragoes": [
+  "fire"
+ ],
+ "placa_divina": [
+  "holy",
+  "death"
+ ],
+ "capa_de_vampiro": [
+  "death"
+ ],
+ "calcas_matadoras_de_dragao": [
+  "fire"
+ ],
+ "calcas_sagradas": [
+  "holy"
+ ],
+ "calcas_de_vampiro": [
+  "death"
+ ],
+ "botas_matadoras_de_dragao": [
+  "fire"
+ ],
+ "botas_de_vampiro": [
+  "death"
+ ],
+ "capacete_matador_de_dragao": [
+  "fire"
+ ],
+ "capacete_de_vampiro": [
+  "death"
+ ],
+ "escudo_demoniaco": [
+  "fire",
+  "death"
+ ],
+ "escudo_de_vampiro": [
+  "death"
+ ],
+ "livro_cristalino": [
+  "ice",
+  "energy"
+ ],
+ "colar_vampiro": [
+  "death"
+ ],
+ "anel_vampiro": [
+  "death"
+ ],
+ "anel_fraco": [
+  "physical"
+ ],
+ "mochila_demoniaca": [
+  "fire"
+ ],
+ "mochila_do_lobo": [
+  "ice"
+ ],
+ "armadura_da_morte": [
+  "death",
+  "holy"
+ ],
+ "armadura_matadora_de_dragoes": [
+  "fire",
+  "physical"
+ ],
+ "colar_de_chamas": [
+  "fire"
+ ],
+ "colar_sagrado": [
+  "holy"
+ ],
+ "capa_central": [
+  "physical"
+ ],
+ "capa_real": [
+  "physical"
+ ],
+ "botas_demoniacas": [
+  "fire"
+ ],
+ "capacete_sagrado": [
+  "holy"
+ ],
+ "livro_dos_misterios": [
+  "holy"
+ ],
+ "colar_de_pedra_de_gelo": [
+  "ice"
+ ],
+ "colar_fraco": [
+  "physical"
+ ],
+ "anel_forte": [
+  "physical"
+ ],
+ "calcas_do_guardabosque_cristalino": [
+  "ice"
+ ],
+ "botas_da_corrupcao": [
+  "earth"
+ ],
+ "casco_cristalino": [
+  "ice"
+ ],
+ "capacete_cristalino": [
+  "ice"
+ ],
+ "chapeu_cristalino": [
+  "ice"
+ ],
+ "capacete_de_corrupcao": [
+  "earth"
+ ],
+ "escudo_cristalino": [
+  "ice"
+ ],
+ "botas_sagradas": [
+  "holy"
+ ],
+ "calcas_cristalina": [
+  "ice"
+ ],
+ "anel_prismatico": [
+  "energy",
+  "holy"
+ ],
+ "tunica_azul": [
+  "ice"
+ ],
+ "armadura_demoniaca": [
+  "fire"
+ ],
+ "calcas_cristalinas": [
+  "ice",
+  "physical"
+ ],
+ "livro_do_controle": [
+  "energy"
+ ],
+ "colar_de_chamas_forte": [
+  "fire"
+ ],
+ "colar_de_pedra_de_gelo_forte": [
+  "ice"
+ ],
+ "colar_sagrado_forte": [
+  "holy"
+ ],
+ "colar_forte": [
+  "physical"
+ ],
+ "armadura_sagrada": [
+  "holy"
+ ],
+ "tunica_negra": [
+  "death",
+  "fire"
+ ],
+ "livro_glacial_mistico": [
+  "ice",
+  "energy"
+ ],
+ "colar_prismatico": [
+  "energy",
+  "holy"
+ ],
+ "anel_de_plasma_azul": [
+  "energy"
+ ],
+ "anel_de_plasma_vermelho": [
+  "fire"
+ ],
+ "armadura_viva": [
+  "earth",
+  "fire"
+ ],
+ "calcas_da_corrupcao": [
+  "earth"
+ ],
+ "amuleto_de_plasma_vermelho": [
+  "fire"
+ ],
+ "armadura_da_corrupcao": [
+  "earth"
+ ],
+ "escudo_glacial_mistico": [
+  "ice"
+ ],
+ "livro_da_corrupcao": [
+  "earth",
+  "death"
+ ],
+ "capacete_de_guerreiro_maldito": [
+  "death",
+  "physical"
+ ],
+ "capacete_de_arqueiro_maldito": [
+  "death",
+  "holy"
+ ],
+ "chapeu_de_curandeiro_maldito": [
+  "death"
+ ],
+ "chapeu_de_mago_maldito": [
+  "death"
+ ],
+ "livro_umbral": [
+  "fire",
+  "energy",
+  "ice",
+  "earth"
+ ],
+ "tunica_amaldicoada": [
+  "death",
+  "ice"
+ ],
+ "capa_amaldicoada": [
+  "death",
+  "holy"
+ ],
+ "placa_amaldicoada": [
+  "death"
+ ],
+ "armadura_amaldicoada": [
+  "death"
+ ],
+ "calcas_malditas": [
+  "death",
+  "fire"
+ ],
+ "calcas_maldita": [
+  "death",
+  "ice"
+ ],
+ "caminhante_maldito": [
+  "death"
+ ],
+ "canelas_malditas": [
+  "death"
+ ],
+ "botas_de_arqueiro_malditas": [
+  "death",
+  "holy"
+ ],
+ "botas_de_guerreiro_malditas": [
+  "death",
+  "physical"
+ ],
+ "botas_de_mago_malditas": [
+  "death"
+ ],
+ "botas_de_curandeiro_malditas": [
+  "death"
+ ],
+ "coroa_do_falcao": [
+  "energy"
+ ],
+ "escudo_maldito": [
+  "death",
+  "physical"
+ ],
+ "escudo_da_corrupcao": [
+  "earth"
+ ],
+ "livro_maldito": [
+  "death",
+  "holy"
+ ],
+ "ombreira_maldita": [
+  "death",
+  "holy"
+ ],
+ "armadura_do_falcao": [
+  "energy"
+ ],
+ "calcas_do_falcao": [
+  "energy",
+  "physical"
+ ],
+ "capacete_do_falcao": [
+  "energy",
+  "physical"
+ ],
+ "escudo_do_falcao": [
+  "physical",
+  "energy"
+ ],
+ "escudo_emblematico_de_falcao": [
+  "physical",
+  "energy"
+ ]
+}

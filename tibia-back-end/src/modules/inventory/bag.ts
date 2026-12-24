@@ -45,6 +45,7 @@ export const EQUIPMENT_COLUMNS: Record<string, string> = {
   amulet: "amulet_id",
   backpack: "backpack_id",
   ammo: "ammo_id",
+  trinket: "trinket_id",
 };
 
 export const BAG_SLOTS = 20;

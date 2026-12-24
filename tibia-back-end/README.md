@@ -106,7 +106,7 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
 | POST | /auth/resume | não | troca o código do aparelho por um login novo (`token`) |
 | POST | /auth/forget | não | esquece o aparelho (`token`), ao sair da conta |
 | GET | /auth/me | sim | dados da sessão |
-| GET | /players | sim | personagens da conta |
+| GET | /players | sim | personagens da conta e o máximo que ela pode ter (`limit`) |
 | POST | /players | sim | cria personagem com bolsa e equipamento vazios |
 | GET | /players/:id | sim | um personagem |
 | GET | /players/:id/roulette | sim | roletas, prêmios com chances e giros que restam hoje |
@@ -294,6 +294,7 @@ que se roda à mão.
 | 048 | 6 monstros novos em fases que já existem (três slimes, o golem de pedra e dois chacais), com o que cada um solta, e o nome novo de três chefes |
 | 049 | o Templo Submerso (nível 130), o Rei Afogado, cinco monstros novos do mar e o que cada um solta lá |
 | 050 | caça offline: a coluna `stage_key` em `home_idle_training` diz em qual fase o personagem caça |
+| 051 | elementos: `protecao_elementos` em `home_item` diz de que cada peça protege, e as bugigangas ganham lugar em `home_equipment` (`trinket_id`) |
 
 ### Render com o Blueprint (recomendado)
 

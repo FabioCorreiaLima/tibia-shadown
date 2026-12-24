@@ -31,4 +31,4 @@ attack_range = 290.0
 attack_interval = 0.9
 experience_reward = 19000.0
 target_group = &"player"
-immune_elements = PackedInt32Array(6)
+resistances = Dictionary[int, float]({6: 0.3, 1: -0.15})

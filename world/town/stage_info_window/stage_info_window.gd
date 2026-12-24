@@ -5,7 +5,7 @@ extends TownWindow
 ## Pay and drops come from the server; touching a picture explains it.
 
 const PREVIEW_HEIGHT := 150.0
-const CREATURE_SIZE := Vector2(104, 100)
+const CREATURE_SIZE := Vector2(104, 116)
 const CREATURE_ART := 58.0
 const SLOT_SIZE := 58.0
 ## Smaller, so four fit beside a monster.
@@ -55,7 +55,8 @@ func fill(list: VBoxContainer, stage: Dictionary, info: Dictionary) -> void:
 	if boss != null:
 		_add_title(list, "Chefe")
 		_flow(list, "Boss").add_child(_creature(boss.display_name, StageCreatures.picture(boss.sprite_frames),
-			"%s: vida %d. %s" % [boss.display_name, roundi(boss.max_health), _boss_drop_text(boss_loot)], boss.sprite_tint))
+			"%s: vida %d. %s %s" % [boss.display_name, roundi(boss.max_health), _resistance_text(boss.resistances), _boss_drop_text(boss_loot)],
+			boss.sprite_tint, boss.resistances))
 	if not boss_loot.is_empty():
 		_add_title(list, "Possíveis ganhos (chefe)")
 		_add_rarities(list, boss_loot)
@@ -80,7 +81,8 @@ func _add_monsters(list: VBoxContainer, stage_id: String, loot: Dictionary) -> v
 		row.name = "Monster_%s" % monster["id"]
 		row.add_theme_constant_override("separation", 8)
 		rows.add_child(row)
-		var tile := _creature(monster["name"], monster["picture"], "%s: vida %d." % [monster["name"], roundi(monster["health"])])
+		var tile := _creature(monster["name"], monster["picture"], "%s: vida %d. %s" % [monster["name"], roundi(monster["health"]), _nature_text(monster["nature"])],
+			Color.WHITE, EnemyNature.KINDS[monster["nature"]]["resistances"])
 		tile.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		row.add_child(tile)
 		_add_items(_flow(row, "Items", FlowContainer.ALIGNMENT_BEGIN), items_of.get(monster["id"], []), MONSTER_SLOT_SIZE)
@@ -136,7 +138,7 @@ func _flow(list: Container, node_name: String, alignment: FlowContainer.Alignmen
 	return flow
 
 
-func _creature(creature_name: String, picture: Texture2D, details: String, tint: Color = Color.WHITE) -> Button:
+func _creature(creature_name: String, picture: Texture2D, details: String, tint: Color, resistances: Dictionary) -> Button:
 	var btn := _touchable(CREATURE_SIZE, details)
 	var column := VBoxContainer.new()
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
@@ -149,6 +151,10 @@ func _creature(creature_name: String, picture: Texture2D, details: String, tint:
 	var label := PixelUI.make_label(creature_name, 11, PixelUI.LIGHT_TEXT, true)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(label)
+	var weak := PixelUI.make_label("Fraco: %s" % Elements.names_in(resistances, true), 11, PixelUI.GOLD, true)
+	weak.name = "Weak"
+	weak.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(weak)
 	return btn
 
 
@@ -208,6 +214,16 @@ func _touchable(tile_size: Vector2, details: String, border: Color = Color("#5A4
 			_hint.text = HINT if _hint.text == details else details
 	)
 	return btn
+
+
+func _nature_text(nature: StringName) -> String:
+	var kind: Dictionary = EnemyNature.KINDS[nature]
+	return "Ataca com %s. %s" % [Elements.NAMES[kind["attack"]], _resistance_text(kind["resistances"])]
+
+
+func _resistance_text(resistances: Dictionary) -> String:
+	var strong := Elements.names_in(resistances, false)
+	return "%sFraco contra %s." % ["" if strong.is_empty() else "Resiste a %s. " % strong, Elements.names_in(resistances, true)]
 
 
 func _monster_drop_text(loot: Dictionary) -> String:

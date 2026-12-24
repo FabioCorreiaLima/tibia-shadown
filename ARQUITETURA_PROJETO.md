@@ -82,11 +82,11 @@ números próprios; junta componentes e oferece atalhos para eles:
 | Peça | Onde | O que guarda |
 |---|---|---|
 | `HealthComponent` | filho da cena (`core/components/health_component.gd`) | Vida, cura e morte. Quando a cena tem um, `current_health` e `base_max_health` leem e escrevem nele. Sem ele, a vida fica na própria `EntityBase`. |
-| `StatsComponent` | criado pela `EntityBase` (`core/components/stats_component/`) | Defesa, velocidade, multiplicadores de dano e de movimento, imunidades e buffs de magia. |
+| `StatsComponent` | criado pela `EntityBase` (`core/components/stats_component/`) | Defesa, velocidade, multiplicadores de dano e de movimento, resistências por elemento e buffs de magia. |
 | `ManaComponent` | criado pela `EntityBase` (`core/components/mana_component/`) | Mana, gasto, recuperação e regeneração por segundo. |
 | `StateMachine` | criada pela `EntityBase` (`core/state/state_machine.gd`) | Parado, andando, atacando, atordoado, morto. Morto não muda mais. |
 | `HealthBarComponent` | criado pela `EntityBase` quando a cena tem um nó `HealthBar` (`core/components/health_bar_component/`) | Desenha a barra de vida acima da entidade. |
-| `DamageCalculator` | funções estáticas (`core/combat/damage_calculator.gd`) | A conta única de dano: defesa, imunidade, multiplicador e crítico. |
+| `DamageCalculator` | funções estáticas (`core/combat/damage_calculator.gd`) | A conta única de dano: defesa, resistência ao elemento, multiplicador e crítico. |
 
 `take_damage(dano, elemento)` passa pelo `DamageCalculator` e depois chama
 `apply_damage`, que tira da vida o que sobrou. `heal()`, `spend_mana()`,
@@ -332,7 +332,7 @@ dash só aparece na cidade.
 ### Novo boss
 
 1. Duplique `entities/bosses/data/crowned_beholder.tres` e configure o nome, animação,
-   atributos, imunidades, ataques e loot.
+   atributos, resistências, ataques e loot.
 2. Duplique/edite os Resources em `entities/bosses/data/phases/` para criar fases; ajuste o
    limite de vida e selecione as magias de cada fase.
 3. Na cena da fase (`world/stages/`), atribua o novo Resource à propriedade `data_boss` do
@@ -639,7 +639,7 @@ Uma luta em que alguém sai antes de começar, ou em que ninguém acerta ningué
 
 Cada fase tem um chefão. Ele aparece quando o relógio da fase chega a zero
 (`ArenaTimeManager.boss_time_started`); os monstros comuns param de nascer e a
-fase só é vencida quando ele morre. Defesa, guarda e imunidade tiram no máximo
+fase só é vencida quando ele morre. Defesa, guarda e resistência tiram no máximo
 metade de um golpe (`BossBase.MAX_BLOCKED_SHARE`), para nenhuma vocação ficar
 sem conseguir matar o chefão.
 
@@ -648,9 +648,9 @@ sem conseguir matar o chefão.
 | Inferno de Lich | Behemoth Abissal | 2800 | garra, brasa, explosão de sangue, rugido do abismo |
 | Floresta Sombria | Matriarca dos Espinhos | 2600 | espinhos, raízes, onda de espinheiros |
 | Ruínas Antigas | Olho Coroado | 1800 | garra, pulso |
-| Cavernas Geladas | Colosso Glacial (imune a gelo) | 3600 | punho, queda da geleira, armadura de gelo, nevasca |
-| Cripta Esquecida (nível 20) | Rei Ossário (imune a morte) | 4800 | raio de alma, tempestade de ossos, proteção real, onda da sepultura |
-| Pântano Venenoso (nível 35) | Hidra do Lodo (imune a terra) | 5500 | cuspe, mordida tripla, poça tóxica, cabeças renascem, miasma |
+| Cavernas Geladas | Colosso Glacial (resiste a gelo) | 3600 | punho, queda da geleira, armadura de gelo, nevasca |
+| Cripta Esquecida (nível 20) | Rei Ossário (resiste a morte) | 4800 | raio de alma, tempestade de ossos, proteção real, onda da sepultura |
+| Pântano Venenoso (nível 35) | Hidra do Lodo (resiste a terra) | 5500 | cuspe, mordida tripla, poça tóxica, cabeças renascem, miasma |
 
 O Behemoth Abissal tem desenho próprio, feito pelo Fabio
 (`tools/sprites/build_behemoth_sheet.py` tira o fundo e monta a folha; a morte é
@@ -697,6 +697,13 @@ dos chefões a partir da fase 50 e dos monstros a partir da fase 100 (`LOOT_RULE
 
 - **Monstro comum:** a vida e o golpe vêm do nível da fase (`world/stages/stage_balance.gd`).
   `enemy_roster.json` só diz qual monstro é mais forte que o vizinho. Fase nova não precisa de ajuste.
+- **Elementos:** cada monstro só diz a natureza dele (`nature`, em `enemy_roster.json` ou na própria cena); o que
+  ela ataca, resiste e teme fica em `EnemyNature` (`entities/enemies/components/enemy_nature.gd`). O chefe tem
+  `resistances` próprias no `.tres` (negativo é fraqueza). As peças protegem por `protects`, somado em
+  `PlayerInventory.resistances()` até 30% por elemento. O golpe básico da arma não tem elemento.
+  `tests/elements_test.gd` avisa se uma fase ou chefe novo favorecer demais uma vocação.
+- **Experiência da fase:** o servidor paga mais nas fases de nível maior (`stageShare`, em `run-experience.ts`), a mesma
+  conta da caça offline. Os frascos da partida não mudam, porque também abrem as escolhas de magia.
 - **Chefe:** números próprios em `entities/bosses/data/`. Procure uma luta de 20 a 45 segundos.
 - **Perigo:** de 1 a 10 (`DANGER_RULES`, em `stage.service.ts`). A fase mais forte é de nível 120; os
   níveis 6 a 10 são o desafio de quem passou dela.

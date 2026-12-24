@@ -40,7 +40,7 @@ func _check(ok: bool, what: String) -> void:
 func _damage_calculator() -> void:
 	# As contas básicas estão em base_test_part2; aqui só o que a EntityBase usa.
 	_check(is_equal_approx(DamageCalculator.calculate_heal(50.0, 100.0, 80.0), 20.0), "heal stops at max")
-	_check(is_equal_approx(DamageCalculator.calculate(10.0, 0.0, -1, PackedInt32Array([DamageCalculator.Element.FIRE])).total(), 10.0), "no element is never blocked")
+	_check(is_equal_approx(DamageCalculator.calculate(10.0, 0.0, -0.15).final_damage, 11.5), "no element is never blocked")
 
 
 func _stats_component() -> void:
@@ -85,7 +85,7 @@ func _entity_base() -> void:
 	entity.base_defense = 2.0
 	entity.base_max_mana = 30.0
 	entity.mana_regeneration = 5.0
-	entity.immune_elements = PackedInt32Array([1])
+	entity.resistances = {1: 0.5, 2: -0.5}
 	root.add_child(entity)
 	_check(entity.get_node_or_null("StatsComponent") is StatsComponent, "has StatsComponent")
 	_check(entity.get_node_or_null("ManaComponent") is ManaComponent, "has ManaComponent")
@@ -93,8 +93,9 @@ func _entity_base() -> void:
 	_check(is_equal_approx(entity.current_health, 40.0), "starts at full life")
 	_check(is_equal_approx(entity.current_mana, 30.0), "starts at full mana")
 	_check(is_equal_approx(entity.take_damage(10.0), 8.0), "take_damage removes defense")
-	_check(is_equal_approx(entity.take_damage(10.0, 1), 0.0), "immune element")
-	_check(is_equal_approx(entity.heal(100.0), 8.0), "heal up to max")
+	_check(is_equal_approx(entity.take_damage(10.0, 1), 3.0), "resists the element, then defends")
+	_check(is_equal_approx(entity.take_damage(10.0, 2), 13.0), "a weakness takes more")
+	_check(is_equal_approx(entity.heal(100.0), 24.0), "heal up to max")
 	entity.apply_spell_buff(2.0, 0.0, 1.0, 30.0)
 	_check(is_equal_approx(entity.damage_multiplier, 2.0), "buff through EntityBase")
 	entity.set_state(StateMachine.State.MOVING)

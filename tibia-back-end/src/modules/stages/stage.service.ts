@@ -16,7 +16,7 @@ import type { PlayerService } from "../players/player.service.js";
 import type { StaminaService, StaminaView } from "../stamina/stamina.service.js";
 import type { WearService } from "../wear/wear.service.js";
 import { LootPlans } from "./loot-plans.js";
-import { EXPERIENCE_RULES, runExperience } from "./run-experience.js";
+import { EXPERIENCE_RULES, runExperience, stageShare } from "./run-experience.js";
 import { HUNT_SECONDS, RUN_TTL_MS, settleRun } from "./stage-run.js";
 import type { OpenStageRun, Stage, StageRepository } from "./stage.repository.js";
 
@@ -167,7 +167,7 @@ export class StageService {
       const plan = this.plans.get(playerId, stageId, danger) ?? (await this.deps.items.rollLoot(stage, danger));
       const settled = settleRun(this.now() - run.startedAt.getTime(), claimedCleared, claimedKills);
       // Experience is worked out here, from the kills the server already capped.
-      const baseExperience = runExperience(settled.kills, danger, DANGER_RULES.experiencePerLevel);
+      const baseExperience = runExperience(settled.kills, stage.levelRequired, danger, DANGER_RULES.experiencePerLevel);
       const result = { ...settled, experienceGained: Math.round(baseExperience * experienceMultiplier) };
       const progress = await this.stages.recordRun(playerId, stageId, result, danger);
       const firstClear = result.cleared && progress.clears === 1;
@@ -214,7 +214,7 @@ export class StageService {
       stageId: stage.id,
       levelRequired: stage.levelRequired,
       huntSeconds: HUNT_SECONDS,
-      experiencePerKill: EXPERIENCE_RULES.experiencePerKill,
+      experiencePerKill: EXPERIENCE_RULES.experiencePerKill * stageShare(stage.levelRequired),
       goldPerKill: GOLD_RULES.perKill,
       clearGems: GEM_RULES.stageClear,
       firstClearGems: GEM_RULES.firstClear,

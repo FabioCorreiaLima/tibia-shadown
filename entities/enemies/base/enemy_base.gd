@@ -4,9 +4,18 @@ class_name EnemyBase
 signal enemy_defeated(enemy: EnemyBase, experience_reward: float)
 
 @export var enemy_data: EnemyData
+## What a common monster is made of (EnemyNature); a boss has none.
+@export var nature: StringName = &"":
+	set(value):
+		nature = value
+		var kind: Dictionary = EnemyNature.KINDS[value]
+		attack_element = kind["attack"]
+		resistances.assign(kind["resistances"])
 @export var spell_caster: SpellCasterComponent
 @export var character_sprite: AnimatedSprite2D
 
+## The element of its touch and of its own blows; spells have theirs.
+var attack_element := -1
 var _generic_attack_cooldown_remaining: float = 0.0
 var _target_group: StringName = Groups.PLAYER
 var _forced_target: Node2D
@@ -68,7 +77,7 @@ func apply_enemy_data(data: EnemyData) -> void:
 	mana_regeneration = data.mana_regeneration
 	base_movement_speed = data.movement_speed
 	base_defense = data.defense
-	immune_elements = data.immune_elements.duplicate()
+	resistances = data.resistances.duplicate()
 	current_health = base_max_health
 	current_mana = base_max_mana
 	_target_group = data.target_group

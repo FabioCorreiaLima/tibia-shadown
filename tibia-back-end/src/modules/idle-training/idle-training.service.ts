@@ -4,7 +4,7 @@ import { GOLD_RULES, type GoldService } from "../gold/gold.service.js";
 import type { Rarity } from "../inventory/item-quality.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { PlayerService } from "../players/player.service.js";
-import { EXPERIENCE_RULES } from "../stages/run-experience.js";
+import { EXPERIENCE_RULES, stageShare } from "../stages/run-experience.js";
 import type { Stage, StageRepository } from "../stages/stage.repository.js";
 import type { StageService } from "../stages/stage.service.js";
 import type { StaminaService } from "../stamina/stamina.service.js";
@@ -27,8 +27,6 @@ export const IDLE_TRAINING_RULES = {
     killsPerHour: 10,
     experiencePerKill: EXPERIENCE_RULES.experiencePerKill,
     goldPerKill: GOLD_RULES.perKill,
-    /** A stage pays its first share once more for every this many levels it asks for. */
-    levelsPerShare: 40,
     /** The best rarity a piece can have, by the level of the stage. */
     bestRarity: [[1, "uncommon"], [20, "rare"], [50, "epic"], [100, "legendary"]] satisfies readonly (readonly [number, Rarity])[],
   },
@@ -47,7 +45,7 @@ export interface OfflinePace {
 export function paceOf(stageLevel: number | null): OfflinePace {
   const { training, hunt, minMinutes } = IDLE_TRAINING_RULES;
   if (stageLevel === null) return { ...training, goldPerHour: 0, killsPerHour: 0, minMinutes };
-  const share = 1 + stageLevel / hunt.levelsPerShare;
+  const share = stageShare(stageLevel);
   return {
     experiencePerHour: hunt.killsPerHour * hunt.experiencePerKill * share,
     goldPerHour: hunt.killsPerHour * hunt.goldPerKill * share,

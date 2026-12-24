@@ -34,6 +34,8 @@ static var _sprite_frames_cache: Dictionary = {}
 
 ## Which monster of enemy_roster.json this is; empty when the scene sets it up.
 var roster_id := ""
+## The drawing it uses, which the creature of the day goes by.
+var family := ""
 var _next_attack_is_primary := true
 var _imported_small := false
 var _facing_direction := "down"
@@ -123,10 +125,11 @@ func configure_imported_profile(profile: Dictionary, frames: SpriteFrames, balan
 	imported_sprite_frames = frames
 	max_health = balance.health_of(profile)
 	_imported_small = bool(profile.get("small", false))
-	var family := str(profile.get("family", ""))
+	family = str(profile.get("family", ""))
 	var is_boss := bool(profile.get("boss", false))
 	_imported_tint = Color(str(profile.get("tint", "#FFFFFF")))
 	_attack_damage = balance.damage_of(profile)
+	nature = StringName(str(profile["nature"]))
 	_profile = EnemyAttackProfile.for_family(family, _imported_small)
 	max_speed = BOSS_SPEED if is_boss else _profile.speed
 	name = str(profile.get("name", "ImportedEnemy")).replace(" ", "")
@@ -214,7 +217,7 @@ func _apply_imported_attack() -> void:
 	var distance := global_position.distance_to(player.global_position)
 	if _attack_mode == "melee":
 		if distance <= _profile.attack_range:
-			strike(player, _attack_damage)
+			strike(player, _attack_damage, attack_element)
 		return
 
 	var direction := (player.global_position - global_position).normalized()
@@ -232,7 +235,7 @@ func _spawn_vine_attack(direction: Vector2) -> void:
 	if vine == null:
 		push_error("Could not create a bush mage vine attack.")
 		return
-	vine.configure(direction, _attack_damage, _imported_tint)
+	vine.configure(direction, _attack_damage, attack_element, _imported_tint)
 	entities_layer.add_child(vine)
 	vine.global_position = global_position
 
@@ -252,6 +255,7 @@ func _spawn_imported_projectile(direction: Vector2) -> void:
 		projectile.configure(
 			directions[index],
 			_attack_damage,
+			attack_element,
 			frames,
 			_imported_tint,
 			_profile.projectile_scale,
@@ -267,10 +271,10 @@ func _spawn_imported_projectile(direction: Vector2) -> void:
 			+ direction.orthogonal() * side_offset
 		)
 
-## A monster's blow: the player's armor softens it.
-static func strike(target: Node, damage: float) -> void:
+## A monster's blow: the player's gear softens it.
+static func strike(target: Node, damage: float, element: int) -> void:
 	if target is Player:
-		(target as Player).take_monster_hit(damage)
+		(target as Player).take_monster_hit(damage, element)
 	elif not HealthComponent.hit(target, damage):
 		push_error("A monster hit something that can't be hurt: %s" % target.name)
 

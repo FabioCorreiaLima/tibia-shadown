@@ -31,3 +31,4 @@ attack_range = 190.0
 attack_interval = 1.3
 experience_reward = 1500.0
 target_group = &"player"
+resistances = Dictionary[int, float]({4: 0.3, 3: -0.15})

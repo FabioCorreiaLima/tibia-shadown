@@ -6,6 +6,8 @@ extends Node
 
 signal changed
 
+## The most the gear takes off the damage of one element.
+const MAX_RESISTANCE := 0.3
 const BAG_SIZE := 20
 
 var bag: Array = []
@@ -158,6 +160,25 @@ func combat_bonuses() -> Dictionary:
 	bonus["defense"] += float(magic["defense"])
 	bonus["max_health"] += float(magic["max_health"])
 	return bonus
+
+
+## What the worn pieces protect from, summed by element, for the character's
+## StatsComponent: {Element: 0.12}. No element passes MAX_RESISTANCE.
+func resistances() -> Dictionary[int, float]:
+	var percent := {}
+	for slot in equipment:
+		var item_id := str(equipment[slot])
+		if not equip_problem(item_id).is_empty():
+			continue
+		var protects: Dictionary = ItemDatabase.get_item(item_id).get("protects", {})
+		for key: String in protects:
+			percent[key] = float(percent.get(key, 0.0)) + float(protects[key])
+	var result: Dictionary[int, float] = {}
+	for key: String in percent:
+		var element := Elements.KEYS.find(key)
+		if element >= 0:
+			result[element] = clampf(percent[key] / 100.0, -MAX_RESISTANCE, MAX_RESISTANCE)
+	return result
 
 
 # ---------------------------------------------------------------- who wears it

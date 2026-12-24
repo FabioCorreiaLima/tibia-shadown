@@ -106,8 +106,8 @@ static func _stats_grid(item_id: String, quality: Dictionary, worn_id: String) -
 		_stat(grid, "Bônus", str(item["bonus"]), GOOD)
 	if item.has("effect"):
 		_stat(grid, "Efeito", str(item["effect"]), PROTECTION)
-	if item.has("protection"):
-		_stat(grid, "Proteção", str(item["protection"]), PROTECTION)
+	if item.has("protects"):
+		_stat(grid, "Protege de", Elements.shares_text(item["protects"]), PROTECTION)
 	if int(item.get("imbuement_slots", 0)) > 0:
 		_stat(grid, "Encantos", str(int(item["imbuement_slots"])), PixelUI.LIGHT_TEXT)
 	if ItemDatabase.is_equipment(item_id):

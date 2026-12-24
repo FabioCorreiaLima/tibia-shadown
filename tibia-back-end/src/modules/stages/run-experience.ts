@@ -7,15 +7,22 @@ export const EXPERIENCE_RULES = {
   experiencePerLevelStep: 5,
   /** On average about this share of monsters leave a vial worth 1. */
   experiencePerKill: 0.45,
+  /** A stage pays its first share once more for every this many levels it asks for. */
+  levelsPerShare: 40,
   /** No character grows past this level from runs. The highest items ask for exactly this much. */
   maxLevel: 400,
 } as const;
 
-/** Experience a run is worth: the capped kills, made bigger by the danger level. */
-export function runExperience(kills: number, danger: number, experiencePerDangerLevel: number): number {
+/** How many times the pay of the first stages one of this level gives. */
+export function stageShare(stageLevel: number): number {
+  return 1 + Math.max(0, stageLevel - 1) / EXPERIENCE_RULES.levelsPerShare;
+}
+
+/** Experience a run is worth: the capped kills, made bigger by the level of the stage and by the danger. */
+export function runExperience(kills: number, stageLevel: number, danger: number, experiencePerDangerLevel: number): number {
   const safeKills = Math.max(0, Math.floor(kills));
   const safeDanger = Math.max(0, Math.floor(danger));
-  return Math.round(safeKills * EXPERIENCE_RULES.experiencePerKill * (1 + experiencePerDangerLevel * safeDanger));
+  return Math.round(safeKills * EXPERIENCE_RULES.experiencePerKill * stageShare(stageLevel) * (1 + experiencePerDangerLevel * safeDanger));
 }
 
 export interface LevelProgress {
