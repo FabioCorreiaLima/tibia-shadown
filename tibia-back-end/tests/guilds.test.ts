@@ -75,4 +75,27 @@ describe("guilds", () => {
     expect(removed.members).toHaveLength(1);
     expect((await app.inject({ method: "GET", url: bia.base, headers: auth(bia.token) })).json().guild).toBeNull();
   });
+
+  it("doesn't take someone out of another guild, or for a leader who no longer leads", async () => {
+    const t = await buildTestApp({ startLevel: 20 });
+    app = t.app;
+    const ana = await character("ana3@example.com", "Ana Tres");
+    const bia = await character("bia3@example.com", "Bia Tres");
+    await app.inject({ method: "POST", url: ana.base, headers: auth(ana.token), payload: { name: "Torre Velha" } });
+    const old = (await t.guildRepo.membershipOf(ana.id))!.guildId;
+    t.guildRepo.add(bia.id, old, "Torre Velha");
+    const kick = () => app.inject({ method: "POST", url: `${ana.base}/members/${bia.id}/remove`, headers: auth(ana.token) });
+
+    // While the leader's click waits for its turn, the member changes guild
+    // (the refused kick undoes that too: here everything shares one transaction).
+    const duringTheWait = (change: () => void) => { t.guildRepo.lock = async () => change(); };
+    duringTheWait(() => t.guildRepo.add(bia.id, 900, "Torre Nova"));
+    expect((await kick()).json().error).toBe("MEMBER_NOT_FOUND");
+
+    // And here it is the lead that passes on.
+    t.guildRepo.add(bia.id, old, "Torre Velha");
+    duringTheWait(() => t.guildRepo.add(ana.id, old, "Torre Velha"));
+    expect((await kick()).json().error).toBe("NOT_GUILD_LEADER");
+    expect((await t.guildRepo.membershipOf(bia.id))?.guildId).toBe(old);
+  });
 });

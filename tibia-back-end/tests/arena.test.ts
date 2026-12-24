@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { DUEL_RULES, type DuelStats } from "../src/modules/duels/duel.service.js";
+import { DUEL_RULES, type DuelStats } from "../src/modules/duels/duel-rules.js";
 import { ARENA_RULES, arenaSpells } from "../src/realtime/arena-rules.js";
 import { ArenaMatch } from "../src/realtime/arena-match.js";
 import { insideWall } from "../src/realtime/town-map.js";

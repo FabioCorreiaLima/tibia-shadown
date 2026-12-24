@@ -3,7 +3,7 @@
  * project: the town comes from town-map.ts, the fastest walker moves 90 px/s
  * and a dash reaches 250 px/s.
  */
-import { DUEL_RULES } from "../modules/duels/duel.service.js";
+import { DUEL_RULES } from "../modules/duels/duel-rules.js";
 import { TOWN_LAYOUT } from "./town-map.js";
 
 export const WORLD_RULES = {

@@ -1,4 +1,4 @@
-import { blockedBy, throughProtection, type DuelOutcome, type DuelStats, type DuelTotals } from "../modules/duels/duel.service.js";
+import { blockedBy, throughProtection, type DuelOutcome, type DuelStats, type DuelTotals } from "../modules/duels/duel-rules.js";
 import { ARENA_RULES, arenaSpells, type ArenaRules, type ArenaSpell } from "./arena-rules.js";
 import { tryMove, type Mover } from "./movement.js";
 import type { Anim, ArenaEvent, ArenaFighterState, Direction } from "./protocol.js";

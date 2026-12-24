@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildTestApp } from "./helpers.js";
-import { DUEL_RULES, seasonOf, simulateDuel, type DuelStats } from "../src/modules/duels/duel.service.js";
+import { DUEL_RULES, seasonOf, simulateDuel, type DuelStats } from "../src/modules/duels/duel-rules.js";
 
 const side = (over: Partial<DuelStats>): DuelStats => ({
   playerId: 1, name: "A", level: 10, vocation: "knight", health: 200, attack: 40, defense: 10, element: "physical", protects: {}, ...over,
