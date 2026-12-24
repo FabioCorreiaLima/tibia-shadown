@@ -273,6 +273,16 @@ describe("arena in the online world", () => {
     expect(c.last("arena_start")).toBeUndefined();
   });
 
+  it("doesn't leave in the queue who gives up before the server answers", async () => {
+    await world();
+    const [a, b] = [await join("Ana"), await join("Bia")];
+    await Promise.all([a.say({ t: "arena_look", on: true }), a.say({ t: "arena_look", on: false })]);
+    await b.say({ t: "arena_look", on: true });
+    await tick();
+    expect(a.last("arena_waiting")).toMatchObject({ waiting: false });
+    expect(b.last("arena_start")).toBeUndefined();
+  });
+
   it("stops pairing two who fought each other enough today", async () => {
     await world();
     const [a, b] = await duel();

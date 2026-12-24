@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = "campo_de_cinzas"
 title = "Campo de Cinzas"
 description = "Orcs, o behemoth de lava, espíritos e magos de fogo, slimes da escuridão grandes e esqueletos de elite."
-enemy_profile_ids = PackedStringArray("firesprite", "firebushmage", "earthfiresprite", "darkfiresprite", "darkslimelarge", "skeletonelite", "fireorcknight", "fireorcshaman", "lavabehemoth", "fireboss")
+enemy_profile_ids = PackedStringArray("darkfiresprite", "darkslimelarge", "skeletonelite", "fireorcknight", "fireorcshaman", "fireboss")

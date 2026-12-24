@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = "mina_abandonada"
 title = "Mina Abandonada"
 description = "Anões que voltaram para a mina, esqueletos de mineiros, slimes de terra grandes e espíritos de fogo da escuridão."
-enemy_profile_ids = PackedStringArray("skeletonsoldier", "skeletonelite", "earthslimelarge", "earthsprite", "earthbushsniper", "darkfiresprite", "dwarfsoldier", "dwarfwarrior", "dwarfgeomancer", "stonegolem")
+enemy_profile_ids = PackedStringArray("skeletonsoldier", "earthslimelarge", "dwarfsoldier", "dwarfwarrior", "dwarfgeomancer", "stonegolem")

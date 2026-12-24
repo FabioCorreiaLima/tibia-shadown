@@ -311,6 +311,11 @@ Desfazer: `migrations/undo/051_undo.sql` (a bugiganga vestida volta para a mochi
 nas 50 armas e munições que a planilha marca como elementais. Sem valor, o golpe é físico.
 Desfazer: `migrations/undo/052_undo.sql`.
 
+**Migração 053** (menos monstros por fase): cada fase fica com no máximo 6 tipos, do mesmo tema. Em
+`home_locationmonster`, 63 linhas passam a `quantity = 0` (não vive mais ali; nada é apagado) e entram 2 novas em
+`caverna_de_cristal` (`icefiresprite` e `icebushsniper`). A lista precisa ser a mesma de `world/stages/profiles/` no
+jogo: o teste do banco compara as duas. Desfazer: `migrations/undo/053_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).
@@ -500,7 +505,7 @@ id bigint!, name varchar(100)!, health int!, attack int, defense int, energy int
 ### home_monsterloot
 O que cada monstro deixa cair. Nos do jogo (migração 030), `drop_chance` é um peso: quanto o
 item sai em relação aos outros da mesma lista. O nível da fase decide quais itens da lista
-podem cair nela (`LOOT_RULES` em `player-items.service.ts`), menos nas linhas com `any_level`
+podem cair nela (`LOOT_RULES` em `loot.service.ts`), menos nas linhas com `any_level`
 verdadeiro, que são prêmios raros e caem em qualquer nível (migração 033); as colunas de bônus são do site e
 ficam em 0. API: monsters, inventory (sorteio da caçada).
 - PK(id); UNIQUE(item_id, monster_id); item_id -> home_item; monster_id -> home_monster

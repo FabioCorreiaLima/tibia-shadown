@@ -4,6 +4,7 @@ import { RememberedLoginService } from "../src/modules/auth/remembered-login.ser
 import { buildApp } from "../src/app.js";
 import { InMemoryGoldRepository } from "../src/modules/gold/gold.memory-repository.js";
 import { InMemoryPlayerItemsRepository } from "../src/modules/inventory/player-items.memory-repository.js";
+import { LootService } from "../src/modules/inventory/loot.service.js";
 import { PlayerItemsService } from "../src/modules/inventory/player-items.service.js";
 import { InMemoryLootTableRepository } from "../src/modules/inventory/loot-table.memory-repository.js";
 import { GoldService } from "../src/modules/gold/gold.service.js";
@@ -133,7 +134,8 @@ export async function buildTestApp(options: { authRateLimit?: number; trustProxy
     { key: "thorn_matriarch", name: "Matriarca dos Espinhos", family: "boss", boss: true, quantity: 1, items: anyItem },
   ]);
   const wearRepo = new InMemoryWearRepository();
-  const playerItems = new PlayerItemsService(itemsRepo, players, content, lootTables, wearRepo, options.lootRoll);
+  const playerItems = new PlayerItemsService(itemsRepo, players, content, wearRepo, options.lootRoll);
+  const loot = new LootService(content, lootTables, options.lootRoll);
   const gold = new GoldService(goldRepo, players, content, playerItems, uow, options.clock);
   const gameStates = new InMemoryGameStateRepository();
   const forge = new ForgeService(forgeRepo, players, gold, dustRepo, content, playerItems, uow, options.forgeRoll);
@@ -163,7 +165,7 @@ export async function buildTestApp(options: { authRateLimit?: number; trustProxy
   const auth = new AuthService(users, hasher, uow, () => new Date((options.clock ?? Date.now)()));
   const rememberedRepo = new InMemoryRememberedLoginRepository();
   const stages = new StageService({
-    stages: stageRepo, players, gems, gold, items: playerItems, wear, dailyTasks, dailyCreature, offline: trainingRepo, stamina, loyalty,
+    stages: stageRepo, players, gems, gold, items: playerItems, loot, wear, dailyTasks, dailyCreature, offline: trainingRepo, stamina, loyalty,
     dailyBoss: options.dailyBoss ? dailyBoss : undefined, uow, now: options.clock, log: silentLog,
   });
   const services: AppServices = {
@@ -182,7 +184,7 @@ export async function buildTestApp(options: { authRateLimit?: number; trustProxy
     dailyTasks,
     dailyCreature,
     idleTraining: new IdleTrainingService({
-      sessions: trainingRepo, players, runs: stageRepo, stages, stamina, gold, items: playerItems, wear, uow, now: options.clock,
+      sessions: trainingRepo, players, runs: stageRepo, stages, stamina, gold, items: playerItems, loot, wear, uow, now: options.clock,
     }),
     stamina,
     dailyBoss,
@@ -198,6 +200,7 @@ export async function buildTestApp(options: { authRateLimit?: number; trustProxy
     loyalty,
     feedback: new FeedbackService(feedbackRepo, players, options.clock),
     playerItems,
+    loot,
     guilds: new GuildService(guildRepo, players, gems, uow),
     raidRewards: new RaidRewardService(players, gold, gems, wear, uow),
     world: new WorldService(worldRepo),
@@ -210,5 +213,5 @@ export async function buildTestApp(options: { authRateLimit?: number; trustProxy
     services,
     clock: options.clock,
   });
-  return { app, rememberedRepo, players, stages: services.stages, lootTables, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, forgeRepo, dustRepo, enchantmentRepo, wearRepo, wear, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, duelRepo, duels, loyaltyRepo, feedbackRepo, marketRepo };
+  return { app, rememberedRepo, players, stages: services.stages, lootTables, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, forgeRepo, dustRepo, enchantmentRepo, wearRepo, wear, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, loot, duelRepo, duels, loyaltyRepo, feedbackRepo, marketRepo };
 }

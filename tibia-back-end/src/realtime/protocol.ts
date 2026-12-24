@@ -2,7 +2,7 @@ import { z } from "zod";
 import { dangerLevel, gameKey, killCount, rowId } from "../shared/http/fields.js";
 import type { ArenaSpell } from "./arena-rules.js";
 import type { StaminaView } from "../modules/stamina/stamina.service.js";
-import type { LootPlan } from "../modules/inventory/player-items.service.js";
+import type { LootPlan } from "../modules/inventory/loot.service.js";
 
 /**
  * Messages the game sends over the socket. Every message is a small JSON

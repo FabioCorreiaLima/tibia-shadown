@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = "poison_swamp"
 title = "Pântano Venenoso"
 description = "Slimes venenosos, slimes da água, arqueiros e espíritos do pântano; a Hidra do Lodo surge depois."
-enemy_profile_ids = PackedStringArray("poisonslime", "waterslime", "waterslimelarge", "waterbushsniper", "waterbushmage", "earthslimelarge", "bubbleslime")
+enemy_profile_ids = PackedStringArray("poisonslime", "waterslimelarge", "waterbushsniper", "waterbushmage", "earthslimelarge", "bubbleslime")

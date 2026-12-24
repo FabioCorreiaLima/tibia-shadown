@@ -16,6 +16,9 @@ const INFO := {
 	},
 }
 
+## More than this and a stage is a salad, not a place.
+const MOST_KINDS := 6
+
 var _failures: Array[String] = []
 
 
@@ -61,7 +64,7 @@ func _check_every_stage() -> void:
 		var id := str(stage["id"])
 		_check(registry.preview(id) != null, "%s has no picture" % id)
 		var monsters: Array = creatures.monsters(id)
-		_check(monsters.size() >= 5, "%s lists %d monsters" % [id, monsters.size()])
+		_check(monsters.size() >= 5 and monsters.size() <= MOST_KINDS, "%s lists %d monsters" % [id, monsters.size()])
 		for monster in monsters:
 			_check(monster["picture"] != null and monster["health"] > 0, "%s: %s has no picture or life" % [id, monster["name"]])
 		var scene: Node = load(str(stage["scene"])).instantiate()
@@ -96,7 +99,7 @@ func _check_window(town: Node) -> void:
 	var list := VBoxContainer.new()
 	town.add_child(list)
 	town.windows.stage_info.fill(list, {"id": "dark_forest", "title": "Floresta Sombria"}, INFO)
-	_check(list.find_child("Monsters", true, false).get_child_count() == 6, "the forest has 6 monsters")
+	_check(list.find_child("Monsters", true, false).get_child_count() == 5, "the forest has 5 monsters")
 	_check(list.find_child("Boss", true, false).get_child_count() == 1, "the forest has a boss")
 	var slime := list.find_child("Monster_poisonslime", true, false)
 	_check(slime.find_child("Weak", true, false).text == "Fraco: Fogo", "the card says what the slime fears")

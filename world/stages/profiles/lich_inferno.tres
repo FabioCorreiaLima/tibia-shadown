@@ -7,5 +7,4 @@ script = ExtResource("1")
 id = "lich_inferno"
 title = "Inferno de Lich"
 description = "A legião do lich: esqueletos de armadura, magos, liches e dragões, com as criaturas antigas do salão."
-enemy_profile_ids = PackedStringArray("skeletonwarrior", "hornedskeleton", "skeletonarcher", "reapermage", "lich", "bonedragon", "shadowdragon")
-with_classics = true
+enemy_profile_ids = PackedStringArray("skeletonwarrior", "hornedskeleton", "skeletonarcher", "reapermage", "lich", "bonedragon")

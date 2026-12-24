@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = "salao_das_estatuas"
 title = "Salão das Estátuas"
 description = "Anões, soldados esqueleto e criaturas da terra entre as estátuas."
-enemy_profile_ids = PackedStringArray("skeletonsoldier", "earthsprite", "earthslimelarge", "earthbushsniper", "windfiresprite", "dwarfsoldier", "dwarfwarrior", "dwarfgeomancer", "stonegolem")
+enemy_profile_ids = PackedStringArray("skeletonsoldier", "earthsprite", "earthslimelarge", "earthbushsniper", "windfiresprite", "stonegolem")

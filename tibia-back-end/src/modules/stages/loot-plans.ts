@@ -1,4 +1,4 @@
-import type { LootPlan } from "../inventory/player-items.service.js";
+import type { LootPlan } from "../inventory/loot.service.js";
 
 /**
  * What each character's next result in each stage and danger level will drop. The game is told

@@ -7,6 +7,12 @@ const GRENADE_FUSE := 3.0
 const CHAIN_STEP := 0.18
 ## Where a chain's arc touches someone, from the feet.
 const CHEST := Vector2(0, -12)
+## How a projectile that doesn't fly straight moves off its line (SpellVisuals "path").
+const WEAVE_WIDTH := 12.0
+const WEAVE_SPEED := 16.0
+const LOB_HEIGHT := 0.45
+const SPIN_SPEED := 22.0
+const TAIL_STEP := 0.05
 
 var spell_data: SpellData
 var caster: EntityBase
@@ -27,6 +33,8 @@ var _chain_last: Node2D
 var _chain_hits := 0
 var _chain_clock := 0.0
 var _exploded := false
+var _flight_length := 1.0
+var _tail_clock := 0.0
 
 
 func configure(
@@ -46,6 +54,7 @@ func configure(
 	_visual_color = _color_for_element(spell_data.element)
 	if target != null:
 		_projectile_direction = (target.global_position - global_position).normalized()
+		_flight_length = maxf(global_position.distance_to(target.global_position), 1.0)
 	_look = SpellVisuals.look_for(spell_data)
 	queue_redraw()
 
@@ -122,12 +131,38 @@ func _process_projectile(delta: float) -> void:
 		_projectile_direction = (target.global_position - global_position).normalized()
 	global_position += _projectile_direction * spell_data.projectile_speed * delta
 	if _projectile_sprite != null:
-		_projectile_sprite.rotation = _projectile_direction.angle()
+		_place_projectile_sprite(delta)
 	if global_position.distance_to(target.global_position) <= 16.0:
 		_apply_to_target(target)
-		if _look.has("hit"):
-			SpellVisuals.play(get_parent(), _look, _look["hit"], target.global_position)
+		SpellVisuals.land(get_parent(), _look, target.global_position)
 		queue_free()
+
+
+## The drawing may leave the line the shot follows; what it hits is the same.
+func _place_projectile_sprite(delta: float) -> void:
+	var off := Vector2.ZERO
+	match _look.get("path", ""):
+		"weave":
+			off = _projectile_direction.orthogonal() * sin(_elapsed * WEAVE_SPEED) * WEAVE_WIDTH
+		"lob":
+			var left := clampf(global_position.distance_to(target.global_position) / _flight_length, 0.0, 1.0)
+			off = Vector2.UP * sin(left * PI) * _flight_length * LOB_HEIGHT
+	_projectile_sprite.position = CHEST + off
+	if _look.has("spin"):
+		_projectile_sprite.rotation += SPIN_SPEED * delta
+	else:
+		_projectile_sprite.rotation = _projectile_direction.angle()
+	if not _look.has("tail"):
+		return
+	_tail_clock -= delta
+	if _tail_clock > 0.0:
+		return
+	_tail_clock = TAIL_STEP
+	var copy := SpellVisuals.play(get_parent(), _look, _look["projectile"], global_position + _projectile_sprite.position, _projectile_sprite.rotation, 0.0, true)
+	if copy != null:
+		copy.scale = _projectile_sprite.scale * 0.8
+		copy.modulate.a = 0.5
+		PixelEffect.end_after(copy, 0.0)
 
 
 ## Hits the target, then the nearest enemy not hit yet, a few times over.
@@ -154,8 +189,7 @@ func _chain_hit(entity: Node2D) -> void:
 	if is_instance_valid(_chain_last):
 		SpellVisuals.link(get_parent(), _look, _chain_last.global_position + CHEST, entity.global_position + CHEST)
 	CombatSfx.play(self, "chain_zap", entity.global_position, _sound_offset())
-	if _look.has("hit"):
-		SpellVisuals.play(get_parent(), _look, _look["hit"], entity.global_position + Vector2(0, -12))
+	SpellVisuals.land(get_parent(), _look, entity.global_position + CHEST)
 	_chain_last = entity
 	_chain_hits += 1
 
@@ -189,9 +223,7 @@ func _process_grenade() -> void:
 	var parent := get_parent()
 	if _look.has("center"):
 		SpellVisuals.play(parent, _look, _look["center"], global_position + Vector2(0, -10))
-	if _look.has("ring"):
-		SpellVisuals.ring(parent, _look, global_position, spell_data.area_radius * 0.55)
-		SpellVisuals.ring(parent, _look, global_position, spell_data.area_radius * 0.95, 0.03)
+	SpellPatterns.fill(get_parent(), _look, global_position, spell_data.area_radius, spell_data.duration)
 	SpellVisuals.leave_on_ground(parent, _look, global_position, spell_data.area_radius)
 	queue_free()
 
@@ -213,8 +245,8 @@ func _apply_to_target(entity: Node2D) -> void:
 	_applied_targets[entity] = true
 	if spell_data.cast_type in [SpellData.CastType.TARGET, SpellData.CastType.CHAIN] and _look.has("strike"):
 		SpellVisuals.play(get_parent(), _look, _look["strike"], entity.global_position)
-		if _look.has("hit") and spell_data.cast_type == SpellData.CastType.TARGET:
-			SpellVisuals.play(get_parent(), _look, _look["hit"], entity.global_position + Vector2(0, -12), 0.0, 0.12)
+		if spell_data.cast_type == SpellData.CastType.TARGET:
+			SpellVisuals.land(get_parent(), _look, entity.global_position + CHEST, 0.12)
 	if spell_data.damage > 0.0 and entity.has_method("take_damage"):
 		entity.call("take_damage", spell_data.damage * caster.damage_multiplier, spell_data.element)
 		SpellVisuals.mark(entity, _look)
@@ -298,6 +330,7 @@ func _start_visuals() -> void:
 		_projectile_sprite = SpellVisuals.play(self, _look, _look["projectile"], Vector2.ZERO, _projectile_direction.angle(), 0.0, true)
 		if _projectile_sprite != null:
 			_projectile_sprite.position = CHEST
+			_projectile_sprite.scale = Vector2.ONE * float(_look.get("size", 1.0))
 		if _look.has("flash"):
 			SpellVisuals.play(parent, _look, _look["flash"], global_position + CHEST + _projectile_direction * 12.0, _projectile_direction.angle())
 	var blast_later := spell_data.cast_type == SpellData.CastType.GRENADE
@@ -305,9 +338,8 @@ func _start_visuals() -> void:
 		_show_fuse()
 	if _look.has("center") and not blast_later:
 		SpellVisuals.play(parent, _look, _look["center"], global_position + Vector2(0, -10))
-	if spell_data.cast_type == SpellData.CastType.AREA:
-		SpellVisuals.ring(parent, _look, global_position, spell_data.area_radius * 0.55)
-		SpellVisuals.ring(parent, _look, global_position, spell_data.area_radius * 0.95, 0.03)
+	if spell_data.cast_type == SpellData.CastType.AREA or (spell_data.cast_type == SpellData.CastType.WAVE and _look.has("pattern")):
+		SpellPatterns.fill(get_parent(), _look, global_position, spell_data.area_radius, spell_data.duration)
 	if spell_data.cast_type in [SpellData.CastType.AREA, SpellData.CastType.WAVE]:
 		SpellVisuals.leave_on_ground(parent, _look, global_position, spell_data.area_radius)
 	if _look.has("aura") or _look.has("plus") or _look.has("shield") or _look.has("status"):

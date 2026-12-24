@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = "porto_naufragado"
 title = "Porto Naufragado"
 description = "Criaturas da água e soldados esqueleto nos píeres."
-enemy_profile_ids = PackedStringArray("waterslime", "watersprite", "waterbushsniper", "waterbushmage", "waterslimelarge", "skeletonsoldier", "bubbleslime")
+enemy_profile_ids = PackedStringArray("waterslime", "watersprite", "waterbushsniper", "waterbushmage", "skeletonsoldier", "bubbleslime")
