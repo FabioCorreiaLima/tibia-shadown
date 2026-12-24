@@ -162,35 +162,30 @@ func _check_town() -> void:
 			_failures.append("Fase futura deveria aparecer como Em breve")
 		portal.queue_free()
 	await _frames(2)
-	if town.find_child("MenuButton", true, false) != null:
-		_failures.append("A barra da cidade ainda tem o botão Menu")
-	for entry in [["CharacterButton", "Personagem"], ["TalentsButton", "Talentos"]]:
-		var bar_button := town.find_child(entry[0], true, false) as Button
-		if bar_button == null:
-			_failures.append("A barra da cidade não tem o botão %s" % entry[1])
+	for entry in [["BagButton", "Mochila"], ["CharacterButton", "Personagem"], ["TalentsButton", "Talentos"], ["OptionsButton", "Opções"], ["FeedbackButton", "Enviar feedback"]]:
+		(town.find_child("MenuButton", true, false) as Button).pressed.emit()
+		await _frames(2)
+		var menu := _last_modal(town)
+		var tile := menu.find_child(entry[0], true, false) if menu != null else null
+		if tile == null:
+			_failures.append("O menu da cidade não tem %s" % entry[1])
 			continue
-		var before := town.get_child_count()
-		bar_button.pressed.emit()
+		_check_fits_screen(menu, "menu")
+		tile.tapped.emit()
 		await _frames(3)
-		var screen: Node = town.get_child(town.get_child_count() - 1) if town.get_child_count() > before else null
-		if screen == null or not screen.has_signal("back_pressed"):
-			_failures.append("Botão %s não abriu a janela" % entry[1])
+		if is_instance_valid(menu):
+			_failures.append("O menu ficou aberto atrás de %s" % entry[1])
+		var screen: Node = town.get_child(town.get_child_count() - 1)
+		var back := _back_button(screen)
+		if back == null:
+			_failures.append("O menu não abriu %s" % entry[1])
 			continue
 		_check_fits_screen(screen, "janela " + entry[1])
-		screen.back_pressed.emit()
+		back.pressed.emit()
 		await _frames(3)
 		if is_instance_valid(screen) and not screen.is_queued_for_deletion():
 			_failures.append("Janela %s não fechou ao voltar" % entry[1])
-	var profile_button := town.find_child("CharacterButton", true, false) as Button
-	if profile_button != null:
-		profile_button.pressed.emit()
-		await _frames(3)
-		var profile: Node = town.get_child(town.get_child_count() - 1)
-		if profile.find_child("SwitchCharacterButton", true, false) == null or profile.find_child("OptionsButton", true, false) == null:
-			_failures.append("Janela Personagem sem Trocar personagem ou Opções")
-		profile.queue_free()
-		await _frames(2)
-		town.find_child("ChatButton", true, false).pressed.emit()
+	town.find_child("ChatButton", true, false).pressed.emit()
 	await _frames(2)
 	var chat := _last_modal(town)
 	if chat == null or chat.find_child("ChatInput", true, false) == null or chat.find_child("Tab_guild", true, false) == null:

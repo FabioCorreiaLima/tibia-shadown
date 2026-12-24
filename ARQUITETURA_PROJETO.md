@@ -455,8 +455,9 @@ Botões, textos, painéis, abas e busca saem de `ui/scripts/pixel_ui.gd`, e os �
 | `UpdateNotice` | Botão "Versão nova! Toque para atualizar", só na cidade e no login. A página do site descobre a versão (`tools/web/cache_bust.py`); o aplicativo de Android compara o número dele com o do último publicado. |
 | `InstallButton` | Botão "Instalar no celular", só no login do site e só quando o celular aceita (`tools/web/shell.html`, `window.gameInstall`). O nome e os ícones da tela inicial ficam em `tools/app/web/`. |
 | `TownDataToggle` | A setinha da cidade: recolhe os dados do topo e o chat, e guarda a escolha no aparelho (`GameSettings`). |
-| `FeedbackWindow` | "Enviar feedback", no Personagem e nas Opções: `FeedbackWindow.open(self)`. Vai para `home_feedback`. |
-| `BansWindow` | Banimentos por conta e por IP, nas Opções, só para GM: `BansWindow.open(self)`. |
+| `FeedbackWindow` | "Enviar feedback", no Menu da cidade e nas Opções: `FeedbackWindow.open(self)`. Vai para `home_feedback`. |
+| `MenuWindow` | O Menu da cidade: mochila, personagem, talentos, opções, feedback, trocar personagem e, para GM, banimentos. Um item novo é uma linha em `_entries()`. |
+| `BansWindow` | Banimentos por conta e por IP, na cidade, só para GM: `windows.bans.open_bans()`. |
 | `ConfirmDialog` | Pergunta antes do que não tem volta (largar item, sair da guilda). |
 
 ### Balanceamento de magias

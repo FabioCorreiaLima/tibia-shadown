@@ -42,19 +42,19 @@ func _run() -> void:
 
 
 func _check_hud(town: Node) -> void:
-	var bag := town.find_child("BagButton", true, false) as Button
+	var menu := town.find_child("MenuButton", true, false) as Button
 	var presses := [0]
-	bag.pressed.connect(func() -> void: presses[0] += 1)
-	await _tap(_center(bag), SHAKE)
-	_check(presses[0] == 1, "one tap on the bag button counts %d" % presses[0])
+	menu.pressed.connect(func() -> void: presses[0] += 1)
+	await _tap(_center(menu), SHAKE)
+	_check(presses[0] == 1, "one tap on the menu button counts %d" % presses[0])
 	await _close_windows(town)
 
 	var stick := town.find_child("Joystick", true, false) as Control
 	(stick.get_parent() as Control).visible = true
 	presses[0] = 0
 	await _touch(_center(stick) + Vector2(20, 0), true, 0)
-	await _tap(_center(bag), SHAKE, 1)
-	_check(presses[0] == 1, "with a thumb on the joystick, one tap on the bag button counts %d" % presses[0])
+	await _tap(_center(menu), SHAKE, 1)
+	_check(presses[0] == 1, "with a thumb on the joystick, one tap on the menu button counts %d" % presses[0])
 	await _touch(_center(stick), false, 0)
 	await _close_windows(town)
 
@@ -68,12 +68,12 @@ func _check_notices(town: Node) -> void:
 	var notices: Array[Label] = []
 	for label_name in ["NetStatusLabel", "DailyCreatureLabel", "DailyBossLabel", "EventBanner"]:
 		notices.append(town.find_child(label_name, true, false) as Label)
-	var bag := town.find_child("BagButton", true, false) as Button
+	var menu := town.find_child("MenuButton", true, false) as Button
 	for label in notices:
 		label.visible = false
 	await process_frame
 	await process_frame
-	var before := _center(bag)
+	var before := _center(menu)
 	for label in notices:
 		label.text = "Aviso do dia"
 		label.visible = true
@@ -81,7 +81,7 @@ func _check_notices(town: Node) -> void:
 	notices[3].text = "Invasão da cidade agora: Limpe a praça e vença o chefe no portal. Quem lutar ganha ouro e gemas. Vale até 22:00."
 	await process_frame
 	await process_frame
-	_check(_center(bag) == before, "the notices move the bag button from %s to %s" % [before, _center(bag)])
+	_check(_center(menu) == before, "the notices move the menu button from %s to %s" % [before, _center(menu)])
 
 
 func _check_list(town: Node) -> void:

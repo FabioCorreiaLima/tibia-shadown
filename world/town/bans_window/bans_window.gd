@@ -1,9 +1,9 @@
 class_name BansWindow
-extends CanvasLayer
+extends TownWindow
 ## The GM's bans: shuts out the account of a character, with the network it
-## plays from or without it, and lets back who is banned.
+## plays from or without it, and lets back who is banned. Opens from the GM
+## button of the town and from the character of another player.
 
-const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 ## The same limits as the server (BAN_RULES and the body of POST /gm/bans).
 const SHORTEST_REASON := 3
 const LONGEST_REASON := 200
@@ -11,6 +11,7 @@ const FOREVER_DAYS := 3650
 const NETWORK_DAYS := 30
 const DAYS := [["1", "1 dia"], ["7", "7 dias"], ["30", "30 dias"], ["3650", "Para sempre"]]
 
+var _layer: CanvasLayer
 var _days := 7
 var _character: LineEdit
 var _reason: LineEdit
@@ -19,19 +20,13 @@ var _ban_button: Button
 var _list: VBoxContainer
 
 
-## Opens above `screen`, the window whose button was tapped.
-static func open(screen: CanvasLayer) -> BansWindow:
-	var window := BansWindow.new()
-	window.layer = screen.layer + 1
-	screen.add_child(window)
-	return window
-
-
-func _ready() -> void:
-	name = "BansWindow"
-	var body: VBoxContainer = ModalShell.build(
-		self, "Banimentos", queue_free, Vector2(560, 760), "Só contas de GM veem esta janela.")["body"]
+func open_bans(character: String = "") -> void:
+	var shell: Dictionary = _hub.open_modal("Banimentos", "Só contas de GM veem esta janela.", Vector2(560, 760))
+	_layer = shell["layer"]
+	var body: VBoxContainer = shell["body"]
+	_days = 7
 	_character = _add_field(body, "BanCharacter", "Nome do personagem", 60)
+	_character.text = character
 	_reason = _add_field(body, "BanReason", "Motivo", LONGEST_REASON)
 	body.add_child(PixelUI.make_tabs(DAYS, str(_days), "Days", func(picked: String) -> void: _days = int(picked)))
 	_network = CheckBox.new()
@@ -46,7 +41,8 @@ func _ready() -> void:
 	_ban_button.name = "BanButton"
 	_ban_button.pressed.connect(_confirm)
 	body.add_child(_ban_button)
-	_add_list(body)
+	_list = _add_list(body, "BanList")
+	_show_only(_list, LOADING_TEXT)
 	_refresh_button()
 	_load()
 
@@ -62,18 +58,6 @@ func _add_field(body: VBoxContainer, field_name: String, hint: String, longest: 
 	return field
 
 
-func _add_list(body: VBoxContainer) -> void:
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	body.add_child(scroll)
-	_list = VBoxContainer.new()
-	_list.name = "BanList"
-	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_list.add_theme_constant_override("separation", 8)
-	scroll.add_child(_list)
-
-
 func _refresh_button() -> void:
 	_ban_button.disabled = _character.text.strip_edges().is_empty() or _reason.text.strip_edges().length() < SHORTEST_REASON
 
@@ -81,49 +65,53 @@ func _refresh_button() -> void:
 func _confirm() -> void:
 	var what := "a conta e o IP" if _network.button_pressed else "a conta"
 	var time := "para sempre" if _days == FOREVER_DAYS else "por %s" % PixelUI.count_text(_days, "dia", "dias")
-	ConfirmDialog.ask(self, "Banir jogador", "Banir %s de %s %s?" % [what, _character.text.strip_edges(), time], "Banir", _ban)
+	ConfirmDialog.ask(_layer, "Banir jogador", "Banir %s de %s %s?" % [what, _character.text.strip_edges(), time], "Banir", _ban)
 
 
 func _ban() -> void:
+	var asked := _layer
 	_ban_button.disabled = true
 	var character := _character.text.strip_edges()
 	var result: Dictionary = await ApiClient.ban(character, _days, _reason.text.strip_edges(), _network.button_pressed)
-	if not is_inside_tree():
+	if result.get("ok", false):
+		_hub.notice("%s foi banido do jogo." % character)
+	else:
+		_hub.toast(str(result.get("error", ErrorText.GENERIC)))
+	if not is_instance_valid(asked):
 		return
 	if result.get("ok", false):
-		Toasts.say(self, "%s foi banido do jogo." % character, PixelUI.GOLD)
 		_character.clear()
 		_reason.clear()
 		_network.button_pressed = false
 		_load()
-	else:
-		_say_error(result)
 	_refresh_button()
 
 
 func _lift(user_id: int) -> void:
+	var asked := _layer
 	var result: Dictionary = await ApiClient.lift_ban(user_id)
-	if not is_inside_tree():
-		return
 	if not result.get("ok", false):
-		_say_error(result)
-	_load()
+		_hub.toast(str(result.get("error", ErrorText.GENERIC)))
+	if is_instance_valid(asked):
+		_load()
 
 
 func _load() -> void:
+	var asked := _layer
 	var result: Dictionary = await ApiClient.bans()
-	if not is_inside_tree():
+	if not is_instance_valid(asked):
 		return
 	if result.get("ok", false) and result.get("data") is Dictionary:
 		show_bans(result.data.get("items", []))
 	else:
-		_say_error(result)
+		_show_only(_list, str(result.get("error", ErrorText.GENERIC)))
 
 
 func show_bans(bans: Array) -> void:
-	PixelUI.clear(_list)
 	if bans.is_empty():
-		_list.add_child(PixelUI.make_label("Ninguém está banido.", 15, PixelUI.MUTED_TEXT, false))
+		_show_only(_list, "Ninguém está banido.")
+		return
+	PixelUI.clear(_list)
 	for ban: Dictionary in bans:
 		_list.add_child(_row(ban))
 
@@ -152,7 +140,3 @@ func _row(ban: Dictionary) -> HBoxContainer:
 static func day_of(iso: String) -> String:
 	var parts := iso.substr(0, 10).split("-")
 	return "%s/%s/%s" % [parts[2], parts[1], parts[0]] if parts.size() == 3 else iso
-
-
-func _say_error(result: Dictionary) -> void:
-	Toasts.say(self, str(result.get("error", ErrorText.GENERIC)), PixelUI.ERROR_TEXT)

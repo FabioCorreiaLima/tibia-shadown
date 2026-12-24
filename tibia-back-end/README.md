@@ -204,7 +204,7 @@ abertos, não perdem vida e batem 10 vezes mais forte. Esse nível é emprestado
 
 ## Banimentos
 
-O GM bane pelo jogo, em Opções > Banimentos (GM), pelo nome do personagem. O servidor confere
+O GM bane pelo jogo, na cidade: em Menu > Banimentos (GM), com o nome do personagem, ou por "Banir jogador", ao chegar perto dele. O servidor confere
 se quem pede é GM. Regras em `src/modules/bans/ban.service.ts`:
 
 - a conta inteira fica fora até a data (`ban_until`) e quem está online cai na hora;

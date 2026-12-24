@@ -210,4 +210,4 @@ Para testes: todas as fases abertas, nível 400 emprestado, sem perder vida e se
 
 ## Banimentos
 
-O GM bane pelo nome do personagem em Opções > Banimentos (GM), por 1, 7 ou 30 dias ou para sempre (10 anos). Pode fechar também o IP, por no máximo 30 dias. Detalhes em [Servidor e API](../tibia-back-end/README.md#banimentos).
+O GM bane em Menu > Banimentos (GM), na cidade, com o nome do personagem, ou por "Banir jogador", ao chegar perto dele. Só a conta de GM vê os dois. Vale por 1, 7 ou 30 dias ou para sempre (10 anos). Pode fechar também o IP, por no máximo 30 dias. Detalhes em [Servidor e API](../tibia-back-end/README.md#banimentos).

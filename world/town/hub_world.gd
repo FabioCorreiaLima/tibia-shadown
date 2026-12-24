@@ -6,10 +6,7 @@ extends Node2D
 const LAYOUT_PATH := "res://world/town/data/hub_layout.json"
 const PLAYER_SCENE := preload("res://entities/player/scenes/player.tscn")
 const SHOP_SCREEN := preload("res://ui/scenes/shop_screen.tscn")
-const INVENTORY_SCREEN := preload("res://ui/scenes/inventory_screen.tscn")
 const MISSIONS_SCREEN := preload("res://ui/scenes/missions_screen.tscn")
-const PROFILE_SCREEN := preload("res://ui/scenes/profile_screen.tscn")
-const TALENT_SCREEN := preload("res://ui/scenes/talent_screen.tscn")
 const ARENA := "res://world/duel_arena/duel_arena.tscn"
 const RAID_ARENA := "res://world/raid_arena/raid_arena.tscn"
 const TALK_DISTANCE := 62.0
@@ -195,9 +192,7 @@ func _build_hud() -> void:
 	add_child(_town_hud)
 	_town_hud.build_hud()
 	_town_hud.talk_pressed.connect(_interact)
-	_town_hud.inventory_pressed.connect(_open_screen.bind(INVENTORY_SCREEN))
-	_town_hud.profile_pressed.connect(_open_screen.bind(PROFILE_SCREEN))
-	_town_hud.talents_pressed.connect(_open_screen.bind(TALENT_SCREEN))
+	_town_hud.menu_pressed.connect(windows.menu.open_menu)
 	_town_hud.chat_pressed.connect(windows.chat.open_chat)
 	_town_hud.events_refresh_due.connect(_refresh_day)
 	_idle_training = IdleTraining.new()
@@ -344,7 +339,7 @@ func _let_player_walk(on: bool) -> void:
 		player.input.enabled = on
 
 
-func _open_screen(scene: PackedScene, setup: Callable = Callable()) -> Node:
+func open_screen(scene: PackedScene, setup: Callable = Callable()) -> Node:
 	var screen := scene.instantiate()
 	if setup.is_valid():
 		setup.call(screen)
@@ -357,12 +352,16 @@ func _open_screen(scene: PackedScene, setup: Callable = Callable()) -> Node:
 	return screen
 
 
+func open_feedback() -> void:
+	_track_window(FeedbackWindow.open(self))
+
+
 func open_shop(merchant: String) -> void:
-	_open_screen(SHOP_SCREEN, func(screen: Node) -> void: screen.set("merchant", merchant))
+	open_screen(SHOP_SCREEN, func(screen: Node) -> void: screen.set("merchant", merchant))
 
 
 func open_missions() -> void:
-	_open_screen(MISSIONS_SCREEN)
+	open_screen(MISSIONS_SCREEN)
 
 
 # ---------------------------------------------------------------- departures

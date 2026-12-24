@@ -26,12 +26,20 @@ func open_duel_invite(player_id: int) -> void:
 	if not ApiClient.is_unlocked(UnlocksApi.DUEL):
 		_hub.notice(ApiClient.locked_text(UnlocksApi.DUEL))
 		return
-	var shell: Dictionary = _hub.open_modal("Duelo ranqueado", "", Vector2(480, 380))
+	var shell: Dictionary = _hub.open_modal("Duelo ranqueado", "", Vector2(480, 440 if ApiClient.is_gm() else 380))
 	var body: VBoxContainer = shell["body"]
 	body.add_child(PixelUI.make_label("Desafiar %s, nível %d, para um duelo ranqueado?" % [str(state.get("name", "")), int(state.get("level", 1))], 16, PixelUI.LIGHT_TEXT, true))
 	body.add_child(PixelUI.make_label("Quem vence ganha 3 pontos na temporada e 20 de ouro. Quem perde não perde nada.", 16, PixelUI.MUTED_TEXT, true))
 	_add_challenge(body, shell, player_id, true)
 	_add_challenge(body, shell, player_id, false)
+	if ApiClient.is_gm():
+		var ban := PixelUI.make_button("Banir jogador", Vector2(0, 46))
+		ban.name = "BanPlayer"
+		ban.pressed.connect(func() -> void:
+			shell["close"].call()
+			_hub.windows.bans.open_bans(str(state.get("name", "")))
+		)
+		body.add_child(ban)
 
 
 ## One way to fight: live in the arena, or fought by the server.
