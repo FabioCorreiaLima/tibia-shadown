@@ -1,19 +1,19 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { bagIndex } from "../../shared/http/fields.js";
+import { bagIndex, gameKey, MOST_AT_ONCE, quantityUpTo } from "../../shared/http/fields.js";
 import { ownCharacter, requireAuth } from "../../shared/http/auth.js";
 import { EQUIPMENT_COLUMNS } from "./bag.js";
 import type { PlayerItemsService } from "./player-items.service.js";
 
-const indexBody = z.object({ index: bagIndex });
-const unequipBody = z.object({ slot: z.enum(Object.keys(EQUIPMENT_COLUMNS)) });
-const moveBody = z.object({ from: bagIndex, to: bagIndex });
+const indexBody = z.strictObject({ index: bagIndex });
+const unequipBody = z.strictObject({ slot: z.enum(Object.keys(EQUIPMENT_COLUMNS)) });
+const moveBody = z.strictObject({ from: bagIndex, to: bagIndex });
 // `item` is what the player saw at that place: if the bag changed, nothing is destroyed.
-const discardBody = z.object({ index: bagIndex, item: z.string().min(1).max(64).optional(), quantity: z.number().int().min(1).max(10_000) });
+const discardBody = z.strictObject({ index: bagIndex, item: gameKey.optional(), quantity: quantityUpTo(MOST_AT_ONCE) });
 
 const lockBody = z.union([
-  z.object({ index: bagIndex, locked: z.boolean() }),
-  z.object({ slot: unequipBody.shape.slot, locked: z.boolean() }),
+  z.strictObject({ index: bagIndex, locked: z.boolean() }),
+  z.strictObject({ slot: unequipBody.shape.slot, locked: z.boolean() }),
 ]);
 
 /** The bag and gear as the game plays them; each change is checked on the server. */

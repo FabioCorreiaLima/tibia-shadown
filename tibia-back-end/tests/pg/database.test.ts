@@ -11,6 +11,7 @@ import { createPool, type Database } from "../../src/database/pool.js";
 import { PgFeedbackRepository } from "../../src/modules/feedback/feedback.pg-repository.js";
 import { GEM_RULES } from "../../src/modules/gems/gem.service.js";
 import { MemoryMailer } from "../../src/shared/mail/mailer.js";
+import { brokenByHostileInputs } from "../hostile-inputs.js";
 import { MIGRATIONS, siteSchemaSql } from "./site-schema.js";
 
 /**
@@ -78,6 +79,11 @@ describe.skipIf(!SERVER)("with a real database", () => {
     await db.query("update home_account set coins = $2 where id = (select account_id from home_player where id = $1)", [id, gems]);
   };
   const statuses = (all: { status: number }[]) => all.map((r) => r.status).sort();
+
+  it("answers wrong values in every route without breaking", async () => {
+    const { token, id } = await newPlayer();
+    expect(await brokenByHostileInputs(app, token, id)).toEqual([]);
+  }, 60_000);
 
   it("has nothing left to apply after the first time", async () => {
     expect(await applyMigrations(db, MIGRATIONS)).toEqual([]);

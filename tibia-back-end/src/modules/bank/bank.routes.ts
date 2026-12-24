@@ -1,9 +1,10 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { quantityUpTo } from "../../shared/http/fields.js";
 import { ownCharacter, requireAuth } from "../../shared/http/auth.js";
 import type { BankService } from "./bank.service.js";
 
-const amountBody = z.object({ amount: z.number().int().min(1).max(1_000_000_000_000) });
+const amountBody = z.strictObject({ amount: quantityUpTo(1_000_000_000_000) });
 
 export async function bankRoutes(app: FastifyInstance, opts: { bank: BankService }) {
   app.get("/players/:id/bank", { preHandler: requireAuth }, async (request) =>

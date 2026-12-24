@@ -1,11 +1,11 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { itemKey } from "../../shared/http/fields.js";
+import { gameKey } from "../../shared/http/fields.js";
 import { ownCharacter, requireAuth } from "../../shared/http/auth.js";
 import type { WearService } from "./wear.service.js";
 
 /** Without an item, everything the character has is repaired. */
-const repairBody = z.object({ item: itemKey.optional() });
+const repairBody = z.strictObject({ item: gameKey.optional() });
 
 export async function wearRoutes(app: FastifyInstance, opts: { wear: WearService }) {
   app.get("/players/:id/wear", { preHandler: requireAuth }, async (request) =>

@@ -11,6 +11,9 @@ const DATABASE_ERRORS: Record<string, { status: number; code: string; message: s
   "23503": { status: 422, code: "UNKNOWN_REFERENCE", message: "Something this names does not exist" },
 };
 
+/** What Fastify refuses by itself, before a route runs. */
+const REFUSED: Record<number, string> = { 413: "PAYLOAD_TOO_LARGE", 429: "TOO_MANY_ATTEMPTS" };
+
 /** Two sign-ups at the same instant both find the name free; the table's unique index lets one in and names what repeated. */
 function takenBy(error: { code?: string; table?: string; constraint?: string }): AppError | null {
   if (error.code !== "23505") return null;
@@ -31,7 +34,7 @@ export function errorHandler(raw: FastifyError | Error, request: FastifyRequest,
   }
   const statusCode = (error as FastifyError).statusCode;
   if (statusCode && statusCode < 500) {
-    return reply.status(statusCode).send({ error: statusCode === 429 ? "TOO_MANY_ATTEMPTS" : "BAD_REQUEST", message: error.message });
+    return reply.status(statusCode).send({ error: REFUSED[statusCode] ?? "BAD_REQUEST", message: error.message });
   }
   // Two requests at once can both pass a check and only one be saved: the database's own rules say which.
   const known = DATABASE_ERRORS[(error as { code?: string }).code ?? ""];

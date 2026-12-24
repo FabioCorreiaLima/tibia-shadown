@@ -81,6 +81,24 @@ Ao escrever um passo novo:
 - Nos testes, `MemoryUnitOfWork` roda uma mudança por vez e, se algo falhar,
   volta os repositórios em memória como estavam (`snapshot()` em cada um).
 
+### O que chega de fora
+
+Tudo o que vem do jogo é conferido antes de chegar aos serviços:
+
+- As regras de cada campo (chave do jogo, id, quantidade, perigo, texto) ficam
+  em `shared/http/fields.ts`, uma vez só, para as rotas e para o mundo online.
+- O corpo de uma rota é sempre `z.strictObject`: um campo desconhecido é
+  recusado com 400. Por isso um campo novo vai primeiro para o servidor e só
+  depois para o jogo.
+- O personagem da rota vem de `ownCharacter`; outro id ou chave do endereço, de
+  `idInAddress` e `keyInAddress`.
+- Texto que outros jogadores leem passa por `shared/text.ts`, que tira os
+  caracteres invisíveis.
+- Um pedido tem até 16 KB; só o save (`PUT /players/:id/state`) vai até 256 KB.
+
+`tests/hostile-inputs.ts` lista todas as rotas que mudam algo e manda valores
+errados em cada campo. Rota nova que não entrar na lista faz o teste falhar.
+
 ### Testes com um banco de verdade
 
 `tests/pg/` monta a base do site a partir de `docs/ESQUEMA_BANCO.md`, aplica

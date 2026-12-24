@@ -88,7 +88,7 @@ describe("balance between the vocations", () => {
     const id = created.json().id as number;
     const at = async (item: string) => (await playerItems.load(id)).bag.findIndex((s) => s.id === item);
     const wear = async (item: string) => {
-      const reply = await app.inject({ method: "POST", url: `/players/${id}/items/equip`, headers, payload: { index: await at(item), item } });
+      const reply = await app.inject({ method: "POST", url: `/players/${id}/items/equip`, headers, payload: { index: await at(item) } });
       expect(reply.statusCode, reply.body).toBe(200);
       return (await duels.statsOf(id)).attack;
     };

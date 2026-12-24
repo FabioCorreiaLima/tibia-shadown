@@ -1,14 +1,14 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { bagIndex, itemKey } from "../../shared/http/fields.js";
+import { bagIndex, gameKey, MOST_AT_ONCE, quantityUpTo } from "../../shared/http/fields.js";
 import { ownCharacter, requireAuth } from "../../shared/http/auth.js";
 import type { ForgeService } from "./forge.service.js";
 
-const forgeBody = z.object({ item: itemKey });
+const forgeBody = z.strictObject({ item: gameKey });
 
 const dismantleBody = forgeBody.extend({
   index: bagIndex,
-  quantity: z.number().int().min(1).max(10_000),
+  quantity: quantityUpTo(MOST_AT_ONCE),
 });
 
 export async function forgeRoutes(app: FastifyInstance, opts: { forge: ForgeService }) {

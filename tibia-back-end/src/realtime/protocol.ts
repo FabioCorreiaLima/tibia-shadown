@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { dangerLevel, gameKey, killCount, rowId } from "../shared/http/fields.js";
 import type { ArenaSpell } from "./arena-rules.js";
 import type { StaminaView } from "../modules/stamina/stamina.service.js";
 import type { LootPlan } from "../modules/inventory/player-items.service.js";
@@ -11,7 +12,7 @@ import type { LootPlan } from "../modules/inventory/player-items.service.js";
 const finite = z.number().finite();
 
 export const clientMessage = z.discriminatedUnion("t", [
-  z.object({ t: z.literal("hello"), token: z.string().min(10).max(2048), playerId: z.number().int().positive() }).strict(),
+  z.object({ t: z.literal("hello"), token: z.string().min(10).max(2048), playerId: rowId }).strict(),
   z.object({
     t: z.literal("move"),
     x: finite,
@@ -24,19 +25,19 @@ export const clientMessage = z.discriminatedUnion("t", [
     text: z.string().min(1).max(500),
     channel: z.enum(["global", "guild"]).default("global"),
   }).strict(),
-  z.object({ t: z.literal("enter_stage"), stageId: z.string().min(1).max(64), danger: z.number().int().min(0).max(20).default(0) }).strict(),
+  z.object({ t: z.literal("enter_stage"), stageId: gameKey, danger: dangerLevel }).strict(),
   z.object({ t: z.literal("leave_stage") }).strict(),
   z.object({
     t: z.literal("stage_result"),
     cleared: z.boolean(),
-    kills: z.number().int().min(0).max(1_000_000),
+    kills: killCount,
   }).strict(),
   z.object({ t: z.literal("revive") }).strict(),
-  z.object({ t: z.literal("raid_hit"), id: z.number().int().positive() }).strict(),
+  z.object({ t: z.literal("raid_hit"), id: rowId }).strict(),
   z.object({ t: z.literal("raid_arena_enter") }).strict(),
   z.object({ t: z.literal("raid_arena_leave") }).strict(),
-  z.object({ t: z.literal("duel_invite"), to: z.number().int().positive(), arena: z.boolean().default(false) }).strict(),
-  z.object({ t: z.literal("duel_answer"), from: z.number().int().positive(), accept: z.boolean() }).strict(),
+  z.object({ t: z.literal("duel_invite"), to: rowId, arena: z.boolean().default(false) }).strict(),
+  z.object({ t: z.literal("duel_answer"), from: rowId, accept: z.boolean() }).strict(),
   z.object({ t: z.literal("arena_look"), on: z.boolean() }).strict(),
   z.object({ t: z.literal("arena_cast"), spell: z.string().min(1).max(64) }).strict(),
   z.object({ t: z.literal("arena_leave") }).strict(),

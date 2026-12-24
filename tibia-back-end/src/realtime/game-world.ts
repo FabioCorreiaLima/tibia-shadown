@@ -7,7 +7,7 @@ import { bracketOfLevel } from "../modules/ranking/ranking.service.js";
 import { ArenaHall, type ArenaDuels } from "./arena-hall.js";
 import { DuelLobby, type DuelRunner } from "./duel-lobby.js";
 import type { Anim, ChatChannel, ClientMessage, Direction, PublicPlayer, ServerMessage } from "./protocol.js";
-import { cleanChatText } from "./rate-window.js";
+import { cleanLine } from "../shared/text.js";
 import { newSession, publicView, RAID_ARENA, stageRoom, TOWN, type Connection, type Session } from "./session.js";
 import { tryMove, type Ground } from "./movement.js";
 import { TOWN_LAYOUT } from "./town-map.js";
@@ -289,7 +289,7 @@ export class GameWorld {
 
   /** Global chat reaches the sender's room; guild chat reaches every online member of the guild. */
   private chat(s: Session, raw: string, channel: ChatChannel) {
-    const text = cleanChatText(raw, this.rules.chat.maxLength);
+    const text = cleanLine(raw, this.rules.chat.maxLength);
     if (!text) return;
     if (channel === "guild" && !s.guild) throw new AppError("You are not in a guild", 409, "NO_GUILD");
     if (!s.chat.hit(this.now())) throw new AppError("Wait a moment before sending more messages", 429, "CHAT_TOO_FAST");

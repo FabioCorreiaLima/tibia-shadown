@@ -1,9 +1,10 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { gameKey } from "../../shared/http/fields.js";
 import { ownCharacter, requireAuth } from "../../shared/http/auth.js";
 import type { OutfitService } from "./outfit.service.js";
 
-const outfitBody = z.object({ outfit: z.string().min(1).max(32).regex(/^[a-z_]+$/) });
+const outfitBody = z.strictObject({ outfit: gameKey });
 
 export async function outfitRoutes(app: FastifyInstance, opts: { outfits: OutfitService }) {
   app.get("/players/:id/outfits", { preHandler: requireAuth }, async (request) =>

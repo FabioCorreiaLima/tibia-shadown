@@ -168,11 +168,13 @@ describe("players, saves and stages", () => {
       payload: { runId: "00000000-0000-4000-8000-000000000000", cleared: true, kills: 5 } });
     expect(noTicket.statusCode).toBe(409);
 
-    // The game's own numbers for time, score, experience and gold are ignored.
+    // The game's own numbers for time, score, experience and gold are refused.
     let runId = await start();
     now += 20_000;
-    const quick = await app.inject({ method: "POST", url: `${base}/runs`, headers: auth(token),
+    const faked = await app.inject({ method: "POST", url: `${base}/runs`, headers: auth(token),
       payload: { runId, cleared: true, kills: 9999, timeSeconds: 300, score: 99999, goldGained: 5000 } });
+    expect(faked.statusCode).toBe(400);
+    const quick = await app.inject({ method: "POST", url: `${base}/runs`, headers: auth(token), payload: { runId, cleared: true, kills: 9999 } });
     expect(quick.statusCode).toBe(201);
     expect(quick.json().run).toMatchObject({ cleared: false, timeSeconds: 20, kills: 120, score: 200, goldGained: 0 });
 

@@ -1,24 +1,25 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { rowId } from "../../shared/http/fields.js";
 import { currentUser, ownCharacter, requireAuth } from "../../shared/http/auth.js";
-import { tidyName } from "../../shared/text.js";
+import { NAME_LETTERS, tidyName } from "../../shared/text.js";
 import { PlayerService } from "./player.service.js";
 
 // Letters, spaces, apostrophes and hyphens, like the names on the site.
 export const CHARACTER_NAME = z.string().overwrite(tidyName).min(3).max(29)
-  .regex(/^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ' -]*$/, "Use only letters, spaces, ' and -");
+  .regex(new RegExp(`^[${NAME_LETTERS}][${NAME_LETTERS}' -]*$`), "Use only letters, spaces, ' and -");
 
-const createBody = z.object({
+const createBody = z.strictObject({
   name: CHARACTER_NAME,
-  vocationId: z.number().int().positive(),
+  vocationId: rowId,
   sex: z.number().int().min(0).max(1).optional(),
-  townId: z.number().int().positive().nullable().optional(),
-  serverId: z.number().int().positive().nullable().optional(),
+  townId: rowId.nullable().optional(),
+  serverId: rowId.nullable().optional(),
 });
 
 const nonNegative = z.number().int().min(0);
 const progressBody = z
-  .object({
+  .strictObject({
     level: z.number().int().min(1).max(5000),
     experience: nonNegative,
     health: nonNegative,
@@ -29,10 +30,9 @@ const progressBody = z
     skillAttack: nonNegative.max(200),
     skillDefense: nonNegative.max(200),
     balance: nonNegative,
-    currentLocationId: z.number().int().positive().nullable(),
+    currentLocationId: rowId.nullable(),
   })
-  .partial()
-  .strict();
+  .partial();
 
 export async function playerRoutes(app: FastifyInstance, opts: { players: PlayerService }) {
   app.addHook("preHandler", requireAuth);

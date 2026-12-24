@@ -1,7 +1,8 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
+import { z } from "zod";
 import type { SessionClaims } from "../../modules/auth/auth.service.js";
 import { UnauthorizedError } from "../errors.js";
-import { idParam } from "./pagination.js";
+import { addressId, gameKey } from "./fields.js";
 
 /** What the token carries about the signed-in user. */
 export interface AuthUser {
@@ -35,7 +36,17 @@ export async function requireAuth(request: FastifyRequest, _reply: FastifyReply)
 
 /** The signed-in account and the character of a /players/:id route; the service checks that one owns the other. */
 export function ownCharacter(request: FastifyRequest): [accountId: number, playerId: number] {
-  return [currentUser(request).accountId, idParam.parse(request.params).id];
+  return [currentUser(request).accountId, idInAddress(request, "id")];
+}
+
+/** The id at `:name` of the route. */
+export function idInAddress(request: FastifyRequest, name: string): number {
+  return z.object({ [name]: addressId }).parse(request.params)[name]!;
+}
+
+/** The game key at `:name` of the route. */
+export function keyInAddress(request: FastifyRequest, name: string): string {
+  return z.object({ [name]: gameKey }).parse(request.params)[name]!;
 }
 
 export function currentUser(request: FastifyRequest): AuthUser {

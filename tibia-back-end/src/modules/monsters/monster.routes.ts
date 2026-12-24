@@ -1,9 +1,9 @@
 import type { FastifyInstance } from "fastify";
-import { z } from "zod";
+import { searchText } from "../../shared/http/fields.js";
 import { idParam, paginationQuery } from "../../shared/http/pagination.js";
 import type { MonsterService } from "./monster.service.js";
 
-const listQuery = paginationQuery.extend({ search: z.string().trim().max(60).optional() });
+const listQuery = paginationQuery.extend({ search: searchText });
 
 export async function monsterRoutes(app: FastifyInstance, opts: { monsters: MonsterService }) {
   app.get("/monsters", async (request) => opts.monsters.list(listQuery.parse(request.query)));

@@ -1,9 +1,10 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { gameKey } from "../../shared/http/fields.js";
 import { ownCharacter, requireAuth } from "../../shared/http/auth.js";
 import type { EnchantmentService } from "./enchantment.service.js";
 
-const enchantBody = z.object({ kind: z.string().min(1).max(32).regex(/^[a-z_]+$/) });
+const enchantBody = z.strictObject({ kind: gameKey });
 
 export async function enchantmentRoutes(app: FastifyInstance, opts: { enchantments: EnchantmentService }) {
   app.get("/players/:id/enchantments", { preHandler: requireAuth }, async (request) =>

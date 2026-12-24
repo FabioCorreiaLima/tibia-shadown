@@ -1,11 +1,7 @@
-import { AppError } from "../../shared/errors.js";
 import type { PlayerService } from "../players/player.service.js";
 import type { Player } from "../players/player.types.js";
 import type { GameStateRepository } from "./game-state.repository.js";
 import { sanitizeTalents } from "./talent-tree.js";
-
-/** Largest save the API accepts, so one client can't tie up the server. */
-export const MAX_STATE_BYTES = 256 * 1024;
 
 /**
  * The save, in the shape the game reads. It is put together from the tables
@@ -28,9 +24,6 @@ export class GameStateService {
   /** Keeps the talents of the save; everything else in it already lives on the server. */
   async save(accountId: number, playerId: number, state: Record<string, unknown>) {
     const player = await this.players.getOwned(accountId, playerId);
-    if (Buffer.byteLength(JSON.stringify(state)) > MAX_STATE_BYTES) {
-      throw new AppError("Save is too large", 413, "PAYLOAD_TOO_LARGE");
-    }
     const spent = spentTalents(state, classOf(player));
     if (spent !== undefined) await this.states.saveTalents(playerId, sanitizeTalents(spent, player.level));
     return this.load(accountId, playerId);
