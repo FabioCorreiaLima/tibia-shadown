@@ -84,11 +84,11 @@ func _check_fight(boss, clock: Node) -> void:
 	_check(clock.boss_time and _end_screen(clock) == null, "the stage goes on while the boss lives")
 	_check(boss.get_node("HurtboxComponent/Collision").shape != null, "arrows have something to hit")
 
-	# A sword blow, a weak spell (the golem has 16 of defense) and its immune element.
+	# A sword blow, a weak spell (the golem has 16 of defense) and the element it resists.
 	var life: float = boss.current_health
 	_check(HealthComponent.hit(boss, 6.0) and is_equal_approx(boss.current_health, life - 6.0), "a basic hit takes life")
 	_check(is_equal_approx(boss.take_damage(16.0, DamageCalculator.Element.PHYSICAL), 8.0), "defense stops at most half")
-	_check(is_equal_approx(boss.take_damage(40.0, DamageCalculator.Element.EARTH), 20.0), "its own element still hurts it")
+	_check(is_equal_approx(boss.take_damage(100.0, DamageCalculator.Element.EARTH), 54.0), "it resists its own element")
 
 	await _check_arrows(boss)
 	var player: Node = current_scene.get_node("%Player")

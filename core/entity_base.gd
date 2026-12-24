@@ -37,11 +37,11 @@ signal entity_died(entity: EntityBase)
 		return mana.regeneration_per_second
 	set(value):
 		mana.regeneration_per_second = value
-@export var immune_elements: PackedInt32Array = PackedInt32Array():
+@export var resistances: Dictionary[int, float] = {}:
 	get:
-		return stats.immune_elements
+		return stats.resistances
 	set(value):
-		stats.immune_elements = value
+		stats.resistances = value
 ## A barra da cena. Quem desenha é o HealthBarComponent, criado no _ready.
 @export var health_bar: ProgressBar
 @export var visual_root: CanvasItem
@@ -134,15 +134,15 @@ func is_dead() -> bool:
 
 
 ## Damage before defense: the DamageCalculator takes off defense and
-## immunities, then the HealthComponent (or local fallback) applies it.
+## resistances, then the HealthComponent (or local fallback) applies it.
 func take_damage(amount: float, element: int = -1) -> float:
 	if _is_dead or amount <= 0.0:
 		return 0.0
-	var result := DamageCalculator.calculate(amount, stats.defense, element, stats.immune_elements)
-	return apply_damage(maxf(result.total(), amount * (1.0 - max_blocked_share)))
+	var result := DamageCalculator.calculate(amount, stats.defense, stats.resistance_to(element))
+	return apply_damage(maxf(result.final_damage, amount * (1.0 - max_blocked_share)))
 
 
-## Removes damage that was already calculated (defense and immunities done).
+## Removes damage that was already calculated (defense and resistances done).
 ## Delegates to HealthComponent when present, otherwise uses local storage.
 func apply_damage(amount: float) -> float:
 	if _is_dead or amount <= 0.0:
@@ -190,10 +190,6 @@ func apply_spell_buff(
 	duration: float
 ) -> void:
 	stats.add_modifier(damage_bonus_multiplier, defense_bonus_amount, speed_bonus_multiplier, duration)
-
-
-func is_element_immune(element: int) -> bool:
-	return stats.is_element_immune(element)
 
 
 ## Changes the state. A dead entity stays dead.

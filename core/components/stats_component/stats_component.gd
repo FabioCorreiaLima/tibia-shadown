@@ -1,6 +1,6 @@
 class_name StatsComponent
 extends Node
-## Ataque, defesa, velocidade, imunidades e bônus temporários num lugar só.
+## Ataque, defesa, velocidade, resistências e bônus temporários num lugar só.
 ## A EntityBase cria um e guarda nele todo número que muda o quanto ela bate,
 ## o quanto aguenta e o quão rápido anda.
 
@@ -24,7 +24,9 @@ signal stats_changed
 	set(value):
 		base_defense = value
 		stats_changed.emit()
-@export var immune_elements: PackedInt32Array = PackedInt32Array()
+## Elemento (DamageCalculator.Element) -> a parte do golpe que ele não leva;
+## negativo é fraqueza, leva a mais.
+@export var resistances: Dictionary[int, float] = {}
 
 ## Resultados com os bônus. Leia estes; para mudar, mexa na base ou some um bônus.
 var damage_multiplier: float = 1.0
@@ -47,8 +49,8 @@ func _ready() -> void:
 	_recalculate()
 
 
-func is_element_immune(element: int) -> bool:
-	return element >= 0 and immune_elements.has(element)
+func resistance_to(element: int) -> float:
+	return resistances.get(element, 0.0)
 
 
 ## Soma um bônus. Com duração > 0 ele some sozinho; sem duração, use remove_modifier().

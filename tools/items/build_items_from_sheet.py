@@ -39,7 +39,10 @@ TYPE = {
     "LEGS": "legs", "BOOTS": "boots", "NECKLACE": "amulet", "RING": "ring",
     "BACKPACK": "backpack", "TRINKET": "trinket", "": "material",
 }
-SLOT = dict(old.SLOT, trinket="", material="")
+SLOT = dict(old.SLOT, trinket="trinket", material="")
+# The element of each number of "protections", which the sheet doesn't say.
+with open(os.path.join(ROOT, "data", "items", "protection_elements.json"), encoding="utf-8") as f:
+    PROTECTS = json.load(f)
 VOCATIONS = {"KNIGHT": "knight", "PALADIN": "paladin", "SORCERER": "sorcerer", "DRUID": "druid"}
 # The stages by their look. Each new material drops in one stage of its
 # element, in turn, so a won hunt brings one or two kinds, not a bag full.
@@ -270,6 +273,7 @@ def convert(row, key):
     protection = re.sub(r"\s+", " ", row["protections"]).strip()
     if protection not in ("", "-"):
         entry["protection"] = protection
+        entry["protects"] = dict(zip(PROTECTS[key], map(int, re.findall(r"-?\d+", protection))))
     if num(row["imbuement_slots"]) is not None:
         entry["imbuement_slots"] = num(row["imbuement_slots"])
     if num(row["dust"]) is not None:

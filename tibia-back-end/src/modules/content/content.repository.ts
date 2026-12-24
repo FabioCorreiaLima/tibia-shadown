@@ -31,6 +31,8 @@ export interface ContentItem {
   imbuement_slots?: number;
   /** Protection text of the item sheet, such as "5 %" (home_item.protecao). */
   protection?: string;
+  /** Percent of each element's damage the piece takes off; below zero it adds (home_item.protecao_elementos, migration 051). */
+  protects?: Record<string, number>;
   /** Movement speed the item adds (home_item.equipment_movement_speed_to_travel). */
   speed?: number;
   /** The item sheet's "dust" value (home_item.dust, migration 025). */

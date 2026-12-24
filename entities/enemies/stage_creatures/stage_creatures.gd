@@ -21,7 +21,7 @@ const CLASSIC := [
 static var _roster: Dictionary = {}
 
 
-## The stage's monsters: [{id, name, health, picture, scale}].
+## The stage's monsters: [{id, name, nature, health, picture, scale}].
 static func monsters(stage_id: String) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	var profile := load(PROFILE_PATH % stage_id) as EnemyStageProfile
@@ -104,6 +104,7 @@ static func _from_roster(entry: Dictionary, balance: StageBalance) -> Dictionary
 	return {
 		"id": str(entry.get("id", "")),
 		"name": str(entry.get("name", "")),
+		"nature": StringName(str(entry["nature"])),
 		"health": balance.health_of(entry),
 		"picture": picture(frames, small),
 		"scale": EnemyFigure.of(frames, "smallidledown" if small else "idledown", size).scale,
@@ -120,8 +121,9 @@ static func _from_scene(entry: Dictionary) -> Dictionary:
 	else:
 		var sprite := enemy.get_node("Visuals/Texture") as Sprite2D
 		still = _first_frame(sprite.texture, sprite.texture.get_size() / Vector2(sprite.hframes, sprite.vframes))
+	var nature: StringName = (enemy as EnemyBase).nature
 	enemy.free()
-	return {"id": entry["id"], "name": entry["name"], "health": health, "picture": still, "scale": WalkingEnemy.DRAWN_SCALE}
+	return {"id": entry["id"], "name": entry["name"], "nature": nature, "health": health, "picture": still, "scale": WalkingEnemy.DRAWN_SCALE}
 
 
 static func _first_frame(strip: Texture2D, frame_size: Vector2) -> Texture2D:

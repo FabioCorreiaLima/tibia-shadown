@@ -25,14 +25,14 @@ func _run() -> void:
 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
-	var plain := DamageCalculator.calculate(30.0, 10.0, -1, PackedInt32Array(), 0.0, 2.0, rng)
+	var plain := DamageCalculator.calculate(30.0, 10.0, 0.0, 0.0, 2.0, rng)
 	_check(is_equal_approx(plain.final_damage, 20.0), "Dano com defesa saiu errado.")
 	_check(not plain.is_critical, "Marcou crítico sem chance de crítico.")
-	var guarded := DamageCalculator.calculate(5.0, 50.0, -1, PackedInt32Array(), 0.0, 2.0, rng)
+	var guarded := DamageCalculator.calculate(5.0, 50.0, 0.0, 0.0, 2.0, rng)
 	_check(is_equal_approx(guarded.final_damage, 0.0), "Dano negativo passou pela defesa.")
-	var immune := DamageCalculator.calculate(30.0, 0.0, 2, PackedInt32Array([2]), 0.0, 2.0, rng)
-	_check(immune.is_immune and is_equal_approx(immune.total(), 0.0), "Imunidade a elemento não barrou o dano.")
-	var always_crit := DamageCalculator.calculate(10.0, 0.0, -1, PackedInt32Array(), 1.0, 2.0, rng)
+	var immune := DamageCalculator.calculate(30.0, 0.0, 1.0, 0.0, 2.0, rng)
+	_check(is_equal_approx(immune.final_damage, 0.0), "Resistência total não barrou o dano.")
+	var always_crit := DamageCalculator.calculate(10.0, 0.0, 0.0, 1.0, 2.0, rng)
 	_check(always_crit.is_critical and is_equal_approx(always_crit.final_damage, 20.0), "Crítico não dobrou o dano.")
 
 	var bar_node := ProgressBar.new()

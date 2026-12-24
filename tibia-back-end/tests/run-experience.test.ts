@@ -22,9 +22,11 @@ describe("experience from runs", () => {
     expect(applyExperience(1, 0, 17)).toEqual({ level: 3, experience: 2, levelsGained: 2 });
     expect(applyExperience(4, 3, 0)).toEqual({ level: 4, experience: 3, levelsGained: 0 });
     expect(applyExperience(EXPERIENCE_RULES.maxLevel, 0, 1_000_000).level).toBe(EXPERIENCE_RULES.maxLevel);
-    expect(runExperience(100, 0, 0.25)).toBe(45);
-    expect(runExperience(100, 2, 0.25)).toBe(68);
-    expect(runExperience(-5, 0, 0.25)).toBe(0);
+    expect(runExperience(100, 1, 0, 0.25)).toBe(45);
+    expect(runExperience(100, 41, 0, 0.25)).toBe(90);
+    expect(runExperience(100, 121, 0, 0.25)).toBe(180);
+    expect(runExperience(100, 1, 2, 0.25)).toBe(68);
+    expect(runExperience(-5, 130, 0, 0.25)).toBe(0);
   });
 
   it("gives the character experience on the server when a run ends", async () => {

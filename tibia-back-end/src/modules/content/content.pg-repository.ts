@@ -34,8 +34,15 @@ interface ItemRow {
   dropa_de?: string | null;
   imbuing_slots?: number | null;
   protecao?: string | null;
+  protecao_elementos?: string | null;
   equipment_movement_speed_to_travel?: number | null;
   dust?: number | null;
+}
+
+/** "5 % -3 %" with "fire,ice" is { fire: 5, ice: -3 }: the numbers and the elements come in the same order. */
+function protectionOf(numbers: string, elements: string): Record<string, number> {
+  const shares = numbers.match(/-?\d+/g) ?? [];
+  return Object.fromEntries(elements.split(",").slice(0, shares.length).map((element, i) => [element.trim(), Number(shares[i])]));
 }
 
 /** Turns a home_item row into the item the game reads. Empty fields are left out. */
@@ -65,7 +72,10 @@ export function toContentItem(r: ItemRow): ContentItem {
   const drops = (r.dropa_de ?? "").split(",").map((s) => s.trim()).filter((s) => /^[a-z0-9_]+$/.test(s));
   if (r.item_type === "material" && drops.length > 0) item.drops_in = drops;
   if (r.imbuing_slots != null && r.imbuing_slots > 0) item.imbuement_slots = Number(r.imbuing_slots);
-  if (r.protecao != null && r.protecao.trim() !== "") item.protection = r.protecao;
+  if (r.protecao != null && r.protecao.trim() !== "") {
+    item.protection = r.protecao;
+    if (r.protecao_elementos != null) item.protects = protectionOf(r.protecao, r.protecao_elementos);
+  }
   if (r.equipment_movement_speed_to_travel != null && r.equipment_movement_speed_to_travel > 0) item.speed = Number(r.equipment_movement_speed_to_travel);
   if (r.dust != null) item.dust = Number(r.dust);
   return item;
@@ -201,7 +211,7 @@ export class PgContentRepository implements ContentRepository {
       `select game_key, name, item_type, equipment_slot, rarity, level_to_use, equipment_vocation,
               price_to_buy, price_to_sell, description, equipment_attack, equipment_defense,
               equipment_armor, dano_medio, dano_elemental, alcance, equipment_weapon_onehand,
-              bonus, efeito, max_stack, max_durability, dropa_de, imbuing_slots, protecao,
+              bonus, efeito, max_stack, max_durability, dropa_de, imbuing_slots, protecao, protecao_elementos,
               equipment_movement_speed_to_travel, dust
          from home_item
         where game_key is not null and status = true

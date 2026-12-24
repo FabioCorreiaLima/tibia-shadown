@@ -10,14 +10,16 @@ static var _vine_frames: SpriteFrames
 
 var _direction := "down"
 var _damage := 1.0
+var _element := -1
 var _tint := Color.WHITE
 var _has_damaged := false
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
 
-func configure(direction: Vector2, damage: float, tint: Color) -> void:
+func configure(direction: Vector2, damage: float, element: int, tint: Color) -> void:
 	_direction = AnimationComponent.direction_suffix(direction)
 	_damage = damage
+	_element = element
 	_tint = tint
 
 func _ready() -> void:
@@ -38,7 +40,7 @@ func _on_frame_changed() -> void:
 	_has_damaged = true
 	for body in get_overlapping_bodies():
 		if body.is_in_group(Groups.PLAYER):
-			AnimatedEnemy.strike(body, _damage)
+			AnimatedEnemy.strike(body, _damage, _element)
 
 static func _make_vine_frames() -> SpriteFrames:
 	var frames := SpriteFrames.new()

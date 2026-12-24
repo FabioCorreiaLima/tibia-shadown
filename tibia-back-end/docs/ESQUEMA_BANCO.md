@@ -299,6 +299,14 @@ com a mesma `game_key`: `ash_phoenix` (Titã de Fogo e Gelo), `spore_queen` (Anc
 e o chefe; em `home_monsterloot`, o que cada um solta nesse nível, pelas regras da 030,
 da 043 e da 045. Desfazer: `migrations/undo/049_undo.sql`.
 
+**Migração 050** (caça offline): coluna `stage_key` (anulável) em `home_idle_training`.
+Desfazer: `migrations/undo/050_undo.sql`.
+
+**Migração 051** (elementos): coluna `protecao_elementos` (anulável) em `home_item`, preenchida nos 134 itens
+que têm `protecao`: os elementos na mesma ordem dos números ("fire,ice"). As 6 bugigangas passam a ter
+`equipment_slot` = `trinket`, que estava vazio, e `home_equipment` ganha `trinket_id` (anulável).
+Desfazer: `migrations/undo/051_undo.sql` (a bugiganga vestida volta para a mochila).
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).
@@ -432,12 +440,12 @@ id smallint!, version int!, updated_at timestamptz!
 Itens (330 do jogo têm `game_key`, desde a migração 025: os 319 da planilha do Fabio, que
 trocaram os 105 itens antigos, mais as 8 poções e ferramentas e as 6 chaves dos baús, `item_type = 'key'`, migrações 037 e 039). As colunas `game_key` até
 `max_durability` vieram da migração 008 e `dust` da 025; as outras são do site. A planilha
-usa `imbuing_slots` (espaços de encanto), `protecao` (texto da proteção, como "5 %"),
+usa `imbuing_slots` (espaços de encanto), `protecao` (texto da proteção, como "5 %"), `protecao_elementos` (o elemento de cada número),
 `alcance`, `bonus` e `equipment_movement_speed_to_travel` (velocidade). API: content,
 items, inventory, market, monsters.
 - PK(id)
 ```
-id bigint!, name varchar(100)!, item_type varchar(50)!, friendly_type_name varchar(50)!, description text, image text, level_to_use int!, level_to_do int!, price_to_sell int!, price_to_buy int!, tier_class int, imbuing_slots int, bonus text, protecao text, dropa_de text, mod_na_defesa text, dano_elemental text, duracao_em_minutos text, peso_em_oz numeric(10,2), soul_points text, cargas text, regeneracao_em_segs text, mana_p_fazer text, dano_medio text, spell_words text, alcance text, bonus_de_skill text, localizacao text, mana_por_ataque text, magic_level_p_usar text, tipo text, premium text, efeito text, percentage_hit text, atributos text, equipment_attack int, equipment_defense int, equipment_magic int, equipment_weapon_onehand bool!, equipment_vocation text, equipment_slots int, potion_effect_duration int, potion_heal_amount_paladin int, potion_heal_amount_paladin_premmy int, potion_attack_amount int, potion_defense_amount int, potion_magic_amount int, potion_heal_amount_knight int, potion_heal_amount_knight_premmy int, stackable bool!, food_heal_amount_knight int, food_heal_amount_knight_premmy int, food_heal_amount_paladin int, food_heal_amount_paladin_premmy int, food_heal_amount_sorcerer_druid int, food_heal_amount_sorcerer_druid_premmy int, food_mana_amount_knight int, food_mana_amount_knight_premmy int, food_mana_amount_paladin int, food_mana_amount_paladin_premmy int, food_mana_amount_sorcerer_druid int, food_mana_amount_sorcerer_druid_premmy int, potion_heal_amount_sorcerer_druid int, potion_heal_amount_sorcerer_druid_premmy int, potion_mana_amount_knight int, potion_mana_amount_knight_premmy int, potion_mana_amount_paladin int, potion_mana_amount_paladin_premmy int, potion_mana_amount_sorcerer_druid int, potion_mana_amount_sorcerer_druid_premmy int, equipment_movement_speed_to_travel int, potion_movement_speed_to_travel_amount int, updated_at timestamptz!, status bool!, game_key varchar(64), game_order int, rarity varchar(20), equipment_slot varchar(20), equipment_armor int, max_stack int, max_durability int, dust int
+id bigint!, name varchar(100)!, item_type varchar(50)!, friendly_type_name varchar(50)!, description text, image text, level_to_use int!, level_to_do int!, price_to_sell int!, price_to_buy int!, tier_class int, imbuing_slots int, bonus text, protecao text, protecao_elementos text, dropa_de text, mod_na_defesa text, dano_elemental text, duracao_em_minutos text, peso_em_oz numeric(10,2), soul_points text, cargas text, regeneracao_em_segs text, mana_p_fazer text, dano_medio text, spell_words text, alcance text, bonus_de_skill text, localizacao text, mana_por_ataque text, magic_level_p_usar text, tipo text, premium text, efeito text, percentage_hit text, atributos text, equipment_attack int, equipment_defense int, equipment_magic int, equipment_weapon_onehand bool!, equipment_vocation text, equipment_slots int, potion_effect_duration int, potion_heal_amount_paladin int, potion_heal_amount_paladin_premmy int, potion_attack_amount int, potion_defense_amount int, potion_magic_amount int, potion_heal_amount_knight int, potion_heal_amount_knight_premmy int, stackable bool!, food_heal_amount_knight int, food_heal_amount_knight_premmy int, food_heal_amount_paladin int, food_heal_amount_paladin_premmy int, food_heal_amount_sorcerer_druid int, food_heal_amount_sorcerer_druid_premmy int, food_mana_amount_knight int, food_mana_amount_knight_premmy int, food_mana_amount_paladin int, food_mana_amount_paladin_premmy int, food_mana_amount_sorcerer_druid int, food_mana_amount_sorcerer_druid_premmy int, potion_heal_amount_sorcerer_druid int, potion_heal_amount_sorcerer_druid_premmy int, potion_mana_amount_knight int, potion_mana_amount_knight_premmy int, potion_mana_amount_paladin int, potion_mana_amount_paladin_premmy int, potion_mana_amount_sorcerer_druid int, potion_mana_amount_sorcerer_druid_premmy int, equipment_movement_speed_to_travel int, potion_movement_speed_to_travel_amount int, updated_at timestamptz!, status bool!, game_key varchar(64), game_order int, rarity varchar(20), equipment_slot varchar(20), equipment_armor int, max_stack int, max_durability int, dust int
 ```
 
 ### home_spells
@@ -589,11 +597,11 @@ id bigint!, quantity bigint!, inventory_slot int!, bonus_equipment_attack int!, 
 O que o personagem veste, um campo por espaço do corpo. Espaços do jogo: weapon ->
 weapon_id, body -> armor_id, legs -> leg_id, boots -> boots_id, head -> helmet_id,
 shield -> shield_id, ring -> ring_id, amulet -> amulet_id, backpack -> backpack_id,
-ammo -> ammo_id. As chaves estrangeiras são `DEFERRABLE INITIALLY DEFERRED`. API:
+ammo -> ammo_id, trinket -> trinket_id (migração 051). As chaves estrangeiras são `DEFERRABLE INITIALLY DEFERRED`. API:
 inventory, players, player-items.
-- PK(id); UNIQUE(player_id); player_id -> home_player; ammo_id, amulet_id, armor_id, backpack_id, boots_id, helmet_id, leg_id, ring_id, shield_id, weapon_id -> home_equipmentitem
+- PK(id); UNIQUE(player_id); player_id -> home_player; ammo_id, amulet_id, armor_id, backpack_id, boots_id, helmet_id, leg_id, ring_id, shield_id, trinket_id, weapon_id -> home_equipmentitem
 ```
-id bigint!, ammo_id bigint, amulet_id bigint, armor_id bigint, backpack_id bigint, boots_id bigint, helmet_id bigint, leg_id bigint, ring_id bigint, shield_id bigint, weapon_id bigint, player_id bigint!
+id bigint!, ammo_id bigint, amulet_id bigint, armor_id bigint, backpack_id bigint, boots_id bigint, helmet_id bigint, leg_id bigint, ring_id bigint, shield_id bigint, weapon_id bigint, player_id bigint!, trinket_id bigint
 ```
 
 ### home_equipmentitem

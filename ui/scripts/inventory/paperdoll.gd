@@ -8,7 +8,7 @@ signal item_dropped(source: Dictionary, target: Dictionary)
 
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 ## Three columns, the body in the middle one; "" is an empty place.
-const PLACES := ["amulet", "head", "backpack", "weapon", "body", "shield", "ring", "legs", "ammo", "", "boots", ""]
+const PLACES := ["amulet", "head", "backpack", "weapon", "body", "shield", "ring", "legs", "ammo", "trinket", "boots", ""]
 const TOTALS := [
 	["attack", "Ataque", Color("#FF8A7A")], ["defense", "Defesa", Color("#E9C46A")],
 	["armor", "Armadura", Color("#8FD3F0")], ["gold", "Ouro", PixelUI.GOLD],

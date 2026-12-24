@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://entities/enemies/sprites/tiny_rpg/blood_monster/death.png" id="7_death"]
 
 [node name="BloodMonsterEnemy" instance=ExtResource("1_base")]
+nature = &"undead"
 idle_strip = ExtResource("2_idle")
 walk_strip = ExtResource("3_walk")
 attack_01_strip = ExtResource("4_attack_01")

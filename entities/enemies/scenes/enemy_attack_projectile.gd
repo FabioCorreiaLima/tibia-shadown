@@ -5,6 +5,7 @@ class_name EnemyAttackProjectile
 
 var _direction := Vector2.ZERO
 var _damage := 1.0
+var _element := -1
 var _speed := 220.0
 var _sprite_frames: SpriteFrames
 var _tint := Color.WHITE
@@ -20,6 +21,7 @@ var _spent := false
 func configure(
 	direction: Vector2,
 	damage: float,
+	element: int,
 	sprite_frames: SpriteFrames,
 	tint: Color,
 	visual_scale: float,
@@ -29,6 +31,7 @@ func configure(
 ) -> void:
 	_direction = direction.normalized()
 	_damage = damage
+	_element = element
 	_sprite_frames = sprite_frames
 	_tint = tint
 	_visual_scale = visual_scale
@@ -63,5 +66,5 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 
 	_spent = true
-	AnimatedEnemy.strike(body, _damage)
+	AnimatedEnemy.strike(body, _damage, _element)
 	queue_free()

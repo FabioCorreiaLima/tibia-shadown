@@ -7,7 +7,7 @@ extends RefCounted
 const ICON_DIRS := ["res://items/weapons/", "res://items/equipment/", "res://items/consumables/", "res://items/materials/"]
 
 ## Equipment slots in the order the paperdoll shows them.
-const SLOTS := ["amulet", "head", "backpack", "weapon", "body", "shield", "ring", "legs", "ammo", "boots"]
+const SLOTS := ["amulet", "head", "backpack", "weapon", "body", "shield", "ring", "legs", "ammo", "boots", "trinket"]
 const DATA_PATH := "res://items/data/items.json"
 
 const SLOT_NAMES := {
@@ -21,6 +21,7 @@ const SLOT_NAMES := {
 	"legs": "Pernas",
 	"ammo": "Munição",
 	"boots": "Botas",
+	"trinket": "Bugiganga",
 }
 
 ## Icon drawn faintly inside an empty equipment slot.
@@ -35,6 +36,7 @@ const SLOT_PLACEHOLDER := {
 	"legs": "calcas_de_aco",
 	"ammo": "flecha_basica",
 	"boots": "botas_de_minotauro",
+	"trinket": "espelho_lunar",
 }
 
 const RARITIES := {
@@ -75,7 +77,7 @@ const TYPE_NAMES := {
 	"consumable": "Consumível",
 	"tool": "Ferramenta",
 	"key": "Chave",
-	"trinket": "Bibelô",
+	"trinket": "Bugiganga",
 }
 
 const WEAPON_TYPES := ["sword", "axe", "club", "distance", "wand", "rod"]
@@ -92,7 +94,7 @@ const VOCATION_NAMES := {
 ## come from items/data/items.json, which ships with the game.
 ## Fields: name, type, slot (equipment slot or ""), rarity, level,
 ## vocations (empty = all), attack, defense, armor, damage, element, range,
-## hands, bonus (text), effect (consumables), price (buy), sell, stack,
+## hands, bonus (text), protects ({element: percent}, see Elements.KEYS), effect (consumables), price (buy), sell, stack,
 ## durability (missing = never wears), desc.
 static var _items: Dictionary = {}
 static var _order: Array[String] = []
@@ -316,8 +318,8 @@ static func key_stat(item_id: String, quality: Dictionary = {}) -> String:
 		return "Armadura %d" % (int(item["armor"]) + quality_bonus(item_id, quality, "armor"))
 	if item.has("bonus"):
 		return str(item["bonus"])
-	if item.has("protection"):
-		return "Proteção %s" % str(item["protection"])
+	if item.has("protects"):
+		return "Protege de %s" % Elements.shares_text(item["protects"])
 	return str(item.get("effect", ""))
 
 

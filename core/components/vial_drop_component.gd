@@ -12,8 +12,7 @@ func on_died() -> void:
 	# The Faro de Caçador talent makes monsters leave experience more often.
 	var adjusted_drop_percent := drop_percent + float(TalentTree.current_bonuses().get("vial_drop", 0.0))
 	# The creature of the day always leaves experience, and more of it.
-	var family: Variant = owner.get("_imported_family") if owner != null else null
-	var creature: float = ApiClient.daily_experience_multiplier(str(family)) if family != null else 1.0
+	var creature: float = ApiClient.daily_experience_multiplier((owner as AnimatedEnemy).family) if owner is AnimatedEnemy else 1.0
 	# Higher danger levels make every vial worth more.
 	var multiplier: float = creature * ApiClient.danger_experience_multiplier()
 

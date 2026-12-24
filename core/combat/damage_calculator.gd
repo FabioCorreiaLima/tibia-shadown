@@ -26,28 +26,18 @@ class DamageResult:
 	var raw_damage: float = 0.0
 	var final_damage: float = 0.0
 	var is_critical: bool = false
-	var is_immune: bool = false
-	var element: int = -1
-
-	func total() -> float:
-		return 0.0 if is_immune else final_damage
 
 
 static func calculate(
 	attack: float,
 	defense: float = 0.0,
-	element: int = -1,
-	immune_elements: PackedInt32Array = PackedInt32Array(),
+	resistance: float = 0.0,
 	critical_chance: float = 0.0,
 	critical_multiplier: float = 2.0,
 	rng: RandomNumberGenerator = null
 ) -> DamageResult:
 	var result := DamageResult.new()
 	result.raw_damage = maxf(attack, 0.0)
-	result.element = element
-	if element >= 0 and immune_elements.has(element):
-		result.is_immune = true
-		return result
 	# Só sorteia quando há chance de crítico, para não gastar o gerador à toa.
 	if critical_chance > 0.0:
 		var random := rng
@@ -58,8 +48,13 @@ static func calculate(
 	var damage := result.raw_damage
 	if result.is_critical:
 		damage *= maxf(critical_multiplier, 1.0)
-	result.final_damage = maxf(damage - maxf(defense, 0.0), 0.0)
+	result.final_damage = maxf(resist(damage, resistance) - maxf(defense, 0.0), 0.0)
 	return result
+
+
+## O golpe depois da resistência ao elemento dele: 0.15 tira 15%, -0.15 põe 15%.
+static func resist(damage: float, resistance: float) -> float:
+	return damage * (1.0 - resistance)
 
 
 ## Armadura contra golpes pequenos de monstro (1 a 3 de dano): a defesa tira uma

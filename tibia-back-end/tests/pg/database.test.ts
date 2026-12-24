@@ -324,6 +324,31 @@ describe.skipIf(!SERVER)("with a real database", () => {
     await db.query("update home_item set equipment_attack = 20 where game_key = 'maca'");
   });
 
+  it("says what each piece protects from with 051, wears a trinket, and puts it back in the bag with its undo", async () => {
+    const p = await newPlayer();
+    const run = async (file: string) => db.transaction(async (client) => client.query(await readFile(join(MIGRATIONS, file), "utf8")));
+    const { items } = JSON.parse(await readFile(new URL("../../../items/data/items.json", import.meta.url), "utf8")) as
+      { items: Record<string, { slot: string; protects?: Record<string, number> }> };
+    const sent = (await call(p.token, "GET", "/content")).body.items as typeof items;
+    for (const [key, item] of Object.entries(items)) {
+      expect(sent[key]?.protects, key).toEqual(item.protects);
+      expect(sent[key]?.slot, key).toBe(item.slot);
+    }
+    await db.query("update home_player set level = 20 where id = $1", [p.id]);
+    await services.playerItems!.give(p.id, [{ id: "tocha_acesa", qty: 1 }]);
+    const bag = (await call(p.token, "GET", `/players/${p.id}/items`)).body.bag as { id: string }[];
+    const worn = await call(p.token, "POST", `/players/${p.id}/items/equip`, { index: bag.findIndex((s) => s.id === "tocha_acesa") });
+    expect(worn.body.equipment.trinket).toBe("tocha_acesa");
+    const inBag = async () => Number((await db.query<{ n: number }>(
+      `select count(*)::int as n from home_inventoryitem x join home_inventory i on i.id = x.inventory_id join home_item t on t.id = x.item_id
+        where i.player_id = $1 and t.game_key = 'tocha_acesa'`, [p.id])).rows[0]!.n);
+    expect(await inBag()).toBe(0);
+    await run("undo/051_undo.sql");
+    expect(await inBag()).toBe(1);
+    await run("051_elements.sql");
+    expect((await call(p.token, "GET", `/players/${p.id}/items`)).body.equipment.trinket).toBeUndefined();
+  });
+
   it("moves the rarities raised before 038 to the pieces, and back with its undo", async () => {
     const p = await newPlayer();
     const run = async (file: string) => db.transaction(async (client) => client.query(await readFile(join(MIGRATIONS, file), "utf8")));
@@ -414,8 +439,8 @@ describe.skipIf(!SERVER)("with a real database", () => {
     const p = await newPlayer();
     const made = await Promise.all(Array.from({ length: 12 }, (_, i) =>
       call(p.token, "POST", "/players", { name: `Lotado ${"abcdefghijkl"[i]}`, vocationId: 1 })));
-    expect(made.filter((m) => m.status === 201)).toHaveLength(9);
-    expect(made.filter((m) => m.status === 422)).toHaveLength(3);
+    expect(made.filter((m) => m.status === 201)).toHaveLength(5);
+    expect(made.filter((m) => m.status === 422)).toHaveLength(7);
   });
 
   it("gives a name to only one of two characters asking for it at once", async () => {
@@ -548,11 +573,11 @@ describe.skipIf(!SERVER)("with a real database", () => {
     const starts = await Promise.all([{ stageId: "dark_forest" }, {}].map((body) => call(p.token, "POST", `/players/${p.id}/training/start`, body)));
     expect(statuses(starts)).toEqual([201, 409]);
     await db.query("update home_idle_training set started_at = now() - interval '13 hours', stage_key = 'dark_forest' where player_id = $1", [p.id]);
-    expect((await call(p.token, "GET", `/players/${p.id}/training`)).body).toMatchObject({ stageId: "dark_forest", experienceReady: 36, goldReady: 82 });
+    expect((await call(p.token, "GET", `/players/${p.id}/training`)).body).toMatchObject({ stageId: "dark_forest", experienceReady: 36, goldReady: 80 });
     const claims = await Promise.all([1, 2].map(() => call(p.token, "POST", `/players/${p.id}/training/claim`)));
     expect(statuses(claims)).toEqual([200, 409]);
     const paid = claims.find((c) => c.status === 200)!.body;
-    expect(paid).toMatchObject({ kills: 80, experience: { gained: 36 }, gold: { gained: 82 } });
+    expect(paid).toMatchObject({ kills: 80, experience: { gained: 36 }, gold: { gained: 80 } });
     expect(paid.loot.length + paid.lootLost).toBeGreaterThan(1);
     expect((await call(p.token, "GET", `/players/${p.id}/stages`)).body.items).toEqual([]);
   });

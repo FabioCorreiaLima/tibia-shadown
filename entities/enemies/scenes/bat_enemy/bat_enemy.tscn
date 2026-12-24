@@ -95,6 +95,7 @@ radius = 4.0
 collision_layer = 8
 collision_mask = 9
 script = ExtResource("1_pmti0")
+nature = &"beast"
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 autoplay = "walk"

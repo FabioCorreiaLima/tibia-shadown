@@ -16,7 +16,6 @@ class_name CombatSfx
 const DIR := "res://audio/combat/"
 const MAX_VOICES := 3
 const MIN_GAP_MS := 45
-const ELEMENT_NAMES := ["physical", "fire", "energy", "ice", "earth", "holy", "death"]
 ## Loudness of each sound, in dB, against the hits and footsteps already in the game.
 const VOLUME := {
 	"sword_swing": -8.0, "sword_hit": -9.0, "bow_release": -8.0, "arrow_hit": -9.0,
@@ -36,7 +35,7 @@ static var played: Array[String] = []
 
 
 static func element_name(element: int) -> String:
-	return ELEMENT_NAMES[clampi(element, 0, ELEMENT_NAMES.size() - 1)]
+	return Elements.KEYS[clampi(element, 0, Elements.KEYS.size() - 1)]
 
 
 ## The sound a spell makes when it is cast.
