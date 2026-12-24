@@ -30,6 +30,8 @@ import { InMemoryEnchantmentRepository } from "../src/modules/enchantments/encha
 import { EnchantmentService } from "../src/modules/enchantments/enchantment.service.js";
 import { InMemoryOutfitRepository } from "../src/modules/outfits/outfit.memory-repository.js";
 import { OutfitService } from "../src/modules/outfits/outfit.service.js";
+import { InMemoryFeedbackRepository } from "../src/modules/feedback/feedback.memory-repository.js";
+import { FeedbackService } from "../src/modules/feedback/feedback.service.js";
 import { InMemoryLoyaltyRepository } from "../src/modules/loyalty/loyalty.memory-repository.js";
 import { LoyaltyService } from "../src/modules/loyalty/loyalty.service.js";
 import { InMemoryBankRepository } from "../src/modules/bank/bank.memory-repository.js";
@@ -133,6 +135,7 @@ export async function buildTestApp(options: { authRateLimit?: number; trustProxy
   const duels = new DuelService(duelRepo, players, playerItems, content, gold, forge, enchantments, uow, options.clock, options.duelRoll);
   const loyaltyRepo = new InMemoryLoyaltyRepository();
   const loyalty = new LoyaltyService(loyaltyRepo, players, options.clock);
+  const feedbackRepo = new InMemoryFeedbackRepository();
   const outfitRepo = new InMemoryOutfitRepository(playerRepo.players);
   const outfits = new OutfitService(outfitRepo, players, gems, uow);
   const dailyCreature = new DailyCreatureService(new InMemoryDailyCreatureRepository(), lootTables, options.clock);
@@ -171,6 +174,7 @@ export async function buildTestApp(options: { authRateLimit?: number; trustProxy
     duels,
     outfits,
     loyalty,
+    feedback: new FeedbackService(feedbackRepo, players, options.clock),
     playerItems,
     guilds: guildRepo,
     guildService: new GuildService(guildRepo, players, gems, uow),
@@ -184,5 +188,5 @@ export async function buildTestApp(options: { authRateLimit?: number; trustProxy
     services,
     clock: options.clock,
   });
-  return { app, rememberedRepo, players, stages: services.stages, lootTables, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, forgeRepo, dustRepo, enchantmentRepo, wearRepo, wear, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, duelRepo, duels, loyaltyRepo, marketRepo };
+  return { app, rememberedRepo, players, stages: services.stages, lootTables, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, forgeRepo, dustRepo, enchantmentRepo, wearRepo, wear, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, duelRepo, duels, loyaltyRepo, feedbackRepo, marketRepo };
 }

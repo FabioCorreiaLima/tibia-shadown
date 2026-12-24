@@ -34,6 +34,7 @@ func _run() -> void:
 	await _frames(6)
 	var town := current_scene
 	_check_panel(town)
+	_check_hiding(town)
 	_check_timers(town)
 	await _check_remote_players(town)
 	await _check_talk_key(town)
@@ -52,6 +53,19 @@ func _check_panel(town: Node) -> void:
 	_check(texts.contains("Desconectado"), "without a connection the panel says so")
 	_check((hud.find_child("GemsLabel", true, false) as Label).text == "7", "gems already known show at once")
 	_check(texts.contains("Criatura do dia: Lobo, experiência x2"), "the creature already known shows at once")
+
+
+## The eye hides the data and the buttons, keeps itself, and brings them back.
+func _check_hiding(town: Node) -> void:
+	var eye := town.find_child("HudToggle", true, false) as Button
+	var data: Array = ["PlayerLabel", "BagButton"].map(func(part: String) -> Node: return town.find_child(part, true, false))
+	var seen := func() -> Array: return data.map(func(part: Control) -> bool: return part.is_visible_in_tree())
+	_check(seen.call() == [true, true], "the data shows at first")
+	eye.pressed.emit()
+	_check(seen.call() == [false, false] and eye.is_visible_in_tree(), "one tap hides the data, not the eye")
+	_check(root.get_node("GameSettings").is_hud_hidden(), "the choice is kept")
+	eye.pressed.emit()
+	_check(seen.call() == [true, true], "another tap brings it back")
 
 
 func _check_timers(town: Node) -> void:

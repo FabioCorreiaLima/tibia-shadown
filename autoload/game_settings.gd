@@ -1,6 +1,7 @@
 extends Node
 ## What the player chose in the options, kept on this device: the volume of
-## each kind of sound and the full screen. Also turns the phone's Back button
+## each kind of sound, the full screen and whether the data on the screen is
+## hidden. Also turns the phone's Back button
 ## into the same "cancel" as Esc, so windows close instead of the whole game.
 
 const PATH := "user://settings.cfg"
@@ -51,6 +52,16 @@ func is_fullscreen() -> bool:
 func set_fullscreen(on: bool) -> void:
 	_apply_fullscreen(on)
 	_file.set_value("window", "fullscreen", on)
+	save()
+
+
+## The data over the game (HudToggle): shown until the player hides it.
+func is_hud_hidden() -> bool:
+	return bool(_file.get_value("hud", "hidden", false))
+
+
+func set_hud_hidden(on: bool) -> void:
+	_file.set_value("hud", "hidden", on)
 	save()
 
 

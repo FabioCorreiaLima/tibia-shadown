@@ -921,7 +921,11 @@ home_guildlog: id bigint!, action_type varchar(20)!, details text!, timestamp ti
 ```
 
 ### home_feedback
-Sugestões e problemas enviados pelos jogadores.
+Sugestões, problemas e elogios enviados pelos jogadores, de dentro do jogo (até 10 por dia por
+personagem). `feedback_type`: `suggestion`, `bug` ou `praise`. `email` é o da conta, para poder
+responder. Para ler os últimos:
+`select created_at, feedback_type, message, email from home_feedback order by id desc limit 50;`
+API: feedback.
 - PK(id); player_id -> home_player
 ```
 id bigint!, feedback_type varchar(10)!, message text!, created_at timestamptz!, player_id bigint!, email varchar(254)!

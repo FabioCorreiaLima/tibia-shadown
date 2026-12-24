@@ -4,7 +4,8 @@ extends CanvasLayer
 ##             [atk  def  speed ] [gold kills]
 ##             [spells + recharge][gems      ]
 ##  [ wide spell charge bar             level ]
-##                                    [ pause ]
+##                              [ eye ][ pause ]
+## The eye hides everything above it.
 ## Each part is in ui/scripts/game_hud/; here they are put together and
 ## connected to the stage.
 
@@ -50,7 +51,11 @@ func _build() -> void:
 	pause_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	pause_button.custom_minimum_size = Vector2(50, 46)
 	pause_button.pressed.connect(pause_requested.emit)
-	root.add_child(pause_button)
+	var buttons := HudParts.passive(HBoxContainer.new(), 6)
+	buttons.alignment = BoxContainer.ALIGNMENT_END
+	buttons.add_child(HudToggle.new([top, _charge_bar]))
+	buttons.add_child(pause_button)
+	root.add_child(buttons)
 
 
 func _connect_stage_charge() -> void:

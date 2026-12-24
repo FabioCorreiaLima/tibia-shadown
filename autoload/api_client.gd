@@ -394,6 +394,7 @@ func raise_rarity(item_key: String) -> Dictionary:
 var market_rules := {"maxListings": 10, "minPrice": 2, "maxPrice": 1000000, "maxQuantity": 100, "feePercent": 5, "days": 7}
 var _guild_api := GuildApi.new(self)
 var _ranking_api := RankingApi.new(self)
+var _feedback_api := FeedbackApi.new(self)
 var _market_api := MarketApi.new(self)
 
 
@@ -432,6 +433,11 @@ func remove_guild_member(member_id: int) -> Dictionary:
 ## Characters by level in one level range ("todos", "1-9", "10-29", "30-49", "50-100"...).
 func ranking(bracket: String = "todos", page_size: int = 30) -> Dictionary:
 	return await _ranking_api.ranking(bracket, page_size)
+
+
+## Sends what the player wrote about the game ("suggestion", "bug" or "praise").
+func send_feedback(kind: String, message: String) -> Dictionary:
+	return await _feedback_api.send_feedback(kind, message)
 
 
 ## The account's loyalty: days played, level, title and stage experience bonus.

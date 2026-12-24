@@ -451,6 +451,8 @@ Botões, textos, painéis, abas e busca saem de `ui/scripts/pixel_ui.gd`, e os �
 | Tela de carregamento do site | `tools/web/shell.html`: a página do jogo na web, com a logo, a barra e o texto do que está carregando (`STEPS`). |
 | `UpdateNotice` | Botão "Versão nova! Toque para atualizar", só na cidade e no login. A página do site descobre a versão (`tools/web/cache_bust.py`); o aplicativo de Android compara o número dele com o do último publicado. |
 | `InstallButton` | Botão "Instalar no celular", só no login do site e só quando o celular aceita (`tools/web/shell.html`, `window.gameInstall`). O nome e os ícones da tela inicial ficam em `tools/app/web/`. |
+| `HudToggle` | O olho da cidade e das fases: oculta os dados da tela e guarda a escolha no aparelho (`GameSettings`). |
+| `FeedbackWindow` | "Enviar feedback", no Personagem e nas Opções: `FeedbackWindow.open(self)`. Vai para `home_feedback`. |
 | `ConfirmDialog` | Pergunta antes do que não tem volta (largar item, sair da guilda). |
 
 ### Balanceamento de magias

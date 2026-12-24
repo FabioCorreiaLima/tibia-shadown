@@ -48,8 +48,13 @@ func build_hud() -> void:
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_child(column)
-	column.add_child(_build_top_panel())
-	column.add_child(_build_menu_buttons())
+	var top := _build_top_panel()
+	column.add_child(top)
+	var menu := _build_menu_buttons()
+	column.add_child(menu)
+	var chat_box := VBoxContainer.new()
+	chat_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(HudToggle.new([top, menu, chat_box]))
 	column.add_child(UpdateNotice.new())
 	raid_banner = _build_raid_banner()
 	column.add_child(raid_banner)
@@ -65,7 +70,8 @@ func build_hud() -> void:
 	hud_chat.custom_minimum_size = Vector2(0, 0)
 	hud_chat.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	hud_chat.add_theme_constant_override("outline_size", 4)
-	column.add_child(hud_chat)
+	chat_box.add_child(hud_chat)
+	column.add_child(chat_box)
 
 	talk_button = _action_button("TalkButton", 52, "green", 18, talk_pressed)
 	column.add_child(talk_button)
