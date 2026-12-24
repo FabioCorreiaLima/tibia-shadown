@@ -64,7 +64,7 @@ func _check_town(town: Node, api: Node, away: Callable) -> void:
 	_check(not button.visible and not panel.visible and player.visible, "in town, nothing of it shows")
 	player.global_position = town._training.area.get_center()
 	await _frames(3)
-	_check(button.visible and button.text == "Treinar offline", "at the camp it offers to start: %s" % button.text)
+	_check(button.visible and button.text == "Treinar", "at the camp it offers to start: %s" % button.text)
 
 	away.call(3725)
 	await _frames(3)

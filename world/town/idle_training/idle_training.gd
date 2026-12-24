@@ -39,7 +39,7 @@ func refresh() -> void:
 	var away := ApiClient.is_away()
 	var at_camp := _camp != null and _camp.is_active()
 	_hud.show_idle_button(at_camp and not away,
-		"Treinar offline" + StaminaApi.price_tag(ApiClient.stamina_cost(StaminaApi.TRAINING)), _busy)
+		"Treinar" + StaminaApi.price_tag(ApiClient.stamina_cost(StaminaApi.TRAINING)), _busy)
 	_hud.away_panel.show_state(_busy)
 	if away != _away:
 		_away = away
@@ -77,7 +77,7 @@ func _set_busy(on: bool) -> void:
 ## What the time away paid.
 func _report(paid: Dictionary) -> String:
 	var hunted := paid.get("stageId") != null
-	var title := "Caçada offline" if hunted else "Treino offline"
+	var title := "Caçada offline" if hunted else "Treino"
 	var experience := _number(paid.get("experience"), "gained")
 	if experience <= 0:
 		return "%s: pouco tempo, ainda não rendeu nada." % title

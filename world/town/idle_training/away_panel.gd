@@ -51,7 +51,7 @@ func show_state(busy: bool) -> void:
 	var stage_id := ApiClient.offline_stage()
 	var seconds := int(ApiClient.offline_seconds())
 	var most := int(ApiClient.offline_rule("maxHours")) * 3600
-	_title.text = "Treinando offline" if stage_id.is_empty() else "Caçando offline: %s" % StageRegistry.title_of(stage_id)
+	_title.text = "Treinando" if stage_id.is_empty() else "Caçando offline: %s" % StageRegistry.title_of(stage_id)
 	_clock.text = clock_text(seconds)
 	_gains.text = _gains_text(stage_id, seconds)
 	_note.text = "Tempo máximo: não rende mais. Volte para receber." if seconds >= most \
