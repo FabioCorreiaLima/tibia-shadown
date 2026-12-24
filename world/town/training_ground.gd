@@ -57,7 +57,8 @@ func _build_title() -> void:
 func _process(_delta: float) -> void:
 	if player == null or not is_instance_valid(player) or area.size == Vector2.ZERO:
 		return
-	var inside := area.has_point(player.global_position)
+	# Hidden: it trains or hunts offline.
+	var inside := player.visible and area.has_point(player.global_position)
 	if inside != _active:
 		set_active(inside)
 

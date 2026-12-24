@@ -131,7 +131,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const dailyTasks = new DailyTaskService(new PgDailyTaskRepository(db), players, gems, uow);
   const stageRepo = new PgStageRepository(db);
   const stamina = new StaminaService(new PgStaminaRepository(db), players, uow);
-  const idleTraining = new IdleTrainingService(new PgIdleTrainingRepository(db), players, stageRepo, stamina, uow);
+  const offline = new PgIdleTrainingRepository(db);
   const dailyBoss = new DailyBossService(stageRepo, players, gems);
   const content = new ContentService(new PgContentRepository(db));
   const lootTables = new PgLootTableRepository(db);
@@ -146,6 +146,9 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const loyalty = new LoyaltyService(new PgLoyaltyRepository(db), players);
   const dust = new PgDustRepository(db);
   const forge = new ForgeService(new PgForgeRepository(db), players, gold, dust, content, playerItems, uow);
+  const stages = new StageService({
+    stages: stageRepo, players, gems, gold, items: playerItems, wear, dailyTasks, dailyCreature, dailyBoss, offline, stamina, loyalty, uow,
+  });
   return {
     uow,
     auth,
@@ -153,9 +156,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     resets: new PasswordResetService(users, new PgPasswordResetRepository(db), hasher, mailer, uow),
     players,
     gameState: new GameStateService(gameStates, players),
-    stages: new StageService({
-      stages: stageRepo, players, gems, gold, items: playerItems, wear, dailyTasks, dailyCreature, dailyBoss, training: idleTraining, stamina, loyalty, uow,
-    }),
+    stages,
     gems,
     gold,
     bank: new BankService(new PgBankRepository(db), players, gold, uow),
@@ -163,7 +164,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     roulette: new RouletteService(players, playerItems, gold, gems, dust, uow),
     dailyTasks,
     dailyCreature,
-    idleTraining,
+    idleTraining: new IdleTrainingService({ sessions: offline, players, runs: stageRepo, stages, stamina, gold, items: playerItems, wear, uow }),
     stamina,
     dailyBoss,
     enchantments,

@@ -543,6 +543,20 @@ describe.skipIf(!SERVER)("with a real database", () => {
     expect(statuses(claims)).toEqual([200, 409]);
   });
 
+  it("pays an offline hunt once and leaves it out of the ranking", async () => {
+    const p = await newPlayer();
+    const starts = await Promise.all([{ stageId: "dark_forest" }, {}].map((body) => call(p.token, "POST", `/players/${p.id}/training/start`, body)));
+    expect(statuses(starts)).toEqual([201, 409]);
+    await db.query("update home_idle_training set started_at = now() - interval '13 hours', stage_key = 'dark_forest' where player_id = $1", [p.id]);
+    expect((await call(p.token, "GET", `/players/${p.id}/training`)).body).toMatchObject({ stageId: "dark_forest", experienceReady: 36, goldReady: 82 });
+    const claims = await Promise.all([1, 2].map(() => call(p.token, "POST", `/players/${p.id}/training/claim`)));
+    expect(statuses(claims)).toEqual([200, 409]);
+    const paid = claims.find((c) => c.status === 200)!.body;
+    expect(paid).toMatchObject({ kills: 80, experience: { gained: 36 }, gold: { gained: 82 } });
+    expect(paid.loot.length + paid.lootLost).toBeGreaterThan(1);
+    expect((await call(p.token, "GET", `/players/${p.id}/stages`)).body.items).toEqual([]);
+  });
+
   it("changes the password with one code, one time, and ends the older login", async () => {
     const p = await newPlayer();
     expect((await call(p.token, "POST", "/auth/forgot-password", { email: p.email })).status).toBe(202);

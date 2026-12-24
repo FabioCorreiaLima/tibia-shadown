@@ -159,6 +159,8 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   };
   // A new outfit shows at once on the character, for everyone in the same room.
   if (s.outfits) s.outfits.onChange = (playerId, outfit) => world.setOutfit(playerId, outfit);
+  // Who trains or hunts offline disappears from the town until they come back.
+  if (s.idleTraining) s.idleTraining.onChange = (playerId, away) => world.setAway(playerId, away);
   // Experience earned in town (idle training) counts at once in the invasion and the arena.
   s.players.onLevel = (playerId, level) => world.setLevel(playerId, level);
   if (s.guildService) {
@@ -166,7 +168,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
     s.guildService.onMembershipChange = (playerId) => world.refreshGuild(playerId);
     await app.register(guildRoutes, { guilds: s.guildService });
   }
-  await app.register(realtimeRoutes, { world, players: s.players, loyalty: s.loyalty });
+  await app.register(realtimeRoutes, { world, players: s.players, loyalty: s.loyalty, offline: s.idleTraining });
   app.addHook("onReady", async () => world.start());
   app.addHook("preClose", () => world.stop());
   return app;

@@ -82,12 +82,32 @@ func _run(base_url: String) -> void:
 	_check(not bool(_recorded.get("cleared", true)) and int(_recorded.get("kills", 9999)) < 9999, "the server should refuse an instant clear: %s" % str(_recorded))
 	await _until(func() -> bool: return net.in_stage.is_empty(), 3.0, "server did not send us back to town")
 
+	await _go_offline(api, net, other)
 	await _fight(net)
 
 	await create_timer(2.0).timeout
 	net.leave()
 	print("NETWORK_TEST_PASSED ", _role)
 	quit(0)
+
+
+## "b" leaves to hunt offline and comes back; "a" sees it disappear and return.
+func _go_offline(api: Node, net: Node, other: String) -> void:
+	var sees := func() -> bool:
+		return net.remote_players.values().any(func(p: Dictionary) -> bool: return str(p["name"]).begins_with("Teste %s" % other.to_upper()))
+	await _until(sees, 8.0, "never saw the other player again")
+	if _role == "a":
+		await _until(func() -> bool: return not sees.call(), 6.0, "who hunts offline should disappear")
+		await _until(sees, 6.0, "and be there again afterwards")
+		return
+	await create_timer(1.0).timeout
+	var left: Dictionary = await api.start_idle_training("dark_forest")
+	_check(left.ok and api.is_away() and api.offline_stage() == "dark_forest", "leave to hunt offline: %s" % str(left))
+	_check(not (await net.enter_stage("dark_forest")).ok, "nobody plays a stage while hunting offline")
+	await create_timer(1.5).timeout
+	_check(sees.call(), "who is away still sees the town")
+	var back: Dictionary = await api.claim_idle_training()
+	_check(back.ok and not api.is_away(), "come back: %s" % str(back))
 
 
 ## Both look for an opponent and meet in the arena: they walk to each other,

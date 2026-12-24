@@ -52,7 +52,7 @@ export class GameWorld {
   constructor(private readonly deps: WorldDeps) {
     this.now = deps.now ?? Date.now;
     this.log = deps.log ?? consoleLog;
-    const free = (s: Session | undefined): s is Session => !!s && s.room === TOWN && !s.departing && !s.dueling;
+    const free = (s: Session | undefined): s is Session => !!s && s.room === TOWN && !s.away && !s.departing && !s.dueling;
     const announce = (text: string) => this.broadcast(TOWN, { t: "system", text });
     this.arena = new ArenaHall({
       duels: deps.arenaDuels ?? null,
@@ -122,13 +122,13 @@ export class GameWorld {
   }
 
   /** Puts a character in town. A second login of the same character replaces the first. */
-  join(player: Player, conn: Connection) {
+  join(player: Player, conn: Connection, away = false) {
     const old = this.sessions.get(player.id);
     if (old) this.kick(old, "REPLACED", "This character connected somewhere else", 4009);
-    const s = newSession(player, conn, this.rules, this.now());
+    const s = newSession(player, conn, this.rules, this.now(), away);
     this.sessions.set(s.id, s);
     conn.send({ t: "welcome", you: publicView(s), room: s.room, players: this.others(s), tickRate: this.rules.tickRate });
-    this.broadcast(s.room, { t: "joined", player: publicView(s) }, s.id);
+    this.showArrival(s);
     this.raid.greet(s);
     this.track(this.loadGuild(s));
   }
@@ -166,7 +166,7 @@ export class GameWorld {
         case "leave_stage": return await this.inOrder(s, () => this.leaveStage(s));
         case "stage_result": return await this.inOrder(s, () => this.stageResult(s, message.cleared, message.kills));
         case "revive": return await this.inOrder(s, () => this.revive(s));
-        case "raid_hit": return await this.raid.hit(s, message.id);
+        case "raid_hit": return s.away ? undefined : await this.raid.hit(s, message.id);
         case "raid_arena_enter": return await this.inOrder(s, () => this.raid.enterArena(s));
         case "raid_arena_leave": return this.raid.leaveArena(s);
         case "duel_invite": return this.duels.invite(s, message.to, message.arena);
@@ -214,17 +214,17 @@ export class GameWorld {
     const moved = this.movedIn.delete(room);
     if (here.length < 2 || (!moved && !here.some((s) => s.missedState))) return;
     // Each character becomes text once; what each one receives only leaves themselves out.
-    const views = here.map((s) => JSON.stringify(publicView(s)));
-    here.forEach((s, i) => {
+    const views = here.filter((s) => !s.away).map((s) => ({ id: s.id, text: JSON.stringify(publicView(s)) }));
+    here.forEach((s) => {
       if (!moved && !s.missedState) return;
-      const players = views.filter((_, j) => j !== i).join(",");
+      const players = views.filter((v) => v.id !== s.id).map((v) => v.text).join(",");
       s.missedState = !s.conn.sendText(`{"t":"state","players":[${players}]}`, true);
     });
   }
 
   private move(s: Session, x: number, y: number, dir: Direction, anim: Anim) {
     if (this.arena.has(s.id)) return this.arena.move(s, x, y, dir, anim);
-    if (s.room !== TOWN && s.room !== RAID_ARENA) return;
+    if (s.away || (s.room !== TOWN && s.room !== RAID_ARENA)) return;
     const now = this.now();
     if (!s.moves.hit(now)) return;
     // Walls are checked on the server too, so a changed client can't walk through them.
@@ -247,6 +247,22 @@ export class GameWorld {
   setLevel(playerId: number, level: number) {
     const s = this.sessions.get(playerId);
     if (s) s.level = level;
+  }
+
+  /** A character who is online left to train or hunt offline, or came back. It still hears and sees the town. */
+  setAway(playerId: number, away: boolean) {
+    const s = this.sessions.get(playerId);
+    if (!s || s.away === away) return;
+    s.away = away;
+    if (!away) return this.showArrival(s);
+    this.arena.stopLooking(s);
+    this.duels.drop(s.id);
+    this.broadcast(s.room, { t: "left", id: s.id }, s.id);
+  }
+
+  /** Tells the room this character is there now, unless it is away. */
+  private showArrival(s: Session) {
+    if (!s.away) this.broadcast(s.room, { t: "joined", player: publicView(s) }, s.id);
   }
 
   // --- Chat and guild -------------------------------------------------------
@@ -368,7 +384,7 @@ export class GameWorld {
     s.conn.send({ t: "stage_left", room: TOWN, x: s.x, y: s.y });
     s.conn.send({ t: "state", players: this.others(s) });
     this.raid.greet(s);
-    this.broadcast(TOWN, { t: "joined", player: publicView(s) }, s.id);
+    this.showArrival(s);
   }
 
   /** Stands the character here, with no steps left over from where they were. */
@@ -395,7 +411,7 @@ export class GameWorld {
   }
 
   private others(s: Session): PublicPlayer[] {
-    return [...this.sessions.values()].filter((o) => o !== s && o.room === s.room).map(publicView);
+    return [...this.sessions.values()].filter((o) => o !== s && !o.away && o.room === s.room).map(publicView);
   }
 
   private broadcast(room: string, message: ServerMessage, exceptId?: number) {

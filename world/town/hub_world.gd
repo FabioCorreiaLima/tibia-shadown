@@ -33,6 +33,7 @@ var _portal: TownPortal
 var _training: TrainingGround
 var _raid: RaidLayer
 var _town_hud: TownHud
+var _idle_training: IdleTraining
 var _remote_players: RemotePlayers
 
 
@@ -210,10 +211,11 @@ func _build_hud() -> void:
 	_town_hud.talents_pressed.connect(_open_screen.bind(TALENT_SCREEN))
 	_town_hud.chat_pressed.connect(windows.chat.open_chat)
 	_town_hud.events_refresh_due.connect(_refresh_day)
-	var idle_training := IdleTraining.new()
-	idle_training.name = "IdleTraining"
-	add_child(idle_training)
-	idle_training.setup(_town_hud, _training)
+	_idle_training = IdleTraining.new()
+	_idle_training.name = "IdleTraining"
+	add_child(_idle_training)
+	_idle_training.away_changed.connect(_show_away)
+	_idle_training.setup(_town_hud, _training)
 
 
 func _spawn_player() -> void:
@@ -251,7 +253,7 @@ func _process(delta: float) -> void:
 		return
 	_update_nearby()
 	_send_timer -= delta
-	if _send_timer <= 0.0 and not _entering:
+	if _send_timer <= 0.0 and not _entering and not ApiClient.is_away():
 		_send_timer = 1.0 / NetworkManager.SEND_RATE
 		var texture := player.get_node_or_null("%PlayerTexture") as AnimatedSprite2D
 		NetworkManager.send_state(player.global_position, str(texture.animation) if texture != null else "")
@@ -284,6 +286,8 @@ func _update_nearby() -> void:
 ## What the talk button would do from here: go through the portal of the
 ## invasion, talk to the closest townsperson or, with none around, challenge the closest character to a duel.
 func _find_nearby() -> Dictionary:
+	if ApiClient.is_away():
+		return {}
 	var here := player.global_position
 	var raid_portal := _raid.portal()
 	if raid_portal != null and here.distance_to(raid_portal.global_position) < TALK_DISTANCE:
@@ -375,11 +379,11 @@ func open_missions() -> void:
 # ---------------------------------------------------------------- departures
 ## The guard opens the portal to this stage; the trip starts when the player
 ## walks into it.
-func choose_stage(stage: Dictionary, danger: int = 0) -> void:
+func choose_stage(stage: Dictionary, danger: int = 0, offline: bool = false) -> void:
 	if _entering or not _can_leave():
 		return
-	_portal.open(stage, danger)
-	notice("Portal aberto para %s. Entre nele para partir." % str(stage["title"]))
+	_portal.open(stage, danger, offline)
+	notice("Portal aberto para %s. Entre nele para %s." % [str(stage["title"]), "caçar offline" if offline else "partir"])
 
 
 func is_portal_open() -> bool:
@@ -388,8 +392,8 @@ func is_portal_open() -> bool:
 
 ## Says why when the player can't leave town now.
 func _can_leave() -> bool:
-	if ApiClient.is_idle_training():
-		_toast("Receba o treino parado antes de caçar.")
+	if ApiClient.is_away():
+		_toast(ErrorText.of("TRAINING_ACTIVE"))
 		return false
 	if not NetworkManager.is_online():
 		_toast(NetworkManager.OFFLINE_TEXT)
@@ -409,6 +413,12 @@ func _enter_stage(trip: Dictionary) -> void:
 	_entering = true
 	_let_player_walk(false)
 	await get_tree().create_timer(TownPortal.WALK_IN_SECONDS).timeout
+	if bool(trip["offline"]):
+		await _idle_training.leave(trip["id"])
+		_entering = false
+		_let_player_walk(true)
+		_portal.turn_back()
+		return
 	# The server checks the level and starts the clock for this run.
 	var reply: Dictionary = await NetworkManager.enter_stage(trip["id"], int(trip["danger"]))
 	if not bool(reply.get("ok", false)):
@@ -419,6 +429,14 @@ func _enter_stage(trip: Dictionary) -> void:
 		return
 	ApiClient.current_danger = int(trip["danger"])
 	ScreenTransition.transition_to_scene(trip["scene"])
+
+
+## Out of sight and still while it trains or hunts offline; the player goes on
+## watching the town.
+func _show_away(away: bool) -> void:
+	player.visible = not away
+	player.process_mode = Node.PROCESS_MODE_DISABLED if away else Node.PROCESS_MODE_INHERIT
+	PortalEffects.play(self, "prism_blink_blink_in", player.position + Vector2(0, -16))
 
 
 ## The server put this character in a live fight.

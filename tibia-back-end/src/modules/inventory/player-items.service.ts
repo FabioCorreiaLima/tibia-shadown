@@ -9,7 +9,7 @@ import {
   addItem, canFit, countOf, EQUIPMENT_COLUMNS, equip, itemsView, lockAt, lockWorn, moveInBag, removeAt, removeItem, unequip, useAt,
   type BagStack, type ItemCatalog, type PlayerItems,
 } from "./bag.js";
-import { lootLuck, qualityOdds, qualityOf, rarityRank, rollQuality } from "./item-quality.js";
+import { lootLuck, qualityOdds, qualityOf, rarityRank, rollQuality, type Rarity } from "./item-quality.js";
 import type { LootTableItem, LootTableRepository, StageCreature } from "./loot-table.repository.js";
 import type { WearRepository } from "../wear/wear.repository.js";
 import type { PlayerItemsRepository } from "./player-items.repository.js";
@@ -205,8 +205,8 @@ export class PlayerItemsService {
     return Object.fromEntries(keys.map((k) => [k, countOf(items, k)]));
   }
 
-  /** Rolls what a hunt in this stage will drop. The game shows it; grantLoot decides what was earned. */
-  async rollLoot(stage: LootStage, danger = 0): Promise<LootPlan> {
+  /** Rolls what a hunt in this stage will drop, no piece above `best`. The game shows it; grantLoot decides what was earned. */
+  async rollLoot(stage: LootStage, danger = 0, best: Rarity = "legendary"): Promise<LootPlan> {
     const catalog = await this.catalog();
     const { monsters, bossItems } = await this.stageLoot(catalog, stage, danger);
     const drops: LootPlan["drops"] = [];
@@ -215,12 +215,12 @@ export class PlayerItemsService {
       kill += this.between(LOOT_RULES.killsPerDropMin, LOOT_RULES.killsPerDropMax);
       const monster = this.pick(monsters);
       const item = monster && this.pick(monster.items);
-      if (item) drops.push({ kill, monster: monster.key, ...this.dropOf(catalog, item, lootLuck(danger, false)) });
+      if (item) drops.push({ kill, monster: monster.key, ...this.dropOf(catalog, item, lootLuck(danger, false), best) });
     }
     const boss: BagStack[] = [];
     for (let i = 0; i < LOOT_RULES.bossItems; i++) {
       const item = this.pick(bossItems);
-      if (item) boss.push(this.dropOf(catalog, item, lootLuck(danger, true)));
+      if (item) boss.push(this.dropOf(catalog, item, lootLuck(danger, true), best));
     }
     for (const id of this.stageMaterials(catalog, stage.id)) {
       boss.push({ id, qty: this.between(LOOT_RULES.materialMin, LOOT_RULES.materialMax) });
@@ -276,8 +276,8 @@ export class PlayerItemsService {
   }
 
   /** How many of the item fall and, for equipment, how good the piece is. */
-  private dropOf(catalog: ItemCatalog, item: LootTableItem, luck: number): BagStack {
-    const quality = rollQuality(catalog[item.id], luck, this.roll);
+  private dropOf(catalog: ItemCatalog, item: LootTableItem, luck: number, best: Rarity): BagStack {
+    const quality = rollQuality(catalog[item.id], luck, this.roll, best);
     return { id: item.id, qty: this.between(item.min, item.max), ...(quality && { quality }) };
   }
 

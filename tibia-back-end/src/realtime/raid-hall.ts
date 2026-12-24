@@ -51,7 +51,7 @@ export class RaidHall {
   /** Starts or ends the invasion on time, walks the boss and tells what changed. Returns the payments under way. */
   tick(): Promise<void> | void {
     const now = this.deps.now();
-    const { started, ended } = this.raid.update(now, this.deps.inRoom(TOWN).length);
+    const { started, ended } = this.raid.update(now, this.deps.inRoom(TOWN).filter((s) => !s.away).length);
     if (started) {
       const v = this.raid.view();
       this.deps.broadcast(TOWN, { t: "raid_start", endsAt: v.endsAt, count: v.invaders.length });

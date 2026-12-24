@@ -38,6 +38,8 @@ export interface Session extends Mover {
   raidHits: RateWindow;
   duelInvites: RateWindow;
   stageEntries: RateWindow;
+  /** Training or hunting offline: nobody sees this character and it does nothing in town. */
+  away: boolean;
   dueling: boolean;
   /** Asked to enter a stage and waiting for it to open. */
   departing: boolean;
@@ -47,7 +49,7 @@ export interface Session extends Mover {
   stageWork: Promise<unknown>;
 }
 
-export function newSession(player: Player, conn: Connection, rules: WorldRules, now: number): Session {
+export function newSession(player: Player, conn: Connection, rules: WorldRules, now: number, away = false): Session {
   const window = (r: { burst: number; windowMs: number }) => new RateWindow(r.burst, r.windowMs);
   return {
     id: player.id,
@@ -70,6 +72,7 @@ export function newSession(player: Player, conn: Connection, rules: WorldRules, 
     raidHits: window(rules.raidHits),
     duelInvites: window(rules.duel),
     stageEntries: window(rules.stageEntries),
+    away,
     dueling: false,
     departing: false,
     guild: null,

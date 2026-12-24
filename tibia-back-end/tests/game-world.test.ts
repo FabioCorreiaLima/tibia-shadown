@@ -49,6 +49,32 @@ describe("game world", () => {
     expect(a.of("state")[0]!.players).toEqual([expect.objectContaining({ id: 2 })]);
   });
 
+  it("hides who trains or hunts offline until they come back, and lets them watch", async () => {
+    const { world, a, b, pass } = town();
+    world.setAway(2, true);
+    expect(a.of("left")).toEqual([{ t: "left", id: 2 }]);
+    pass(200);
+    await world.handle(2, step(SPAWN_X + 10));
+    await world.handle(1, step(SPAWN_X - 10));
+    world.tick();
+    expect(a.of("state")[0]!.players).toEqual([]);
+    expect(b.of("state")[0]!.players).toEqual([expect.objectContaining({ id: 1 })]);
+    await world.handle(1, { t: "duel_invite", to: 2, arena: false });
+    expect(b.of("duel_invited")).toHaveLength(0);
+
+    // Somebody new sees nobody away, and arriving away tells nobody.
+    const [c, d] = [connection(), connection()];
+    world.join(player(3), c);
+    expect(c.of("welcome")[0]!.players).toEqual([expect.objectContaining({ id: 1 })]);
+    world.join(player(4), d, true);
+    expect(a.of("joined").map((m) => (m.player as { id: number }).id)).toEqual([2, 3]);
+
+    world.setAway(2, false);
+    world.setAway(2, false);
+    expect(a.of("joined").map((m) => (m.player as { id: number }).id)).toEqual([2, 3, 2]);
+    expect(a.of("joined").at(-1)!.player).toMatchObject({ x: SPAWN_X });
+  });
+
   it("sends the positions a slow connection missed once it catches up", async () => {
     const { world, a, b, pass } = town();
     b.behind = true;

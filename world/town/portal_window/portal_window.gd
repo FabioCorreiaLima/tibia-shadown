@@ -66,7 +66,18 @@ func _stage_card(stage: Dictionary, close: Callable) -> PanelContainer:
 			close.call()
 			_hub.choose_stage(stage, _danger_for(stage_id))
 		)
-	row.add_child(go)
+	var trips := VBoxContainer.new()
+	trips.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	trips.add_theme_constant_override("separation", 6)
+	trips.add_child(go)
+	row.add_child(trips)
+	if not go.disabled:
+		var offline := _offline_button()
+		offline.pressed.connect(func() -> void:
+			close.call()
+			_hub.choose_stage(stage, 0, true)
+		)
+		trips.add_child(offline)
 	return card
 
 
@@ -124,6 +135,16 @@ func _go_button(available: bool, strong_enough: bool, needed_level: int) -> Butt
 	else:
 		btn.text = "Escolher"
 	FantasySkin.apply_button(btn, "navy" if btn.disabled else "green", 14 if btn.disabled else 16)
+	return btn
+
+
+## The character hunts there alone, at normal danger, while the player is away.
+func _offline_button() -> Button:
+	var btn := Button.new()
+	btn.name = "GoOffline"
+	btn.text = "Caçar offline"
+	btn.custom_minimum_size = Vector2(96, 38)
+	FantasySkin.apply_button(btn, "navy", 13)
 	return btn
 
 

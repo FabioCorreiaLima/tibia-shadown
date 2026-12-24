@@ -95,7 +95,6 @@ export async function buildTestApp(options: { authRateLimit?: number; trustProxy
   const staminaRepo = new InMemoryStaminaRepository();
   const stamina = new StaminaService(staminaRepo, players, uow, options.clock);
   const trainingRepo = new InMemoryIdleTrainingRepository();
-  const idleTraining = new IdleTrainingService(trainingRepo, players, stageRepo, stamina, uow, options.clock);
   const dailyBoss = new DailyBossService(stageRepo, players, gems, options.clock);
   const guildRepo = new InMemoryGuildRepository();
   const content = new ContentService(options.content ?? new InMemoryContentRepository());
@@ -143,6 +142,10 @@ export async function buildTestApp(options: { authRateLimit?: number; trustProxy
     dailyTaskRepo, staminaRepo, trainingRepo, duelRepo, loyaltyRepo, outfitRepo);
   const auth = new AuthService(users, hasher, uow, () => new Date((options.clock ?? Date.now)()));
   const rememberedRepo = new InMemoryRememberedLoginRepository();
+  const stages = new StageService({
+    stages: stageRepo, players, gems, gold, items: playerItems, wear, dailyTasks, dailyCreature, offline: trainingRepo, stamina, loyalty,
+    dailyBoss: options.dailyBoss ? dailyBoss : undefined, uow, now: options.clock, log: silentLog,
+  });
   const services: AppServices = {
     uow,
     auth,
@@ -150,10 +153,7 @@ export async function buildTestApp(options: { authRateLimit?: number; trustProxy
     resets: new PasswordResetService(users, resetCodes, hasher, mailer, uow, options.clock, silentLog),
     players,
     gameState: new GameStateService(gameStates, players),
-    stages: new StageService({
-      stages: stageRepo, players, gems, gold, items: playerItems, wear, dailyTasks, dailyCreature, training: idleTraining, stamina, loyalty,
-      dailyBoss: options.dailyBoss ? dailyBoss : undefined, uow, now: options.clock, log: silentLog,
-    }),
+    stages,
     gems,
     gold,
     bank: new BankService(bankRepo, players, gold, uow, options.clock),
@@ -161,7 +161,9 @@ export async function buildTestApp(options: { authRateLimit?: number; trustProxy
     roulette: new RouletteService(players, playerItems, gold, gems, dustRepo, uow, options.clock, options.rouletteRoll),
     dailyTasks,
     dailyCreature,
-    idleTraining,
+    idleTraining: new IdleTrainingService({
+      sessions: trainingRepo, players, runs: stageRepo, stages, stamina, gold, items: playerItems, wear, uow, now: options.clock,
+    }),
     stamina,
     dailyBoss,
     vocations,
