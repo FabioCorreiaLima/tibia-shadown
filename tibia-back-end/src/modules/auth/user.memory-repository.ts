@@ -36,6 +36,10 @@ export class InMemoryUserRepository implements UserRepository, Snapshottable {
     return user.accountId;
   }
 
+  async holdAndCountOn(address: string): Promise<number> {
+    return this.users.filter((u) => u.lastAddress === address).length;
+  }
+
   async setLastAddress(userId: number, address: string): Promise<void> {
     const user = this.users.find((u) => u.id === userId);
     if (user) user.lastAddress = address;

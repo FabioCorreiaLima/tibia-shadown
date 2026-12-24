@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { UnitOfWork } from "../../database/unit-of-work.js";
-import { emailTaken, ForbiddenError, UnauthorizedError } from "../../shared/errors.js";
+import { AppError, emailTaken, ForbiddenError, UnauthorizedError } from "../../shared/errors.js";
 import type { PasswordHasher } from "../../shared/security/django-password.js";
 import type { Session, UserRecord } from "./auth.types.js";
 import type { UserRepository } from "./user.repository.js";
@@ -9,6 +9,12 @@ export interface RegisterInput {
   email: string;
   password: string;
   name: string;
+}
+
+/** Where a sign-up comes from and how many accounts that network may hold. */
+export interface SignUpOrigin {
+  address: string;
+  mostAccounts: number;
 }
 
 /** Extra work that must happen in the same transaction as the new account. */
@@ -49,22 +55,27 @@ export class AuthService {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
-  register(input: RegisterInput): Promise<SignedIn> {
-    return this.registerWith(input);
+  register(input: RegisterInput, origin: SignUpOrigin): Promise<SignedIn> {
+    return this.registerWith(input, origin);
   }
 
   /**
    * Creates the login and the game account, and runs `withAccount` (for
    * example the first character) in the same transaction, so a failure
-   * leaves nothing half made.
+   * leaves nothing half made. A network with its accounts already made gets no
+   * other; the ones it has go on playing.
    */
-  async registerWith<T>(input: RegisterInput, withAccount?: WithNewAccount<T>): Promise<SignedIn & { extra?: T }> {
+  async registerWith<T>(input: RegisterInput, origin: SignUpOrigin, withAccount?: WithNewAccount<T>): Promise<SignedIn & { extra?: T }> {
     if (await this.users.findByEmail(input.email)) {
       throw emailTaken();
     }
     const passwordHash = await this.hasher.hash(input.password);
     const { userId, accountId, extra } = await this.uow.run(async () => {
+      if ((await this.users.holdAndCountOn(origin.address)) >= origin.mostAccounts) {
+        throw new AppError("This network already has its accounts", 409, "TOO_MANY_ACCOUNTS");
+      }
       const userId = await this.users.createUser({ email: input.email, passwordHash, firstName: input.name });
+      await this.users.setLastAddress(userId, origin.address);
       const accountId = await this.users.createAccount(userId);
       const extra = withAccount ? await withAccount(accountId) : undefined;
       return { userId, accountId, extra };

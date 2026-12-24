@@ -44,7 +44,7 @@ describe.skipIf(!SERVER)("with a real database", () => {
     const applied = await Promise.all([applyMigrations(db, MIGRATIONS), applyMigrations(db, MIGRATIONS)]);
     expect(new Set(applied.flat()).size).toBe(applied.flat().length);
     expect(applied.flat().length).toBeGreaterThan(30);
-    const env = loadEnv({ NODE_ENV: "test", DATABASE_URL: url.href, JWT_SECRET: "a-secret-only-for-tests-0123456789abcdef", AUTH_RATE_LIMIT: "1000" });
+    const env = loadEnv({ NODE_ENV: "test", DATABASE_URL: url.href, JWT_SECRET: "a-secret-only-for-tests-0123456789abcdef", AUTH_RATE_LIMIT: "1000", ACCOUNTS_PER_ADDRESS: "1000" });
     services = createServices(db, mailer);
     app = await buildApp({ env, db, services });
   }, 60_000);
@@ -83,6 +83,13 @@ describe.skipIf(!SERVER)("with a real database", () => {
     await db.query("update home_account set coins = $2 where id = (select account_id from home_player where id = $1)", [id, gems]);
   };
   const statuses = (all: { status: number }[]) => all.map((r) => r.status).sort();
+
+  it("counts sign-ups that arrive together from one network", async () => {
+    const origin = { address: "203.0.113.9", mostAccounts: 2 };
+    const tries = await Promise.allSettled([1, 2, 3, 4, 5].map((n) =>
+      services.auth.register({ email: `clone${n}@example.com`, password: "senha123", name: "Clone" }, origin)));
+    expect(tries.filter((r) => r.status === "fulfilled")).toHaveLength(2);
+  });
 
   it("answers wrong values in every route without breaking", async () => {
     const { token, id } = await newPlayer();

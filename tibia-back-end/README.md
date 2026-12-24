@@ -418,6 +418,8 @@ docker run --env-file .env -p 3333:3333 tibia-back-end
 - Login e cadastro: no máximo 10 tentativas a cada 15 minutos por endereço
   (`AUTH_RATE_LIMIT`). Por e-mail, venha de onde vier: 100 logins, 5 pedidos de
   código e 10 trocas de senha a cada 15 minutos. Demais rotas: 300 por minuto.
+- Até 2 contas por rede (`ACCOUNTS_PER_ADDRESS`): o cadastro seguinte é recusado enquanto as duas
+  tiverem jogado dali por último. Quem já tem conta entra normalmente.
 - Toda entrada é validada com zod; campos desconhecidos no progresso são recusados.
 - Todo SQL usa parâmetros (`$1`, `$2`), nunca texto colado, contra SQL injection.
 - Cabeçalhos de segurança (helmet), CORS configurável, limite de 512 KB por
