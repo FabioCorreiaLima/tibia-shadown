@@ -5,8 +5,8 @@
 export const EXPERIENCE_RULES = {
   /** Level L needs L × this much experience to reach L + 1 (the game's rule). */
   experiencePerLevelStep: 5,
-  /** On average about this share of monsters leave a vial worth 1. */
-  experiencePerKill: 0.45,
+  /** A hunt has some 800 monsters (GROUP in the game's enemy_manager.gd): more of them, less for each. */
+  experiencePerKill: 0.225,
   /** A stage pays its first share once more for every this many levels it asks for. */
   levelsPerShare: 40,
   /** No character grows past this level from runs. The highest items ask for exactly this much. */

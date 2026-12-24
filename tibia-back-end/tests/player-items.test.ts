@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildTestApp } from "./helpers.js";
+import { GOLD_RULES } from "../src/modules/gold/gold.service.js";
 import { InMemoryContentRepository } from "../src/modules/content/content.memory-repository.js";
 import { InMemoryPlayerItemsRepository } from "../src/modules/inventory/player-items.memory-repository.js";
 
@@ -230,7 +231,7 @@ describe("player items on the server", () => {
     const res = await app.inject({ method: "GET", url: `/stages/${stage.id}/info` });
     expect(res.statusCode).toBe(200);
     const info = res.json();
-    expect(info).toMatchObject({ stageId: stage.id, huntSeconds: 300, goldPerKill: 1, clearGems: 5 });
+    expect(info).toMatchObject({ stageId: stage.id, huntSeconds: 300, goldPerKill: GOLD_RULES.perKill, clearGems: 5 });
     const { monsters, boss } = info.loot;
     // The level 30 axe is out of reach of a low stage; materials only come from the boss.
     const ids = monsters.items.map((i: { id: string }) => i.id);

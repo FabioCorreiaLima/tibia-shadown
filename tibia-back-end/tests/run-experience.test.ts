@@ -22,10 +22,10 @@ describe("experience from runs", () => {
     expect(applyExperience(1, 0, 17)).toEqual({ level: 3, experience: 2, levelsGained: 2 });
     expect(applyExperience(4, 3, 0)).toEqual({ level: 4, experience: 3, levelsGained: 0 });
     expect(applyExperience(EXPERIENCE_RULES.maxLevel, 0, 1_000_000).level).toBe(EXPERIENCE_RULES.maxLevel);
-    expect(runExperience(100, 1, 0, 0.25)).toBe(45);
-    expect(runExperience(100, 41, 0, 0.25)).toBe(90);
-    expect(runExperience(100, 121, 0, 0.25)).toBe(180);
-    expect(runExperience(100, 1, 2, 0.25)).toBe(68);
+    expect(runExperience(200, 1, 0, 0.25)).toBe(45);
+    expect(runExperience(200, 41, 0, 0.25)).toBe(90);
+    expect(runExperience(200, 121, 0, 0.25)).toBe(180);
+    expect(runExperience(200, 1, 2, 0.25)).toBe(68);
     expect(runExperience(-5, 130, 0, 0.25)).toBe(0);
   });
 
@@ -41,9 +41,9 @@ describe("experience from runs", () => {
     const base = `/players/${playerId}/stages/dark_forest`;
     const run = await app.inject({ method: "POST", url: `${base}/start`, headers: auth(token), payload: {} });
     now += 300_000;
-    const done = await app.inject({ method: "POST", url: `${base}/runs`, headers: auth(token), payload: { runId: run.json().runId, cleared: true, kills: 40 } });
+    const done = await app.inject({ method: "POST", url: `${base}/runs`, headers: auth(token), payload: { runId: run.json().runId, cleared: true, kills: 80 } });
     expect(done.statusCode).toBe(201);
-    // 40 kills × 0.45 = 18 experience: level 1 → 3 with 3 left.
+    // 80 kills × 0.225 = 18 experience: level 1 → 3 with 3 left.
     expect(done.json().experience).toEqual({ gained: 18, level: 3, experience: 3, levelsGained: 2 });
     expect(done.json().run.experienceGained).toBe(18);
     const player = (await app.inject({ method: "GET", url: "/players", headers: auth(token) })).json().items[0];

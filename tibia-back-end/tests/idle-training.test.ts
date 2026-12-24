@@ -25,9 +25,9 @@ describe("idle training", () => {
 
   it("pays more in the harder stages, for eight hours", () => {
     const night = (level: number) => gainsOf(30 * HOUR, paceOf(level));
-    expect(night(1)).toEqual({ experience: 36, gold: 80, kills: 80 });
-    expect(night(60)).toEqual({ experience: 89, gold: 198, kills: 80 });
-    expect(night(130)).toEqual({ experience: 152, gold: 338, kills: 80 });
+    expect(night(1)).toEqual({ experience: 36, gold: 80, kills: 160 });
+    expect(night(60)).toEqual({ experience: 89, gold: 198, kills: 160 });
+    expect(night(130)).toEqual({ experience: 152, gold: 338, kills: 160 });
   });
 
   it("keeps the best pieces for the higher stages", async () => {
@@ -95,8 +95,8 @@ describe("idle training", () => {
     pass(3 * HOUR);
     expect((await call("GET", "/training")).json()).toMatchObject({ experienceReady: 13, goldReady: 30 });
     const claim = (await call("POST", "/training/claim")).json();
-    // The lowest roll drops an item every 12 monsters: two in thirty.
-    expect(claim).toMatchObject({ stageId: "dark_forest", kills: 30, experience: { gained: 13 }, gold: { gained: 30, balance: goldBefore + 30 } });
+    // The lowest roll drops an item every 24 monsters: two in sixty.
+    expect(claim).toMatchObject({ stageId: "dark_forest", kills: 60, experience: { gained: 13 }, gold: { gained: 30, balance: goldBefore + 30 } });
     expect(claim.loot).toHaveLength(2);
     expect(claim.gear.wear).toEqual([{ itemKey: "sword_short", usesLeft: 39 }]);
     expect((await call("POST", "/training/claim")).statusCode).toBe(409);

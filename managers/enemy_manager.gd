@@ -3,6 +3,10 @@ extends Node
 ## Just past the sides of an upright phone screen (half of 432 px at zoom 1.3 = 166).
 const SPAWN_RADIUS: int = 200
 const ROSTER_ENEMY_SCENE: PackedScene = preload("res://entities/enemies/scenes/animated_enemy.tscn")
+## How many monsters come each time: about 800 in a whole hunt. Their strength
+## (StageBalance) and what each pays (the server's EXPERIENCE_RULES, GOLD_RULES
+## and LOOT_RULES) go together with it: twice the monsters, about half of each.
+const GROUP := 2
 ## Above this many monsters alive the timer skips its turn, so a player who only
 ## runs away doesn't bring the frame rate down.
 const MAX_ALIVE := 80
@@ -86,10 +90,11 @@ func on_timer_timeout() -> void:
 		_spawn_data_enemy(entities_layer)
 		return
 
-	if stage_profile != null and (not stage_profile.with_classics or randf() < ROSTER_SHARE):
-		_spawn_roster_enemy(entities_layer)
-	else:
-		_spawn_classic_enemy(entities_layer)
+	for i in GROUP:
+		if stage_profile != null and (not stage_profile.with_classics or randf() < ROSTER_SHARE):
+			_spawn_roster_enemy(entities_layer)
+		else:
+			_spawn_classic_enemy(entities_layer)
 
 
 func _spawn_classic_enemy(entities_layer: Node) -> void:

@@ -8,8 +8,8 @@ import type { GoldReason, GoldRepository } from "./gold.repository.js";
 
 /** How gold is earned and spent. The game only shows it; these numbers live here. */
 export const GOLD_RULES = {
-  /** For each monster the server counted in a finished run (like the old 1 gold per experience vial). */
-  perKill: 1,
+  /** For each monster the server counted in a finished run (some 800 in a whole hunt). */
+  perKill: 0.5,
   /** Extra share per danger level of the run. */
   dangerShare: 0.25,
   /** The mission giver's prize, once per game day. */

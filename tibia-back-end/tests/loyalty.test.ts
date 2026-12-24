@@ -36,11 +36,11 @@ describe("loyalty", () => {
     const play = async () => {
       const run = await app.inject({ method: "POST", url: `${base}/start`, headers: auth(token), payload: {} });
       now += 300_000;
-      return app.inject({ method: "POST", url: `${base}/runs`, headers: auth(token), payload: { runId: run.json().runId, cleared: true, kills: 40 } });
+      return app.inject({ method: "POST", url: `${base}/runs`, headers: auth(token), payload: { runId: run.json().runId, cleared: true, kills: 80 } });
     };
     const done = await play();
     expect(done.statusCode).toBe(201);
-    // 40 kills × 0.45 = 18 experience, 3% more: 18.54, so 19.
+    // 80 kills × 0.225 = 18 experience, 3% more: 18.54, so 19.
     expect(done.json().run.experienceGained).toBe(19);
     await play();
 

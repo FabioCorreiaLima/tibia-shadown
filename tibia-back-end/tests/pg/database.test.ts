@@ -683,7 +683,7 @@ describe.skipIf(!SERVER)("with a real database", () => {
     const claims = await Promise.all([1, 2].map(() => call(p.token, "POST", `/players/${p.id}/training/claim`)));
     expect(statuses(claims)).toEqual([200, 409]);
     const paid = claims.find((c) => c.status === 200)!.body;
-    expect(paid).toMatchObject({ kills: 80, experience: { gained: 36 }, gold: { gained: 80 } });
+    expect(paid).toMatchObject({ kills: 160, experience: { gained: 36 }, gold: { gained: 80 } });
     expect(paid.loot.length + paid.lootLost).toBeGreaterThan(1);
     expect((await call(p.token, "GET", `/players/${p.id}/stages`)).body.items).toEqual([]);
   });

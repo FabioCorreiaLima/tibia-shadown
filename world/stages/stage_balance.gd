@@ -6,9 +6,9 @@ extends RefCounted
 ## than its neighbours. Bosses don't use this: each has its own numbers
 ## (entities/bosses/data).
 
-const HEALTH := 16.0
+const HEALTH := 7.0
 const HEALTH_PER_LEVEL := 0.08
-const DAMAGE := 1.3
+const DAMAGE := 0.45
 const DAMAGE_PER_LEVEL := 0.04
 ## A monster is never weaker or stronger than its neighbours by more than this.
 const WEAKEST := 0.5
