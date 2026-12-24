@@ -20,7 +20,7 @@ import type { WearService } from "../wear/wear.service.js";
 import { LootPlans } from "./loot-plans.js";
 import { EXPERIENCE_RULES, runExperience, stageShare } from "./run-experience.js";
 import { HUNT_SECONDS, RUN_TTL_MS, settleRun } from "./stage-run.js";
-import type { OpenStageRun, LeaderboardEntry, Stage, StageRepository } from "./stage.repository.js";
+import type { OpenStageRun, Stage, StageRepository } from "./stage.repository.js";
 
 /**
  * Danger levels: after clearing a stage at one level, the next one opens.
@@ -40,7 +40,6 @@ export const DANGER_RULES = {
 const STAGES_TTL_MS = 60_000;
 const DROPS_TTL_MS = 5 * 60_000;
 /** A record shows in the table of its stage this long after, at most: each one goes through every hunt in that stage. */
-const LEADERBOARD_TTL_MS = 30_000;
 
 export interface StageDeps {
   stages: StageRepository;
@@ -79,7 +78,6 @@ export class StageService {
   /** The run each character has open from the online world. */
   private readonly onlineRuns = new Map<number, string>();
   private readonly allStages: TtlCache<Stage[]>;
-  private readonly leaderboards: TtlCache<LeaderboardEntry[]>;
   private readonly allDrops: TtlCache<Awaited<ReturnType<StageService["readDrops"]>>>;
 
   constructor(private readonly deps: StageDeps) {
@@ -88,7 +86,6 @@ export class StageService {
     this.now = deps.now ?? Date.now;
     this.log = deps.log ?? consoleLog;
     this.allStages = new TtlCache(STAGES_TTL_MS, this.now);
-    this.leaderboards = new TtlCache(LEADERBOARD_TTL_MS, this.now);
     this.allDrops = new TtlCache(DROPS_TTL_MS, this.now);
   }
 
@@ -246,11 +243,6 @@ export class StageService {
       });
     }
     return stages;
-  }
-
-  async leaderboard(stageId: string, limit = 20) {
-    await this.requireStage(stageId);
-    return this.leaderboards.get(`${stageId}:${limit}`, () => this.stages.leaderboard(stageId, limit));
   }
 
   async progress(accountId: number, playerId: number) {

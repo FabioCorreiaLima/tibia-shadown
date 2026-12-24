@@ -1,6 +1,13 @@
 import type { Page, Pagination } from "../../shared/http/pagination.js";
 import type { Quality } from "../inventory/item-quality.js";
-import type { ItemSummary } from "../items/item.repository.js";
+
+/** What an offer shows of its item. */
+export interface ItemSummary {
+  id: number;
+  name: string;
+  type: string;
+  image: string | null;
+}
 
 /** What an offer is priced in. Offers made before gold existed are in gems. */
 export type MarketCurrency = "gold" | "gems";

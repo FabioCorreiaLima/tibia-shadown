@@ -95,11 +95,11 @@ describe.skipIf(!SERVER)("with a real database", () => {
 
   it("answers every page a character reads", async () => {
     const p = await newPlayer();
-    const mine = ["", "/daily-tasks", "/enchantments", "/wear", "/forge", "/outfits", "/equipment", "/inventory", "/items", "/gold", "/gems", "/state", "/duels",
-      "/ranking", "/spells", "/market", "/guild", "/stages", "/stages/danger", "/daily-boss", "/loyalty", "/training", "/stamina", "/bank", "/roulette", "/town"].map((path) => `/players/${p.id}${path}`);
-    const shared = ["/auth/me", "/players", "/cities", "/content", "/content/version", "/monsters", "/npcs", "/items", "/items/types", "/spells", "/vocations",
-      "/servers", "/locations", "/guilds", "/market", "/ranking", "/duels", "/events", "/daily-creature", "/stages", "/stages/drops", "/stages/dark_forest/info",
-      "/stages/dark_forest/leaderboard", "/health", "/health/database"];
+    const mine = ["", "/daily-tasks", "/enchantments", "/wear", "/forge", "/outfits", "/items", "/gold", "/gems", "/state", "/duels",
+      "/ranking", "/market", "/guild", "/stages", "/stages/danger", "/daily-boss", "/loyalty", "/training", "/stamina", "/bank", "/roulette", "/town"].map((path) => `/players/${p.id}${path}`);
+    const shared = ["/auth/me", "/players", "/content", "/content/version", "/vocations",
+      "/servers", "/guilds", "/market", "/ranking", "/duels", "/events", "/daily-creature", "/stages", "/stages/drops", "/stages/dark_forest/info",
+      "/health", "/health/database"];
     for (const url of [...mine, ...shared]) {
       const res = await call(p.token, "GET", url);
       expect(`${url} ${res.status}`).toBe(`${url} 200`);

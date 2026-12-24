@@ -28,14 +28,6 @@ export interface StageRunResult {
   goldGained: number;
 }
 
-export interface LeaderboardEntry {
-  playerId: number;
-  playerName: string;
-  level: number;
-  bestScore: number;
-  bestTimeSeconds: number | null;
-}
-
 /** A run the server is timing (home_activepvecombat, tied to the boss of the stage). */
 export interface OpenStageRun {
   id: string;
@@ -65,7 +57,6 @@ export interface StageRepository {
   listProgress(playerId: number): Promise<StageProgress[]>;
   /** Writes a finished run, with the danger level it was played at, and returns the updated record. */
   recordRun(playerId: number, stageId: string, result: StageRunResult, danger: number): Promise<StageProgress>;
-  leaderboard(stageId: string, limit: number): Promise<LeaderboardEntry[]>;
   /** The danger levels this character has cleared, one row per stage. */
   listDanger(playerId: number): Promise<StageDanger[]>;
 }

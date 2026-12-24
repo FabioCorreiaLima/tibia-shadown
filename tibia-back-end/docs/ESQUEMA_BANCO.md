@@ -451,14 +451,14 @@ trocaram os 105 itens antigos, mais as 8 poções e ferramentas e as 6 chaves do
 `max_durability` vieram da migração 008 e `dust` da 025; as outras são do site. A planilha
 usa `imbuing_slots` (espaços de encanto), `protecao` (texto da proteção, como "5 %"), `protecao_elementos` (o elemento de cada número),
 `alcance`, `bonus` e `equipment_movement_speed_to_travel` (velocidade). API: content,
-items, inventory, market, monsters.
+inventory, market.
 - PK(id)
 ```
 id bigint!, name varchar(100)!, item_type varchar(50)!, friendly_type_name varchar(50)!, description text, image text, level_to_use int!, level_to_do int!, price_to_sell int!, price_to_buy int!, tier_class int, imbuing_slots int, bonus text, protecao text, protecao_elementos text, dropa_de text, mod_na_defesa text, dano_elemental text, duracao_em_minutos text, peso_em_oz numeric(10,2), soul_points text, cargas text, regeneracao_em_segs text, mana_p_fazer text, dano_medio text, spell_words text, alcance text, bonus_de_skill text, localizacao text, mana_por_ataque text, magic_level_p_usar text, tipo text, premium text, efeito text, percentage_hit text, atributos text, equipment_attack int, equipment_defense int, equipment_magic int, equipment_weapon_onehand bool!, equipment_vocation text, equipment_slots int, potion_effect_duration int, potion_heal_amount_paladin int, potion_heal_amount_paladin_premmy int, potion_attack_amount int, potion_defense_amount int, potion_magic_amount int, potion_heal_amount_knight int, potion_heal_amount_knight_premmy int, stackable bool!, food_heal_amount_knight int, food_heal_amount_knight_premmy int, food_heal_amount_paladin int, food_heal_amount_paladin_premmy int, food_heal_amount_sorcerer_druid int, food_heal_amount_sorcerer_druid_premmy int, food_mana_amount_knight int, food_mana_amount_knight_premmy int, food_mana_amount_paladin int, food_mana_amount_paladin_premmy int, food_mana_amount_sorcerer_druid int, food_mana_amount_sorcerer_druid_premmy int, potion_heal_amount_sorcerer_druid int, potion_heal_amount_sorcerer_druid_premmy int, potion_mana_amount_knight int, potion_mana_amount_knight_premmy int, potion_mana_amount_paladin int, potion_mana_amount_paladin_premmy int, potion_mana_amount_sorcerer_druid int, potion_mana_amount_sorcerer_druid_premmy int, equipment_movement_speed_to_travel int, potion_movement_speed_to_travel_amount int, updated_at timestamptz!, status bool!, game_key varchar(64), game_order int, rarity varchar(20), equipment_slot varchar(20), equipment_armor int, max_stack int, max_durability int, dust int
 ```
 
 ### home_spells
-Magias. Guarda também as magias do jogo (linhas com `game_key`, migrações 009 e 024). `group`, `effect` e `vocation` são texto livre. API: spells.
+Magias. Guarda também as magias do jogo (linhas com `game_key`, migrações 009 e 024). `group`, `effect` e `vocation` são texto livre. API: content, game-state.
 - PK(id); UNIQUE(name)
 ```
 id bigint!, name varchar(255)!, image text, spell_words text, prem bool!, mana int!, level int!, price int!, group text, effect text, vocation text, status bool!, item_name text, conjure_amount int, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_movement_speed_to_travel int!, bonus_equipment_slots int!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_magic_amount int!, bonus_potion_mana_amount int!, bonus_potion_movement_speed_to_travel_amount int!, heal_max int!, heal_min int!, game_key varchar(64), cooldown float8, damage float8, effect_data jsonb, damage_min float8, damage_max float8, power_ups text
@@ -466,28 +466,28 @@ id bigint!, name varchar(255)!, image text, spell_words text, prem bool!, mana i
 
 ### home_spellsplayer
 Magias que cada personagem aprendeu, além das que a vocação já traz (`status` = aprendida).
-API: spells, game-state.
+API: game-state.
 - PK(id); player_id -> home_player; spell_id -> home_spells
 ```
 id bigint!, status bool!, player_id bigint!, spell_id bigint!
 ```
 
 ### home_npc
-Moradores (os 4 mercadores do jogo têm `game_key`). API: content, npcs.
+Moradores (os 4 mercadores do jogo têm `game_key`). API: content.
 - PK(id); location_id -> home_location
 ```
 id bigint!, name varchar(100)!, npc_type varchar(50)!, location_id bigint, status bool!, game_key varchar(64)
 ```
 
 ### home_npcitemssells
-O que cada morador vende (lista de itens em jsonb). API: content, npcs.
+O que cada morador vende (lista de itens em jsonb). API: content.
 - PK(id); UNIQUE(npc_id); npc_id -> home_npc
 ```
 id bigint!, npc_id bigint!, itens jsonb
 ```
 
 ### home_npcitemsbuys
-O que cada morador compra (jsonb). API: npcs.
+O que cada morador compra (jsonb). Sem API: é só do site.
 - PK(id); UNIQUE(npc_id); npc_id -> home_npc
 ```
 id bigint!, npc_id bigint!, itens jsonb
@@ -496,7 +496,7 @@ id bigint!, npc_id bigint!, itens jsonb
 ### home_monster
 Monstros. Os do jogo têm `game_key` (o `id` de `enemy_roster.json` ou o `enemy_id` do chefe);
 `race` é a família, ou `boss` nos chefes de fase (migração 027). O jogo ainda usa os números dos
-arquivos dele; aqui é a cópia. API: monsters, world, stages.
+arquivos dele; aqui é a cópia. API: stages, inventory (sorteio da caçada).
 - PK(id)
 ```
 id bigint!, name varchar(100)!, health int!, attack int, defense int, energy int, combat_time interval, experience_reward bigint, image text, race varchar(100), behaviour text, description text, immune text, loot_list text, strong text, weakness text, gold int, fixed_locations text, status bool!, game_key varchar(64)
@@ -507,14 +507,14 @@ O que cada monstro deixa cair. Nos do jogo (migração 030), `drop_chance` é um
 item sai em relação aos outros da mesma lista. O nível da fase decide quais itens da lista
 podem cair nela (`LOOT_RULES` em `loot.service.ts`), menos nas linhas com `any_level`
 verdadeiro, que são prêmios raros e caem em qualquer nível (migração 033); as colunas de bônus são do site e
-ficam em 0. API: monsters, inventory (sorteio da caçada).
+ficam em 0. API: inventory (sorteio da caçada).
 - PK(id); UNIQUE(item_id, monster_id); item_id -> home_item; monster_id -> home_monster
 ```
 id bigint!, drop_chance float8!, drop_min int!, drop_max int!, item_id bigint!, monster_id bigint!, max_bonus_attack int!, max_bonus_defense int!, max_bonus_food_heal_amount int!, max_bonus_food_mana_amount int!, max_bonus_magic int!, max_bonus_potion_attack_amount int!, max_bonus_potion_defense_amount int!, max_bonus_potion_effect_duration int!, max_bonus_potion_heal_amount int!, max_bonus_potion_mana_amount int!, max_bonus_movement_speed_to_travel int!, max_bonus_slot int!, bonus_attack_chance float8!, bonus_defense_chance float8!, bonus_food_heal_amount_chance float8!, bonus_food_mana_amount_chance float8!, bonus_magic_chance float8!, bonus_potion_attack_amount_chance float8!, bonus_potion_defense_amount_chance float8!, bonus_potion_effect_duration_chance float8!, bonus_potion_heal_amount_chance float8!, bonus_potion_mana_amount_chance float8!, bonus_movement_speed_to_travel_chance float8!, bonus_slot_chance float8!, bonus_potion_magic_amount_chance float8!, bonus_potion_movement_speed_to_travel_amount_chance float8!, max_bonus_potion_magic_amount int!, max_bonus_potion_movement_speed_to_travel_amount int!, any_level bool
 ```
 
 ### home_city
-Cidades do mapa do site. A linha `Shadown` é a cidade do jogo, dona das fases (migração 027). API: world.
+Cidades do mapa do site. A linha `Shadown` é a cidade do jogo, dona das fases (migração 027). Sem API.
 - PK(id)
 ```
 id bigint!, name varchar(100)!, description text!, posx int!, posy int!, posx_map int!, posy_map int!
@@ -523,7 +523,7 @@ id bigint!, name varchar(100)!, description text!, posx int!, posy int!, posx_ma
 ### home_location
 Lugares dentro de uma cidade. As fases do jogo são as linhas com `game_key` (a chave da fase):
 `name` = título, `level_requirement` = nível mínimo, `pos` = ordem no portal, `status` = aberta
-(migração 027). API: world, stages.
+(migração 027). API: stages, inventory.
 - PK(id); city_id -> home_city
 ```
 id bigint!, name varchar(100)!, description text!, level_requirement int!, pos int!, city_id bigint!, image text, pvp bool!, temple bool!, game_key varchar(64), status bool! (padrão true)
@@ -532,7 +532,7 @@ id bigint!, name varchar(100)!, description text!, level_requirement int!, pos i
 ### home_locationmonster
 Quais monstros aparecem em cada lugar. Toda fase precisa de um com `race = 'boss'`.
 `quantity` é o quanto o monstro é comum no sorteio dos itens; 0 = não solta nada ali.
-API: world, stages, inventory.
+API: stages, inventory.
 - PK(id); location_id -> home_location; monster_id -> home_monster
 ```
 id bigint!, quantity int!, location_id bigint!, monster_id bigint!
@@ -583,7 +583,7 @@ id bigint!, quantity int!, bonus_attack_chance float8, bonus_defense_chance floa
 ## Itens do personagem (`home_*`)
 
 ### home_inventory
-Mochila, uma por personagem. API: inventory, players, player-items (`/players/:id/items`).
+Mochila, uma por personagem. API: players, player-items (`/players/:id/items`).
 - PK(id); UNIQUE(player_id); player_id -> home_player
 ```
 id bigint!, slots int!, player_id bigint!
@@ -596,7 +596,7 @@ gold, market, enchantments, stages) muda estas linhas a cada compra, venda, troc
 uso ou espólio. `rarity` (migração 038; vazio = comum) é a raridade desta peça, sorteada quando
 ela cai (QUALITY_RULES em `item-quality.ts`); o que a peça ganhou a mais fica em
 `bonus_equipment_attack` e `bonus_equipment_defense` (defesa ou armadura, a que o item tiver).
-O jogo grava 0 nos outros `bonus_*`. API: inventory, player-items.
+O jogo grava 0 nos outros `bonus_*`. API: player-items.
 - PK(id); inventory_id -> home_inventory; item_id -> home_item
 ```
 id bigint!, quantity bigint!, inventory_slot int!, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_slots int!, inventory_id bigint!, item_id bigint!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_mana_amount int!, bonus_equipment_movement_speed_to_travel int!, bonus_potion_magic_amount int!, bonus_potion_movement_speed_to_travel_amount int!, rarity varchar(16)
@@ -607,7 +607,7 @@ O que o personagem veste, um campo por espaço do corpo. Espaços do jogo: weapo
 weapon_id, body -> armor_id, legs -> leg_id, boots -> boots_id, head -> helmet_id,
 shield -> shield_id, ring -> ring_id, amulet -> amulet_id, backpack -> backpack_id,
 ammo -> ammo_id, trinket -> trinket_id (migração 051). As chaves estrangeiras são `DEFERRABLE INITIALLY DEFERRED`. API:
-inventory, players, player-items.
+players, player-items.
 - PK(id); UNIQUE(player_id); player_id -> home_player; ammo_id, amulet_id, armor_id, backpack_id, boots_id, helmet_id, leg_id, ring_id, shield_id, trinket_id, weapon_id -> home_equipmentitem
 ```
 id bigint!, ammo_id bigint, amulet_id bigint, armor_id bigint, backpack_id bigint, boots_id bigint, helmet_id bigint, leg_id bigint, ring_id bigint, shield_id bigint, weapon_id bigint, player_id bigint!, trinket_id bigint
@@ -615,7 +615,7 @@ id bigint!, ammo_id bigint, amulet_id bigint, armor_id bigint, backpack_id bigin
 
 ### home_equipmentitem
 Um item vestido, com a raridade e os bônus da peça, como em `home_inventoryitem`. `slot` é o espaço do jogo (weapon, body,
-legs...); na munição, `quantity` é quantas flechas. API: inventory, player-items.
+legs...); na munição, `quantity` é quantas flechas. API: player-items.
 - PK(id); equipment_id -> home_equipment; item_id -> home_item
 ```
 id bigint!, equipment_id bigint, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_slots int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_equipment_movement_speed_to_travel int!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, slot varchar(50)!, item_id bigint!, quantity bigint!, bonus_potion_magic_amount int!, bonus_potion_movement_speed_to_travel_amount int!, rarity varchar(16)
