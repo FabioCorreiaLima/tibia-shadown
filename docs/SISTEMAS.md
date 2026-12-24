@@ -207,3 +207,7 @@ O jogador manda sugestão, problema ou elogio pelo próprio jogo, até 10 por di
 ## Conta de GM
 
 Para testes: todas as fases abertas, nível 400 emprestado, sem perder vida e sem gastar stamina. Como marcar uma conta está em [Servidor e API](../tibia-back-end/README.md#conta-de-gm-testes).
+
+## Banimentos
+
+O GM bane pelo nome do personagem em Opções > Banimentos (GM), por 1, 7 ou 30 dias ou para sempre (10 anos). Pode fechar também o IP, por no máximo 30 dias. Detalhes em [Servidor e API](../tibia-back-end/README.md#banimentos).

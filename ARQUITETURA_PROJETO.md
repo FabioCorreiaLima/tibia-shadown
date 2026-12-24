@@ -456,6 +456,7 @@ Botões, textos, painéis, abas e busca saem de `ui/scripts/pixel_ui.gd`, e os �
 | `InstallButton` | Botão "Instalar no celular", só no login do site e só quando o celular aceita (`tools/web/shell.html`, `window.gameInstall`). O nome e os ícones da tela inicial ficam em `tools/app/web/`. |
 | `TownDataToggle` | A setinha da cidade: recolhe os dados do topo e o chat, e guarda a escolha no aparelho (`GameSettings`). |
 | `FeedbackWindow` | "Enviar feedback", no Personagem e nas Opções: `FeedbackWindow.open(self)`. Vai para `home_feedback`. |
+| `BansWindow` | Banimentos por conta e por IP, nas Opções, só para GM: `BansWindow.open(self)`. |
 | `ConfirmDialog` | Pergunta antes do que não tem volta (largar item, sair da guilda). |
 
 ### Balanceamento de magias

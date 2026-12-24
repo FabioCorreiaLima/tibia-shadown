@@ -57,6 +57,8 @@ import { InMemoryPasswordResetRepository } from "../src/modules/auth/password-re
 import { PasswordResetService } from "../src/modules/auth/password-reset.service.js";
 import { MemoryMailer } from "../src/shared/mail/mailer.js";
 import type { Mailer } from "../src/shared/mail/mailer.js";
+import { InMemoryBanRepository } from "../src/modules/bans/ban.memory-repository.js";
+import { BanService } from "../src/modules/bans/ban.service.js";
 import type { VocationRepository } from "../src/modules/vocations/vocation.repository.js";
 import { InMemoryContentRepository } from "../src/modules/content/content.memory-repository.js";
 import { ContentService } from "../src/modules/content/content.service.js";
@@ -150,6 +152,7 @@ export async function buildTestApp(options: { authRateLimit?: number; trustProxy
     auth,
     remembered: new RememberedLoginService(rememberedRepo, auth, options.clock),
     resets: new PasswordResetService(users, resetCodes, hasher, mailer, uow, options.clock, silentLog),
+    bans: new BanService(new InMemoryBanRepository(users, playerRepo), auth, options.clock, silentLog),
     players,
     gameState: new GameStateService(gameStates, players),
     stages,

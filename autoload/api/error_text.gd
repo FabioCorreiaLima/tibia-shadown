@@ -11,6 +11,8 @@ const BY_CODE := {
 	# Account and session
 	"UNAUTHORIZED": "Entre de novo com sua conta para continuar.",
 	"FORBIDDEN": "Essa conta não pode fazer isso agora.",
+	"BANNED": "Essa conta foi banida do jogo.",
+	"ADDRESS_BANNED": "O acesso ao jogo por esta internet foi bloqueado.",
 	"INVALID_CODE": "Código errado ou vencido. Peça outro e tente de novo.",
 	"MAIL_NOT_CONFIGURED": "O envio de e-mail está fora do ar. Tente mais tarde.",
 	"LIMIT_REACHED": "Você já tem o máximo de personagens nesta conta.",
@@ -91,6 +93,12 @@ const BY_CODE := {
 	"TASK_NOT_TODAY": "Essa tarefa não é de hoje.",
 	"TASK_CLAIMED": "Você já recebeu por essa tarefa.",
 	"FEEDBACK_LIMIT": "Você já mandou bastante coisa hoje. Obrigado! Amanhã pode mandar mais.",
+	# Bans, for a GM
+	"CHARACTER_NOT_FOUND": "Não existe personagem com esse nome.",
+	"GM_NOT_BANNABLE": "Uma conta de GM não pode ser banida.",
+	"ADDRESS_UNKNOWN": "O IP dessa conta ainda não é conhecido. Ela precisa entrar no jogo uma vez, ou bana só a conta.",
+	"ADDRESS_IS_YOURS": "Essa conta joga pelo mesmo IP que você. Bana só a conta, ou você também ficaria de fora.",
+	"BAN_NOT_FOUND": "Essa conta já não está banida.",
 	# Town
 	"ENTER_TOO_FAST": "Calma, espere um pouco para entrar na fase de novo.",
 	"TOO_MANY_ATTEMPTS": "Muitas tentativas. Espere alguns minutos e tente de novo.",

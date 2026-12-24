@@ -27,6 +27,7 @@ export function createWorld(s: AppServices, log: Log, now?: () => number): GameW
     s.auth.forget(userId);
     if (accountId !== null) world.signOut(accountId);
   };
+  s.bans.onBan = (accountId) => world.ban(accountId);
   s.outfits.onChange = (playerId, outfit) => world.setOutfit(playerId, outfit);
   // Who trains or hunts offline disappears from the town until they come back.
   s.idleTraining.onChange = (playerId, away) => world.setAway(playerId, away);

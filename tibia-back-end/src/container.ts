@@ -7,6 +7,8 @@ import { PgPasswordResetRepository } from "./modules/auth/password-reset.pg-repo
 import { PgRememberedLoginRepository } from "./modules/auth/remembered-login.pg-repository.js";
 import { RememberedLoginService } from "./modules/auth/remembered-login.service.js";
 import { PasswordResetService } from "./modules/auth/password-reset.service.js";
+import { PgBanRepository } from "./modules/bans/ban.pg-repository.js";
+import { BanService } from "./modules/bans/ban.service.js";
 import type { Mailer } from "./shared/mail/mailer.js";
 import { PgPlayerRepository } from "./modules/players/player.pg-repository.js";
 import { PlayerService } from "./modules/players/player.service.js";
@@ -70,6 +72,7 @@ export interface AppServices {
   auth: AuthService;
   resets: PasswordResetService;
   remembered: RememberedLoginService;
+  bans: BanService;
   players: PlayerService;
   gameState: GameStateService;
   stages: StageService;
@@ -135,6 +138,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     auth,
     remembered: new RememberedLoginService(new PgRememberedLoginRepository(db), auth),
     resets: new PasswordResetService(users, new PgPasswordResetRepository(db), hasher, mailer, uow),
+    bans: new BanService(new PgBanRepository(db), auth),
     players,
     gameState: new GameStateService(gameStates, players),
     stages,

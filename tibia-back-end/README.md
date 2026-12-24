@@ -130,6 +130,9 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
 | POST | /auth/resume | não | troca o código do aparelho por um login novo (`token`) |
 | POST | /auth/forget | não | esquece o aparelho (`token`), ao sair da conta |
 | GET | /auth/me | sim | dados da sessão |
+| GET | /gm/bans | sim, GM | contas banidas, até quando e por quê (sem o IP) |
+| POST | /gm/bans | sim, GM | bane a conta de um personagem (`character`, `days`, `reason`) e, com `closeAddress`, o IP dela |
+| DELETE | /gm/bans/:userId | sim, GM | libera a conta e o IP |
 | GET | /players | sim | personagens da conta, o máximo que ela pode ter (`limit`) e o nível que abre cada coisa (`unlocks`) |
 | POST | /players | sim | cria personagem com bolsa e equipamento vazios |
 | GET | /players/:id | sim | um personagem |
@@ -198,6 +201,21 @@ Os personagens dessa conta jogam no nível máximo (400), com todas as fases e n
 abertos, não perdem vida e batem 10 vezes mais forte. Esse nível é emprestado: a linha em
 `home_player` guarda o nível real, que não sobe nos testes. Regras em
 `src/modules/players/gm.ts`.
+
+## Banimentos
+
+O GM bane pelo jogo, em Opções > Banimentos (GM), pelo nome do personagem. O servidor confere
+se quem pede é GM. Regras em `src/modules/bans/ban.service.ts`:
+
+- a conta inteira fica fora até a data (`ban_until`) e quem está online cai na hora;
+- com "Banir também o IP", a rede de onde a conta jogou por último também fecha, por no máximo
+  30 dias: a operadora de celular divide o mesmo IP entre muita gente e depois o passa a outro;
+- em IPv6 vale o bloco /64, que é o que uma casa ou um celular recebe;
+- não dá para banir um GM nem fechar o IP de onde o próprio GM está jogando;
+- quem já está online no mesmo IP sai em até um minuto.
+
+Se um GM ficar preso do lado de fora, libere pelo Neon:
+`update home_customuser set ban_address = null, ban_address_until = null;`
 
 ## Mundo online (/ws)
 
@@ -315,6 +333,8 @@ que se roda à mão.
 | 050 | caça offline: a coluna `stage_key` em `home_idle_training` diz em qual fase o personagem caça |
 | 051 | elementos: `protecao_elementos` em `home_item` diz de que cada peça protege, e as bugigangas ganham lugar em `home_equipment` (`trinket_id`) |
 | 052 | elemento das armas: preenche `dano_elemental` em `home_item` nas 50 armas e munições elementais |
+| 053 | menos tipos de monstro por fase: muda só as quantidades em `home_locationmonster` |
+| 054 | banimento por IP: `last_address`, `ban_address` e `ban_address_until` em `home_customuser` |
 
 ### Render com o Blueprint (recomendado)
 

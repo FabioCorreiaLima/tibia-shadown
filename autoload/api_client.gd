@@ -416,6 +416,7 @@ var market_rules := {"maxListings": 10, "minPrice": 2, "maxPrice": 1000000, "max
 var _guild_api := GuildApi.new(self)
 var _ranking_api := RankingApi.new(self)
 var _feedback_api := FeedbackApi.new(self)
+var _bans_api := BansApi.new(self)
 var _market_api := MarketApi.new(self)
 
 
@@ -459,6 +460,19 @@ func ranking(bracket: String = "todos", page_size: int = 30) -> Dictionary:
 ## Sends what the player wrote about the game ("suggestion", "bug" or "praise").
 func send_feedback(kind: String, message: String) -> Dictionary:
 	return await _feedback_api.send_feedback(kind, message)
+
+
+## Who is banned, for a GM: {items: [{userId, characters, until, reason, addressUntil}]}.
+func bans() -> Dictionary:
+	return await _bans_api.bans()
+
+
+func ban(character: String, days: int, reason: String, close_address: bool) -> Dictionary:
+	return await _bans_api.ban(character, days, reason, close_address)
+
+
+func lift_ban(user_id: int) -> Dictionary:
+	return await _bans_api.lift_ban(user_id)
 
 
 ## The account's loyalty: days played, level, title and stage experience bonus.
