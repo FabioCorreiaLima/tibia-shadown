@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildTestApp } from "./helpers.js";
 import { InMemoryContentRepository } from "../src/modules/content/content.memory-repository.js";
-import { IDLE_TRAINING_RULES, idleExperience, idleKills } from "../src/modules/idle-training/idle-training.service.js";
+import { bestRarityAt, gainsOf, paceOf } from "../src/modules/idle-training/idle-training.service.js";
 
 let app: FastifyInstance;
 afterEach(async () => app?.close());
@@ -10,11 +10,32 @@ afterEach(async () => app?.close());
 const auth = (token: string) => ({ authorization: `Bearer ${token}` });
 const HOUR = 3_600_000;
 
+function swords() {
+  const sword = { name: "x", type: "sword", slot: "weapon", rarity: "common", level: 1, vocations: [], price: 1, sell: 1, desc: "", attack: 8, durability: 40 };
+  return new InMemoryContentRepository({ version: 1, items: [["sword_short", sword as never]], merchants: [] });
+}
+
 describe("idle training", () => {
   it("pays by the hour, nothing before the minimum and no more after the cap", () => {
-    expect(idleExperience(5 * 60_000)).toBe(0);
-    expect(idleExperience(HOUR)).toBe(IDLE_TRAINING_RULES.experiencePerHour);
-    expect(idleExperience(30 * HOUR)).toBe(IDLE_TRAINING_RULES.experiencePerHour * IDLE_TRAINING_RULES.maxHours);
+    const training = (ms: number) => gainsOf(ms, paceOf(null));
+    expect(training(5 * 60_000)).toEqual({ experience: 0, gold: 0, kills: 0 });
+    expect(training(HOUR).experience).toBe(6);
+    expect(training(30 * HOUR)).toEqual({ experience: 72, gold: 0, kills: 0 });
+  });
+
+  it("pays more in the harder stages, for eight hours", () => {
+    const night = (level: number) => gainsOf(30 * HOUR, paceOf(level));
+    expect(night(1)).toEqual({ experience: 36, gold: 82, kills: 80 });
+    expect(night(60)).toEqual({ experience: 90, gold: 200, kills: 80 });
+    expect(night(130)).toEqual({ experience: 153, gold: 340, kills: 80 });
+  });
+
+  it("keeps the best pieces for the higher stages", async () => {
+    expect([1, 19, 20, 50, 99, 100, 130].map(bestRarityAt)).toEqual(["uncommon", "uncommon", "rare", "epic", "epic", "legendary", "legendary"]);
+    const built = await buildTestApp({ lootRoll: (max) => max - 1, content: swords() });
+    ({ app } = built);
+    const best = async (rarity?: "rare") => (await built.playerItems.rollLoot({ id: "x", levelRequired: 1 }, 0, rarity)).drops[0]!.quality!.rarity;
+    expect([await best("rare"), await best()]).toEqual(["rare", "legendary"]);
   });
 
   it("trains, blocks hunting meanwhile and gives the experience once", async () => {
@@ -51,9 +72,7 @@ describe("idle training", () => {
 
   async function hunter(name: string) {
     let now = 7_000_000;
-    const sword = { name: "x", type: "sword", slot: "weapon", rarity: "common", level: 1, vocations: [], price: 1, sell: 1, desc: "", attack: 8, durability: 40 };
-    const content = new InMemoryContentRepository({ version: 1, items: [["sword_short", sword as never]], merchants: [] });
-    const built = await buildTestApp({ clock: () => now, lootRoll: () => 0, content });
+    const built = await buildTestApp({ clock: () => now, lootRoll: () => 0, content: swords() });
     ({ app } = built);
     const reg = await app.inject({
       method: "POST", url: "/auth/register",
@@ -74,10 +93,10 @@ describe("idle training", () => {
     expect(started.json()).toMatchObject({ training: true, stageId: "dark_forest", stamina: { current: 25 } });
 
     pass(3 * HOUR);
-    expect((await call("GET", "/training")).json()).toMatchObject({ experienceReady: 14, goldReady: 30 });
+    expect((await call("GET", "/training")).json()).toMatchObject({ experienceReady: 13, goldReady: 30 });
     const claim = (await call("POST", "/training/claim")).json();
     // The lowest roll drops an item every 12 monsters: two in thirty.
-    expect(claim).toMatchObject({ stageId: "dark_forest", kills: 30, experience: { gained: 14 }, gold: { gained: 30, balance: goldBefore + 30 } });
+    expect(claim).toMatchObject({ stageId: "dark_forest", kills: 30, experience: { gained: 13 }, gold: { gained: 30, balance: goldBefore + 30 } });
     expect(claim.loot).toHaveLength(2);
     expect(claim.gear.wear).toEqual([{ itemKey: "sword_short", usesLeft: 39 }]);
     expect((await call("POST", "/training/claim")).statusCode).toBe(409);
@@ -103,11 +122,5 @@ describe("idle training", () => {
     expect(early).toMatchObject({ kills: 0, experience: { gained: 0 } });
     expect(early.gear).toBeUndefined();
     expect((await call("POST", "/training/start")).json()).toMatchObject({ training: true, stageId: null });
-  });
-
-  it("counts the monsters by the hour up to the cap", () => {
-    expect(idleKills(9 * 60_000)).toBe(0);
-    expect(idleKills(HOUR)).toBe(IDLE_TRAINING_RULES.killsPerHour);
-    expect(idleKills(40 * HOUR)).toBe(IDLE_TRAINING_RULES.killsPerHour * IDLE_TRAINING_RULES.maxHours);
   });
 });

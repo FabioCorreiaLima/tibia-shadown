@@ -1,10 +1,11 @@
 import type { UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
 import { GOLD_RULES, type GoldService } from "../gold/gold.service.js";
+import type { Rarity } from "../inventory/item-quality.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { PlayerService } from "../players/player.service.js";
-import { EXPERIENCE_RULES, runExperience } from "../stages/run-experience.js";
-import type { StageRepository } from "../stages/stage.repository.js";
+import { EXPERIENCE_RULES } from "../stages/run-experience.js";
+import type { Stage, StageRepository } from "../stages/stage.repository.js";
 import type { StageService } from "../stages/stage.service.js";
 import type { StaminaService } from "../stamina/stamina.service.js";
 import type { WearService } from "../wear/wear.service.js";
@@ -13,32 +14,63 @@ import type { IdleTrainingRepository, OfflineSession } from "./idle-training.rep
 /**
  * Offline time: the character leaves the town to train at the camp or to hunt
  * in a stage and earns by the hour, with the game open or closed. Training pays
- * experience only; hunting pays less of it, plus gold and what the monsters of
- * the stage drop. Both are much slower than playing, stop counting after a
+ * experience only; hunting also pays gold and what the monsters drop, more in
+ * the harder stages. Both are much slower than playing, stop counting after a
  * while and keep the character away from everything else until they end.
  */
 export const IDLE_TRAINING_RULES = {
-  experiencePerHour: 6,
-  /** Twelve hours of this are about one hunt played by hand, without its boss. */
-  killsPerHour: 10,
-  experiencePerKill: EXPERIENCE_RULES.experiencePerKill,
-  goldPerKill: GOLD_RULES.perKill,
-  maxHours: 12,
   /** Ending sooner than this gives nothing. */
   minMinutes: 10,
+  training: { experiencePerHour: 6, maxHours: 12 },
+  hunt: {
+    maxHours: 8,
+    killsPerHour: 10,
+    experiencePerKill: EXPERIENCE_RULES.experiencePerKill,
+    goldPerKill: GOLD_RULES.perKill,
+    /** A stage pays its first share once more for every this many levels it asks for. */
+    levelsPerShare: 40,
+    /** The best rarity a piece can have, by the level of the stage. */
+    bestRarity: [[1, "uncommon"], [20, "rare"], [50, "epic"], [100, "legendary"]] satisfies readonly (readonly [number, Rarity])[],
+  },
 } as const;
 
-/** Whole units earned at this pace: nothing before the minimum, no more after the cap. */
-function earned(elapsedMs: number, perHour: number): number {
-  const seconds = Math.max(0, Math.floor(elapsedMs / 1000));
-  if (seconds < IDLE_TRAINING_RULES.minMinutes * 60) return 0;
-  const counted = Math.min(seconds, IDLE_TRAINING_RULES.maxHours * 3600);
-  return Math.floor((counted / 3600) * perHour);
+/** What an hour pays and how long it counts. The game counts on with these numbers. */
+export interface OfflinePace {
+  experiencePerHour: number;
+  goldPerHour: number;
+  killsPerHour: number;
+  maxHours: number;
+  minMinutes: number;
 }
 
-export const idleExperience = (elapsedMs: number) => earned(elapsedMs, IDLE_TRAINING_RULES.experiencePerHour);
-export const idleKills = (elapsedMs: number) => earned(elapsedMs, IDLE_TRAINING_RULES.killsPerHour);
-const huntExperience = (kills: number) => runExperience(kills, 0, 0);
+/** The pace of a hunt in a stage of this level or, with null, of the training. */
+export function paceOf(stageLevel: number | null): OfflinePace {
+  const { training, hunt, minMinutes } = IDLE_TRAINING_RULES;
+  if (stageLevel === null) return { ...training, goldPerHour: 0, killsPerHour: 0, minMinutes };
+  const share = 1 + stageLevel / hunt.levelsPerShare;
+  return {
+    experiencePerHour: hunt.killsPerHour * hunt.experiencePerKill * share,
+    goldPerHour: hunt.killsPerHour * hunt.goldPerKill * share,
+    killsPerHour: hunt.killsPerHour,
+    maxHours: hunt.maxHours,
+    minMinutes,
+  };
+}
+
+/** What this long away earned: nothing before the minimum, no more after the cap. */
+export function gainsOf(elapsedMs: number, pace: OfflinePace) {
+  const seconds = Math.min(Math.max(0, Math.floor(elapsedMs / 1000)), pace.maxHours * 3600);
+  const hours = seconds < pace.minMinutes * 60 ? 0 : seconds / 3600;
+  return {
+    experience: Math.floor(hours * pace.experiencePerHour),
+    gold: Math.floor(hours * pace.goldPerHour),
+    kills: Math.floor(hours * pace.killsPerHour),
+  };
+}
+
+export function bestRarityAt(stageLevel: number): Rarity {
+  return IDLE_TRAINING_RULES.hunt.bestRarity.findLast(([from]) => from <= Math.max(1, stageLevel))![1];
+}
 
 export interface IdleTrainingDeps {
   sessions: IdleTrainingRepository;
@@ -88,7 +120,7 @@ export class IdleTrainingService {
       return this.deps.stamina.spend(accountId, playerId, stageId === null ? "training" : "stage");
     });
     this.onChange(playerId, true);
-    return { ...this.describe(session), stamina };
+    return { ...(await this.describe(session)), stamina };
   }
 
   /** Ends the session and gives what it earned. */
@@ -100,46 +132,48 @@ export class IdleTrainingService {
       const session = await sessions.finish(playerId);
       if (!session) throw new AppError("This character is not training", 409, "TRAINING_NOT_ACTIVE");
       const elapsedMs = this.now() - session.startedAt.getTime();
+      const stage = await this.stageOf(session);
+      const gains = gainsOf(elapsedMs, paceOf(stage?.levelRequired ?? null));
       return {
         stageId: session.stageId,
         elapsedSeconds: Math.max(0, Math.floor(elapsedMs / 1000)),
-        ...(session.stageId === null
-          ? { experience: await players.grantExperience(playerId, idleExperience(elapsedMs)) }
-          : await this.payHunt(playerId, session.stageId, session.startedAt, idleKills(elapsedMs))),
+        kills: gains.kills,
+        experience: await players.grantExperience(playerId, gains.experience),
+        ...(stage && gains.kills > 0 && (await this.payHunt(playerId, stage, session.startedAt, gains))),
       };
     });
     this.onChange(playerId, false);
     return paid;
   }
 
-  /** Pays the monsters of the hunt as a stage does, without the boss, the day's bonuses or a place in the ranking. */
-  private async payHunt(playerId: number, stageId: string, startedAt: Date, kills: number) {
-    const { players, stages, gold, items, wear } = this.deps;
-    const experience = await players.grantExperience(playerId, huntExperience(kills));
-    if (kills === 0) return { kills, experience };
-    const stage = (await stages.list()).find((s) => s.id === stageId);
-    const plan = stage ? await items.rollLoot(stage) : { drops: [], boss: [] };
+  /** The gold and the drops of a hunt. No boss, no bonus of the day and no place in the ranking. */
+  private async payHunt(playerId: number, stage: Stage, startedAt: Date, { gold, kills }: { gold: number; kills: number }) {
+    const plan = await this.deps.items.rollLoot(stage, 0, bestRarityAt(stage.levelRequired));
     return {
-      kills,
-      experience,
-      gold: await gold.rewardRun(playerId, `offline-${startedAt.getTime()}`, kills, 0),
-      ...(await items.grantLoot(playerId, plan, kills, false)),
-      gear: await wear.spendUse(playerId),
+      gold: { gained: gold, balance: await this.deps.gold.grant(playerId, gold, "stage_run", `offline:${startedAt.getTime()}`) },
+      ...(await this.deps.items.grantLoot(playerId, plan, kills, false)),
+      gear: await this.deps.wear.spendUse(playerId),
     };
   }
 
-  private describe(session: OfflineSession | null) {
+  /** The stage of the hunt; null while training. */
+  private async stageOf(session: OfflineSession | null): Promise<Stage | null> {
+    if (!session || session.stageId === null) return null;
+    return (await this.deps.stages.list()).find((s) => s.id === session.stageId) ?? null;
+  }
+
+  private async describe(session: OfflineSession | null) {
     const elapsedMs = session ? this.now() - session.startedAt.getTime() : 0;
-    const stageId = session?.stageId ?? null;
-    const kills = stageId === null ? 0 : idleKills(elapsedMs);
+    const pace = paceOf((await this.stageOf(session))?.levelRequired ?? null);
+    const { experience, gold } = gainsOf(elapsedMs, pace);
     return {
-      rules: IDLE_TRAINING_RULES,
+      rules: pace,
       training: session !== null,
-      stageId,
+      stageId: session?.stageId ?? null,
       startedAt: session?.startedAt.toISOString() ?? null,
       elapsedSeconds: Math.max(0, Math.floor(elapsedMs / 1000)),
-      experienceReady: stageId === null ? idleExperience(elapsedMs) : huntExperience(kills),
-      goldReady: kills * GOLD_RULES.perKill,
+      experienceReady: experience,
+      goldReady: gold,
     };
   }
 }

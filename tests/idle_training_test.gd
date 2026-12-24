@@ -26,9 +26,10 @@ func _frames(n: int) -> void:
 func _run() -> void:
 	await process_frame
 	var api: Node = root.get_node("ApiClient")
-	var rules := {"experiencePerHour": 6, "killsPerHour": 10, "experiencePerKill": 0.45, "goldPerKill": 1, "maxHours": 12, "minMinutes": 10}
+	var training := {"experiencePerHour": 6, "goldPerHour": 0, "maxHours": 12, "minMinutes": 10}
+	var hunting := {"experiencePerHour": 9.0, "goldPerHour": 20.0, "maxHours": 8, "minMinutes": 10}
 	var away := func(seconds: int, stage: Variant = null) -> void:
-		api.set_idle_training({"training": true, "stageId": stage, "elapsedSeconds": seconds, "rules": rules})
+		api.set_idle_training({"training": true, "stageId": stage, "elapsedSeconds": seconds, "rules": training if stage == null else hunting})
 	away.call(5 * 60)
 	_check(api.offline_gains() == {"experience": 0, "gold": 0}, "nothing before 10 minutes")
 	away.call(2 * 3600)
@@ -36,7 +37,7 @@ func _run() -> void:
 	away.call(40 * 3600)
 	_check(api.offline_gains()["experience"] == 72 and api.offline_seconds() == 12 * 3600, "capped at 12 hours")
 	away.call(40 * 3600, "dark_forest")
-	_check(api.offline_gains() == {"experience": 54, "gold": 120}, "a hunt pays gold too: %s" % api.offline_gains())
+	_check(api.offline_gains() == {"experience": 72, "gold": 160} and api.offline_seconds() == 8 * 3600, "a hunt pays gold too, for 8 hours: %s" % api.offline_gains())
 	api.set_idle_training({})
 
 	# Nobody answers there: the real server would refuse this login in the middle of the test.

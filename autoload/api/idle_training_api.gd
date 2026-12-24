@@ -73,23 +73,17 @@ func offline_seconds() -> float:
 	return minf(seconds, rule("maxHours") * 3600.0)
 
 
-## {experience, gold} earned by now, with the server's rules. The server still
-## decides what is paid, and which items the monsters left.
+## {experience, gold} earned by now, with the pace the server gave. The server
+## still decides what is paid, and which items the monsters left.
 func offline_gains() -> Dictionary:
 	var seconds := offline_seconds()
-	if seconds < rule("minMinutes") * 60.0:
-		return {"experience": 0, "gold": 0}
-	var hours := seconds / 3600.0
-	if offline_stage().is_empty():
-		return {"experience": floori(hours * rule("experiencePerHour")), "gold": 0}
-	var kills := floori(hours * rule("killsPerHour"))
-	return {"experience": roundi(kills * rule("experiencePerKill")), "gold": roundi(kills * rule("goldPerKill"))}
+	var hours := seconds / 3600.0 if seconds >= rule("minMinutes") * 60.0 else 0.0
+	return {"experience": floori(hours * rule("experiencePerHour")), "gold": floori(hours * rule("goldPerHour"))}
 
 
-## One of the server's rules; the values here serve until it answers.
+## One number of the server's pace: experiencePerHour, goldPerHour, maxHours or minMinutes.
 func rule(key: String) -> float:
-	const UNTIL_ANSWER := {"experiencePerHour": 6, "killsPerHour": 10, "experiencePerKill": 0.45, "goldPerKill": 1, "maxHours": 12, "minMinutes": 10}
-	return float(_rules().get(key, UNTIL_ANSWER[key]))
+	return float(_rules().get(key, 0))
 
 
 func _rules() -> Dictionary:

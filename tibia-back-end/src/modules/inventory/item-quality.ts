@@ -52,10 +52,10 @@ export function canHaveQuality(item: ContentItem | undefined): boolean {
   return !!item && item.slot !== "" && item.slot !== "ammo" && ((item.attack ?? 0) > 0 || (item.defense ?? 0) > 0 || (item.armor ?? 0) > 0);
 }
 
-/** The quality of a piece that just dropped; undefined for a common one. */
-export function rollQuality(item: ContentItem | undefined, luck: number, roll: Roll): Quality | undefined {
+/** The quality of a piece that just dropped, never above `best`; undefined for a common one. */
+export function rollQuality(item: ContentItem | undefined, luck: number, roll: Roll, best: Rarity = "legendary"): Quality | undefined {
   if (!canHaveQuality(item)) return undefined;
-  const weights = weightsOf(luck);
+  const weights = weightsOf(luck).slice(0, RARITIES.indexOf(best) + 1);
   const rank = indexAt(weights, roll(weights.reduce((sum, w) => sum + w, 0)));
   return qualityOf(item!, RARITIES[rank]!, roll);
 }

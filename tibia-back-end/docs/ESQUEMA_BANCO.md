@@ -699,8 +699,8 @@ family varchar(32)!, game_order smallint!, name varchar(60)!, description text!,
 
 ### home_idle_training
 O que cada personagem faz offline: `stage_key` vazio é treino (6 de experiência
-por hora), preenchido é caça na fase com esse `game_key` (10 monstros por hora:
-experiência, ouro e itens). Conta no máximo 12 horas, nada antes de 10 minutos.
+por hora, até 12 horas), preenchido é caça na fase com esse `game_key` (experiência
+e ouro conforme o nível dela e itens, até 8 horas). Nada antes de 10 minutos.
 Uma linha por personagem, então ninguém treina e caça junto; enquanto ela existe,
 ele some da cidade e não entra em fases. Migrações 016 e 050. API: idle-training.
 - PK(player_id); player_id -> home_player (cascade)
