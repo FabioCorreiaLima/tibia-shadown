@@ -4,26 +4,34 @@ import type { ContentItem } from "../src/modules/content/content.repository.js";
 import { InMemoryContentRepository } from "../src/modules/content/content.memory-repository.js";
 import { blockedBy, simulateDuel, type DuelStats } from "../src/modules/duels/duel.service.js";
 import { usesAmmo } from "../src/modules/inventory/bag.js";
+import { protectionOf, skillOf, weaponElement } from "../src/modules/inventory/gear-effects.js";
 import { buildTestApp } from "./helpers.js";
 
 const { items } = JSON.parse(readFileSync(new URL("../../items/data/items.json", import.meta.url), "utf8")) as { items: Record<string, ContentItem> };
 const VOCATIONS = ["knight", "paladin", "sorcerer", "druid"];
-const SLOTS = ["weapon", "shield", "head", "body", "legs", "boots", "amulet", "ring"];
+const SLOTS = ["weapon", "shield", "head", "body", "legs", "boots", "amulet", "ring", "trinket"];
 
 /** The strongest a character of this level gets from the items alone. */
 function best(vocation: string, level: number): DuelStats {
   const wearable = Object.entries(items).filter(([, i]) => (i.level || 1) <= level && (!i.vocations?.length || i.vocations.includes(vocation)));
   const arrow = Math.max(0, ...wearable.filter(([, i]) => i.slot === "ammo").map(([, i]) => i.attack ?? 0));
-  const stats: DuelStats = { playerId: 1, name: vocation, level, vocation, health: 150 + (level - 1) * 10, attack: 10 + level * 2, defense: 5 + level };
+  const stats: DuelStats = { playerId: 1, name: vocation, level, vocation, health: 150 + (level - 1) * 10, attack: 10 + level * 2, defense: 5 + level, element: "physical", protects: {} };
+  const worn: Record<string, string> = {};
+  if (arrow) worn.ammo = wearable.find(([, i]) => i.slot === "ammo" && i.attack === arrow)![0];
   for (const slot of SLOTS) {
-    const pieces = wearable.filter(([, i]) => i.slot === slot).map(([id, i]) => ({
+    const pieces = wearable.filter(([, i]) => i.slot === slot).map(([id, i]) => ({ id,
       attack: (i.attack ?? 0) + (usesAmmo(id) ? arrow : 0), defense: (i.defense ?? 0) + (i.armor ?? 0),
     }));
     const by = slot === "weapon" ? "attack" as const : "defense" as const;
     const piece = pieces.sort((a, b) => b[by] - a[by])[0];
     stats.attack += piece?.attack ?? 0;
     stats.defense += piece?.defense ?? 0;
+    if (!piece) continue;
+    stats.attack += skillOf(items[piece.id]!);
+    worn[slot] = piece.id;
   }
+  stats.element = weaponElement(worn, items);
+  stats.protects = protectionOf(worn, items);
   return stats;
 }
 

@@ -37,6 +37,7 @@ func _run() -> void:
 	_check_gear()
 	_check_items()
 	_check_balance()
+	_check_weapon()
 	await _check_blow()
 	for failure in _failures:
 		printerr("ELEMENTS_TEST_FAILED: ", failure)
@@ -73,11 +74,43 @@ func _check_gear() -> void:
 	_check(is_equal_approx(inventory.resistances()[FIRE], inventory.MAX_RESISTANCE), "never more than the limit: %s" % inventory.resistances())
 
 
+## The basic attack has the element of the weapon, or of the arrow, and the skill adds damage.
+func _check_weapon() -> void:
+	var inventory: Node = root.get_node("PlayerInventory")
+	inventory.equipment = {}
+	var plain: float = inventory.combat_bonuses()["damage_multiplier"]
+	_check(inventory.weapon_element() == DamageCalculator.Element.PHYSICAL, "bare hands are physical")
+	inventory.equipment = {"weapon": "machado_de_fogo", "trinket": "tocha_acesa"}
+	_check(inventory.weapon_element() == FIRE, "the fire axe burns")
+	var axe: float = float(ItemDatabase.get_item("machado_de_fogo")["attack"]) * 0.02
+	_check(is_equal_approx(inventory.combat_bonuses()["damage_multiplier"], plain + axe + 0.01), "each skill point is 1% more damage")
+	_check(ItemDatabase.skill("tocha_acesa") == 1 and ItemDatabase.skill("faca") == 0, "the skill of a piece")
+	root.get_node("ClassManager").set_class("paladin")
+	root.get_node("SaveManager").set_class_stat("paladin", "level", 400)
+	inventory.equipment = {"weapon": "arco_basico", "ammo": "flecha_congelada"}
+	_check(inventory.weapon_element() == ICE, "the arrow gives the element of the bow")
+	root.get_node("ClassManager").set_class("knight")
+	var enemy := EnemyBase.new()
+	enemy.nature = &"fire"
+	var health := HealthComponent.new()
+	health.name = "HealthComponent"
+	health.max_health = 100.0
+	enemy.add_child(health)
+	health.set_parent_entity(enemy)
+	health.current_health = 100.0
+	HealthComponent.hit(enemy, 10.0, FIRE)
+	_check(is_equal_approx(health.current_health, 91.5), "a fire monster resists the fire axe: %s" % health.current_health)
+	HealthComponent.hit(enemy, 10.0, ICE)
+	_check(is_equal_approx(health.current_health, 80.0), "and suffers with ice: %s" % health.current_health)
+	enemy.free()
+
+
 func _check_items() -> void:
 	var trinkets := {}
 	for id in ItemDatabase.all_ids():
 		var item := ItemDatabase.get_item(id)
 		_check(item.has("protection") == item.has("protects"), "%s says the element of its protection" % id)
+		_check(not item.has("element") or Elements.KEYS.has(item["element"]), "%s has a known element" % id)
 		for key: String in item.get("protects", {}):
 			_check(Elements.KEYS.has(key), "%s: %s is an element" % [id, key])
 			if item["type"] == "trinket":

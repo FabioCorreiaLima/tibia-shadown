@@ -16,6 +16,7 @@ func _on_area_entered(area: Area2D) -> void:
 	var hitbox := area as HitboxComponent
 	if hitbox == null or health_component == null:
 		return
-	health_component.damage(hitbox.damage)
-	FloatingText.show_damage(get_tree(), global_position + Vector2.UP * 16, hitbox.damage)
+	var amount := health_component.resist(hitbox.damage, hitbox.element)
+	health_component.damage(amount)
+	FloatingText.show_damage(get_tree(), global_position + Vector2.UP * 16, amount)
 	hit.emit()

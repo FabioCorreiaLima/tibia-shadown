@@ -4,6 +4,8 @@ class_name Elements
 ## How the server writes each one (home_spells.effect, home_item.protecao_elementos).
 const KEYS: Array[String] = ["physical", "fire", "energy", "ice", "earth", "holy", "death"]
 const NAMES: Array[String] = ["Físico", "Fogo", "Energia", "Gelo", "Terra", "Luz", "Morte"]
+## What an arrow with the element looks like.
+const COLORS: Array[Color] = [Color.WHITE, Color("#FF9A5C"), Color("#FFE66B"), Color("#8FD8FF"), Color("#9BE070"), Color("#FFF3A8"), Color("#C58BFF")]
 
 
 ## "Fogo 5%, Gelo -3%", from what the server sends: {"fire": 5, "ice": -3}.

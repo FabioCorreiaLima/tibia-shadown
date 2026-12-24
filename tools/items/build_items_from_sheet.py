@@ -43,6 +43,9 @@ SLOT = dict(old.SLOT, trinket="trinket", material="")
 # The element of each number of "protections", which the sheet doesn't say.
 with open(os.path.join(ROOT, "data", "items", "protection_elements.json"), encoding="utf-8") as f:
     PROTECTS = json.load(f)
+# The element of the weapons whose damage type the sheet leaves empty.
+with open(os.path.join(ROOT, "data", "items", "weapon_elements.json"), encoding="utf-8") as f:
+    WEAPON_ELEMENTS = json.load(f)
 VOCATIONS = {"KNIGHT": "knight", "PALADIN": "paladin", "SORCERER": "sorcerer", "DRUID": "druid"}
 # The stages by their look. Each new material drops in one stage of its
 # element, in turn, so a won hunt brings one or two kinds, not a bag full.
@@ -210,11 +213,63 @@ def icon(kind, name, level, sheet_slot):
     if kind == "backpack":
         return art.backpack()
     if kind == "trinket":
-        return art.amulet(pal)
+        return TRINKETS[name]()
     # Materials: a raw crystal of the colour of their element.
     by_element = {"fire": "orange", "ice": "ice", "energy": "purple", "earth": "green",
                   "holy": "gold", "death": "purple", "physical": "bronze"}
     return crystal(P[by_element[element_of(name)]], len(name) % 3)
+
+
+def drawn(*shapes):
+    """A trinket drawn by hand: (method of ImageDraw, points, colour) one over the other."""
+    from PIL import ImageDraw
+    img = art.new()
+    d = ImageDraw.Draw(img)
+    for method, points, colour in shapes:
+        getattr(d, method)(points, **({"fill": colour} if method != "arc" else {"start": 0, "end": 360, "fill": colour}))
+    return art.outline(img)
+
+
+WOOD, WOOD_DARK = (138, 90, 48, 255), (92, 56, 28, 255)
+BONE, BONE_DARK = (232, 222, 196, 255), (176, 160, 128, 255)
+GOLD, GOLD_LIGHT, GOLD_DARK = (222, 170, 52, 255), (255, 226, 120, 255), (160, 108, 28, 255)
+TRINKETS = {
+    "Tocha Acesa": lambda: drawn(
+        ("polygon", [(13, 15), (19, 15), (17, 29), (15, 29)], WOOD), ("line", [(17, 16), (16, 28)], WOOD_DARK),
+        ("rectangle", [12, 14, 20, 17], (110, 112, 124, 255)), ("line", [(12, 14), (20, 14)], (168, 172, 186, 255)),
+        ("polygon", [(11, 13), (9, 8), (12, 9), (15, 1), (18, 6), (21, 4), (22, 9), (20, 13)], (226, 72, 36, 255)),
+        ("polygon", [(13, 13), (12, 10), (15, 5), (17, 9), (19, 8), (19, 13)], (255, 160, 48, 255)),
+        ("polygon", [(14, 13), (15, 9), (17, 13)], (255, 240, 150, 255))),
+    "Espelho Lunar": lambda: drawn(
+        ("rectangle", [14, 20, 17, 29], GOLD), ("line", [(17, 20), (17, 29)], GOLD_DARK), ("rectangle", [13, 28, 18, 29], GOLD_DARK),
+        ("ellipse", [6, 2, 25, 21], GOLD), ("ellipse", [8, 4, 23, 19], (58, 78, 142, 255)),
+        ("ellipse", [10, 5, 20, 17], (238, 240, 255, 255)), ("ellipse", [14, 4, 23, 15], (58, 78, 142, 255)),
+        ("point", [(20, 13), (18, 7), (21, 9)], (255, 255, 255, 255)), ("line", [(9, 3), (13, 2)], GOLD_LIGHT)),
+    "Ocarina Escaravelho": lambda: drawn(
+        ("rectangle", [14, 2, 18, 8], (42, 128, 96, 255)), ("line", [(7, 13), (3, 10)], GOLD), ("line", [(25, 13), (29, 10)], GOLD),
+        ("line", [(6, 19), (2, 20)], GOLD), ("line", [(26, 19), (30, 20)], GOLD), ("line", [(8, 25), (5, 28)], GOLD), ("line", [(24, 25), (27, 28)], GOLD),
+        ("ellipse", [6, 6, 26, 29], (42, 128, 96, 255)), ("ellipse", [8, 7, 20, 22], (72, 180, 130, 255)),
+        ("rectangle", [7, 13, 25, 14], GOLD), ("line", [(16, 14), (16, 28)], (22, 76, 58, 255)),
+        ("rectangle", [11, 17, 12, 18], (14, 40, 34, 255)), ("rectangle", [20, 17, 21, 18], (14, 40, 34, 255)),
+        ("rectangle", [12, 22, 13, 23], (14, 40, 34, 255)), ("rectangle", [19, 22, 20, 23], (14, 40, 34, 255))),
+    "Trompa de Concha": lambda: drawn(
+        ("polygon", [(3, 5), (8, 6), (22, 8), (28, 15), (27, 24), (20, 28), (13, 24)], (240, 214, 190, 255)),
+        ("polygon", [(17, 14), (27, 15), (26, 24), (20, 27), (15, 22)], (226, 130, 134, 255)),
+        ("polygon", [(20, 17), (25, 17), (24, 23), (20, 24)], (150, 62, 84, 255)),
+        ("line", [(7, 6), (8, 12)], (190, 148, 124, 255)), ("line", [(11, 7), (11, 18)], (190, 148, 124, 255)),
+        ("line", [(16, 8), (14, 20)], (190, 148, 124, 255)), ("line", [(5, 6), (20, 9)], (255, 244, 228, 255)),
+        ("rectangle", [2, 4, 4, 6], GOLD)),
+    "Violino Ósseo": lambda: drawn(
+        ("rectangle", [15, 2, 17, 13], BONE_DARK), ("rectangle", [13, 2, 19, 4], BONE),
+        ("ellipse", [10, 11, 22, 20], BONE), ("ellipse", [8, 18, 24, 30], BONE), ("rectangle", [12, 17, 20, 20], BONE),
+        ("arc", [9, 19, 23, 29], BONE_DARK), ("rectangle", [12, 19, 13, 23], (60, 36, 78, 255)), ("rectangle", [19, 19, 20, 23], (60, 36, 78, 255)),
+        ("line", [(15, 4), (15, 26)], (110, 70, 140, 255)), ("line", [(17, 4), (17, 26)], (110, 70, 140, 255)),
+        ("rectangle", [13, 25, 19, 26], WOOD_DARK), ("line", [(26, 4), (28, 28)], WOOD), ("line", [(25, 4), (27, 28)], BONE)),
+    "Capturador de Sol": lambda: drawn(
+        ("line", [(16, 1), (16, 31)], GOLD), ("line", [(1, 16), (31, 16)], GOLD), ("line", [(5, 5), (27, 27)], GOLD_DARK), ("line", [(27, 5), (5, 27)], GOLD_DARK),
+        ("ellipse", [6, 6, 26, 26], GOLD), ("ellipse", [8, 8, 24, 24], (128, 60, 24, 255)),
+        ("ellipse", [10, 10, 22, 22], (255, 150, 44, 255)), ("ellipse", [11, 11, 19, 19], (255, 218, 96, 255)), ("ellipse", [12, 12, 15, 15], (255, 252, 220, 255))),
+}
 
 
 def crystal(pal, variant=0):
@@ -255,6 +310,8 @@ def convert(row, key):
     attack, defense, distance = num(row["attack"]), num(row["defense"]), num(row["distance"])
     if attack is not None:
         entry["attack"] = attack
+    if key in WEAPON_ELEMENTS:
+        entry["element"] = WEAPON_ELEMENTS[key]
     if defense is not None:
         # Weapons and shields defend; the rest is armor.
         entry["defense" if kind in ("sword", "axe", "club", "distance", "shield", "spellbook") else "armor"] = defense

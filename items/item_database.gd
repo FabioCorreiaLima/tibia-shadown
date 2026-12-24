@@ -295,6 +295,14 @@ static func uses_ammo(item_id: String) -> bool:
 	return item_id.begins_with("arco_") or item_id.begins_with("besta_")
 
 
+## Skill points of the piece: 3 for "+3 habilidade, +10 velocidade".
+static func skill(item_id: String) -> int:
+	for part in str(get_item(item_id).get("bonus", "")).split(","):
+		if part.contains("habilidade"):
+			return part.to_int()
+	return 0
+
+
 static func vocation_text(item_id: String) -> String:
 	var vocations: Array = get_item(item_id).get("vocations", [])
 	if vocations.is_empty():

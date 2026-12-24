@@ -7,7 +7,7 @@ class_name CombatSfx
 ##   hit     impact_<element>, chain_zap on each jump of a chain, explosion
 ##           when a grenade blows up
 ## Basic attacks: sword_swing / sword_hit (Knight), bow_release / arrow_hit
-## (Paladin), cast and impact of fire (Sorcerer) and ice (Druid).
+## (Paladin), cast and impact of the element of the wand or rod (Sorcerer and Druid).
 ##
 ## Sounds go to the SFX bus.  The same sound is not started more than
 ## MAX_VOICES times at once or twice within MIN_GAP_MS, so twelve bolts or a

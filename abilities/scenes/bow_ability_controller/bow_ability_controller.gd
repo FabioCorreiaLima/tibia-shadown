@@ -1,7 +1,7 @@
 extends Node
 ## The basic attack of each vocation, by itself at the nearest enemy: the knight's
 ## swing, the paladin's arrow and the bolt of a wand or rod. A stage starts with
-## only this. Weapon, talents and enchantments raise it like they raise the spells.
+## only this. Its element is the one of the weapon, or of the arrow in the bow. Weapon, talents and enchantments raise it like they raise the spells.
 
 const MAX_RANGE := 360.0
 ## Knight: a sword swing at whatever is close, instead of arrows.
@@ -13,10 +13,6 @@ const PALADIN_ARROW: Texture2D = preload("res://abilities/spells/paladin/effects
 const ARROW_DAMAGE := 10
 ## Sorcerer and Druid: one bolt from the wand or rod.
 const BOLT_DAMAGE := 12
-const BOLTS := {
-	"sorcerer": {"look": {"cls": "sorcerer"}, "sheet": "fx/arcane_missile", "cast": "cast_fire", "hit": "impact_fire"},
-	"druid": {"look": {"cls": "druid"}, "sheet": "fx/plasma_projectile", "cast": "cast_ice", "hit": "impact_ice"},
-}
 const BULLET_SCENE: PackedScene = preload("res://abilities/projectiles/bullet/bullet.tscn")
 
 @onready var timer: Timer = $Timer
@@ -50,24 +46,27 @@ func _on_timer_timeout() -> void:
 		"knight":
 			_knight_swing(player, target)
 		"sorcerer", "druid":
-			_shoot_bolt(player, target, foreground, BOLTS[ClassManager.current_class.id])
+			_shoot_bolt(player, target, foreground)
 		_:
 			_shoot_arrow(player, target, foreground)
 
 ## Sorcerer and Druid: one bolt at the nearest enemy.
-func _shoot_bolt(player: Player, target: Node2D, foreground: Node, bolt: Dictionary) -> void:
+func _shoot_bolt(player: Player, target: Node2D, foreground: Node) -> void:
+	var element := PlayerInventory.weapon_element()
+	var look: Dictionary = SpellVisuals.ELEMENT_LOOKS[element]
 	var bullet := _launch(player, target, foreground, BOLT_DAMAGE)
 	bullet.texture.hide()
 	# The sheet points right and the bullet flies toward its own top.
-	SpellVisuals.play(bullet, bolt["look"], bolt["sheet"], Vector2.ZERO, -PI / 2.0, 0.0, true)
-	bullet.hit_sound = bolt["hit"]
-	CombatSfx.play(player, bolt["cast"], player.global_position)
+	SpellVisuals.play(bullet, look, look["projectile"], Vector2.ZERO, -PI / 2.0, 0.0, true)
+	bullet.hit_sound = "impact_" + CombatSfx.element_name(element)
+	CombatSfx.play(player, "cast_" + CombatSfx.element_name(element), player.global_position)
 
 
 ## Paladin: one arrow at the nearest enemy.
 func _shoot_arrow(player: Player, target: Node2D, foreground: Node) -> void:
 	var arrow := _launch(player, target, foreground, ARROW_DAMAGE)
 	arrow.texture.texture = PALADIN_ARROW
+	arrow.texture.modulate = Elements.COLORS[PlayerInventory.weapon_element()]
 	arrow.texture.scale = Vector2.ONE
 	arrow.texture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	arrow.hit_sound = "arrow_hit"
@@ -79,7 +78,7 @@ func _launch(player: Player, target: Node2D, foreground: Node, damage: float) ->
 	var bullet := BULLET_SCENE.instantiate() as Bullet
 	foreground.add_child(bullet)
 	bullet.global_position = player.global_position + Vector2(0, -20)
-	bullet.launch(target.global_position - bullet.global_position, damage * player.damage_multiplier)
+	bullet.launch(target.global_position - bullet.global_position, damage * player.damage_multiplier, PlayerInventory.weapon_element())
 	return bullet
 
 
@@ -103,7 +102,7 @@ func _knight_swing(player: Player, target: Node2D) -> void:
 		var offset := enemy.global_position - player.global_position
 		if offset.length() > KNIGHT_REACH or (offset.length() > 12.0 and offset.normalized().dot(facing) < 0.0):
 			continue
-		if HealthComponent.hit(enemy, KNIGHT_DAMAGE * player.damage_multiplier) and not hit_any:
+		if HealthComponent.hit(enemy, KNIGHT_DAMAGE * player.damage_multiplier, PlayerInventory.weapon_element()) and not hit_any:
 			hit_any = true
 			CombatSfx.play(player, "sword_hit", enemy.global_position)
 

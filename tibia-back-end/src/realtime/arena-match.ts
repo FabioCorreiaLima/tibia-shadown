@@ -1,4 +1,4 @@
-import { blockedBy, type DuelOutcome, type DuelStats, type DuelTotals } from "../modules/duels/duel.service.js";
+import { blockedBy, throughProtection, type DuelOutcome, type DuelStats, type DuelTotals } from "../modules/duels/duel.service.js";
 import { ARENA_RULES, arenaSpells, type ArenaRules, type ArenaSpell } from "./arena-rules.js";
 import { tryMove, type Mover } from "./movement.js";
 import type { Anim, ArenaEvent, ArenaFighterState, Direction } from "./protocol.js";
@@ -187,13 +187,14 @@ export class ArenaMatch {
     return pathBlocked(from.x, from.y, to.x, to.y, this.rules.ground.walls);
   }
 
-  /** The attack times the power of the spell and 0.85 to 1.15, less what the other side's defense blocks. */
+  /** The attack times the power of the spell and 0.85 to 1.15, less what the other side's defense blocks and the gear takes off its element. */
   private hit(by: Side, spell: string, power: number, now: number) {
     const me = this.fighters[by - 1]!;
     const other = this.fighters[2 - by]!;
     const spread = (85 + this.roll(31)) / 100;
     const crit = this.roll(100) < this.rules.critPercent;
-    let damage = power * (me.stats.attack * spread - blockedBy(me.stats, other.stats));
+    const element = me.spells.find((s) => s.key === spell)?.element ?? me.stats.element;
+    let damage = power * (me.stats.attack * spread - blockedBy(me.stats, other.stats)) * throughProtection(other.stats, element);
     if (crit) damage *= this.rules.critMultiplier;
     if (other.guard.until > now) damage *= 1 - other.guard.share;
     const dealt = Math.min(other.health, Math.max(1, Math.round(damage)));

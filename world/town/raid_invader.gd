@@ -68,7 +68,8 @@ func any_hit_point() -> Vector2:
 
 func _on_area_entered(area: Area2D) -> void:
 	if area is HitboxComponent:
-		take_damage(float((area as HitboxComponent).damage))
+		var hitbox := area as HitboxComponent
+		take_damage(hitbox.damage, hitbox.element)
 
 
 func _build_body() -> void:

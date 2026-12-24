@@ -8,6 +8,8 @@ signal changed
 
 ## The most the gear takes off the damage of one element.
 const MAX_RESISTANCE := 0.3
+## Damage each skill point ("+1 habilidade") of the worn pieces adds.
+const DAMAGE_PER_SKILL := 0.01
 const BAG_SIZE := 20
 
 var bag: Array = []
@@ -147,6 +149,7 @@ func combat_bonuses() -> Dictionary:
 		var item_id := str(equipment[slot])
 		if not equip_problem(item_id).is_empty():
 			continue
+		bonus["damage_multiplier"] += ItemDatabase.skill(item_id) * DAMAGE_PER_SKILL
 		var text := str(ItemDatabase.get_item(item_id).get("bonus", ""))
 		var number := text.to_int()
 		if text.contains("velocidade"):
@@ -160,6 +163,17 @@ func combat_bonuses() -> Dictionary:
 	bonus["defense"] += float(magic["defense"])
 	bonus["max_health"] += float(magic["max_health"])
 	return bonus
+
+
+## DamageCalculator.Element of the basic attack: the weapon's, or the arrow's in
+## a bow (the server's duels do the same).
+func weapon_element() -> int:
+	var item_id := equipped("weapon")
+	if ItemDatabase.uses_ammo(item_id):
+		item_id = equipped("ammo")
+	if item_id.is_empty() or not equip_problem(item_id).is_empty():
+		return DamageCalculator.Element.PHYSICAL
+	return maxi(Elements.KEYS.find(str(ItemDatabase.get_item(item_id).get("element", ""))), DamageCalculator.Element.PHYSICAL)
 
 
 ## What the worn pieces protect from, summed by element, for the character's

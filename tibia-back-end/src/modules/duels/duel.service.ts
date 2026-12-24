@@ -10,6 +10,7 @@ import type { ForgeService } from "../forge/forge.service.js";
 import { forgedValue } from "../forge/forge-rules.js";
 import type { GoldService } from "../gold/gold.service.js";
 import { usesAmmo } from "../inventory/bag.js";
+import { protectionOf, skillOf, weaponElement } from "../inventory/gear-effects.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { PlayerService } from "../players/player.service.js";
 import { bracketOfLevel } from "../ranking/ranking.service.js";
@@ -27,6 +28,12 @@ export const DUEL_RULES = {
   maxTurns: 30,
   critPercent: 8,
   critMultiplier: 1.5,
+  /**
+   * Share of the gear's protection from an element that counts between players.
+   * Whole, as against monsters, one lucky pair of elements decided most duels
+   * (tests/balance.test.ts).
+   */
+  protectionShare: 0.25,
   /** Gold for the winner of a ranked duel. */
   winGold: 20,
   points: DUEL_POINTS,
@@ -48,6 +55,10 @@ export interface DuelStats {
   health: number;
   attack: number;
   defense: number;
+  /** The element of the basic attack: the weapon's, or the arrow's in a bow. */
+  element: string;
+  /** What the worn gear takes off each element: { fire: 0.12 }; below zero it adds. */
+  protects: Record<string, number>;
 }
 
 export interface DuelTurn {
@@ -78,10 +89,16 @@ export function blockedBy(attacker: DuelStats, defender: DuelStats): number {
   return defender.defense * (DUEL_RULES.blocked[attacker.vocation] ?? 0.5);
 }
 
+/** What the gear of the defender lets through of a hit of this element. */
+export function throughProtection(defender: DuelStats, element: string): number {
+  return 1 - (defender.protects[element] ?? 0) * DUEL_RULES.protectionShare;
+}
+
 /**
  * Fights a duel turn by turn. The lower level strikes first; on equal levels,
  * the challenged character does. Each hit is the attack times 0.85 to 1.15,
- * less what the other side's defense blocks, at least 1. After the last turn, the side
+ * less what the other side's defense blocks and what the gear takes off
+ * the element of the weapon, at least 1. After the last turn, the side
  * with more of its health left wins; the same share is a draw.
  */
 export function simulateDuel(a: DuelStats, b: DuelStats, roll: (max: number) => number): DuelFight {
@@ -95,7 +112,7 @@ export function simulateDuel(a: DuelStats, b: DuelStats, roll: (max: number) => 
     const other = sides[1 - striker]!;
     const spread = 85 + roll(31);
     const crit = roll(100) < DUEL_RULES.critPercent;
-    let damage = Math.max(1, Math.round((me.attack * spread) / 100 - blockedBy(me, other)));
+    let damage = Math.max(1, Math.round(((me.attack * spread) / 100 - blockedBy(me, other)) * throughProtection(other, me.element)));
     if (crit) damage = Math.round(damage * DUEL_RULES.critMultiplier);
     const target = 1 - striker;
     damage = Math.min(damage, health[target]!);
@@ -178,7 +195,9 @@ export class DuelService {
       attack += forgedValue((item.attack ?? 0) + shot, tier) + (quality?.attack ?? 0);
       defense += forgedValue(item.defense ?? 0, tier) + forgedValue(item.armor ?? 0, tier) + (quality?.defense ?? 0);
       if (slot === "weapon") attack += averageOf(item.damage);
+      attack += skillOf(item);
     }
+    const working = Object.fromEntries(Object.entries(worn).filter(([, key]) => !broken.has(key)));
     let damagePercent = 0;
     for (const e of await this.enchantments.active(playerId)) {
       const rule = ENCHANTMENT_RULES.kinds[e.kind as EnchantmentKind] as Record<string, unknown> | undefined;
@@ -191,6 +210,7 @@ export class DuelService {
     return {
       playerId, name: player.name, level: player.level,
       vocation: (player.vocationName ?? "").toLowerCase(), health, attack, defense,
+      element: weaponElement(working, catalog), protects: protectionOf(working, catalog),
     };
   }
 

@@ -6,7 +6,7 @@ import { insideWall } from "../src/realtime/town-map.js";
 import { buildTestApp } from "./helpers.js";
 
 const stats = (over: Partial<DuelStats> = {}): DuelStats => ({
-  playerId: 1, name: "A", level: 10, vocation: "sorcerer", health: 240, attack: 40, defense: 20, ...over,
+  playerId: 1, name: "A", level: 10, vocation: "sorcerer", health: 240, attack: 40, defense: 20, element: "physical", protects: {}, ...over,
 });
 /** Always the middle of the spread and never a critical hit. */
 const steady = (max: number) => (max === 100 ? 99 : 15);
@@ -33,6 +33,19 @@ function walk(m: ArenaMatch, side: 1 | 2, x: number, y: number, from: number) {
 const FULL_HIT = 40 - 20 * DUEL_RULES.blocked.sorcerer!;
 
 describe("arena map and spells", () => {
+  it("softens a spell by its own element and the basic attack by the weapon's", () => {
+    const lost = (spell: string, protects: Record<string, number>) => {
+      const m = match({ element: "ice", attack: 200 }, { health: 1_000, defense: 0, protects });
+      m.cast(1, spell, START);
+      m.update(START + 1_700);
+      return 2_500 - m.states(START + 1_700)[1].hp;
+    };
+    expect(lost("exori flam", { ice: 0.4 })).toBe(240);
+    expect(lost("exori flam", { fire: 0.4 })).toBe(216);
+    expect(lost("attack", { fire: 0.4 })).toBe(120);
+    expect(lost("attack", { ice: 0.4 })).toBe(108);
+  });
+
   it("starts both on free ground and gives every vocation an attack and four spells", () => {
     for (const [x, y] of ARENA_RULES.spawns) expect(insideWall(x, y, ARENA_RULES.ground.walls)).toBe(false);
     for (const vocation of ["Knight", "Paladin", "Sorcerer", "Druid"]) {

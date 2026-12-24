@@ -28,15 +28,21 @@ func _ready() -> void:
 ## A weapon hit on anything that can be hurt: straight to its HealthComponent,
 ## or through take_damage when its life is kept somewhere else (the server's
 ## invaders, the training dummies). Returns false when it can't be hurt.
-static func hit(target: Node, amount: float) -> bool:
+static func hit(target: Node, amount: float, element: int = -1) -> bool:
 	var health := target.get_node_or_null("HealthComponent") as HealthComponent
 	if health != null:
-		health.damage(amount)
+		health.damage(health.resist(amount, element))
 		return true
 	if target.has_method("take_damage"):
-		target.call("take_damage", amount)
+		target.call("take_damage", amount, element)
 		return true
 	return false
+
+
+## A blow after what its owner resists of the element. Weapons go through armor.
+func resist(amount: float, element: int) -> float:
+	var entity := _get_target() as EntityBase
+	return amount if entity == null else DamageCalculator.resist(amount, entity.stats.resistance_to(element))
 
 
 func damage(damage_amount: float) -> void:

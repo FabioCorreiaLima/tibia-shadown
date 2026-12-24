@@ -111,7 +111,7 @@ func _check_fight(boss, clock: Node) -> void:
 	_check(_end_screen(clock) != null, "then the stage is won")
 
 
-## An arrow hurts the boss from every side, also from below its feet.
+## An arrow hurts the boss from every side, also from below its feet, less the 30% it resists of earth.
 func _check_arrows(boss: Node2D) -> void:
 	boss.set_physics_process(false)
 	var missed: Array[int] = []
@@ -121,9 +121,9 @@ func _check_arrows(boss: Node2D) -> void:
 		current_scene.add_child(arrow)
 		arrow.global_position = boss.global_position + side * 110.0
 		var before: float = boss.current_health
-		arrow.launch(-side, 3.0)
+		arrow.launch(-side, 3.0, DamageCalculator.Element.EARTH)
 		await create_timer(0.4).timeout
-		if not is_equal_approx(boss.current_health, before - 3.0):
+		if not is_equal_approx(boss.current_health, before - 2.1):
 			missed.append(roundi(rad_to_deg(side.angle())))
 		if is_instance_valid(arrow):
 			arrow.free()

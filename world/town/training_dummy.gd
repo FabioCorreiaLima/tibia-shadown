@@ -59,7 +59,8 @@ func _build_total_label() -> void:
 
 func _on_area_entered(area: Area2D) -> void:
 	if area is HitboxComponent:
-		take_damage(float((area as HitboxComponent).damage))
+		var hitbox := area as HitboxComponent
+		take_damage(hitbox.damage, hitbox.element)
 
 
 ## Shows the damage and keeps the dummy whole.
