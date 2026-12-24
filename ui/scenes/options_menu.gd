@@ -1,8 +1,10 @@
 extends CanvasLayer
-## The options: volumes and full screen. GameSettings applies and keeps them.
+## The options: volumes, full screen and the way to send feedback.
+## GameSettings applies and keeps what is chosen.
 
 signal back_pressed
 
+const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const LegacyMenuLayout = preload("res://ui/scripts/legacy_menu_layout.gd")
 
 ## Rain and other stage sounds; made from the effects row so it looks the same.
@@ -15,6 +17,7 @@ var ambient_slider: HSlider
 
 
 func _ready() -> void:
+	_add_feedback_button()
 	LegacyMenuLayout.install(self, $MarginContainer/PanelContainer, true, 280.0, 400.0)
 	back_button.pressed.connect(_close)
 	window_button.pressed.connect(_toggle_fullscreen)
@@ -50,6 +53,15 @@ func _toggle_fullscreen() -> void:
 
 func _refresh_window_button() -> void:
 	window_button.text = "Tela cheia" if GameSettings.is_fullscreen() else "Janela"
+
+
+func _add_feedback_button() -> void:
+	var feedback := PixelUI.make_button("Enviar feedback", Vector2(0, 42))
+	feedback.name = "FeedbackButton"
+	feedback.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	feedback.pressed.connect(FeedbackWindow.open.bind(self))
+	back_button.add_sibling(feedback)
+	back_button.get_parent().move_child(feedback, back_button.get_index())
 
 
 func _add_ambient_row() -> void:

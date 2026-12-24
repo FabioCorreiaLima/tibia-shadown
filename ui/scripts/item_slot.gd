@@ -88,8 +88,7 @@ func _init(slot_size: float = 56.0) -> void:
 	_qty_label.offset_bottom = -2
 	_qty_label.add_theme_font_size_override("font_size", 13)
 	_qty_label.add_theme_color_override("font_color", Color("#F2E4C4"))
-	_qty_label.add_theme_color_override("font_outline_color", Color("#0C0806"))
-	_qty_label.add_theme_constant_override("outline_size", 4)
+	PixelUI.outline(_qty_label, 4, Color("#0C0806"))
 	_qty_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_qty_label)
 

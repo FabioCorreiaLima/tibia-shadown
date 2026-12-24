@@ -50,11 +50,8 @@ func _init(kind: String, title: String, color: Color) -> void:
 	backdrop.color = Color(0.01, 0.01, 0.03, 0.94)
 	backdrop.gui_input.connect(_on_backdrop_input)
 	add_child(backdrop)
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var margin := PixelUI.add_safe_area(self)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	margin.set_script(PixelUI.SAFE_AREA_SCRIPT)
-	add_child(margin)
 	# Upright the text goes under the chest; on a phone lying down, beside it.
 	var halves := BoxContainer.new()
 	halves.alignment = BoxContainer.ALIGNMENT_CENTER

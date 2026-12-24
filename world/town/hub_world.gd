@@ -52,7 +52,7 @@ func _ready() -> void:
 
 
 func _connect_network() -> void:
-	NetworkManager.status_changed.connect(_town_hud.show_net_status)
+	NetworkManager.status_changed.connect(_town_hud.top.show_net_status)
 	NetworkManager.players_changed.connect(_on_players_changed)
 	NetworkManager.position_corrected.connect(_on_server_position)
 	NetworkManager.server_error.connect(_toast)
@@ -79,10 +79,10 @@ func _connect_network() -> void:
 
 func _connect_api() -> void:
 	ApiClient.outfits_changed.connect(apply_outfits)
-	ApiClient.daily_creature_changed.connect(_town_hud.on_daily_creature)
-	ApiClient.daily_boss_changed.connect(_town_hud.on_daily_boss)
-	ApiClient.timed_events_changed.connect(_town_hud.on_timed_events)
-	ApiClient.gems_changed.connect(_town_hud.on_gems_changed)
+	ApiClient.daily_creature_changed.connect(_town_hud.top.on_daily_creature)
+	ApiClient.daily_boss_changed.connect(_town_hud.top.on_daily_boss)
+	ApiClient.timed_events_changed.connect(_town_hud.top.on_timed_events)
+	ApiClient.gems_changed.connect(_town_hud.top.on_gems_changed)
 	PlayerInventory.changed.connect(_refresh_hud)
 	ApiClient.idle_training_changed.connect(func(_status: Dictionary) -> void: _refresh_hud())
 	ApiClient.sync_failed.connect(_toast)
@@ -101,10 +101,10 @@ func _enter_town() -> void:
 		NetworkManager.leave_stage()
 	if not NetworkManager.is_online() and not NetworkManager.is_connecting():
 		NetworkManager.connect_online()
-	_town_hud.on_daily_creature(ApiClient.daily_creature)
-	_town_hud.on_daily_boss(ApiClient.daily_boss)
-	_town_hud.on_timed_events(ApiClient.timed_events)
-	_town_hud.on_gems_changed(ApiClient.gems)
+	_town_hud.top.on_daily_creature(ApiClient.daily_creature)
+	_town_hud.top.on_daily_boss(ApiClient.daily_boss)
+	_town_hud.top.on_timed_events(ApiClient.timed_events)
+	_town_hud.top.on_gems_changed(ApiClient.gems)
 	_town_hud.refresh_chat()
 	_on_players_changed()
 	ApiClient.refresh_danger_levels()
@@ -240,9 +240,9 @@ func _spawn_player() -> void:
 
 
 func _refresh_hud() -> void:
-	_town_hud.set_player_info(_player_name(), PlayerInventory.vocation_id(), PlayerInventory.player_level())
-	_town_hud.set_gold(PlayerInventory.gold())
-	_town_hud.show_net_status(NetworkManager.status_text())
+	_town_hud.top.set_player_info(_player_name(), PlayerInventory.vocation_id(), PlayerInventory.player_level())
+	_town_hud.top.set_gold(PlayerInventory.gold())
+	_town_hud.top.show_net_status(NetworkManager.status_text())
 
 
 # ---------------------------------------------------------------- per frame
@@ -473,7 +473,7 @@ func _toast(message: String) -> void:
 func apply_outfits() -> void:
 	if player != null:
 		player.wear_outfit()
-	_town_hud.show_portrait(PlayerInventory.vocation_id())
+	_town_hud.top.show_portrait(PlayerInventory.vocation_id())
 	_remote_players.apply_outfits()
 
 

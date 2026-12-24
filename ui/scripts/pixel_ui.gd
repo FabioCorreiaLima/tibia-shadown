@@ -42,12 +42,28 @@ static func prepare_screen(
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(make_background(background_art, scene))
 
+	return add_safe_area(root)
+
+
+## The room inside the screen's edge, away from the phone's notch.
+static func add_safe_area(parent: Node) -> MarginContainer:
 	var safe_area := MarginContainer.new()
 	safe_area.name = "SafeArea"
 	safe_area.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	safe_area.set_script(SAFE_AREA_SCRIPT)
-	root.add_child(safe_area)
+	parent.add_child(safe_area)
 	return safe_area
+
+
+## A column over the game, in the safe area: touches between its parts reach
+## what is below.
+static func add_hud_column(layer: CanvasLayer) -> VBoxContainer:
+	var safe_area := add_safe_area(layer)
+	safe_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	safe_area.add_child(column)
+	return column
 
 
 static func make_background(art: Texture2D = null, scene: String = "forest") -> Control:
@@ -115,6 +131,12 @@ static func make_label(
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return label
+
+
+## A border around the letters, for text over the game.
+static func outline(label: Label, size: int, color: Color = Color.BLACK) -> void:
+	label.add_theme_color_override("font_outline_color", color)
+	label.add_theme_constant_override("outline_size", size)
 
 
 static func make_button(

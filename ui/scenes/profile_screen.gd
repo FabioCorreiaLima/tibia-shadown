@@ -114,10 +114,11 @@ func _equipment_card() -> PanelContainer:
 	return equip_card
 
 
-func _actions_row() -> HBoxContainer:
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 8)
-	actions.alignment = BoxContainer.ALIGNMENT_CENTER
+func _actions_row() -> HFlowContainer:
+	var actions := HFlowContainer.new()
+	actions.add_theme_constant_override("h_separation", 8)
+	actions.add_theme_constant_override("v_separation", 8)
+	actions.alignment = FlowContainer.ALIGNMENT_CENTER
 	var options_btn := PixelUI.make_button("Opções", Vector2(120, 40))
 	options_btn.name = "OptionsButton"
 	options_btn.pressed.connect(_open_options)
@@ -126,6 +127,10 @@ func _actions_row() -> HBoxContainer:
 	switch_btn.name = "SwitchCharacterButton"
 	switch_btn.pressed.connect(_switch_character)
 	actions.add_child(switch_btn)
+	var feedback_btn := PixelUI.make_button("Enviar feedback", Vector2(180, 40))
+	feedback_btn.name = "FeedbackButton"
+	feedback_btn.pressed.connect(FeedbackWindow.open.bind(self))
+	actions.add_child(feedback_btn)
 	return actions
 
 

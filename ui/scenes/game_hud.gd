@@ -29,14 +29,8 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	var safe := MarginContainer.new()
-	safe.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	safe.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	safe.set_script(PixelUI.SAFE_AREA_SCRIPT)
-	add_child(safe)
-	var root := HudParts.passive(VBoxContainer.new(), 6)
+	var root := HudParts.passive(PixelUI.add_hud_column(self), 6)
 	root.name = "HudRoot"
-	safe.add_child(root)
 	var top := HudParts.passive(HBoxContainer.new(), 6)
 	root.add_child(top)
 	top.add_child(_player_panel)

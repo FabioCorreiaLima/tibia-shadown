@@ -1,6 +1,7 @@
 extends Node
 ## What the player chose in the options, kept on this device: the volume of
-## each kind of sound and the full screen. Also turns the phone's Back button
+## each kind of sound, the full screen and whether the town's data
+## is hidden. Also turns the phone's Back button
 ## into the same "cancel" as Esc, so windows close instead of the whole game.
 
 const PATH := "user://settings.cfg"
@@ -51,6 +52,16 @@ func is_fullscreen() -> bool:
 func set_fullscreen(on: bool) -> void:
 	_apply_fullscreen(on)
 	_file.set_value("window", "fullscreen", on)
+	save()
+
+
+## The data at the top of the town (TownDataToggle): shown until the player hides it.
+func is_town_data_hidden() -> bool:
+	return bool(_file.get_value("town", "data_hidden", false))
+
+
+func set_town_data_hidden(on: bool) -> void:
+	_file.set_value("town", "data_hidden", on)
 	save()
 
 

@@ -47,11 +47,7 @@ func _ready() -> void:
 
 
 func _build_ui() -> void:
-	var safe_area := MarginContainer.new()
-	safe_area.name = "SafeArea"
-	safe_area.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	safe_area.set_script(PixelUI.SAFE_AREA_SCRIPT)
-	add_child(safe_area)
+	var safe_area := PixelUI.add_safe_area(self)
 
 	var root_vbox := VBoxContainer.new()
 	root_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL

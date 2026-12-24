@@ -25,6 +25,7 @@ import { wearRoutes } from "./modules/wear/wear.routes.js";
 import { enchantmentRoutes } from "./modules/enchantments/enchantment.routes.js";
 import { outfitRoutes } from "./modules/outfits/outfit.routes.js";
 import { loyaltyRoutes } from "./modules/loyalty/loyalty.routes.js";
+import { feedbackRoutes } from "./modules/feedback/feedback.routes.js";
 import { guildRoutes } from "./modules/guilds/guild.routes.js";
 import { forgeRoutes } from "./modules/forge/forge.routes.js";
 import { staminaRoutes } from "./modules/stamina/stamina.routes.js";
@@ -107,6 +108,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   if (s.enchantments) await app.register(enchantmentRoutes, { enchantments: s.enchantments });
   if (s.outfits) await app.register(outfitRoutes, { outfits: s.outfits });
   if (s.loyalty) await app.register(loyaltyRoutes, { loyalty: s.loyalty });
+  if (s.feedback) await app.register(feedbackRoutes, { feedback: s.feedback });
   if (s.dailyBoss) await app.register(dailyBossRoutes, { dailyBoss: s.dailyBoss });
   if (s.inventory) await app.register(inventoryRoutes, { inventory: s.inventory });
   if (s.playerItems) await app.register(playerItemsRoutes, { items: s.playerItems });

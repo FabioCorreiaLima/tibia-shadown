@@ -51,6 +51,8 @@ import { PgOutfitRepository } from "./modules/outfits/outfit.pg-repository.js";
 import { OutfitService } from "./modules/outfits/outfit.service.js";
 import { PgLoyaltyRepository } from "./modules/loyalty/loyalty.pg-repository.js";
 import { LoyaltyService } from "./modules/loyalty/loyalty.service.js";
+import { PgFeedbackRepository } from "./modules/feedback/feedback.pg-repository.js";
+import { FeedbackService } from "./modules/feedback/feedback.service.js";
 import { PgDustRepository } from "./modules/forge/dust.pg-repository.js";
 import { PgForgeRepository } from "./modules/forge/forge.pg-repository.js";
 import { ForgeService } from "./modules/forge/forge.service.js";
@@ -99,6 +101,7 @@ export interface AppServices {
   wear?: WearService;
   outfits?: OutfitService;
   loyalty?: LoyaltyService;
+  feedback?: FeedbackService;
   inventory?: InventoryService;
   /** The bag and gear the game plays with, kept in home_inventoryitem and home_equipmentitem. */
   playerItems?: PlayerItemsService;
@@ -167,6 +170,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     wear,
     forge,
     loyalty,
+    feedback: new FeedbackService(new PgFeedbackRepository(db), players),
     outfits: new OutfitService(new PgOutfitRepository(db), players, gems, uow),
     duels: new DuelService(new PgDuelRepository(db), players, playerItems, content, gold, forge, enchantments, uow),
     playerItems,

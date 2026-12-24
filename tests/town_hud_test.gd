@@ -34,6 +34,7 @@ func _run() -> void:
 	await _frames(6)
 	var town := current_scene
 	_check_panel(town)
+	_check_hiding(town)
 	_check_timers(town)
 	await _check_remote_players(town)
 	await _check_talk_key(town)
@@ -52,6 +53,23 @@ func _check_panel(town: Node) -> void:
 	_check(texts.contains("Desconectado"), "without a connection the panel says so")
 	_check((hud.find_child("GemsLabel", true, false) as Label).text == "7", "gems already known show at once")
 	_check(texts.contains("Criatura do dia: Lobo, experiência x2"), "the creature already known shows at once")
+
+
+## The arrow folds the data at the top away, keeps the buttons, and brings it back.
+func _check_hiding(town: Node) -> void:
+	var arrow := town.find_child("DataToggle", true, false) as Button
+	var data := town.find_child("PlayerLabel", true, false) as Control
+	var bag := town.find_child("BagButton", true, false) as Control
+	_check(data.is_visible_in_tree(), "the data shows at first")
+	var phone := Vector2(432, 960)
+	var room: float = phone.x - load("res://ui/scripts/safe_area_container.gd").taken_by_margins(phone).x
+	var row := arrow.get_parent_control().get_combined_minimum_size().x
+	_check(row <= room, "the buttons and the arrow fit a phone standing up: %d of %d" % [row, room])
+	arrow.pressed.emit()
+	_check(not data.is_visible_in_tree() and bag.is_visible_in_tree(), "one tap hides the data, not the buttons")
+	_check(root.get_node("GameSettings").is_town_data_hidden(), "the choice is kept")
+	arrow.pressed.emit()
+	_check(data.is_visible_in_tree(), "another tap brings it back")
 
 
 func _check_timers(town: Node) -> void:

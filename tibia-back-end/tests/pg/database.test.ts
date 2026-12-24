@@ -8,6 +8,7 @@ import { loadEnv } from "../../src/config/env.js";
 import { createServices, type AppServices } from "../../src/container.js";
 import { applyMigrations } from "../../src/database/migrations.js";
 import { createPool, type Database } from "../../src/database/pool.js";
+import { PgFeedbackRepository } from "../../src/modules/feedback/feedback.pg-repository.js";
 import { GEM_RULES } from "../../src/modules/gems/gem.service.js";
 import { MemoryMailer } from "../../src/shared/mail/mailer.js";
 import { MIGRATIONS, siteSchemaSql } from "./site-schema.js";
@@ -93,6 +94,15 @@ describe.skipIf(!SERVER)("with a real database", () => {
       const res = await call(p.token, "GET", url);
       expect(`${url} ${res.status}`).toBe(`${url} 200`);
     }
+  });
+
+  it("keeps the player's feedback with the e-mail of the account", async () => {
+    const p = await newPlayer();
+    const sent = await call(p.token, "POST", `/players/${p.id}/feedback`, { kind: "suggestion", message: "Mais fases de gelo" });
+    expect(sent.status).toBe(201);
+    const { rows } = await db.query("select feedback_type, message, email from home_feedback where player_id = $1", [p.id]);
+    expect(rows).toEqual([{ feedback_type: "suggestion", message: "Mais fases de gelo", email: p.email }]);
+    expect(await new PgFeedbackRepository(db).countSince(p.id, new Date(Date.now() - 60_000))).toBe(1);
   });
 
   it("has a source for every item: a shop, a monster or a boss", async () => {

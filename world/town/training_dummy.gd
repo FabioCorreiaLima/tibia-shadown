@@ -5,6 +5,8 @@ class_name TrainingDummy
 ## it adds up the damage of the last few seconds.
 
 const WINDOW_SECONDS := 5.0
+const BODY_RADIUS := 8.0
+const HURT_AREA := Rect2(-9, -27, 18, 34)
 const ART := preload("res://world/town/art/training_dummy.png")
 
 var _hits: Array = []   # [time, amount]
@@ -34,31 +36,9 @@ func _build_body() -> void:
 	body.offset = Vector2(0, 10 - ART.get_height() / 2.0)
 	add_child(body)
 	visual_root = body
-	_build_collision()
+	TownHurtArea.add_to(self, BODY_RADIUS, HURT_AREA, _on_area_entered)
 	_build_total_label()
 	_refresh_total()
-
-
-func _build_collision() -> void:
-	var shape := CircleShape2D.new()
-	shape.radius = 8.0
-	var col := CollisionShape2D.new()
-	col.shape = shape
-	add_child(col)
-
-	# Weapon attacks hit through HitboxComponent areas, like on monsters.
-	var hurt := Area2D.new()
-	hurt.name = "HurtArea"
-	hurt.collision_layer = 0
-	hurt.collision_mask = 4
-	var hurt_shape := CollisionShape2D.new()
-	var rect := RectangleShape2D.new()
-	rect.size = Vector2(18, 34)
-	hurt_shape.shape = rect
-	hurt_shape.position = Vector2(0, -10)
-	hurt.add_child(hurt_shape)
-	hurt.area_entered.connect(_on_area_entered)
-	add_child(hurt)
 
 
 ## The damage added up, floating over the dummy.

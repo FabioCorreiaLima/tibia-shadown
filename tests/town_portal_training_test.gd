@@ -23,8 +23,8 @@ func _run() -> void:
 		# As if the server had welcomed us; without processing nothing is sent.
 		var net: Node = root.get_node("NetworkManager")
 		net.set_process(false)
-		net._ws = WebSocketPeer.new()
-		net._welcomed = true
+		net._link._socket = WebSocketPeer.new()
+		net._link.welcomed = true
 		await _check_portal(town)
 		await _check_training(town)
 	if _failures.is_empty():
