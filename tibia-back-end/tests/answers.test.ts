@@ -15,8 +15,8 @@ describe("what the API answers", () => {
 
   it("names the wrong field and why, and nothing of how it is checked", async () => {
     const { app } = await buildTestApp();
-    const { issues } = (await app.inject({ method: "GET", url: "/items/abc" })).json();
-    expect(issues).toEqual([{ path: ["id"], message: expect.any(String) }]);
+    const { issues } = (await app.inject({ method: "GET", url: "/market?itemId=abc" })).json();
+    expect(issues).toEqual([{ path: ["itemId"], message: expect.any(String) }]);
   });
 
   it("doesn't tell what a lost hunt left behind", async () => {

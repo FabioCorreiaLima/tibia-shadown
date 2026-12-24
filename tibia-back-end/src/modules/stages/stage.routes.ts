@@ -24,9 +24,6 @@ export async function stageRoutes(app: FastifyInstance, opts: { stages: StageSer
   app.get("/stages/:stageId/info", { preHandler: publicFor(60) }, async (request) =>
     opts.stages.info(keyInAddress(request, "stageId")));
 
-  app.get("/stages/:stageId/leaderboard", async (request) =>
-    ({ items: await opts.stages.leaderboard(keyInAddress(request, "stageId")) }));
-
   app.get("/players/:id/stages", { preHandler: requireAuth }, async (request) =>
     ({ items: await opts.stages.progress(...ownCharacter(request)) }));
 

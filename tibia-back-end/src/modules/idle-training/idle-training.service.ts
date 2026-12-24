@@ -26,7 +26,7 @@ export const IDLE_TRAINING_RULES = {
   training: { experiencePerHour: 6, maxHours: 12 },
   hunt: {
     maxHours: 8,
-    killsPerHour: 10,
+    killsPerHour: 20,
     experiencePerKill: EXPERIENCE_RULES.experiencePerKill,
     goldPerKill: GOLD_RULES.perKill,
     /** The best rarity a piece can have, by the level of the stage. */

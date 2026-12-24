@@ -59,10 +59,9 @@ export const WRITE_ROUTES: WriteRoute[] = [
 ];
 
 const SEARCHES = [
-  "/items?page=", "/items?pageSize=", "/items?type=", "/items?search=", "/items?vocation=", "/monsters?search=", "/npcs?locationId=",
-  "/locations?cityId=", "/market?itemId=", "/market?search=", "/ranking?bracket=", "/ranking?page=", "/spells?vocation=", "/guilds?search=", "/duels?season=",
+  "/market?page=", "/market?pageSize=", "/market?itemId=", "/market?search=", "/ranking?bracket=", "/ranking?page=", "/guilds?search=", "/duels?season=",
 ];
-const READS = ["/items/:x", "/monsters/:x", "/npcs/:x", "/locations/:x", "/players/:x", "/players/:x/items", "/players/:x/town", "/players/:x/state", "/stages/:x/info", "/stages/:x/leaderboard"];
+const READS = ["/players/:x", "/players/:x/items", "/players/:x/town", "/players/:x/state", "/stages/:x/info"];
 
 const HOSTILE_VALUES: unknown[] = [
   null, "", "\0", "a\0b", "\ud800", "constructor", "__proto__", -1, 0, 1.5, 2 ** 31, Number.MAX_SAFE_INTEGER, 2 ** 53, 1e308, "1", true, [], [1], {}, "x".repeat(300),

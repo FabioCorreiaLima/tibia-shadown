@@ -1,6 +1,6 @@
 import type { Db } from "../../database/pool.js";
 import { RUN_TTL_MS } from "./stage-run.js";
-import type { LeaderboardEntry, OpenStageRun, Stage, StageDanger, StageProgress, StageRepository, StageRunResult } from "./stage.repository.js";
+import type { OpenStageRun, Stage, StageDanger, StageProgress, StageRepository, StageRunResult } from "./stage.repository.js";
 
 interface StageRow {
   id: string; title: string; description: string; level_required: number; sort_order: number; available: boolean;
@@ -114,25 +114,6 @@ export class PgStageRepository implements StageRepository {
       );
       return toProgress(rows[0]!);
     });
-  }
-
-  async leaderboard(stageId: string, limit: number): Promise<LeaderboardEntry[]> {
-    const { rows } = await this.db.query<{
-      player_id: number; name: string; level: number; best_score: number; best_time_seconds: number | null;
-    }>(
-      `select p.id as player_id, p.name, p.level, best.best_score, best.best_time_seconds
-         from (select g.player_id, max(g.score) as best_score,
-                      min(g.time_combat) filter (where g.status_combat = 'victory') as best_time_seconds
-                 from home_pvecombatlog g join home_location l on l.id = g.location_id
-                where l.game_key = $1 group by g.player_id
-                order by best_score desc, best_time_seconds asc nulls last, g.player_id limit $2) best
-         join home_player p on p.id = best.player_id
-        order by best.best_score desc, best.best_time_seconds asc nulls last, p.id`,
-      [stageId, limit],
-    );
-    return rows.map((r) => ({
-      playerId: r.player_id, playerName: r.name, level: r.level, bestScore: r.best_score, bestTimeSeconds: r.best_time_seconds,
-    }));
   }
 
   async listDanger(playerId: number): Promise<StageDanger[]> {

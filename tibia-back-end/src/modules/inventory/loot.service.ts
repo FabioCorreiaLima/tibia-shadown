@@ -15,8 +15,8 @@ import type { LootTableItem, LootTableRepository, StageCreature } from "./loot-t
  */
 export const LOOT_RULES = {
   /** One monster in this many drops an item, give or take. */
-  killsPerDropMin: 12,
-  killsPerDropMax: 36,
+  killsPerDropMin: 24,
+  killsPerDropMax: 72,
   maxMonsterDrops: 6,
   /** Item levels, counted from the level of the stage. */
   monsterLevels: { below: 15, above: 3 },

@@ -56,10 +56,12 @@ A armadura tira uma parte do golpe do monstro, nunca mais que metade. A vida cre
 
 ## Força dos monstros
 
+Eles vêm de dois em dois, cada vez mais rápido: cerca de 800 por caçada. Quem muda essa quantidade (`GROUP` em `managers/enemy_manager.gd`) precisa mudar junto a força deles e o que o servidor paga por monstro.
+
 A vida e o golpe saem do nível da fase, não do seu:
 
-- Vida média: 16 × (1 + 8% por nível da fase acima do 1).
-- Golpe médio: 1,3 × (1 + 4% por nível da fase acima do 1).
+- Vida média: 7 × (1 + 8% por nível da fase acima do 1).
+- Golpe médio: 0,45 × (1 + 4% por nível da fase acima do 1).
 
 Dentro da fase, um monstro vale de metade a 2,5 vezes a média (`world/stages/stage_balance.gd`). Chefes têm números próprios; a meta é uma luta de 20 a 45 segundos.
 

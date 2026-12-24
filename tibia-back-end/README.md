@@ -138,23 +138,16 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
 | POST | /players/:id/roulette/spin | sim | paga um giro (`wheel`) e recebe o prêmio sorteado |
 | PATCH | /players/:id/progress | sim | salva vida, mana e lugar; o resto é do servidor: valor maior é recusado (422) e valor menor é ignorado |
 | GET/PUT | /players/:id/state | sim | o save, montado das tabelas do personagem; o PUT só grava os talentos (`home_player_talent`) |
-| GET | /players/:id/inventory | sim | bolsa |
-| GET | /players/:id/equipment | sim | equipamento |
-| GET | /players/:id/spells | sim | magias aprendidas |
 | GET | /players/:id/stages | sim | progresso nas fases |
 | GET | /stages/drops | não | o que cada monstro e chefe solta em cada fase, para o catálogo de itens |
 | GET | /stages/:stageId/info | não | tempo, ganhos e itens possíveis da fase, com a chance de cada um |
 | POST | /players/:id/stages/:stageId/start | sim | começa uma partida e devolve o `runId`; o servidor marca a hora. Dentro da mesma fase no mundo online, devolve a partida que já está aberta |
 | POST | /players/:id/stages/:stageId/runs | sim | encerra a partida com `{runId, cleared, kills}`; tempo, pontos e itens (`loot`, `lootLost`, `items`) vêm do servidor |
-| GET | /stages, /stages/:id/leaderboard | não | fases e ranking |
+| GET | /stages | não | fases |
 | GET | /vocations | não | vocações |
 | GET | /content/version | não | número da versão do conteúdo do jogo (`home_content_version`) |
 | GET | /content | não | itens, mercadores, vocações (com a lista de magias), magias e talentos no formato que o jogo lê; o jogo baixa só quando a versão muda |
-| GET | /items, /items/types, /items/:id | não | catálogo de itens |
-| GET | /monsters, /monsters/:id | não | monstros e loot |
-| GET | /npcs, /npcs/:id | não | NPCs e o que compram e vendem |
-| GET | /servers, /cities, /locations, /locations/:id | não | mundo |
-| GET | /spells | não | magias |
+| GET | /servers | não | mundos do jogo |
 | GET | /market | não | ofertas do mercado |
 | GET | /online | não | quantos jogadores estão no mundo agora |
 | WebSocket | /ws | sim, na 1ª mensagem | mundo online em tempo real |

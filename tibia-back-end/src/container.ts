@@ -12,25 +12,15 @@ import { PgPlayerRepository } from "./modules/players/player.pg-repository.js";
 import { PlayerService } from "./modules/players/player.service.js";
 import { PgGameStateRepository } from "./modules/game-state/game-state.pg-repository.js";
 import { GameStateService } from "./modules/game-state/game-state.service.js";
-import { PgInventoryRepository } from "./modules/inventory/inventory.pg-repository.js";
-import { InventoryService } from "./modules/inventory/inventory.service.js";
 import { PgPlayerItemsRepository } from "./modules/inventory/player-items.pg-repository.js";
 import { LootService } from "./modules/inventory/loot.service.js";
 import { PlayerItemsService } from "./modules/inventory/player-items.service.js";
 import { CachedLootTableRepository } from "./modules/inventory/loot-table.cached-repository.js";
 import { PgLootTableRepository } from "./modules/inventory/loot-table.pg-repository.js";
-import { PgItemRepository } from "./modules/items/item.pg-repository.js";
-import { ItemService } from "./modules/items/item.service.js";
 import { PgVocationRepository } from "./modules/vocations/vocation.repository.js";
 import type { VocationRepository } from "./modules/vocations/vocation.repository.js";
 import { PgWorldRepository } from "./modules/world/world.pg-repository.js";
 import { WorldService } from "./modules/world/world.service.js";
-import { PgNpcRepository } from "./modules/npcs/npc.pg-repository.js";
-import { NpcService } from "./modules/npcs/npc.service.js";
-import { PgMonsterRepository } from "./modules/monsters/monster.pg-repository.js";
-import { MonsterService } from "./modules/monsters/monster.service.js";
-import { PgSpellRepository } from "./modules/spells/spell.pg-repository.js";
-import type { SpellRepository } from "./modules/spells/spell.repository.js";
 import { PgMarketRepository } from "./modules/market/market.pg-repository.js";
 import { MarketService } from "./modules/market/market.service.js";
 import { PgRankingRepository } from "./modules/ranking/ranking.pg-repository.js";
@@ -99,16 +89,11 @@ export interface AppServices {
   outfits: OutfitService;
   loyalty: LoyaltyService;
   feedback: FeedbackService;
-  inventory: InventoryService;
   /** The bag and gear the game plays with, kept in home_inventoryitem and home_equipmentitem. */
   playerItems: PlayerItemsService;
   loot: LootService;
-  items: ItemService;
   vocations: VocationRepository;
   world: WorldService;
-  npcs: NpcService;
-  monsters: MonsterService;
-  spells: SpellRepository;
   market: MarketService;
   ranking: RankingService;
   duels: DuelService;
@@ -124,7 +109,6 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const hasher = new DjangoPasswordHasher();
   const auth = new AuthService(users, hasher, uow);
   const players = new PlayerService(new PgPlayerRepository(db), uow);
-  const spells = new PgSpellRepository(db);
   const gems = new GemService(new PgGemRepository(db), players);
   const dailyTasks = new DailyTaskService(new PgDailyTaskRepository(db), players, gems, uow);
   const stageRepo = new PgStageRepository(db);
@@ -173,13 +157,8 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     duels: new DuelService(new PgDuelRepository(db), players, playerItems, content, gold, forge, enchantments, uow),
     playerItems,
     loot,
-    inventory: new InventoryService(new PgInventoryRepository(db), spells, players),
-    items: new ItemService(new PgItemRepository(db)),
     vocations: new PgVocationRepository(db),
     world: new WorldService(new PgWorldRepository(db)),
-    npcs: new NpcService(new PgNpcRepository(db)),
-    monsters: new MonsterService(new PgMonsterRepository(db)),
-    spells,
     market: new MarketService(new PgMarketRepository(db), players, gems, gold, playerItems, content, uow),
     ranking: new RankingService(new PgRankingRepository(db), players),
     content,

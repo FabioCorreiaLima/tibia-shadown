@@ -56,7 +56,7 @@ Cada fase pode ser jogada do perigo 0 ao 10. Cada nível dá aos monstros 30% a 
 
 ## Itens que caem
 
-- Cai um item a cada 12 a 36 monstros, até 6 por fase. O nível dos itens acompanha o nível da **fase**: de 15 abaixo a 3 acima.
+- Cai um item a cada 24 a 72 monstros, até 6 por fase. O nível dos itens acompanha o nível da **fase**: de 15 abaixo a 3 acima.
 - O chefe solta 2 itens, de 5 níveis abaixo a 10 acima, material e, às vezes, uma chave.
 - A **raridade é da peça**, sorteada quando ela cai:
 

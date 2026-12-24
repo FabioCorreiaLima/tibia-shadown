@@ -9,7 +9,9 @@ const CHOICES := 3
 ## The stage bar fills from the experience the monsters drop. Each time it
 ## is full the spell choice opens, up to MAX_CHARGES times in one stage.
 const MAX_CHARGES := 38
-const FIRST_CHARGE := 2
+const FIRST_CHARGE := 4
+## The next choices ask for this much more, a step up every CHARGE_GROWTH_EVERY.
+const CHARGE_GROWTH := 2
 const CHARGE_GROWTH_EVERY := 5
 ## How many times per stage the choice can be drawn again.
 const REROLLS_PER_STAGE := 4
@@ -40,7 +42,7 @@ func _ready() -> void:
 
 
 func charge_target() -> float:
-	return float(FIRST_CHARGE + charges_used / CHARGE_GROWTH_EVERY)
+	return float(FIRST_CHARGE + CHARGE_GROWTH * (charges_used / CHARGE_GROWTH_EVERY))
 
 
 func _on_experience_collected(amount: float) -> void:

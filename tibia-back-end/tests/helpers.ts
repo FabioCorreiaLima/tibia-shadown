@@ -62,27 +62,9 @@ import { InMemoryContentRepository } from "../src/modules/content/content.memory
 import { ContentService } from "../src/modules/content/content.service.js";
 import { GuildService } from "../src/modules/guilds/guild.service.js";
 import { InMemoryGuildRepository } from "../src/modules/guilds/guild.memory-repository.js";
-import { InventoryService } from "../src/modules/inventory/inventory.service.js";
-import { ItemService } from "../src/modules/items/item.service.js";
-import { MonsterService } from "../src/modules/monsters/monster.service.js";
-import { NpcService } from "../src/modules/npcs/npc.service.js";
 import { RaidRewardService } from "../src/modules/raid/raid-reward.service.js";
-import type { SpellRepository } from "../src/modules/spells/spell.repository.js";
 import { WorldService } from "../src/modules/world/world.service.js";
 import type { WorldRepository } from "../src/modules/world/world.repository.js";
-
-/** The tables the game doesn't read, with nothing in them. */
-function emptyCatalogs(players: PlayerService) {
-  const nothing = { items: [], page: 1, pageSize: 30, total: 0 };
-  const spells: SpellRepository = { list: async () => [], listForPlayer: async () => [] };
-  return {
-    spells,
-    items: new ItemService({ list: async () => nothing, findById: async () => null, listTypes: async () => [] }),
-    npcs: new NpcService({ list: async () => [], findById: async () => null, findTrade: async (npcId) => ({ npcId, buys: [], sells: [] }) }),
-    monsters: new MonsterService({ list: async () => nothing, findById: async () => null, listLoot: async () => [] }),
-    inventory: new InventoryService({ findBag: async () => ({ inventoryId: null, slots: 0, items: [] }), findEquipment: async () => [] }, spells, players),
-  };
-}
 
 /** Builds the real app on top of in-memory repositories. */
 export async function buildTestApp(options: { authRateLimit?: number; trustProxy?: boolean; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository; dailyBoss?: boolean; forgeRoll?: () => number; chestRoll?: (max: number) => number; rouletteRoll?: (max: number) => number; lootRoll?: (max: number) => number; duelRoll?: (max: number) => number; stageFamily?: string; startLevel?: number } = {}) {
@@ -139,13 +121,9 @@ export async function buildTestApp(options: { authRateLimit?: number; trustProxy
   const gold = new GoldService(goldRepo, players, content, playerItems, uow, options.clock);
   const gameStates = new InMemoryGameStateRepository();
   const forge = new ForgeService(forgeRepo, players, gold, dustRepo, content, playerItems, uow, options.forgeRoll);
-  // One world and no cities, enough for the game's world list.
+  // One world, enough for the game's world list.
   const worldRepo: WorldRepository = {
     listServers: async () => [{ id: 1, name: "Shadown", status: "online", createdAt: new Date(0), recordPlayersOnline: 0 }],
-    listCities: async () => [],
-    listLocations: async () => [],
-    findLocation: async () => null,
-    listLocationMonsters: async () => [],
   };
   const enchantments = new EnchantmentService(enchantmentRepo, players, gold, playerItems, uow, options.clock);
   const wear = new WearService(wearRepo, players, content, playerItems, gold, enchantments, uow);
@@ -169,7 +147,6 @@ export async function buildTestApp(options: { authRateLimit?: number; trustProxy
     dailyBoss: options.dailyBoss ? dailyBoss : undefined, uow, now: options.clock, log: silentLog,
   });
   const services: AppServices = {
-    ...emptyCatalogs(players),
     auth,
     remembered: new RememberedLoginService(rememberedRepo, auth, options.clock),
     resets: new PasswordResetService(users, resetCodes, hasher, mailer, uow, options.clock, silentLog),

@@ -1,6 +1,6 @@
 import { snapshotOf } from "../../database/snapshot.js";
 import type { Snapshottable } from "../../database/unit-of-work.js";
-import type { LeaderboardEntry, OpenStageRun, Stage, StageDanger, StageProgress, StageRepository, StageRunResult } from "./stage.repository.js";
+import type { OpenStageRun, Stage, StageDanger, StageProgress, StageRepository, StageRunResult } from "./stage.repository.js";
 
 /** In-memory version for tests. */
 export class InMemoryStageRepository implements StageRepository, Snapshottable {
@@ -59,10 +59,6 @@ export class InMemoryStageRepository implements StageRepository, Snapshottable {
     };
     this.progress.set(key, next);
     return next;
-  }
-
-  async leaderboard(): Promise<LeaderboardEntry[]> {
-    return [];
   }
 
   async listDanger(playerId: number): Promise<StageDanger[]> {

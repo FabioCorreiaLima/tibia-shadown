@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { addressId } from "./fields.js";
 
 export const paginationQuery = z.object({
   page: z.coerce.number().int().min(1).max(100_000).default(1),
@@ -18,5 +17,3 @@ export interface Page<T> {
 export function offsetOf(p: Pagination): number {
   return (p.page - 1) * p.pageSize;
 }
-
-export const idParam = z.object({ id: addressId });
