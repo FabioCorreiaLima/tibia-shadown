@@ -1,7 +1,7 @@
 class_name TownHud
 extends CanvasLayer
 ## HUD da cidade: o painel do topo (TownTopPanel), os botões de
-## mochila/personagem/talentos/chat, o chat, falar e treino parado.
+## mochila/personagem/talentos/chat, o chat, falar e o treino ou a caça offline.
 
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 
@@ -23,6 +23,8 @@ var hud_chat: Label
 var raid_banner: Label
 var talk_button: Button
 var idle_button: Button
+## Só aparece enquanto o personagem treina ou caça offline.
+var away_panel := AwayPanel.new()
 
 
 func build_hud() -> void:
@@ -56,6 +58,7 @@ func build_hud() -> void:
 	column.add_child(talk_button)
 	idle_button = _action_button("IdleTrainingButton", 44, "gold", 15, idle_pressed)
 	column.add_child(idle_button)
+	column.add_child(away_panel)
 
 	# Espaço do joystick.
 	var bottom_pad := Control.new()

@@ -226,7 +226,7 @@ Cada personagem tem uma partida aberta por vez, guardada no banco
 (`home_activepvecombat`), e ela vale tanto pelo mundo online quanto pelas rotas
 HTTP. Se a conexão cair no meio da fase, ou o servidor reiniciar, o jogo encerra
 a mesma partida por HTTP; ela paga uma vez só e fica aberta por até 2 horas.
-Começar o treino parado fecha a partida aberta, sem pagar.
+Começar o treino ou a caça offline fecha a partida aberta, sem pagar.
 
 O combate dentro das fases ainda roda no aparelho: o servidor não vê cada golpe,
 só limita o resultado. Experiência, ouro, gemas e itens são calculados por ele.
@@ -293,6 +293,7 @@ que se roda à mão.
 | 047 | o Acampamento Orc (nível 28), o Chefe Urzok e o que cada um solta lá |
 | 048 | 6 monstros novos em fases que já existem (três slimes, o golem de pedra e dois chacais), com o que cada um solta, e o nome novo de três chefes |
 | 049 | o Templo Submerso (nível 130), o Rei Afogado, cinco monstros novos do mar e o que cada um solta lá |
+| 050 | caça offline: a coluna `stage_key` em `home_idle_training` diz em qual fase o personagem caça |
 
 ### Render com o Blueprint (recomendado)
 

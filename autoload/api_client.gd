@@ -593,21 +593,22 @@ func enchantment_bonuses() -> Dictionary:
 	return _enchantments_api.enchantment_bonuses()
 
 
-# --- Idle training -----------------------------------------------------------
+# --- Offline training and hunting ---------------------------------------------
 
 var _idle_training_api := IdleTrainingApi.new(self)
 
 
-## Reads whether the active character is training at the camp and what it earned.
+## Reads whether the active character trains or hunts offline and what it earned.
 func refresh_idle_training() -> Dictionary:
 	return await _idle_training_api.refresh_idle_training()
 
 
-func start_idle_training() -> Dictionary:
-	return await _idle_training_api.start_idle_training()
+## Leaves to hunt offline in this stage; without one, to train.
+func start_idle_training(stage_id: String = "") -> Dictionary:
+	return await _idle_training_api.start_idle_training(stage_id)
 
 
-## Ends training; the server gives the experience it earned.
+## Comes back to town; the server gives what was earned.
 func claim_idle_training() -> Dictionary:
 	return await _idle_training_api.claim_idle_training()
 
@@ -617,14 +618,27 @@ func set_idle_training(data: Dictionary) -> void:
 	_idle_training_api.set_idle_training(data)
 
 
-func is_idle_training() -> bool:
-	return _idle_training_api.is_idle_training()
+## Training or hunting offline: the character is not in town.
+func is_away() -> bool:
+	return _idle_training_api.is_away()
 
 
-## Experience the training has earned by now, counted on from the last read
-## with the server's rules. The server still decides what is paid.
-func idle_training_experience_now() -> int:
-	return _idle_training_api.idle_training_experience_now()
+## The stage of the offline hunt; empty while training.
+func offline_stage() -> String:
+	return _idle_training_api.offline_stage()
+
+
+func offline_seconds() -> float:
+	return _idle_training_api.offline_seconds()
+
+
+## {experience, gold} earned offline by now; the server decides what is paid.
+func offline_gains() -> Dictionary:
+	return _idle_training_api.offline_gains()
+
+
+func offline_rule(key: String) -> float:
+	return _idle_training_api.rule(key)
 
 
 # --- Stamina -----------------------------------------------------------------

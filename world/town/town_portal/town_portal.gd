@@ -4,7 +4,7 @@ extends Node2D
 ## then it opens in the colour of the stage, and whoever climbs its steps
 ## vanishes into it. It only says when that happens; the town enters the stage.
 
-## The player went through: {scene, id, danger} of the hunt.
+## The player went through: {scene, id, danger, offline} of the hunt.
 signal entered(trip: Dictionary)
 ## The player climbed the steps with no hunt picked.
 signal found_asleep
@@ -43,9 +43,10 @@ func is_open() -> bool:
 	return not _trip.is_empty()
 
 
-## Opens the way to this stage; picking another one just changes it.
-func open(stage: Dictionary, danger: int) -> void:
-	_trip = {"scene": str(stage["scene"]), "id": str(stage["id"]), "danger": danger}
+## Opens the way to this stage; picking another one just changes it. With
+## `offline` the character hunts there alone while the player is away.
+func open(stage: Dictionary, danger: int, offline: bool = false) -> void:
+	_trip = {"scene": str(stage["scene"]), "id": str(stage["id"]), "danger": danger, "offline": offline}
 	_sign.text = str(stage["title"])
 	_gate.wake(StageRegistry.portal_theme(_trip["id"]))
 	_on_steps = false
@@ -57,7 +58,8 @@ func close() -> void:
 	_gate.sleep()
 
 
-## The server refused the hunt: the player comes back out and the portal closes.
+## The server refused the hunt, or it goes on offline: the player stands in
+## front of the arch again and the portal closes.
 func turn_back() -> void:
 	if _walking_in != null:
 		_walking_in.kill()

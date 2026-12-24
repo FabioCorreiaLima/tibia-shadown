@@ -9,7 +9,7 @@ import type { DailyTaskService } from "../daily-tasks/daily-task.service.js";
 import { eventBonuses } from "../events/timed-events.js";
 import { GEM_RULES, type GemService } from "../gems/gem.service.js";
 import { GOLD_RULES, type GoldService } from "../gold/gold.service.js";
-import type { IdleTrainingService } from "../idle-training/idle-training.service.js";
+import type { IdleTrainingRepository } from "../idle-training/idle-training.repository.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { LoyaltyService } from "../loyalty/loyalty.service.js";
 import type { PlayerService } from "../players/player.service.js";
@@ -47,7 +47,8 @@ export interface StageDeps {
   wear: WearService;
   dailyTasks: DailyTaskService;
   dailyCreature: DailyCreatureService;
-  training: IdleTrainingService;
+  /** Who trains or hunts offline can't hunt here at the same time. */
+  offline: Pick<IdleTrainingRepository, "find">;
   stamina: StaminaService;
   loyalty: LoyaltyService;
   /** Left out by tests that count gems exactly. */
@@ -117,8 +118,8 @@ export class StageService {
     const run: OpenStageRun = { id: randomUUID(), playerId, stageId, danger, startedAt: new Date(startedAt) };
     const stamina = await this.deps.uow.run(async () => {
       await this.players.lock(playerId);
-      if (await this.deps.training.isTraining(playerId)) {
-        throw new AppError("Finish idle training before hunting", 422, "TRAINING_ACTIVE");
+      if (await this.deps.offline.find(playerId)) {
+        throw new AppError("Come back from training or hunting offline first", 422, "TRAINING_ACTIVE");
       }
       await this.stages.openRun(run, new Date(startedAt - RUN_TTL_MS));
       return this.deps.stamina.spend(accountId, playerId, "stage");

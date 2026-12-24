@@ -216,6 +216,14 @@ static func id_of_scene(scene_path: String) -> String:
 	return ""
 
 
+## The stage's name, or the id itself when the game doesn't know it.
+static func title_of(stage_id: String) -> String:
+	for stage in all():
+		if stage["id"] == stage_id:
+			return stage["title"]
+	return stage_id
+
+
 ## The level a stage is made for; 1 when there is no such stage.
 static func level_of(stage_id: String) -> int:
 	for stage in STAGES:

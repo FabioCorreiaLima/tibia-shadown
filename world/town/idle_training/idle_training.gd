@@ -1,20 +1,26 @@
 class_name IdleTraining
 extends Node
-## The idle training button of the town: starts the training at the camp and
-## collects it anywhere. The server keeps the time and pays the experience.
+## Offline time, seen from the town: the button that starts the training at the
+## camp, the trip to an offline hunt and the panel that counts until the player
+## comes back. The server keeps the time and pays.
 
-## How often the experience on the button is counted on.
-const REFRESH_SECONDS := 20.0
+## The character left the town, or came back.
+signal away_changed(away: bool)
+
+const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
+const REFRESH_SECONDS := 1.0
 
 var _hud: TownHud
 var _camp: TrainingGround   # null when the town has no training camp
 var _busy := false          # waiting for the server
+var _away := false
 
 
 func setup(hud: TownHud, camp: TrainingGround) -> void:
 	_hud = hud
 	_camp = camp
-	_hud.idle_pressed.connect(_on_pressed)
+	_hud.idle_pressed.connect(leave)
+	_hud.away_panel.back_pressed.connect(_come_back)
 	if _camp != null:
 		_camp.training_changed.connect(func(_active: bool) -> void: refresh())
 	ApiClient.idle_training_changed.connect(func(_status: Dictionary) -> void: refresh())
@@ -28,55 +34,64 @@ func setup(hud: TownHud, camp: TrainingGround) -> void:
 	refresh()
 
 
-## Text and visibility of the button: shown at the camp, and anywhere while
-## training so the experience can be collected.
+## Shows the button at the camp or, while away, the panel.
 func refresh() -> void:
-	var training := ApiClient.is_idle_training()
+	var away := ApiClient.is_away()
 	var at_camp := _camp != null and _camp.is_active()
-	var text := "Começar treino parado" + StaminaApi.price_tag(ApiClient.stamina_cost(StaminaApi.TRAINING))
-	if training:
-		var ready_now := ApiClient.idle_training_experience_now()
-		text = "Treino parado: %d de experiência (receber)" % ready_now if ready_now > 0 \
-			else "Treino parado. Antes de %d minutos ele não dá experiência." % _rule("minMinutes", 10)
-	_hud.show_idle_button(training or at_camp, text, _busy)
+	_hud.show_idle_button(at_camp and not away,
+		"Treinar offline" + StaminaApi.price_tag(ApiClient.stamina_cost(StaminaApi.TRAINING)), _busy)
+	_hud.away_panel.show_state(_busy)
+	if away != _away:
+		_away = away
+		away_changed.emit(away)
 
 
-func _on_pressed() -> void:
+## Leaves to hunt offline in this stage; without one, to train.
+func leave(stage_id: String = "") -> void:
 	if _busy:
 		return
-	_busy = true
-	refresh()
-	if ApiClient.is_idle_training():
-		await _claim()
-	else:
-		await _start()
-	_busy = false
-	refresh()
-
-
-func _claim() -> void:
-	var result: Dictionary = await ApiClient.claim_idle_training()
-	if not result.ok:
-		_hud.toast("Não deu para terminar o treino agora.")
-		return
-	var experience: Variant = result.data.get("experience")
-	var gained := int((experience as Dictionary).get("gained", 0)) if experience is Dictionary else 0
-	if gained > 0:
-		_hud.toast("Treino terminado: +%d de experiência." % gained)
-	else:
-		_hud.toast("Treino terminado. Antes de %d minutos ele não dá experiência." % _rule("minMinutes", 10))
-
-
-func _start() -> void:
-	var result: Dictionary = await ApiClient.start_idle_training()
+	_set_busy(true)
+	var result: Dictionary = await ApiClient.start_idle_training(stage_id)
+	_set_busy(false)
 	if not result.ok:
 		_hud.toast(str(result.error))
+
+
+func _come_back() -> void:
+	if _busy:
 		return
-	_hud.toast("Treino parado começou: %d de experiência por hora, até %d horas. Para caçar, receba o treino antes." % [
-		_rule("experiencePerHour", 6), _rule("maxHours", 12)])
+	_set_busy(true)
+	var result: Dictionary = await ApiClient.claim_idle_training()
+	_set_busy(false)
+	if result.ok:
+		_hud.notice(_report(result.data))
+	else:
+		_hud.toast(str(result.error))
 
 
-## One of the server's training rules, with the old value as fallback.
-func _rule(key: String, fallback: int) -> int:
-	var rules: Variant = ApiClient.idle_training.get("rules")
-	return int((rules as Dictionary).get(key, fallback)) if rules is Dictionary else fallback
+func _set_busy(on: bool) -> void:
+	_busy = on
+	refresh()
+
+
+## What the time away paid.
+func _report(paid: Dictionary) -> String:
+	var hunted := paid.get("stageId") != null
+	var title := "Caçada offline" if hunted else "Treino offline"
+	var experience := _number(paid.get("experience"), "gained")
+	if experience <= 0:
+		return "%s: pouco tempo, ainda não rendeu nada." % title
+	var text := "%s: +%d de experiência" % [title, experience]
+	if hunted:
+		text += ", +%d de ouro" % _number(paid.get("gold"), "gained")
+		var found: Array = paid.get("loot", [])
+		if not found.is_empty():
+			text += " e " + PixelUI.count_text(found.size(), "item", "itens")
+	var lines: Array[String] = [text + "."]
+	if int(paid.get("lootLost", 0)) > 0:
+		lines.append("Mochila cheia: %s para trás." % PixelUI.count_text(int(paid["lootLost"]), "item ficou", "itens ficaram"))
+	return "\n".join(lines + GearNews.lines(paid.get("gear")))
+
+
+func _number(data: Variant, key: String) -> int:
+	return int((data as Dictionary).get(key, 0)) if data is Dictionary else 0

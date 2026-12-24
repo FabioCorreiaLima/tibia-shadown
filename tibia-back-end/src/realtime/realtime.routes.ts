@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import websocket from "@fastify/websocket";
 import type { WebSocket } from "ws";
+import type { IdleTrainingService } from "../modules/idle-training/idle-training.service.js";
 import type { LoyaltyService } from "../modules/loyalty/loyalty.service.js";
 import type { PlayerService } from "../modules/players/player.service.js";
 import type { SessionClaims } from "../modules/auth/auth.service.js";
@@ -16,7 +17,7 @@ import type { Connection } from "./session.js";
  * Until then nothing else is accepted, and after five seconds the server
  * hangs up. Oversized, binary, malformed or too frequent messages close it.
  */
-export async function realtimeRoutes(app: FastifyInstance, opts: { world: GameWorld; players: PlayerService; loyalty?: LoyaltyService }) {
+export async function realtimeRoutes(app: FastifyInstance, opts: { world: GameWorld; players: PlayerService; loyalty?: LoyaltyService; offline?: IdleTrainingService }) {
   const { world, players } = opts;
   const rules = world.rules;
   await app.register(websocket, { options: { maxPayload: rules.maxMessageBytes } });
@@ -93,10 +94,11 @@ export async function realtimeRoutes(app: FastifyInstance, opts: { world: GameWo
         const player = await players.getOwned(claims.accountId, message.playerId);
         // Again, for a password changed while the character was loading.
         await app.checkSession(claims);
+        const away = (await opts.offline?.isAway(player.id)) ?? false;
         if (socket.readyState !== socket.OPEN) return;
         clearTimeout(helloTimer);
         playerId = player.id;
-        world.join(player, conn);
+        world.join(player, conn, away);
         keepChecking(claims);
       } catch (err) {
         if (!(err instanceof AppError)) {

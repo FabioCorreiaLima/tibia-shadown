@@ -698,12 +698,14 @@ family varchar(32)!, game_order smallint!, name varchar(60)!, description text!,
 ```
 
 ### home_idle_training
-O treino parado aberto de cada personagem: 6 de experiência por hora, contando
-no máximo 12 horas, nada antes de 10 minutos. Enquanto ele existe, o personagem
-não entra em fases. Migração 016. API: idle-training.
+O que cada personagem faz offline: `stage_key` vazio é treino (6 de experiência
+por hora), preenchido é caça na fase com esse `game_key` (10 monstros por hora:
+experiência, ouro e itens). Conta no máximo 12 horas, nada antes de 10 minutos.
+Uma linha por personagem, então ninguém treina e caça junto; enquanto ela existe,
+ele some da cidade e não entra em fases. Migrações 016 e 050. API: idle-training.
 - PK(player_id); player_id -> home_player (cascade)
 ```
-player_id bigint!, started_at timestamptz! (padrão now())
+player_id bigint!, started_at timestamptz! (padrão now()), stage_key varchar(64)
 ```
 
 ### home_forge_upgrade
