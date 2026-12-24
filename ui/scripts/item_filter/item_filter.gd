@@ -1,13 +1,16 @@
 class_name ItemFilter
-extends HBoxContainer
-## Two lists side by side that choose the kind of item and the class that wears
-## it. Used by the shops, the catalogue and the players' market.
+extends VBoxContainer
+## A search by name over two lists, side by side, that choose the kind of item
+## and the class that wears it. Used by the shops, the catalogue and the players' market.
 
 signal changed
 
+const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const EVERY_TYPE := "Todos os tipos"
 const EVERY_CLASS := "Todas as classes"
 
+var _search: LineEdit
+var _choices := HBoxContainer.new()
 var _types: OptionButton
 var _vocations: OptionButton
 
@@ -16,6 +19,11 @@ var _vocations: OptionButton
 func _init(item_ids: Array[String]) -> void:
 	name = "ItemFilter"
 	add_theme_constant_override("separation", 8)
+	var search_row := PixelUI.make_search("Item", "Nome do item", func(_text: String) -> void: changed.emit())
+	_search = search_row.get_node("ItemSearch")
+	add_child(search_row)
+	_choices.add_theme_constant_override("separation", 8)
+	add_child(_choices)
 	_types = _add_choice("TypeFilter", EVERY_TYPE)
 	var present := {}
 	for item_id in item_ids:
@@ -33,6 +41,10 @@ func _init(item_ids: Array[String]) -> void:
 		_add_option(_vocations, ItemDatabase.VOCATION_NAMES[vocation], vocation)
 
 
+func search() -> String:
+	return _search.text.strip_edges()
+
+
 ## The chosen kind of item (see ItemDatabase.TYPE_NAMES), or "" for all.
 func type() -> String:
 	return str(_types.get_selected_metadata())
@@ -44,13 +56,16 @@ func vocation() -> String:
 
 
 func accepts(item_id: String) -> bool:
+	if not search().is_empty() and not str(ItemDatabase.get_item(item_id).get("name", "")).containsn(search()):
+		return false
 	if not type().is_empty() and str(ItemDatabase.get_item(item_id).get("type", "")) != type():
 		return false
 	return vocation().is_empty() or ItemDatabase.is_worn_by(item_id, vocation())
 
 
 ## Chooses from the code, as a tap would.
-func choose(kind: String, wearer: String = "") -> void:
+func choose(kind: String, wearer: String = "", text: String = "") -> void:
+	_search.text = text
 	_select(_types, kind)
 	_select(_vocations, wearer)
 	changed.emit()
@@ -69,7 +84,7 @@ func _add_choice(choice_name: String, everything: String) -> OptionButton:
 	choice.get_popup().add_theme_stylebox_override("panel", FantasySkin.card_style())
 	_add_option(choice, everything, "")
 	choice.item_selected.connect(func(_index: int) -> void: changed.emit())
-	add_child(choice)
+	_choices.add_child(choice)
 	return choice
 
 

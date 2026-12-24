@@ -22,6 +22,22 @@ func _frames(n: int) -> void:
 		await process_frame
 
 
+## Offers of the same item share a tile; touching it shows them, the cheapest first.
+func _check_offers(town: Node) -> void:
+	var market: RefCounted = town.windows.market
+	market.show_view("buy")
+	await _frames(40)
+	market._list_offers([
+		{"id": 1, "itemKey": "faca", "quantity": 1, "price": 90, "currency": "gold", "sellerId": 900, "sellerName": "Ana"},
+		{"id": 2, "itemKey": "faca", "quantity": 1, "price": 40, "currency": "gold", "sellerId": 901, "sellerName": "Bia"},
+		{"id": 3, "itemKey": "potion_health", "quantity": 5, "price": 3, "currency": "gems", "sellerId": 901, "sellerName": "Bia"},
+	])
+	_check(town.find_children("MarketItem_*", "", true, false).size() == 2, "two items on sale, not three")
+	town.find_child("MarketItem_faca", true, false).tapped.emit()
+	var buttons := town.find_children("MarketBuy_*", "", true, false).map(func(b: Node) -> String: return str(b.name))
+	_check(buttons == ["MarketBuy_2", "MarketBuy_1"], "both offers, the cheapest first: %s" % [buttons])
+
+
 func _run() -> void:
 	await process_frame
 	var inventory: Node = root.get_node("/root/PlayerInventory")
@@ -62,6 +78,7 @@ func _run() -> void:
 	inventory.bag = [{"id": "espada_basica", "qty": 1}, {"id": "espada_basica", "qty": 1, "quality": {"rarity": "epic", "attack": 3, "defense": 1}}]
 	var pieces: Array = town.windows.market._pieces_for_sale()
 	_check(pieces.map(func(p: Dictionary) -> int: return p["index"]) == [0, 1], "two swords are two offers, each with its place in the bag")
+	await _check_offers(town)
 	inventory.bag = saved_bag
 	if _failures.is_empty():
 		print("PLAYER_MARKET_TEST_PASSED")

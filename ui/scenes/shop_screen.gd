@@ -139,20 +139,17 @@ func _refresh(from_start := false) -> void:
 	if _mode == "sell" and _selected_index >= PlayerInventory.bag.size():
 		_selected_index = -1
 		_selected_id = ""
-	_list.fill(_entries(), _card, "Nada para vender aqui." if _mode == "sell" else "Nenhum item com esses filtros.", from_start)
+	_list.fill(_entries(), _tile, "Nada para vender aqui." if _mode == "sell" else "Nenhum item com esses filtros.", from_start)
 	_refresh_detail()
 
 
-func _card(entry: Dictionary) -> PanelContainer:
+func _tile(entry: Dictionary) -> TapCard:
 	var item_id: String = entry["id"]
-	var sold := _mode == "sell" or _is_sold(item_id)
-	var price := str(int(ItemDatabase.get_item(item_id).get("price" if _mode == "buy" else "sell", 0))) if sold else ""
-	var card := ItemCard.listing(item_id, int(entry["qty"]), price, _is_selected(entry), _select.bind(item_id, int(entry["index"])), ItemDatabase.quality_of(entry))
-	card.name = "Item_%s" % item_id
-	card.set_meta("entry", entry)
-	if not sold:
-		ItemCard.add_tag(card, "Só cai")
-	return card
+	var price := int(ItemDatabase.get_item(item_id).get("price" if _mode == "buy" else "sell", 0))
+	var line := ItemCard.price_line("gold", price) if _mode == "sell" or _is_sold(item_id) else ItemCard.text_line("Só cai")
+	var tile := ItemCard.tile(item_id, int(entry["qty"]), line, _is_selected(entry), _select.bind(item_id, int(entry["index"])), ItemDatabase.quality_of(entry))
+	tile.set_meta("entry", entry)
+	return tile
 
 
 func _is_selected(entry: Dictionary) -> bool:
@@ -196,8 +193,8 @@ func _select(item_id: String, index: int) -> void:
 	var again := item_id == _selected_id and index == _selected_index
 	_selected_id = "" if again else item_id
 	_selected_index = -1 if again else index
-	for card in _list.content.get_children().filter(func(row: Node) -> bool: return row.has_meta("entry")):
-		ItemCard.mark(card, _is_selected(card.get_meta("entry")))
+	for tile in _list.tiles.get_children().filter(func(child: Node) -> bool: return child.has_meta("entry")):
+		ItemCard.mark(tile, _is_selected(tile.get_meta("entry")))
 	_refresh_detail()
 
 

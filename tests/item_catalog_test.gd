@@ -26,26 +26,25 @@ func _run() -> void:
 	var catalog: RefCounted = current_scene.windows.items
 	catalog.open_catalog()
 	await process_frame
-	var list: Container = catalog._list.content
+	var list: Container = catalog._list.tiles
 	_check(catalog._count.text == "%d itens" % ItemDatabase.all_ids().size(), "every item is counted: %s" % catalog._count.text)
-	_check(list.get_child_count() == PAGE + 1, "one page and the button for more")
-	(list.get_child(-1) as Button).pressed.emit()
-	_check(list.get_child_count() == PAGE * 2 + 1, "the button brings another page")
+	_check(list.get_child_count() == PAGE, "one page and the button for more")
+	(catalog._list.find_child("ShowMore", true, false) as Button).pressed.emit()
+	_check(list.get_child_count() == PAGE * 2, "the button brings another page")
 
 	var sources: GDScript = load("res://items/item_sources.gd")
 	sources.apply(DROPS)
 	_check(sources.text("faca").contains("Loja: Ferreiro, por 25 de ouro.\nFloresta Sombria: Esqueleto, Orc."), "shops and monsters: %s" % sources.text("faca"))
 	_check(sources.text("espada_cristalina") == "Onde conseguir:\nChefe de Floresta Sombria.", "the boss: %s" % sources.text("espada_cristalina"))
 
-	catalog._set_search("CRISTALINA")
+	catalog._filter.choose("", "", "CRISTALINA")
 	var card := list.get_node("Item_espada_cristalina") as Control
 	_check(card != null, "found by name, in any case")
 	if card != null:
 		card.emit_signal("tapped")
-		_check(list.has_node("ItemInfo"), "a tap opens the item")
+		_check(catalog._detail.has_node("ItemInfo"), "a tap opens the item")
 		card.emit_signal("tapped")
-		_check(not list.has_node("ItemInfo"), "another tap closes it")
-	catalog._set_search("")
+		_check(not catalog._detail.has_node("ItemInfo"), "another tap closes it")
 	catalog._filter.choose("key")
 	_check(list.get_child_count() == 6, "the 6 keys")
 	catalog._filter.choose("sword", "druid")
@@ -83,7 +82,7 @@ func _check_filters(shop: Node) -> void:
 	_check(shop._entries().all(func(e: Dictionary) -> bool: return ItemDatabase.is_worn_by(e["id"], "paladin")), "only what a paladin wears")
 	shop._filter.choose("wand", "knight")
 	await process_frame
-	var note: Control = shop._list.content.get_child(0)
+	var note: Control = shop._list.find_child("EmptyText", true, false)
 	_check(note is Label and note.size.x > 200.0 and note.size.y < 60.0, "an empty list says so in one line")
 
 
