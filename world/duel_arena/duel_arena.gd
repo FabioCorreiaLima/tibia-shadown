@@ -178,8 +178,7 @@ func _on_cast(cast: Dictionary) -> void:
 		"burst":
 			figure.play_attack(cast["to"])
 			SpellVisuals.play(_effects, look, look.get("center", ""), cast["from"] + Vector2(0, -10))
-			SpellVisuals.ring(_effects, look, cast["from"], float(rule.get("radius", 90)) * 0.55)
-			SpellVisuals.ring(_effects, look, cast["from"], float(rule.get("radius", 90)) * 0.95, 0.03)
+			SpellPatterns.fill(_effects, look, cast["from"], float(rule.get("radius", 90)))
 		"mark":
 			figure.play_attack(cast["to"])
 			var mark := ArenaMark.new()
@@ -216,7 +215,7 @@ func _on_life_changed(change: Dictionary) -> void:
 		if bolt is ArenaBolt and bolt.side != side and bolt.spell == key:
 			bolt.queue_free()
 			break
-	SpellVisuals.play(_effects, art["look"], art["look"].get("hit", ""), chest)
+	SpellVisuals.land(_effects, art["look"], chest)
 	CombatSfx.play(self, art["impact"], chest)
 	FloatingText.show_text(get_tree(), chest, "%d%s" % [change["amount"], "!" if change["crit"] else ""],
 		Color("#FFD766") if change["crit"] else Color.WHITE)

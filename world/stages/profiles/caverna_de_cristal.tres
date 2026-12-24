@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = "caverna_de_cristal"
 title = "Caverna de Cristal"
 description = "Espíritos de luz e de gelo, slimes grandes e ursos polares entre os cristais."
-enemy_profile_ids = PackedStringArray("lightsprite", "icesprite", "electricsprite", "lightslimelarge", "iceslimelarge", "icebushmage", "frostbear", "frostshaman", "frostrider")
+enemy_profile_ids = PackedStringArray("lightsprite", "icesprite", "icefiresprite", "lightslimelarge", "icebushsniper", "icebushmage")

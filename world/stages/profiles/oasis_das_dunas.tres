@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = "oasis_das_dunas"
 title = "Oásis das Dunas"
 description = "Formigas gigantes, slimes e espíritos da terra, arqueiros do mato, espíritos de fogo e esqueletos no deserto."
-enemy_profile_ids = PackedStringArray("earthslime", "earthsprite", "earthbushsniper", "firesprite", "skeleton", "giantant", "jackal")
+enemy_profile_ids = PackedStringArray("earthslime", "earthsprite", "earthbushsniper", "skeleton", "giantant", "jackal")

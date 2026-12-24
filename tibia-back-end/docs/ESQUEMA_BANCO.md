@@ -311,6 +311,11 @@ Desfazer: `migrations/undo/051_undo.sql` (a bugiganga vestida volta para a mochi
 nas 50 armas e munições que a planilha marca como elementais. Sem valor, o golpe é físico.
 Desfazer: `migrations/undo/052_undo.sql`.
 
+**Migração 053** (menos monstros por fase): cada fase fica com no máximo 6 tipos, do mesmo tema. Em
+`home_locationmonster`, 63 linhas passam a `quantity = 0` (não vive mais ali; nada é apagado) e entram 2 novas em
+`caverna_de_cristal` (`icefiresprite` e `icebushsniper`). A lista precisa ser a mesma de `world/stages/profiles/` no
+jogo: o teste do banco compara as duas. Desfazer: `migrations/undo/053_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).

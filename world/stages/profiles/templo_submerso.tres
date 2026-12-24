@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = "templo_submerso"
 title = "Templo Submerso"
 description = "Homens-peixe, tubarões, sacerdotisas das marés, caranguejos de coral e espíritos da água."
-enemy_profile_ids = PackedStringArray("fishman", "coralcrab", "tidepriestess", "hammerhead", "abyssshark", "bubbleslime", "watersprite")
+enemy_profile_ids = PackedStringArray("fishman", "coralcrab", "tidepriestess", "hammerhead", "abyssshark", "bubbleslime")

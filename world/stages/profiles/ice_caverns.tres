@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = "ice_caverns"
 title = "Cavernas Geladas"
 description = "Ursos polares armados, elfos do gelo, um ginete de dragão, slimes, espíritos e arqueiros do gelo; o chefe surge depois."
-enemy_profile_ids = PackedStringArray("iceslime", "icesprite", "icefiresprite", "icebushsniper", "frostbear", "frostshaman", "frostrider", "frostelf", "frostlancer", "iceboss")
+enemy_profile_ids = PackedStringArray("iceslime", "frostbear", "frostshaman", "frostrider", "frostelf", "frostlancer")

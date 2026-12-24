@@ -26,8 +26,7 @@ func _process(delta: float) -> void:
 		return
 	var parent := get_parent()
 	SpellVisuals.play(parent, _look, _look.get("center", ""), position + Vector2(0, -10))
-	SpellVisuals.ring(parent, _look, position, _radius * 0.55)
-	SpellVisuals.ring(parent, _look, position, _radius * 0.95, 0.03)
+	SpellPatterns.fill(parent, _look, position, _radius)
 	CombatSfx.play(self, "explosion", global_position)
 	queue_free()
 

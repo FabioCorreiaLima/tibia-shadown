@@ -218,8 +218,10 @@ Cada vocação tem a sua pasta em `abilities/spells/<classe>/` (`knight`,
 explosões, escudos e auras). No código, o nome começa com `fx/`.
 
 `abilities/base/spell_visuals.gd` diz qual efeito cada magia usa (projétil,
-impacto, anel, aura, `shield` e `status`, que ficam no personagem enquanto a magia
-dura). Magia sem linha própria usa o efeito do seu elemento (`ELEMENT_LOOKS`), e
+impacto, anel, movimento, aura, `shield` e `status`, que ficam no personagem enquanto a magia
+dura). O movimento (`"pattern"`) de uma magia de área fica em `abilities/base/spell_patterns.gd`
+(varrer, abrir, cair do céu, raios, cruz, espiral, explosão, crescer): duas magias da mesma
+classe nunca usam o mesmo, e `tests/spell_looks_test.gd` confere. Magia sem linha própria usa o efeito do seu elemento (`ELEMENT_LOOKS`), e
 toda magia de dano ganha os toques do elemento (`TOUCHES`: clarão na saída do tiro,
 sobra no chão, marca em quem foi ferido; a marca é só visual, não muda a regra).
 `effects/pixel_effect.gd` toca as folhas; `effects/portal_effects.gd` cuida dos
@@ -727,7 +729,8 @@ chefe, experiência, ouro, gemas, monstros, chefe e os itens que cada um solta.
 Os ganhos e as chances vêm de `GET /stages/:stageId/info`, com as mesmas contas
 do sorteio. Os monstros vêm de `StageCreatures`
 (`entities/enemies/stage_creatures/`), que lê os mesmos arquivos do
-`EnemyManager`. Ao criar uma fase ou mudar o mapa ou os monstros dela, rode
+`EnemyManager`. Uma fase tem de 5 a 6 tipos de monstro do mesmo tema (`tests/stage_info_test.gd` confere), e a
+lista do perfil é a mesma de `home_locationmonster` no servidor. Ao criar uma fase ou mudar o mapa ou os monstros dela, rode
 `tools/world/build_stage_previews.gd` para refazer a imagem.
 
 ### Chefe da invasão

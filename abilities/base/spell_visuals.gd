@@ -9,8 +9,13 @@ class_name SpellVisuals
 ##
 ## Keys a look can have:
 ##   projectile: looping sheet that flies to the target (drawn pointing right)
-##   hit:        played where a projectile or a strike lands
+##   path:       how the projectile gets there: "weave" from side to side,
+##               "lob" through the air; straight without it
+##   size:       how much bigger the projectile or the pieces are drawn
+##   spin, tail: the projectile turns on itself; leaves fading copies behind
+##   hit:        played where a projectile or a strike lands ("hit_size": bigger)
 ##   strike:     played on the target of a single-target spell
+##   pattern:    how an area's "piece" moves (see SpellPatterns); instead of ring
 ##   ring:       small sheet repeated around the caster at the spell's radius
 ##   turn:       ring pieces face along the circle (sword swings)
 ##   center:     played once on the caster's spot
@@ -44,45 +49,45 @@ const LASTING_FIGURE_HEIGHT := 48.0
 
 const LOOKS := {
 	# Knight: steel, blood and guard.
-	"exori hur": {"cls": "knight", "projectile": "orbit_blade", "hit": "fx/steel_impact"},
-	"exori": {"cls": "knight", "ring": "slash", "turn": true, "center": "slash_hit"},
+	"exori hur": {"cls": "knight", "projectile": "orbit_blade", "size": 1.7, "spin": true, "hit": "fx/steel_impact"},
+	"exori": {"cls": "knight", "pattern": "sweep", "piece": "orbit_blade", "center": "slash_hit"},
 	"exori amp kor": {"cls": "knight", "strike": "cross_slash", "hit": "slash_hit", "link": "fx/chain_arc"},
-	"exori ico": {"cls": "knight", "projectile": "orbit_blade", "hit": "fx/steel_impact"},
-	"exori mas": {"cls": "knight", "ring": "rock", "center": "fx/steel_blast", "mark": "stun"},
-	"exori min": {"cls": "knight", "ring": "slash", "turn": true, "center": "slash_hit"},
+	"exori ico": {"cls": "knight", "projectile": "fx/steel_charged", "size": 1.5, "tail": true, "hit": "cross_slash", "hit_size": 1.5},
+	"exori mas": {"cls": "knight", "pattern": "rays", "piece": "rock", "size": 2.0, "center": "fx/steel_blast", "mark": "stun"},
+	"exori min": {"cls": "knight", "pattern": "burst", "piece": "orbit_blade", "size": 1.3, "center": "slash_hit"},
 	"exeta res": {"cls": "knight", "aura": "taunt"},
 	"exura ico": {"cls": "knight", "status": "heal", "plus": "heal_plus"},
 	"exura med ico": {"cls": "knight", "status": "heal", "plus": "heal_plus"},
 	"utamo tempo": {"cls": "knight", "shield": "holy"},
 	"utito tempo": {"cls": "knight", "status": "strength_up"},
 	# Paladin: the archer, holy light.
-	"exori san": {"cls": "paladin", "projectile": "holy_star", "hit": "fx/holy_hit"},
-	"exevo mas san": {"cls": "paladin", "ring": "holy_star", "center": "fx/holy_break"},
-	"exevo tempo mas san": {"cls": "paladin", "ring": "holy_star", "center": "fx/holy_break"},
-	"exori con": {"cls": "paladin", "projectile": "fx/steel_charged", "hit": "fx/steel_impact"},
-	"exori mas san": {"cls": "paladin", "ring": "holy_star", "center": "fx/holy_break"},
-	"exori min paladin": {"cls": "paladin", "ring": "orbit_arrow", "turn": true, "center": "spear_hit"},
+	"exori san": {"cls": "paladin", "projectile": "holy_star", "size": 1.8, "tail": true, "hit": "fx/holy_hit"},
+	"exevo mas san": {"cls": "paladin", "pattern": "rain", "piece": "holy_beam"},
+	"exevo tempo mas san": {"cls": "paladin", "pattern": "spiral", "piece": "holy_star", "size": 1.8, "center": "fx/holy_break"},
+	"exori con": {"cls": "paladin", "projectile": "spear", "size": 1.6, "tail": true, "hit": "spear_hit", "hit_size": 1.6},
+	"exori mas san": {"cls": "paladin", "pattern": "cross", "piece": "holy_burst", "size": 1.2, "center": "fx/holy_break"},
+	"exori min paladin": {"cls": "paladin", "pattern": "burst", "piece": "orbit_arrow", "size": 1.3, "center": "spear_hit"},
 	"exura san": {"cls": "paladin", "status": "heal", "plus": "heal_plus"},
 	"exura gran san": {"cls": "paladin", "status": "heal", "plus": "heal_plus"},
 	"utori con": {"cls": "paladin", "status": "strength_up"},
 	"utori hur": {"cls": "paladin", "status": "haste"},
 	# Sorcerer: fire, energy and death.
-	"exori vis": {"cls": "sorcerer", "projectile": "fx/spark_orb", "hit": "fx/thunder_burst"},
-	"exevo gran mas flam": {"cls": "sorcerer", "ring": "fx/flame_pillar", "center": "fx/fire_explosion"},
-	"exevo gran mas vis": {"cls": "sorcerer", "ring": "fx/crackle", "center": "fx/thunder_burst"},
-	"exevo vis lux": {"cls": "sorcerer", "ring": "fx/crackle", "center": "fx/storm_ring"},
-	"exori flam": {"cls": "sorcerer", "projectile": "fx/fireball", "hit": "fx/fire_burst"},
-	"exori mort": {"cls": "sorcerer", "projectile": "fx/void_charged", "hit": "fx/void_blast"},
+	"exori vis": {"cls": "sorcerer", "projectile": "fx/spark_orb", "size": 1.4, "hit": "fx/lightning_strike"},
+	"exevo gran mas flam": {"cls": "sorcerer", "pattern": "blast", "piece": "fx/fire_explosion"},
+	"exevo gran mas vis": {"cls": "sorcerer", "pattern": "rain", "piece": "fx/lightning_strike"},
+	"exevo vis lux": {"cls": "sorcerer", "pattern": "swell", "piece": "fx/storm_ring"},
+	"exori flam": {"cls": "sorcerer", "projectile": "fx/fireball", "size": 1.6, "tail": true, "hit": "fx/fire_explosion"},
+	"exori mort": {"cls": "sorcerer", "projectile": "wisp", "size": 2.0, "path": "weave", "tail": true, "hit": "soulfire"},
 	"exura vita": {"cls": "sorcerer", "status": "heal", "plus": "heal_plus"},
 	"utamo vita": {"cls": "sorcerer", "shield": "arcane"},
 	# Druid: ice, earth and nature.
 	"exori frigo": {"cls": "druid", "projectile": "fx/ice_shard", "hit": "fx/ice_shatter"},
-	"exevo frigo hur": {"cls": "druid", "ring": "fx/ice_spikes", "center": "fx/frost_nova"},
-	"exevo gran mas frigo": {"cls": "druid", "ring": "fx/ice_spikes", "center": "fx/ice_burst", "ground": "fx/snow_swirl"},
-	"exevo ulus tera": {"cls": "druid", "ring": "vine", "center": "fx/poison_cloud"},
+	"exevo frigo hur": {"cls": "druid", "pattern": "rays", "piece": "fx/ice_spikes", "size": 1.4, "center": "fx/frost_nova"},
+	"exevo gran mas frigo": {"cls": "druid", "pattern": "rain", "piece": "fx/ice_spikes_large", "center": "fx/ice_burst", "ground": "fx/snow_swirl"},
+	"exevo ulus tera": {"cls": "druid", "pattern": "spiral", "piece": "vine", "size": 1.6, "center": "fx/poison_cloud"},
 	"exevo gran frigo hur": {"cls": "druid", "projectile": "fx/plasma_charged", "hit": "fx/ice_burst"},
-	"exori moe ico": {"cls": "druid", "projectile": "icicle", "hit": "fx/ice_burst", "flash": "fx/plasma_muzzle_flash", "mark": "freeze"},
-	"exori tera": {"cls": "druid", "projectile": "earth_glob", "hit": "fx/acid_splash"},
+	"exori moe ico": {"cls": "druid", "projectile": "fx/frost_crystal", "size": 1.3, "path": "lob", "hit": "fx/ice_spikes_large", "flash": "fx/plasma_muzzle_flash", "mark": "freeze"},
+	"exori tera": {"cls": "druid", "projectile": "earth_glob", "size": 2.2, "path": "lob", "hit": "fx/acid_puddle"},
 	"exura gran mas res": {"cls": "druid", "ring": "heal_plus", "status": "heal"},
 	"exura sio": {"cls": "druid", "status": "heal", "plus": "heal_plus"},
 	"utito dru": {"cls": "druid", "shield": "nature"},
@@ -186,12 +191,26 @@ static func play(parent: Node, look: Dictionary, sheet: String, at: Vector2,
 	return sprite
 
 
+## Where a projectile or a strike landed.
+static func land(parent: Node, look: Dictionary, at: Vector2, delay: float = 0.0) -> void:
+	if not look.has("hit"):
+		return
+	var sprite := play(parent, look, look["hit"], at, 0.0, delay)
+	if sprite != null:
+		sprite.scale = Vector2.ONE * float(look.get("hit_size", 1.0))
+
+
 ## Pieces all around a circle of the given radius.
 static func ring(parent: Node, look: Dictionary, center: Vector2, radius: float, delay_step: float = 0.02) -> void:
 	var sheet: String = look.get("ring", "")
 	if sheet.is_empty() or radius <= 4.0:
 		return
-	var count := clampi(roundi(TAU * radius / 26.0), 6, 30)
+	var frames := PixelEffect.frames(sheet_path(look, sheet), false)
+	if frames == null:
+		return
+	# Big pieces stand further apart.
+	var gap := maxf(26.0, frames.get_frame_texture("default", 0).get_width() * 0.75)
+	var count := clampi(roundi(TAU * radius / gap), 6, 30)
 	var turn: bool = look.get("turn", false)
 	for i in count:
 		var a := TAU * float(i) / count

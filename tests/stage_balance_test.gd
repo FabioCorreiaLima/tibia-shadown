@@ -46,7 +46,7 @@ func _check_neighbours() -> void:
 func _check_stages() -> void:
 	var registry: GDScript = load("res://world/stages/stage_registry.gd")
 	var creatures: GDScript = load("res://entities/enemies/stage_creatures/stage_creatures.gd")
-	var stages: Array = registry.all().filter(func(s: Dictionary) -> bool: return s["id"] != "lich_inferno")  # its classics have their own life
+	var stages: Array = registry.all()
 	stages.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["level"] < b["level"])
 	var first := _average_health(creatures.monsters(stages[0]["id"]))
 	var last := _average_health(creatures.monsters(stages[-1]["id"]))

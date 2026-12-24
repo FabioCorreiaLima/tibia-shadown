@@ -9,7 +9,9 @@ For every attack spell of the list it writes, for each vocation that has it:
 - abilities/spells/<vocation>/<stem>.tres      the SpellData
 - abilities/spells/<vocation>/icons/<stem>.png the icon (32x32 of the zip, scaled to 64x64)
 - the vocation's spells list in entities/player/vocations/<vocation>.tres
-- its look in abilities/base/spell_visuals.gd
+
+It says which attacks still have no look in abilities/base/spell_visuals.gd: looks
+are drawn by hand there.
 
 Heals and buffs (spells without damage) stay as they are, after the attacks.
 Attack spells that the list does not have are taken out of the vocation's list
@@ -19,7 +21,7 @@ build_vocations_spells_migration.py's fixture step (see --fixture below).
 What the list gives: name, vocation, kind (AREA, RANGE, WAVE-like text,
 GRENADE, CHAIN), damage range, recharge and tier (nvel). What it does not give,
 and is decided here (all in the tables below, so they are easy to retune):
-element, radius, speed, mana (stage spells cost none) and the look.
+element, radius, speed and mana (stage spells cost none).
 Damage = average of the range x DAMAGE_SCALE, because the game's enemies were
 balanced for bigger numbers than the list's.
 
@@ -57,35 +59,6 @@ SHARED_SUFFIX = {"paladin": "_paladin"}
 # ... and its words and title say so too: words are the key of its look and the DB title is unique.
 SHARED_WORDS = {"paladin": " paladin"}
 SHARED_TITLE = {"paladin": " (Paladin)"}
-
-# Look of each spell (see abilities/base/spell_visuals.gd for the keys).
-LOOKS = {
-    "Exori": {"cls": "knight", "ring": "slash", "turn": True, "center": "slash_hit"},
-    "Exori Min": {"cls": "knight", "ring": "slash", "turn": True, "center": "slash_hit"},
-    "Exori Mas": {"cls": "knight", "ring": "rock", "center": "fx/steel_blast"},
-    "Exori Ico": {"cls": "knight", "projectile": "orbit_blade", "hit": "fx/steel_impact"},
-    "Exori Hur": {"cls": "knight", "projectile": "orbit_blade", "hit": "fx/steel_impact"},
-    "Exori Amp Kor": {"cls": "knight", "strike": "cross_slash", "hit": "slash_hit"},
-    "Exori San": {"cls": "paladin", "projectile": "holy_star", "hit": "fx/holy_hit"},
-    "Exori Con": {"cls": "paladin", "projectile": "fx/steel_projectile", "hit": "fx/steel_impact"},
-    "Exevo Mas San": {"cls": "paladin", "ring": "holy_star", "center": "fx/holy_break"},
-    "Exori Mas San": {"cls": "paladin", "ring": "holy_star", "center": "fx/holy_break"},
-    "Exori Min@paladin": {"cls": "paladin", "ring": "orbit_arrow", "turn": True, "center": "spear_hit"},
-    "Exevo Tempo Mas San": {"cls": "paladin", "ring": "holy_star", "center": "fx/holy_break"},
-    "Exori Vis": {"cls": "sorcerer", "projectile": "fx/spark_orb", "hit": "fx/thunder_burst"},
-    "Exori Flam": {"cls": "sorcerer", "projectile": "fx/fireball", "hit": "fx/fire_burst"},
-    "Exori Mort": {"cls": "sorcerer", "projectile": "fx/void_projectile", "hit": "fx/void_blast"},
-    "Exevo Vis Lux": {"cls": "sorcerer", "ring": "fx/crackle", "center": "fx/storm_ring"},
-    "Exevo Gran Mas Vis": {"cls": "sorcerer", "ring": "fx/crackle", "center": "fx/thunder_burst"},
-    "Exevo Gran Mas Flam": {"cls": "sorcerer", "ring": "fx/flame_pillar", "center": "fx/fire_explosion"},
-    "Exori Frigo": {"cls": "druid", "projectile": "fx/ice_shard", "hit": "fx/ice_shatter"},
-    "Exori Tera": {"cls": "druid", "projectile": "earth_glob", "hit": "fx/acid_splash"},
-    "Exori Moe Ico": {"cls": "druid", "projectile": "icicle", "hit": "fx/ice_burst"},
-    "Exevo Frigo Hur": {"cls": "druid", "ring": "fx/ice_spikes", "center": "fx/frost_nova"},
-    "Exevo Gran Mas Frigo": {"cls": "druid", "ring": "fx/ice_spikes", "center": "fx/ice_burst"},
-    "Exevo Ulus Tera": {"cls": "druid", "ring": "vine", "center": "fx/poison_cloud"},
-}
-
 
 # What each sentence of a star does. Checked in order; each match is cut out
 # of the text before the next pattern runs.
@@ -182,8 +155,6 @@ def spec(entry, vocation):
         radius = 90.0 if cooldown <= 4 else 105.0 if cooldown <= 8 else 120.0
         out.update(cast=AREA, radius=radius, duration=0.3)
     out["star_texts"], out["star_effects"] = parse_stars(entry["efeitos_de_power_up"])
-    look_key = name + "@" + vocation if (name + "@" + vocation) in LOOKS else name
-    out["look"] = LOOKS[look_key]
     return out
 
 
@@ -251,45 +222,16 @@ def write_vocation(vocation, attack_stems, support_stems):
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def look_line(name, look):
-    items = []
-    for key in ("cls", "ring", "turn", "projectile", "strike", "hit", "center", "aura", "plus"):
-        if key in look:
-            value = "true" if look[key] is True else f'"{look[key]}"'
-            items.append(f'"{key}": {value}')
-    return f'\t"{name}": {{{", ".join(items)}}},'
-
-
-def write_looks(per_vocation):
-    path = ROOT / "abilities/base/spell_visuals.gd"
-    text = path.read_text(encoding="utf-8")
-    head, rest = text.split("const LOOKS := {\n", 1)
-    block, tail = rest.split("\n}\n", 1)
-    sections, current = {}, None
-    comments = {}
-    for line in block.splitlines():
-        m = re.match(r"\t# (\w+):", line)
-        if m:
-            current = m.group(1).lower()
-            comments[current] = line
-            sections[current] = []
-        else:
-            sections[current].append(line)
-    out = []
-    for vocation in VOCATIONS:
-        out.append(comments[vocation])
-        attacks = {n for n, _ in per_vocation.get(vocation, [])}
-        # Support spells keep their line; every old attack line goes.
-        keep = [l for l in sections[vocation] if re.match(r'\t"([^"]+)"', l)
-                and re.match(r'\t"([^"]+)"', l).group(1) in per_vocation["_support"][vocation]]
-        out += [look_line(n, look) for n, look in per_vocation.get(vocation, [])]
-        out += keep
-    path.write_text(head + "const LOOKS := {\n" + "\n".join(out) + "\n}\n" + tail, encoding="utf-8")
+def missing_looks(attacks):
+    """Attacks that nobody drew yet. Looks are written by hand in the game's file."""
+    text = (ROOT / "abilities/base/spell_visuals.gd").read_text(encoding="utf-8")
+    drawn = set(re.findall(r'^	"([^"]+)": \{"cls"', text, re.M))
+    return [words for mine in attacks.values() for words in mine if words not in drawn]
 
 
 def main():
     entries = json.loads(DATA.read_text(encoding="utf-8"))
-    per_vocation = {"_support": {}}
+    attacks = {}
     summary = {}
     for vocation in VOCATIONS:
         mine = [e for e in entries if vocation in [v.lower() for v in e["vocao"].split()]]
@@ -302,12 +244,10 @@ def main():
             write_icon(vocation, s, e)
         support = read_support(vocation)
         write_vocation(vocation, [s["stem"] for s in specs], support)
-        per_vocation[vocation] = [(s["words"], s["look"]) for s in specs]
-        per_vocation["_support"][vocation] = {
-            re.search(r'spell_name = "([^"]+)"', (ROOT / f"abilities/spells/{vocation}/{st}.tres").read_text(encoding="utf-8")).group(1)
-            for st in support}
+        attacks[vocation] = [s["words"] for s in specs]
         summary[vocation] = (len(specs), len(support))
-    write_looks(per_vocation)
+    for words in missing_looks(attacks):
+        print(f"no look yet: {words}")
     for vocation, (a, b) in summary.items():
         print(f"{vocation}: {a} attacks, {b} support")
 

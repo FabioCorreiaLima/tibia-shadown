@@ -20,8 +20,8 @@ func setup(cast: Dictionary, rule: Dictionary, look: Dictionary, map: DuelArenaM
 	_velocity = direction * float(rule.get("speed", 260))
 	_left = float(rule.get("range", 320))
 	var sprite := SpellVisuals.play(self, look, look.get("projectile", ""), CHEST, direction.angle(), 0.0, true)
-	if sprite != null and spell == ArenaSpells.ATTACK:
-		sprite.scale = Vector2.ONE * 0.75
+	if sprite != null:
+		sprite.scale = Vector2.ONE * (0.75 if spell == ArenaSpells.ATTACK else float(look.get("size", 1.0)))
 
 
 func _process(delta: float) -> void:

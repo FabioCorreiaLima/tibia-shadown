@@ -1,14 +1,15 @@
 extends SceneTree
 ## Checks the pixel-art effects: every spell's sheets exist, a hurt enemy gets
-## the mark of the element, a shield answers a blow, everything leaves the
+## the mark of the element, no two attacks of a class look alike, a shield answers a blow, everything leaves the
 ## scene, and every stage has a portal and every boss an arrival.
 ##
 ## Run: godot --headless --path . --audio-driver Dummy --script res://tests/spell_looks_test.gd
 ## Prints "SPELL_LOOKS_TEST_PASSED" and exits 0 on success.
 
 const FOLDERS := ["knight", "paladin", "sorcerer", "druid", "bosses", "enemies"]
+const CLASSES := ["knight", "paladin", "sorcerer", "druid"]
 const LASTING_KEYS := ["shield", "status", "mark"]
-const SHEET_KEYS := ["projectile", "hit", "strike", "ring", "center", "aura", "plus", "flash", "ground", "link"]
+const SHEET_KEYS := ["projectile", "piece", "hit", "strike", "ring", "center", "aura", "plus", "flash", "ground", "link"]
 
 var _failures := 0
 var _visuals: GDScript
@@ -23,7 +24,9 @@ func _run() -> void:
 	_visuals = load("res://abilities/base/spell_visuals.gd")
 	_portals = load("res://effects/portal_effects.gd")
 	_check_sheets()
+	_check_no_twins()
 	_check_portals()
+	await _check_every_attack()
 	await _check_scene()
 	if _failures == 0:
 		print("SPELL_LOOKS_TEST_PASSED")
@@ -57,6 +60,50 @@ func _check_sheets() -> void:
 	_check(spells > 100, "achou as magias (%d)" % spells)
 	for sheet in _visuals.ENDINGS.values() + _visuals.WINDUPS.values() + [_visuals.DEFAULT_WINDUP]:
 		_check(ResourceLoader.exists(_visuals.sheet_path({}, sheet)), "falta " + sheet)
+
+
+## The attacks a player picks from in a stage: [path, look].
+func _stage_attacks(folder: String) -> Array:
+	var attacks := []
+	for file in DirAccess.get_files_at("res://abilities/spells/%s/" % folder):
+		if file.ends_with(".tres"):
+			var spell: Resource = load("res://abilities/spells/%s/%s" % [folder, file])
+			if spell.has_stars():
+				attacks.append([folder + "/" + file.trim_suffix(".tres"), _visuals.look_for(spell)])
+	return attacks
+
+
+## Each attack of a class has a movement or a projectile of its own.
+func _check_no_twins() -> void:
+	for folder in CLASSES:
+		var seen := {}
+		for attack in _stage_attacks(folder):
+			var look: Dictionary = attack[1]
+			_check(look.has("pattern") or look.has("projectile") or look.has("strike"), "%s não tem desenho próprio" % attack[0])
+			for key in ["pattern", "projectile", "hit"]:
+				var mine := "%s %s" % [key, look.get(key, "")]
+				if look.has(key):
+					_check(not seen.has(mine), "%s é igual a %s (%s)" % [attack[0], seen.get(mine), mine])
+				seen[mine] = attack[0]
+
+
+## Every one of them plays and leaves nothing behind.
+func _check_every_attack() -> void:
+	var world := Node2D.new()
+	root.add_child(world)
+	current_scene = world
+	var caster := _entity(world, Vector2.ZERO)
+	var enemy := _entity(world, Vector2(60, 0))
+	enemy.add_to_group("enemy")
+	for folder in CLASSES:
+		for attack in _stage_attacks(folder):
+			_cast(attack[0], world, caster, enemy)
+	await process_frame
+	_check(world.get_child_count() > 60, "os golpes aparecem (%d)" % world.get_child_count())
+	await create_timer(6.0).timeout
+	var left := world.get_children().filter(func(n: Node) -> bool: return n != caster and n != enemy)
+	_check(left.is_empty(), "os golpes saem da cena (%d ficaram)" % left.size())
+	world.free()
 
 
 func _check_portals() -> void:
