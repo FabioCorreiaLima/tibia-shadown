@@ -145,7 +145,11 @@ static func _spells_of(vocation: String) -> Array[SpellData]:
 
 static func _spell_row(spell: SpellData) -> Array:
 	return [spell.spell_name, spell.level_required, CASTS[spell.cast_type], Elements.NAMES[spell.element],
-		spell.damage if spell.damage > 0.0 else "", spell.heal_amount if spell.heal_amount > 0.0 else "", spell.cooldown]
+		_unless_zero(spell.damage), _unless_zero(spell.heal_amount), spell.cooldown]
+
+
+static func _unless_zero(value: float) -> String:
+	return _cell(value) if value > 0.0 else ""
 
 
 static func _talents() -> String:
