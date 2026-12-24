@@ -112,6 +112,15 @@ func _add_note(text: String, font_size := 14, centered := true) -> void:
 	_body.add_child(PixelUI.make_label(text, font_size, PixelUI.MUTED_TEXT, centered))
 
 
+## Says from which level on the market opens; true while it is closed.
+func _note_if_locked() -> bool:
+	var text := ApiClient.locked_text(UnlocksApi.MARKET)
+	if text.is_empty():
+		return false
+	_add_note(text)
+	return true
+
+
 func _add_card(card: IconCard, button_text: String, button_name: String, action: Callable) -> void:
 	var button := PixelUI.make_button(button_text, Vector2.ZERO, true)
 	button.name = button_name
@@ -147,8 +156,13 @@ func _show_offers() -> void:
 	var offers: Array = data.get("items", []).filter(_can_buy)
 	if offers.is_empty():
 		_add_note("Nenhuma oferta de outros jogadores agora.")
+	var locked := _note_if_locked()
 	for listing: Dictionary in offers:
-		_add_card(_offer_card(listing, "Vende: %s" % listing.get("sellerName", "")), "Comprar", "MarketBuy_%d" % int(listing.get("id", 0)), _buy.bind(listing))
+		var card := _offer_card(listing, "Vende: %s" % listing.get("sellerName", ""))
+		if locked:
+			_body.add_child(card)
+		else:
+			_add_card(card, "Comprar", "MarketBuy_%d" % int(listing.get("id", 0)), _buy.bind(listing))
 
 
 ## Someone else's offer, of an item this version of the game knows.
@@ -165,6 +179,8 @@ func _buy(listing: Dictionary) -> void:
 
 # ---------------------------------------------------------------- sell
 func _show_bag() -> void:
+	if _note_if_locked():
+		return
 	var rules: Dictionary = ApiClient.market_rules
 	_add_note("O mercado fica com %d%% do preço. A oferta fica à venda por %d dias, e você pode retirá-la quando quiser." % [int(rules.get("feePercent", 5)), int(rules.get("days", 7))], 13)
 	var pieces := _pieces_for_sale()

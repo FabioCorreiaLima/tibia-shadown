@@ -10,12 +10,12 @@ afterEach(async () => app?.close());
 const SWORD = { name: "Espada", type: "sword", slot: "weapon", rarity: "common", level: 1, vocations: [], price: 100, sell: 30, desc: "", attack: 100 };
 const LEGENDARY = { rarity: "legendary" as const, attack: 40, defense: 0 };
 
-async function setup() {
+async function setup(startLevel = 1) {
   let now = Date.UTC(2026, 0, 10, 15);
   const content = new InMemoryContentRepository({
     version: 1, items: [["sword", SWORD as never]], merchants: [["ferreira", { name: "Tália", items: ["sword"] }]],
   });
-  const t = await buildTestApp({ content, clock: () => now });
+  const t = await buildTestApp({ startLevel, content, clock: () => now });
   app = t.app;
   const made = (await app.inject({
     method: "POST", url: "/auth/register", payload: { email: "a@example.com", password: "senha123", character: { name: "Ana", vocation: "Knight" } },
@@ -54,7 +54,7 @@ describe("a character's level", () => {
 
 describe("selling one piece without saying which", () => {
   it("keeps what makes it better on the market", async () => {
-    const { post, setBag } = await setup();
+    const { post, setBag } = await setup(10);
     await setBag([{ id: "sword", qty: 1, quality: LEGENDARY }]);
     const sold = await post("/market", { item: "sword", quantity: 1, price: 50, currency: "gold" });
     expect(sold.json().listing.quality).toEqual(LEGENDARY);

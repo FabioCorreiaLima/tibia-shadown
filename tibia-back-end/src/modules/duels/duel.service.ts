@@ -13,6 +13,7 @@ import { usesAmmo } from "../inventory/bag.js";
 import { protectionOf, skillOf, weaponElement } from "../inventory/gear-effects.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { PlayerService } from "../players/player.service.js";
+import { assertUnlocked } from "../players/unlock-rules.js";
 import { bracketOfLevel } from "../ranking/ranking.service.js";
 import type { DuelRecord, DuelRepository, DuelStanding } from "./duel.repository.js";
 import { DUEL_POINTS } from "./duel.repository.js";
@@ -220,6 +221,7 @@ export class DuelService {
     if (bracketOfLevel(challengerLevel).key !== bracketOfLevel(opponentLevel).key) {
       throw new AppError("Ranked duels are between characters in the same level range", 422, "DUEL_LEVEL_RANGE");
     }
+    assertUnlocked({ level: Math.min(challengerLevel, opponentLevel) }, "duel");
     const since = gameDayStart(this.now());
     if (await this.duels.countSince(challengerId, since) >= DUEL_RULES.dailyLimit) {
       throw new AppError("No ranked duels left today", 422, "DUEL_DAILY_LIMIT");

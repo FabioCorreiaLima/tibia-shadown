@@ -1,4 +1,5 @@
 import type { DuelStats } from "../modules/duels/duel.service.js";
+import { assertUnlocked } from "../modules/players/unlock-rules.js";
 import { AppError } from "../shared/errors.js";
 import type { Log } from "../shared/log.js";
 import { ArenaMatch, type ArenaResult, type Side } from "./arena-match.js";
@@ -53,6 +54,7 @@ export class ArenaHall {
   async look(s: Session) {
     if (!this.deps.duels) throw new AppError("Duels are not open", 503, "DUELS_CLOSED");
     if (!this.deps.free(s)) throw new AppError("You can only duel in town", 409, "DUEL_NOT_FREE");
+    assertUnlocked(s, "duel");
     if (!this.waiting.includes(s)) {
       await this.deps.duels.checkDailyLimit(s.id);
       if (!this.deps.isHere(s) || !this.deps.free(s) || this.waiting.includes(s)) return;

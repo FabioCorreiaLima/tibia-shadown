@@ -23,6 +23,9 @@ func open_duel_invite(player_id: int) -> void:
 	var state: Dictionary = NetworkManager.remote_players.get(player_id, {})
 	if state.is_empty():
 		return
+	if not ApiClient.is_unlocked(UnlocksApi.DUEL):
+		_hub.notice(ApiClient.locked_text(UnlocksApi.DUEL))
+		return
 	var shell: Dictionary = _hub.open_modal("Duelo ranqueado", "", Vector2(480, 380))
 	var body: VBoxContainer = shell["body"]
 	body.add_child(PixelUI.make_label("Desafiar %s, nível %d, para um duelo ranqueado?" % [str(state.get("name", "")), int(state.get("level", 1))], 16, PixelUI.LIGHT_TEXT, true))
@@ -154,7 +157,12 @@ func on_arena_waiting(waiting: bool) -> void:
 
 
 func _refresh_look_button() -> void:
-	if is_instance_valid(_look_button):
+	if not is_instance_valid(_look_button):
+		return
+	_look_button.disabled = not ApiClient.is_unlocked(UnlocksApi.DUEL)
+	if _look_button.disabled:
+		_look_button.text = ApiClient.locked_text(UnlocksApi.DUEL)
+	else:
 		_look_button.text = "Procurando... toque para parar" if NetworkManager.arena_waiting else "Procurar adversário"
 
 

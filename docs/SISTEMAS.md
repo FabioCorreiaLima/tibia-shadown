@@ -142,6 +142,19 @@ São 10 giros por dia, somando as três: Simples (200 de ouro), Grande (2.000) e
 
 `modules/roulette/roulette-rules.ts`
 
+## O que cada nível abre
+
+| Nível | Abre |
+|---|---|
+| 1 | Fases (cada uma pede o seu nível), treino, tarefas, banco, forja, baús, roleta e invasão |
+| 10 | Mercado dos jogadores e duelos |
+| 20 | Fundar uma guilda ou pedir para entrar numa |
+| 30 | Caça offline |
+
+Quem já está numa guilda ou já saiu para caçar continua, e retirar uma oferta do mercado é sempre livre. Os níveis do mercado e dos duelos dificultam passar ouro e gemas de contas novas para uma principal.
+
+`modules/players/unlock-rules.ts`
+
 ## Mercado dos jogadores
 
 - Até 10 ofertas por personagem, em ouro ou gemas, por 7 dias.

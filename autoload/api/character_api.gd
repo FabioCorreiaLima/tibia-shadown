@@ -12,7 +12,10 @@ func _init(api: Node) -> void:
 
 
 func list_players() -> Dictionary:
-	return await _api.request("GET", "/players")
+	var result: Dictionary = await _api.request("GET", "/players")
+	if result.ok and result.data is Dictionary:
+		_api.set_unlocks(result.data.get("unlocks"))
+	return result
 
 
 ## Loads the server save into the game, or uploads the local one if the

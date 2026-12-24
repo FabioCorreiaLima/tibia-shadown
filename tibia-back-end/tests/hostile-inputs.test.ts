@@ -11,7 +11,7 @@ let token: string;
 let playerId: number;
 
 beforeEach(async () => {
-  ({ app } = await buildTestApp({ authRateLimit: 100_000 }));
+  ({ app } = await buildTestApp({ startLevel: 30, authRateLimit: 100_000 }));
   const made = await send(app, "POST", "/auth/register", undefined, { email: "a@example.com", password: "senha123", character: { name: "Ana", vocation: "Knight" } });
   token = made.json().token;
   playerId = made.json().player.id;

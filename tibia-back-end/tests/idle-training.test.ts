@@ -72,7 +72,7 @@ describe("idle training", () => {
 
   async function hunter(name: string) {
     let now = 7_000_000;
-    const built = await buildTestApp({ clock: () => now, lootRoll: () => 0, content: swords() });
+    const built = await buildTestApp({ startLevel: 30, clock: () => now, lootRoll: () => 0, content: swords() });
     ({ app } = built);
     const reg = await app.inject({
       method: "POST", url: "/auth/register",

@@ -76,6 +76,8 @@ var timed_events: Dictionary = {}
 ## being played (0 = normal). The rules mirror the server's DANGER_RULES.
 var danger_rules := {"maxLevel": 10, "monsterHealthPerLevel": 0.3, "monsterDamagePerLevel": 0.15, "experiencePerLevel": 0.25, "gemsPerLevel": 2}
 var danger_unlocked: Dictionary = {}
+## The level that opens each thing, by the names in UnlocksApi. Mirrors the server's UNLOCK_RULES.
+var unlock_levels := {"market": 10, "duel": 10, "guild": 20, "offlineHunt": 30}
 var current_danger := 0
 ## Idle training from the server: {training, elapsedSeconds, experienceReady,
 ## rules}.
@@ -591,6 +593,29 @@ func enchantments_using(item_key: String) -> Array[String]:
 ## What the running enchantments add: damage_percent, defense, max_health and "stage".
 func enchantment_bonuses() -> Dictionary:
 	return _enchantments_api.enchantment_bonuses()
+
+
+# --- What each level opens ----------------------------------------------------
+
+var _unlocks_api := UnlocksApi.new(self)
+
+
+## Stores the server's levels; public so tests can feed it.
+func set_unlocks(data: Variant) -> void:
+	_unlocks_api.set_unlocks(data)
+
+
+func unlock_level(what: String) -> int:
+	return _unlocks_api.level_for(what)
+
+
+func is_unlocked(what: String) -> bool:
+	return _unlocks_api.is_unlocked(what)
+
+
+## Why this is still closed to the active character, or empty when it is open.
+func locked_text(what: String) -> String:
+	return _unlocks_api.locked_text(what)
 
 
 # --- Offline training and hunting ---------------------------------------------

@@ -60,7 +60,7 @@ describe.skipIf(!SERVER)("with a real database", () => {
     return { status: res.statusCode, body: res.json() };
   }
 
-  async function newPlayer(vocation = "Knight") {
+  async function newPlayer(vocation = "Knight", level = 30) {
     const email = `p${++people}@example.com`;
     // Names have only letters: "aa", "ab"... are enough for 676 players.
     const letters = [Math.floor(people / 26), people % 26].map((n) => String.fromCharCode(97 + n)).join("");
@@ -70,6 +70,8 @@ describe.skipIf(!SERVER)("with a real database", () => {
     });
     expect(res.body).toContain("token");
     const { token, player } = res.json();
+    // Old enough for everything that opens with the level.
+    await db.query("update home_player set level = $2 where id = $1", [player.id, level]);
     return { email, token: token as string, id: player.id as number };
   }
 
@@ -556,7 +558,7 @@ describe.skipIf(!SERVER)("with a real database", () => {
 
   it("fights a ranked duel and puts both in the season", async () => {
     const [a, b] = [await newPlayer("Knight"), await newPlayer("Sorcerer")];
-    const duel = await services.duels!.fight(a.id, b.id);
+    const duel = await services.duels.fight(a.id, b.id);
     const mine = (await call(a.token, "GET", `/players/${a.id}/duels`)).body;
     expect(mine.position).toBeGreaterThan(0);
     const table = (await call(a.token, "GET", "/duels")).body;

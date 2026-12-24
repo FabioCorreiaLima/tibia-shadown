@@ -84,12 +84,13 @@ function emptyCatalogs(players: PlayerService) {
 }
 
 /** Builds the real app on top of in-memory repositories. */
-export async function buildTestApp(options: { authRateLimit?: number; trustProxy?: boolean; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository; dailyBoss?: boolean; forgeRoll?: () => number; chestRoll?: (max: number) => number; rouletteRoll?: (max: number) => number; lootRoll?: (max: number) => number; duelRoll?: (max: number) => number; stageFamily?: string } = {}) {
+export async function buildTestApp(options: { authRateLimit?: number; trustProxy?: boolean; clock?: () => number; mailer?: Mailer; content?: InMemoryContentRepository; dailyBoss?: boolean; forgeRoll?: () => number; chestRoll?: (max: number) => number; rouletteRoll?: (max: number) => number; lootRoll?: (max: number) => number; duelRoll?: (max: number) => number; stageFamily?: string; startLevel?: number } = {}) {
   // Every change that takes more than one step undoes them all on failure, as one database transaction would.
   const stores: Snapshottable[] = [];
   const uow = new MemoryUnitOfWork(stores);
   const users = new InMemoryUserRepository();
   const playerRepo = new InMemoryPlayerRepository(new Map([[1, "Knight"], [2, "Sorcerer"], [3, "Paladin"], [4, "Druid"]]));
+  playerRepo.startLevel = options.startLevel ?? playerRepo.startLevel;
   const players = new PlayerService(playerRepo, uow);
   const stageRepo = new InMemoryStageRepository([
     { id: "dark_forest", title: "Floresta Sombria", description: "", levelRequired: 1, sortOrder: 1, available: true },

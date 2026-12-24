@@ -4,6 +4,7 @@ import { cleanLine, NAME_LETTERS, tidyName } from "../../shared/text.js";
 import type { GemService } from "../gems/gem.service.js";
 import type { PlayerService } from "../players/player.service.js";
 import type { Player } from "../players/player.types.js";
+import { assertUnlocked } from "../players/unlock-rules.js";
 import type { GuildRepository } from "./guild.repository.js";
 
 export const GUILD_RULES = {
@@ -56,6 +57,7 @@ export class GuildService {
 
   async create(accountId: number, playerId: number, rawName: string, rawDescription: string) {
     const player = await this.players.getOwned(accountId, playerId);
+    assertUnlocked(player, "guild");
     const name = tidyName(rawName);
     const description = cleanLine(rawDescription, GUILD_RULES.descriptionMax);
     if (name.length < GUILD_RULES.nameMin || name.length > GUILD_RULES.nameMax || !NAME.test(name)) {
@@ -76,6 +78,7 @@ export class GuildService {
 
   async request(accountId: number, playerId: number, guildId: number) {
     const player = await this.players.getOwned(accountId, playerId);
+    assertUnlocked(player, "guild");
     if (await this.guilds.membershipOf(playerId)) throw new AppError("Leave your guild first", 409, "ALREADY_IN_GUILD");
     const guild = await this.guilds.find(guildId);
     if (!guild) throw new AppError("Guild not found", 404, "GUILD_NOT_FOUND");

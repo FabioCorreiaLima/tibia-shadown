@@ -39,7 +39,7 @@ async function setup() {
     ],
     merchants: [["ferreira", { name: "Tália", items: ["sword_rusty"] }]],
   });
-  const t = await buildTestApp({ content, forgeRoll: () => 0 });
+  const t = await buildTestApp({ startLevel: 20, content, forgeRoll: () => 0 });
   app = t.app;
   const player = async (email: string, name: string) => {
     const reg = await app.inject({

@@ -20,7 +20,7 @@ async function character(email: string, name: string) {
 
 describe("guilds", () => {
   it("founds a guild, takes a member in, passes the lead and closes when empty", async () => {
-    ({ app } = await buildTestApp());
+    ({ app } = await buildTestApp({ startLevel: 20 }));
     const ana = await character("ana@example.com", "Ana Lider");
     const bia = await character("bia@example.com", "Bia Membro");
 
@@ -57,7 +57,7 @@ describe("guilds", () => {
   });
 
   it("lets the leader remove a member and turn a request down", async () => {
-    ({ app } = await buildTestApp());
+    ({ app } = await buildTestApp({ startLevel: 20 }));
     const ana = await character("ana2@example.com", "Ana Dois");
     const bia = await character("bia2@example.com", "Bia Dois");
     const caio = await character("caio2@example.com", "Caio Dois");

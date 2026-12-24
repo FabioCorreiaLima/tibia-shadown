@@ -33,7 +33,7 @@ async function setup() {
     items: [["sword_rusty", item({ attack: 10 }) as never], ["potion_health", item({ type: "potion", slot: "", stack: 20 }) as never]],
     merchants: [],
   });
-  ({ app, itemsRepo } = await buildTestApp({ content, clock: () => now }));
+  ({ app, itemsRepo } = await buildTestApp({ startLevel: 10, content, clock: () => now }));
   return { seller: await player("vende@example.com", "Vendedora"), buyer: await player("compra@example.com", "Comprador") };
 }
 

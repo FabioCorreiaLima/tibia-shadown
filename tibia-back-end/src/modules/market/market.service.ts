@@ -6,6 +6,7 @@ import type { GemService } from "../gems/gem.service.js";
 import type { GoldService } from "../gold/gold.service.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { PlayerService } from "../players/player.service.js";
+import { assertUnlocked } from "../players/unlock-rules.js";
 import type { MarketCurrency, MarketFilter, MarketListing, MarketRepository } from "./market.repository.js";
 
 /** The player market's numbers. Prices are for the whole offer, in the gold or gems the seller chose. */
@@ -65,7 +66,7 @@ export class MarketService {
    * offer stands. Taking the item and making the offer are one transaction.
    */
   async sell(accountId: number, playerId: number, offer: { item: string; quantity: number; price: number; currency?: MarketCurrency; index?: number }) {
-    await this.players.getOwned(accountId, playerId);
+    assertUnlocked(await this.players.getOwned(accountId, playerId), "market");
     const currency = offer.currency ?? "gems";
     const item = (await this.content.get()).items[offer.item];
     if (!item) throw new AppError("Unknown item", 404, "ITEM_NOT_FOUND");
@@ -93,7 +94,7 @@ export class MarketService {
    * gone and changes nothing.
    */
   async buy(accountId: number, playerId: number, listingId: number) {
-    await this.players.getOwned(accountId, playerId);
+    assertUnlocked(await this.players.getOwned(accountId, playerId), "market");
     const listing = await this.market.find(listingId);
     if (!listing || this.expired(listing) || !listing.itemKey) throw new AppError(GONE.message, 404, GONE.code);
     if (listing.sellerId === playerId) throw new AppError("This offer is yours", 422, "OWN_LISTING");

@@ -1,3 +1,4 @@
+import { assertUnlocked } from "../modules/players/unlock-rules.js";
 import { AppError } from "../shared/errors.js";
 import type { Log } from "../shared/log.js";
 import type { Session } from "./session.js";
@@ -34,6 +35,7 @@ export class DuelLobby {
     if (!this.deps.fight) throw new AppError("Duels are not open", 503, "DUELS_CLOSED");
     if (toId === s.id) throw new AppError("You can't duel yourself", 422, "DUEL_SELF");
     if (!this.deps.free(s)) throw new AppError("You can only duel in town", 409, "DUEL_NOT_FREE");
+    assertUnlocked(s, "duel");
     if (!s.duelInvites.hit(now)) return;
     const target = this.deps.sessionOf(toId);
     const open = this.invites.get(toId);

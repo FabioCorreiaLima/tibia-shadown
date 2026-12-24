@@ -64,7 +64,7 @@ describe("ranked duels", () => {
 
   it("fights on the server, saves the duel, pays the winner and keeps the season table", async () => {
     const now = Date.UTC(2026, 11, 18, 15, 0);
-    const built = await buildTestApp({ clock: () => now, duelRoll: steady });
+    const built = await buildTestApp({ startLevel: 10, clock: () => now, duelRoll: steady });
     app = built.app;
     const a = await character("duel-a@example.com", "Ana");
     const b = await character("duel-b@example.com", "Bia");
@@ -95,7 +95,7 @@ describe("ranked duels", () => {
 
   it("stops a pair after the daily limit and refuses characters of different level ranges", async () => {
     const now = Date.UTC(2026, 11, 18, 15, 0);
-    const built = await buildTestApp({ clock: () => now, duelRoll: steady });
+    const built = await buildTestApp({ startLevel: 10, clock: () => now, duelRoll: steady });
     app = built.app;
     const a = await character("pair-a@example.com", "Caio");
     const b = await character("pair-b@example.com", "Davi");

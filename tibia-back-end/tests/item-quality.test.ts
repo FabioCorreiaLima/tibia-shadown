@@ -74,7 +74,7 @@ describe("a piece on the server", () => {
     const content = new InMemoryContentRepository({
       version: 1, items: [["blade", item({ attack: 10 })], ["axe", item({ attack: 12 })]], merchants: [],
     });
-    const services = await buildTestApp({ content });
+    const services = await buildTestApp({ startLevel: 10, content });
     app = services.app;
     async function player(name: string) {
       const reg = await app.inject({ method: "POST", url: "/auth/register",

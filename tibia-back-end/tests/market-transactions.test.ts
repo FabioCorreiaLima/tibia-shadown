@@ -22,7 +22,7 @@ async function setup() {
     items: [["sword_rusty", item({ attack: 10 }) as never], ["potion_health", item({ type: "potion", slot: "", stack: 20 }) as never]],
     merchants: [],
   });
-  const t = await buildTestApp({ content });
+  const t = await buildTestApp({ startLevel: 10, content });
   app = t.app;
   const player = async (email: string, name: string) => {
     const reg = await app.inject({
