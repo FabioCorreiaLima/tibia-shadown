@@ -1,0 +1,48 @@
+# Publicar o jogo
+
+## As partes
+
+| Parte | Onde fica | Como atualiza |
+|---|---|---|
+| Servidor (API e mundo online) | Render, `tibia-back-end` | Manual Deploy |
+| Site do jogo | Render, `tibia-shadown-jogo`, da branch `web-build` | O GitHub monta depois de cada merge; publicar é Manual Deploy |
+| Banco | Neon (PostgreSQL) | As migrações rodam sozinhas quando o servidor inicia |
+| Aplicativo | Android, `Shadown.apk` | `tools/app/build_android.sh` |
+
+## Passo a passo depois de um merge
+
+1. Se o PR tem migração, crie uma branch de backup no Neon.
+2. Espere o workflow **Site** terminar em Actions.
+3. No Render, faça o Manual Deploy de `tibia-back-end`.
+4. Confira `https://tibia-back-end.onrender.com/health`: `commit` deve ser o do merge.
+5. Faça o Manual Deploy de `tibia-shadown-jogo`.
+6. Confira `https://tibia-shadown-jogo.onrender.com/version.txt`.
+
+O deploy automático já está pronto no workflow; falta só cadastrar os segredos. Veja [Servidor e API](../tibia-back-end/README.md#deploy-automático-do-servidor-e-do-site).
+
+## Voltar atrás
+
+- **Site:** Actions > Site > Run workflow, com o commit desejado, e depois Manual Deploy.
+- **Banco:** cada migração de conteúdo tem o seu desfazer em `tibia-back-end/migrations/undo/`, para rodar à mão. Se algo der muito errado, use a branch de backup do Neon.
+
+## Segredos
+
+Nunca vão para o repositório, que é público.
+
+| Nome | Onde | Para quê |
+|---|---|---|
+| `DATABASE_URL`, `JWT_SECRET` | Render | Banco e login |
+| `RESEND_API_KEY`, `MAIL_FROM` | Render | E-mail do "Esqueci a senha" |
+| `RENDER_API_DEPLOY_HOOK`, `RENDER_SITE_DEPLOY_HOOK` | GitHub | Deploy automático |
+| `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD` | GitHub | Assinar o aplicativo |
+
+Guarde bem a chave do Android: sem ela, quem já instalou o aplicativo não consegue atualizar.
+
+## O que falta para as lojas
+
+- [ ] Nome e logo novos: "Tibia" é marca registrada da CipSoft.
+- [ ] Trocar os desenhos do Feiticeiro, do Druida e dos moradores, que são da Elusion Studios. A licença deles não permite este uso.
+- [ ] Conferir a origem das músicas, dos sons e das figuras dos itens.
+- [ ] Apagar a conta de dentro do jogo e uma página de privacidade.
+- [ ] Plano pago no Render: no grátis o servidor dorme e a primeira entrada demora.
+- [ ] Conta de desenvolvedor na Play Store e um grupo de testadores.

@@ -4,6 +4,7 @@ Jogo em Godot 4.7, escrito em GDScript, inspirado no Tibia. A API e o servidor o
 
 ## Primeiro leia
 
+- `docs/README.md`: índice de toda a documentação (como jogar, sistemas, combate, listas do jogo e publicação). Mudou um número que está em `docs/SISTEMAS.md` ou `docs/COMBATE.md`? Atualize a página no mesmo PR. Mudou item, fase, monstro, chefe, magia ou talento? Rode `tools/docs/build_catalog.gd`.
 - `ARQUITETURA_PROJETO.md`: mapa de pastas (seção 2), classes base (`EntityBase`, `PlayerBase`, `EnemyBase`, `BossBase`, `SpellData`) e como criar vocações, monstros, chefões e magias. Siga o que está lá antes de qualquer outra regra.
 - `tibia-back-end/docs/ESQUEMA_BANCO.md`: todas as tabelas do banco, colunas, chaves e ligações, e qual parte da API usa cada uma. Consulte antes de mexer no banco ou na API, em vez de procurar no banco.
 
