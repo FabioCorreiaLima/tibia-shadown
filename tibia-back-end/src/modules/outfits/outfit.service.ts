@@ -6,7 +6,7 @@ import type { Player } from "../players/player.types.js";
 import type { OutfitRepository } from "./outfit.repository.js";
 
 /** The outfit everyone owns; wearing it saves "" in home_player.outfit_name. */
-export const DEFAULT_OUTFIT = "aventureiro";
+const DEFAULT_OUTFIT = "aventureiro";
 
 const OWNED = { message: "You already have this outfit", code: "OUTFIT_OWNED" };
 

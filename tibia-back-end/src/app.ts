@@ -46,7 +46,7 @@ import { goldRoutes } from "./modules/gold/gold.routes.js";
 import { createWorld } from "./realtime/create-world.js";
 import { realtimeRoutes } from "./realtime/realtime.routes.js";
 
-export interface AppDeps {
+interface AppDeps {
   env: Pick<Env, "CORS_ORIGIN" | "JWT_SECRET" | "NODE_ENV" | "TRUST_PROXY" | "AUTH_RATE_LIMIT" | "ACCOUNTS_PER_ADDRESS">;
   services: AppServices;
   db?: Db;
@@ -101,7 +101,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   await app.register(banRoutes, { bans: s.bans });
   await app.register(playerRoutes, { players: s.players });
   await app.register(gameStateRoutes, { gameState: s.gameState });
-  await app.register(stageRoutes, { stages: s.stages });
+  await app.register(stageRoutes, { stages: s.stages, catalog: s.stageCatalog });
   await app.register(gemRoutes, { gems: s.gems });
   await app.register(dailyTaskRoutes, { dailyTasks: s.dailyTasks });
   await app.register(dailyCreatureRoutes, { dailyCreature: s.dailyCreature });

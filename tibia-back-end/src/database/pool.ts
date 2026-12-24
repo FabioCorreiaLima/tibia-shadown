@@ -16,7 +16,7 @@ export interface Queryable {
 }
 
 /** Told about a connection that broke outside any request. */
-export type ConnectionErrorHandler = (error: Error) => void;
+type ConnectionErrorHandler = (error: Error) => void;
 
 interface OpenTransaction {
   client: pg.PoolClient;
@@ -106,7 +106,7 @@ export type Db = Database;
 const timedOut = (error: unknown): error is Error => error instanceof Error && error.message === "Query read timeout";
 
 /** Longest a query may take, a wait for another change included, before its request fails and the connection is given up. */
-export const QUERY_TIMEOUT_MS = 15_000;
+const QUERY_TIMEOUT_MS = 15_000;
 
 /** `queryTimeoutMs` 0 waits as long as it takes, for migrations. */
 export function createPool(connectionString: string, { onError, queryTimeoutMs = QUERY_TIMEOUT_MS }: { onError?: ConnectionErrorHandler; queryTimeoutMs?: number } = {}): Database {

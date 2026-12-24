@@ -5,7 +5,7 @@ import { UnauthorizedError } from "../errors.js";
 import { addressId, gameKey } from "./fields.js";
 
 /** What the token carries about the signed-in user. */
-export interface AuthUser {
+interface AuthUser {
   userId: number;
   accountId: number;
 }

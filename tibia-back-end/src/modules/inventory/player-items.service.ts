@@ -3,7 +3,7 @@ import { AppError } from "../../shared/errors.js";
 import type { ContentService } from "../content/content.service.js";
 import type { PlayerService } from "../players/player.service.js";
 import {
-  addItem, canFit, countOf, equip, itemsView, lockAt, lockWorn, moveInBag, plainestAt, removeAt, removeItem, unequip, useAt,
+  addItem, countOf, equip, itemsView, lockAt, lockWorn, moveInBag, plainestAt, removeAt, removeItem, unequip, useAt,
   type BagStack, type ItemCatalog, type PlayerItems,
 } from "./bag.js";
 import { qualityOf } from "./item-quality.js";
@@ -175,7 +175,7 @@ export class PlayerItemsService {
   private addAll(items: PlayerItems, catalog: ItemCatalog, wanted: BagStack[]) {
     for (const { id, qty, quality } of wanted) {
       if (!catalog[id]) throw new AppError("Unknown item", 404, "ITEM_NOT_FOUND");
-      if (!canFit(items, catalog, id, qty) || !addItem(items, catalog, id, qty, quality)) {
+      if (!addItem(items, catalog, id, qty, quality)) {
         throw new AppError("The bag is full", 422, "BAG_FULL");
       }
     }

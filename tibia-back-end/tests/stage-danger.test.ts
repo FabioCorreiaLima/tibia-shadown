@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildTestApp } from "./helpers.js";
 import { GEM_RULES } from "../src/modules/gems/gem.service.js";
-import { DANGER_RULES } from "../src/modules/stages/stage.service.js";
+import { DANGER_RULES } from "../src/modules/stages/danger-rules.js";
 
 let app: FastifyInstance;
 afterEach(async () => app?.close());

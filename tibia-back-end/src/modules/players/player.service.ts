@@ -5,7 +5,7 @@ import { asPlayed } from "./gm.js";
 import type { PlayerRepository } from "./player.repository.js";
 import type { Player, PlayerProgress } from "./player.types.js";
 
-export interface CreatePlayerInput {
+interface CreatePlayerInput {
   name: string;
   vocationId: number;
   sex?: number;

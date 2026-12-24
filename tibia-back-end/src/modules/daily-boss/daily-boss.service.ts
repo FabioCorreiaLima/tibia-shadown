@@ -2,7 +2,7 @@ import { dailyOrder } from "../../shared/daily-pick.js";
 import type { PlayerService } from "../players/player.service.js";
 import type { Player } from "../players/player.types.js";
 import type { GemService } from "../gems/gem.service.js";
-import type { StageRepository } from "../stages/stage.repository.js";
+import type { StageCatalog } from "../stages/stage-catalog.js";
 import { gameDay, nextGameDay } from "../../shared/game-day.js";
 
 /** One stage boss a day for each character, among the stages its level opens. */
@@ -12,7 +12,7 @@ export const DAILY_BOSS_RULES = {
 
 export class DailyBossService {
   constructor(
-    private readonly stages: StageRepository,
+    private readonly stages: Pick<StageCatalog, "list">,
     private readonly players: PlayerService,
     private readonly gems: GemService,
     private readonly now: () => number = Date.now,

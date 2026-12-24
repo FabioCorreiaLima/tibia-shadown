@@ -1,4 +1,4 @@
-import type { Ground } from "./movement.js";
+import type { Ground } from "./ground.js";
 import { pathBlocked } from "./town-map.js";
 
 /** Where the boss of a world invasion is fought. The game receives the map on the way in, so it lives only here. */
@@ -28,9 +28,9 @@ export const RAID_ARENA_RULES = {
   hitRange: 400,
 } as const;
 
-export type RaidArenaRules = typeof RAID_ARENA_RULES;
+type RaidArenaRules = typeof RAID_ARENA_RULES;
 
-export interface RaidBoss { id: number; boss: string; x: number; y: number; hp: number; max: number }
+interface RaidBoss { id: number; boss: string; x: number; y: number; hp: number; max: number }
 
 interface Place { x: number; y: number }
 

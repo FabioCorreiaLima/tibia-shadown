@@ -12,7 +12,7 @@ export interface Mailer {
 }
 
 /** Sends through Resend (resend.com) with its HTTP API. */
-export class ResendMailer implements Mailer {
+class ResendMailer implements Mailer {
   readonly configured = true;
   constructor(
     private readonly apiKey: string,
@@ -44,7 +44,7 @@ export class DisabledMailer implements Mailer {
  * Development only: prints the message to the server's own console so the
  * reset can be tried locally. Never used when NODE_ENV is production.
  */
-export class ConsoleMailer implements Mailer {
+class ConsoleMailer implements Mailer {
   readonly configured = true;
   async send(message: MailMessage): Promise<void> {
     console.info(`[dev mail] to=${message.to} subject=${message.subject}\n${message.text}`);

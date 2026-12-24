@@ -221,13 +221,15 @@ func equip_problem(item_id: String) -> String:
 	return ""
 
 
+## The same count the server makes: what is left over after filling the stacks already there takes new slots.
 func can_fit(item_id: String, qty: int = 1) -> bool:
-	var stack := ItemDatabase.max_stack(item_id)
+	var stack := maxi(ItemDatabase.max_stack(item_id), 1)
+	var left := qty
 	if stack > 1:
 		for entry in bag:
-			if entry["id"] == item_id and int(entry["qty"]) + qty <= stack:
-				return true
-	return used_slots() + int(ceil(float(qty) / float(maxi(stack, 1)))) <= BAG_SIZE
+			if entry["id"] == item_id:
+				left -= maxi(stack - int(entry["qty"]), 0)
+	return used_slots() + ceili(maxi(left, 0) / float(stack)) <= BAG_SIZE
 
 
 # ---------------------------------------------------------------- changes

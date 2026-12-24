@@ -717,7 +717,7 @@ dos chefões a partir da fase 50 e dos monstros a partir da fase 100 (`LOOT_RULE
 - **Experiência da fase:** o servidor paga mais nas fases de nível maior (`stageShare`, em `run-experience.ts`), a mesma
   conta da caça offline. Os frascos da partida não mudam, porque também abrem as escolhas de magia.
 - **Chefe:** números próprios em `entities/bosses/data/`. Procure uma luta de 20 a 45 segundos.
-- **Perigo:** de 1 a 10 (`DANGER_RULES`, em `stage.service.ts`). A fase mais forte é de nível 120; os
+- **Perigo:** de 1 a 10 (`DANGER_RULES`, em `danger-rules.ts`). A fase mais forte é de nível 120; os
   níveis 6 a 10 são o desafio de quem passou dela.
 - **Personagem:** a vida da vocação cresce 1% por nível (`VocationData.health_at`).
 - **Arco e besta:** batem com o ataque da flecha, que cresce com a forja do arco

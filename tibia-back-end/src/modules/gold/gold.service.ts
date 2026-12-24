@@ -20,7 +20,7 @@ export const GOLD_RULES = {
   starter: 300,
 } as const;
 
-export interface GoldReward {
+interface GoldReward {
   gained: number;
   balance: number;
 }

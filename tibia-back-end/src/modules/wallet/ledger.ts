@@ -19,3 +19,19 @@ export interface Ledger<Reason extends string> {
   /** How many changes with this reason have a ref that begins like this. */
   count(playerId: number, reason: Reason, refPrefix: string): Promise<number>;
 }
+
+/** Adding and taking are the same change with another sign; each kind of storage says how one is made. */
+export abstract class BaseLedger<Reason extends string> implements Ledger<Reason> {
+  abstract balance(playerId: number): Promise<number>;
+  abstract has(playerId: number, reason: Reason, ref: string): Promise<boolean>;
+  abstract count(playerId: number, reason: Reason, refPrefix: string): Promise<number>;
+  protected abstract change(playerId: number, amount: number, reason: Reason, ref: string | null): Promise<LedgerChange>;
+
+  grant(playerId: number, amount: number, reason: Reason, ref: string | null) {
+    return this.change(playerId, Math.abs(amount), reason, ref);
+  }
+
+  spend(playerId: number, amount: number, reason: Reason, ref: string | null) {
+    return this.change(playerId, -Math.abs(amount), reason, ref);
+  }
+}

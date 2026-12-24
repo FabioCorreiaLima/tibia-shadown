@@ -37,17 +37,17 @@ export const RAID_RULES = {
   winGems: 3,
 } as const;
 
-export type RaidRules = typeof RAID_RULES;
+type RaidRules = typeof RAID_RULES;
 
-export interface Invader { id: number; x: number; y: number; hp: number; max: number }
+interface Invader { id: number; x: number; y: number; hp: number; max: number }
 
 /** `portal` is where it opened and the boss behind it; null while there are monsters in the square. */
-export interface RaidView { active: boolean; endsAt: number | null; invaders: Invader[]; portal: { boss: string; x: number; y: number } | null }
+interface RaidView { active: boolean; endsAt: number | null; invaders: Invader[]; portal: { boss: string; x: number; y: number } | null }
 
 export interface RaidPayout { playerId: number; gold: number; gems: number; damage: number }
 
 /** `ended` comes with the hit that wins the invasion. */
-export interface RaidHit { dealt: number; ended?: RaidEnd }
+interface RaidHit { dealt: number; ended?: RaidEnd }
 
 export interface RaidEnd { won: boolean; ref: string; payouts: RaidPayout[] }
 

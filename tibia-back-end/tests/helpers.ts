@@ -18,6 +18,7 @@ import { GameStateService } from "../src/modules/game-state/game-state.service.j
 import { InMemoryPlayerRepository } from "../src/modules/players/player.memory-repository.js";
 import { PlayerService } from "../src/modules/players/player.service.js";
 import { InMemoryStageRepository } from "../src/modules/stages/stage.memory-repository.js";
+import { StageCatalog } from "../src/modules/stages/stage-catalog.js";
 import { StageService } from "../src/modules/stages/stage.service.js";
 import { InMemoryGemRepository } from "../src/modules/gems/gem.memory-repository.js";
 import { GemService } from "../src/modules/gems/gem.service.js";
@@ -100,7 +101,6 @@ export async function buildTestApp(options: { authRateLimit?: number; accountsPe
   const staminaRepo = new InMemoryStaminaRepository();
   const stamina = new StaminaService(staminaRepo, players, uow, options.clock);
   const trainingRepo = new InMemoryIdleTrainingRepository();
-  const dailyBoss = new DailyBossService(stageRepo, players, gems, options.clock);
   const guildRepo = new InMemoryGuildRepository();
   const content = new ContentService(options.content ?? new InMemoryContentRepository());
   const goldRepo = new InMemoryGoldRepository(options.clock);
@@ -144,8 +144,10 @@ export async function buildTestApp(options: { authRateLimit?: number; accountsPe
     dailyTaskRepo, staminaRepo, trainingRepo, duelRepo, loyaltyRepo, outfitRepo);
   const auth = new AuthService(users, hasher, uow, () => new Date((options.clock ?? Date.now)()));
   const rememberedRepo = new InMemoryRememberedLoginRepository();
+  const stageCatalog = new StageCatalog(stageRepo, loot, options.clock);
+  const dailyBoss = new DailyBossService(stageCatalog, players, gems, options.clock);
   const stages = new StageService({
-    stages: stageRepo, players, gems, gold, items: playerItems, loot, wear, dailyTasks, dailyCreature, offline: trainingRepo, stamina, loyalty,
+    stages: stageRepo, catalog: stageCatalog, players, gems, gold, items: playerItems, loot, wear, dailyTasks, dailyCreature, offline: trainingRepo, stamina, loyalty,
     dailyBoss: options.dailyBoss ? dailyBoss : undefined, uow, now: options.clock, log: silentLog,
   });
   const services: AppServices = {
@@ -156,6 +158,7 @@ export async function buildTestApp(options: { authRateLimit?: number; accountsPe
     players,
     gameState: new GameStateService(gameStates, players),
     stages,
+    stageCatalog,
     gems,
     gold,
     bank: new BankService(bankRepo, players, gold, uow, options.clock),
@@ -164,7 +167,7 @@ export async function buildTestApp(options: { authRateLimit?: number; accountsPe
     dailyTasks,
     dailyCreature,
     idleTraining: new IdleTrainingService({
-      sessions: trainingRepo, players, runs: stageRepo, stages, stamina, gold, items: playerItems, loot, wear, uow, now: options.clock,
+      sessions: trainingRepo, players, runs: stageRepo, stages, catalog: stageCatalog, stamina, gold, items: playerItems, loot, wear, uow, now: options.clock,
     }),
     stamina,
     dailyBoss,
@@ -193,5 +196,5 @@ export async function buildTestApp(options: { authRateLimit?: number; accountsPe
     services,
     clock: options.clock,
   });
-  return { app, rememberedRepo, players, stages: services.stages, lootTables, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, forgeRepo, dustRepo, enchantmentRepo, wearRepo, wear, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, loot, duelRepo, duels, loyaltyRepo, feedbackRepo, marketRepo };
+  return { app, rememberedRepo, players, stages: services.stages, raidRewards: services.raidRewards, lootTables, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, forgeRepo, dustRepo, enchantmentRepo, wearRepo, wear, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, loot, duelRepo, duels, loyaltyRepo, feedbackRepo, marketRepo };
 }

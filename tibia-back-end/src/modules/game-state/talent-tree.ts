@@ -2,7 +2,7 @@
  * Talent tree rules the server checks when a game is saved.
  * Copied from data/talents/talent_tree.json in the game; a test keeps the two equal.
  */
-export interface TalentNode {
+interface TalentNode {
   id: string;
   parent: string;
   level: number;

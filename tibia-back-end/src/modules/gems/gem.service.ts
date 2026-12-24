@@ -14,7 +14,7 @@ export const GEM_RULES = {
   revive: 15,
 } as const;
 
-export interface GemReward {
+interface GemReward {
   gained: number;
   balance: number;
 }

@@ -5,20 +5,20 @@ import type { PasswordHasher } from "../../shared/security/django-password.js";
 import type { Session, UserRecord } from "./auth.types.js";
 import type { UserRepository } from "./user.repository.js";
 
-export interface RegisterInput {
+interface RegisterInput {
   email: string;
   password: string;
   name: string;
 }
 
 /** Where a sign-up comes from and how many accounts that network may hold. */
-export interface SignUpOrigin {
+interface SignUpOrigin {
   address: string;
   mostAccounts: number;
 }
 
 /** Extra work that must happen in the same transaction as the new account. */
-export type WithNewAccount<T> = (accountId: number) => Promise<T>;
+type WithNewAccount<T> = (accountId: number) => Promise<T>;
 
 /** What a login token carries. */
 export interface SessionClaims {

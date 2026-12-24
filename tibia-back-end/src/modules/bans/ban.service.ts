@@ -16,7 +16,7 @@ export const BAN_RULES = {
   rereadMs: 30_000,
 } as const;
 
-export interface BanOrder {
+interface BanOrder {
   characterName: string;
   days: number;
   reason: string;

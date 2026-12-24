@@ -4,7 +4,7 @@ import type { PlayerService } from "../players/player.service.js";
 import type { StaminaRepository, StoredStamina } from "./stamina.repository.js";
 
 /** How much an account's characters can hold and how fast it comes back. */
-export interface StaminaPlan {
+interface StaminaPlan {
   max: number;
   secondsPerPoint: number;
 }

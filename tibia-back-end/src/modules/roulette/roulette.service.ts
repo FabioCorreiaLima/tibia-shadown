@@ -11,7 +11,7 @@ import { experienceForLevel } from "../stages/run-experience.js";
 import { ROULETTE_RULES, type RoulettePrize, type RouletteWheel } from "./roulette-rules.js";
 
 /** What a slice is worth to one character. */
-export interface PrizeView {
+interface PrizeView {
   kind: RoulettePrize["kind"];
   amount: number;
   chance: number;

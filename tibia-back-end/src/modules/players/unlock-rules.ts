@@ -16,7 +16,7 @@ export const UNLOCK_RULES = {
   offlineHunt: 30,
 } as const;
 
-export type Unlock = keyof typeof UNLOCK_RULES;
+type Unlock = keyof typeof UNLOCK_RULES;
 
 const CODES: Record<Unlock, string> = {
   market: "MARKET_LEVEL", duel: "DUEL_LEVEL", guild: "GUILD_LEVEL", offlineHunt: "OFFLINE_HUNT_LEVEL",

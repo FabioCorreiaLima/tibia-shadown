@@ -3,7 +3,7 @@ import type { Snapshottable } from "../../database/unit-of-work.js";
 import type { DailyTaskDefinition, DailyTaskKind, DailyTaskProgress, DailyTaskRepository } from "./daily-task.repository.js";
 
 /** The tasks the migration adds, so tests and the local server see the same list. */
-export const DEFAULT_DAILY_TASKS: DailyTaskDefinition[] = [
+const DEFAULT_DAILY_TASKS: DailyTaskDefinition[] = [
   { key: "hunt_50", title: "Caça do dia", description: "Derrote 50 monstros em qualquer fase.", kind: "kills", target: 50, minLevel: 1, rewardGems: 5 },
   { key: "hunt_150", title: "Caçador experiente", description: "Derrote 150 monstros em qualquer fase.", kind: "kills", target: 150, minLevel: 20, rewardGems: 10 },
   { key: "hunt_400", title: "Limpeza da região", description: "Derrote 400 monstros em qualquer fase.", kind: "kills", target: 400, minLevel: 50, rewardGems: 15 },

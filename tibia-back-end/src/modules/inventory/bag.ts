@@ -73,7 +73,7 @@ export function itemsView(items: PlayerItems) {
   return { slots: items.slots, bag: items.bag.map((s) => ({ ...s })), equipment: { ...items.equipment }, ammo_count: items.ammo, equipment_locked: [...items.lockedSlots ?? []], equipment_quality: { ...items.wornQuality } };
 }
 
-export function maxStack(catalog: ItemCatalog, key: string): number {
+function maxStack(catalog: ItemCatalog, key: string): number {
   const item = catalog[key];
   if (!item) return 1;
   if (item.slot && item.stack === undefined) return 1;
@@ -84,25 +84,28 @@ export function countOf(items: PlayerItems, key: string): number {
   return items.bag.filter((s) => s.id === key).reduce((sum, s) => sum + s.qty, 0);
 }
 
-export function canFit(items: PlayerItems, catalog: ItemCatalog, key: string, qty = 1): boolean {
-  const stack = maxStack(catalog, key);
-  if (stack > 1 && items.bag.some((s) => s.id === key && s.qty + qty <= stack)) return true;
-  return items.bag.length + Math.ceil(qty / stack) <= items.slots;
+/** The stacks of an item that can still take more of it. */
+function openStacks(items: PlayerItems, key: string, stack: number): BagStack[] {
+  return stack > 1 ? items.bag.filter((s) => s.id === key && s.qty < stack) : [];
 }
 
-/** Puts items in the bag; false, changing nothing, when they don't fit. */
+export function canFit(items: PlayerItems, catalog: ItemCatalog, key: string, qty = 1): boolean {
+  const stack = maxStack(catalog, key);
+  const room = openStacks(items, key, stack).reduce((sum, s) => sum + stack - s.qty, 0);
+  return items.bag.length + Math.ceil(Math.max(0, qty - room) / stack) <= items.slots;
+}
+
+/** Puts items in the bag, filling the stacks already there first; false, changing nothing, when they don't fit. */
 export function addItem(items: PlayerItems, catalog: ItemCatalog, key: string, qty = 1, quality?: Quality): boolean {
   if (!catalog[key] || qty < 1 || !canFit(items, catalog, key, qty)) return false;
   const stack = maxStack(catalog, key);
-  if (stack > 1) {
-    const entry = items.bag.find((s) => s.id === key && s.qty + qty <= stack);
-    if (entry) {
-      entry.qty += qty;
-      return true;
-    }
+  let left = qty;
+  for (const entry of openStacks(items, key, stack)) {
+    const put = Math.min(left, stack - entry.qty);
+    entry.qty += put;
+    left -= put;
   }
   // A stack holds at most `stack`, so a bigger amount (or several swords) takes more slots.
-  let left = qty;
   while (left > 0) {
     const take = Math.min(left, stack);
     items.bag.push(bagStack(key, take, false, quality));
@@ -195,7 +198,7 @@ export function lockWorn(items: PlayerItems, slot: string, locked: boolean) {
 }
 
 /** Why this character can't wear the item; null when it can. */
-export function equipProblem(catalog: ItemCatalog, key: string, level: number, vocation: string): string | null {
+function equipProblem(catalog: ItemCatalog, key: string, level: number, vocation: string): string | null {
   const item = catalog[key];
   if (!item) return "Unknown item";
   if (item.vocations.length > 0 && !item.vocations.includes(vocation)) return "Not for this vocation";

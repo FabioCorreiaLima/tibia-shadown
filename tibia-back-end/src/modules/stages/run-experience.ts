@@ -25,7 +25,7 @@ export function runExperience(kills: number, stageLevel: number, danger: number,
   return Math.round(safeKills * EXPERIENCE_RULES.experiencePerKill * stageShare(stageLevel) * (1 + experiencePerDangerLevel * safeDanger));
 }
 
-export interface LevelProgress {
+interface LevelProgress {
   level: number;
   /** Experience inside the current level, as the game shows it. */
   experience: number;
