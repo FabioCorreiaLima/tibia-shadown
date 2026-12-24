@@ -17,7 +17,7 @@ import type { Connection } from "./session.js";
  * Until then nothing else is accepted, and after five seconds the server
  * hangs up. Oversized, binary, malformed or too frequent messages close it.
  */
-export async function realtimeRoutes(app: FastifyInstance, opts: { world: GameWorld; players: PlayerService; loyalty?: LoyaltyService; offline?: IdleTrainingService }) {
+export async function realtimeRoutes(app: FastifyInstance, opts: { world: GameWorld; players: PlayerService; loyalty: LoyaltyService; offline: IdleTrainingService }) {
   const { world, players } = opts;
   const rules = world.rules;
   await app.register(websocket, { options: { maxPayload: rules.maxMessageBytes } });
@@ -94,7 +94,7 @@ export async function realtimeRoutes(app: FastifyInstance, opts: { world: GameWo
         const player = await players.getOwned(claims.accountId, message.playerId);
         // Again, for a password changed while the character was loading.
         await app.checkSession(claims);
-        const away = (await opts.offline?.isAway(player.id)) ?? false;
+        const away = await opts.offline.isAway(player.id);
         if (socket.readyState !== socket.OPEN) return;
         clearTimeout(helloTimer);
         playerId = player.id;
@@ -109,7 +109,7 @@ export async function realtimeRoutes(app: FastifyInstance, opts: { world: GameWo
         return err.statusCode === 401 ? refuse(err.code, err.message, 4001) : refuse("FORBIDDEN", err.message, 4003);
       }
       // Entering the online town counts the day for the account's loyalty.
-      await opts.loyalty?.markPlayed(claims.accountId).catch((err) => app.log.error(err));
+      await opts.loyalty.markPlayed(claims.accountId).catch((err) => app.log.error(err));
     });
 
     let alive = true;

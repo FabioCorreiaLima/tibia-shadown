@@ -1,10 +1,9 @@
 import { AppError } from "../../shared/errors.js";
+import { DAY_MS } from "../../shared/game-day.js";
 import type { PlayerService } from "../players/player.service.js";
 import type { FeedbackKind, FeedbackRepository } from "./feedback.repository.js";
 
 export const FEEDBACK_RULES = { shortest: 5, longest: 1000, mostPerDay: 10 } as const;
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Suggestions, problems and praise the players send from inside the game. */
 export class FeedbackService {

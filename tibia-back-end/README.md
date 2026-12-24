@@ -70,6 +70,8 @@ recebem nada a mais: dentro de `uow.run`, toda consulta feita pela classe
 Ao escrever um passo novo:
 
 - Não use `Promise.all` com consultas dentro de `uow.run`: é uma conexão só.
+- Avisar o mundo online (nível, guilda) é com `uow.afterwards(...)`: só acontece
+  se a mudança foi gravada.
 - Um erro engolido dentro da transação já a perdeu. O que nunca pode desfazer o
   resto (tarefa do dia, chefe do dia) roda depois, na sua própria transação.
 - A ordem das travas é sempre personagem, depois conta ou mochila; outra ordem

@@ -1,6 +1,6 @@
 import { AppError } from "../shared/errors.js";
 import { consoleLog, type Log } from "../shared/log.js";
-import type { GuildRepository } from "../modules/guilds/guild.repository.js";
+import type { GuildService } from "../modules/guilds/guild.service.js";
 import type { Player } from "../modules/players/player.types.js";
 import type { StageService } from "../modules/stages/stage.service.js";
 import { bracketOfLevel } from "../modules/ranking/ranking.service.js";
@@ -16,7 +16,7 @@ import { RaidHall, type RaidFee, type RaidPay } from "./raid-hall.js";
 
 export interface WorldDeps {
   stages: StageService;
-  guilds?: GuildRepository;
+  guilds?: Pick<GuildService, "membershipOf">;
   raidPay?: RaidPay;
   raidFee?: RaidFee;
   fightDuel?: DuelRunner;

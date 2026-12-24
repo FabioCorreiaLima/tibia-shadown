@@ -124,7 +124,8 @@ export class PlayerService {
       }
       const next = applyExperience(player.level, player.experience, amount);
       if (amount > 0) await this.players.updateProgress(playerId, { level: next.level, experience: next.experience });
-      if (next.levelsGained > 0) this.onLevel(playerId, next.level);
+      // Whoever is online hears of it only once it is saved.
+      if (next.levelsGained > 0) this.uow.afterwards(() => this.onLevel(playerId, next.level));
       return { gained: amount, ...next };
     });
   }

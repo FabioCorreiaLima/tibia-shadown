@@ -1,6 +1,5 @@
-import { randomInt } from "node:crypto";
 import type { UnitOfWork } from "../../database/unit-of-work.js";
-import { indexAt } from "../../shared/chance.js";
+import { indexAt, randomRoll, type Roll } from "../../shared/chance.js";
 import { AppError } from "../../shared/errors.js";
 import { gameDay } from "../../shared/game-day.js";
 import type { DustRepository } from "../forge/dust.repository.js";
@@ -29,7 +28,7 @@ export class RouletteService {
     /** Paying and receiving the prize are one transaction. */
     private readonly uow: UnitOfWork,
     private readonly clock: () => number = Date.now,
-    private readonly roll: (max: number) => number = (max) => randomInt(max),
+    private readonly roll: Roll = randomRoll,
   ) {}
 
   /** The wheels, with each prize as this character would get it, and the spins left today. */

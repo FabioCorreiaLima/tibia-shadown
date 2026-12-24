@@ -1,7 +1,7 @@
-import { randomInt } from "node:crypto";
 import type { UnitOfWork } from "../../database/unit-of-work.js";
+import { randomRoll, type Roll } from "../../shared/chance.js";
 import { AppError } from "../../shared/errors.js";
-import { GAME_DAY_OFFSET_HOURS, gameDay, nextGameDay } from "../../shared/game-day.js";
+import { GAME_DAY_OFFSET_HOURS, gameDay, gameDayStart, HOUR_MS } from "../../shared/game-day.js";
 import { TtlCache } from "../../shared/ttl-cache.js";
 import type { ContentService } from "../content/content.service.js";
 import type { EnchantmentService } from "../enchantments/enchantment.service.js";
@@ -140,7 +140,7 @@ export function seasonOf(now: number, season?: string) {
   const key = season ?? gameDay(now).slice(0, 7);
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(key)) throw new AppError("Unknown season", 422, "INVALID_SEASON");
   const [year, month] = key.split("-").map(Number) as [number, number];
-  const offset = -GAME_DAY_OFFSET_HOURS * 3_600_000;
+  const offset = -GAME_DAY_OFFSET_HOURS * HOUR_MS;
   const from = new Date(Date.UTC(year, month - 1, 1) + offset);
   const to = new Date(Date.UTC(year, month, 1) + offset);
   return { key, from, to };
@@ -169,7 +169,7 @@ export class DuelService {
     /** Saving a duel and paying its winner are one transaction. */
     private readonly uow: UnitOfWork,
     private readonly now: () => number = Date.now,
-    readonly roll: (max: number) => number = (max) => randomInt(max),
+    readonly roll: Roll = randomRoll,
   ) {
     this.tables = new TtlCache(TABLE_TTL_MS, now, 12);
   }
@@ -214,17 +214,13 @@ export class DuelService {
     };
   }
 
-  private dayStart() {
-    return new Date(nextGameDay(this.now()).getTime() - 86_400_000);
-  }
-
   /** Throws with a code the game can show when these two can't fight a ranked duel now. */
   async checkPair(challengerId: number, opponentId: number, challengerLevel: number, opponentLevel: number) {
     if (challengerId === opponentId) throw new AppError("You can't duel yourself", 422, "DUEL_SELF");
     if (bracketOfLevel(challengerLevel).key !== bracketOfLevel(opponentLevel).key) {
       throw new AppError("Ranked duels are between characters in the same level range", 422, "DUEL_LEVEL_RANGE");
     }
-    const since = this.dayStart();
+    const since = gameDayStart(this.now());
     if (await this.duels.countSince(challengerId, since) >= DUEL_RULES.dailyLimit) {
       throw new AppError("No ranked duels left today", 422, "DUEL_DAILY_LIMIT");
     }
@@ -238,7 +234,7 @@ export class DuelService {
 
   /** Throws when this character fought every ranked duel of the day. */
   async checkDailyLimit(playerId: number) {
-    if (await this.duels.countSince(playerId, this.dayStart()) >= DUEL_RULES.dailyLimit) {
+    if (await this.duels.countSince(playerId, gameDayStart(this.now())) >= DUEL_RULES.dailyLimit) {
       throw new AppError("No ranked duels left today", 422, "DUEL_DAILY_LIMIT");
     }
   }
@@ -304,7 +300,7 @@ export class DuelService {
     await this.players.getOwned(accountId, playerId);
     const s = seasonOf(this.now());
     const [table, used, history] = await Promise.all([
-      this.standings(s), this.duels.countSince(playerId, this.dayStart()), this.duels.history(playerId, 10),
+      this.standings(s), this.duels.countSince(playerId, gameDayStart(this.now())), this.duels.history(playerId, 10),
     ]);
     const place = table.findIndex((line) => line.playerId === playerId);
     return {

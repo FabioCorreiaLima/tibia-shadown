@@ -31,6 +31,11 @@ export class GuildService {
     private readonly uow: UnitOfWork,
   ) {}
 
+  /** The guild of a character, for the online world. */
+  membershipOf(playerId: number) {
+    return this.guilds.membershipOf(playerId);
+  }
+
   list(search: string) {
     return this.guilds.list(search);
   }
