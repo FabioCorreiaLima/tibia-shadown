@@ -78,6 +78,11 @@ export class PlayerItemsService {
 
   async view(accountId: number, playerId: number) {
     await this.players.getOwned(accountId, playerId);
+    return this.viewOf(playerId);
+  }
+
+  /** The same for other services (ownership already checked). */
+  async viewOf(playerId: number) {
     return itemsView(await this.items.load(playerId));
   }
 

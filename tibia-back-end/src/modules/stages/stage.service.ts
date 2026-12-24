@@ -13,6 +13,7 @@ import type { IdleTrainingRepository } from "../idle-training/idle-training.repo
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { LoyaltyService } from "../loyalty/loyalty.service.js";
 import type { PlayerService } from "../players/player.service.js";
+import type { Player } from "../players/player.types.js";
 import type { StaminaService, StaminaView } from "../stamina/stamina.service.js";
 import type { WearService } from "../wear/wear.service.js";
 import { LootPlans } from "./loot-plans.js";
@@ -257,8 +258,12 @@ export class StageService {
 
   /** The danger level each stage is open to for this character. */
   async dangerLevels(accountId: number, playerId: number) {
-    const player = await this.players.getOwned(accountId, playerId);
-    const cleared = new Map((await this.stages.listDanger(playerId)).map((d) => [d.stageId, d.bestCleared]));
+    return this.dangerLevelsOf(await this.players.getOwned(accountId, playerId));
+  }
+
+  /** The same for other services (ownership already checked). */
+  async dangerLevelsOf(player: Player) {
+    const cleared = new Map((await this.stages.listDanger(player.id)).map((d) => [d.stageId, d.bestCleared]));
     const items = (await this.list()).map((s) => {
       const bestCleared = cleared.get(s.id) ?? -1;
       return { stageId: s.id, bestCleared, unlocked: player.isGm ? DANGER_RULES.maxLevel : Math.min(DANGER_RULES.maxLevel, bestCleared + 1) };

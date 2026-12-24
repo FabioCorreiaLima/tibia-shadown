@@ -108,18 +108,7 @@ func _enter_town() -> void:
 	_town_hud.top.on_gems_changed(ApiClient.gems)
 	_town_hud.refresh_chat()
 	_on_players_changed()
-	ApiClient.refresh_danger_levels()
-	ApiClient.refresh_daily_creature()
-	ApiClient.refresh_daily_boss()
-	ApiClient.refresh_timed_events()
-	ApiClient.refresh_forge()
-	ApiClient.refresh_wear()
-	ApiClient.refresh_enchantments()
-	ApiClient.refresh_items()
-	ApiClient.refresh_gems()
-	ApiClient.refresh_gold()
-	ApiClient.refresh_idle_training()
-	ApiClient.refresh_stamina()
+	ApiClient.refresh_town()
 
 
 ## What changes by the clock: the events and, when the day turns, its creature and boss.

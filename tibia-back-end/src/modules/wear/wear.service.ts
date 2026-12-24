@@ -33,6 +33,11 @@ export class WearService {
 
   async status(accountId: number, playerId: number) {
     await this.players.getOwned(accountId, playerId);
+    return this.statusOf(playerId);
+  }
+
+  /** The same for other services (ownership already checked). */
+  async statusOf(playerId: number) {
     return { rules: WEAR_RULES, wear: await this.wear.list(playerId) };
   }
 

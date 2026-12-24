@@ -1,0 +1,25 @@
+import type { AppServices } from "../../container.js";
+import { eventsView } from "../events/timed-events.js";
+
+type TownServices = Pick<AppServices,
+  "players" | "stages" | "dailyCreature" | "dailyBoss" | "forge" | "wear" | "enchantments" | "playerItems" | "outfits" | "gems" | "gold" | "idleTraining" | "stamina">;
+
+/**
+ * Everything the town shows as the character enters it, in one answer: each
+ * part is what its own address answers. The login and the owner are checked
+ * once, and the parts are read at the same time.
+ */
+export class TownService {
+  constructor(private readonly s: TownServices, private readonly now: () => number = Date.now) {}
+
+  async view(accountId: number, playerId: number) {
+    const { s } = this;
+    const player = await s.players.getOwned(accountId, playerId);
+    const [danger, creature, boss, forge, wear, enchantments, items, outfits, gems, gold, training, stamina] = await Promise.all([
+      s.stages.dangerLevelsOf(player), s.dailyCreature.today(), s.dailyBoss.todayOf(player), s.forge.statusOf(playerId), s.wear.statusOf(playerId),
+      s.enchantments.statusOf(playerId), s.playerItems.viewOf(playerId), s.outfits.statusOf(player), s.gems.walletOf(playerId), s.gold.walletOf(playerId),
+      s.idleTraining.statusOf(playerId), s.stamina.statusOf(playerId),
+    ]);
+    return { danger, creature, boss, events: eventsView(this.now()), forge, wear, enchantments, items, outfits, gems, gold, training, stamina };
+  }
+}

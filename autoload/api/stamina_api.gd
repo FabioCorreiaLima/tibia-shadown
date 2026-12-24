@@ -17,13 +17,6 @@ func _init(api: Node) -> void:
 	_api = api
 
 
-func refresh_stamina() -> Dictionary:
-	var result: Dictionary = await _api.player_request("GET", "/stamina")
-	if result.ok and result.data is Dictionary:
-		set_stamina(result.data)
-	return result
-
-
 ## Stores the server's {current, max, secondsPerPoint, nextIn, costs}; answers
 ## without stamina (null) change nothing.
 func set_stamina(data: Variant) -> void:

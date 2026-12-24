@@ -43,11 +43,16 @@ export class GoldService {
   /** The character's gold and whether today's prize is still there. */
   async wallet(accountId: number, playerId: number) {
     await this.players.getOwned(accountId, playerId);
+    return this.walletOf(playerId);
+  }
+
+  /** The same for other services (ownership already checked). */
+  async walletOf(playerId: number) {
     const now = this.clock();
-    const day = gameDay(now);
+    const [gold, taken] = await Promise.all([this.gold.balance(playerId), this.gold.has(playerId, "daily", gameDay(now))]);
     return {
-      gold: await this.gold.balance(playerId),
-      daily: { amount: GOLD_RULES.daily, available: !(await this.gold.has(playerId, "daily", day)), nextAt: nextGameDay(now).toISOString() },
+      gold,
+      daily: { amount: GOLD_RULES.daily, available: !taken, nextAt: nextGameDay(now).toISOString() },
     };
   }
 

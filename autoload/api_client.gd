@@ -197,10 +197,7 @@ func select_player(player: Dictionary) -> void:
 	_leave_active_player()
 	active_player = player
 	worn_outfit = str(player.get("outfitName", ""))
-	refresh_outfits()
-	refresh_gems()
-	refresh_gold()
-	refresh_items()
+	_town_api.ask_ahead()
 
 
 ## The player signs out, so this device forgets the account too.
@@ -233,6 +230,7 @@ func _leave_active_player() -> void:
 		push_state_now()
 	NetworkManager.leave()
 	_items_api.forget_queue()
+	_town_api.forget()
 	_character_turn += 1
 	active_player = {}
 	save_synced = false
@@ -301,6 +299,22 @@ func push_state_now() -> Dictionary:
 	return await _character_api.push_state_now()
 
 
+# --- Entering the town -----------------------------------------------------
+
+var _town_api := TownApi.new(self)
+
+
+## Reads in one call everything the town shows: the wallets, the bag, the
+## forge, the training, the stamina, the day's boss and the rest.
+func refresh_town() -> void:
+	await _town_api.refresh_town()
+
+
+## Stores the server's answer; public so tests can feed it.
+func set_town(data: Dictionary) -> void:
+	_town_api.set_town(data)
+
+
 # --- Creature of the day ---------------------------------------------------
 
 var _daily_content_api := DailyContentApi.new(self)
@@ -326,6 +340,11 @@ func daily_experience_multiplier(family: String) -> float:
 ## login. Keeps the last answer when the server can't be reached.
 func refresh_timed_events() -> Dictionary:
 	return await _daily_content_api.refresh_timed_events()
+
+
+## Stores the server's answer; public so tests can feed it.
+func set_timed_events(data: Dictionary) -> void:
+	_daily_content_api.set_timed_events(data)
 
 
 ## One line for the town banner: the running event, else the next one.
@@ -623,11 +642,6 @@ func locked_text(what: String) -> String:
 var _idle_training_api := IdleTrainingApi.new(self)
 
 
-## Reads whether the active character trains or hunts offline and what it earned.
-func refresh_idle_training() -> Dictionary:
-	return await _idle_training_api.refresh_idle_training()
-
-
 ## Leaves to hunt offline in this stage; without one, to train.
 func start_idle_training(stage_id: String = "") -> Dictionary:
 	return await _idle_training_api.start_idle_training(stage_id)
@@ -671,10 +685,6 @@ func offline_rule(key: String) -> float:
 var _stamina_api := StaminaApi.new(self)
 
 
-func refresh_stamina() -> Dictionary:
-	return await _stamina_api.refresh_stamina()
-
-
 ## Stores the server's answer; public so tests can feed it.
 func set_stamina(data: Variant) -> void:
 	_stamina_api.set_stamina(data)
@@ -705,11 +715,6 @@ func has_stamina(use: String) -> bool:
 # --- Danger levels ---------------------------------------------------------
 
 var _danger_api := DangerApi.new(self)
-
-
-## Reads which danger level each stage is open to for the active character.
-func refresh_danger_levels() -> Dictionary:
-	return await _danger_api.refresh_danger_levels()
 
 
 ## What every stage's monsters and boss drop, for the item catalogue.
@@ -806,6 +811,11 @@ func claim_daily_task(task_key: String) -> Dictionary:
 ## through the run opened with the stage if the connection dropped.
 func revive_in_stage() -> Dictionary:
 	return await _wallet_api.revive_in_stage()
+
+
+## Stores the gems and the revive's price; public so tests can feed it.
+func set_gem_wallet(data: Dictionary) -> void:
+	_wallet_api.set_gem_wallet(data)
 
 
 func refresh_gold() -> Dictionary:

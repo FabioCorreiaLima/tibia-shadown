@@ -29,7 +29,7 @@ export class OutfitService {
   ) {}
 
   async status(accountId: number, playerId: number) {
-    return this.view(await this.players.getOwned(accountId, playerId));
+    return this.statusOf(await this.players.getOwned(accountId, playerId));
   }
 
   /** Buys the outfit with gems (once) and puts it on. */
@@ -49,7 +49,7 @@ export class OutfitService {
       await this.outfits.wear(playerId, key);
     });
     this.onChange(playerId, key);
-    return this.view(player);
+    return this.statusOf(player);
   }
 
   /** Puts on an outfit the character owns. */
@@ -61,7 +61,7 @@ export class OutfitService {
       throw new AppError("Buy this outfit first", 422, "OUTFIT_NOT_OWNED");
     }
     await this.putOn(playerId, key);
-    return this.view(player);
+    return this.statusOf(player);
   }
 
   private async putOn(playerId: number, key: string) {
@@ -81,7 +81,8 @@ export class OutfitService {
     return outfit;
   }
 
-  private async view(player: Player) {
+  /** The same for other services (ownership already checked). */
+  async statusOf(player: Player) {
     const playerId = player.id;
     const [catalog, owned, worn, wallet] = await Promise.all([
       this.catalogFor(player), this.outfits.owned(playerId), this.outfits.worn(playerId), this.gems.balanceOf(playerId),

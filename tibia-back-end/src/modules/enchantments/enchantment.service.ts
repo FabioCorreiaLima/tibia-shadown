@@ -19,6 +19,11 @@ export class EnchantmentService {
 
   async status(accountId: number, playerId: number) {
     await this.players.getOwned(accountId, playerId);
+    return this.statusOf(playerId);
+  }
+
+  /** The same for other services (ownership already checked). */
+  async statusOf(playerId: number) {
     return { rules: ENCHANTMENT_RULES, active: await this.active(playerId) };
   }
 

@@ -26,8 +26,13 @@ export class ForgeService {
 
   async status(accountId: number, playerId: number) {
     await this.players.getOwned(accountId, playerId);
-    const upgrades = await this.forge.list(playerId);
-    return { rules: FORGE_RULES, upgrades, dust: await this.dust.balance(playerId) };
+    return this.statusOf(playerId);
+  }
+
+  /** The same for other services (ownership already checked). */
+  async statusOf(playerId: number) {
+    const [upgrades, dust] = await Promise.all([this.forge.list(playerId), this.dust.balance(playerId)]);
+    return { rules: FORGE_RULES, upgrades, dust };
   }
 
   /** The tier of each forged item of a character, for other services (ownership already checked). */

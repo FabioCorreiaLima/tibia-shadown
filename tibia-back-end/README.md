@@ -132,6 +132,7 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
 | GET | /players | sim | personagens da conta, o máximo que ela pode ter (`limit`) e o nível que abre cada coisa (`unlocks`) |
 | POST | /players | sim | cria personagem com bolsa e equipamento vazios |
 | GET | /players/:id | sim | um personagem |
+| GET | /players/:id/town | sim | tudo o que a cidade mostra ao entrar, numa resposta só; cada parte é igual à da rota dela |
 | GET | /players/:id/roulette | sim | roletas, prêmios com chances e giros que restam hoje |
 | POST | /players/:id/roulette/spin | sim | paga um giro (`wheel`) e recebe o prêmio sorteado |
 | PATCH | /players/:id/progress | sim | salva vida, mana e lugar; o resto é do servidor: valor maior é recusado (422) e valor menor é ignorado |

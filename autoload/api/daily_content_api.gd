@@ -41,9 +41,14 @@ func daily_experience_multiplier(family: String) -> float:
 func refresh_timed_events() -> Dictionary:
 	var result: Dictionary = await _api.request("GET", "/events", null, false)
 	if result.ok and result.data is Dictionary:
-		_api.timed_events = result.data
-		_api.timed_events_changed.emit(_api.timed_events)
+		set_timed_events(result.data)
 	return result
+
+
+## Stores the server's answer; public so tests can feed it.
+func set_timed_events(data: Dictionary) -> void:
+	_api.timed_events = data
+	_api.timed_events_changed.emit(_api.timed_events)
 
 
 ## One line for the town banner: the running event, else the next one.
