@@ -60,6 +60,9 @@ func _build_ui() -> void:
 	safe_area.add_child(root_vbox)
 
 	root_vbox.add_child(UpdateNotice.new())
+	var install := InstallButton.new()
+	install.told_how.connect(_show_message.bind(PixelUI.LIGHT_TEXT))
+	root_vbox.add_child(install)
 
 	_center_holder = CenterContainer.new()
 	_center_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
