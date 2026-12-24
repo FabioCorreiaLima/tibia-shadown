@@ -1,5 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { rowId } from "../../shared/http/fields.js";
+import { cleanLine } from "../../shared/text.js";
 import { currentUser, requireAuth } from "../../shared/http/auth.js";
 import { AttemptLimiter } from "../../shared/attempt-limiter.js";
 import type { AuthService, SignedIn } from "./auth.service.js";
@@ -12,38 +14,38 @@ import type { VocationRepository } from "../vocations/vocation.repository.js";
 import type { WorldService } from "../world/world.service.js";
 import { AppError, NotFoundError } from "../../shared/errors.js";
 
-const credentials = z.object({
+const credentials = z.strictObject({
   email: z.string().trim().email().max(254),
   password: z.string().min(6).max(128),
 });
 
 // The sign-up screen creates the account and the first character together.
-const newCharacter = z.object({
+const newCharacter = z.strictObject({
   name: CHARACTER_NAME,
   // Either the vocation's id or its name (Knight, Paladin, Sorcerer, Druid).
-  vocationId: z.number().int().positive().optional(),
+  vocationId: rowId.optional(),
   vocation: z.string().trim().min(1).max(50).optional(),
-  serverId: z.number().int().positive().optional(),
-}).strict().refine((c) => c.vocationId !== undefined || c.vocation !== undefined, {
+  serverId: rowId.optional(),
+}).refine((c) => c.vocationId !== undefined || c.vocation !== undefined, {
   message: "Choose a vocation", path: ["vocation"],
 });
 
-const forgotBody = z.object({ email: credentials.shape.email }).strict();
-const resetBody = z.object({
+const forgotBody = z.strictObject({ email: credentials.shape.email });
+const resetBody = z.strictObject({
   email: credentials.shape.email,
   code: z.string().trim().regex(/^\d{6}$/, "The code has 6 digits"),
   password: credentials.shape.password,
-}).strict();
+});
 
 /** The token of a device that stays signed in: 32 random bytes in base64url. */
-const deviceBody = z.object({ token: z.string().min(20).max(100) }).strict();
+const deviceBody = z.strictObject({ token: z.string().min(20).max(100) });
 /** A device is remembered as part of signing in, not later with a session that leaked. */
 const REMEMBER_WITHIN_SECONDS = 5 * 60;
 
 const registerBody = credentials.extend({
-  name: z.string().trim().min(2).max(150).optional(),
+  name: z.string().overwrite((name) => cleanLine(name, 150)).min(2).optional(),
   character: newCharacter.optional(),
-}).strict();
+});
 
 interface AuthRouteOptions {
   auth: AuthService;

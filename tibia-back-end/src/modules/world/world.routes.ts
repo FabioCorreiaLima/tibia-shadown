@@ -1,9 +1,10 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { addressId } from "../../shared/http/fields.js";
 import { idParam } from "../../shared/http/pagination.js";
 import type { WorldService } from "./world.service.js";
 
-const locationQuery = z.object({ cityId: z.coerce.number().int().positive().optional() });
+const locationQuery = z.object({ cityId: addressId.optional() });
 
 export async function worldRoutes(app: FastifyInstance, opts: { world: WorldService }) {
   app.get("/servers", async () => ({ items: await opts.world.servers() }));

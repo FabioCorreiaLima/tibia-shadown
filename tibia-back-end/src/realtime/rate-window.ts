@@ -15,13 +15,3 @@ export class RateWindow {
     return true;
   }
 }
-
-/** Removes control characters and extra spaces, and cuts the text to `max`. */
-export function cleanChatText(text: string, max: number): string {
-  return text
-    .replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, max)
-    .trim();
-}

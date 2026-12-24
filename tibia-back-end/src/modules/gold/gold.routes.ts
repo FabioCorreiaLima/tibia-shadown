@@ -1,13 +1,13 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { bagIndex, itemKey } from "../../shared/http/fields.js";
+import { bagIndex, gameKey, quantityUpTo } from "../../shared/http/fields.js";
 import { ownCharacter, requireAuth } from "../../shared/http/auth.js";
 import { GOLD_RULES, type GoldService } from "./gold.service.js";
 
-const quantity = z.number().int().min(1).max(GOLD_RULES.maxQuantity).default(1);
-const buyBody = z.object({ merchant: z.string().max(64).default(""), item: itemKey, quantity });
+const quantity = quantityUpTo(GOLD_RULES.maxQuantity).default(1);
+const buyBody = z.strictObject({ merchant: z.string().max(64).default(""), item: gameKey, quantity });
 /** `index` is the place in the bag, for equipment: two swords may not be equally good. */
-const sellBody = z.object({ item: itemKey, quantity, index: bagIndex.optional() });
+const sellBody = z.strictObject({ item: gameKey, quantity, index: bagIndex.optional() });
 
 export async function goldRoutes(app: FastifyInstance, opts: { gold: GoldService }) {
   app.get("/players/:id/gold", { preHandler: requireAuth }, async (request) =>

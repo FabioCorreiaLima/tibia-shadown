@@ -66,7 +66,8 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
       // Never write passwords or tokens to the logs.
       redact: ["req.headers.authorization", "req.body.password"],
     },
-    bodyLimit: 512 * 1024,
+    // Room for any request of the game; the save has a limit of its own.
+    bodyLimit: 16 * 1024,
     trustProxy: typeof env.TRUST_PROXY === "number" ? trustHops(env.TRUST_PROXY) : env.TRUST_PROXY,
   });
   const origins = env.CORS_ORIGIN.split(",").map((o) => o.trim());

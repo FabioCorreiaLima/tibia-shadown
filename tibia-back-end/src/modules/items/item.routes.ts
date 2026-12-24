@@ -1,11 +1,12 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { searchText } from "../../shared/http/fields.js";
 import { idParam, paginationQuery } from "../../shared/http/pagination.js";
 import type { ItemService } from "./item.service.js";
 
 const listQuery = paginationQuery.extend({
-  type: z.string().trim().max(60).optional(),
-  search: z.string().trim().max(60).optional(),
+  type: searchText,
+  search: searchText,
   vocation: z.string().trim().max(30).optional(),
 });
 

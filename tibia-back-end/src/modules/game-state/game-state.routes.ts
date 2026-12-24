@@ -3,7 +3,9 @@ import { z } from "zod";
 import { ownCharacter, requireAuth } from "../../shared/http/auth.js";
 import type { GameStateService } from "./game-state.service.js";
 
-const saveBody = z.object({ state: z.record(z.string(), z.unknown()) });
+/** Largest save the API accepts; the other routes take far less (see app.ts). */
+const MAX_STATE_BYTES = 256 * 1024;
+const saveBody = z.strictObject({ state: z.record(z.string(), z.unknown()) });
 
 export async function gameStateRoutes(app: FastifyInstance, opts: { gameState: GameStateService }) {
   app.addHook("preHandler", requireAuth);
@@ -13,7 +15,7 @@ export async function gameStateRoutes(app: FastifyInstance, opts: { gameState: G
   app.get("/players/:id/state", async (request) =>
     opts.gameState.load(...ownCharacter(request)));
 
-  app.put("/players/:id/state", async (request) => {
+  app.put("/players/:id/state", { bodyLimit: MAX_STATE_BYTES }, async (request) => {
     const { state } = saveBody.parse(request.body);
     return opts.gameState.save(...ownCharacter(request), state);
   });
