@@ -100,6 +100,12 @@ export class PgPlayerRepository implements PlayerRepository {
     await this.db.lockPlayer(playerId);
   }
 
+  async findLocked(id: number): Promise<Player | null> {
+    const { rows } = await this.db.query<PlayerRow>(`${SELECT_PLAYER} where p.id = $1 for no key update of p`, [id]);
+    this.db.holdsPlayer(id);
+    return rows[0] ? toPlayer(rows[0]) : null;
+  }
+
   async lockAccount(accountId: number): Promise<void> {
     await this.db.query("select 1 from home_account where id = $1 for no key update", [accountId]);
   }

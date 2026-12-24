@@ -6,8 +6,9 @@ export interface PgWallet<Reason extends string> {
   currency: "gold" | "gems" | "dust" | "bank";
   /** Reads the balance of character $1, as `holder` (the row's id) and `balance`; locks the row when asked. */
   select(lock: boolean): string;
-  /** Sets the balance of the row $1 to $2. */
-  update: string;
+  /** The table and column that hold it; the row is the `holder` that `select` names. */
+  table: string;
+  column: string;
   /** Reasons given once to the whole account, whichever character asks first. */
   oncePerAccount?: ReadonlySet<Reason>;
 }
@@ -29,13 +30,16 @@ export class PgLedger<Reason extends string> implements Ledger<Reason> {
   }
 
   async has(playerId: number, reason: Reason, ref: string): Promise<boolean> {
+    const { rowCount } = await this.db.query(this.given(reason), [playerId, this.wallet.currency, reason, ref]);
+    return (rowCount ?? 0) > 0;
+  }
+
+  /** Finds the entry of character $1 (or of their account) in currency $2, for reason $3 and ref $4. */
+  private given(reason: Reason) {
     const who = this.wallet.oncePerAccount?.has(reason)
       ? "l.player_id in (select o.id from home_player p join home_player o on o.account_id = p.account_id where p.id = $1)"
       : "l.player_id = $1";
-    const { rowCount } = await this.db.query(
-      `select 1 from home_gold_ledger l where ${who} and l.currency = $2 and l.reason = $3 and l.ref = $4 limit 1`,
-      [playerId, this.wallet.currency, reason, ref]);
-    return (rowCount ?? 0) > 0;
+    return `select 1 from home_gold_ledger l where ${who} and l.currency = $2 and l.reason = $3 and l.ref = $4 limit 1`;
   }
 
   async count(playerId: number, reason: Reason, refPrefix: string): Promise<number> {
@@ -54,15 +58,18 @@ export class PgLedger<Reason extends string> implements Ledger<Reason> {
       const { rows } = await client.query<{ holder: number; balance: number }>(this.wallet.select(true), [playerId]);
       const row = rows[0];
       if (!row) return { done: false, repeated: false, balance: 0 };
-      if (ref !== null && await this.has(playerId, reason, ref)) return { done: false, repeated: true, balance: row.balance };
       const next = row.balance + amount;
-      if (next < 0) return { done: false, repeated: false, balance: row.balance };
-      await client.query(this.wallet.update, [row.holder, next]);
-      await client.query(
-        "insert into home_gold_ledger (player_id, currency, amount, reason, ref, balance_after) values ($1, $2, $3, $4, $5, $6)",
-        [playerId, this.wallet.currency, amount, reason, ref, next],
+      if (next < 0) return { done: false, repeated: ref !== null && await this.has(playerId, reason, ref), balance: row.balance };
+      // Checks, pays and writes it down in one trip. Only after the lock above, so it sees what the change before it saved.
+      const { rowCount } = await client.query(
+        `with given as (${this.given(reason)}),
+              paid as (update ${this.wallet.table} set ${this.wallet.column} = $7::bigint
+                        where id = $5::bigint and not exists (select 1 from given) returning id)
+         insert into home_gold_ledger (player_id, currency, reason, ref, amount, balance_after)
+         select $1, $2, $3, $4, $6::bigint, $7::bigint from paid`,
+        [playerId, this.wallet.currency, reason, ref, row.holder, amount, next],
       );
-      return { done: true, repeated: false, balance: next };
+      return rowCount ? { done: true, repeated: false, balance: next } : { done: false, repeated: true, balance: row.balance };
     });
   }
 }

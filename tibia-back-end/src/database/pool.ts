@@ -87,6 +87,12 @@ export class Database implements Queryable {
     await this.query("select 1 from home_player where id = $1 for no key update", [playerId]);
   }
 
+  /** Remembers that this transaction already locked the character, with a query of its own. */
+  holdsPlayer(playerId: number): void {
+    const tx = this.current.getStore();
+    if (tx?.open) tx.heldPlayers.add(playerId);
+  }
+
   end(): Promise<void> {
     return this.pool.end();
   }

@@ -30,6 +30,9 @@ export class InMemoryPlayerRepository implements PlayerRepository, Snapshottable
   }
 
   async lock() {}
+  findLocked(id: number) {
+    return this.findById(id);
+  }
   async lockAccount() {}
 
   snapshot() {

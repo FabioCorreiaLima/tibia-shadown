@@ -7,7 +7,8 @@ export class PgBankRepository extends PgLedger<BankReason> implements BankReposi
     super(db, {
       currency: "bank",
       select: (lock) => `select id as holder, coalesce(bank_gold, 0) as balance from home_player where id = $1${lock ? " for no key update" : ""}`,
-      update: "update home_player set bank_gold = $2 where id = $1",
+      table: "home_player",
+      column: "bank_gold",
     });
   }
 

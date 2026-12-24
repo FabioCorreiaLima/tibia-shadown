@@ -76,13 +76,11 @@ export class GoldService {
     const item = content.items[itemKey];
     if (!item || !sellers.some((m) => m.items.includes(itemKey))) throw new AppError("This merchant doesn't sell that", 404, "NOT_SOLD_HERE");
     this.checkQuantity(quantity);
-    const wanted = [{ id: itemKey, qty: quantity }];
-    await this.items.assertFits(playerId, wanted);
     const cost = item.price * quantity;
-    // Paying and delivering are one transaction: if the bag fails, the gold stays.
+    // Delivering and paying are one transaction: without room or gold, neither happens.
     return this.uow.run(async () => {
+      const items = await this.items.give(playerId, [{ id: itemKey, qty: quantity }]);
       const gold = await this.spend(playerId, cost, "npc_buy", null);
-      const items = await this.items.give(playerId, wanted);
       return { itemKey, quantity, spent: cost, gold, items };
     });
   }

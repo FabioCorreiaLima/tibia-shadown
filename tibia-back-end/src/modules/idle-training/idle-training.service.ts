@@ -151,11 +151,9 @@ export class IdleTrainingService {
   /** The gold and the drops of a hunt. No boss, no bonus of the day and no place in the ranking. */
   private async payHunt(playerId: number, stage: Stage, startedAt: Date, { gold, kills }: { gold: number; kills: number }) {
     const plan = await this.deps.items.rollLoot(stage, 0, bestRarityAt(stage.levelRequired));
-    return {
-      gold: { gained: gold, balance: await this.deps.gold.grant(playerId, gold, "stage_run", `offline:${startedAt.getTime()}`) },
-      ...(await this.deps.items.grantLoot(playerId, plan, kills, false)),
-      gear: await this.deps.wear.spendUse(playerId),
-    };
+    const balance = await this.deps.gold.grant(playerId, gold, "stage_run", `offline:${startedAt.getTime()}`);
+    const earned = await this.deps.items.grantLoot(playerId, plan, kills, false);
+    return { gold: { gained: gold, balance }, ...earned, gear: await this.deps.wear.spendUse(playerId, earned.items.equipment) };
   }
 
   /** The stage of the hunt; null while training. */
