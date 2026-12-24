@@ -556,6 +556,30 @@ describe.skipIf(!SERVER)("with a real database", () => {
     }
   });
 
+  it("holds a character once per change, and the next change waits for it", async () => {
+    const p = await newPlayer();
+    const order: string[] = [];
+    let holding = () => {};
+    const held = new Promise<void>((resolve) => { holding = resolve; });
+    const first = db.transaction(async () => {
+      await db.lockPlayer(p.id);
+      await db.lockPlayer(p.id);
+      holding();
+      await db.query("select pg_sleep(0.2)");
+      order.push("first");
+    });
+    await held;
+    // Undone at the end: what it held is free again for the next one.
+    const second = db.transaction(async () => {
+      await db.lockPlayer(p.id);
+      order.push("second");
+      throw new Error("undone");
+    }).catch(() => undefined);
+    await Promise.all([first, second]);
+    await db.transaction(() => db.lockPlayer(p.id));
+    expect(order).toEqual(["first", "second"]);
+  });
+
   it("fights a ranked duel and puts both in the season", async () => {
     const [a, b] = [await newPlayer("Knight"), await newPlayer("Sorcerer")];
     const duel = await services.duels.fight(a.id, b.id);

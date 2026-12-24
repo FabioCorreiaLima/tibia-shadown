@@ -76,20 +76,25 @@ export class EnchantmentService {
 
   /**
    * Spends one use of each enchantment on these items and takes off the ones
-   * that ran out. Returns the kinds that ended.
+   * that ran out. Returns the kinds that ended and what is still active.
    */
   async spendUse(playerId: number, items: Set<string>) {
     const ended: string[] = [];
+    const active: { kind: string; itemKey: string; usesLeft: number }[] = [];
     for (const e of await this.active(playerId)) {
-      if (!items.has(e.itemKey)) continue;
+      if (!items.has(e.itemKey)) {
+        active.push(e);
+        continue;
+      }
       if (e.usesLeft > 1) {
         await this.enchantments.set(playerId, e.kind, e.usesLeft - 1, e.itemKey);
+        active.push({ ...e, usesLeft: e.usesLeft - 1 });
         continue;
       }
       await this.enchantments.remove(playerId, e.kind);
       ended.push(e.kind);
     }
-    return ended;
+    return { ended, active };
   }
 
   /** The ones with uses left and the item they are on (ownership already checked). */

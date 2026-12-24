@@ -16,8 +16,8 @@ export class InMemoryWearRepository implements WearRepository, Snapshottable {
       .map(([key, usesLeft]) => ({ itemKey: key.slice(prefix.length), usesLeft }));
   }
 
-  async set(playerId: number, itemKey: string, usesLeft: number) {
-    this.rows.set(`${playerId}:${itemKey}`, usesLeft);
+  async save(playerId: number, items: { itemKey: string; usesLeft: number }[]) {
+    for (const { itemKey, usesLeft } of items) this.rows.set(`${playerId}:${itemKey}`, usesLeft);
   }
 
   async clear(playerId: number, itemKeys: string[]) {

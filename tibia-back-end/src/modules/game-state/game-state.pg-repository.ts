@@ -14,7 +14,7 @@ export class PgGameStateRepository implements GameStateRepository {
   async saveTalents(playerId: number, talents: string[]): Promise<void> {
     await this.db.transaction(async (client) => {
       // One save of a character at a time; two at once would mix their lists.
-      await client.query("select 1 from home_player where id = $1 for no key update", [playerId]);
+      await this.db.lockPlayer(playerId);
       await client.query("delete from home_player_talent where player_id = $1 and talent_key <> all($2::text[])", [playerId, talents]);
       await client.query(
         `insert into home_player_talent (player_id, talent_key, game_order)

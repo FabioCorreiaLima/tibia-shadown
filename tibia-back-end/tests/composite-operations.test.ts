@@ -116,7 +116,7 @@ describe("composite operations", () => {
   it("repair: a failure on fixing the item keeps the gold", async () => {
     const t = await setup();
     t.itemsRepo.byPlayer.set(t.ana.id, { slots: 20, bag: [], equipment: { weapon: "sword_rusty" }, ammo: 0 });
-    await t.wearRepo.set(t.ana.id, "sword_rusty", 10);
+    await t.wearRepo.save(t.ana.id, [{ itemKey: "sword_rusty", usesLeft: 10 }]);
     const before = await t.state();
     failOnce(t.wearRepo, "clear");
     expect((await t.post("wear/repair", {})).statusCode).toBe(500);

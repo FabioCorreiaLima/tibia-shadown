@@ -92,7 +92,7 @@ export class PgStageRepository implements StageRepository {
   async recordRun(playerId: number, stageId: string, r: StageRunResult, danger: number): Promise<StageProgress> {
     return this.db.transaction(async (client) => {
       // One run of a character at a time, so only one can be its first clear.
-      await client.query("select 1 from home_player where id = $1 for no key update", [playerId]);
+      await this.db.lockPlayer(playerId);
       // The columns of the site's turn-based combat stay 0 or empty.
       await client.query(
         `insert into home_pvecombatlog (

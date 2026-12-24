@@ -16,6 +16,7 @@ import { PgInventoryRepository } from "./modules/inventory/inventory.pg-reposito
 import { InventoryService } from "./modules/inventory/inventory.service.js";
 import { PgPlayerItemsRepository } from "./modules/inventory/player-items.pg-repository.js";
 import { PlayerItemsService } from "./modules/inventory/player-items.service.js";
+import { CachedLootTableRepository } from "./modules/inventory/loot-table.cached-repository.js";
 import { PgLootTableRepository } from "./modules/inventory/loot-table.pg-repository.js";
 import { PgItemRepository } from "./modules/items/item.pg-repository.js";
 import { ItemService } from "./modules/items/item.service.js";
@@ -129,7 +130,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const offline = new PgIdleTrainingRepository(db);
   const dailyBoss = new DailyBossService(stageRepo, players, gems);
   const content = new ContentService(new PgContentRepository(db));
-  const lootTables = new PgLootTableRepository(db);
+  const lootTables = new CachedLootTableRepository(new PgLootTableRepository(db));
   const wearRepo = new PgWearRepository(db);
   const playerItems = new PlayerItemsService(new PgPlayerItemsRepository(db), players, content, lootTables, wearRepo);
   const dailyCreature = new DailyCreatureService(new PgDailyCreatureRepository(db), lootTables);

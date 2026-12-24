@@ -48,7 +48,7 @@ export class WearService {
     const left = new Map((await this.wear.list(playerId)).map((w) => [w.itemKey, w.usesLeft]));
     const worn = new Set(Object.values((await this.items.load(playerId)).equipment));
     const used = new Set<string>();
-    const broken: string[] = [];
+    const spent: { itemKey: string; usesLeft: number }[] = [];
     for (const itemKey of worn) {
       const max = catalog[itemKey]?.durability ?? 0;
       if (max <= 0) {
@@ -58,14 +58,15 @@ export class WearService {
       const before = Math.min(left.get(itemKey) ?? max, max);
       if (before <= 0) continue;
       used.add(itemKey);
-      await this.wear.set(playerId, itemKey, before - 1);
+      spent.push({ itemKey, usesLeft: before - 1 });
       left.set(itemKey, before - 1);
-      if (before === 1) broken.push(itemKey);
     }
-    const ended = await this.enchantments.spendUse(playerId, used);
+    await this.wear.save(playerId, spent);
+    const { ended, active } = await this.enchantments.spendUse(playerId, used);
     return {
       wear: [...left].map(([itemKey, usesLeft]) => ({ itemKey, usesLeft })),
-      broken, endedEnchantments: ended, enchantments: await this.enchantments.active(playerId),
+      broken: spent.filter((s) => s.usesLeft === 0).map((s) => s.itemKey),
+      endedEnchantments: ended, enchantments: active,
     };
   }
 
