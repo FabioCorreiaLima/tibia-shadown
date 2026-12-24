@@ -63,8 +63,10 @@ export class Database implements Queryable {
       await client.query("COMMIT");
       return result;
     } catch (error) {
+      // Still busy with the query that took too long: closing the connection undoes the change.
+      if (timedOut(error)) broken = error;
       // A dead connection can't roll back, and must not hide the first error.
-      await client.query("ROLLBACK").catch((e: Error) => { broken ??= e; });
+      else await client.query("ROLLBACK").catch((e: Error) => { broken ??= e; });
       throw error;
     } finally {
       tx.open = false;
@@ -100,12 +102,20 @@ export class Database implements Queryable {
 
 export type Db = Database;
 
-export function createPool(connectionString: string, onError?: ConnectionErrorHandler): Database {
+/** The driver gives this error no code. */
+const timedOut = (error: unknown): error is Error => error instanceof Error && error.message === "Query read timeout";
+
+/** Longest a query may take, a wait for another change included, before its request fails and the connection is given up. */
+export const QUERY_TIMEOUT_MS = 15_000;
+
+/** `queryTimeoutMs` 0 waits as long as it takes, for migrations. */
+export function createPool(connectionString: string, { onError, queryTimeoutMs = QUERY_TIMEOUT_MS }: { onError?: ConnectionErrorHandler; queryTimeoutMs?: number } = {}): Database {
   const pool = new pg.Pool({
     connectionString,
     max: 10,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 10_000,
+    query_timeout: queryTimeoutMs,
   });
   // What a migration warns about has to show in the log of the deploy.
   pool.on("connect", (client) => client.on("notice", (n) => {

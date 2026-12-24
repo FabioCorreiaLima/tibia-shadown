@@ -99,7 +99,7 @@ describe.skipIf(!SERVER)("with a real database", () => {
       "/ranking", "/spells", "/market", "/guild", "/stages", "/stages/danger", "/daily-boss", "/loyalty", "/training", "/stamina", "/bank", "/roulette", "/town"].map((path) => `/players/${p.id}${path}`);
     const shared = ["/auth/me", "/players", "/cities", "/content", "/content/version", "/monsters", "/npcs", "/items", "/items/types", "/spells", "/vocations",
       "/servers", "/locations", "/guilds", "/market", "/ranking", "/duels", "/events", "/daily-creature", "/stages", "/stages/drops", "/stages/dark_forest/info",
-      "/stages/dark_forest/leaderboard", "/health"];
+      "/stages/dark_forest/leaderboard", "/health", "/health/database"];
     for (const url of [...mine, ...shared]) {
       const res = await call(p.token, "GET", url);
       expect(`${url} ${res.status}`).toBe(`${url} 200`);
@@ -599,6 +599,23 @@ describe.skipIf(!SERVER)("with a real database", () => {
     expect((await Promise.all([pay(10), pay(10), pay(10)])).filter((r) => r.done)).toHaveLength(1);
     expect(await pay(1_000_000)).toEqual({ done: false, repeated: true, balance: before - 10 });
     expect(await goldLedger.spend(p.id, 1_000_000, "market_buy", "another")).toEqual({ done: false, repeated: false, balance: before - 10 });
+  });
+
+  it("gives up on a query that never ends and leaves nothing half made", async () => {
+    const p = await newPlayer();
+    const url = new URL(SERVER!);
+    url.pathname = (await db.query<{ name: string }>("select current_database() as name")).rows[0]!.name;
+    const quick = createPool(url.href, { onError: () => undefined, queryTimeoutMs: 200 });
+    const started = Date.now();
+    await expect(quick.transaction(async (c) => {
+      await c.query("update home_player set health = 1 where id = $1", [p.id]);
+      await c.query("select pg_sleep(3)");
+    })).rejects.toThrow("Query read timeout");
+    expect(Date.now() - started).toBeLessThan(1500);
+    // The connection was thrown away, so the next change gets a good one and the first was undone.
+    const { rows } = await quick.query<{ health: number }>("select health from home_player where id = $1", [p.id]);
+    expect(rows[0]!.health).toBeGreaterThan(1);
+    await quick.end();
   });
 
   it("shows the welcome gems in every part of the first town, paid once", async () => {

@@ -114,7 +114,7 @@ describe("player items on the server", () => {
 
   it("rolls the drops by the level of the stage and pays only what was earned", async () => {
     const { id, services } = await setup();
-    const low = await services.playerItems.rollLoot({ id: "fogo_1", levelRequired: 1 });
+    const low = await services.loot.rollLoot({ id: "fogo_1", levelRequired: 1 });
     expect(low.drops.length).toBeGreaterThan(0);
     expect(low.drops.map((d: { kill: number }) => d.kill)).toEqual([...low.drops.map((d: { kill: number }) => d.kill)].sort((a, b) => a - b));
     // A level 1 stage never drops the high level axe, whoever is playing.
@@ -134,7 +134,7 @@ describe("player items on the server", () => {
   it("drops items near the level of the stage when there are some", async () => {
     const { services } = await setup();
     // Only the level 30 axe is near a level 30 stage; the level 1 items are too low.
-    const plan = await services.playerItems.rollLoot({ id: "x", levelRequired: 30 });
+    const plan = await services.loot.rollLoot({ id: "x", levelRequired: 30 });
     expect(plan.drops.every((d: { id: string }) => d.id === "axe_war")).toBe(true);
     expect(plan.boss).toEqual([{ id: "axe_war", qty: 1 }, { id: "axe_war", qty: 1 }]);
   });
@@ -155,7 +155,7 @@ describe("player items on the server", () => {
     const only = (boss: boolean) => ({ key: boss ? "king" : "orc", name: "", family: "", boss, quantity: 1, items: [{ id: "epic_axe", weight: 10, min: 1, max: 1 }] });
     services.lootTables.creatures = [only(false), only(true)];
     const chanceOf = async (levelRequired: number) => {
-      const { monsters, boss } = await services.playerItems.possibleLoot({ id: "x", levelRequired });
+      const { monsters, boss } = await services.loot.possibleLoot({ id: "x", levelRequired });
       const of = (items: { id: string; chance: number }[]) => items.find((i) => i.id === "crown")?.chance ?? 0;
       expect([...monsters.items, ...boss.items].some((i) => i.id === "far_crown" || i.id === "arrow")).toBe(false);
       return [of(monsters.items), of(boss.items)];
@@ -166,8 +166,8 @@ describe("player items on the server", () => {
     expect((await chanceOf(100))[0]).toBeCloseTo(0.01);
     // A roll at 95% of the list: an epic at normal danger, the legendary at the highest.
     share = 0.95;
-    expect((await services.playerItems.rollLoot({ id: "x", levelRequired: 60 }, 0)).boss[0]!.id).toBe("epic_axe");
-    expect((await services.playerItems.rollLoot({ id: "x", levelRequired: 60 }, 5)).boss[0]!.id).toBe("crown");
+    expect((await services.loot.rollLoot({ id: "x", levelRequired: 60 }, 0)).boss[0]!.id).toBe("epic_axe");
+    expect((await services.loot.rollLoot({ id: "x", levelRequired: 60 }, 5)).boss[0]!.id).toBe("crown");
   });
 
   it("gives each monster its own list, by how common it is", async () => {
@@ -181,7 +181,7 @@ describe("player items on the server", () => {
       { key: "king", name: "Rei", family: "", boss: true, quantity: 1, items: [one("armor_leather")] },
     ];
     const stage = { id: "x", levelRequired: 1 };
-    const { monsters, boss } = await services.playerItems.possibleLoot(stage);
+    const { monsters, boss } = await services.loot.possibleLoot(stage);
     // Not the visitor, and not the giant: its only item is far above this stage.
     expect(monsters.creatures).toEqual([
       { key: "mage", name: "Mago", items: [{ id: "potion_health", chance: 0.25 }, { id: "wand_spark", chance: 0.75 }] },
@@ -189,11 +189,11 @@ describe("player items on the server", () => {
     ]);
     expect(Object.fromEntries(monsters.items.map((i) => [i.id, i.chance]))).toEqual({ potion_health: 0.1875, sword_rusty: 0.25, wand_spark: 0.5625 });
     expect(boss.items).toEqual([{ id: "armor_leather", chance: 1 }]);
-    const plan = await services.playerItems.rollLoot(stage);
+    const plan = await services.loot.rollLoot(stage);
     expect(plan.drops).toHaveLength(6);
     expect(plan.drops.every((d) => d.monster === "mage" && d.id === "wand_spark")).toBe(true);
     services.lootTables.creatures = [];
-    expect((await services.playerItems.rollLoot(stage)).drops).toEqual([]);
+    expect((await services.loot.rollLoot(stage)).drops).toEqual([]);
   });
 
   it("lets a boss leave a rare prize far above the stage", async () => {
@@ -202,7 +202,7 @@ describe("player items on the server", () => {
       { key: "king", name: "Rei", family: "", boss: true, quantity: 1, items: [
         { id: "sword_rusty", weight: 3, min: 1, max: 1 }, { id: "axe_war", weight: 1, min: 1, max: 1, anyLevel: true }] },
     ];
-    const { boss } = await services.playerItems.possibleLoot({ id: "x", levelRequired: 1 });
+    const { boss } = await services.loot.possibleLoot({ id: "x", levelRequired: 1 });
     expect(boss.items).toEqual([{ id: "axe_war", chance: 0.25 }, { id: "sword_rusty", chance: 0.75 }]);
   });
 

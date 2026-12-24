@@ -2,6 +2,7 @@ import type { UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
 import { GOLD_RULES, type GoldService } from "../gold/gold.service.js";
 import type { Rarity } from "../inventory/item-quality.js";
+import type { LootService } from "../inventory/loot.service.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { PlayerService } from "../players/player.service.js";
 import { assertUnlocked } from "../players/unlock-rules.js";
@@ -79,6 +80,7 @@ export interface IdleTrainingDeps {
   stamina: StaminaService;
   gold: GoldService;
   items: PlayerItemsService;
+  loot: LootService;
   wear: WearService;
   /** Ending the session and paying for it are one transaction. */
   uow: UnitOfWork;
@@ -155,7 +157,7 @@ export class IdleTrainingService {
 
   /** The gold and the drops of a hunt. No boss, no bonus of the day and no place in the ranking. */
   private async payHunt(playerId: number, stage: Stage, startedAt: Date, { gold, kills }: { gold: number; kills: number }) {
-    const plan = await this.deps.items.rollLoot(stage, 0, bestRarityAt(stage.levelRequired));
+    const plan = await this.deps.loot.rollLoot(stage, 0, bestRarityAt(stage.levelRequired));
     const balance = await this.deps.gold.grant(playerId, gold, "stage_run", `offline:${startedAt.getTime()}`);
     const earned = await this.deps.items.grantLoot(playerId, plan, kills, false);
     return { gold: { gained: gold, balance }, ...earned, gear: await this.deps.wear.spendUse(playerId, earned.items.equipment) };

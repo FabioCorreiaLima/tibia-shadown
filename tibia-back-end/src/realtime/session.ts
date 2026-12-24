@@ -45,8 +45,9 @@ export interface Session extends Mover {
   departing: boolean;
   guild: { id: number; name: string } | null;
   stage: { id: string; runId: string; danger: number } | null;
-  /** The stage messages of a character run one after the other; this is the last one. */
-  stageWork: Promise<unknown>;
+  /** The messages that use the database run one after the other; this is the last one, and how many have not finished. */
+  lastAction: Promise<unknown>;
+  waiting: number;
 }
 
 export function newSession(player: Player, conn: Connection, rules: WorldRules, now: number, away = false): Session {
@@ -77,7 +78,8 @@ export function newSession(player: Player, conn: Connection, rules: WorldRules, 
     departing: false,
     guild: null,
     stage: null,
-    stageWork: Promise.resolve(),
+    lastAction: Promise.resolve(),
+    waiting: 0,
   };
 }
 

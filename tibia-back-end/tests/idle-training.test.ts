@@ -34,7 +34,7 @@ describe("idle training", () => {
     expect([1, 19, 20, 50, 99, 100, 130].map(bestRarityAt)).toEqual(["uncommon", "uncommon", "rare", "epic", "epic", "legendary", "legendary"]);
     const built = await buildTestApp({ lootRoll: (max) => max - 1, content: swords() });
     ({ app } = built);
-    const best = async (rarity?: "rare") => (await built.playerItems.rollLoot({ id: "x", levelRequired: 1 }, 0, rarity)).drops[0]!.quality!.rarity;
+    const best = async (rarity?: "rare") => (await built.loot.rollLoot({ id: "x", levelRequired: 1 }, 0, rarity)).drops[0]!.quality!.rarity;
     expect([await best("rare"), await best()]).toEqual(["rare", "legendary"]);
   });
 

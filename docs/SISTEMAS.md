@@ -70,7 +70,7 @@ Cada fase pode ser jogada do perigo 0 ao 10. Cada nível dá aos monstros 30% a 
 
 Chefes e perigo maior aumentam a chance das melhores.
 
-`modules/inventory/item-quality.ts`, `modules/inventory/player-items.service.ts`
+`modules/inventory/item-quality.ts`, `modules/inventory/loot.service.ts`
 
 ## Mochila
 

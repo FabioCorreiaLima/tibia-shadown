@@ -162,4 +162,40 @@ describe("game world", () => {
     expect(b.closedWith).toBe(0);
     expect(b.of("left")).toEqual([{ t: "left", id: 1 }]);
   });
+
+  it("goes on with the rest of a tick when one part of it fails, without filling the log", async () => {
+    let now = Date.UTC(2026, 11, 18, 18, 0);
+    const errors: object[] = [];
+    const world = new GameWorld({ stages: {} as StageService, now: () => now, log: { error: (data) => void errors.push(data) } });
+    const [a, b] = [connection(), connection()];
+    world.join(player(1), a);
+    world.join(player(2), b);
+    (world as unknown as { raid: { tick(): void } }).raid.tick = () => { throw new Error("oops"); };
+    now += 200;
+    await world.handle(1, step(SPAWN_X - 10));
+    for (let i = 0; i < 20; i++) world.tick();
+    expect(b.of("state")).toHaveLength(1);
+    expect(errors).toHaveLength(5);
+    expect(errors[0]).toMatchObject({ part: "raid" });
+  });
+
+  it("takes one action of a character to the database at a time and refuses a pile of them", async () => {
+    let [running, most, calls] = [0, 0, 0];
+    const { world, a } = town({
+      enterOnline: (async () => {
+        calls++;
+        most = Math.max(most, ++running);
+        await new Promise((r) => setTimeout(r));
+        running--;
+        throw new Error("closed");
+      }) as unknown as StageService["enterOnline"],
+    });
+    const enter = { t: "enter_stage", stageId: "dark_forest", danger: 0 } as const;
+    await Promise.all(Array.from({ length: 30 }, () => world.handle(1, enter)));
+    expect([most, calls]).toEqual([1, 6]);
+    expect(a.of("error").filter((m) => m.code === "TOO_MANY_ACTIONS")).toHaveLength(20);
+    // Once they finish, there is room again.
+    await world.handle(1, enter);
+    expect(a.of("error").at(-1)!.code).toBe("ENTER_TOO_FAST");
+  });
 });

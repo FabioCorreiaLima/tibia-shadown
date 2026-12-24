@@ -141,10 +141,10 @@ describe("chests", () => {
   });
 
   it("get their keys from the bosses, likelier with danger", async () => {
-    const { playerItems } = await setup();
+    const { loot } = await setup();
     const stage = { id: "x", levelRequired: 65 };
-    expect((await playerItems.rollLoot(stage)).boss).toContainEqual({ id: "chave_de_prata", qty: 1 });
-    expect((await playerItems.possibleLoot(stage)).boss.key).toEqual({ id: "chave_de_prata", chance: 0.3 });
+    expect((await loot.rollLoot(stage)).boss).toContainEqual({ id: "chave_de_prata", qty: 1 });
+    expect((await loot.possibleLoot(stage)).boss.key).toEqual({ id: "chave_de_prata", chance: 0.3 });
     expect([keyOfStage(120).chance, keyOfStage(120, 5).chance]).toEqual([0.04, 0.08]);
   });
 });

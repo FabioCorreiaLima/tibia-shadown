@@ -8,10 +8,12 @@ import { ArenaHall, type ArenaDuels } from "./arena-hall.js";
 import { DuelLobby, type DuelRunner } from "./duel-lobby.js";
 import type { Anim, ChatChannel, ClientMessage, Direction, PublicPlayer, ServerMessage } from "./protocol.js";
 import { cleanLine } from "../shared/text.js";
-import { newSession, publicView, RAID_ARENA, stageRoom, TOWN, type Connection, type Session } from "./session.js";
+import { newSession, publicView, RAID_ARENA, TOWN, type Connection, type Session } from "./session.js";
 import { tryMove, type Ground } from "./movement.js";
 import { TOWN_LAYOUT } from "./town-map.js";
 import { WORLD_RULES, type WorldRules } from "./world-rules.js";
+import { RateWindow } from "./rate-window.js";
+import { StagePortal } from "./stage-portal.js";
 import { RaidHall, type RaidFee, type RaidPay } from "./raid-hall.js";
 
 export interface WorldDeps {
@@ -41,11 +43,14 @@ export class GameWorld {
   private readonly raid: RaidHall;
   private readonly duels: DuelLobby;
   private readonly arena: ArenaHall;
+  private readonly stages: StagePortal;
   private readonly now: () => number;
   private readonly log: Log;
   /** Work started by a message or a tick and not finished yet, waited for when the server stops. */
   private readonly running = new Set<Promise<unknown>>();
   private timer: NodeJS.Timeout | null = null;
+  /** Keeps a mistake that repeats on every tick from filling the log. */
+  private readonly tickErrors = new RateWindow(5, 60_000);
   /** The rooms where someone moved since the last tick. */
   private readonly movedIn = new Set<string>();
 
@@ -83,6 +88,16 @@ export class GameWorld {
       backToTown: (s) => this.backToTown(s),
       now: this.now,
       log: this.log,
+    });
+    this.stages = new StagePortal({
+      stages: deps.stages,
+      isHere: (s) => this.isHere(s),
+      enter: (s, room) => {
+        this.arena.stopLooking(s);
+        this.leaveTown(s, room);
+      },
+      backToTown: (s) => this.backToTown(s),
+      now: this.now,
     });
     this.duels = new DuelLobby({
       sessionOf: (id) => this.sessions.get(id),
@@ -162,16 +177,16 @@ export class GameWorld {
       switch (message.t) {
         case "move": return this.move(s, message.x, message.y, message.dir, message.anim);
         case "chat": return this.chat(s, message.text, message.channel);
-        case "enter_stage": return await this.inOrder(s, () => this.enterStage(s, message.stageId, message.danger));
-        case "leave_stage": return await this.inOrder(s, () => this.leaveStage(s));
-        case "stage_result": return await this.inOrder(s, () => this.stageResult(s, message.cleared, message.kills));
-        case "revive": return await this.inOrder(s, () => this.revive(s));
+        case "enter_stage": return await this.inOrder(s, () => this.stages.enter(s, message.stageId, message.danger));
+        case "leave_stage": return await this.inOrder(s, () => this.stages.leave(s));
+        case "stage_result": return await this.inOrder(s, () => this.stages.result(s, message.cleared, message.kills));
+        case "revive": return await this.inOrder(s, () => this.stages.revive(s));
         case "raid_hit": return s.away ? undefined : await this.raid.hit(s, message.id);
         case "raid_arena_enter": return await this.inOrder(s, () => this.raid.enterArena(s));
         case "raid_arena_leave": return this.raid.leaveArena(s);
         case "duel_invite": return this.duels.invite(s, message.to, message.arena);
         case "duel_answer": return await this.duels.answer(s, message.from, message.accept);
-        case "arena_look": return message.on ? await this.arena.look(s) : this.arena.stopLooking(s);
+        case "arena_look": return await this.inOrder(s, async () => message.on ? this.arena.look(s) : this.arena.stopLooking(s));
         case "arena_cast": return await this.arena.cast(s, message.spell);
         case "arena_leave": return await this.arena.leave(s);
         case "ping": return s.conn.send({ t: "pong", at: message.at, serverTime: this.now() });
@@ -199,13 +214,36 @@ export class GameWorld {
   // --- Moving around --------------------------------------------------------
 
   tick() {
-    const paying = this.raid.tick();
-    if (paying) this.track(paying);
-    this.duels.expire();
-    for (const closing of this.arena.tick()) this.track(closing);
-    this.track(this.arena.pair());
-    this.sendPositions(TOWN);
-    this.sendPositions(RAID_ARENA);
+    this.step("raid", () => {
+      const paying = this.raid.tick();
+      if (paying) this.background("raid", paying);
+    });
+    this.step("duel invites", () => this.duels.expire());
+    this.step("arena", () => {
+      for (const closing of this.arena.tick()) this.background("arena", closing);
+      this.background("arena", this.arena.pair());
+    });
+    this.step("positions", () => {
+      this.sendPositions(TOWN);
+      this.sendPositions(RAID_ARENA);
+    });
+  }
+
+  /** One part of a tick. Nobody waits for a tick, so a mistake thrown there would end the server for everyone. */
+  private step(part: string, work: () => void) {
+    try {
+      work();
+    } catch (err) {
+      this.tickFailed(part, err);
+    }
+  }
+
+  private background(part: string, work: Promise<unknown>) {
+    this.track(work.catch((err) => this.tickFailed(part, err)));
+  }
+
+  private tickFailed(part: string, err: unknown) {
+    if (this.tickErrors.hit(this.now())) this.log.error({ err, part }, "world tick failed");
   }
 
   /** Sends a room the latest positions of everyone in it, when they changed. */
@@ -299,75 +337,18 @@ export class GameWorld {
     this.sendTo([...this.sessions.values()].filter((o) => o.guild?.id === guildId), message);
   }
 
-  // --- Portal and stages ----------------------------------------------------
+  // --- In and out of town ---------------------------------------------------
 
-  /** Runs a stage message after the ones of the same character that came before it. */
-  private inOrder(s: Session, work: () => Promise<void>): Promise<void> {
-    const next = s.stageWork.then(work);
-    s.stageWork = next.catch(() => undefined);
+  /**
+   * Runs a message that uses the database after the ones of the same character
+   * that came before it, so each character takes one connection at a time.
+   */
+  private async inOrder(s: Session, work: () => Promise<void>): Promise<void> {
+    if (s.waiting >= this.rules.maxWaitingActions) throw new AppError("Wait for the last actions to finish", 429, "TOO_MANY_ACTIONS");
+    s.waiting++;
+    const next = s.lastAction.then(work).finally(() => s.waiting--);
+    s.lastAction = next.catch(() => undefined);
     return next;
-  }
-
-  private async enterStage(s: Session, stageId: string, danger: number) {
-    // No duel can start while the run is being opened.
-    s.departing = true;
-    try {
-      await this.openStage(s, stageId, danger);
-    } finally {
-      s.departing = false;
-    }
-  }
-
-  private async openStage(s: Session, stageId: string, danger: number) {
-    if (!this.isHere(s)) return;
-    if (s.dueling) throw new AppError("You are in a duel", 409, "DUEL_NOT_FREE");
-    if (s.room !== TOWN) throw new AppError("Already in a stage", 409, "IN_STAGE");
-    if (!s.stageEntries.hit(this.now())) throw new AppError("Wait a moment before entering again", 429, "ENTER_TOO_FAST");
-    const { runId, loot, stamina } = await this.deps.stages.enterOnline(s.accountId, s.id, stageId, danger);
-    if (!this.isHere(s)) return;
-    this.arena.stopLooking(s);
-    this.leaveTown(s, stageRoom(stageId));
-    s.stage = { id: stageId, runId, danger };
-    s.conn.send({ t: "stage_entered", stageId, danger, loot, stamina });
-  }
-
-  private async leaveStage(s: Session) {
-    // Whoever disconnected keeps the run, to end it over HTTP.
-    if (!s.stage || !this.isHere(s)) return;
-    const { runId } = s.stage;
-    this.backToTown(s);
-    await this.deps.stages.leaveRun(s.id, runId);
-  }
-
-  /** The clock and the kill count are checked by the stage service, never taken on the game's word. */
-  private async stageResult(s: Session, claimedCleared: boolean, claimedKills: number) {
-    const stage = s.stage;
-    if (!stage) throw new AppError("Not in a stage", 409, "NOT_IN_STAGE");
-    let done;
-    try {
-      done = await this.deps.stages.finishRun(s.accountId, s.id, stage.id, stage.runId, claimedCleared, claimedKills);
-    } catch (err) {
-      // Nothing left to finish there (it took too long, or ended elsewhere): don't leave them stuck in the stage.
-      if (err instanceof AppError && err.code === "RUN_NOT_OPEN" && this.isHere(s)) this.backToTown(s);
-      throw err;
-    }
-    if (!this.isHere(s)) return;
-    const { result, gems, gold, experience, dailyBossGems, events, loot, lootLost, items, gear } = done;
-    s.level = experience.level;
-    s.conn.send({
-      t: "stage_recorded", stageId: stage.id, cleared: result.cleared, timeSeconds: result.timeSeconds, score: result.score, kills: result.kills,
-      gemsGained: gems.gained, gems: gems.balance, goldGained: gold.gained, gold: gold.balance,
-      experienceGained: experience.gained, level: experience.level, experience: experience.experience, levelsGained: experience.levelsGained,
-      dailyBossGems, events, loot, lootLost, items, gear,
-    });
-    this.backToTown(s);
-  }
-
-  /** Pays for getting back up in the stage this session is in; the server checks the gems. */
-  private async revive(s: Session) {
-    if (!s.stage) throw new AppError("Not in a stage", 409, "NOT_IN_STAGE");
-    const { gems, spent } = await this.deps.stages.revive(s.accountId, s.id, s.stage.id, s.stage.runId);
-    s.conn.send({ t: "revived", gems, spent });
   }
 
   private leaveTown(s: Session, room: string) {

@@ -679,7 +679,7 @@ abre a Cripta e o Pântano no servidor.
 ### Itens que caem nas fases
 
 O servidor sorteia os itens ao entrar na fase, pelo nível **da fase** e não do
-jogador (`LOOT_RULES` em `player-items.service.ts`), com os itens que estão no
+jogador (`LOOT_RULES` em `loot.service.ts`), com os itens que estão no
 banco. Monstros comuns soltam itens durante a caçada e o chefão solta os dele ao
 morrer. Cada monstro e chefe tem a sua
 lista em `home_monsterloot` (migração 030), e o nível da fase decide quais itens dela
@@ -691,7 +691,7 @@ conforme as mortes contadas e se o chefão caiu.
 Cada arma ou armadura que cai tem a raridade sorteada à parte; chefões e perigo dão mais sorte.
 O perigo da fase também aumenta a chance dos itens mais raros da lista, e lendários podem cair
 dos chefões a partir da fase 50 e dos monstros a partir da fase 100 (`LOOT_RULES`, em
-`player-items.service.ts`). A janela de informações mostra as chances no perigo normal.
+`loot.service.ts`). A janela de informações mostra as chances no perigo normal.
 
 ### Equilíbrio das caçadas e dos duelos
 

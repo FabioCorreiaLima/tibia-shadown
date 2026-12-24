@@ -49,7 +49,7 @@ src/
   container.ts             único lugar que liga repositórios e serviços
   app.ts                   monta o app (plugins, segurança, rotas)
   server.ts                sobe o servidor
-  realtime/                mundo online: protocolo, regras, GameWorld e a rota /ws
+  realtime/                mundo online: protocolo, regras, GameWorld (com StagePortal, RaidHall, DuelLobby e ArenaHall) e a rota /ws
 migrations/                SQL das tabelas novas, aplicado por `npm run migrate`
 tests/                     testes com vitest e um servidor em memória para o Godot
 ```
@@ -120,7 +120,8 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
 
 | Método | Rota | Login | O que faz |
 |---|---|---|---|
-| GET | /health | não | estado da API e do banco |
+| GET | /health | não | o servidor está de pé, e em qual versão (`commit`); não usa o banco, porque a hospedagem pergunta o tempo todo |
+| GET | /health/database | não | o banco responde? 503 quando não |
 | POST | /auth/register | não | cria login (`home_customuser`), conta (`home_account`) e, com `character`, o primeiro personagem, tudo de uma vez |
 | POST | /auth/login | não | entra e devolve o token |
 | POST | /auth/forgot-password | não | manda por e-mail um código de 6 números (responde 202 sempre, exista a conta ou não) |
@@ -233,6 +234,7 @@ O que o servidor confere contra trapaça (números em `src/realtime/world-rules.
   conta, e o número de abates é limitado a 6 por segundo de jogo. Depois de 10
   minutos o tempo não rende mais abates nem pontos.
 - Entrar em fases: no máximo 6 vezes a cada 30 segundos.
+- O que usa o banco roda uma ação de cada vez por personagem, e com 10 na fila as próximas são recusadas.
 - Chat: até 120 caracteres, sem caracteres de controle, no máximo 5 mensagens
   a cada 5 segundos.
 - Mensagens só em texto JSON, até 4 KB, no máximo 60 por segundo; quem passa
@@ -330,7 +332,7 @@ Node do próprio Render e a pasta `tibia-back-end` como raiz.
 2. O Render pede o `DATABASE_URL`: cole ali a conexão do Neon (com
    `?sslmode=require`). O `JWT_SECRET` é gerado sozinho. `RESEND_API_KEY` e
    `MAIL_FROM` podem ficar vazios por enquanto (só o "Esqueci a senha" precisa).
-3. Quando terminar, abra `https://<seu-servidor>/health`.
+3. Quando terminar, abra `https://<seu-servidor>/health/database`.
 4. No jogo, aponte para `https://<seu-servidor>` (passo 4 abaixo).
 
 ### Render com um Web Service feito à mão
@@ -377,7 +379,7 @@ em arquivos do repositório.
 
 O mesmo vale para Railway ou Fly.io: pasta `tibia-back-end`, os comandos de
 build e início acima e as mesmas variáveis de ambiente (nunca no código).
-Confira `https://<seu-servidor>/health` e `https://<seu-servidor>/online`.
+Confira `https://<seu-servidor>/health/database` e `https://<seu-servidor>/online`.
 No jogo, troque `tibia/api/base_url` em `project.godot` (ou `user://api.cfg`)
 pelo endereço `https://<seu-servidor>`. O jogo troca sozinho para `wss://` no online.
 
@@ -444,7 +446,13 @@ Tudo o que é de um jogador vai com `Cache-Control: no-store`. Na memória use `
 
 Cada consulta é uma viagem até o banco. Na mesma região custa 1 ou 2 ms; entre os Estados Unidos
 e São Paulo, mais de 100 ms, e encerrar uma fase faz mais de vinte. Para conferir, compare o tempo
-de `/health` (uma consulta) com o de um endereço que não existe (nenhuma).
+de `/health/database` (uma consulta) com o de `/health` (nenhuma).
+
+### Quando algo falha
+
+- Uma consulta que passa de 15 segundos é abandonada: o pedido falha, a mudança é desfeita e a
+  conexão é trocada (`QUERY_TIMEOUT_MS`, em `src/database/pool.ts`). As migrações não têm limite.
+- Um erro numa parte do mundo online (invasão, arena, posições) vai para o log e o resto continua.
 
 ### Pontos em aberto
 

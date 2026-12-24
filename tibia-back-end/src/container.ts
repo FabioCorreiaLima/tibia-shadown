@@ -15,6 +15,7 @@ import { GameStateService } from "./modules/game-state/game-state.service.js";
 import { PgInventoryRepository } from "./modules/inventory/inventory.pg-repository.js";
 import { InventoryService } from "./modules/inventory/inventory.service.js";
 import { PgPlayerItemsRepository } from "./modules/inventory/player-items.pg-repository.js";
+import { LootService } from "./modules/inventory/loot.service.js";
 import { PlayerItemsService } from "./modules/inventory/player-items.service.js";
 import { CachedLootTableRepository } from "./modules/inventory/loot-table.cached-repository.js";
 import { PgLootTableRepository } from "./modules/inventory/loot-table.pg-repository.js";
@@ -101,6 +102,7 @@ export interface AppServices {
   inventory: InventoryService;
   /** The bag and gear the game plays with, kept in home_inventoryitem and home_equipmentitem. */
   playerItems: PlayerItemsService;
+  loot: LootService;
   items: ItemService;
   vocations: VocationRepository;
   world: WorldService;
@@ -132,7 +134,8 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const content = new ContentService(new PgContentRepository(db));
   const lootTables = new CachedLootTableRepository(new PgLootTableRepository(db));
   const wearRepo = new PgWearRepository(db);
-  const playerItems = new PlayerItemsService(new PgPlayerItemsRepository(db), players, content, lootTables, wearRepo);
+  const playerItems = new PlayerItemsService(new PgPlayerItemsRepository(db), players, content, wearRepo);
+  const loot = new LootService(content, lootTables);
   const dailyCreature = new DailyCreatureService(new PgDailyCreatureRepository(db), lootTables);
   const gold = new GoldService(new PgGoldRepository(db), players, content, playerItems, uow);
   const gameStates = new PgGameStateRepository(db);
@@ -142,7 +145,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const dust = new PgDustRepository(db);
   const forge = new ForgeService(new PgForgeRepository(db), players, gold, dust, content, playerItems, uow);
   const stages = new StageService({
-    stages: stageRepo, players, gems, gold, items: playerItems, wear, dailyTasks, dailyCreature, dailyBoss, offline, stamina, loyalty, uow,
+    stages: stageRepo, players, gems, gold, items: playerItems, loot, wear, dailyTasks, dailyCreature, dailyBoss, offline, stamina, loyalty, uow,
   });
   return {
     auth,
@@ -158,7 +161,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     roulette: new RouletteService(players, playerItems, gold, gems, dust, uow),
     dailyTasks,
     dailyCreature,
-    idleTraining: new IdleTrainingService({ sessions: offline, players, runs: stageRepo, stages, stamina, gold, items: playerItems, wear, uow }),
+    idleTraining: new IdleTrainingService({ sessions: offline, players, runs: stageRepo, stages, stamina, gold, items: playerItems, loot, wear, uow }),
     stamina,
     dailyBoss,
     enchantments,
@@ -169,6 +172,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     outfits: new OutfitService(new PgOutfitRepository(db), players, gems, uow),
     duels: new DuelService(new PgDuelRepository(db), players, playerItems, content, gold, forge, enchantments, uow),
     playerItems,
+    loot,
     inventory: new InventoryService(new PgInventoryRepository(db), spells, players),
     items: new ItemService(new PgItemRepository(db)),
     vocations: new PgVocationRepository(db),

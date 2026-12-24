@@ -30,6 +30,8 @@ export const WORLD_RULES = {
   duel: { inviteSeconds: DUEL_RULES.inviteSeconds, burst: 3, windowMs: 10_000 },
   /** Stage entries: each one opens a run in the database. */
   stageEntries: { burst: 6, windowMs: 30_000 },
+  /** Actions of one character waiting for the database; more are refused. */
+  maxWaitingActions: 10,
   /** Seconds to say hello before the server hangs up. */
   helloTimeoutMs: 5_000,
   maxConnections: 500,

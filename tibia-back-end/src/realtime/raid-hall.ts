@@ -3,7 +3,7 @@ import { AppError } from "../shared/errors.js";
 import type { Log } from "../shared/log.js";
 import type { ServerMessage } from "./protocol.js";
 import { RAID_ARENA, TOWN, type Session } from "./session.js";
-import { WorldRaid, type RaidEnd } from "./world-raid.js";
+import { WorldRaid, type RaidEnd, type RaidPayout } from "./world-raid.js";
 
 /** Pays one helper of a finished invasion and wears down their gear; `ref` keeps it to once per invasion, null when it was already paid. */
 export type RaidPay = (playerId: number, gold: number, gems: number, ref: string) =>
@@ -30,6 +30,9 @@ interface HallDeps {
   now: () => number;
   log: Log;
 }
+
+/** Helpers paid at the same time: enough for nobody to wait long, few enough to leave connections for the rest of the game. */
+const PAID_AT_ONCE = 4;
 
 /** The world invasion as the players live it: the monsters in the square, then the boss behind a portal. */
 export class RaidHall {
@@ -131,15 +134,20 @@ export class RaidHall {
     for (const s of this.deps.inRoom(RAID_ARENA)) this.deps.backToTown(s);
     this.tellChanges();
     if (!this.deps.pay) return;
-    for (const p of end.payouts) {
-      try {
-        const paid = await this.deps.pay(p.playerId, p.gold, p.gems, end.ref);
-        if (!paid) continue;
-        this.deps.sessionOf(p.playerId)?.conn.send({ t: "raid_reward", gold: p.gold, gems: p.gems, ...paid });
-      } catch (err) {
-        // One failed payment must not stop the others.
-        this.deps.log.error({ err, playerId: p.playerId, ref: end.ref }, "raid reward not paid");
-      }
+    const waiting = [...end.payouts];
+    const payNext = async () => {
+      for (let p = waiting.shift(); p; p = waiting.shift()) await this.payOut(p, end.ref);
+    };
+    await Promise.all(Array.from({ length: PAID_AT_ONCE }, payNext));
+  }
+
+  private async payOut({ playerId, gold, gems }: RaidPayout, ref: string) {
+    try {
+      const paid = await this.deps.pay!(playerId, gold, gems, ref);
+      if (paid) this.deps.sessionOf(playerId)?.conn.send({ t: "raid_reward", gold, gems, ...paid });
+    } catch (err) {
+      // One failed payment must not stop the others.
+      this.deps.log.error({ err, playerId, ref }, "raid reward not paid");
     }
   }
 }

@@ -10,6 +10,7 @@ import { eventBonuses } from "../events/timed-events.js";
 import { GEM_RULES, type GemService } from "../gems/gem.service.js";
 import { GOLD_RULES, type GoldService } from "../gold/gold.service.js";
 import type { IdleTrainingRepository } from "../idle-training/idle-training.repository.js";
+import type { LootService } from "../inventory/loot.service.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { LoyaltyService } from "../loyalty/loyalty.service.js";
 import type { PlayerService } from "../players/player.service.js";
@@ -47,6 +48,7 @@ export interface StageDeps {
   gems: GemService;
   gold: GoldService;
   items: PlayerItemsService;
+  loot: LootService;
   wear: WearService;
   dailyTasks: DailyTaskService;
   dailyCreature: DailyCreatureService;
@@ -107,7 +109,7 @@ export class StageService {
     const { run, stamina } = await this.openRun(accountId, playerId, stageId, danger);
     this.onlineRuns.set(playerId, run.id);
     const loot = this.plans.get(playerId, stageId, danger)
-      ?? this.plans.keep(playerId, stageId, danger, await this.deps.items.rollLoot(await this.requireStage(stageId), danger));
+      ?? this.plans.keep(playerId, stageId, danger, await this.deps.loot.rollLoot(await this.requireStage(stageId), danger));
     return { runId: run.id, loot, stamina };
   }
 
@@ -168,7 +170,7 @@ export class StageService {
       const run = await this.stages.takeRun(runId);
       if (!run || run.playerId !== playerId || run.stageId !== stageId || this.expired(run)) throw runNotOpen();
       const { danger } = run;
-      const plan = this.plans.get(playerId, stageId, danger) ?? (await this.deps.items.rollLoot(stage, danger));
+      const plan = this.plans.get(playerId, stageId, danger) ?? (await this.deps.loot.rollLoot(stage, danger));
       const settled = settleRun(this.now() - run.startedAt.getTime(), claimedCleared, claimedKills);
       // Experience is worked out here, from the kills the server already capped.
       const baseExperience = runExperience(settled.kills, stage.levelRequired, danger, DANGER_RULES.experiencePerLevel);
@@ -223,7 +225,7 @@ export class StageService {
       goldPerKill: GOLD_RULES.perKill,
       clearGems: GEM_RULES.stageClear,
       firstClearGems: GEM_RULES.firstClear,
-      loot: await this.deps.items.possibleLoot(stage),
+      loot: await this.deps.loot.possibleLoot(stage),
     };
   }
 
@@ -236,7 +238,7 @@ export class StageService {
     const stages = [];
     for (const stage of await this.list()) {
       if (!stage.available) continue;
-      const { monsters, boss } = await this.deps.items.possibleLoot(stage);
+      const { monsters, boss } = await this.deps.loot.possibleLoot(stage);
       stages.push({
         stageId: stage.id,
         monsters: monsters.creatures.map((c) => ({ name: c.name, items: c.items.map((i) => i.id) })),

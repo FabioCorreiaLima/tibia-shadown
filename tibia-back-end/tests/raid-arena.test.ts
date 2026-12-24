@@ -135,4 +135,31 @@ describe("the arena of the invasion's boss", () => {
     expect(back).toBe(1);
     expect(a.last("raid_arena_entered")).toBeUndefined();
   });
+
+  it("pays many helpers a few at a time, and one failure doesn't stop the rest", async () => {
+    let now = DURING;
+    let [running, most] = [0, 0];
+    const paid: number[] = [];
+    const w = new GameWorld({
+      stages: {} as StageService, now: () => now, log: silentLog,
+      raidPay: async (id) => {
+        most = Math.max(most, ++running);
+        await new Promise((r) => setImmediate(r));
+        running--;
+        if (id === 3) throw new Error("no answer");
+        paid.push(id);
+        return null;
+      },
+    });
+    const conn = { send: () => undefined, sendText: () => true, close: () => undefined };
+    const ids = Array.from({ length: 12 }, (_, i) => i + 1);
+    for (const id of ids) w.join({ id, accountId: id, name: `P${id}`, level: 1 } as Player, conn);
+    w.tick();
+    for (const id of ids) await w.handle(id, { t: "raid_hit", id: 1 });
+    now += 3_600_000;
+    w.tick();
+    await w.stop();
+    expect(most).toBe(4);
+    expect(paid.sort((a, b) => a - b)).toEqual(ids.filter((id) => id !== 3));
+  });
 });

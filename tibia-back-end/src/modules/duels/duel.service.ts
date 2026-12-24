@@ -177,11 +177,11 @@ export class DuelService {
 
   /** Level, worn gear, forge tiers and enchantments, read from the server's own records. */
   async statsOf(playerId: number): Promise<DuelStats> {
-    const player = await this.players.load(playerId);
-    const catalog = (await this.content.get()).items;
-    const { equipment: worn, wornQuality } = await this.items.load(playerId);
-    const broken = await this.items.broken(playerId);
-    const forged = new Map((await this.forge.forged(playerId)).map((f) => [f.itemKey, f.tier]));
+    const [player, { items: catalog }, { equipment: worn, wornQuality }, broken, upgrades, enchantments] = await Promise.all([
+      this.players.load(playerId), this.content.get(), this.items.load(playerId), this.items.broken(playerId),
+      this.forge.forged(playerId), this.enchantments.active(playerId),
+    ]);
+    const forged = new Map(upgrades.map((f) => [f.itemKey, f.tier]));
     let attack = 10 + player.level * 2;
     let defense = 5 + player.level;
     // Every character is created with the same maximum, so the level has to count here as it does in attack and defense.
@@ -200,7 +200,7 @@ export class DuelService {
     }
     const working = Object.fromEntries(Object.entries(worn).filter(([, key]) => !broken.has(key)));
     let damagePercent = 0;
-    for (const e of await this.enchantments.active(playerId)) {
+    for (const e of enchantments) {
       const rule = ENCHANTMENT_RULES.kinds[e.kind as EnchantmentKind] as Record<string, unknown> | undefined;
       if (!rule || worn[String(rule.slot)] !== e.itemKey || broken.has(e.itemKey)) continue;
       damagePercent += Number(rule.damagePercent ?? 0);
@@ -223,13 +223,16 @@ export class DuelService {
     }
     assertUnlocked({ level: Math.min(challengerLevel, opponentLevel) }, "duel");
     const since = gameDayStart(this.now());
-    if (await this.duels.countSince(challengerId, since) >= DUEL_RULES.dailyLimit) {
+    const [mine, theirs, together] = await Promise.all([
+      this.duels.countSince(challengerId, since), this.duels.countSince(opponentId, since), this.duels.countPairSince(challengerId, opponentId, since),
+    ]);
+    if (mine >= DUEL_RULES.dailyLimit) {
       throw new AppError("No ranked duels left today", 422, "DUEL_DAILY_LIMIT");
     }
-    if (await this.duels.countSince(opponentId, since) >= DUEL_RULES.dailyLimit) {
+    if (theirs >= DUEL_RULES.dailyLimit) {
       throw new AppError("The other character has no ranked duels left today", 422, "DUEL_OPPONENT_LIMIT");
     }
-    if (await this.duels.countPairSince(challengerId, opponentId, since) >= DUEL_RULES.samePairDaily) {
+    if (together >= DUEL_RULES.samePairDaily) {
       throw new AppError("You already dueled this character enough today", 422, "DUEL_PAIR_LIMIT");
     }
   }
