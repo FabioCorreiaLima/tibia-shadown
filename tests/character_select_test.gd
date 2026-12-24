@@ -34,6 +34,15 @@ func _run() -> void:
 	_tap(screen._cards[1])
 	_check(doubles[0] == 1, "two taps play")
 
+	screen._limit = 2
+	screen._show_players(players, classes)
+	screen.open_create_panel()
+	_check(screen._create_button.disabled and screen._create_panel == null, "a full account creates no other")
+	_check(screen._count.text.contains("2 de 2"), "the list says how many fit: %s" % screen._count.text)
+	screen._limit = 6
+	screen._show_players(players, classes)
+	_check(not screen._create_button.disabled, "with room the button is back")
+
 	screen.open_create_panel()
 	var panel: Control = screen._create_panel
 	screen.open_create_panel()

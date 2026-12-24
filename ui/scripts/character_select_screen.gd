@@ -8,6 +8,7 @@ const HUB_SCENE := "res://world/town/hub_world.tscn"
 const LOGIN_SCENE := "res://ui/scenes/LoginScreen.tscn"
 ## From this window width on (in the game's units) the list has two columns.
 const TWO_COLUMN_MIN_WIDTH := 680.0
+const HINT := "Toque para escolher e clique em Jogar"
 
 ## The characters as the server sent them, in the order of the cards.
 var players: Array[Dictionary] = []
@@ -17,7 +18,11 @@ var _selected := -1
 var _modal: PanelContainer
 var _grid: GridContainer
 var _notice: Label
+var _count: Label
 var _play_button: Button
+var _create_button: Button
+## How many characters the account may have, as the server says; 0 before it answers.
+var _limit := 0
 var _create_panel: CreateCharacterPanel
 ## True while the chosen character loads: nothing else can be picked.
 var _loading := false
@@ -69,7 +74,8 @@ func _build_title(content: VBoxContainer) -> void:
 	texts.add_theme_constant_override("separation", 2)
 	row.add_child(texts)
 	texts.add_child(PixelUI.make_label("Selecione o personagem", 22, PixelUI.INK, false))
-	texts.add_child(PixelUI.make_label("Toque para escolher e clique em Jogar", 13, PixelUI.MUTED_TEXT, false))
+	_count = PixelUI.make_label(HINT, 13, PixelUI.MUTED_TEXT, false)
+	texts.add_child(_count)
 	var close_button := PixelUI.make_button("X", Vector2(40, 40))
 	close_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	close_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -96,9 +102,9 @@ func _build_footer(content: VBoxContainer) -> void:
 	var back_button := PixelUI.make_button("Sair", Vector2(100, 48))
 	back_button.pressed.connect(_leave)
 	footer.add_child(back_button)
-	var create_button := PixelUI.make_button("+ Criar", Vector2(100, 48), true)
-	create_button.pressed.connect(open_create_panel)
-	footer.add_child(create_button)
+	_create_button = PixelUI.make_button("+ Criar", Vector2(100, 48), true)
+	_create_button.pressed.connect(open_create_panel)
+	footer.add_child(_create_button)
 	_play_button = PixelUI.make_button("Jogar", Vector2(120, 48), true)
 	_play_button.disabled = true
 	_play_button.pressed.connect(play)
@@ -122,6 +128,7 @@ func load_characters() -> void:
 		_show_players([], [])
 		_show_notice("Não foi possível falar com o servidor. Volte e tente de novo.")
 		return
+	_limit = int(listed.data.get("limit", 0))
 	var found: Array[Dictionary] = []
 	var class_ids: Array[String] = []
 	for player: Dictionary in listed.data.get("items", []):
@@ -154,8 +161,15 @@ func _show_players(found: Array[Dictionary], class_ids: Array[String]) -> void:
 		card.picked_twice.connect(play)
 		_grid.add_child(card)
 		_cards.append(card)
+	_count.text = HINT if _limit <= 0 else "Personagens: %d de %d" % [players.size(), _limit]
+	_create_button.disabled = is_full()
 	# Keeps the choice when the list is read again.
 	select(_selected if _selected >= 0 and _selected < players.size() else mini(0, players.size() - 1))
+
+
+## True when the account has no room for another character.
+func is_full() -> bool:
+	return _limit > 0 and players.size() >= _limit
 
 
 ## Marks a card; -1 is none.
@@ -191,7 +205,7 @@ func play() -> void:
 
 # ---------------------------------------------------------------- new character
 func open_create_panel() -> void:
-	if _loading or is_instance_valid(_create_panel):
+	if _loading or is_full() or is_instance_valid(_create_panel):
 		return
 	_create_panel = CreateCharacterPanel.new()
 	_create_panel.message.connect(_say)

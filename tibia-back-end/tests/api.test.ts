@@ -76,6 +76,19 @@ describe("auth", () => {
 });
 
 describe("players, saves and stages", () => {
+  it("holds six characters per account", async () => {
+    ({ app } = await buildTestApp());
+    const { token } = await register();
+    const create = (name: string) => app.inject({ method: "POST", url: "/players", headers: auth(token), payload: { name, vocationId: 1 } });
+    for (const name of ["Primeiro", "Segundo", "Terceiro", "Quarto", "Quinto", "Sexto"]) expect((await create(name)).statusCode).toBe(201);
+    const extra = await create("Setimo");
+    expect(extra.statusCode).toBe(422);
+    expect(extra.json().error).toBe("LIMIT_REACHED");
+    const listed = (await app.inject({ method: "GET", url: "/players", headers: auth(token) })).json();
+    expect(listed.limit).toBe(6);
+    expect(listed.items).toHaveLength(6);
+  });
+
   it("creates a character with its bag and gear and keeps others out", async () => {
     const built = await buildTestApp();
     app = built.app;

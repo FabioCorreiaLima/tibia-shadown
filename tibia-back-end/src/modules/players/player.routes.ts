@@ -2,7 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { currentUser, ownCharacter, requireAuth } from "../../shared/http/auth.js";
 import { tidyName } from "../../shared/text.js";
-import type { PlayerService } from "./player.service.js";
+import { PlayerService } from "./player.service.js";
 
 // Letters, spaces, apostrophes and hyphens, like the names on the site.
 export const CHARACTER_NAME = z.string().overwrite(tidyName).min(3).max(29)
@@ -38,7 +38,7 @@ export async function playerRoutes(app: FastifyInstance, opts: { players: Player
   app.addHook("preHandler", requireAuth);
 
   app.get("/players", async (request) =>
-    ({ items: await opts.players.list(currentUser(request).accountId) }));
+    ({ items: await opts.players.list(currentUser(request).accountId), limit: PlayerService.MAX_PLAYERS_PER_ACCOUNT }));
 
   app.post("/players", async (request, reply) => {
     const body = createBody.parse(request.body);

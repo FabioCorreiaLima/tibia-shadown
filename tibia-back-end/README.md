@@ -106,7 +106,7 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
 | POST | /auth/resume | não | troca o código do aparelho por um login novo (`token`) |
 | POST | /auth/forget | não | esquece o aparelho (`token`), ao sair da conta |
 | GET | /auth/me | sim | dados da sessão |
-| GET | /players | sim | personagens da conta |
+| GET | /players | sim | personagens da conta e o máximo que ela pode ter (`limit`) |
 | POST | /players | sim | cria personagem com bolsa e equipamento vazios |
 | GET | /players/:id | sim | um personagem |
 | GET | /players/:id/roulette | sim | roletas, prêmios com chances e giros que restam hoje |

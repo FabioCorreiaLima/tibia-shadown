@@ -15,7 +15,8 @@ export interface CreatePlayerInput {
 
 /** Character rules: who owns what, valid names, what a new one gets. */
 export class PlayerService {
-  static readonly MAX_PLAYERS_PER_ACCOUNT = 10;
+  /** Accounts that already had more keep them; they only can't create another. */
+  static readonly MAX_PLAYERS_PER_ACCOUNT = 6;
 
   /** Called when a character reaches another level; the online world listens. */
   onLevel: (playerId: number, level: number) => void = () => {};
