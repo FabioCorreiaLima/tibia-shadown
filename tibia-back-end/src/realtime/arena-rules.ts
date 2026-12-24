@@ -1,4 +1,4 @@
-import type { Ground } from "./movement.js";
+import type { Ground } from "./ground.js";
 
 /**
  * The live arena: two characters walk, dodge and cast, and the server decides

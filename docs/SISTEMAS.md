@@ -52,7 +52,7 @@ Gastam gemas: levantar na fase (15), fundar guilda (20), trajes e compras no mer
 
 Cada fase pode ser jogada do perigo 0 ao 10. Cada nível dá aos monstros 30% a mais de vida e 15% a mais de dano. Em troca, dá 25% a mais de experiência, itens melhores e mais chaves.
 
-`modules/stages/stage.service.ts`
+`modules/stages/danger-rules.ts`
 
 ## Itens que caem
 

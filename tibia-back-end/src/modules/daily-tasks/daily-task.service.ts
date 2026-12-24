@@ -9,7 +9,7 @@ import type { DailyTaskRepository } from "./daily-task.repository.js";
 import { gameDay, nextGameDay } from "../../shared/game-day.js";
 
 /** How the daily tasks work. The day turns at midnight in Brasília (UTC-3). */
-export const DAILY_TASK_RULES = {
+const DAILY_TASK_RULES = {
   perDay: 3,
 } as const;
 

@@ -28,6 +28,7 @@ import { MarketService } from "./modules/market/market.service.js";
 import { PgRankingRepository } from "./modules/ranking/ranking.pg-repository.js";
 import { RankingService } from "./modules/ranking/ranking.service.js";
 import { PgStageRepository } from "./modules/stages/stage.pg-repository.js";
+import { StageCatalog } from "./modules/stages/stage-catalog.js";
 import { StageService } from "./modules/stages/stage.service.js";
 import { PgGemRepository } from "./modules/gems/gem.pg-repository.js";
 import { GemService } from "./modules/gems/gem.service.js";
@@ -76,6 +77,7 @@ export interface AppServices {
   players: PlayerService;
   gameState: GameStateService;
   stages: StageService;
+  stageCatalog: StageCatalog;
   gems: GemService;
   gold: GoldService;
   bank: BankService;
@@ -117,7 +119,6 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const stageRepo = new PgStageRepository(db);
   const stamina = new StaminaService(new PgStaminaRepository(db), players, uow);
   const offline = new PgIdleTrainingRepository(db);
-  const dailyBoss = new DailyBossService(stageRepo, players, gems);
   const content = new ContentService(new PgContentRepository(db));
   const lootTables = new CachedLootTableRepository(new PgLootTableRepository(db));
   const wearRepo = new PgWearRepository(db);
@@ -131,8 +132,10 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
   const loyalty = new LoyaltyService(new PgLoyaltyRepository(db), players);
   const dust = new PgDustRepository(db);
   const forge = new ForgeService(new PgForgeRepository(db), players, gold, dust, content, playerItems, uow);
+  const stageCatalog = new StageCatalog(stageRepo, loot);
+  const dailyBoss = new DailyBossService(stageCatalog, players, gems);
   const stages = new StageService({
-    stages: stageRepo, players, gems, gold, items: playerItems, loot, wear, dailyTasks, dailyCreature, dailyBoss, offline, stamina, loyalty, uow,
+    stages: stageRepo, catalog: stageCatalog, players, gems, gold, items: playerItems, loot, wear, dailyTasks, dailyCreature, dailyBoss, offline, stamina, loyalty, uow,
   });
   return {
     auth,
@@ -142,6 +145,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     players,
     gameState: new GameStateService(gameStates, players),
     stages,
+    stageCatalog,
     gems,
     gold,
     bank: new BankService(new PgBankRepository(db), players, gold, uow),
@@ -149,7 +153,7 @@ export function createServices(db: Db, mailer: Mailer): AppServices {
     roulette: new RouletteService(players, playerItems, gold, gems, dust, uow),
     dailyTasks,
     dailyCreature,
-    idleTraining: new IdleTrainingService({ sessions: offline, players, runs: stageRepo, stages, stamina, gold, items: playerItems, loot, wear, uow }),
+    idleTraining: new IdleTrainingService({ sessions: offline, players, runs: stageRepo, stages, catalog: stageCatalog, stamina, gold, items: playerItems, loot, wear, uow }),
     stamina,
     dailyBoss,
     enchantments,

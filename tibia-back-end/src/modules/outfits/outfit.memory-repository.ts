@@ -4,7 +4,7 @@ import type { Player } from "../players/player.types.js";
 import type { Outfit, OutfitRepository } from "./outfit.repository.js";
 
 /** The catalog of migrations 022 and 044, for tests. */
-export const DEFAULT_OUTFITS: Outfit[] = [
+const DEFAULT_OUTFITS: Outfit[] = [
   { key: "aventureiro", title: "Traje de aventureiro", priceGems: 0, tint: "#ffffff", strength: 0, vocation: null },
   { key: "cinzas", title: "Traje das cinzas", priceGems: 15, tint: "#c4c4cc", strength: 0.85, vocation: null },
   { key: "rubi", title: "Traje rubi", priceGems: 25, tint: "#ff5a5a", strength: 0.8, vocation: null },

@@ -13,7 +13,7 @@ import type { LootTableItem, LootTableRepository, StageCreature } from "./loot-t
  * The rare prizes of the highest bosses (migration 033) skip that rule.
  * Migration 030 fills the lists with the same level ranges.
  */
-export const LOOT_RULES = {
+const LOOT_RULES = {
   /** One monster in this many drops an item, give or take. */
   killsPerDropMin: 24,
   killsPerDropMax: 72,
@@ -44,9 +44,9 @@ export const LOOT_RULES = {
 } as const;
 
 /** An item a stage can drop and the share of the drops that are it (0 to 1). */
-export interface DropChance { id: string; chance: number }
+interface DropChance { id: string; chance: number }
 
-export interface LootStage { id: string; levelRequired: number }
+interface LootStage { id: string; levelRequired: number }
 
 /** What one hunt will drop, decided before it starts: the kill and the monster that drop each item, and the boss's share. */
 export interface LootPlan {

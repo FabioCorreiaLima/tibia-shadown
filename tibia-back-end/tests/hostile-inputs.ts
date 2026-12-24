@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
-export interface WriteRoute { method: Method; url: string; body?: Record<string, unknown> }
+interface WriteRoute { method: Method; url: string; body?: Record<string, unknown> }
 
 const RUN = "00000000-0000-4000-8000-000000000000";
 const EMAIL = "someone@example.com";

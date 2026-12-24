@@ -1,14 +1,13 @@
 import { randomUUID } from "node:crypto";
 import type { UnitOfWork } from "../../database/unit-of-work.js";
-import { AppError, NotFoundError } from "../../shared/errors.js";
+import { AppError } from "../../shared/errors.js";
 import { consoleLog, type Log } from "../../shared/log.js";
-import { TtlCache } from "../../shared/ttl-cache.js";
 import type { DailyBossService } from "../daily-boss/daily-boss.service.js";
 import type { DailyCreatureService } from "../daily-creature/daily-creature.service.js";
 import type { DailyTaskService } from "../daily-tasks/daily-task.service.js";
 import { eventBonuses } from "../events/timed-events.js";
-import { GEM_RULES, type GemService } from "../gems/gem.service.js";
-import { GOLD_RULES, type GoldService } from "../gold/gold.service.js";
+import type { GemService } from "../gems/gem.service.js";
+import type { GoldService } from "../gold/gold.service.js";
 import type { IdleTrainingRepository } from "../idle-training/idle-training.repository.js";
 import type { LootService } from "../inventory/loot.service.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
@@ -17,32 +16,16 @@ import type { PlayerService } from "../players/player.service.js";
 import type { Player } from "../players/player.types.js";
 import type { StaminaService, StaminaView } from "../stamina/stamina.service.js";
 import type { WearService } from "../wear/wear.service.js";
+import { DANGER_RULES } from "./danger-rules.js";
 import { LootPlans } from "./loot-plans.js";
-import { EXPERIENCE_RULES, runExperience, stageShare } from "./run-experience.js";
-import { HUNT_SECONDS, RUN_TTL_MS, settleRun } from "./stage-run.js";
-import type { OpenStageRun, Stage, StageRepository } from "./stage.repository.js";
+import { runExperience } from "./run-experience.js";
+import type { StageCatalog } from "./stage-catalog.js";
+import { RUN_TTL_MS, settleRun } from "./stage-run.js";
+import type { OpenStageRun, Stage, StageRepository, StageRunResult } from "./stage.repository.js";
 
-/**
- * Danger levels: after clearing a stage at one level, the next one opens.
- * The game makes monsters stronger and leave more experience; the server
- * checks which levels are open and pays the extra gems.
- */
-export const DANGER_RULES = {
-  /** The strongest stage is of level 120: the last levels are for characters far above it. */
-  maxLevel: 10,
-  monsterHealthPerLevel: 0.3,
-  monsterDamagePerLevel: 0.15,
-  experiencePerLevel: 0.25,
-  gemsPerLevel: 2,
-} as const;
-
-/** Stages and their drops only change by hand, on the site or in a migration. */
-const STAGES_TTL_MS = 60_000;
-const DROPS_TTL_MS = 5 * 60_000;
-/** A record shows in the table of its stage this long after, at most: each one goes through every hunt in that stage. */
-
-export interface StageDeps {
+interface StageDeps {
   stages: StageRepository;
+  catalog: StageCatalog;
   players: PlayerService;
   gems: GemService;
   gold: GoldService;
@@ -77,16 +60,12 @@ export class StageService {
   private readonly plans = new LootPlans();
   /** The run each character has open from the online world. */
   private readonly onlineRuns = new Map<number, string>();
-  private readonly allStages: TtlCache<Stage[]>;
-  private readonly allDrops: TtlCache<Awaited<ReturnType<StageService["readDrops"]>>>;
 
   constructor(private readonly deps: StageDeps) {
     this.stages = deps.stages;
     this.players = deps.players;
     this.now = deps.now ?? Date.now;
     this.log = deps.log ?? consoleLog;
-    this.allStages = new TtlCache(STAGES_TTL_MS, this.now);
-    this.allDrops = new TtlCache(DROPS_TTL_MS, this.now);
   }
 
   /**
@@ -106,7 +85,7 @@ export class StageService {
     const { run, stamina } = await this.openRun(accountId, playerId, stageId, danger);
     this.onlineRuns.set(playerId, run.id);
     const loot = this.plans.get(playerId, stageId, danger)
-      ?? this.plans.keep(playerId, stageId, danger, await this.deps.loot.rollLoot(await this.requireStage(stageId), danger));
+      ?? this.plans.keep(playerId, stageId, danger, await this.deps.loot.rollLoot(await this.deps.catalog.require(stageId), danger));
     return { runId: run.id, loot, stamina };
   }
 
@@ -154,7 +133,7 @@ export class StageService {
       claimedCleared: boolean, claimedKills: number) {
     // Ownership first, so nobody can use up another character's run.
     await this.players.getOwned(accountId, playerId);
-    const stage = await this.requireStage(stageId);
+    const stage = await this.deps.catalog.require(stageId);
     // Playing a stage counts the day for loyalty.
     await this.quietly("loyalty day", () => this.deps.loyalty.markPlayed(accountId));
     const bonus = eventBonuses(this.now());
@@ -166,21 +145,8 @@ export class StageService {
       const player = await this.players.lockOwned(accountId, playerId);
       const run = await this.stages.takeRun(runId);
       if (!run || run.playerId !== playerId || run.stageId !== stageId || this.expired(run)) throw runNotOpen();
-      const { danger } = run;
-      const plan = this.plans.get(playerId, stageId, danger) ?? (await this.deps.loot.rollLoot(stage, danger));
       const settled = settleRun(this.now() - run.startedAt.getTime(), claimedCleared, claimedKills);
-      // Experience is worked out here, from the kills the server already capped.
-      const baseExperience = runExperience(settled.kills, stage.levelRequired, danger, DANGER_RULES.experiencePerLevel);
-      const result = { ...settled, experienceGained: Math.round(baseExperience * experienceMultiplier) };
-      const progress = await this.stages.recordRun(playerId, stageId, result, danger);
-      const firstClear = result.cleared && progress.clears === 1;
-      const gems = await this.deps.gems.rewardRun(playerId, stageId, runId, result.cleared, firstClear, danger * DANGER_RULES.gemsPerLevel + bonus.clearGems);
-      const experience = await this.players.grantExperience(playerId, result.experienceGained);
-      const gold = await this.deps.gold.rewardRun(playerId, runId, result.kills, danger);
-      const earned = await this.deps.items.grantLoot(playerId, plan, result.kills, result.cleared);
-      // Win or lose, the hunt spends one use of what the character wore.
-      const gear = await this.deps.wear.spendUse(playerId, earned.items.equipment);
-      return { player, danger, plan, result, progress, gems, experience, gold, ...earned, gear };
+      return { player, danger: run.danger, ...(await this.payRun(run, stage, settled, experienceMultiplier, bonus.clearGems)) };
     });
     this.onlineRuns.delete(playerId);
     if (done.result.cleared || done.plan.drops.some((d) => d.kill <= done.result.kills)) this.plans.spend(playerId, stageId, done.danger);
@@ -197,6 +163,24 @@ export class StageService {
     };
   }
 
+  /** Records a run that ended and pays for it, inside the transaction that took it. */
+  private async payRun({ id: runId, playerId, stageId, danger }: OpenStageRun, stage: Stage, settled: StageRunResult,
+      experienceMultiplier: number, eventGems: number) {
+    const plan = this.plans.get(playerId, stageId, danger) ?? (await this.deps.loot.rollLoot(stage, danger));
+    // Experience is worked out here, from the kills the server already capped.
+    const baseExperience = runExperience(settled.kills, stage.levelRequired, danger, DANGER_RULES.experiencePerLevel);
+    const result = { ...settled, experienceGained: Math.round(baseExperience * experienceMultiplier) };
+    const progress = await this.stages.recordRun(playerId, stageId, result, danger);
+    const firstClear = result.cleared && progress.clears === 1;
+    const gems = await this.deps.gems.rewardRun(playerId, stageId, runId, result.cleared, firstClear, danger * DANGER_RULES.gemsPerLevel + eventGems);
+    const experience = await this.players.grantExperience(playerId, result.experienceGained);
+    const gold = await this.deps.gold.rewardRun(playerId, runId, result.kills, danger);
+    const earned = await this.deps.items.grantLoot(playerId, plan, result.kills, result.cleared);
+    // Win or lose, the hunt spends one use of what the character wore.
+    const gear = await this.deps.wear.spendUse(playerId, earned.items.equipment);
+    return { plan, result, progress, gems, experience, gold, ...earned, gear };
+  }
+
   /** Runs an extra that must never undo what was already saved; its failure goes to the log. */
   private async quietly<T>(what: string, work: () => Promise<T>): Promise<T | undefined> {
     try {
@@ -205,44 +189,6 @@ export class StageService {
       this.log.error({ err }, `${what} not counted for a run`);
       return undefined;
     }
-  }
-
-  list(): Promise<Stage[]> {
-    return this.allStages.get("all", () => this.stages.list());
-  }
-
-  /** What the portal shows before the trip: how long the hunt is, what it pays and what can drop. */
-  async info(stageId: string) {
-    const stage = await this.requireStage(stageId);
-    return {
-      stageId: stage.id,
-      levelRequired: stage.levelRequired,
-      huntSeconds: HUNT_SECONDS,
-      experiencePerKill: EXPERIENCE_RULES.experiencePerKill * stageShare(stage.levelRequired),
-      goldPerKill: GOLD_RULES.perKill,
-      clearGems: GEM_RULES.stageClear,
-      firstClearGems: GEM_RULES.firstClear,
-      loot: await this.deps.loot.possibleLoot(stage),
-    };
-  }
-
-  /** Who drops what in every stage, for the item catalogue of the game. Kept for a while: it reads every list. */
-  drops() {
-    return this.allDrops.get("all", () => this.readDrops());
-  }
-
-  private async readDrops() {
-    const stages = [];
-    for (const stage of await this.list()) {
-      if (!stage.available) continue;
-      const { monsters, boss } = await this.deps.loot.possibleLoot(stage);
-      stages.push({
-        stageId: stage.id,
-        monsters: monsters.creatures.map((c) => ({ name: c.name, items: c.items.map((i) => i.id) })),
-        boss: [...boss.materials, ...(boss.key ? [boss.key.id] : []), ...boss.items.map((i) => i.id)],
-      });
-    }
-    return stages;
   }
 
   async progress(accountId: number, playerId: number) {
@@ -258,7 +204,7 @@ export class StageService {
   /** The same for other services (ownership already checked). */
   async dangerLevelsOf(player: Player) {
     const cleared = new Map((await this.stages.listDanger(player.id)).map((d) => [d.stageId, d.bestCleared]));
-    const items = (await this.list()).map((s) => {
+    const items = (await this.deps.catalog.list()).map((s) => {
       const bestCleared = cleared.get(s.id) ?? -1;
       return { stageId: s.id, bestCleared, unlocked: player.isGm ? DANGER_RULES.maxLevel : Math.min(DANGER_RULES.maxLevel, bestCleared + 1) };
     });
@@ -268,7 +214,7 @@ export class StageService {
   /** Throws unless this character may enter the stage now, at this danger level. */
   async assertCanEnter(accountId: number, playerId: number, stageId: string, danger = 0) {
     const player = await this.players.getOwned(accountId, playerId);
-    const stage = await this.requireStage(stageId);
+    const stage = await this.deps.catalog.require(stageId);
     if (!stage.available) throw new AppError("This stage is not open yet", 422, "STAGE_LOCKED");
     if (player.level < stage.levelRequired) {
       throw new AppError(`This stage needs level ${stage.levelRequired}`, 422, "LEVEL_TOO_LOW");
@@ -291,12 +237,6 @@ export class StageService {
     const run = await this.stages.findRun(runId);
     if (!run || run.playerId !== playerId || run.stageId !== stageId || this.expired(run)) throw runNotOpen();
     return this.deps.gems.spendRevive(playerId, runId);
-  }
-
-  private async requireStage(stageId: string) {
-    const stage = (await this.list()).find((s) => s.id === stageId);
-    if (!stage) throw new NotFoundError("Stage");
-    return stage;
   }
 }
 

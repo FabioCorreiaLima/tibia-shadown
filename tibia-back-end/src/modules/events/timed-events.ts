@@ -4,7 +4,7 @@ import { GAME_DAY_OFFSET_HOURS, DAY_MS, HOUR_MS } from "../../shared/game-day.js
  * Events with a fixed time, worked out from the clock alone (no table).
  * Times are in Brasília time, which has no daylight saving: UTC-3 all year.
  */
-export const EVENT_TIMEZONE = "America/Sao_Paulo";
+const EVENT_TIMEZONE = "America/Sao_Paulo";
 
 export interface TimedEvent {
   key: string;
@@ -67,7 +67,7 @@ function local(ms: number) {
   return { day: shifted.getUTCDay(), hour: shifted.getUTCHours(), midnight: ms - (((ms + GAME_DAY_OFFSET_HOURS * HOUR_MS) % DAY_MS) + DAY_MS) % DAY_MS };
 }
 
-export interface EventWindow {
+interface EventWindow {
   key: string;
   title: string;
   description: string;
@@ -110,7 +110,7 @@ const WEEKDAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "
 const hh = (ms: number) => `${String(local(ms).hour).padStart(2, "0")}:00`;
 
 /** A short pt-BR line for the town banner, in Brasília time. */
-export function whenText(w: EventWindow, now: number): string {
+function whenText(w: EventWindow, now: number): string {
   const start = w.startsAt.getTime();
   if (start <= now) return `até ${hh(w.endsAt.getTime())}`;
   const days = Math.round((local(start).midnight - local(now).midnight) / DAY_MS);

@@ -7,7 +7,7 @@ export const RUN_TTL_MS = 2 * 60 * 60 * 1000;
 export const HUNT_SECONDS = 300;
 
 /** The limits a finished run is held to. */
-export const RUN_LIMITS = {
+const RUN_LIMITS = {
   /** Seconds the game must hold to clear an arena, with a little leeway. */
   minClearSeconds: HUNT_SECONDS - 10,
   /** Upper bound on kills per second of play. */

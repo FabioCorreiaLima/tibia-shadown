@@ -49,7 +49,7 @@ src/
   container.ts             único lugar que liga repositórios e serviços
   app.ts                   monta o app (plugins, segurança, rotas)
   server.ts                sobe o servidor
-  realtime/                mundo online: protocolo, regras, GameWorld (com StagePortal, RaidHall, DuelLobby e ArenaHall) e a rota /ws
+  realtime/                mundo online: protocolo, regras, GameWorld (com StagePortal, TownChat, RaidHall, DuelLobby e ArenaHall) e a rota /ws
 migrations/                SQL das tabelas novas, aplicado por `npm run migrate`
 tests/                     testes com vitest e um servidor em memória para o Godot
 ```

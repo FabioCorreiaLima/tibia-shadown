@@ -4,7 +4,7 @@ import { promisify } from "node:util";
 const pbkdf2Async = promisify(pbkdf2);
 
 /** Iterations used for new hashes; matches recent Django releases. */
-export const DEFAULT_ITERATIONS = 1_000_000;
+const DEFAULT_ITERATIONS = 1_000_000;
 
 /**
  * The accounts table was created by Django, so passwords are stored as

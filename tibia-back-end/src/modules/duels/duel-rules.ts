@@ -46,7 +46,7 @@ export interface DuelStats {
   protects: Record<string, number>;
 }
 
-export interface DuelTurn {
+interface DuelTurn {
   /** 1 for the challenger, 2 for the challenged character. */
   by: 1 | 2;
   damage: number;
@@ -65,7 +65,7 @@ export interface DuelOutcome {
   totals: [DuelTotals, DuelTotals];
 }
 
-export interface DuelFight extends DuelOutcome {
+interface DuelFight extends DuelOutcome {
   turns: DuelTurn[];
 }
 

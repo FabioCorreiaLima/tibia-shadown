@@ -1,3 +1,4 @@
+import type { Ground } from "./ground.js";
 import type { Anim, Direction } from "./protocol.js";
 import { insideWall, pathBlocked } from "./town-map.js";
 
@@ -10,17 +11,6 @@ export interface Mover {
   lastMoveAt: number;
   /** Pixels the character may still move right now; it refills with time. */
   reach: number;
-}
-
-export interface Ground {
-  width: number;
-  height: number;
-  /** Each wall is [left, top, width, height]. */
-  walls: ReadonlyArray<readonly [number, number, number, number]>;
-  /** Highest speed accepted, in pixels per second. */
-  maxSpeed: number;
-  /** Extra distance forgiven, for network jitter; it comes back with time. */
-  moveSlack: number;
 }
 
 /**

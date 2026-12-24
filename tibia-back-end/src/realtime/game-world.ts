@@ -6,10 +6,11 @@ import type { StageService } from "../modules/stages/stage.service.js";
 import { bracketOfLevel } from "../modules/ranking/ranking.service.js";
 import { ArenaHall, type ArenaDuels } from "./arena-hall.js";
 import { DuelLobby, type DuelRunner } from "./duel-lobby.js";
-import type { Anim, ChatChannel, ClientMessage, Direction, PublicPlayer, ServerMessage } from "./protocol.js";
-import { cleanLine } from "../shared/text.js";
+import type { Anim, ClientMessage, Direction, PublicPlayer, ServerMessage } from "./protocol.js";
 import { newSession, publicView, RAID_ARENA, TOWN, type Connection, type Session } from "./session.js";
-import { tryMove, type Ground } from "./movement.js";
+import type { Ground } from "./ground.js";
+import { tryMove } from "./movement.js";
+import { TownChat } from "./town-chat.js";
 import { TOWN_LAYOUT } from "./town-map.js";
 import { WORLD_RULES, type WorldRules } from "./world-rules.js";
 import { RateWindow } from "./rate-window.js";
@@ -44,6 +45,7 @@ export class GameWorld {
   private readonly duels: DuelLobby;
   private readonly arena: ArenaHall;
   private readonly stages: StagePortal;
+  private readonly chat: TownChat;
   private readonly now: () => number;
   private readonly log: Log;
   /** Work started by a message or a tick and not finished yet, waited for when the server stops. */
@@ -54,7 +56,7 @@ export class GameWorld {
   /** The rooms where someone moved since the last tick. */
   private readonly movedIn = new Set<string>();
 
-  constructor(private readonly deps: WorldDeps) {
+  constructor(deps: WorldDeps) {
     this.now = deps.now ?? Date.now;
     this.log = deps.log ?? consoleLog;
     const free = (s: Session | undefined): s is Session => !!s && s.room === TOWN && !s.away && !s.departing && !s.dueling;
@@ -98,6 +100,16 @@ export class GameWorld {
       },
       backToTown: (s) => this.backToTown(s),
       now: this.now,
+    });
+    this.chat = new TownChat({
+      guilds: deps.guilds ?? null,
+      maxLength: this.rules.chat.maxLength,
+      isHere: (s) => this.isHere(s),
+      everyone: () => [...this.sessions.values()],
+      inRoom: (room) => this.inRoom(room),
+      sendTo: (sessions, message) => this.sendTo(sessions, message),
+      now: this.now,
+      log: this.log,
     });
     this.duels = new DuelLobby({
       sessionOf: (id) => this.sessions.get(id),
@@ -145,7 +157,7 @@ export class GameWorld {
     conn.send({ t: "welcome", you: publicView(s), room: s.room, players: this.others(s), tickRate: this.rules.tickRate });
     this.showArrival(s);
     this.raid.greet(s);
-    this.track(this.loadGuild(s));
+    this.track(this.chat.loadGuild(s));
   }
 
   /** Called when the socket closes. Ignores a socket that was already replaced. */
@@ -185,7 +197,7 @@ export class GameWorld {
     try {
       switch (message.t) {
         case "move": return this.move(s, message.x, message.y, message.dir, message.anim);
-        case "chat": return this.chat(s, message.text, message.channel);
+        case "chat": return this.chat.say(s, message.text, message.channel);
         case "enter_stage": return await this.inOrder(s, () => this.stages.enter(s, message.stageId, message.danger));
         case "leave_stage": return await this.inOrder(s, () => this.stages.leave(s));
         case "stage_result": return await this.inOrder(s, () => this.stages.result(s, message.cleared, message.kills));
@@ -312,38 +324,10 @@ export class GameWorld {
     if (!s.away) this.broadcast(s.room, { t: "joined", player: publicView(s) }, s.id);
   }
 
-  // --- Chat and guild -------------------------------------------------------
-
   /** Reads the guild again for a character who is online, after they joined or left one. */
   refreshGuild(playerId: number) {
     const s = this.sessions.get(playerId);
-    if (s) this.track(this.loadGuild(s));
-  }
-
-  /** Looks up the character's guild and tells the game. */
-  private async loadGuild(s: Session) {
-    let guild: Session["guild"] = null;
-    try {
-      const found = await this.deps.guilds?.membershipOf(s.id);
-      if (found) guild = { id: found.guildId, name: found.name };
-    } catch (err) {
-      this.log.error({ err, playerId: s.id }, "guild not loaded");
-    }
-    if (!this.isHere(s)) return;
-    s.guild = guild;
-    s.conn.send({ t: "guild", guild: guild ? { name: guild.name } : null });
-  }
-
-  /** Global chat reaches the sender's room; guild chat reaches every online member of the guild. */
-  private chat(s: Session, raw: string, channel: ChatChannel) {
-    const text = cleanLine(raw, this.rules.chat.maxLength);
-    if (!text) return;
-    if (channel === "guild" && !s.guild) throw new AppError("You are not in a guild", 409, "NO_GUILD");
-    if (!s.chat.hit(this.now())) throw new AppError("Wait a moment before sending more messages", 429, "CHAT_TOO_FAST");
-    const message: ServerMessage = { t: "chat", channel, from: s.id, name: s.name, text, at: this.now() };
-    if (channel === "global") return this.broadcast(s.room, message);
-    const guildId = s.guild!.id;
-    this.sendTo([...this.sessions.values()].filter((o) => o.guild?.id === guildId), message);
+    if (s) this.track(this.chat.loadGuild(s));
   }
 
   // --- In and out of town ---------------------------------------------------

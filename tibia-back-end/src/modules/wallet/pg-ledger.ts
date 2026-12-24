@@ -1,8 +1,8 @@
 import type { Db } from "../../database/pool.js";
-import type { Ledger, LedgerChange } from "./ledger.js";
+import { BaseLedger, type LedgerChange } from "./ledger.js";
 
 /** Where a currency's balance is kept. */
-export interface PgWallet<Reason extends string> {
+interface PgWallet<Reason extends string> {
   currency: "gold" | "gems" | "dust" | "bank";
   /** Reads the balance of character $1, as `holder` (the row's id) and `balance`; locks the row when asked. */
   select(lock: boolean): string;
@@ -13,20 +13,14 @@ export interface PgWallet<Reason extends string> {
   oncePerAccount?: ReadonlySet<Reason>;
 }
 
-export class PgLedger<Reason extends string> implements Ledger<Reason> {
-  constructor(protected readonly db: Db, private readonly wallet: PgWallet<Reason>) {}
+export class PgLedger<Reason extends string> extends BaseLedger<Reason> {
+  constructor(protected readonly db: Db, private readonly wallet: PgWallet<Reason>) {
+    super();
+  }
 
   async balance(playerId: number): Promise<number> {
     const { rows } = await this.db.query<{ balance: number }>(this.wallet.select(false), [playerId]);
     return rows[0]?.balance ?? 0;
-  }
-
-  grant(playerId: number, amount: number, reason: Reason, ref: string | null) {
-    return this.change(playerId, Math.abs(amount), reason, ref);
-  }
-
-  spend(playerId: number, amount: number, reason: Reason, ref: string | null) {
-    return this.change(playerId, -Math.abs(amount), reason, ref);
   }
 
   async has(playerId: number, reason: Reason, ref: string): Promise<boolean> {
@@ -51,7 +45,7 @@ export class PgLedger<Reason extends string> implements Ledger<Reason> {
   }
 
   /** One locked read-check-write on the row that holds the balance, so two requests can't spend the same money. */
-  private change(playerId: number, amount: number, reason: Reason, ref: string | null): Promise<LedgerChange> {
+  protected change(playerId: number, amount: number, reason: Reason, ref: string | null): Promise<LedgerChange> {
     return this.db.transaction(async (client) => {
       // The character first, then the account or the bag: the order every change follows, so none waits in a circle.
       await this.db.lockPlayer(playerId);

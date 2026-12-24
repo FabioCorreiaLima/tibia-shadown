@@ -44,6 +44,12 @@ func _run() -> void:
 	for i in inv.BAG_SIZE:
 		inv.bag.append({"id": "torch", "qty": 20})
 	_check(not inv.can_fit("rope"), "full bag refuses items")
+	var torches: int = load("res://items/item_database.gd").max_stack("torch")
+	inv.bag[0]["qty"] = torches - 2
+	inv.bag[1]["qty"] = torches - 3
+	for i in range(2, inv.BAG_SIZE):
+		inv.bag[i]["qty"] = torches
+	_check(inv.can_fit("torch", 5) and not inv.can_fit("torch", 6), "full bag still fills the stacks that have room")
 
 	# vocation and level rules (default character is a knight, level 1)
 	inv.bag = [{"id": "varinha_basica", "qty": 1}, {"id": "espada_magica", "qty": 1}, {"id": "flecha_basica", "qty": 40}, {"id": "rope", "qty": 1}]

@@ -8,7 +8,6 @@ import { canHaveQuality } from "../src/modules/inventory/item-quality.js";
 import { EXPERIENCE_RULES } from "../src/modules/stages/run-experience.js";
 import { InMemoryContentRepository } from "../src/modules/content/content.memory-repository.js";
 import type { ContentItem } from "../src/modules/content/content.repository.js";
-import type { RaidPay } from "../src/realtime/raid-hall.js";
 
 let app: FastifyInstance;
 afterEach(async () => app?.close());
@@ -69,12 +68,11 @@ describe("bank", () => {
 
 describe("invasion", () => {
   it("pays and wears the gear once, even if the server restarts and runs it again", async () => {
-    const { id, gold, wearRepo } = await setup();
-    const { raidPay } = (app.gameWorld as unknown as { deps: { raidPay: RaidPay } }).deps;
-    expect(await raidPay(id, 100, 2, "raid:x")).toMatchObject({ goldBalance: 50_100 });
+    const { id, gold, wearRepo, raidRewards } = await setup();
+    expect(await raidRewards.pay(id, 100, 2, "raid:x")).toMatchObject({ goldBalance: 50_100 });
     const worn = await wearRepo.list(id);
     expect(worn.length).toBeGreaterThan(0);
-    expect(await raidPay(id, 100, 2, "raid:x")).toBeNull();
+    expect(await raidRewards.pay(id, 100, 2, "raid:x")).toBeNull();
     expect(await wearRepo.list(id)).toEqual(worn);
     expect(await gold.balance(id)).toBe(50_100);
   });

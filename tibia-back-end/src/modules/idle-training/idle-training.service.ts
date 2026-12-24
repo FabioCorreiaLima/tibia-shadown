@@ -8,6 +8,7 @@ import type { PlayerService } from "../players/player.service.js";
 import { assertUnlocked } from "../players/unlock-rules.js";
 import { EXPERIENCE_RULES, stageShare } from "../stages/run-experience.js";
 import type { Stage, StageRepository } from "../stages/stage.repository.js";
+import type { StageCatalog } from "../stages/stage-catalog.js";
 import type { StageService } from "../stages/stage.service.js";
 import type { StaminaService } from "../stamina/stamina.service.js";
 import type { WearService } from "../wear/wear.service.js";
@@ -20,7 +21,7 @@ import type { IdleTrainingRepository, OfflineSession } from "./idle-training.rep
  * the harder stages. Both are much slower than playing, stop counting after a
  * while and keep the character away from everything else until they end.
  */
-export const IDLE_TRAINING_RULES = {
+const IDLE_TRAINING_RULES = {
   /** Ending sooner than this gives nothing. */
   minMinutes: 10,
   training: { experiencePerHour: 6, maxHours: 12 },
@@ -35,7 +36,7 @@ export const IDLE_TRAINING_RULES = {
 } as const;
 
 /** What an hour pays and how long it counts. The game counts on with these numbers. */
-export interface OfflinePace {
+interface OfflinePace {
   experiencePerHour: number;
   goldPerHour: number;
   killsPerHour: number;
@@ -72,11 +73,12 @@ export function bestRarityAt(stageLevel: number): Rarity {
   return IDLE_TRAINING_RULES.hunt.bestRarity.findLast(([from]) => from <= Math.max(1, stageLevel))![1];
 }
 
-export interface IdleTrainingDeps {
+interface IdleTrainingDeps {
   sessions: IdleTrainingRepository;
   players: PlayerService;
   runs: Pick<StageRepository, "dropRuns">;
-  stages: Pick<StageService, "assertCanEnter" | "list">;
+  stages: Pick<StageService, "assertCanEnter">;
+  catalog: Pick<StageCatalog, "find">;
   stamina: StaminaService;
   gold: GoldService;
   items: PlayerItemsService;
@@ -166,7 +168,7 @@ export class IdleTrainingService {
   /** The stage of the hunt; null while training. */
   private async stageOf(session: OfflineSession | null): Promise<Stage | null> {
     if (!session || session.stageId === null) return null;
-    return (await this.deps.stages.list()).find((s) => s.id === session.stageId) ?? null;
+    return this.deps.catalog.find(session.stageId);
   }
 
   private async describe(session: OfflineSession | null) {

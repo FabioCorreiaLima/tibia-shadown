@@ -7,8 +7,8 @@ import { AppError } from "../../shared/errors.js";
 import type { PasswordResetRepository } from "./password-reset.repository.js";
 import type { UserRepository } from "./user.repository.js";
 
-export const RESET_CODE_MINUTES = 30;
-export const RESET_MAX_ATTEMPTS = 5;
+const RESET_CODE_MINUTES = 30;
+const RESET_MAX_ATTEMPTS = 5;
 
 /** "Esqueci a senha": a 6-digit code sent by e-mail, then a new password. */
 export class PasswordResetService {

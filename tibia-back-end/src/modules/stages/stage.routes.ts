@@ -3,6 +3,7 @@ import { publicFor } from "../../shared/http/cache.js";
 import { z } from "zod";
 import { keyInAddress, ownCharacter, requireAuth } from "../../shared/http/auth.js";
 import { dangerLevel, killCount } from "../../shared/http/fields.js";
+import type { StageCatalog } from "./stage-catalog.js";
 import type { StageService } from "./stage.service.js";
 
 // Only how the run ended comes from the game. Time, score, experience and gold
@@ -16,13 +17,13 @@ const runBody = z.strictObject({
 const startBody = z.strictObject({ danger: dangerLevel });
 const reviveBody = runBody.pick({ runId: true });
 
-export async function stageRoutes(app: FastifyInstance, opts: { stages: StageService }) {
-  app.get("/stages", { preHandler: publicFor(60) }, async () => ({ items: await opts.stages.list() }));
+export async function stageRoutes(app: FastifyInstance, opts: { stages: StageService; catalog: StageCatalog }) {
+  app.get("/stages", { preHandler: publicFor(60) }, async () => ({ items: await opts.catalog.list() }));
 
-  app.get("/stages/drops", { preHandler: publicFor(300) }, async () => ({ stages: await opts.stages.drops() }));
+  app.get("/stages/drops", { preHandler: publicFor(300) }, async () => ({ stages: await opts.catalog.drops() }));
 
   app.get("/stages/:stageId/info", { preHandler: publicFor(60) }, async (request) =>
-    opts.stages.info(keyInAddress(request, "stageId")));
+    opts.catalog.info(keyInAddress(request, "stageId")));
 
   app.get("/players/:id/stages", { preHandler: requireAuth }, async (request) =>
     ({ items: await opts.stages.progress(...ownCharacter(request)) }));

@@ -46,7 +46,7 @@ function protectionOf(numbers: string, elements: string): Record<string, number>
 }
 
 /** Turns a home_item row into the item the game reads. Empty fields are left out. */
-export function toContentItem(r: ItemRow): ContentItem {
+function toContentItem(r: ItemRow): ContentItem {
   const item: ContentItem = {
     name: r.name,
     type: r.item_type,
@@ -108,7 +108,7 @@ export function toContentVocation(r: VocationRow): Omit<ContentVocation, "spells
 }
 
 /** What home_spells.effect_data holds: the rest of SpellData, under its own names. */
-export interface SpellEffectData {
+interface SpellEffectData {
   order: number;
   duration: number;
   area_radius: number;

@@ -4,7 +4,7 @@ import { usesAmmo } from "./bag.js";
 /** What the worn gear does besides its numbers; the game counts it the same way (PlayerInventory). */
 
 /** The most the gear takes off, or adds to, the damage of one element. */
-export const MAX_PROTECTION = 0.3;
+const MAX_PROTECTION = 0.3;
 
 type Worn = Record<string, string>;
 type Catalog = Record<string, ContentItem>;
