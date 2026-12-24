@@ -1,4 +1,4 @@
-import type { Queryable } from "../../database/pool.js";
+import type { Db } from "../../database/pool.js";
 import { NEW_PLAYER_DEFAULTS, STARTER_BAG_SLOTS } from "./player.defaults.js";
 import type { PlayerRepository } from "./player.repository.js";
 import type { NewPlayer, Player, PlayerProgress } from "./player.types.js";
@@ -84,7 +84,7 @@ const PROGRESS_COLUMNS: Record<keyof PlayerProgress, string> = {
 };
 
 export class PgPlayerRepository implements PlayerRepository {
-  constructor(private readonly db: Queryable) {}
+  constructor(private readonly db: Db) {}
 
   async listByAccount(accountId: number): Promise<Player[]> {
     const { rows } = await this.db.query<PlayerRow>(`${SELECT_PLAYER} where p.account_id = $1 order by p.id`, [accountId]);
@@ -97,7 +97,7 @@ export class PgPlayerRepository implements PlayerRepository {
   }
 
   async lock(playerId: number): Promise<void> {
-    await this.db.query("select 1 from home_player where id = $1 for no key update", [playerId]);
+    await this.db.lockPlayer(playerId);
   }
 
   async lockAccount(accountId: number): Promise<void> {

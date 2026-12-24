@@ -55,6 +55,7 @@ O personagem continua com o jogo fechado, some da cidade e faz uma coisa de cada
 | | Treino | Caça |
 |---|---|---|
 | Onde começa | Campo de treino | Guarda Rui, "Caçar offline" |
+| Abre no nível | 1 | 30 |
 | Tempo máximo | 12 horas | 8 horas |
 | Ganhos | 6 de experiência por hora | Experiência, ouro e itens da fase escolhida |
 

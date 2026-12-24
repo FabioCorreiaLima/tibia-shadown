@@ -76,6 +76,8 @@ Ao escrever um passo novo:
   resto (tarefa do dia, chefe do dia) roda depois, na sua própria transação.
 - A ordem das travas é sempre personagem, depois conta ou mochila; outra ordem
   faz duas mudanças esperarem uma pela outra.
+- Cada passo trava o personagem com `db.lockPlayer`; só o primeiro da transação
+  vai ao banco, então repetir não custa nada.
 - Trave o que vai contar ou somar antes de ler (`players.lock`,
   `players.lockAccount`, `guilds.lock`). As carteiras dos dois lados de uma
   venda são travadas na ordem do id. Se o Postgres ainda desfizer uma transação
@@ -126,7 +128,7 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
 | POST | /auth/resume | não | troca o código do aparelho por um login novo (`token`) |
 | POST | /auth/forget | não | esquece o aparelho (`token`), ao sair da conta |
 | GET | /auth/me | sim | dados da sessão |
-| GET | /players | sim | personagens da conta e o máximo que ela pode ter (`limit`) |
+| GET | /players | sim | personagens da conta, o máximo que ela pode ter (`limit`) e o nível que abre cada coisa (`unlocks`) |
 | POST | /players | sim | cria personagem com bolsa e equipamento vazios |
 | GET | /players/:id | sim | um personagem |
 | GET | /players/:id/roulette | sim | roletas, prêmios com chances e giros que restam hoje |
@@ -420,6 +422,8 @@ docker run --env-file .env -p 3333:3333 tibia-back-end
 | conteúdo (itens, magias, lojas) | memória do servidor; no navegador com ETag | até a versão mudar |
 | lista de fases / o que cada uma solta | memória do servidor e navegador | 1 min / 5 min |
 | baús e vocações | navegador | 5 min |
+| monstros e itens de cada fase | memória do servidor | 1 min |
+| recordes de cada fase | memória do servidor | 30 s |
 | classificação | memória do servidor | 15 s |
 | tabela de duelos | memória do servidor | 30 s, ou até o próximo duelo |
 | login conferido | memória do servidor | 30 s |

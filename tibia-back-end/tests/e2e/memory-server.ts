@@ -8,8 +8,10 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { buildTestApp } from "../helpers.js";
 import { InMemoryContentRepository } from "../../src/modules/content/content.memory-repository.js";
+import { UNLOCK_RULES } from "../../src/modules/players/unlock-rules.js";
 import { GOLD_RULES } from "../../src/modules/gold/gold.service.js";
 
+// The game's network test hunts offline and duels right after signing up.
 const port = Number(process.argv[2] ?? 3456);
 const bundled = JSON.parse(readFileSync(fileURLToPath(new URL("../../../items/data/items.json", import.meta.url)), "utf8"));
 const content = new InMemoryContentRepository({
@@ -17,7 +19,7 @@ const content = new InMemoryContentRepository({
   items: Object.entries(bundled.items ?? {}) as never,
   merchants: Object.entries(bundled.merchants ?? {}) as never,
 });
-const test = await buildTestApp({ content });
+const test = await buildTestApp({ content, startLevel: UNLOCK_RULES.offlineHunt });
 const { app } = test;
 // New characters start with gold, as createStarterRows does in the database.
 test.playerRepo.onStarterRows = (id) => test.goldRepo.grant(id, GOLD_RULES.starter, "starter", "new-character");

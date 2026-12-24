@@ -4,6 +4,7 @@ import { GOLD_RULES, type GoldService } from "../gold/gold.service.js";
 import type { Rarity } from "../inventory/item-quality.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { PlayerService } from "../players/player.service.js";
+import { assertUnlocked } from "../players/unlock-rules.js";
 import { EXPERIENCE_RULES, stageShare } from "../stages/run-experience.js";
 import type { Stage, StageRepository } from "../stages/stage.repository.js";
 import type { StageService } from "../stages/stage.service.js";
@@ -105,8 +106,11 @@ export class IdleTrainingService {
   /** Leaves to train or, with a stage, to hunt there at normal danger. */
   async start(accountId: number, playerId: number, stageId: string | null = null) {
     const { players, stages, sessions, runs, uow } = this.deps;
-    await players.getOwned(accountId, playerId);
-    if (stageId !== null) await stages.assertCanEnter(accountId, playerId, stageId);
+    const player = await players.getOwned(accountId, playerId);
+    if (stageId !== null) {
+      assertUnlocked(player, "offlineHunt");
+      await stages.assertCanEnter(accountId, playerId, stageId);
+    }
     const session: OfflineSession = { startedAt: new Date(this.now()), stageId };
     const stamina = await uow.run(async () => {
       await players.lock(playerId);

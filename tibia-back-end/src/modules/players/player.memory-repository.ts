@@ -10,6 +10,8 @@ export class InMemoryPlayerRepository implements PlayerRepository, Snapshottable
   readonly starterRowsFor: number[] = [];
   /** Accounts marked as GM, as account_type does in the database. */
   readonly gmAccounts = new Set<number>();
+  /** The level of the next characters; tests of what opens later start higher. */
+  startLevel: number = NEW_PLAYER_DEFAULTS.level;
   private nextId = 1;
 
   constructor(private readonly vocations: Map<number, string> = new Map([[1, "Knight"]])) {}
@@ -49,7 +51,7 @@ export class InMemoryPlayerRepository implements PlayerRepository, Snapshottable
       id,
       accountId: input.accountId,
       name: input.name,
-      level: d.level,
+      level: this.startLevel,
       experience: d.experience,
       vocationId: input.vocationId,
       vocationName: this.vocations.get(input.vocationId) ?? null,

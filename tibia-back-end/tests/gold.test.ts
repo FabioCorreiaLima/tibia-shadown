@@ -39,7 +39,7 @@ async function setup() {
     ],
     merchants: [["ferreira", { name: "Tália", items: ["sword_rusty"] }]],
   });
-  ({ app, gold } = await buildTestApp({ content, clock: () => now }));
+  ({ app, gold } = await buildTestApp({ startLevel: 10, content, clock: () => now }));
 }
 
 describe("gold", () => {

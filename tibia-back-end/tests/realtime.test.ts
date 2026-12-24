@@ -23,11 +23,11 @@ afterEach(async () => {
   await app?.close();
 });
 
-async function start() {
+async function start(startLevel = 1) {
   // 15:00 in Brasília, outside every timed event: the server ticks by itself and
   // would start an invasion in the middle of a test.
   now = Date.UTC(2026, 11, 18, 18, 0);
-  ({ app, guildRepo: guilds, users, players } = await buildTestApp({ clock }));
+  ({ app, guildRepo: guilds, users, players } = await buildTestApp({ startLevel, clock }));
   const address = await app.listen({ port: 0, host: "127.0.0.1" });
   base = address.replace("http", "ws");
 }
@@ -102,7 +102,7 @@ describe("online world", () => {
   });
 
   it("a refused trip leaves the character free for a duel, at the level earned in town", async () => {
-    await start();
+    await start(10);
     const a = await online("recusa1@example.com", "Lia");
     const b = await online("recusa2@example.com", "Teo");
     await b.sock.send({ t: "enter_stage", stageId: "catedral_profanada", danger: 0 });
@@ -110,9 +110,9 @@ describe("online world", () => {
     await a.sock.send({ t: "duel_invite", to: b.playerId });
     expect((await b.sock.next("duel_invited")).from).toBe(a.playerId);
 
-    await players.grantExperience(a.playerId, 5);
+    await players.grantExperience(a.playerId, 50);
     const sessions = (app.gameWorld as unknown as { sessions: Map<number, { level: number }> }).sessions;
-    expect(sessions.get(a.playerId)!.level).toBe(2);
+    expect(sessions.get(a.playerId)!.level).toBe(11);
   });
 
   it("runs a world invasion: the server checks each hit and pays the helpers when it ends", async () => {
@@ -150,7 +150,7 @@ describe("online world", () => {
   });
 
   it("runs a ranked duel: invite, answer, a fight on the server and the result for both", async () => {
-    await start();
+    await start(10);
     const a = await online("duel1@example.com", "Lia");
     const b = await online("duel2@example.com", "Teo");
     const c = await online("duel3@example.com", "Ivo");

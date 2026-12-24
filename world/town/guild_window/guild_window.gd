@@ -63,9 +63,11 @@ func show_guild_view(view: Dictionary) -> void:
 	elif view.get("pendingRequest") is Dictionary:
 		_show_pending_request(view["pendingRequest"])
 	else:
-		_guild_body.add_child(PixelUI.make_label("Você não está numa guilda. Procure uma para pedir entrada ou funde a sua.", 14, PixelUI.MUTED_TEXT, true))
+		var locked := ApiClient.locked_text(UnlocksApi.GUILD)
+		_guild_body.add_child(PixelUI.make_label("Você não está numa guilda. Procure uma para pedir entrada ou funde a sua." if locked.is_empty() else locked, 14, PixelUI.MUTED_TEXT, true))
 		_add_search()
-		_add_founding_form(rules)
+		if locked.is_empty():
+			_add_founding_form(rules)
 
 
 func _show_own_guild(view: Dictionary, rules: Dictionary) -> void:
@@ -180,9 +182,11 @@ func show_guild_results(results: VBoxContainer, items: Array) -> void:
 	for g in items:
 		var card := _guild_card(g)
 		card.add_text(PixelUI.count_text(int(g.get("members", 0)), "membro", "membros"))
+		results.add_child(card)
+		if not ApiClient.is_unlocked(UnlocksApi.GUILD):
+			continue
 		var guild_id := int(g.get("id", 0))
 		var ask := PixelUI.make_button("Pedir entrada", Vector2(150, 36), false)
 		ask.name = "GuildAsk_%d" % guild_id
 		ask.pressed.connect(_guild_action.bind(ApiClient.request_guild.bind(guild_id)))
 		card.add_action(ask)
-		results.add_child(card)

@@ -173,7 +173,7 @@ describe("arena in the online world", () => {
   async function world() {
     // Outside every timed event, so no invasion starts in the middle.
     now = Date.UTC(2026, 11, 18, 18, 0);
-    built = await buildTestApp({ clock: () => now, duelRoll: steady });
+    built = await buildTestApp({ startLevel: 10, clock: () => now, duelRoll: steady });
   }
 
   async function join(name: string, vocationId = 1) {

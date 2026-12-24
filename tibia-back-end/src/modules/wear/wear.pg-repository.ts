@@ -10,11 +10,13 @@ export class PgWearRepository implements WearRepository {
     return rows.map((r) => ({ itemKey: r.item_key, usesLeft: r.uses_left }));
   }
 
-  async set(playerId: number, itemKey: string, usesLeft: number) {
+  async save(playerId: number, items: { itemKey: string; usesLeft: number }[]) {
+    if (items.length === 0) return;
     await this.db.query(
-      `insert into home_equipmentwear (player_id, item_key, uses_left) values ($1, $2, $3)
+      `insert into home_equipmentwear (player_id, item_key, uses_left)
+       select $1, u.item_key, u.uses_left from unnest($2::text[], $3::int[]) as u(item_key, uses_left)
        on conflict (player_id, item_key) do update set uses_left = excluded.uses_left, updated_at = now()`,
-      [playerId, itemKey, usesLeft]);
+      [playerId, items.map((i) => i.itemKey), items.map((i) => i.usesLeft)]);
   }
 
   async clear(playerId: number, itemKeys: string[]) {

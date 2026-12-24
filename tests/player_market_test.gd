@@ -27,6 +27,8 @@ func _run() -> void:
 	var inventory: Node = root.get_node("/root/PlayerInventory")
 	var api: Node = root.get_node("/root/ApiClient")
 	var saved_bag: Array = inventory.bag.duplicate(true)
+	# The market opens with the level.
+	root.get_node("SaveManager").set_class_stat(inventory.vocation_id(), "level", api.unlock_level("market"))
 	inventory.bag = [{"id": "potion_health", "qty": 3}, {"id": "potion_health", "qty": 2}]
 	_check(inventory.count_of("potion_health") == 5, "counts an item over more than one stack")
 

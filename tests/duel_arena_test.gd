@@ -38,6 +38,8 @@ func _run() -> void:
 
 
 func _check_queue(net: Node) -> void:
+	# Duels open with the level.
+	root.get_node("SaveManager").set_class_stat(root.get_node("PlayerInventory").vocation_id(), "level", root.get_node("ApiClient").unlock_level("duel"))
 	current_scene.windows.duels.open_duels()
 	var button := current_scene.find_child("LookForOpponent", true, false) as Button
 	if button == null or button.text != "Procurar adversário":

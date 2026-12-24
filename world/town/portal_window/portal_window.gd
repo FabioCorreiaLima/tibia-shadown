@@ -142,7 +142,8 @@ func _go_button(available: bool, strong_enough: bool, needed_level: int) -> Butt
 func _offline_button() -> Button:
 	var btn := Button.new()
 	btn.name = "GoOffline"
-	btn.text = "Caçar offline"
+	btn.disabled = not ApiClient.is_unlocked(UnlocksApi.OFFLINE_HUNT)
+	btn.text = "Offline: nível %d" % ApiClient.unlock_level(UnlocksApi.OFFLINE_HUNT) if btn.disabled else "Caçar offline"
 	btn.custom_minimum_size = Vector2(96, 38)
 	FantasySkin.apply_button(btn, "navy", 13)
 	return btn

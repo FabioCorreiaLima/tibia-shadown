@@ -22,6 +22,8 @@ interface OpenTransaction {
   client: pg.PoolClient;
   /** False once it ended: work left running after it goes back to the pool. */
   open: boolean;
+  /** The characters it already holds until it ends. */
+  heldPlayers: Set<number>;
 }
 
 /**
@@ -48,7 +50,7 @@ export class Database implements Queryable {
     const outer = this.current.getStore();
     if (outer?.open) return work(outer.client);
     const client = await this.pool.connect();
-    const tx: OpenTransaction = { client, open: true };
+    const tx: OpenTransaction = { client, open: true, heldPlayers: new Set() };
     let broken: Error | undefined;
     const lost = (error: Error) => {
       broken = error;
@@ -69,6 +71,20 @@ export class Database implements Queryable {
       client.off("error", lost);
       client.release(broken);
     }
+  }
+
+  /**
+   * Makes other changes of this character wait until the transaction ends. Every
+   * step of a change asks for it, being always the first row locked; only the
+   * first one goes to the database.
+   */
+  async lockPlayer(playerId: number): Promise<void> {
+    const tx = this.current.getStore();
+    if (tx?.open) {
+      if (tx.heldPlayers.has(playerId)) return;
+      tx.heldPlayers.add(playerId);
+    }
+    await this.query("select 1 from home_player where id = $1 for no key update", [playerId]);
   }
 
   end(): Promise<void> {
