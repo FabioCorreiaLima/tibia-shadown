@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import websocket from "@fastify/websocket";
 import type { WebSocket } from "ws";
+import type { BanService } from "../modules/bans/ban.service.js";
 import type { IdleTrainingService } from "../modules/idle-training/idle-training.service.js";
 import type { LoyaltyService } from "../modules/loyalty/loyalty.service.js";
 import type { PlayerService } from "../modules/players/player.service.js";
@@ -17,7 +18,7 @@ import type { Connection } from "./session.js";
  * Until then nothing else is accepted, and after five seconds the server
  * hangs up. Oversized, binary, malformed or too frequent messages close it.
  */
-export async function realtimeRoutes(app: FastifyInstance, opts: { world: GameWorld; players: PlayerService; loyalty: LoyaltyService; offline: IdleTrainingService }) {
+export async function realtimeRoutes(app: FastifyInstance, opts: { world: GameWorld; bans: BanService; players: PlayerService; loyalty: LoyaltyService; offline: IdleTrainingService }) {
   const { world, players } = opts;
   const rules = world.rules;
   await app.register(websocket, { options: { maxPayload: rules.maxMessageBytes } });
@@ -27,7 +28,8 @@ export async function realtimeRoutes(app: FastifyInstance, opts: { world: GameWo
   // Counts the ones that haven't said hello yet too, so they can't pile up past the limit.
   let openSockets = 0;
 
-  app.get("/ws", { websocket: true }, (socket: WebSocket) => {
+  app.get("/ws", { websocket: true }, (socket: WebSocket, request) => {
+    const address = app.addressOf(request);
     const conn: Connection = {
       send: (m: ServerMessage) => void conn.sendText(JSON.stringify(m)),
       sendText: (text, skippable = false) => {
@@ -90,10 +92,10 @@ export async function realtimeRoutes(app: FastifyInstance, opts: { world: GameWo
         return refuse("UNAUTHORIZED", "Sign in again", 4001);
       }
       try {
-        await app.checkSession(claims);
+        await app.checkSession(claims, address);
         const player = await players.getOwned(claims.accountId, message.playerId);
         // Again, for a password changed while the character was loading.
-        await app.checkSession(claims);
+        await app.checkSession(claims, address);
         const away = await opts.offline.isAway(player.id);
         if (socket.readyState !== socket.OPEN) return;
         clearTimeout(helloTimer);
@@ -106,7 +108,7 @@ export async function realtimeRoutes(app: FastifyInstance, opts: { world: GameWo
           app.log.error(err);
           return refuse("SERVER_ERROR", "Something went wrong", 1011);
         }
-        return err.statusCode === 401 ? refuse(err.code, err.message, 4001) : refuse("FORBIDDEN", err.message, 4003);
+        return err.statusCode === 401 ? refuse(err.code, err.message, 4001) : refuse(err.statusCode === 403 ? err.code : "FORBIDDEN", err.message, 4003);
       }
       // Entering the online town counts the day for the account's loyalty.
       await opts.loyalty.markPlayed(claims.accountId).catch((err) => app.log.error(err));
@@ -124,7 +126,7 @@ export async function realtimeRoutes(app: FastifyInstance, opts: { world: GameWo
     let sessionCheck: NodeJS.Timeout | undefined;
     const keepChecking = (claims: SessionClaims) => {
       sessionCheck = setInterval(() => {
-        app.checkSession(claims).catch((err) => {
+        opts.bans.assertOpen(address).then(() => app.checkSession(claims, address)).catch((err) => {
           if (err instanceof AppError) refuse(err.code, err.message, err.statusCode === 401 ? 4001 : 4003);
           else app.log.error(err);
         });

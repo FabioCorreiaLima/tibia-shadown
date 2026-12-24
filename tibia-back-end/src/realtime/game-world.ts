@@ -156,8 +156,17 @@ export class GameWorld {
 
   /** Ends the connections of an account whose password changed. */
   signOut(accountId: number) {
+    this.kickAccount(accountId, "UNAUTHORIZED", "Sign in again", 4001);
+  }
+
+  /** Ends the connections of an account that was banned. */
+  ban(accountId: number) {
+    this.kickAccount(accountId, "BANNED", "This account was banned", 4003);
+  }
+
+  private kickAccount(accountId: number, code: string, message: string, closeCode: number) {
     for (const s of [...this.sessions.values()]) {
-      if (s.accountId === accountId) this.kick(s, "UNAUTHORIZED", "Sign in again", 4001);
+      if (s.accountId === accountId) this.kick(s, code, message, closeCode);
     }
   }
 

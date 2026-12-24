@@ -1,11 +1,11 @@
 extends SceneTree
-## The feedback window: opens from the character screen and from the options,
+## The feedback window: opens from the options (the town's menu is in ui_navigation_test),
 ## only sends a message of the right size and keeps the text when it fails.
 ##
 ## Run: godot --headless --path . --audio-driver Dummy --script res://tests/feedback_test.gd
 ## Prints "FEEDBACK_TEST_PASSED" and exits 0 on success.
 
-const SCREENS := ["res://ui/scenes/profile_screen.tscn", "res://ui/scenes/options_menu.tscn"]
+const SCREENS := ["res://ui/scenes/options_menu.tscn"]
 
 var _failures: Array[String] = []
 

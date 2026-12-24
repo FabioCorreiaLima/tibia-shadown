@@ -20,7 +20,9 @@ declare module "@fastify/jwt" {
 declare module "fastify" {
   interface FastifyInstance {
     /** Throws unless the session a valid token names still stands (AuthService.assertSession). */
-    checkSession(claims: SessionClaims): Promise<void>;
+    checkSession(claims: SessionClaims, address: string): Promise<void>;
+    /** The network a request came from (clientAddress). */
+    addressOf(request: FastifyRequest): string;
   }
 }
 
@@ -31,7 +33,7 @@ export async function requireAuth(request: FastifyRequest, _reply: FastifyReply)
   } catch {
     throw new UnauthorizedError("Missing or invalid token");
   }
-  await request.server.checkSession(request.user);
+  await request.server.checkSession(request.user, request.server.addressOf(request));
 }
 
 /** The signed-in account and the character of a /players/:id route; the service checks that one owns the other. */

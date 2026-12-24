@@ -7,8 +7,8 @@ export class AppError extends Error {
 }
 
 export class NotFoundError extends AppError {
-  constructor(what: string) {
-    super(`${what} not found`, 404, "NOT_FOUND");
+  constructor(what: string, code = "NOT_FOUND") {
+    super(`${what} not found`, 404, code);
   }
 }
 
@@ -25,8 +25,8 @@ export class UnauthorizedError extends AppError {
 }
 
 export class ForbiddenError extends AppError {
-  constructor(message = "Not allowed") {
-    super(message, 403, "FORBIDDEN");
+  constructor(message = "Not allowed", code = "FORBIDDEN") {
+    super(message, 403, code);
   }
 }
 

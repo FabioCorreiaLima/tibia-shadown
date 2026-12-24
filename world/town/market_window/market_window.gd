@@ -6,9 +6,11 @@ extends TownWindow
 const TABS := [["buy", "Comprar"], ["sell", "Vender"], ["mine", "Minhas ofertas"]]
 
 var _tabs: HFlowContainer
-## The search field, only for the offers of the others.
-var _search: Control
-var _body: VBoxContainer
+## Only for the offers of the others.
+var _filter: ItemFilter
+var _body: Container
+## The offers of the item picked, under the grid.
+var _detail: Container
 var _status: Label
 var _gold_label: Label
 var _gems_label: Label
@@ -34,9 +36,15 @@ func open_market(view: String = "buy") -> void:
 	_status = PixelUI.make_label("", 14, PixelUI.LIGHT_TEXT, true)
 	_status.name = "MarketStatus"
 	body.add_child(_status)
-	_search = PixelUI.make_search("Market", "Nome do item", func(_text: String) -> void: show_view("buy"))
-	body.add_child(_search)
-	_body = _add_list(body, "MarketList")
+	_filter = ItemFilter.new(ItemDatabase.all_ids())
+	_filter.changed.connect(show_view.bind("buy"))
+	body.add_child(_filter)
+	var list := TouchScroll.new(8)
+	list.content.name = "MarketList"
+	_body = list.content
+	var layout := ListAndDetail.new(list)
+	_detail = layout.detail
+	body.add_child(layout)
 	_busy = false
 	show_view(view)
 
@@ -46,7 +54,7 @@ func show_view(view: String, message: String = "") -> void:
 	if not _start_view(message):
 		return
 	PixelUI.mark_tab(_tabs, view)
-	_search.visible = view == "buy"
+	_filter.visible = view == "buy"
 	match view:
 		"buy":
 			_show_offers()
@@ -63,6 +71,7 @@ func _start_view(message: String = "") -> bool:
 	if not is_instance_valid(_body):
 		return false
 	PixelUI.clear(_body)
+	PixelUI.clear(_detail)
 	_say(message)
 	return true
 
@@ -121,12 +130,20 @@ func _note_if_locked() -> bool:
 	return true
 
 
-func _add_card(card: IconCard, button_text: String, button_name: String, action: Callable) -> void:
+func _add_grid() -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	_body.add_child(grid)
+	return grid
+
+
+func _add_button(card: IconCard, button_text: String, button_name: String, action: Callable) -> void:
 	var button := PixelUI.make_button(button_text, Vector2.ZERO, true)
 	button.name = button_name
 	button.pressed.connect(action)
 	card.add_action(button)
-	_body.add_child(card)
 
 
 ## The item of an offer and its price.
@@ -136,9 +153,9 @@ func _offer_card(listing: Dictionary, note: String) -> IconCard:
 		card.add_text(note)
 	var price := int(listing.get("price", 0))
 	if str(listing.get("currency", "gold")) == "gems":
-		card.add_price("gem", price, ApiClient.gems)
+		card.add_price_detail("gem", price, ApiClient.gems)
 	else:
-		card.add_price("gold", price, PlayerInventory.gold())
+		card.add_price_detail("gold", price, PlayerInventory.gold())
 	return card
 
 
@@ -148,21 +165,50 @@ func _fits_in_bag(listing: Dictionary) -> bool:
 
 # ---------------------------------------------------------------- buy
 func _show_offers() -> void:
-	var field: LineEdit = _search.get_node("MarketSearch")
-	var search := field.text
-	var data: Dictionary = await _fetch(ApiClient.market_offers.bind(search))
+	var data: Dictionary = await _fetch(ApiClient.market_offers.bind(_filter.search(), _filter.type(), _filter.vocation()))
 	if data.is_empty():
 		return
-	var offers: Array = data.get("items", []).filter(_can_buy)
+	_list_offers(data.get("items", []).filter(_can_buy))
+
+
+func _list_offers(offers: Array) -> void:
 	if offers.is_empty():
-		_add_note("Nenhuma oferta de outros jogadores agora.")
-	var locked := _note_if_locked()
+		_add_note("Nenhuma oferta assim agora. Aqui só aparece o que outros jogadores puseram à venda; os itens do jogo estão em \"Ver mercadorias\", com o Mercador Bruno.")
+	_note_if_locked()
+	var by_item := {}
 	for listing: Dictionary in offers:
+		(by_item.get_or_add(str(listing["itemKey"]), []) as Array).append(listing)
+	var grid := _add_grid()
+	for key: String in by_item:
+		grid.add_child(_offers_tile(key, by_item[key], grid))
+
+
+## An item on sale, with how many offers it has; touching it shows them below.
+func _offers_tile(key: String, offers: Array, grid: GridContainer) -> TapCard:
+	var tile: Array[TapCard] = []
+	tile.append(ItemCard.tile(key, 1, ItemCard.text_line(PixelUI.count_text(offers.size(), "oferta", "ofertas")), false, func() -> void:
+		for other in grid.get_children():
+			ItemCard.mark(other, other == tile[0])
+		_show_offers_of(offers)))
+	tile[0].name = "MarketItem_%s" % key
+	return tile[0]
+
+
+## The cheapest first, the ones in gold before the ones in gems.
+func _show_offers_of(offers: Array) -> void:
+	PixelUI.clear(_detail)
+	var locked := not ApiClient.locked_text(UnlocksApi.MARKET).is_empty()
+	var sorted := offers.duplicate()
+	sorted.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _price_place(a) < _price_place(b))
+	for listing: Dictionary in sorted:
 		var card := _offer_card(listing, "Vende: %s" % listing.get("sellerName", ""))
-		if locked:
-			_body.add_child(card)
-		else:
-			_add_card(card, "Comprar", "MarketBuy_%d" % int(listing.get("id", 0)), _buy.bind(listing))
+		if not locked:
+			_add_button(card, "Comprar", "MarketBuy_%d" % int(listing.get("id", 0)), _buy.bind(listing))
+		_detail.add_child(card)
+
+
+static func _price_place(listing: Dictionary) -> Array:
+	return [str(listing.get("currency", "gold")) == "gems", float(listing.get("price", 0)) / maxi(int(listing.get("quantity", 1)), 1)]
 
 
 ## Someone else's offer, of an item this version of the game knows.
@@ -186,11 +232,7 @@ func _show_bag() -> void:
 	var pieces := _pieces_for_sale()
 	if pieces.is_empty():
 		_add_note("Nada para vender na mochila. Itens travados não aparecem aqui.")
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 6)
-	grid.add_theme_constant_override("v_separation", 6)
-	_body.add_child(grid)
+	var grid := _add_grid()
 	for piece in pieces:
 		grid.add_child(_bag_tile(piece))
 
@@ -216,21 +258,8 @@ static func _pieces_for_sale() -> Array[Dictionary]:
 ## An item of the bag; touching it goes on to the sale, which shows its information.
 func _bag_tile(piece: Dictionary) -> TapCard:
 	var key := str(piece["id"])
-	var quality: Dictionary = ItemDatabase.quality_of(piece)
-	var tile := TapCard.new()
+	var tile := ItemCard.tile(key, int(piece["qty"]), ItemCard.text_line(ItemDatabase.type_name(key)), false, _show_sell_form.bind(piece), ItemDatabase.quality_of(piece))
 	tile.name = "MarketSellItem_%s" % key
-	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tile.add_theme_stylebox_override("panel", FantasySkin.card_style())
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	tile.add_child(row)
-	row.add_child(IconCard.item_slot(key, int(piece["qty"]), 48.0, quality))
-	var title := PixelUI.make_label(_item_name(key), 16, ItemDatabase.rarity_color(ItemDatabase.rarity_of(quality)), false)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(title)
-	TapCard.let_taps_through(tile)
-	tile.tapped.connect(_show_sell_form.bind(piece))
 	return tile
 
 
@@ -290,7 +319,9 @@ func _show_own_offers() -> void:
 	if listings.is_empty():
 		_add_note("Você não tem ofertas no mercado.")
 	for listing: Dictionary in listings:
-		_add_card(_offer_card(listing, "O prazo venceu" if bool(listing.get("expired", false)) else "À venda"), "Retirar", "MarketCancel_%d" % int(listing.get("id", 0)), _take_back.bind(listing))
+		var card := _offer_card(listing, "O prazo venceu" if bool(listing.get("expired", false)) else "À venda")
+		_add_button(card, "Retirar", "MarketCancel_%d" % int(listing.get("id", 0)), _take_back.bind(listing))
+		_body.add_child(card)
 
 
 func _take_back(listing: Dictionary) -> void:

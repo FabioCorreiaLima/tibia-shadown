@@ -20,6 +20,7 @@ export class InMemoryMarketRepository implements MarketRepository, Snapshottable
     let items = [...this.listings.values()].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || b.id - a.id);
     if (filter.itemId) items = items.filter((l) => l.item.id === filter.itemId);
     if (filter.search) items = items.filter((l) => l.item.name.toLowerCase().includes(filter.search!.toLowerCase()));
+    if (filter.itemKeys) items = items.filter((l) => filter.itemKeys!.includes(l.itemKey ?? ""));
     if (filter.since) items = items.filter((l) => l.createdAt >= filter.since!);
     const start = (filter.page - 1) * filter.pageSize;
     return { items: items.slice(start, start + filter.pageSize), page: filter.page, pageSize: filter.pageSize, total: items.length };

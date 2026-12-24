@@ -6,6 +6,8 @@ import type { UserRepository } from "./user.repository.js";
 /** In-memory version for tests and for running without a database. */
 export class InMemoryUserRepository implements UserRepository, Snapshottable {
   readonly users: UserRecord[] = [];
+  /** The networks closed with a ban, by user. */
+  readonly closedAddresses = new Map<number, { address: string | null; until: Date | null }>();
   private nextUserId = 1;
   private nextAccountId = 1;
 
@@ -23,7 +25,7 @@ export class InMemoryUserRepository implements UserRepository, Snapshottable {
 
   async createUser(user: NewUser): Promise<number> {
     const id = this.nextUserId++;
-    this.users.push({ id, ...user, isActive: true, banUntil: null, banReason: null, accountId: null });
+    this.users.push({ id, ...user, isActive: true, banUntil: null, banReason: null, accountId: null, isGm: false, lastAddress: null });
     return id;
   }
 
@@ -32,6 +34,11 @@ export class InMemoryUserRepository implements UserRepository, Snapshottable {
     if (!user) throw new Error(`user ${userId} missing`);
     user.accountId = this.nextAccountId++;
     return user.accountId;
+  }
+
+  async setLastAddress(userId: number, address: string): Promise<void> {
+    const user = this.users.find((u) => u.id === userId);
+    if (user) user.lastAddress = address;
   }
 
   async touchLastLogin(): Promise<void> {}

@@ -447,6 +447,10 @@ Botões, textos, painéis, abas e busca saem de `ui/scripts/pixel_ui.gd`, e os �
 |---|---|
 | `ModalShell` | Janela inteira pronta: fundo, moldura, título, corpo e Voltar, dentro da área segura do celular. |
 | `ModalBackdrop` | Fundo escuro; Esc ou Voltar do Android fecha só a janela de cima. |
+| `ItemFilter` | A busca e as listas de tipo e classe das lojas, do catálogo e do mercado: `accepts(id)` e o sinal `changed`. |
+| `ItemStats` | Os atributos de um item, dois por linha: `add(nome, valor, cor)`. |
+| `PagedList` | Grade longa de itens (`ItemCard.tile`), uma página por vez: `fill(entries, build, empty_text, from_start)`. |
+| `ItemSources` | Onde cada item é vendido ou cai: `ItemSources.text(id)`. |
 | `TouchScroll` | Lista que rola com o dedo mesmo por cima dos botões. |
 | `ListAndDetail` | Lista com o cartão do que foi escolhido: embaixo em pé, ao lado deitado. |
 | `TapCard` | Cartão clicável por toque, mouse e teclado. |
@@ -455,7 +459,9 @@ Botões, textos, painéis, abas e busca saem de `ui/scripts/pixel_ui.gd`, e os �
 | `UpdateNotice` | Botão "Versão nova! Toque para atualizar", só na cidade e no login. A página do site descobre a versão (`tools/web/cache_bust.py`); o aplicativo de Android compara o número dele com o do último publicado. |
 | `InstallButton` | Botão "Instalar no celular", só no login do site e só quando o celular aceita (`tools/web/shell.html`, `window.gameInstall`). O nome e os ícones da tela inicial ficam em `tools/app/web/`. |
 | `TownDataToggle` | A setinha da cidade: recolhe os dados do topo e o chat, e guarda a escolha no aparelho (`GameSettings`). |
-| `FeedbackWindow` | "Enviar feedback", no Personagem e nas Opções: `FeedbackWindow.open(self)`. Vai para `home_feedback`. |
+| `FeedbackWindow` | "Enviar feedback", no Menu da cidade e nas Opções: `FeedbackWindow.open(self)`. Vai para `home_feedback`. |
+| `MenuWindow` | O Menu da cidade: mochila, personagem, talentos, opções, feedback, trocar personagem e, para GM, banimentos. Um item novo é uma linha em `_entries()`. |
+| `BansWindow` | Banimentos por conta e por IP, na cidade, só para GM: `windows.bans.open_bans()`. |
 | `ConfirmDialog` | Pergunta antes do que não tem volta (largar item, sair da guilda). |
 
 ### Balanceamento de magias

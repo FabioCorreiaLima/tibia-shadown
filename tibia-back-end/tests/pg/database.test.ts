@@ -115,6 +115,27 @@ describe.skipIf(!SERVER)("with a real database", () => {
     expect(await new PgFeedbackRepository(db).countSince(p.id, new Date(Date.now() - 60_000))).toBe(1);
   });
 
+  it("bans an account with its network and lets it back", async () => {
+    const [gm, p] = [await newPlayer(), await newPlayer()];
+    await db.query("update home_account set account_type = 4 where id = (select account_id from home_player where id = $1)", [gm.id]);
+    await call(p.token, "GET", "/players");
+    const { rows: [target] } = await db.query(
+      "select u.id, p.name, u.last_address from home_customuser u join home_account a on a.user_id = u.id join home_player p on p.account_id = a.id where p.id = $1", [p.id]);
+    expect(target.last_address).toBe("127.0.0.1");
+    // Everyone in these tests comes from the same address: another one for the player.
+    await db.query("update home_customuser set last_address = '9.9.9.9' where id = $1", [target.id]);
+    const order = { character: String(target.name).toUpperCase(), days: 90, reason: "Trapaça", closeAddress: true };
+    expect((await call(gm.token, "POST", "/gm/bans", order)).status).toBe(201);
+    expect((await call(p.token, "GET", "/players")).body.error).toBe("BANNED");
+    expect(await services.bans.assertOpen("9.9.9.9").catch((err) => err.code)).toBe("ADDRESS_BANNED");
+    const { items } = (await call(gm.token, "GET", "/gm/bans")).body;
+    expect(items).toMatchObject([{ userId: target.id, characters: [target.name], reason: "Trapaça" }]);
+    expect(Date.parse(items[0].addressUntil)).toBeLessThan(Date.parse(items[0].until));
+    expect((await call(gm.token, "DELETE", `/gm/bans/${target.id}`)).status).toBe(200);
+    expect((await call(p.token, "GET", "/players")).status).toBe(200);
+    await services.bans.assertOpen("9.9.9.9");
+  });
+
   it("has a source for every item: a shop, a monster or a boss", async () => {
     const p = await newPlayer();
     const { items, merchants } = (await call(p.token, "GET", "/content")).body;
@@ -211,6 +232,11 @@ describe.skipIf(!SERVER)("with a real database", () => {
     const sale = (await call(p.token, "POST", url("market"), { item: "espada_basica", quantity: 1, price: 10, currency: "gold", index: off.length - 1 })).body;
     expect(sale.listing.quality).toEqual(raised.quality);
     const listed = (await call(p.token, "GET", "/market?search=Espada")).body.items.find((l: { id: number }) => l.id === sale.listing.id);
+    // The same offer by kind and vocation, counted too; and not among the wands.
+    const swords = (await call(p.token, "GET", "/market?type=sword&vocation=knight")).body;
+    expect(swords.items.map((l: { id: number }) => l.id)).toContain(sale.listing.id);
+    expect(swords.total).toBe(swords.items.length);
+    expect((await call(p.token, "GET", "/market?type=wand")).body.items).toEqual([]);
     expect(listed.quality).toEqual(raised.quality);
     const back = (await call(p.token, "POST", url(`market/${sale.listing.id}/cancel`))).body.items.bag;
     expect(back.at(-1).quality).toEqual(raised.quality);

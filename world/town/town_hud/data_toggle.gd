@@ -12,7 +12,7 @@ var _parts: Array[Control]
 func _init(parts: Array[Control]) -> void:
 	name = "DataToggle"
 	_parts = parts
-	custom_minimum_size = Vector2(32, 40)
+	custom_minimum_size = Vector2(36, 44)
 	FantasySkin.apply_button(self, "navy", 15)
 	pressed.connect(_toggle)
 

@@ -1,10 +1,11 @@
 import type { Queryable } from "../../database/pool.js";
+import { GM_ACCOUNT_TYPE } from "../players/gm.js";
 import type { NewUser, UserRecord } from "./auth.types.js";
 import type { UserRepository } from "./user.repository.js";
 
 const SELECT_USER = `
   select u.id, u.email, u.password, u.first_name, u.is_active, u.ban_until, u.ban_reason,
-         a.id as account_id
+         u.last_address, a.id as account_id, a.account_type
     from home_customuser u
     left join home_account a on a.user_id = u.id`;
 
@@ -17,6 +18,8 @@ interface UserRow {
   ban_until: Date | null;
   ban_reason: string | null;
   account_id: number | null;
+  account_type: number | null;
+  last_address: string | null;
 }
 
 function toRecord(row: UserRow): UserRecord {
@@ -29,6 +32,8 @@ function toRecord(row: UserRow): UserRecord {
     banUntil: row.ban_until,
     banReason: row.ban_reason,
     accountId: row.account_id,
+    isGm: row.account_type === GM_ACCOUNT_TYPE,
+    lastAddress: row.last_address,
   };
 }
 
@@ -69,6 +74,10 @@ export class PgUserRepository implements UserRepository {
       [userId],
     );
     return rows[0]!.id;
+  }
+
+  async setLastAddress(userId: number, address: string): Promise<void> {
+    await this.db.query(`update home_customuser set last_address = $2 where id = $1`, [userId, address]);
   }
 
   async touchLastLogin(userId: number): Promise<void> {

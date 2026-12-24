@@ -6,6 +6,7 @@ export interface UserRepository {
   findById(id: number): Promise<UserRecord | null>;
   createUser(user: NewUser): Promise<number>;
   createAccount(userId: number): Promise<number>;
+  setLastAddress(userId: number, address: string): Promise<void>;
   touchLastLogin(userId: number): Promise<void>;
   updatePassword(userId: number, passwordHash: string): Promise<void>;
 }

@@ -8,6 +8,9 @@ export interface UserRecord {
   banUntil: Date | null;
   banReason: string | null;
   accountId: number | null;
+  isGm: boolean;
+  /** The network the account last played from (networkOf). */
+  lastAddress: string | null;
 }
 
 export interface NewUser {

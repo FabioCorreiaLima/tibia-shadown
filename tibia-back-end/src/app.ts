@@ -1,4 +1,4 @@
-import Fastify, { type FastifyInstance } from "fastify";
+import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import cors from "@fastify/cors";
 import jwt from "@fastify/jwt";
 import helmet from "@fastify/helmet";
@@ -12,6 +12,7 @@ import { neverStoreByDefault } from "./shared/http/cache.js";
 import { errorHandler, unknownAddress } from "./shared/http/error-handler.js";
 import { healthRoutes } from "./modules/health/health.routes.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
+import { banRoutes } from "./modules/bans/ban.routes.js";
 import { playerRoutes } from "./modules/players/player.routes.js";
 import { gameStateRoutes } from "./modules/game-state/game-state.routes.js";
 import { stageRoutes } from "./modules/stages/stage.routes.js";
@@ -77,20 +78,27 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
     // Without it the browser asks permission again before almost every request.
     maxAge: 7200,
   });
+  const addressOf = (request: FastifyRequest) => clientAddress(request, Boolean(env.TRUST_PROXY));
   // Every route: at most 300 requests a minute per address. Login and sign-up
   // set a much lower limit of their own to slow down password guessing.
   await app.register(rateLimit, { global: true, max: env.NODE_ENV === "test" ? 10_000 : 300, timeWindow: "1 minute",
-    keyGenerator: (request) => clientAddress(request, Boolean(env.TRUST_PROXY)) });
+    keyGenerator: addressOf });
+  app.decorate("addressOf", addressOf);
+  // The health check comes from the host all the time and must not wake the database.
+  app.addHook("onRequest", async (request) => {
+    if (!request.url.startsWith("/health")) await s.bans.assertOpen(addressOf(request));
+  });
   await app.register(jwt, { secret: env.JWT_SECRET, sign: { expiresIn: "24h", algorithm: "HS256" }, verify: { algorithms: ["HS256"] } });
   neverStoreByDefault(app);
   app.setErrorHandler(errorHandler);
   app.setNotFoundHandler(unknownAddress);
-  app.decorate("checkSession", (claims: SessionClaims) => s.auth.assertSession(claims));
+  app.decorate("checkSession", (claims: SessionClaims, address: string) => s.auth.assertSession(claims, address));
 
   await app.register(healthRoutes, { db });
   await app.register(authRoutes, {
     auth: s.auth, attemptsPer15Min: env.AUTH_RATE_LIMIT, players: s.players, vocations: s.vocations, world: s.world, resets: s.resets, remembered: s.remembered,
   });
+  await app.register(banRoutes, { bans: s.bans });
   await app.register(playerRoutes, { players: s.players });
   await app.register(gameStateRoutes, { gameState: s.gameState });
   await app.register(stageRoutes, { stages: s.stages });
@@ -124,7 +132,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   // The online world lives in the same process, behind the same login.
   const world = createWorld(s, app.log, clock);
   app.decorate("gameWorld", world);
-  await app.register(realtimeRoutes, { world, players: s.players, loyalty: s.loyalty, offline: s.idleTraining });
+  await app.register(realtimeRoutes, { world, bans: s.bans, players: s.players, loyalty: s.loyalty, offline: s.idleTraining });
   app.addHook("onReady", async () => world.start());
   app.addHook("preClose", () => world.stop());
   return app;

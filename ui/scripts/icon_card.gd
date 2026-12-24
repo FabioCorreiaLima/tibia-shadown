@@ -169,7 +169,18 @@ func add_side(control: Control) -> void:
 
 ## A price at the foot, in red when the character has less than it.
 func add_price(icon: String, amount: int, has: int) -> void:
-	add_foot(PixelUI.make_pill(icon, PixelUI.make_label(str(amount), 16, PixelUI.GOLD if has >= amount else BAD, false)))
+	add_foot(_price_pill(icon, amount, has))
+
+
+## The same price under the title, for a card without a foot.
+func add_price_detail(icon: String, amount: int, has: int) -> void:
+	var pill := _price_pill(icon, amount, has)
+	pill.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	add_detail(pill)
+
+
+static func _price_pill(icon: String, amount: int, has: int) -> PanelContainer:
+	return PixelUI.make_pill(icon, PixelUI.make_label(str(amount), 16, PixelUI.GOLD if has >= amount else BAD, false))
 
 
 ## Something at the foot, from the left.

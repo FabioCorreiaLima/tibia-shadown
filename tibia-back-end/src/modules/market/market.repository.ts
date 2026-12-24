@@ -32,6 +32,8 @@ export interface MarketListing {
 export interface MarketFilter extends Pagination {
   itemId?: number;
   search?: string;
+  /** Only offers of these items. */
+  itemKeys?: string[];
   /** Only offers made at or after this moment. */
   since?: Date;
 }

@@ -38,6 +38,19 @@ async function setup() {
 }
 
 describe("player market", () => {
+  it("finds offers by the kind of item and by the vocation that wears it", async () => {
+    const { seller } = await setup();
+    itemsRepo.byPlayer.set(seller.id, { slots: 20, bag: [{ id: "sword_rusty", qty: 1 }, { id: "potion_health", qty: 1 }], equipment: {}, ammo: 0 });
+    for (const [key, price] of [["sword_rusty", 5], ["potion_health", 6]] as const)
+      await app.inject({ method: "POST", url: seller.base, headers: auth(seller.token), payload: { item: key, quantity: 1, price } });
+    const found = async (query: string) =>
+      (await app.inject({ method: "GET", url: `/market?${query}` })).json().items.map((l: { itemKey: string }) => l.itemKey);
+    expect(await found("type=potion")).toEqual(["potion_health"]);
+    // Nothing to wear in a potion; the sword is for every vocation.
+    expect(await found("vocation=druid")).toEqual(["sword_rusty"]);
+    expect(await found("type=wand")).toEqual([]);
+  });
+
   it("sells a whole offer for gems, pays the seller minus the fee and logs nothing twice", async () => {
     const { seller, buyer } = await setup();
     const sold = await app.inject({ method: "POST", url: seller.base, headers: auth(seller.token), payload: { item: "potion_health", quantity: 5, price: 20 } });

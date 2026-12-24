@@ -416,6 +416,7 @@ var market_rules := {"maxListings": 10, "minPrice": 2, "maxPrice": 1000000, "max
 var _guild_api := GuildApi.new(self)
 var _ranking_api := RankingApi.new(self)
 var _feedback_api := FeedbackApi.new(self)
+var _bans_api := BansApi.new(self)
 var _market_api := MarketApi.new(self)
 
 
@@ -461,6 +462,19 @@ func send_feedback(kind: String, message: String) -> Dictionary:
 	return await _feedback_api.send_feedback(kind, message)
 
 
+## Who is banned, for a GM: {items: [{userId, characters, until, reason, addressUntil}]}.
+func bans() -> Dictionary:
+	return await _bans_api.bans()
+
+
+func ban(character: String, days: int, reason: String, close_address: bool) -> Dictionary:
+	return await _bans_api.ban(character, days, reason, close_address)
+
+
+func lift_ban(user_id: int) -> Dictionary:
+	return await _bans_api.lift_ban(user_id)
+
+
 ## The account's loyalty: days played, level, title and stage experience bonus.
 func loyalty() -> Dictionary:
 	return await _ranking_api.loyalty()
@@ -482,8 +496,8 @@ func my_ranking() -> Dictionary:
 
 
 ## Offers on sale by everyone, newest first.
-func market_offers(search: String = "") -> Dictionary:
-	return await _market_api.market_offers(search)
+func market_offers(search: String = "", type: String = "", vocation: String = "") -> Dictionary:
+	return await _market_api.market_offers(search, type, vocation)
 
 
 ## The active character's own offers, including the ones that are no longer on sale.

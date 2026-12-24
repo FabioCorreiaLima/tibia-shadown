@@ -52,13 +52,17 @@ export class PgMarketRepository implements MarketRepository {
       params.push(containing(filter.search));
       where.push(`i.name ilike $${params.length}`);
     }
+    if (filter.itemKeys) {
+      params.push(filter.itemKeys);
+      where.push(`i.game_key = any($${params.length})`);
+    }
     if (filter.since) {
       params.push(filter.since);
       where.push(`m.created_at >= $${params.length}`);
     }
     const clause = where.length ? `where ${where.join(" and ")}` : "";
-    // The seller is not needed to count, and the item only when its name is searched.
-    const counted = filter.search ? "from home_marketitem m join home_item i on i.id = m.item_id" : "from home_marketitem m";
+    // The seller is not needed to count, and the item only when something of it is searched.
+    const counted = filter.search || filter.itemKeys ? "from home_marketitem m join home_item i on i.id = m.item_id" : "from home_marketitem m";
     const total = await this.db.query<{ n: number }>(`select count(*)::int as n ${counted} ${clause}`, params);
     params.push(filter.pageSize, offsetOf(filter));
     const { rows } = await this.db.query<ListingRow>(

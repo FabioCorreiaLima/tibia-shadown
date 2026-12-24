@@ -1,15 +1,13 @@
 class_name TownHud
 extends CanvasLayer
-## HUD da cidade: o painel do topo (TownTopPanel), os botões de
-## mochila/personagem/talentos/chat, o chat, falar e o treino ou a caça offline.
+## HUD da cidade: o painel do topo (TownTopPanel), os botões do menu e do chat,
+## as últimas mensagens, falar e o treino ou a caça offline.
 
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 
 signal talk_pressed
 signal idle_pressed
-signal inventory_pressed
-signal profile_pressed
-signal talents_pressed
+signal menu_pressed
 signal chat_pressed
 ## Hora de pedir de novo os eventos ao servidor.
 signal events_refresh_due
@@ -86,28 +84,20 @@ func _build_raid_banner() -> Label:
 	return banner
 
 
+## Everything about the character is behind "Menu"; the chat keeps a tap of its own.
 func _build_menu_buttons() -> HBoxContainer:
 	var buttons := HBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 3)
-	for entry in [
-		["Mochila", "BagButton", inventory_pressed, "gold", "bag"],
-		["Personagem", "CharacterButton", profile_pressed, "red", "person"],
-		["Talentos", "TalentsButton", talents_pressed, "green", "talent"],
-		["Chat", "ChatButton", chat_pressed, "navy", "chat"],
-	]:
-		var btn := Button.new()
-		btn.text = entry[0]
-		btn.name = entry[1]
-		btn.custom_minimum_size = Vector2(0, 40)
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		FantasySkin.apply_button(btn, entry[3], 14)
-		btn.icon = load("res://ui/art/icons/bar_%s.png" % entry[4])
-		btn.add_theme_constant_override("icon_max_width", 14)
-		btn.add_theme_constant_override("h_separation", 3)
-		var signal_to_emit: Signal = entry[2]
-		btn.pressed.connect(signal_to_emit.emit)
-		buttons.add_child(btn)
-
+	buttons.add_theme_constant_override("separation", 6)
+	buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for entry: Array in [["Menu", "MenuButton", menu_pressed, "red", "menu"], ["Chat", "ChatButton", chat_pressed, "navy", "chat"]]:
+		var button := PixelUI.make_button(entry[0], Vector2(112, 44))
+		button.name = entry[1]
+		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		FantasySkin.apply_button(button, entry[3], 16)
+		button.icon = load("res://ui/art/icons/bar_%s.png" % entry[4])
+		button.add_theme_constant_override("icon_max_width", 18)
+		button.pressed.connect((entry[2] as Signal).emit)
+		buttons.add_child(button)
 	return buttons
 
 

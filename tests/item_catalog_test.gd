@@ -8,6 +8,8 @@ const DROPS := {"stages": [
 	{"stageId": "dark_forest", "monsters": [{"name": "Esqueleto", "items": ["faca"]}, {"name": "Orc", "items": ["faca"]}], "boss": ["espada_cristalina"]},
 ]}
 
+const PAGE := 40
+
 var _failures: Array[String] = []
 
 
@@ -24,31 +26,64 @@ func _run() -> void:
 	var catalog: RefCounted = current_scene.windows.items
 	catalog.open_catalog()
 	await process_frame
+	var list: Container = catalog._list.tiles
 	_check(catalog._count.text == "%d itens" % ItemDatabase.all_ids().size(), "every item is counted: %s" % catalog._count.text)
-	_check(catalog._list.get_child_count() == catalog.PAGE + 1, "one page and the button for more")
-	(catalog._list.get_child(-1) as Button).pressed.emit()
-	_check(catalog._list.get_child_count() == catalog.PAGE * 2 + 1, "the button brings another page")
+	_check(list.get_child_count() == PAGE, "one page and the button for more")
+	(catalog._list.find_child("ShowMore", true, false) as Button).pressed.emit()
+	_check(list.get_child_count() == PAGE * 2, "the button brings another page")
 
-	catalog.read_drops(DROPS)
-	_check(catalog.sources_text("faca").contains("Loja: Ferreiro, por 25 de ouro.\nFloresta Sombria: Esqueleto, Orc."), "shops and monsters: %s" % catalog.sources_text("faca"))
-	_check(catalog.sources_text("espada_cristalina") == "Onde conseguir:\nChefe de Floresta Sombria.", "the boss: %s" % catalog.sources_text("espada_cristalina"))
+	var sources: GDScript = load("res://items/item_sources.gd")
+	sources.apply(DROPS)
+	_check(sources.text("faca").contains("Loja: Ferreiro, por 25 de ouro.\nFloresta Sombria: Esqueleto, Orc."), "shops and monsters: %s" % sources.text("faca"))
+	_check(sources.text("espada_cristalina") == "Onde conseguir:\nChefe de Floresta Sombria.", "the boss: %s" % sources.text("espada_cristalina"))
 
-	catalog._set_search("CRISTALINA")
-	var card := catalog._list.get_node("Item_espada_cristalina") as Control
+	catalog._filter.choose("", "", "CRISTALINA")
+	var card := list.get_node("Item_espada_cristalina") as Control
 	_check(card != null, "found by name, in any case")
 	if card != null:
 		card.emit_signal("tapped")
-		_check(catalog._list.has_node("ItemInfo"), "a tap opens the item")
+		_check(catalog._detail.has_node("ItemInfo"), "a tap opens the item")
 		card.emit_signal("tapped")
-		_check(not catalog._list.has_node("ItemInfo"), "another tap closes it")
-	catalog._set_category("material")
-	catalog._set_search("")
-	_check(catalog._list.get_child_count() == 35, "the 29 materials and the 6 keys")
+		_check(not catalog._detail.has_node("ItemInfo"), "another tap closes it")
+	catalog._filter.choose("key")
+	_check(list.get_child_count() == 6, "the 6 keys")
+	catalog._filter.choose("sword", "druid")
+	_check(catalog._count.text == "0 itens", "no sword for a druid: %s" % catalog._count.text)
+	await _check_market()
 	for failure in _failures:
 		printerr("ITEM_CATALOG_TEST_FAILED: ", failure)
 	if _failures.is_empty():
 		print("ITEM_CATALOG_TEST_PASSED")
 	quit(0 if _failures.is_empty() else 1)
+
+
+## The market shows the whole game: what is sold with its price, the rest with
+## where it drops. The other shops show only what they sell.
+func _check_market() -> void:
+	for merchant: String in ["general", "smith"]:
+		var shop: Node = load("res://ui/scenes/shop_screen.tscn").instantiate()
+		shop.merchant = merchant
+		root.add_child(shop)
+		await process_frame
+		var expected := ItemDatabase.all_ids().size() if merchant == "general" else ItemDatabase.merchant_stock(merchant).size()
+		_check(shop._entries().size() == expected, "%s shows %d items" % [merchant, shop._entries().size()])
+		if merchant == "general":
+			await _check_filters(shop)
+		shop.queue_free()
+		await process_frame
+
+
+func _check_filters(shop: Node) -> void:
+	shop._select("espada_cristalina", -1)
+	_check(shop.find_child("BuyButton", true, false) == null, "what only drops can't be bought")
+	shop._select("faca", -1)
+	_check(shop.find_child("BuyButton", true, false) != null, "what the smith sells is bought here too")
+	shop._filter.choose("", "paladin")
+	_check(shop._entries().all(func(e: Dictionary) -> bool: return ItemDatabase.is_worn_by(e["id"], "paladin")), "only what a paladin wears")
+	shop._filter.choose("wand", "knight")
+	await process_frame
+	var note: Control = shop._list.find_child("EmptyText", true, false)
+	_check(note is Label and note.size.x > 200.0 and note.size.y < 60.0, "an empty list says so in one line")
 
 
 func _check(ok: bool, text: String) -> void:

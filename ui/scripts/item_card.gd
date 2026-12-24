@@ -1,7 +1,7 @@
 class_name ItemCard
 extends RefCounted
 ## Builders for the item cards shared by the bag, the market and the profile:
-## a full detail card with stats and actions, and a compact listing row.
+## a full detail card with stats and actions, and a compact tile for the lists.
 
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 
@@ -88,41 +88,38 @@ static func _worn_instead_of(item_id: String, quality: Dictionary) -> String:
 	return worn_id if worn_id != item_id or PlayerInventory.equipped_quality(slot) != quality else ""
 
 
-static func _stats_grid(item_id: String, quality: Dictionary, worn_id: String) -> GridContainer:
+static func _stats_grid(item_id: String, quality: Dictionary, worn_id: String) -> ItemStats:
 	var item := ItemDatabase.get_item(item_id)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 14)
-	grid.add_theme_constant_override("v_separation", 3)
+	var grid := ItemStats.new()
 	var worn := {}
 	if not worn_id.is_empty():
 		worn = ItemDatabase.attributes(worn_id, PlayerInventory.equipped_quality(str(item.get("slot", ""))))
 	_add_compared_stats(grid, item_id, ItemDatabase.attributes(item_id, quality), worn, quality)
 	if Elements.KEYS.has(item.get("element", "")):
-		_stat(grid, "Elemento", Elements.NAMES[Elements.KEYS.find(item["element"])], ELEMENT)
+		grid.add("Elemento", Elements.NAMES[Elements.KEYS.find(item["element"])], ELEMENT)
 	if int(item.get("hands", 1)) == 2:
-		_stat(grid, "Mãos", "Duas mãos", PixelUI.LIGHT_TEXT)
+		grid.add("Mãos", "Duas mãos", PixelUI.LIGHT_TEXT)
 	if item.has("bonus"):
-		_stat(grid, "Bônus", str(item["bonus"]), GOOD)
+		grid.add("Bônus", str(item["bonus"]), GOOD)
 	if ItemDatabase.skill(item_id) > 0:
-		_stat(grid, "Dano", "+%d%% pela habilidade" % roundi(ItemDatabase.skill(item_id) * PlayerInventory.DAMAGE_PER_SKILL * 100.0), GOOD)
+		grid.add("Dano", "+%d%% pela habilidade" % roundi(ItemDatabase.skill(item_id) * PlayerInventory.DAMAGE_PER_SKILL * 100.0), GOOD)
 	if item.has("effect"):
-		_stat(grid, "Efeito", str(item["effect"]), PROTECTION)
+		grid.add("Efeito", str(item["effect"]), PROTECTION)
 	if item.has("protects"):
-		_stat(grid, "Protege de", Elements.shares_text(item["protects"]), PROTECTION)
+		grid.add("Protege de", Elements.shares_text(item["protects"]), PROTECTION)
 	if int(item.get("imbuement_slots", 0)) > 0:
-		_stat(grid, "Encantos", str(int(item["imbuement_slots"])), PixelUI.LIGHT_TEXT)
+		grid.add("Encantos", str(int(item["imbuement_slots"])), PixelUI.LIGHT_TEXT)
 	if ItemDatabase.is_equipment(item_id):
 		_add_requirements(grid, item_id)
 	if ApiClient.forge_tier(item_id) > 0:
-		_stat(grid, "Sua forja", "+%d" % ApiClient.forge_tier(item_id), GOOD)
+		grid.add("Sua forja", "+%d" % ApiClient.forge_tier(item_id), GOOD)
 	if ItemDatabase.max_durability(item_id) > 0:
-		_stat(grid, "Usos", uses_text(item_id), BAD if ApiClient.is_broken(item_id) else PixelUI.LIGHT_TEXT)
+		grid.add("Usos", uses_text(item_id), BAD if ApiClient.is_broken(item_id) else PixelUI.LIGHT_TEXT)
 	var enchantments := ApiClient.enchantments_using(item_id)
 	if not enchantments.is_empty():
-		_stat(grid, "Encanta", ", ".join(enchantments), GOOD)
+		grid.add("Encanta", ", ".join(enchantments), GOOD)
 	if ItemDatabase.dust(item_id) > 0:
-		_stat(grid, "Vira pó", str(ItemDatabase.dust(item_id)), PixelUI.LIGHT_TEXT)
+		grid.add("Vira pó", str(ItemDatabase.dust(item_id)), PixelUI.LIGHT_TEXT)
 	return grid
 
 
@@ -134,24 +131,24 @@ static func uses_text(item_id: String) -> String:
 
 ## Numbers are compared with what is worn in the same slot. What the piece
 ## gained over the ordinary item is in the color of its rarity, on its own line.
-static func _add_compared_stats(grid: GridContainer, item_id: String, mine: Dictionary, worn: Dictionary, quality: Dictionary) -> void:
+static func _add_compared_stats(grid: ItemStats, item_id: String, mine: Dictionary, worn: Dictionary, quality: Dictionary) -> void:
 	var item := ItemDatabase.get_item(item_id)
 	if item.has("damage"):
-		_stat(grid, "Dano", str(item["damage"]) + _diff_text(mine, worn, "damage"), _diff_color(mine, worn, "damage"))
+		grid.add("Dano", str(item["damage"]) + _diff_text(mine, worn, "damage"), _diff_color(mine, worn, "damage"))
 	for pair in [["attack", "Ataque"], ["defense", "Defesa"], ["armor", "Armadura"], ["range", "Alcance"]]:
 		if item.has(pair[0]):
-			_stat(grid, pair[1], str(int(mine[pair[0]])) + _diff_text(mine, worn, pair[0]), _diff_color(mine, worn, pair[0]))
+			grid.add(pair[1], str(int(mine[pair[0]])) + _diff_text(mine, worn, pair[0]), _diff_color(mine, worn, pair[0]))
 			var gained := ItemDatabase.quality_bonus(item_id, quality, pair[0])
 			if gained > 0:
 				var rarity := ItemDatabase.rarity_of(quality)
-				_stat(grid, "", "+%d por ser %s" % [gained, ItemDatabase.rarity_name(rarity).to_lower()], ItemDatabase.rarity_color(rarity))
+				grid.add(pair[1], "+%d por ser %s" % [gained, ItemDatabase.rarity_name(rarity).to_lower()], ItemDatabase.rarity_color(rarity))
 
 
 ## Level and vocation, in red when this character does not meet them.
-static func _add_requirements(grid: GridContainer, item_id: String) -> void:
+static func _add_requirements(grid: ItemStats, item_id: String) -> void:
 	var problem := str(PlayerInventory.equip_problem(item_id))
-	_stat(grid, "Nível", "%d+" % int(ItemDatabase.get_item(item_id).get("level", 1)), BAD if problem.begins_with("Requer") else PixelUI.LIGHT_TEXT)
-	_stat(grid, "Vocação", ItemDatabase.vocation_text(item_id), BAD if problem.begins_with("Só") else PixelUI.LIGHT_TEXT)
+	grid.add("Nível", "%d+" % int(ItemDatabase.get_item(item_id).get("level", 1)), BAD if problem.begins_with("Requer") else PixelUI.LIGHT_TEXT)
+	grid.add("Vocação", ItemDatabase.vocation_text(item_id), BAD if problem.begins_with("Só") else PixelUI.LIGHT_TEXT)
 
 
 ## Side by side; more than three go two to a line, so the words fit on a phone.
@@ -175,29 +172,40 @@ static func _actions_row(actions: Array) -> GridContainer:
 	return row
 
 
-## A compact row: slot, name in rarity colour, key stat, and a price on the right.
-static func listing(item_id: String, quantity: int, price_text: String, selected: bool, on_press: Callable, quality: Dictionary = {}) -> PanelContainer:
-	var card := _listing_card(selected, on_press)
+## An item of a grid: the picture and, beside it, the name over one more line
+## (see price_line and text_line). Two fit side by side on a phone.
+static func tile(item_id: String, quantity: int, line: Control, selected: bool, on_press: Callable, quality: Dictionary = {}) -> TapCard:
+	var card := _tile_card(selected, on_press)
+	card.name = "Item_%s" % item_id
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
+	row.add_theme_constant_override("separation", 8)
 	card.add_child(row)
-	var slot := _item_slot(item_id, quantity, 48.0, quality)
+	var slot := _item_slot(item_id, quantity, 44.0, quality)
 	slot.selected = selected
 	row.add_child(slot)
-	row.add_child(_listing_text(item_id, quality))
-	if not price_text.is_empty():
-		var price := PixelUI.make_label(price_text, 14, PixelUI.GOLD, false)
-		var price_row := PixelUI.with_icon("gold", price)
-		price_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(price_row)
+	var text := VBoxContainer.new()
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	text.add_theme_constant_override("separation", 2)
+	text.add_child(_one_line(str(ItemDatabase.get_item(item_id).get("name", "?")), 15, ItemDatabase.rarity_color(ItemDatabase.rarity_of(quality))))
+	text.add_child(line)
+	row.add_child(text)
 	TapCard.let_taps_through(card)
 	return card
 
 
-static func _listing_card(selected: bool, on_press: Callable) -> TapCard:
+static func price_line(icon: String, price: int) -> Control:
+	return PixelUI.with_icon(icon, PixelUI.make_label(str(price), 14, PixelUI.GOLD, false))
+
+
+static func text_line(text: String) -> Control:
+	return _one_line(text, 13, PixelUI.MUTED_TEXT)
+
+
+static func _tile_card(selected: bool, on_press: Callable) -> TapCard:
 	var card := TapCard.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_style_listing(card, selected)
+	_style_tile(card, selected)
 	if on_press.is_valid():
 		card.tapped.connect(on_press)
 	else:
@@ -206,29 +214,18 @@ static func _listing_card(selected: bool, on_press: Callable) -> TapCard:
 	return card
 
 
-## Marks or unmarks a listing row that is already on the screen.
+## Marks or unmarks a tile that is already on the screen.
 static func mark(card: Control, selected: bool) -> void:
-	_style_listing(card, selected)
+	_style_tile(card, selected)
 	for slot in card.find_children("*", "ItemSlot", true, false):
 		(slot as ItemSlot).selected = selected
 
 
-static func _style_listing(card: Control, selected: bool) -> void:
+static func _style_tile(card: Control, selected: bool) -> void:
 	var style := FantasySkin.card_style(selected)
 	if selected:
 		style.modulate_color = Color(1.45, 1.25, 0.9)
 	card.add_theme_stylebox_override("panel", style)
-
-
-static func _listing_text(item_id: String, quality: Dictionary) -> VBoxContainer:
-	var text := VBoxContainer.new()
-	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text.alignment = BoxContainer.ALIGNMENT_CENTER
-	text.add_theme_constant_override("separation", 2)
-	text.add_child(_one_line(str(ItemDatabase.get_item(item_id).get("name", "?")), 15, ItemDatabase.rarity_color(ItemDatabase.rarity_of(quality))))
-	var stat := ItemDatabase.key_stat(item_id, quality)
-	text.add_child(_one_line(ItemDatabase.type_name(item_id) + ("" if stat.is_empty() else "  •  " + stat), 12, PixelUI.MUTED_TEXT))
-	return text
 
 
 ## A label that ends in "..." instead of growing or breaking the line.
@@ -255,12 +252,3 @@ static func _diff_color(mine: Dictionary, worn: Dictionary, key: String) -> Colo
 	if is_zero_approx(diff):
 		return PixelUI.LIGHT_TEXT
 	return GOOD if diff > 0.0 else BAD
-
-
-static func _stat(grid: GridContainer, label_text: String, value_text: String, color: Color) -> void:
-	var l := PixelUI.make_label(label_text, 13, PixelUI.MUTED_TEXT, false)
-	l.autowrap_mode = TextServer.AUTOWRAP_OFF
-	grid.add_child(l)
-	var v := PixelUI.make_label(value_text, 13, color, false)
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_child(v)

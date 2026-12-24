@@ -155,6 +155,13 @@ Quem já está numa guilda ou já saiu para caçar continua, e retirar uma ofert
 
 `modules/players/unlock-rules.ts`
 
+## Lojas e catálogo
+
+- Cada loja vende os seus itens; os mais fortes só caem. A Loja geral (Mercador Bruno) vende o que qualquer outra vende e mostra também os itens que só caem em caçadas, dizendo de qual monstro ou chefe.
+- Lojas, catálogo e mercado dos jogadores filtram por tipo de item e por classe.
+
+`ui/scenes/shop_screen.gd`, `items/item_sources.gd`
+
 ## Mercado dos jogadores
 
 - Até 10 ofertas por personagem, em ouro ou gemas, por 7 dias.
@@ -207,3 +214,7 @@ O jogador manda sugestão, problema ou elogio pelo próprio jogo, até 10 por di
 ## Conta de GM
 
 Para testes: todas as fases abertas, nível 400 emprestado, sem perder vida e sem gastar stamina. Como marcar uma conta está em [Servidor e API](../tibia-back-end/README.md#conta-de-gm-testes).
+
+## Banimentos
+
+O GM bane em Menu > Banimentos (GM), na cidade, com o nome do personagem, ou por "Banir jogador", ao chegar perto dele. Só a conta de GM vê os dois. Vale por 1, 7 ou 30 dias ou para sempre (10 anos). Pode fechar também o IP, por no máximo 30 dias. Detalhes em [Servidor e API](../tibia-back-end/README.md#banimentos).

@@ -101,13 +101,25 @@ export class AuthService {
     return this.toSession(user);
   }
 
-  /** Throws unless this token's user still exists, may play and has the same password as when it was issued. */
-  async assertSession(claims: SessionClaims): Promise<void> {
+  /**
+   * Throws unless this token's user still exists, may play and has the same
+   * password as when it was issued. Keeps the network it is playing from.
+   */
+  async assertSession(claims: SessionClaims, address: string): Promise<void> {
     const user = await this.checkedUser(Number(claims.sub));
     if (!user || user.accountId !== claims.accountId || passwordMark(user.passwordHash) !== claims.pwd) {
       throw new UnauthorizedError("Sign in again");
     }
     this.assertCanPlay(user);
+    if (user.lastAddress !== address) {
+      user.lastAddress = address;
+      await this.users.setLastAddress(user.id, address);
+    }
+  }
+
+  /** Throws unless this user is a game master. */
+  async assertGm(userId: number): Promise<void> {
+    if (!(await this.checkedUser(userId))?.isGm) throw new ForbiddenError("Only a GM can do this");
   }
 
   /** Reads this user again on the next request, after a change made here. */
@@ -133,7 +145,7 @@ export class AuthService {
   private assertCanPlay(user: UserRecord): void {
     if (!user.isActive) throw new ForbiddenError("This account is disabled");
     if (user.banUntil && user.banUntil > this.now()) {
-      throw new ForbiddenError(`Banned until ${user.banUntil.toISOString()}${user.banReason ? `: ${user.banReason}` : ""}`);
+      throw new ForbiddenError(`Banned until ${user.banUntil.toISOString()}${user.banReason ? `: ${user.banReason}` : ""}`, "BANNED");
     }
     if (user.accountId === null) throw new ForbiddenError("This login has no game account");
   }

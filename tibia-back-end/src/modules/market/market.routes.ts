@@ -8,6 +8,8 @@ import { MARKET_RULES, type MarketService } from "./market.service.js";
 const listQuery = paginationQuery.extend({
   itemId: addressId.optional(),
   search: searchText,
+  type: gameKey.optional(),
+  vocation: gameKey.optional(),
 });
 const sellBody = z.strictObject({
   item: gameKey,

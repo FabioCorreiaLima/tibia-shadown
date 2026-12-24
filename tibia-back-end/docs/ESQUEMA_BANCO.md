@@ -316,6 +316,9 @@ Desfazer: `migrations/undo/052_undo.sql`.
 `caverna_de_cristal` (`icefiresprite` e `icebushsniper`). A lista precisa ser a mesma de `world/stages/profiles/` no
 jogo: o teste do banco compara as duas. Desfazer: `migrations/undo/053_undo.sql`.
 
+**Migração 054** (banimento por IP): três colunas anuláveis em `home_customuser`: `last_address`, `ban_address`
+e `ban_address_until`. Nenhuma linha muda. Desfazer: `migrations/undo/054_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).
@@ -366,10 +369,12 @@ name text!, applied_at timestamptz!
 
 ### home_customuser
 Usuário de login (e-mail e senha com hash do Django). As colunas `reset_*` guardam o único
-código aberto de "Esqueci a senha" (só o hash; vazias quando não há; migração 026). API: auth.
+código aberto de "Esqueci a senha" (só o hash; vazias quando não há; migração 026). `ban_until` e `ban_reason` são o banimento da conta. `last_address` é a rede de onde
+ela jogou por último (só a última fica guardada); `ban_address` e `ban_address_until`, a rede fechada
+junto com o banimento e até quando (migração 054). API: auth, bans.
 - PK(id); UNIQUE(email)
 ```
-id bigint!, password varchar(128)!, last_login timestamptz, is_superuser bool!, first_name varchar(150)!, last_name varchar(150)!, is_staff bool!, is_active bool!, date_joined timestamptz!, email varchar(254)!, ban_until timestamptz, ban_reason text, reset_code_id uuid, reset_code_hash char(64), reset_expires_at timestamptz, reset_attempts int
+id bigint!, password varchar(128)!, last_login timestamptz, is_superuser bool!, first_name varchar(150)!, last_name varchar(150)!, is_staff bool!, is_active bool!, date_joined timestamptz!, email varchar(254)!, ban_until timestamptz, ban_reason text, reset_code_id uuid, reset_code_hash char(64), reset_expires_at timestamptz, reset_attempts int, last_address varchar(45), ban_address varchar(45), ban_address_until timestamptz
 ```
 
 ### home_remembered_login

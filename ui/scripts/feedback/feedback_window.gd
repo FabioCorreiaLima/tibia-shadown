@@ -8,6 +8,7 @@ const KINDS := [["suggestion", "Sugestão"], ["bug", "Problema"], ["praise", "El
 ## The same limits as the server (FEEDBACK_RULES).
 const SHORTEST := 5
 const LONGEST := 1000
+const LAYER := 10
 
 var _kind := "suggestion"
 var _text: TextEdit
@@ -15,10 +16,10 @@ var _count: Label
 var _send_button: Button
 
 
-## Opens above `screen`, the window whose button was tapped.
-static func open(screen: CanvasLayer) -> FeedbackWindow:
+## Opens above `screen`, the window whose button was tapped, or over the town.
+static func open(screen: Node) -> FeedbackWindow:
 	var window := FeedbackWindow.new()
-	window.layer = screen.layer + 1
+	window.layer = (screen as CanvasLayer).layer + 1 if screen is CanvasLayer else LAYER
 	screen.add_child(window)
 	return window
 

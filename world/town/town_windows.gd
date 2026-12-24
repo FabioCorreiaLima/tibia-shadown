@@ -6,6 +6,7 @@ extends RefCounted
 
 var npc: NpcWindow
 var bank: BankWindow
+var bans: BansWindow
 var bestiary: BestiaryWindow
 var chat: ChatWindow
 var chests: ChestsWindow
@@ -15,6 +16,7 @@ var forge: ForgeWindow
 var guild: GuildWindow
 var items: ItemCatalogWindow
 var market: MarketWindow
+var menu: MenuWindow
 var outfits: OutfitsWindow
 var portal: PortalWindow
 var ranking: RankingWindow
@@ -26,6 +28,7 @@ var stage_info: StageInfoWindow
 func _init(hub: Node) -> void:
 	npc = NpcWindow.new(hub)
 	bank = BankWindow.new(hub)
+	bans = BansWindow.new(hub)
 	bestiary = BestiaryWindow.new(hub)
 	chat = ChatWindow.new(hub)
 	chests = ChestsWindow.new(hub)
@@ -35,6 +38,7 @@ func _init(hub: Node) -> void:
 	guild = GuildWindow.new(hub)
 	items = ItemCatalogWindow.new(hub)
 	market = MarketWindow.new(hub)
+	menu = MenuWindow.new(hub)
 	outfits = OutfitsWindow.new(hub)
 	portal = PortalWindow.new(hub)
 	ranking = RankingWindow.new(hub)

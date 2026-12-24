@@ -16,6 +16,8 @@ export const WRITE_ROUTES: WriteRoute[] = [
   { method: "POST", url: "/auth/forget", body: { token: "t".repeat(43) } },
   { method: "POST", url: "/auth/forgot-password", body: { email: EMAIL } },
   { method: "POST", url: "/auth/reset-password", body: { email: EMAIL, code: "123456", password: "senha123" } },
+  { method: "POST", url: "/gm/bans", body: { character: "Ana", days: 7, reason: "Trapaça", closeAddress: true } },
+  { method: "DELETE", url: "/gm/bans/:userId" },
   { method: "POST", url: "/players", body: { name: "Bia", vocationId: 1, sex: 0, townId: 1, serverId: 1 } },
   own("PATCH", "/progress", { level: 1, experience: 0, health: 1, healthMax: 1, mana: 1, manaMax: 1, magicLevel: 1, skillAttack: 1, skillDefense: 1, balance: 1, currentLocationId: 1 }),
   own("PUT", "/state", { state: {} }),
@@ -59,7 +61,7 @@ export const WRITE_ROUTES: WriteRoute[] = [
 ];
 
 const SEARCHES = [
-  "/market?page=", "/market?pageSize=", "/market?itemId=", "/market?search=", "/ranking?bracket=", "/ranking?page=", "/guilds?search=", "/duels?season=",
+  "/market?page=", "/market?pageSize=", "/market?itemId=", "/market?search=", "/market?type=", "/market?vocation=", "/ranking?bracket=", "/ranking?page=", "/guilds?search=", "/duels?season=",
 ];
 const READS = ["/players/:x", "/players/:x/items", "/players/:x/town", "/players/:x/state", "/stages/:x/info"];
 
