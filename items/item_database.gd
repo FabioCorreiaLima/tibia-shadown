@@ -48,7 +48,6 @@ const RARITIES := {
 }
 
 const CATEGORIES := {
-	"all": "Todos",
 	"weapon": "Armas",
 	"armor": "Defesa",
 	"accessory": "Acessórios",
@@ -194,17 +193,6 @@ static func sellers(item_id: String) -> Array[String]:
 	return names
 
 
-## Every item that any NPC sells, without repeats.
-static func all_stock() -> Array[String]:
-	_ensure_loaded()
-	var ids: Array[String] = []
-	for key in _merchants.keys():
-		for item_id in merchant_stock(str(key)):
-			if not ids.has(item_id):
-				ids.append(item_id)
-	return ids
-
-
 static func icon(item_id: String) -> Texture2D:
 	for dir in ICON_DIRS:
 		var path: String = dir + item_id + ".png"
@@ -254,7 +242,11 @@ static func type_name(item_id: String) -> String:
 
 
 static func category(item_id: String) -> String:
-	var kind := str(get_item(item_id).get("type", ""))
+	return category_of_type(str(get_item(item_id).get("type", "")))
+
+
+## The group of CATEGORIES a kind of item belongs to.
+static func category_of_type(kind: String) -> String:
 	if WEAPON_TYPES.has(kind) or kind == "ammo":
 		return "weapon"
 	if ["shield", "spellbook", "head", "body", "legs", "boots"].has(kind):
@@ -301,6 +293,24 @@ static func skill(item_id: String) -> int:
 		if part.contains("habilidade"):
 			return part.to_int()
 	return 0
+
+
+## Equipment this class can wear: made for it or for everyone.
+static func is_worn_by(item_id: String, vocation: String) -> bool:
+	var vocations: Array = get_item(item_id).get("vocations", [])
+	return is_equipment(item_id) and (vocations.is_empty() or vocations.has(vocation))
+
+
+## The same items: equipment before the rest, then the lowest level and price.
+static func by_level(item_ids: Array[String]) -> Array[String]:
+	var sorted := item_ids.duplicate()
+	sorted.sort_custom(func(a: String, b: String) -> bool: return _place(a) < _place(b))
+	return sorted
+
+
+static func _place(item_id: String) -> Array:
+	var item := get_item(item_id)
+	return [0 if is_equipment(item_id) else 1, int(item.get("level", 1)), int(item.get("price", 0)), str(item.get("name", ""))]
 
 
 static func vocation_text(item_id: String) -> String:

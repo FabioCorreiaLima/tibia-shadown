@@ -155,6 +155,13 @@ Quem já está numa guilda ou já saiu para caçar continua, e retirar uma ofert
 
 `modules/players/unlock-rules.ts`
 
+## Lojas e catálogo
+
+- Cada loja vende os seus itens; os mais fortes só caem. A Loja geral (Mercador Bruno) vende o que qualquer outra vende e mostra também os itens que só caem em caçadas, dizendo de qual monstro ou chefe.
+- Lojas, catálogo e mercado dos jogadores filtram por tipo de item e por classe.
+
+`ui/scenes/shop_screen.gd`, `items/item_sources.gd`
+
 ## Mercado dos jogadores
 
 - Até 10 ofertas por personagem, em ouro ou gemas, por 7 dias.

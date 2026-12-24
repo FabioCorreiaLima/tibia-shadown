@@ -232,6 +232,11 @@ describe.skipIf(!SERVER)("with a real database", () => {
     const sale = (await call(p.token, "POST", url("market"), { item: "espada_basica", quantity: 1, price: 10, currency: "gold", index: off.length - 1 })).body;
     expect(sale.listing.quality).toEqual(raised.quality);
     const listed = (await call(p.token, "GET", "/market?search=Espada")).body.items.find((l: { id: number }) => l.id === sale.listing.id);
+    // The same offer by kind and vocation, counted too; and not among the wands.
+    const swords = (await call(p.token, "GET", "/market?type=sword&vocation=knight")).body;
+    expect(swords.items.map((l: { id: number }) => l.id)).toContain(sale.listing.id);
+    expect(swords.total).toBe(swords.items.length);
+    expect((await call(p.token, "GET", "/market?type=wand")).body.items).toEqual([]);
     expect(listed.quality).toEqual(raised.quality);
     const back = (await call(p.token, "POST", url(`market/${sale.listing.id}/cancel`))).body.items.bag;
     expect(back.at(-1).quality).toEqual(raised.quality);

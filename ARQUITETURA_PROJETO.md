@@ -447,6 +447,9 @@ Botões, textos, painéis, abas e busca saem de `ui/scripts/pixel_ui.gd`, e os �
 |---|---|
 | `ModalShell` | Janela inteira pronta: fundo, moldura, título, corpo e Voltar, dentro da área segura do celular. |
 | `ModalBackdrop` | Fundo escuro; Esc ou Voltar do Android fecha só a janela de cima. |
+| `ItemFilter` | As listas de tipo e classe das lojas, do catálogo e do mercado: `accepts(id)` e o sinal `changed`. |
+| `PagedList` | Lista longa de cards, uma página por vez: `fill(entries, build, empty_text, from_start)`. |
+| `ItemSources` | Onde cada item é vendido ou cai: `ItemSources.text(id)`. |
 | `TouchScroll` | Lista que rola com o dedo mesmo por cima dos botões. |
 | `ListAndDetail` | Lista com o cartão do que foi escolhido: embaixo em pé, ao lado deitado. |
 | `TapCard` | Cartão clicável por toque, mouse e teclado. |

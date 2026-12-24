@@ -496,8 +496,8 @@ func my_ranking() -> Dictionary:
 
 
 ## Offers on sale by everyone, newest first.
-func market_offers(search: String = "") -> Dictionary:
-	return await _market_api.market_offers(search)
+func market_offers(search: String = "", type: String = "", vocation: String = "") -> Dictionary:
+	return await _market_api.market_offers(search, type, vocation)
 
 
 ## The active character's own offers, including the ones that are no longer on sale.

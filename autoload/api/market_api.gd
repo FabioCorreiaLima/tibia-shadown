@@ -10,11 +10,13 @@ func _init(api: Node) -> void:
 	_api = api
 
 
-## Offers on sale by everyone, newest first.
-func market_offers(search: String = "") -> Dictionary:
+## Offers on sale by everyone, newest first; `type` and `vocation` as in ItemFilter.
+func market_offers(search: String = "", type: String = "", vocation: String = "") -> Dictionary:
 	var path := "/market?pageSize=40"
-	if not search.strip_edges().is_empty():
-		path += "&search=%s" % search.strip_edges().uri_encode()
+	var wanted := {"search": search.strip_edges(), "type": type, "vocation": vocation}
+	for key: String in wanted:
+		if not str(wanted[key]).is_empty():
+			path += "&%s=%s" % [key, str(wanted[key]).uri_encode()]
 	var result: Dictionary = await _api.request("GET", path, null, false)
 	if result.ok and result.data is Dictionary and result.data.get("rules") is Dictionary:
 		_api.market_rules = (result.data["rules"] as Dictionary).duplicate()

@@ -27,6 +27,9 @@ const GONE = { message: "This offer is no longer on sale", code: "LISTING_GONE" 
 
 export const marketFee = (price: number) => Math.max(1, Math.ceil((price * MARKET_RULES.feePercent) / 100));
 
+/** What a player looks for; the kind and the vocation are of the item. */
+export type MarketSearch = Omit<MarketFilter, "itemKeys" | "since"> & { type?: string; vocation?: string };
+
 export class MarketService {
   constructor(
     private readonly market: MarketRepository,
@@ -49,10 +52,18 @@ export class MarketService {
     return new Date(this.clock() - MARKET_RULES.days * DAY_MS);
   }
 
-  /** Offers still on sale, newest first. */
-  async list(filter: MarketFilter) {
-    const page = await this.market.list({ ...filter, since: this.oldest() });
+  /** Offers still on sale, newest first; of one kind of item, or of what a vocation wears. */
+  async list({ type, vocation, ...filter }: MarketSearch) {
+    const itemKeys = type || vocation ? await this.keysOf(type, vocation) : undefined;
+    const page = await this.market.list({ ...filter, itemKeys, since: this.oldest() });
     return { ...page, rules: MARKET_RULES };
+  }
+
+  private async keysOf(type?: string, vocation?: string): Promise<string[]> {
+    return Object.entries((await this.content.get()).items)
+      .filter(([, item]) => !type || item.type === type)
+      .filter(([, item]) => !vocation || (item.slot !== "" && (item.vocations.length === 0 || item.vocations.includes(vocation))))
+      .map(([key]) => key);
   }
 
   async mine(accountId: number, playerId: number) {

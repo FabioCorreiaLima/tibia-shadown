@@ -151,7 +151,7 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
 | GET | /content/version | não | número da versão do conteúdo do jogo (`home_content_version`) |
 | GET | /content | não | itens, mercadores, vocações (com a lista de magias), magias e talentos no formato que o jogo lê; o jogo baixa só quando a versão muda |
 | GET | /servers | não | mundos do jogo |
-| GET | /market | não | ofertas do mercado |
+| GET | /market | não | ofertas do mercado; `search`, `type` (tipo do item) e `vocation` (o que a vocação usa) filtram |
 | GET | /online | não | quantos jogadores estão no mundo agora |
 | WebSocket | /ws | sim, na 1ª mensagem | mundo online em tempo real |
 

@@ -228,7 +228,17 @@ static func _listing_text(item_id: String, quality: Dictionary) -> VBoxContainer
 	text.add_child(_one_line(str(ItemDatabase.get_item(item_id).get("name", "?")), 15, ItemDatabase.rarity_color(ItemDatabase.rarity_of(quality))))
 	var stat := ItemDatabase.key_stat(item_id, quality)
 	text.add_child(_one_line(ItemDatabase.type_name(item_id) + ("" if stat.is_empty() else "  •  " + stat), 12, PixelUI.MUTED_TEXT))
+	if ItemDatabase.is_equipment(item_id):
+		text.add_child(_one_line("Nível %d  •  %s" % [int(ItemDatabase.get_item(item_id).get("level", 1)), ItemDatabase.vocation_text(item_id)], 12, PixelUI.MUTED_TEXT))
 	return text
+
+
+## A few words at the end of a listing row, where the price would be.
+static func add_tag(card: PanelContainer, text: String) -> void:
+	var tag := PixelUI.make_label(text, 13, PixelUI.MUTED_TEXT, false)
+	tag.autowrap_mode = TextServer.AUTOWRAP_OFF
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.get_child(0).add_child(tag)
 
 
 ## A label that ends in "..." instead of growing or breaking the line.

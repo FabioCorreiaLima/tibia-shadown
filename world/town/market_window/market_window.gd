@@ -6,8 +6,9 @@ extends TownWindow
 const TABS := [["buy", "Comprar"], ["sell", "Vender"], ["mine", "Minhas ofertas"]]
 
 var _tabs: HFlowContainer
-## The search field, only for the offers of the others.
+## The search field and the filter, only for the offers of the others.
 var _search: Control
+var _filter: ItemFilter
 var _body: VBoxContainer
 var _status: Label
 var _gold_label: Label
@@ -36,6 +37,9 @@ func open_market(view: String = "buy") -> void:
 	body.add_child(_status)
 	_search = PixelUI.make_search("Market", "Nome do item", func(_text: String) -> void: show_view("buy"))
 	body.add_child(_search)
+	_filter = ItemFilter.new(ItemDatabase.all_ids())
+	_filter.changed.connect(show_view.bind("buy"))
+	body.add_child(_filter)
 	_body = _add_list(body, "MarketList")
 	_busy = false
 	show_view(view)
@@ -47,6 +51,7 @@ func show_view(view: String, message: String = "") -> void:
 		return
 	PixelUI.mark_tab(_tabs, view)
 	_search.visible = view == "buy"
+	_filter.visible = view == "buy"
 	match view:
 		"buy":
 			_show_offers()
@@ -149,13 +154,12 @@ func _fits_in_bag(listing: Dictionary) -> bool:
 # ---------------------------------------------------------------- buy
 func _show_offers() -> void:
 	var field: LineEdit = _search.get_node("MarketSearch")
-	var search := field.text
-	var data: Dictionary = await _fetch(ApiClient.market_offers.bind(search))
+	var data: Dictionary = await _fetch(ApiClient.market_offers.bind(field.text, _filter.type(), _filter.vocation()))
 	if data.is_empty():
 		return
 	var offers: Array = data.get("items", []).filter(_can_buy)
 	if offers.is_empty():
-		_add_note("Nenhuma oferta de outros jogadores agora.")
+		_add_note("Nenhuma oferta assim agora. Aqui só aparece o que outros jogadores puseram à venda; os itens do jogo estão em \"Ver mercadorias\", com o Mercador Bruno.")
 	var locked := _note_if_locked()
 	for listing: Dictionary in offers:
 		var card := _offer_card(listing, "Vende: %s" % listing.get("sellerName", ""))

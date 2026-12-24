@@ -61,7 +61,7 @@ export const WRITE_ROUTES: WriteRoute[] = [
 ];
 
 const SEARCHES = [
-  "/market?page=", "/market?pageSize=", "/market?itemId=", "/market?search=", "/ranking?bracket=", "/ranking?page=", "/guilds?search=", "/duels?season=",
+  "/market?page=", "/market?pageSize=", "/market?itemId=", "/market?search=", "/market?type=", "/market?vocation=", "/ranking?bracket=", "/ranking?page=", "/guilds?search=", "/duels?season=",
 ];
 const READS = ["/players/:x", "/players/:x/items", "/players/:x/town", "/players/:x/state", "/stages/:x/info"];
 
