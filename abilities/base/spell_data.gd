@@ -30,6 +30,10 @@ enum Element {
 @export_range(0.0, 3600.0, 0.05) var cooldown: float = 1.0
 @export_range(0.0, 10000.0, 0.1) var damage: float = 0.0
 @export_range(0.0, 10000.0, 0.1) var heal_amount: float = 0.0
+## In a stage the spell heals this share of the whole life instead of
+## heal_amount, so it is worth the same at every level. Every heal is 1% for
+## each second of its recharge, so no vocation heals more than another.
+@export_range(0.0, 1.0, 0.01) var heal_share: float = 0.0
 @export_range(1, 100, 1) var level_required: int = 1
 @export var cast_type: CastType = CastType.PROJECTILE
 @export var element: Element = Element.PHYSICAL
@@ -58,7 +62,9 @@ enum Element {
 ## What stars 2 to 5 do, one Dictionary each, in order. Keys (all optional):
 ## "damage" (share of the base damage added, 0.1 = +10%), "cooldown" (seconds
 ## taken off), "projectiles" (extra shots), "speed" (share of the base shot
-## speed added) and "chain_hits" (extra chain jumps). Empty: the spell uses
+## speed added), "chain_hits" (extra chain jumps), "heal" (share of the base
+## healing added), "buff" (share of what the buff gives added) and "duration"
+## (seconds more). Empty: the spell uses
 ## the generic picks (+damage, +area, -recharge).
 @export var star_effects: Array[Dictionary] = []
 
@@ -71,3 +77,9 @@ func has_stars() -> bool:
 ## Highest star the spell can reach (1 = just learned).
 func max_stars() -> int:
 	return 1 + star_effects.size()
+
+
+## Heals and buffs: they help the caster and hurt nobody. In a stage they have
+## slots of their own.
+func is_support() -> bool:
+	return damage <= 0.0

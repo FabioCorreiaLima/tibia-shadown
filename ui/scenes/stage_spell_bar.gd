@@ -1,10 +1,10 @@
-extends HBoxContainer
+extends HFlowContainer
 ## The spells learned in this stage, one small slot each, shown at the top of
 ## the screen under the portrait: the icon, its rank, a shade that drains and
 ## the seconds left while the spell recharges.
 
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
-const SLOT := 34.0
+const SLOT := 31.0
 
 var book: StageSpellBook
 var _shades: Dictionary = {}
@@ -13,7 +13,9 @@ var _timers: Dictionary = {}
 
 func _init() -> void:
 	name = "SpellBar"
-	add_theme_constant_override("separation", 4)
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add_theme_constant_override("h_separation", 4)
+	add_theme_constant_override("v_separation", 4)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 

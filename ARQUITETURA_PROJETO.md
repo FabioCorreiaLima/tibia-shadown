@@ -399,8 +399,9 @@ godot --headless --path . --audio-driver Dummy --script res://tests/player_compo
 | Arena | `world/duel_arena/duel_arena.tscn` | Luta ao vivo entre dois jogadores: vida dos dois, relógio, ataque e quatro magias. |
 | Arena da invasão | `world/raid_arena/raid_arena.tscn` | O chefe da invasão contra todos que entraram: vida dele, tempo que falta e quantos lutam. |
 | Opções | `ui/scenes/options_menu.tscn` | Janela/cheia, volume SFX/Música. |
-| Pausa | `ui/scenes/pause_menu.gd` | Retomar, Opções, Sair para o menu (jogo pausado). |
-| Fim de jogo | `ui/scenes/end_screen.tscn` | Vitória/derrota com jingle e botões Continuar/Sair. |
+| Pausa | `ui/scenes/pause_menu.gd` | Retomar, Estatísticas, Opções, Sair para o menu (jogo pausado). |
+| Fim de jogo | `ui/scenes/end_screen.tscn` | Vitória/derrota com tempo, abates e a grade de ganhos que o servidor pagou (`ui/scripts/hunt_end/hunt_gains.gd`). |
+| Estatísticas da caçada | `ui/scripts/hunt_end/hunt_statistics_window.gd` | Dano de cada magia, abates e quem mais feriu. Abre no fim e na pausa; os números vêm do `HuntStatistics`. |
 | **Perfil** | `ui/scenes/profile_screen.tscn` | Atributos do personagem (vida, mana, defesa, velocidade, nível, XP, classe equipada). |
 | **Missões** | `ui/scenes/missions_screen.tscn` | Lista de missões com progresso e recompensa em moeda. |
 | **Mercado** | `ui/scenes/shop_screen.tscn` | Itens compráveis (poções, impulso de XP) com débito da moeda do save. |
@@ -523,7 +524,8 @@ Nova cena `ui/scenes/game_hud.tscn` (CanvasLayer) que reúne em uma única inter
 
 - `ui/scripts/game_hud/hud_player_panel.gd`: retrato, vida, ataque, defesa, velocidade e magias da fase.
 - `ui/scripts/game_hud/hud_stage_panel.gd`: relógio (vira "Chefe" na vez do chefão), ouro, abates e gemas.
-- `ui/scripts/game_hud/hud_charge_bar.gd`: carga das magias e nível do personagem.
+- `ui/scripts/game_hud/hud_charge_bar.gd`: carga para escolher magia e o nível da partida (começa em 1 e sobe a cada escolha).
+- `ui/scenes/game_hud.gd` desenha os corações; quem conta é `world/arena/stage_lives/stage_lives.gd` (queda, coração, volta com gemas).
 - `ui/scripts/game_hud/hud_parts.gd`: peças comuns (painel, texto com contorno, ícone com número).
 - Botão de pausa: emite `pause_requested`, e a fase abre o `pause_menu.tscn`.
 

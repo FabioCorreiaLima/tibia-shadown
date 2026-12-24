@@ -1,4 +1,4 @@
-import type { DuelStats } from "../modules/duels/duel.service.js";
+import type { DuelStats } from "../modules/duels/duel-rules.js";
 import { assertUnlocked } from "../modules/players/unlock-rules.js";
 import { AppError } from "../shared/errors.js";
 import type { Log } from "../shared/log.js";

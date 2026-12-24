@@ -77,6 +77,10 @@ func show_spells(book: StageSpellBook) -> void:
 func _refresh_health() -> void:
 	_health_bar.max_value = _health.max_health
 	_health_bar.value = _health.current_health
+	var color := FantasySkin.life_color(_health.get_health_percent())
+	var fill := _health_bar.get_theme_stylebox("fill") as StyleBoxFlat
+	fill.bg_color = color
+	fill.border_color = color.lightened(0.45)
 	_health_text.text = "%d/%d" % [ceili(_health.current_health), ceili(_health.max_health)]
 
 

@@ -104,6 +104,7 @@ export class GuildService {
       await this.uow.run(async () => {
         // Locked, so two answers at once can't both take the last place.
         await this.guilds.lock(guildId);
+        await this.assertLeads(guildId, playerId);
         const guild = await this.guilds.find(guildId);
         if (!guild) throw new AppError("Guild not found", 404, "GUILD_NOT_FOUND");
         if (guild.members >= GUILD_RULES.maxMembers) throw new AppError("This guild is full", 422, "GUILD_FULL");
@@ -121,8 +122,11 @@ export class GuildService {
   async leave(accountId: number, playerId: number) {
     await this.players.getOwned(accountId, playerId);
     const membership = await this.guilds.membershipOf(playerId);
-    if (!membership) throw new AppError("You are not in a guild", 409, "NO_GUILD");
-    await this.takeOut(membership.guildId, playerId, playerId, "leave");
+    if (!membership) throw notInGuild();
+    await this.uow.run(async () => {
+      await this.guilds.lock(membership.guildId);
+      await this.takeOut(membership.guildId, playerId, playerId, "leave", notInGuild);
+    });
     this.onMembershipChange(playerId);
     return this.mine(accountId, playerId);
   }
@@ -130,29 +134,42 @@ export class GuildService {
   async remove(accountId: number, playerId: number, memberId: number) {
     const guildId = await this.leaderGuild(accountId, playerId);
     if (memberId === playerId) throw new AppError("Use leave to leave your own guild", 422, "CANNOT_REMOVE_SELF");
-    const target = await this.guilds.membershipOf(memberId);
-    if (!target || target.guildId !== guildId) throw new AppError("Member not found", 404, "MEMBER_NOT_FOUND");
-    await this.takeOut(guildId, memberId, playerId, "kick");
+    await this.uow.run(async () => {
+      await this.guilds.lock(guildId);
+      await this.assertLeads(guildId, playerId);
+      await this.takeOut(guildId, memberId, playerId, "kick", () => new AppError("Member not found", 404, "MEMBER_NOT_FOUND"));
+    });
     this.onMembershipChange(memberId);
     return this.mine(accountId, playerId);
   }
 
-  /** Locked, so two members leaving at once still leave the guild with a leader, or closed. */
-  private takeOut(guildId: number, memberId: number, byPlayerId: number, action: "leave" | "kick") {
-    return this.uow.run(async () => {
-      await this.guilds.lock(guildId);
-      await this.guilds.leave(memberId, byPlayerId, action);
-    });
+  /**
+   * Call with the guild locked, so two members leaving at once still leave it
+   * with a leader, or closed. Whoever already left may be in another guild by
+   * now, and must stay there.
+   */
+  private async takeOut(guildId: number, memberId: number, byPlayerId: number, action: "leave" | "kick", missing: () => AppError) {
+    if ((await this.guilds.membershipOf(memberId))?.guildId !== guildId) throw missing();
+    await this.guilds.leave(memberId, byPlayerId, action);
   }
 
   private async leaderGuild(accountId: number, playerId: number) {
     await this.players.getOwned(accountId, playerId);
     const membership = await this.guilds.membershipOf(playerId);
-    if (!membership || membership.role !== "leader") throw new AppError("Only the guild leader can do this", 403, "NOT_GUILD_LEADER");
+    if (!membership || membership.role !== "leader") throw notLeader();
     return membership.guildId;
+  }
+
+  /** Asked again with the guild locked: the lead may have passed on meanwhile. */
+  private async assertLeads(guildId: number, playerId: number) {
+    const membership = await this.guilds.membershipOf(playerId);
+    if (membership?.guildId !== guildId || membership.role !== "leader") throw notLeader();
   }
 
   private asGuildPlayer(p: Player) {
     return { id: p.id, name: p.name, level: p.level, vocation: p.vocationName };
   }
 }
+
+const notInGuild = () => new AppError("You are not in a guild", 409, "NO_GUILD");
+const notLeader = () => new AppError("Only the guild leader can do this", 403, "NOT_GUILD_LEADER");

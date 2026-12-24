@@ -1,5 +1,5 @@
 extends CanvasLayer
-## The pause of a hunt: go on, options or back to the town.
+## The pause of a hunt: go on, its statistics so far, options or back to the town.
 
 const LegacyMenuLayout = preload("res://ui/scripts/legacy_menu_layout.gd")
 const OPTIONS_MENU := preload("res://ui/scenes/options_menu.tscn")
@@ -16,6 +16,7 @@ var _busy := false
 
 func _ready() -> void:
 	get_tree().paused = true
+	HuntStatisticsWindow.add_button(self, resume_button.get_parent(), 1)
 	_layout = LegacyMenuLayout.install(self, %PanelContainer, false, 260.0, 360.0)
 	resume_button.pressed.connect(close)
 	options_button.pressed.connect(_open_options)

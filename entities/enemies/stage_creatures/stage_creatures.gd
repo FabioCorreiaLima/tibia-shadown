@@ -57,6 +57,23 @@ static func id_of(enemy: Node) -> String:
 	return ""
 
 
+## What the player calls a monster of the stage; bosses have theirs in their data.
+static func name_of(enemy: AnimatedEnemy) -> String:
+	var id := id_of(enemy)
+	for entry in CLASSIC:
+		if entry["id"] == id:
+			return entry["name"]
+	return str(roster_by_id().get(id, {}).get("name", String(enemy.name)))
+
+
+## A still of a creature that is in the stage now.
+static func picture_of(enemy: Node) -> Texture2D:
+	if enemy is EnemyBase and (enemy as EnemyBase).enemy_data != null:
+		return picture((enemy as EnemyBase).enemy_data.sprite_frames)
+	var entry: Dictionary = roster_by_id().get(id_of(enemy), {})
+	return picture(frames_for(str(entry.get("family", ""))), bool(entry.get("small", false)))
+
+
 static func roster_by_id() -> Dictionary:
 	if _roster.is_empty():
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(ROSTER_PATH))

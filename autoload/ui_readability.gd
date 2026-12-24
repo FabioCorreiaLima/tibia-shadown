@@ -24,7 +24,8 @@ func _on_node_added(node: Node) -> void:
 		_check.call_deferred(node)
 
 
-func _check(node: Node) -> void:
+## `node` has no type: one freed in the same frame could not be passed on.
+func _check(node: Variant) -> void:
 	if not is_instance_valid(node) or not node.is_inside_tree() or node.has_meta(DONE_META):
 		return
 	node.set_meta(DONE_META, true)

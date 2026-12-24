@@ -13,6 +13,7 @@ const FOREGROUND_LAYER := &"foreground_layer"
 const STAGE_CHARGE := &"stage_charge"
 const ARENA_TIME_MANAGER := &"arena_time_manager"
 const EXPERIENCE_MANAGER := &"experience_manager"
+const HUNT_STATISTICS := &"hunt_statistics"
 
 
 static func first_player(from: Node) -> Node2D:

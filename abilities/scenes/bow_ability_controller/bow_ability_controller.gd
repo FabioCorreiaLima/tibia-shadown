@@ -102,7 +102,11 @@ func _knight_swing(player: Player, target: Node2D) -> void:
 		var offset := enemy.global_position - player.global_position
 		if offset.length() > KNIGHT_REACH or (offset.length() > 12.0 and offset.normalized().dot(facing) < 0.0):
 			continue
-		if HealthComponent.hit(enemy, KNIGHT_DAMAGE * player.damage_multiplier, PlayerInventory.weapon_element()) and not hit_any:
+		var lost := HealthComponent.hit(enemy, KNIGHT_DAMAGE * player.damage_multiplier, PlayerInventory.weapon_element())
+		if lost == HealthComponent.CANT_BE_HURT:
+			continue
+		player.damage_dealt.emit(EntityBase.WEAPON, lost)
+		if not hit_any:
 			hit_any = true
 			CombatSfx.play(player, "sword_hit", enemy.global_position)
 

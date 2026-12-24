@@ -3,8 +3,8 @@ extends CanvasLayer
 ##  [portrait] [life bar        ] [  timer  ]
 ##             [atk  def  speed ] [gold kills]
 ##             [spells + recharge][gems      ]
-##  [ wide spell charge bar             level ]
-##                                    [ pause ]
+##  [ wide spell charge bar      stage level ]
+##  [hearts]                          [ pause ]
 ## Each part is in ui/scripts/game_hud/; here they are put together and
 ## connected to the stage.
 
@@ -13,7 +13,10 @@ signal pause_requested
 
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 
+const HEART_SIZE := Vector2(26, 26)
+
 var pause_button: Button
+var _hearts := HudParts.passive(HBoxContainer.new(), 4)
 var _player_panel := HudPlayerPanel.new()
 var _stage_panel := HudStagePanel.new()
 var _charge_bar := HudChargeBar.new()
@@ -41,10 +44,22 @@ func _build() -> void:
 	pause_button.name = "PauseButton"
 	pause_button.add_theme_font_size_override("font_size", 20)
 	pause_button.tooltip_text = "Pausa"
-	pause_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	pause_button.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
 	pause_button.custom_minimum_size = Vector2(50, 46)
 	pause_button.pressed.connect(pause_requested.emit)
-	root.add_child(pause_button)
+	var below := HudParts.passive(HBoxContainer.new(), 6)
+	root.add_child(below)
+	_hearts.name = "Hearts"
+	_hearts.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	below.add_child(_hearts)
+	below.add_child(pause_button)
+
+
+## The chances left in this stage, one heart each.
+func show_hearts(left: int) -> void:
+	PixelUI.clear(_hearts)
+	for i in left:
+		_hearts.add_child(PixelUI.make_pixel_icon("heart", HEART_SIZE))
 
 
 func _connect_stage_charge() -> void:
@@ -52,7 +67,7 @@ func _connect_stage_charge() -> void:
 	if charge == null:
 		return
 	charge.charge_updated.connect(_charge_bar.show_charge)
-	_charge_bar.show_charge(charge.charge, charge.charge_target(), charge.charges_used, charge.MAX_CHARGES)
+	_charge_bar.show_charge(charge.charge, charge.charge_target(), charge.charges_used)
 	charge.spell_book_ready.connect(_player_panel.show_spells)
 	if charge.spell_book != null:
 		_player_panel.show_spells(charge.spell_book)

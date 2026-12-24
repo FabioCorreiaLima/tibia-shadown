@@ -1,13 +1,14 @@
 class_name BossBar
 extends CanvasLayer
 ## The wide bar at the top of the screen with the boss's name, life and
-## current phase.
+## current phase. The life goes from green to yellow to red as it falls.
 
 const OUTLINE := Color("#140E16")
 ## Below the stage HUD.
 const TOP := 152.0
 
 var _life: ProgressBar
+var _fill := StyleBoxFlat.new()
 var _phase: Label
 
 
@@ -34,6 +35,7 @@ func _init(boss_name: String, title: String) -> void:
 ## share: 1 is full life, 0 is dead.
 func show_life(share: float) -> void:
 	_life.value = share
+	_fill.bg_color = FantasySkin.life_color(share)
 
 
 func show_phase(text: String) -> void:
@@ -51,10 +53,9 @@ func _build_life() -> ProgressBar:
 	back.set_border_width_all(2)
 	back.set_corner_radius_all(3)
 	bar.add_theme_stylebox_override("background", back)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color("#B8323A")
-	fill.set_corner_radius_all(2)
-	bar.add_theme_stylebox_override("fill", fill)
+	_fill.bg_color = FantasySkin.life_color(1.0)
+	_fill.set_corner_radius_all(2)
+	bar.add_theme_stylebox_override("fill", _fill)
 	return bar
 
 

@@ -68,7 +68,7 @@ func _stage_attacks(folder: String) -> Array:
 	for file in DirAccess.get_files_at("res://abilities/spells/%s/" % folder):
 		if file.ends_with(".tres"):
 			var spell: Resource = load("res://abilities/spells/%s/%s" % [folder, file])
-			if spell.has_stars():
+			if spell.has_stars() and not spell.is_support():
 				attacks.append([folder + "/" + file.trim_suffix(".tres"), _visuals.look_for(spell)])
 	return attacks
 

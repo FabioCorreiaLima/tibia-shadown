@@ -14,7 +14,7 @@ const GEM_TEXTURE := preload("res://ui/art/gems/gem.png")
 	"mail", "rank", "clan", "friends", "event",
 	"energy", "gem", "gold", "person", "bag", "battle", "shield", "items",
 	"talent", "chat", "skull", "events", "potion", "mana", "antidote",
-	"rope", "torch", "lock", "dust"
+	"rope", "torch", "lock", "dust", "heart"
 ) var icon_name := "stats"
 
 func _ready() -> void:
@@ -90,6 +90,8 @@ func _draw() -> void:
 			_torch()
 		"lock":
 			_lock()
+		"heart":
+			_heart()
 		"dust":
 			_dust()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -297,3 +299,13 @@ func _dust() -> void:
 	draw_rect(Rect2(4, 10, 8, 2), Color("#D8CBEF"))
 	for spark: Vector2 in [Vector2(3, 5), Vector2(8, 2), Vector2(12, 6), Vector2(7, 6)]:
 		draw_rect(Rect2(spark, Vector2(2, 2)), LIGHT)
+
+
+func _heart() -> void:
+	for part: Array in [[INK, 0], [Color("#D8343C"), 1]]:
+		var inset: int = part[1]
+		_pixel(2 + inset, 2 + inset, 6 - inset, 6 - inset, part[0])
+		_pixel(8, 2 + inset, 6 - inset, 6 - inset, part[0])
+		for row in 6 - inset:
+			_pixel(2 + inset + row, 8 - inset + row, 12 - 2 * (inset + row), 1, part[0])
+	_pixel(4, 4, 2, 2, Color("#FF9A94"))

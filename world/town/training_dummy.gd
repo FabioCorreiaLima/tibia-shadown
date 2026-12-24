@@ -64,11 +64,11 @@ func _on_area_entered(area: Area2D) -> void:
 
 
 ## Shows the damage and keeps the dummy whole.
-func apply_damage(amount: float) -> float:
+func apply_damage(amount: float, element: int = -1) -> float:
 	if amount <= 0.0:
 		return 0.0
 	_hits.append([_now(), amount])
-	_show_number(amount)
+	_show_number(amount, element)
 	_play_hit_feedback()
 	_refresh_total()
 	return amount
@@ -99,8 +99,8 @@ func _refresh_total() -> void:
 	_total_label.text = "%d de dano em %d s" % [roundi(total), int(WINDOW_SECONDS)] if total > 0.0 else "Boneco de treino"
 
 
-func _show_number(amount: float) -> void:
-	FloatingText.show_damage(get_tree(), global_position + Vector2(randf_range(-6, 6), -30), amount)
+func _show_number(amount: float, element: int) -> void:
+	FloatingText.show_damage(get_tree(), global_position + Vector2(randf_range(-6, 6), -30), amount, element)
 
 
 func _now() -> float:

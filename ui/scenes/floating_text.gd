@@ -3,25 +3,39 @@ extends Node2D
 ## A number that pops over whoever was hit, rises and vanishes.
 
 const SCENE_PATH := "res://ui/scenes/floating_text.tscn"
+const HEAL_COLOR := Color("#8EE08A")
+const PLAYER_HURT_COLOR := Color("#FF6B5E")
+## With this many on the screen nobody reads one more, and a weak phone feels it.
+const MOST_AT_ONCE := 40
+
+static var _showing := 0
 
 @onready var label: Label = $Label
 
 
-## Shows a hit's damage at this point of the world. Whole numbers have no
-## decimals. Does nothing where the scene has no layer over the characters.
-static func show_damage(tree: SceneTree, at: Vector2, amount: float) -> void:
-	show_text(tree, at, "%d" % roundi(amount) if is_equal_approx(amount, roundf(amount)) else "%0.1f" % amount)
+## Shows a hit's damage at this point of the world, in the color of its element.
+## Does nothing where the scene has no layer over the characters.
+static func show_damage(tree: SceneTree, at: Vector2, amount: float, element: int = -1) -> void:
+	show_text(tree, at, str(maxi(roundi(amount), 1)), Elements.COLORS[element] if element >= 0 else Color.WHITE)
 
 
 static func show_text(tree: SceneTree, at: Vector2, words: String, color := Color.WHITE) -> void:
 	var foreground := tree.get_first_node_in_group(Groups.FOREGROUND_LAYER)
-	if foreground == null:
+	if foreground == null or _showing >= MOST_AT_ONCE:
 		return
 	var text: FloatingText = load(SCENE_PATH).instantiate()
 	foreground.add_child(text)
 	text.global_position = at
 	text.modulate = color
 	text.start(words)
+
+
+func _enter_tree() -> void:
+	_showing += 1
+
+
+func _exit_tree() -> void:
+	_showing -= 1
 
 
 func start(text: String) -> void:

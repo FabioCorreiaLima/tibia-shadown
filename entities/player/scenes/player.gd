@@ -19,10 +19,13 @@ class_name Player
 const GM_DAMAGE := 10.0
 const CONTACT_DAMAGE := 1.0
 const REGENERATION_SECONDS := 5.0
+## Where the numbers of life lost and gained start, from the feet.
+const NUMBER_PLACE := Vector2(0, -48)
 
 var number_colliding_bodies: int = 0
-## The element of the last monster that touched the character.
+## The element and the name of the last monster that touched the character.
 var _touch_element := -1
+var _touched_by := ""
 
 
 func _ready() -> void:
@@ -57,6 +60,8 @@ func _ready() -> void:
 	hurtbox_area.body_exited.connect(on_body_exited)
 	damage_interval_timer.timeout.connect(on_damage_interval_timer_timeout)
 	health_component.health_decreased.connect(on_health_decreased)
+	health_component.hurt.connect(_on_hurt)
+	health_component.healed.connect(_on_healed)
 	GameEvents.ability_upgrade_added.connect(on_ability_upgrade_added)
 	_update_health_bar()
 	GameEvents.emit_player_spawned(self)
@@ -89,18 +94,20 @@ func check_deal_damage() -> void:
 		return
 	damage_interval_timer.start()
 	if not movement.dashing:
-		take_monster_hit(CONTACT_DAMAGE, _touch_element)
+		take_monster_hit(CONTACT_DAMAGE, _touch_element, _touched_by)
 
 
 ## A monster's blow or touch, softened by what the gear protects from and by the armor.
-func take_monster_hit(damage: float, element: int = -1) -> void:
-	apply_damage(DamageCalculator.soften(DamageCalculator.resist(damage, stats.resistance_to(element)), stats.defense))
+func take_monster_hit(damage: float, element: int, attacker: String) -> void:
+	var softened := DamageCalculator.soften(DamageCalculator.resist(damage, stats.resistance_to(element)), stats.defense)
+	damage_taken.emit(attacker, element, apply_damage(softened, element))
 
 
 func on_body_entered(body: Node2D) -> void:
 	number_colliding_bodies += 1
 	if body is EnemyBase:
 		_touch_element = (body as EnemyBase).attack_element
+		_touched_by = (body as EnemyBase).title()
 	check_deal_damage()
 
 
@@ -117,6 +124,15 @@ func on_health_decreased() -> void:
 	GameEvents.emit_player_damaged()
 	animation.play_hurt()
 	$HitRandomStreamPlayer.play_random()
+
+
+func _on_hurt(amount: float, _element: int) -> void:
+	FloatingText.show_text(get_tree(), global_position + NUMBER_PLACE, "-%d" % maxi(roundi(amount), 1), FloatingText.PLAYER_HURT_COLOR)
+
+
+func _on_healed(amount: float) -> void:
+	if roundi(amount) > 0:
+		FloatingText.show_text(get_tree(), global_position + NUMBER_PLACE, "+%d" % roundi(amount), FloatingText.HEAL_COLOR)
 
 
 func on_ability_upgrade_added(ability_upgrade: AbilityUpgrade, current_upgrades: Dictionary) -> void:

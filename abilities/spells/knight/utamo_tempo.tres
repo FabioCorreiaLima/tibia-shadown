@@ -18,3 +18,5 @@ area_radius = 24.0
 defense_buff = 8.0
 speed_buff_multiplier = 0.85
 icon = ExtResource("icon_tex")
+power_ups = PackedStringArray("Aumenta a defesa, mas deixa mais lento", "Dura 1 s a mais", "Efeito 15% mais forte", "-2 s de recarga", "Efeito 25% mais forte")
+star_effects = Array[Dictionary]([{"duration": 1.0}, {"buff": 0.15}, {"cooldown": 2.0}, {"buff": 0.25}])

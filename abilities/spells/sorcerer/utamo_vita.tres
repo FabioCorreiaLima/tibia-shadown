@@ -16,3 +16,5 @@ effect_scene = ExtResource("2_effect")
 duration = 10.0
 defense_buff = 15.0
 icon = ExtResource("icon_tex")
+power_ups = PackedStringArray("Um escudo de magia aumenta a defesa", "Dura 1 s a mais", "Efeito 15% mais forte", "-2 s de recarga", "Efeito 25% mais forte")
+star_effects = Array[Dictionary]([{"duration": 1.0}, {"buff": 0.15}, {"cooldown": 2.0}, {"buff": 0.25}])

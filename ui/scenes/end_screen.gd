@@ -1,5 +1,6 @@
 extends CanvasLayer
-## The end of a hunt: how it went and the loot, as the server recorded it.
+## The end of a hunt: its time and kills, what the server paid for it and, behind
+## a button, the statistics.
 
 const LegacyMenuLayout = preload("res://ui/scripts/legacy_menu_layout.gd")
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
@@ -14,8 +15,9 @@ var _defeated := false
 var _recorded := false
 ## True once the online world said it could not record the hunt.
 var _refused := false
-## The loot, or how the recording of the hunt is going.
-var _loot_box: VBoxContainer
+var _facts := HFlowContainer.new()
+## The gains, or how the recording of the hunt is going.
+var _gains := HuntGains.new()
 
 @onready var title_label: Label = %TitleLabel
 @onready var description_label: Label = %DescriptionLabel
@@ -28,10 +30,15 @@ func _ready() -> void:
 	continue_button.pressed.connect(ScreenTransition.transition_to_scene.bind(TOWN_SCENE, true))
 	# Leaving now would stop the tries to record the hunt.
 	continue_button.disabled = true
-	_loot_box = VBoxContainer.new()
-	_loot_box.name = "LootBox"
-	_loot_box.add_theme_constant_override("separation", 4)
-	description_label.add_sibling(_loot_box)
+	description_label.text = StageRegistry.title_of(_stage_id())
+	_facts.name = "Facts"
+	_facts.alignment = FlowContainer.ALIGNMENT_CENTER
+	_facts.add_theme_constant_override("h_separation", 18)
+	description_label.add_sibling(_facts)
+	_facts.add_sibling(_gains)
+	HuntStatisticsWindow.add_button(self, continue_button.get_parent(), 0)
+	var statistics := HuntStatistics.of_stage(get_tree())
+	_show_facts(int(statistics.seconds) if statistics != null else 0, GameEvents.stage_kills)
 	# set_defeat() runs right after this node enters the tree, so report on the next frame.
 	_record_run.call_deferred()
 
@@ -39,12 +46,27 @@ func _ready() -> void:
 func set_defeat() -> void:
 	_defeated = true
 	title_label.text = "Derrota"
-	description_label.text = "Você perdeu!"
 	play_jingle(true)
 
 
 func play_jingle(defeat: bool = false) -> void:
 	($DefeatStreamPlayer if defeat else $VictoryStreamPlayer).play()
+
+
+func _stage_id() -> String:
+	var scene := get_tree().current_scene
+	return StageRegistry.id_of_scene(scene.scene_file_path) if scene != null else ""
+
+
+func _show_facts(seconds: int, kills: int) -> void:
+	PixelUI.clear(_facts)
+	var facts: Array[String] = ["Tempo %02d:%02d" % [seconds / 60, seconds % 60], "Abates %d" % kills]
+	if ApiClient.current_danger > 0:
+		facts.append("Perigo %d" % ApiClient.current_danger)
+	for fact in facts:
+		var label := PixelUI.make_label(fact, 16, PixelUI.LIGHT_TEXT)
+		label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		_facts.add_child(label)
 
 
 func _record_run() -> void:
@@ -55,8 +77,7 @@ func _record_run() -> void:
 
 ## Sends the result of this hunt to the server.
 func _report_run() -> void:
-	var scene := get_tree().current_scene
-	var stage_id := StageRegistry.id_of_scene(scene.scene_file_path) if scene != null else ""
+	var stage_id := _stage_id()
 	if stage_id.is_empty():
 		return
 	_say("Registrando a caçada...")
@@ -87,7 +108,7 @@ func _report_over_http(stage_id: String, cleared: bool) -> void:
 		if result.ok or (int(result.status) > 0 and int(result.status) < 500):
 			break
 	if result.ok and result.data is Dictionary:
-		_on_stage_recorded(result.data)
+		_on_stage_recorded(_as_message(result.data))
 	elif str(result.code) == "RUN_NOT_OPEN":
 		_say("O servidor já encerrou esta caçada. Confira a mochila na cidade.")
 	else:
@@ -100,36 +121,21 @@ func _on_server_error(_message: String) -> void:
 
 func _on_stage_recorded(result: Dictionary) -> void:
 	_recorded = true
-	var loot: Variant = result.get("loot", [])
-	_show_server_loot(loot if loot is Array else [], int(result.get("lootLost", 0)))
-	for line in GearNews.lines(result.get("gear")):
-		_loot_box.add_child(PixelUI.make_label(line, 15, PixelUI.GOLD, true))
+	_show_facts(int(result.get("timeSeconds", 0)), int(result.get("kills", 0)))
+	_gains.show_result(result)
 
 
-## The loot the server put in the bag: [{id, qty}, ...], equipment first.
-func _show_server_loot(loot: Array, lost: int) -> void:
-	PixelUI.clear(_loot_box)
-	var items := loot.filter(func(entry: Variant) -> bool: return entry is Dictionary and ItemDatabase.has(str(entry.get("id", ""))))
-	if items.is_empty():
-		_say("Sem espólio: a mochila está cheia." if lost > 0 else "Nenhum item caiu desta vez.")
-		return
-	_loot_box.add_child(PixelUI.make_label("Espólio guardado na mochila", 15, PixelUI.GOLD, true))
-	var materials := items.filter(_is_material)
-	for entry: Dictionary in items.filter(func(entry: Dictionary) -> bool: return not _is_material(entry)) + materials:
-		var item_id := str(entry["id"])
-		var quality: Dictionary = ItemDatabase.quality_of(entry)
-		var card: Array[Control] = []
-		card.append(ItemCard.listing(item_id, int(entry.get("qty", 1)), "", false, func() -> void: ItemInfo.toggle(card[0], item_id, "", quality), quality))
-		_loot_box.add_child(card[0])
-	if lost > 0:
-		var text := "1 item ficou para trás: a mochila encheu." if lost == 1 else "%d itens ficaram para trás: a mochila encheu." % lost
-		_loot_box.add_child(PixelUI.make_label(text, 14, PixelUI.MUTED_TEXT, true))
-
-
-static func _is_material(entry: Dictionary) -> bool:
-	return str(ItemDatabase.get_item(str(entry["id"])).get("type", "")) == "material"
+## The HTTP answer with the names of the online world's message.
+static func _as_message(data: Dictionary) -> Dictionary:
+	var message := data.duplicate()
+	var run: Dictionary = data.get("run", {})
+	message.merge({"timeSeconds": run.get("timeSeconds", 0), "kills": run.get("kills", 0)}, true)
+	for currency: String in ["gold", "gems", "experience"]:
+		message[currency + "Gained"] = data.get(currency, {}).get("gained", 0)
+	var experience: Dictionary = data.get("experience", {})
+	message.merge({"level": experience.get("level", 1), "levelsGained": experience.get("levelsGained", 0)}, true)
+	return message
 
 
 func _say(text: String) -> void:
-	PixelUI.clear(_loot_box)
-	_loot_box.add_child(PixelUI.make_label(text, 14, PixelUI.MUTED_TEXT, true))
+	_gains.say(text)

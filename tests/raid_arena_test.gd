@@ -78,7 +78,7 @@ func _check_fight(arena: Node, net: Node) -> void:
 	_check(is_equal_approx(life.value, 900.0) and is_equal_approx(life.max_value, 1000.0), "the bar shows the shared life")
 	var sent: Array = []
 	arena.boss.hit_sent.connect(func(id: int) -> void: sent.append(id))
-	_check(HealthComponent.hit(arena.boss, 6.0) and sent == [9], "a blow asks the server: %s" % str(sent))
+	_check(HealthComponent.hit(arena.boss, 6.0) != HealthComponent.CANT_BE_HURT and sent == [9], "a blow asks the server: %s" % str(sent))
 	_check(is_equal_approx(arena.boss.life(), 900.0), "the life only drops when the server says so")
 	net.remote_players[88] = {"pos": Vector2(300, 520), "name": "Bia", "vocation": "druid", "anim": ""}
 	net.players_changed.emit()

@@ -84,9 +84,8 @@ func _start_spells() -> void:
 	add_child(_book)
 	_book.setup(player)
 	for spell in _book.vocation_spells():
-		if _book.learned.size() >= _book.slot_count():
-			break
-		_book.learn(spell)
+		if _book.has_room_for(spell):
+			_book.learn(spell)
 
 
 func _stop_spells() -> void:
