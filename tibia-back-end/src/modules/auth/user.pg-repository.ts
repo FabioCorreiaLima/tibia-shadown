@@ -76,6 +76,12 @@ export class PgUserRepository implements UserRepository {
     return rows[0]!.id;
   }
 
+  async holdAndCountOn(address: string): Promise<number> {
+    await this.db.query("select pg_advisory_xact_lock(hashtextextended($1, 0))", [`sign-up ${address}`]);
+    const { rows } = await this.db.query<{ n: number }>("select count(*)::int as n from home_customuser where last_address = $1", [address]);
+    return rows[0]!.n;
+  }
+
   async setLastAddress(userId: number, address: string): Promise<void> {
     await this.db.query(`update home_customuser set last_address = $2 where id = $1`, [userId, address]);
   }

@@ -17,6 +17,8 @@ const schema = z.object({
   TRUST_PROXY: z.union([z.coerce.number().int().min(0).max(10), z.stringbool()]).default(false),
   // Attempts allowed per address in 15 minutes on login and sign-up.
   AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(10),
+  // Accounts made from one network; one more is refused at sign-up.
+  ACCOUNTS_PER_ADDRESS: z.coerce.number().int().positive().default(2),
   // E-mail for "Esqueci a senha" (resend.com). Without both, production
   // answers that the reset is not set up; development prints the code to the console.
   RESEND_API_KEY: optionalText,

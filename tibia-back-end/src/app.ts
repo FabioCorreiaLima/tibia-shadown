@@ -47,7 +47,7 @@ import { createWorld } from "./realtime/create-world.js";
 import { realtimeRoutes } from "./realtime/realtime.routes.js";
 
 export interface AppDeps {
-  env: Pick<Env, "CORS_ORIGIN" | "JWT_SECRET" | "NODE_ENV" | "TRUST_PROXY" | "AUTH_RATE_LIMIT">;
+  env: Pick<Env, "CORS_ORIGIN" | "JWT_SECRET" | "NODE_ENV" | "TRUST_PROXY" | "AUTH_RATE_LIMIT" | "ACCOUNTS_PER_ADDRESS">;
   services: AppServices;
   db?: Db;
   /** Clock for the online world; tests pass a fake one. */
@@ -96,7 +96,7 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
 
   await app.register(healthRoutes, { db });
   await app.register(authRoutes, {
-    auth: s.auth, attemptsPer15Min: env.AUTH_RATE_LIMIT, players: s.players, vocations: s.vocations, world: s.world, resets: s.resets, remembered: s.remembered,
+    auth: s.auth, attemptsPer15Min: env.AUTH_RATE_LIMIT, accountsPerAddress: env.ACCOUNTS_PER_ADDRESS, players: s.players, vocations: s.vocations, world: s.world, resets: s.resets, remembered: s.remembered,
   });
   await app.register(banRoutes, { bans: s.bans });
   await app.register(playerRoutes, { players: s.players });

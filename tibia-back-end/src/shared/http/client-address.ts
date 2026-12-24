@@ -1,4 +1,4 @@
-import { isIP } from "node:net";
+import { BlockList, isIP } from "node:net";
 import type { FastifyRequest } from "fastify";
 
 /**
@@ -27,4 +27,19 @@ export function networkOf(address: string): string {
   const missing = 8 - start.length - end.length - (address.includes(".") ? 1 : 0);
   const all = [...start, ...Array<string>(Math.max(missing, 0)).fill("0"), ...end];
   return `${all.slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(":")}::/64`;
+}
+
+const INTERNAL = new BlockList();
+for (const [net, bits] of [["10.0.0.0", 8], ["127.0.0.0", 8], ["172.16.0.0", 12], ["192.168.0.0", 16], ["100.64.0.0", 10]] as const) INTERNAL.addSubnet(net, bits, "ipv4");
+INTERNAL.addSubnet("fc00::", 7, "ipv6");
+
+/**
+ * An address of the hosting's own network or of this computer, never a
+ * player's: seeing one means the proxy in front isn't telling who is asking.
+ */
+export function isInternal(network: string): boolean {
+  // This computer's own (::1). As a range it would take every IPv4 address too.
+  if (network === "0:0:0:0::/64") return true;
+  const address = network.split("/")[0]!;
+  return INTERNAL.check(address, isIP(address) === 6 ? "ipv6" : "ipv4");
 }

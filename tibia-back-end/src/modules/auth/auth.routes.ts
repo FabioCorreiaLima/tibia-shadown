@@ -3,6 +3,7 @@ import { z } from "zod";
 import { rowId } from "../../shared/http/fields.js";
 import { cleanLine } from "../../shared/text.js";
 import { currentUser, requireAuth } from "../../shared/http/auth.js";
+import { isInternal } from "../../shared/http/client-address.js";
 import { AttemptLimiter } from "../../shared/attempt-limiter.js";
 import type { AuthService, SignedIn } from "./auth.service.js";
 import type { RememberedLoginService } from "./remembered-login.service.js";
@@ -50,6 +51,7 @@ const registerBody = credentials.extend({
 interface AuthRouteOptions {
   auth: AuthService;
   attemptsPer15Min: number;
+  accountsPerAddress: number;
   players: PlayerService;
   vocations: VocationRepository;
   world: WorldService;
@@ -73,9 +75,12 @@ export async function authRoutes(app: FastifyInstance, opts: AuthRouteOptions) {
 
   app.post("/auth/register", limited, async (request, reply) => {
     const body = registerBody.parse(request.body);
+    const address = app.addressOf(request);
+    // Without the player's own address everyone would share the same two accounts.
+    const origin = { address, mostAccounts: isInternal(address) ? Infinity : opts.accountsPerAddress };
     const name = body.name ?? body.character?.name ?? body.email.split("@")[0]!;
     if (!body.character) {
-      return reply.status(201).send(issue(await opts.auth.register({ email: body.email, password: body.password, name })));
+      return reply.status(201).send(issue(await opts.auth.register({ email: body.email, password: body.password, name }, origin)));
     }
     const character = {
       name: body.character.name,
@@ -87,6 +92,7 @@ export async function authRoutes(app: FastifyInstance, opts: AuthRouteOptions) {
     await opts.players.checkNew(character);
     const { extra: playerId, ...signedIn } = await opts.auth.registerWith(
       { email: body.email, password: body.password, name },
+      origin,
       (accountId) => opts.players.insert(accountId, character),
     );
     const player: Player = await opts.players.load(playerId!);

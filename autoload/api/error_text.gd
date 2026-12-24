@@ -12,6 +12,7 @@ const BY_CODE := {
 	"UNAUTHORIZED": "Entre de novo com sua conta para continuar.",
 	"FORBIDDEN": "Essa conta não pode fazer isso agora.",
 	"BANNED": "Essa conta foi banida do jogo.",
+	"TOO_MANY_ACCOUNTS": "Esta internet já tem 2 contas. Entre com uma delas.",
 	"ADDRESS_BANNED": "O acesso ao jogo por esta internet foi bloqueado.",
 	"INVALID_CODE": "Código errado ou vencido. Peça outro e tente de novo.",
 	"MAIL_NOT_CONFIGURED": "O envio de e-mail está fora do ar. Tente mais tarde.",
