@@ -53,9 +53,6 @@ const RECONNECT_SECONDS := 3.0
 const ONLINE_TEXT := "Conectado ao mundo"
 const OFFLINE_TEXT := "Sem conexão com o servidor. Espere reconectar."
 const REPLY_SECONDS := 8.0
-## A connection that has not welcomed us by then is dropped and tried again.
-const CONNECT_SECONDS := 25.0
-const HEARTBEAT_SECONDS := 20.0
 ## Closing codes after which reconnecting would not help.
 const FINAL_CLOSE_CODES := [4003, 4009]
 ## Seconds a ranked duel invite stays open (the server's own number).
@@ -90,14 +87,10 @@ var arena: Dictionary = {}
 ## In the queue for an opponent.
 var arena_waiting := false
 
-var _ws: WebSocketPeer = null
-var _welcomed := false
-var _hello_sent := false
+var _link := ServerLink.new()
 var _want_online := false
-var _reconnect_in := -1.0
 var _status := "Desconectado"
 var _last_sent := {}
-var _connecting_for := 0.0
 ## What _ask() waits for ("stage", "revive" or "raid_arena"), and the answer once it comes.
 var _asking := ""
 var _answer: Dictionary = {}
@@ -143,14 +136,22 @@ var _handlers: Dictionary = {
 func _ready() -> void:
 	# Keep talking to the server while a menu pauses the game.
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_link.opened.connect(_say_hello)
+	_link.received.connect(_handle)
+	_link.closed.connect(_on_connection_closed)
+	_link.retry_due.connect(_open)
+
+
+func _process(delta: float) -> void:
+	_link.poll(delta)
 
 
 func is_online() -> bool:
-	return _ws != null and _welcomed
+	return _link.is_live()
 
 
 func is_connecting() -> bool:
-	return _ws != null and not _welcomed
+	return _link.is_connecting()
 
 
 func status_text() -> String:
@@ -176,13 +177,11 @@ func connect_online() -> String:
 	if not ApiClient.is_logged_in() or not ApiClient.has_active_player():
 		return "Entre com sua conta e escolha um personagem para jogar online."
 	_want_online = true
-	_reconnect_in = -1.0
 	return _open()
 
 
 func leave() -> void:
 	_want_online = false
-	_reconnect_in = -1.0
 	_close()
 	chat_log.clear()
 	stage_loot = {}
@@ -194,26 +193,18 @@ func leave() -> void:
 
 func _open() -> String:
 	_close()
-	_ws = WebSocketPeer.new()
-	_ws.inbound_buffer_size = 256 * 1024
-	_ws.heartbeat_interval = HEARTBEAT_SECONDS
-	_connecting_for = 0.0
-	var err := _ws.connect_to_url(server_url())
+	var err := _link.open(server_url())
 	if err != OK:
-		_ws = null
-		_reconnect_in = RECONNECT_SECONDS
+		_link.retry_in(RECONNECT_SECONDS)
 		_set_status("Reconectando...")
 		return "Não foi possível falar com o servidor (erro %d)." % err
 	_set_status("Conectando ao mundo")
 	return ""
 
 
+## Leaves the room and everything that only exists with a connection.
 func _close() -> void:
-	if _ws != null and _ws.get_ready_state() != WebSocketPeer.STATE_CLOSED:
-		_ws.close(1000, "bye")
-	_ws = null
-	_welcomed = false
-	_hello_sent = false
+	_link.close()
 	_last_sent = {}
 	in_stage = ""
 	_set_arena_waiting(false)
@@ -233,41 +224,9 @@ func _set_status(text: String) -> void:
 	status_changed.emit(text)
 
 
-func _process(delta: float) -> void:
-	if _ws == null:
-		if _want_online and _reconnect_in >= 0.0:
-			_reconnect_in -= delta
-			if _reconnect_in < 0.0:
-				_open()
-		return
-	if not _welcomed:
-		_connecting_for += delta
-		if _connecting_for > CONNECT_SECONDS:
-			_on_connection_closed(-1)
-			return
-	_ws.poll()
-	match _ws.get_ready_state():
-		WebSocketPeer.STATE_OPEN:
-			_say_hello()
-			_read_packets()
-		WebSocketPeer.STATE_CLOSED:
-			_on_connection_closed(_ws.get_close_code())
-
-
 ## The first message of a connection says who we are.
 func _say_hello() -> void:
-	if _hello_sent:
-		return
-	_hello_sent = true
-	_send({"t": "hello", "token": ApiClient.token, "playerId": int(ApiClient.active_player.get("id", 0))})
-
-
-func _read_packets() -> void:
-	# A message can close the connection, so _ws is checked every time.
-	while _ws != null and _ws.get_available_packet_count() > 0:
-		var parsed: Variant = JSON.parse_string(_ws.get_packet().get_string_from_utf8())
-		if parsed is Dictionary:
-			_handle(parsed)
+	_link.send({"t": "hello", "token": ApiClient.token, "playerId": int(ApiClient.active_player.get("id", 0))})
 
 
 func _on_connection_closed(code: int) -> void:
@@ -282,7 +241,7 @@ func _on_connection_closed(code: int) -> void:
 	if code in FINAL_CLOSE_CODES:
 		_want_online = false
 	if _want_online:
-		_reconnect_in = RECONNECT_SECONDS
+		_link.retry_in(RECONNECT_SECONDS)
 		_set_status("Reconectando...")
 	else:
 		_set_status("Desconectado")
@@ -298,7 +257,7 @@ func _handle(message: Dictionary) -> void:
 # Players in the room
 
 func _on_welcome(message: Dictionary) -> void:
-	_welcomed = true
+	_link.welcomed = true
 	remote_players.clear()
 	for player in message.get("players", []):
 		_put(player)
@@ -390,7 +349,7 @@ func _log_chat(entry: Dictionary) -> void:
 func _on_stage_entered(message: Dictionary) -> void:
 	if _asking != "stage":
 		# The answer came too late and the player is still in town: undo it.
-		_send({"t": "leave_stage"})
+		_link.send({"t": "leave_stage"})
 		return
 	in_stage = str(message.get("stageId", ""))
 	stage_loot = message["loot"] if message.get("loot") is Dictionary else {}
@@ -457,7 +416,7 @@ func _on_raid_arena_entered(message: Dictionary) -> void:
 	var opened := ServerMessages.raid_arena(message)
 	if _asking != "raid_arena" or opened.is_empty():
 		# The answer came too late and the player is still in town: walk back out.
-		_send({"t": "raid_arena_leave"})
+		_link.send({"t": "raid_arena_leave"})
 		return
 	raid_arena = opened
 	_raid_paid_until = opened["endsAt"]
@@ -528,7 +487,7 @@ func _set_arena_waiting(waiting: bool) -> void:
 func _on_arena_start(message: Dictionary) -> void:
 	var opened := ServerMessages.arena(message)
 	if opened.is_empty():
-		_send({"t": "arena_leave"})
+		_link.send({"t": "arena_leave"})
 		return
 	arena = opened
 	_last_sent = {}
@@ -587,7 +546,7 @@ func _ask(kind: String, message: Dictionary) -> Dictionary:
 		return {"ok": false, "message": "Espere um instante."}
 	_asking = kind
 	_answer = {}
-	_send(message)
+	_link.send(message)
 	var waited := 0.0
 	while _answer.is_empty() and waited < REPLY_SECONDS and is_online():
 		await get_tree().process_frame
@@ -597,11 +556,6 @@ func _ask(kind: String, message: Dictionary) -> Dictionary:
 
 
 # --------------------------------------------------------- messages of the game
-func _send(m: Dictionary) -> void:
-	if _ws != null and _ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
-		_ws.send_text(JSON.stringify(m))
-
-
 ## Called by the town a few times a second with the local player's state.
 ## `anim` is the sprite's animation name, such as "walkright".
 func send_state(pos: Vector2, anim: String = "") -> void:
@@ -616,14 +570,14 @@ func send_state(pos: Vector2, anim: String = "") -> void:
 	if msg == _last_sent:
 		return
 	_last_sent = msg
-	_send(msg)
+	_link.send(msg)
 
 
 func send_chat(text: String, channel: String = "global") -> void:
 	var clean := text.strip_edges().substr(0, 120)
 	if clean.is_empty() or not is_online():
 		return
-	_send({"t": "chat", "text": clean, "channel": ServerMessages.chat_channel(channel)})
+	_link.send({"t": "chat", "text": clean, "channel": ServerMessages.chat_channel(channel)})
 
 
 ## Messages of one channel, oldest first.
@@ -635,37 +589,37 @@ func chat_lines(channel: String) -> Array:
 ## fought by the server.
 func send_duel_invite(player_id: int, live: bool = false) -> void:
 	if is_online() and in_stage.is_empty() and player_id > 0:
-		_send({"t": "duel_invite", "to": player_id, "arena": live})
+		_link.send({"t": "duel_invite", "to": player_id, "arena": live})
 
 
 ## Enters or leaves the queue for an opponent of the same level range.
 func look_for_opponent(on: bool) -> void:
 	if is_online() and in_stage.is_empty():
-		_send({"t": "arena_look", "on": on})
+		_link.send({"t": "arena_look", "on": on})
 
 
 ## Casts at the opponent; the server decides if the spell is ready and if it hits.
 func send_arena_cast(spell: String) -> void:
 	if not arena.is_empty():
-		_send({"t": "arena_cast", "spell": spell})
+		_link.send({"t": "arena_cast", "spell": spell})
 
 
 ## Gives the fight up.
 func leave_arena() -> void:
 	if not arena.is_empty():
-		_send({"t": "arena_leave"})
+		_link.send({"t": "arena_leave"})
 
 
 ## Answers a ranked duel invite.
 func send_duel_answer(from_id: int, accept: bool) -> void:
 	if is_online() and from_id > 0:
-		_send({"t": "duel_answer", "from": from_id, "accept": accept})
+		_link.send({"t": "duel_answer", "from": from_id, "accept": accept})
 
 
 ## A hit on a world-invasion monster. The server decides if it lands and how hard.
 func send_raid_hit(invader_id: int) -> void:
 	if is_online() and in_stage.is_empty() and invader_id > 0:
-		_send({"t": "raid_hit", "id": invader_id})
+		_link.send({"t": "raid_hit", "id": invader_id})
 
 
 ## Asks to go through the red portal of the invasion. Returns {ok} or {ok: false, message}.
@@ -685,7 +639,7 @@ func raid_arena_price() -> int:
 ## Fell or walked out; the portal stays open while the boss stands.
 func leave_raid_arena() -> void:
 	if not raid_arena.is_empty():
-		_send({"t": "raid_arena_leave"})
+		_link.send({"t": "raid_arena_leave"})
 	raid_arena = {}
 
 
@@ -698,7 +652,7 @@ func enter_stage(stage_id: String, danger: int = 0) -> Dictionary:
 
 func leave_stage() -> void:
 	if is_online() and not in_stage.is_empty():
-		_send({"t": "leave_stage"})
+		_link.send({"t": "leave_stage"})
 	in_stage = ""
 
 
@@ -715,5 +669,5 @@ func revive() -> Dictionary:
 func report_stage_result(cleared: bool, kills: int = 0) -> bool:
 	if not is_online() or in_stage.is_empty():
 		return false
-	_send({"t": "stage_result", "cleared": cleared, "kills": maxi(kills, 0)})
+	_link.send({"t": "stage_result", "cleared": cleared, "kills": maxi(kills, 0)})
 	return true

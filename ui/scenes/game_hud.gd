@@ -4,8 +4,7 @@ extends CanvasLayer
 ##             [atk  def  speed ] [gold kills]
 ##             [spells + recharge][gems      ]
 ##  [ wide spell charge bar             level ]
-##                              [ eye ][ pause ]
-## The eye hides everything above it.
+##                                    [ pause ]
 ## Each part is in ui/scripts/game_hud/; here they are put together and
 ## connected to the stage.
 
@@ -30,14 +29,8 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	var safe := MarginContainer.new()
-	safe.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	safe.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	safe.set_script(PixelUI.SAFE_AREA_SCRIPT)
-	add_child(safe)
-	var root := HudParts.passive(VBoxContainer.new(), 6)
+	var root := HudParts.passive(PixelUI.add_hud_column(self), 6)
 	root.name = "HudRoot"
-	safe.add_child(root)
 	var top := HudParts.passive(HBoxContainer.new(), 6)
 	root.add_child(top)
 	top.add_child(_player_panel)
@@ -51,11 +44,7 @@ func _build() -> void:
 	pause_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	pause_button.custom_minimum_size = Vector2(50, 46)
 	pause_button.pressed.connect(pause_requested.emit)
-	var buttons := HudParts.passive(HBoxContainer.new(), 6)
-	buttons.alignment = BoxContainer.ALIGNMENT_END
-	buttons.add_child(HudToggle.new([top, _charge_bar]))
-	buttons.add_child(pause_button)
-	root.add_child(buttons)
+	root.add_child(pause_button)
 
 
 func _connect_stage_charge() -> void:

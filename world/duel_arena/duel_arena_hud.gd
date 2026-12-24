@@ -26,22 +26,13 @@ var _controls: Control
 
 func setup(arena: Dictionary) -> void:
 	layer = 5
-	var margin := MarginContainer.new()
-	margin.name = "Hud"
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.set_script(PixelUI.SAFE_AREA_SCRIPT)
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(margin)
-	var column := VBoxContainer.new()
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	margin.add_child(column)
+	var column := PixelUI.add_hud_column(self)
 	column.add_child(_build_top(arena))
 	_center = PixelUI.make_label("", 40, PixelUI.GOLD, true)
 	_center.name = "Countdown"
 	_center.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_center.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_center.add_theme_color_override("font_outline_color", Color("#1A0B05"))
-	_center.add_theme_constant_override("outline_size", 10)
+	PixelUI.outline(_center, 10, Color("#1A0B05"))
 	_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_center)
 	_controls = _build_controls(arena)
@@ -104,8 +95,7 @@ func _build_side(fighter: Dictionary, is_own: bool) -> VBoxContainer:
 	PixelUI.style_progress_bar(bar, PixelUI.GREEN)
 	side.add_child(bar)
 	var number := PixelUI.make_label("", 16, Color.WHITE, true)
-	number.add_theme_color_override("font_outline_color", Color.BLACK)
-	number.add_theme_constant_override("outline_size", 4)
+	PixelUI.outline(number, 4)
 	number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	bar.add_child(number)
 	number.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

@@ -64,8 +64,7 @@ func _build_panel() -> VBoxContainer:
 func _build_countdown() -> Label:
 	_count = PixelUI.make_label(str(int(SECONDS)), 56, PixelUI.INK, true)
 	_count.name = "Countdown"
-	_count.add_theme_color_override("font_outline_color", Color(0, 0, 0))
-	_count.add_theme_constant_override("outline_size", 8)
+	PixelUI.outline(_count, 8)
 	return _count
 
 

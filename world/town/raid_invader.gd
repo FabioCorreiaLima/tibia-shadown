@@ -109,24 +109,7 @@ func _build_body() -> void:
 ## The body that stops spells and the area weapons hit.
 func _add_hit_areas(body_radius: float, hurt_size: Vector2, hurt_y: float) -> void:
 	_hurt_box = Rect2(Vector2(0, hurt_y) - hurt_size * 0.5, hurt_size)
-	var shape := CircleShape2D.new()
-	shape.radius = body_radius
-	var col := CollisionShape2D.new()
-	col.shape = shape
-	add_child(col)
-
-	var hurt := Area2D.new()
-	hurt.name = "HurtArea"
-	hurt.collision_layer = 0
-	hurt.collision_mask = 4
-	var hurt_shape := CollisionShape2D.new()
-	var rect := RectangleShape2D.new()
-	rect.size = hurt_size
-	hurt_shape.shape = rect
-	hurt_shape.position = Vector2(0, hurt_y)
-	hurt.add_child(hurt_shape)
-	hurt.area_entered.connect(_on_area_entered)
-	add_child(hurt)
+	TownHurtArea.add_to(self, body_radius, _hurt_box, _on_area_entered)
 
 
 func _add_life_bar(width: float, top: float) -> void:

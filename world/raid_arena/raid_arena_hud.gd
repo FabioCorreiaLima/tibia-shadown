@@ -20,22 +20,13 @@ var _ends_at_ms := 0.0
 func setup(boss_name: String, ends_at_ms: float) -> void:
 	layer = 5
 	_ends_at_ms = ends_at_ms
-	var margin := MarginContainer.new()
-	margin.name = "Hud"
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.set_script(PixelUI.SAFE_AREA_SCRIPT)
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(margin)
-	var column := VBoxContainer.new()
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	margin.add_child(column)
+	var column := PixelUI.add_hud_column(self)
 	column.add_child(_build_top(boss_name))
 	_message = PixelUI.make_label("", 26, PixelUI.GOLD, true)
 	_message.name = "Message"
 	_message.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_message.add_theme_color_override("font_outline_color", Color("#1A0B05"))
-	_message.add_theme_constant_override("outline_size", 10)
+	PixelUI.outline(_message, 10, Color("#1A0B05"))
 	_message.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_message)
 
@@ -63,8 +54,7 @@ func _build_top(boss_name: String) -> Control:
 	PixelUI.style_progress_bar(_life, PixelUI.RED)
 	column.add_child(_life)
 	_life_text = PixelUI.make_label("", 15, Color.WHITE, true)
-	_life_text.add_theme_color_override("font_outline_color", Color.BLACK)
-	_life_text.add_theme_constant_override("outline_size", 4)
+	PixelUI.outline(_life_text, 4)
 	_life_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_life.add_child(_life_text)
 	_life_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

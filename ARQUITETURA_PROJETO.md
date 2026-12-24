@@ -451,7 +451,7 @@ Botões, textos, painéis, abas e busca saem de `ui/scripts/pixel_ui.gd`, e os �
 | Tela de carregamento do site | `tools/web/shell.html`: a página do jogo na web, com a logo, a barra e o texto do que está carregando (`STEPS`). |
 | `UpdateNotice` | Botão "Versão nova! Toque para atualizar", só na cidade e no login. A página do site descobre a versão (`tools/web/cache_bust.py`); o aplicativo de Android compara o número dele com o do último publicado. |
 | `InstallButton` | Botão "Instalar no celular", só no login do site e só quando o celular aceita (`tools/web/shell.html`, `window.gameInstall`). O nome e os ícones da tela inicial ficam em `tools/app/web/`. |
-| `HudToggle` | O olho da cidade e das fases: oculta os dados da tela e guarda a escolha no aparelho (`GameSettings`). |
+| `TownDataToggle` | A setinha da cidade: recolhe os dados do topo e o chat, e guarda a escolha no aparelho (`GameSettings`). |
 | `FeedbackWindow` | "Enviar feedback", no Personagem e nas Opções: `FeedbackWindow.open(self)`. Vai para `home_feedback`. |
 | `ConfirmDialog` | Pergunta antes do que não tem volta (largar item, sair da guilda). |
 
@@ -558,7 +558,7 @@ nunca mudam: com outros, o Android trata como outro aplicativo e não atualiza.
 - **Ir para uma fase:** o Guarda Rui abre a janela das fases (`portal_window/`); a escolha chama `choose_stage()` da cidade, que abre o portal (`TownPortal.open()`). O jogador sobe os degraus, some no redemoinho e só então o servidor recebe `enter_stage`. Se ele recusar, `turn_back()` devolve o jogador. O portal dorme enquanto nenhuma fase foi escolhida.
 - **Fases do portal:** `world/stages/stage_registry.gd`. Uma fase com `scene` vazio aparece como "Em breve"; basta preencher o caminho da cena quando ela existir.
 - **Online:** `NetworkManager` (autoload) conecta por WebSocket ao servidor do jogo (`tibia-back-end`, rota `/ws`) com o token do login. Todos jogam no mesmo mundo pela internet: o servidor guarda as posições, confere cada passo contra a velocidade, repassa o chat e mede o tempo das fases. Com conta e personagem, a cidade conecta sozinha; não existe modo solo: sem conexão a cidade mostra "Desconectado", tenta reconectar sozinha e não deixa entrar em fase. Se a conexão cair no meio de uma fase, o resultado vai pela API HTTP. Ouro, mochila e prêmios só vêm do servidor. Teste: `tests/online_only_test.gd`. Teste: `tests/network_test.gd` (dois jogos ao mesmo tempo, `-- a` e `-- b`, com o servidor de teste rodando).
-- **Mensagem nova do servidor:** cada tipo (`"t"`) tem uma linha em `_handlers` e uma função `_on_...` em `autoload/network_manager.gd`. Quem lê e limita os campos é `ServerMessages` (`autoload/network/server_messages.gd`), que também guarda os textos de erro. Pedido que espera resposta usa `_ask()`.
+- **Mensagem nova do servidor:** cada tipo (`"t"`) tem uma linha em `_handlers` e uma função `_on_...` em `autoload/network_manager.gd`. Quem lê e limita os campos é `ServerMessages` (`autoload/network/server_messages.gd`), que também guarda os textos de erro. Pedido que espera resposta usa `_ask()`. A conexão em si (abrir, cair, tentar de novo) é do `ServerLink` (`autoload/network/server_link.gd`).
 - **Preço em botão:** `PixelUI.add_price_icon(botao, "gold")` ou `"gem"`. Saldo ou preço na tela: `PixelUI.make_pill()`.
 
 ## Animações e cidade com tiles do projeto

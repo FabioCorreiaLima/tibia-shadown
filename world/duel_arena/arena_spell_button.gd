@@ -54,8 +54,7 @@ func _label(text: String, horizontal: HorizontalAlignment, vertical: VerticalAli
 	label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	label.horizontal_alignment = horizontal
 	label.vertical_alignment = vertical
-	label.add_theme_color_override("font_outline_color", Color.BLACK)
-	label.add_theme_constant_override("outline_size", 5)
+	PixelUI.outline(label, 5)
 	_fill(label, 4.0)
 	return label
 

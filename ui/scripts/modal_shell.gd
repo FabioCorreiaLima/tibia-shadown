@@ -45,10 +45,7 @@ static func build(
 
 
 static func _add_panel(layer: CanvasLayer, max_size: Vector2) -> PanelContainer:
-	var safe_margin := MarginContainer.new()
-	safe_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	safe_margin.set_script(SafeArea)
-	layer.add_child(safe_margin)
+	var safe_margin := PixelUI.add_safe_area(layer)
 	var center := CenterContainer.new()
 	safe_margin.add_child(center)
 	var panel := PixelUI.make_panel()

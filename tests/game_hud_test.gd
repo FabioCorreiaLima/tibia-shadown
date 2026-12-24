@@ -40,13 +40,6 @@ func _run() -> void:
 	await process_frame
 	_check(clock.text == "Chefe", "the clock says it is the boss's turn: %s" % clock.text)
 
-	var eye: Button = hud.find_child("HudToggle", true, false)
-	eye.pressed.emit()
-	_check(not clock.is_visible_in_tree() and not bar.is_visible_in_tree(), "the eye hides the data of the stage")
-	_check(hud.pause_button.is_visible_in_tree(), "the pause stays")
-	eye.pressed.emit()
-	_check(clock.is_visible_in_tree(), "the eye brings the data back")
-
 	if not _failed:
 		print("GAME_HUD_TEST_PASSED")
 	quit(1 if _failed else 0)
