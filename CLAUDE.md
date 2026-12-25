@@ -1,6 +1,6 @@
 # Guia para a IA neste projeto
 
-Jogo em Godot 4.7, escrito em GDScript, inspirado no Tibia. A API e o servidor online ficam em `tibia-back-end/` (Node + TypeScript).
+Sombraval: jogo em Godot 4.7, escrito em GDScript, inspirado no Tibia. A API e o servidor online ficam em `tibia-back-end/` (Node + TypeScript).
 
 ## Primeiro leia
 

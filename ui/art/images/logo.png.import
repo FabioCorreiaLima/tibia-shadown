@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bmwb7s4l6oxi3"
-path="res://.godot/imported/logo_tibia.png-beeb43e4aca9128a52b42b268675e0d3.ctex"
+uid="uid://cpep63ffl8l3i"
+path="res://.godot/imported/logo.png-9a1dd70ba659d25491b86525649abed4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/art/images/logo_tibia.png"
-dest_files=["res://.godot/imported/logo_tibia.png-beeb43e4aca9128a52b42b268675e0d3.ctex"]
+source_file="res://ui/art/images/logo.png"
+dest_files=["res://.godot/imported/logo.png-9a1dd70ba659d25491b86525649abed4.ctex"]
 
 [params]
 

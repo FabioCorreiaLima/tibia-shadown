@@ -34,7 +34,7 @@ services:
       - key: TRUST_PROXY
         value: "true"
       # "Esqueci a senha": the Resend key and the sender, e.g.
-      # Tibia Shadown <nao-responda@seudominio.com>. Render asks for them.
+      # Sombraval <nao-responda@seudominio.com>. Render asks for them.
       - key: RESEND_API_KEY
         sync: false
       - key: MAIL_FROM

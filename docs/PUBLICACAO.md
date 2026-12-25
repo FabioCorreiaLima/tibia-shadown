@@ -9,6 +9,8 @@
 | Banco | Neon (PostgreSQL) | As migrações rodam sozinhas quando o servidor inicia |
 | Aplicativo | Android, `Shadown.apk` | `tools/app/build_android.sh` |
 
+O jogo se chama **Sombraval**. O arquivo `Shadown.apk`, o pacote `br.com.shadown.jogo` e os endereços guardam o nome antigo de propósito: com outros, quem já instalou não atualiza.
+
 ## Passo a passo depois de um merge
 
 1. Se o PR tem migração, crie uma branch de backup no Neon.
@@ -48,7 +50,9 @@ No GitHub: **Settings > General > Danger Zone > Change visibility > Make private
 
 ## O que falta para as lojas
 
-- [ ] Nome e logo novos: "Tibia" é marca registrada da CipSoft.
+- [x] Nome e logo novos: Sombraval.
+- [ ] Pesquisar "Sombraval" no INPI e na Play Store.
+- [ ] Trocar o endereço do site no Render, que ainda tem "tibia".
 - [ ] Trocar os desenhos do Feiticeiro, do Druida e dos moradores, que são da Elusion Studios. A licença deles não permite este uso.
 - [x] Sons de combate e do baú: gravações CC0 (Kenney, OpenGameArt e FSD50K), pelo pacote `game-sound-effects` 0.2.5. Uso livre, sem crédito obrigatório.
 - [ ] Trocar os 64 ícones de magia e dar nomes próprios às magias: os de hoje são de outro jogo.

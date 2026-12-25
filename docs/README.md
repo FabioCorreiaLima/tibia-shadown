@@ -1,4 +1,4 @@
-# Documentação do Tibia Shadown
+# Documentação do Sombraval
 
 Comece por aqui. Cada página cuida de um assunto e diz em que arquivo do código estão os números.
 

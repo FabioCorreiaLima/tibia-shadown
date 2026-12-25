@@ -1,6 +1,6 @@
 # tibia-back-end
 
-API em Node.js + TypeScript que liga o Tibia Shadown ao banco PostgreSQL (Neon)
+API em Node.js + TypeScript que liga o Sombraval ao banco PostgreSQL (Neon)
 que o site já usa, e servidor do mundo online, no mesmo processo. Ela lê as tabelas do site (`home_*`), acrescenta a elas só colunas
 anuláveis e linhas novas do jogo (itens, vocações, magias, talentos), e cria as tabelas de que o jogo precisa (fases e partidas).
 
@@ -195,7 +195,7 @@ existir (404), nada é gravado: nem a conta nem o personagem.
 
 O envio usa o [Resend](https://resend.com). No servidor, defina
 `RESEND_API_KEY` e `MAIL_FROM` (um remetente de um domínio verificado no
-Resend, por exemplo `Tibia Shadown <nao-responda@seudominio.com>`). Sem essas
+Resend, por exemplo `Sombraval <nao-responda@seudominio.com>`). Sem essas
 duas variáveis, em produção a rota responde 503 e o jogo avisa que a
 recuperação ainda não está ligada; em desenvolvimento o código aparece no
 console do servidor.
