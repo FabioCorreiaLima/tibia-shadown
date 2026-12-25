@@ -13,7 +13,11 @@ enum CastType {
 	## Marks the ground at the target and blows up there after a few seconds.
 	GRENADE,
 	## Stays around the caster while it lasts and hurts whoever is near, beat by beat.
-	FIELD
+	FIELD,
+	## Never cast: what it gives (boons) is on while the spell is learned.
+	PASSIVE,
+	## Brings a companion (SpellCompanion) that stays while the spell is learned.
+	SUMMON
 }
 
 enum Element {
@@ -65,9 +69,13 @@ enum Element {
 ## healing added), "buff" (share of what the buff gives added) and "duration"
 ## (seconds more). Empty: the spell doesn't go into a stage.
 @export var star_effects: Array[Dictionary] = []
-## Only a supreme spell has it: the attack it takes the place of in a stage,
-## once that one has every star and a support spell was learned.
+## What a PASSIVE spell gives at one star, by the names of SpellBoons; its
+## stars add to the same names.
+@export var boons: Dictionary[String, float] = {}
+## Only a supreme spell has these: the spell it takes the place of in a stage,
+## once that one has every star, and the one that must be learned with it.
 @export var evolves_from: SpellData
+@export var evolves_with: SpellData
 
 
 ## Whether the spell improves star by star (the list's power-ups).
@@ -80,12 +88,17 @@ func max_stars() -> int:
 	return 1 + star_effects.size()
 
 
-## A stage never offers it as a new spell, only in place of the attack it grew from.
+## A stage never offers it as a new spell, only in place of the one it grew from.
 func is_supreme() -> bool:
 	return evolves_from != null
 
 
-## Heals and buffs: they help the caster and hurt nobody. In a stage they have
-## slots of their own.
+## Whether the spell is there all the time, with nothing to cast.
+func is_always_on() -> bool:
+	return cast_type in [CastType.PASSIVE, CastType.SUMMON]
+
+
+## What helps the character instead of being thrown at someone: heals, buffs,
+## fields and companions. In a stage they have slots of their own.
 func is_support() -> bool:
-	return damage <= 0.0
+	return damage <= 0.0 or cast_type in [CastType.FIELD, CastType.SUMMON]

@@ -1,23 +1,25 @@
-[gd_resource type="Resource" script_class="SpellData" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="SpellData" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://abilities/base/spell_effect.tscn" id="2_effect"]
 [ext_resource type="Texture2D" path="res://abilities/spells/paladin/icons/chuva_de_flechas.png" id="icon_tex"]
 [ext_resource type="Resource" path="res://abilities/spells/paladin/exori_con.tres" id="4_from"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/auto_loot.tres" id="5_with"]
 
 [resource]
 script = ExtResource("1_script")
-spell_name = "chuva de flechas"
-display_name = "Chuva de Flechas"
-mana_cost = 120.0
-cooldown = 4.0
-damage = 320.0
+spell_name = "exori gran con"
+display_name = "Exori Gran Con"
 level_required = 8
-cast_type = 1
 element = 0
-duration = 0.3
-area_radius = 160.0
-power_ups = PackedStringArray("Um céu de flechas cai sobre todos em volta")
+cast_type = 3
+damage = 410.0
+cooldown = 2.0
+duration = 1.2
+area_radius = 28.0
+projectile_speed = 420.0
+power_ups = PackedStringArray("Morra")
 effect_scene = ExtResource("2_effect")
 icon = ExtResource("icon_tex")
 evolves_from = ExtResource("4_from")
+evolves_with = ExtResource("5_with")

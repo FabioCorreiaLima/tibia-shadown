@@ -102,7 +102,7 @@ export class IdleTrainingService {
   private async payHunt(playerId: number, stage: Stage, startedAt: Date, { gold, kills }: { gold: number; kills: number }) {
     const plan = await this.deps.loot.rollLoot(stage, 0, bestRarityAt(stage.levelRequired));
     const balance = await this.deps.gold.grant(playerId, gold, "stage_run", `offline:${startedAt.getTime()}`);
-    const earned = await this.deps.items.grantLoot(playerId, plan, kills, false);
+    const earned = await this.deps.items.grantLoot(playerId, plan, { kills, cleared: false });
     return { gold: { gained: gold, balance }, ...earned, gear: await this.deps.wear.spendUse(playerId, earned.items.equipment) };
   }
 

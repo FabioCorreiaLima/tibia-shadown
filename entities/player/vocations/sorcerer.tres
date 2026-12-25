@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="VocationData" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="VocationData" load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://entities/player/base/vocation_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="2_spell_script"]
@@ -8,11 +8,24 @@
 [ext_resource type="Resource" path="res://abilities/spells/sorcerer/exevo_vis_lux.tres" id="6_exevo_vis_lux"]
 [ext_resource type="Resource" path="res://abilities/spells/sorcerer/exori_flam.tres" id="7_exori_flam"]
 [ext_resource type="Resource" path="res://abilities/spells/sorcerer/exori_mort.tres" id="8_exori_mort"]
-[ext_resource type="Resource" path="res://abilities/spells/sorcerer/exura_vita.tres" id="9_exura_vita"]
-[ext_resource type="Resource" path="res://abilities/spells/sorcerer/utamo_vita.tres" id="10_utamo_vita"]
-[ext_resource type="Resource" path="res://abilities/spells/sorcerer/punhos_de_forca.tres" id="20_punhos_de_forca"]
-[ext_resource type="Resource" path="res://abilities/spells/sorcerer/tempestade_sombria.tres" id="21_tempestade_sombria"]
-[ext_resource type="Resource" path="res://abilities/spells/sorcerer/colheita_de_almas.tres" id="22_colheita_de_almas"]
+[ext_resource type="Resource" path="res://abilities/spells/sorcerer/punhos_de_forca.tres" id="9_punhos_de_forca"]
+[ext_resource type="Resource" path="res://abilities/spells/sorcerer/tempestade_sombria.tres" id="10_tempestade_sombria"]
+[ext_resource type="Resource" path="res://abilities/spells/sorcerer/exevo_ultra_mas_flam.tres" id="11_exevo_ultra_mas_flam"]
+[ext_resource type="Resource" path="res://abilities/spells/sorcerer/exevo_ultra_mas_vis.tres" id="12_exevo_ultra_mas_vis"]
+[ext_resource type="Resource" path="res://abilities/spells/sorcerer/exori_gran_flam.tres" id="13_exori_gran_flam"]
+[ext_resource type="Resource" path="res://abilities/spells/sorcerer/colheita_de_almas.tres" id="14_colheita_de_almas"]
+[ext_resource type="Resource" path="res://abilities/spells/sorcerer/exori_gran_vis.tres" id="15_exori_gran_vis"]
+[ext_resource type="Resource" path="res://abilities/spells/sorcerer/utori_gran_mort.tres" id="16_utori_gran_mort"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/auto_loot.tres" id="17_auto_loot"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/exura.tres" id="18_exura"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utamo_tempo.tres" id="19_utamo_tempo"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utani_hur.tres" id="20_utani_hur"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utevo_res.tres" id="21_utevo_res"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utito_tempo.tres" id="22_utito_tempo"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utura.tres" id="23_utura"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/wealth_duplex.tres" id="24_wealth_duplex"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/xp_boost.tres" id="25_xp_boost"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utevo_gran_res.tres" id="26_utevo_gran_res"]
 [ext_resource type="SpriteFrames" path="res://entities/player/animations/sorcerer.tres" id="91_frames"]
 
 [resource]
@@ -25,4 +38,4 @@ max_mana = 150.0
 mana_regeneration = 2.0
 movement_speed = 80.0
 defense = 0.0
-spells = Array[ExtResource("2_spell_script")]([ExtResource("3_exori_vis"), ExtResource("4_exevo_gran_mas_flam"), ExtResource("5_exevo_gran_mas_vis"), ExtResource("6_exevo_vis_lux"), ExtResource("7_exori_flam"), ExtResource("8_exori_mort"), ExtResource("9_exura_vita"), ExtResource("10_utamo_vita"), ExtResource("20_punhos_de_forca"), ExtResource("21_tempestade_sombria"), ExtResource("22_colheita_de_almas")])
+spells = Array[ExtResource("2_spell_script")]([ExtResource("3_exori_vis"), ExtResource("4_exevo_gran_mas_flam"), ExtResource("5_exevo_gran_mas_vis"), ExtResource("6_exevo_vis_lux"), ExtResource("7_exori_flam"), ExtResource("8_exori_mort"), ExtResource("9_punhos_de_forca"), ExtResource("10_tempestade_sombria"), ExtResource("11_exevo_ultra_mas_flam"), ExtResource("12_exevo_ultra_mas_vis"), ExtResource("13_exori_gran_flam"), ExtResource("14_colheita_de_almas"), ExtResource("15_exori_gran_vis"), ExtResource("16_utori_gran_mort"), ExtResource("17_auto_loot"), ExtResource("18_exura"), ExtResource("19_utamo_tempo"), ExtResource("20_utani_hur"), ExtResource("21_utevo_res"), ExtResource("22_utito_tempo"), ExtResource("23_utura"), ExtResource("24_wealth_duplex"), ExtResource("25_xp_boost"), ExtResource("26_utevo_gran_res")])

@@ -44,6 +44,9 @@ export interface ContentMerchant {
   items: string[];
 }
 
+/** home_spells.vocation of the spells every vocation has. */
+export const EVERY_VOCATION = "all";
+
 /** A vocation of the game: its stats and the keys of its spells, in the order it lists them. */
 export interface ContentVocation {
   name: string;
@@ -64,7 +67,7 @@ export interface ContentVocation {
 export interface ContentSpell {
   spell_name: string;
   display_name: string;
-  /** Game key of the vocation that owns the spell. */
+  /** Game key of the vocation that owns the spell, or EVERY_VOCATION. */
   vocation: string;
   mana_cost: number;
   cooldown: number;

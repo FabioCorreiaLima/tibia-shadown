@@ -342,15 +342,16 @@ describe.skipIf(!SERVER)("with a real database", () => {
     expect(await made()).toEqual(before);
   });
 
-  it("reads the spells as the game's own files have them, and takes the ones of 055 away with its undo", async () => {
+  it("reads the spells as the game's own files have them, and takes the ones of 055 and 056 away with their undo", async () => {
     const run = async (file: string) => db.transaction(async (client) => client.query(await readFile(join(MIGRATIONS, file), "utf8")));
     const fixture = JSON.parse(await readFile(join(MIGRATIONS, "../../tests/fixtures/phase3_content.json"), "utf8"));
     const content = new PgContentRepository(db);
     const spells = async () => Object.fromEntries(await content.spells());
     expect(await spells()).toEqual(fixture.spells);
-    await run("undo/055_undo.sql");
+    await run("undo/056_undo.sql");
     expect(Object.keys(await spells())).toHaveLength(39);
     await run("055_fields_and_supreme_spells.sql");
+    await run("056_support_and_supremes_of_the_list.sql");
     expect(await spells()).toEqual(fixture.spells);
   });
 

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="VocationData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="VocationData" load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://entities/player/base/vocation_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="2_spell_script"]
@@ -8,13 +8,24 @@
 [ext_resource type="Resource" path="res://abilities/spells/paladin/exori_con.tres" id="6_exori_con"]
 [ext_resource type="Resource" path="res://abilities/spells/paladin/exori_mas_san.tres" id="7_exori_mas_san"]
 [ext_resource type="Resource" path="res://abilities/spells/paladin/exori_min_paladin.tres" id="8_exori_min_paladin"]
-[ext_resource type="Resource" path="res://abilities/spells/paladin/exura_san.tres" id="9_exura_san"]
-[ext_resource type="Resource" path="res://abilities/spells/paladin/exura_gran_san.tres" id="10_exura_gran_san"]
-[ext_resource type="Resource" path="res://abilities/spells/paladin/utori_con.tres" id="11_utori_con"]
-[ext_resource type="Resource" path="res://abilities/spells/paladin/utori_hur.tres" id="12_utori_hur"]
-[ext_resource type="Resource" path="res://abilities/spells/paladin/circulo_de_flechas.tres" id="20_circulo_de_flechas"]
-[ext_resource type="Resource" path="res://abilities/spells/paladin/juizo_de_luz.tres" id="21_juizo_de_luz"]
-[ext_resource type="Resource" path="res://abilities/spells/paladin/chuva_de_flechas.tres" id="22_chuva_de_flechas"]
+[ext_resource type="Resource" path="res://abilities/spells/paladin/circulo_de_flechas.tres" id="9_circulo_de_flechas"]
+[ext_resource type="Resource" path="res://abilities/spells/paladin/exevo_gran_mas_san.tres" id="10_exevo_gran_mas_san"]
+[ext_resource type="Resource" path="res://abilities/spells/paladin/exevo_tempo_gran_mas_san.tres" id="11_exevo_tempo_gran_mas_san"]
+[ext_resource type="Resource" path="res://abilities/spells/paladin/chuva_de_flechas.tres" id="12_chuva_de_flechas"]
+[ext_resource type="Resource" path="res://abilities/spells/paladin/juizo_de_luz.tres" id="13_juizo_de_luz"]
+[ext_resource type="Resource" path="res://abilities/spells/paladin/exori_gran_min_paladin.tres" id="14_exori_gran_min_paladin"]
+[ext_resource type="Resource" path="res://abilities/spells/paladin/exori_gran_san.tres" id="15_exori_gran_san"]
+[ext_resource type="Resource" path="res://abilities/spells/paladin/utori_gran_san.tres" id="16_utori_gran_san"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/auto_loot.tres" id="17_auto_loot"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/exura.tres" id="18_exura"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utamo_tempo.tres" id="19_utamo_tempo"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utani_hur.tres" id="20_utani_hur"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utevo_res.tres" id="21_utevo_res"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utito_tempo.tres" id="22_utito_tempo"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utura.tres" id="23_utura"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/wealth_duplex.tres" id="24_wealth_duplex"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/xp_boost.tres" id="25_xp_boost"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utevo_gran_res.tres" id="26_utevo_gran_res"]
 [ext_resource type="SpriteFrames" path="res://entities/player/animations/paladin.tres" id="91_frames"]
 
 [resource]
@@ -27,4 +38,4 @@ max_mana = 100.0
 mana_regeneration = 1.4
 movement_speed = 85.0
 defense = 2.0
-spells = Array[ExtResource("2_spell_script")]([ExtResource("3_exori_san"), ExtResource("4_exevo_mas_san"), ExtResource("5_exevo_tempo_mas_san"), ExtResource("6_exori_con"), ExtResource("7_exori_mas_san"), ExtResource("8_exori_min_paladin"), ExtResource("9_exura_san"), ExtResource("10_exura_gran_san"), ExtResource("11_utori_con"), ExtResource("12_utori_hur"), ExtResource("20_circulo_de_flechas"), ExtResource("21_juizo_de_luz"), ExtResource("22_chuva_de_flechas")])
+spells = Array[ExtResource("2_spell_script")]([ExtResource("3_exori_san"), ExtResource("4_exevo_mas_san"), ExtResource("5_exevo_tempo_mas_san"), ExtResource("6_exori_con"), ExtResource("7_exori_mas_san"), ExtResource("8_exori_min_paladin"), ExtResource("9_circulo_de_flechas"), ExtResource("10_exevo_gran_mas_san"), ExtResource("11_exevo_tempo_gran_mas_san"), ExtResource("12_chuva_de_flechas"), ExtResource("13_juizo_de_luz"), ExtResource("14_exori_gran_min_paladin"), ExtResource("15_exori_gran_san"), ExtResource("16_utori_gran_san"), ExtResource("17_auto_loot"), ExtResource("18_exura"), ExtResource("19_utamo_tempo"), ExtResource("20_utani_hur"), ExtResource("21_utevo_res"), ExtResource("22_utito_tempo"), ExtResource("23_utura"), ExtResource("24_wealth_duplex"), ExtResource("25_xp_boost"), ExtResource("26_utevo_gran_res")])

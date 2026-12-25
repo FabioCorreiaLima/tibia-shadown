@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://abilities/base/spell_effect.tscn" id="2_effect"]
+[ext_resource type="Texture2D" path="res://abilities/spells/shared/icons/utani_hur.png" id="icon_tex"]
+
+[resource]
+script = ExtResource("1_script")
+spell_name = "utani hur"
+display_name = "Utani Hur"
+level_required = 8
+element = 0
+cast_type = 9
+boons = Dictionary[String, float]({"haste": 0.02})
+power_ups = PackedStringArray("Aumenta velocidade em 2%", "Aumenta velocidade em 4%", "Aumenta velocidade em 6%", "Aumenta velocidade em 8%", "Aumenta velocidade em 10%")
+star_effects = Array[Dictionary]([{"haste": 0.02}, {"haste": 0.02}, {"haste": 0.02}, {"haste": 0.02}])
+effect_scene = ExtResource("2_effect")
+icon = ExtResource("icon_tex")

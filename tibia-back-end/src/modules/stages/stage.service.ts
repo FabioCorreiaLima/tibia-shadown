@@ -46,6 +46,9 @@ interface StageDeps {
   log?: Log;
 }
 
+/** How a run ended, as the game tells it. The server caps the kills by the time played. */
+export interface RunClaim { cleared: boolean; kills: number; fortune: number }
+
 /**
  * The runs in the stages: how they start, end, are recorded and paid.
  * A character has one open run at a time, saved in the database. The online
@@ -130,7 +133,7 @@ export class StageService {
    * run open to be sent again, and a run can never pay twice.
    */
   async finishRun(accountId: number, playerId: number, stageId: string, runId: string,
-      claimedCleared: boolean, claimedKills: number) {
+      { cleared: claimedCleared, kills: claimedKills, fortune }: RunClaim) {
     // Ownership first, so nobody can use up another character's run.
     await this.players.getOwned(accountId, playerId);
     const stage = await this.deps.catalog.require(stageId);
@@ -146,7 +149,7 @@ export class StageService {
       const run = await this.stages.takeRun(runId);
       if (!run || run.playerId !== playerId || run.stageId !== stageId || this.expired(run)) throw runNotOpen();
       const settled = settleRun(this.now() - run.startedAt.getTime(), claimedCleared, claimedKills);
-      return { player, danger: run.danger, ...(await this.payRun(run, stage, settled, experienceMultiplier, bonus.clearGems)) };
+      return { player, danger: run.danger, ...(await this.payRun(run, stage, settled, experienceMultiplier, bonus.clearGems, fortune)) };
     });
     this.onlineRuns.delete(playerId);
     if (done.result.cleared || done.plan.drops.some((d) => d.kill <= done.result.kills)) this.plans.spend(playerId, stageId, done.danger);
@@ -165,7 +168,7 @@ export class StageService {
 
   /** Records a run that ended and pays for it, inside the transaction that took it. */
   private async payRun({ id: runId, playerId, stageId, danger }: OpenStageRun, stage: Stage, settled: StageRunResult,
-      experienceMultiplier: number, eventGems: number) {
+      experienceMultiplier: number, eventGems: number, fortune: number) {
     const plan = this.plans.get(playerId, stageId, danger) ?? (await this.deps.loot.rollLoot(stage, danger));
     // Experience is worked out here, from the kills the server already capped.
     const baseExperience = runExperience(settled.kills, stage.levelRequired, danger, DANGER_RULES.experiencePerLevel);
@@ -175,7 +178,7 @@ export class StageService {
     const gems = await this.deps.gems.rewardRun(playerId, stageId, runId, result.cleared, firstClear, danger * DANGER_RULES.gemsPerLevel + eventGems);
     const experience = await this.players.grantExperience(playerId, result.experienceGained);
     const gold = await this.deps.gold.rewardRun(playerId, runId, result.kills, danger);
-    const earned = await this.deps.items.grantLoot(playerId, plan, result.kills, result.cleared);
+    const earned = await this.deps.items.grantLoot(playerId, plan, { kills: result.kills, cleared: result.cleared, fortune });
     // Win or lose, the hunt spends one use of what the character wore.
     const gear = await this.deps.wear.spendUse(playerId, earned.items.equipment);
     return { plan, result, progress, gems, experience, gold, ...earned, gear };

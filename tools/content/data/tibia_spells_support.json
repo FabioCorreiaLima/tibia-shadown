@@ -1,0 +1,399 @@
+[
+ {
+  "nome": "Auto Loot",
+  "nvel": "2",
+  "tipo": "BUFF",
+  "recarga": "-",
+  "efeitos_de_power_up": "⭐1: Apanha automaticamente o loot ao redor\n⭐2: Dobra a área de saque\n⭐3: Dobra a área de saque\n⭐4: Aumenta a área de saque em 50%\n⭐5: Aumenta a área de saque em 30%",
+  "vocao": "KNIGHT\nPALADIN\nSORCERER\nDRUID",
+  "category": "Magias de Suporte"
+ },
+ {
+  "nome": "Exura",
+  "nvel": "0",
+  "tipo": "HEAL",
+  "recarga": "6s",
+  "efeitos_de_power_up": "⭐1: Restaura uma pequena quantidade de vida\n⭐2: Tempo de recarga -1 segundo Aumenta a cura em 10%\n⭐3: Tempo de recarga -1 segundo\n⭐4: Aumenta a cura em 20%\n⭐5: Tempo de recarga -1 segundo Aumenta a cura em 30%",
+  "vocao": "KNIGHT\nPALADIN\nSORCERER\nDRUID",
+  "category": "Magias de Suporte"
+ },
+ {
+  "nome": "Utamo Tempo",
+  "nvel": "0",
+  "tipo": "BUFF",
+  "recarga": "-",
+  "efeitos_de_power_up": "⭐1: Diminui o dano recebido em 20%\n⭐2: Diminui o dano recebido em 20%\n⭐3: Diminui o dano recebido em 20%\n⭐4: Diminui o dano recebido em 20%\n⭐5: Diminui o dano recebido em 20%",
+  "vocao": "KNIGHT\nPALADIN\nSORCERER\nDRUID",
+  "category": "Magias de Suporte"
+ },
+ {
+  "nome": "Utani Hur",
+  "nvel": "2",
+  "tipo": "BUFF",
+  "recarga": "-",
+  "efeitos_de_power_up": "⭐1: Aumenta velocidade em 2%\n⭐2: Aumenta velocidade em 4%\n⭐3: Aumenta velocidade em 6%\n⭐4: Aumenta velocidade em 8%\n⭐5: Aumenta velocidade em 10%",
+  "vocao": "KNIGHT\nPALADIN\nSORCERER\nDRUID",
+  "category": "Magias de Suporte"
+ },
+ {
+  "nome": "Utevo Res",
+  "nvel": "2",
+  "tipo": "SUMMON",
+  "recarga": "-",
+  "efeitos_de_power_up": "⭐1: Invoca uma criatura auxiliar\n⭐2: Aumenta o dano da criatura em 10%\n⭐3: Aumenta velocidade da criatura em 10%\n⭐4: Aumenta o dano da criatura em 20%\n⭐5: Aumenta velocidade da criatura em 20%",
+  "vocao": "KNIGHT\nPALADIN\nSORCERER\nDRUID",
+  "category": "Magias de Suporte"
+ },
+ {
+  "nome": "Utito Tempo",
+  "nvel": "0",
+  "tipo": "BUFF",
+  "recarga": "-",
+  "efeitos_de_power_up": "⭐1: Aumenta dano de ataque em 20%\n⭐2: Aumenta dano de ataque em 20%\n⭐3: Aumenta dano de ataque em 20%\n⭐4: Aumenta dano de ataque em 20%\n⭐5: Aumenta dano de ataque em 20%",
+  "vocao": "KNIGHT\nPALADIN\nSORCERER\nDRUID",
+  "category": "Magias de Suporte"
+ },
+ {
+  "nome": "Utori Kor",
+  "nvel": "2",
+  "tipo": "AREA_LOOP",
+  "recarga": "-",
+  "efeitos_de_power_up": "⭐1: Gera um campo de sangramento\n⭐2: Aumenta o dano em 10%\n⭐3: Aumenta área\n⭐4: Aumenta o dano em 10%\n⭐5: Aumenta área",
+  "vocao": "KNIGHT",
+  "category": "Magias de Suporte"
+ },
+ {
+  "nome": "Utori Mort",
+  "nvel": "2",
+  "tipo": "AREA_LOOP",
+  "recarga": "-",
+  "efeitos_de_power_up": "⭐1: Gera um campo de sangramento\n⭐2: Aumenta o dano em 10%\n⭐3: Aumenta área\n⭐4: Aumenta o dano em 10%\n⭐5: Aumenta área",
+  "vocao": "SORCERER",
+  "category": "Magias de Suporte"
+ },
+ {
+  "nome": "Utori Pox",
+  "nvel": "2",
+  "tipo": "AREA_LOOP",
+  "recarga": "-",
+  "efeitos_de_power_up": "⭐1: Gera um campo de sangramento\n⭐2: Aumenta o dano em 10%\n⭐3: Aumenta área\n⭐4: Aumenta o dano em 10%\n⭐5: Aumenta área",
+  "vocao": "DRUID",
+  "category": "Magias de Suporte"
+ },
+ {
+  "nome": "Utori San",
+  "nvel": "2",
+  "tipo": "AREA_LOOP",
+  "recarga": "-",
+  "efeitos_de_power_up": "⭐1: Gera um campo de sangramento\n⭐2: Aumenta o dano em 10%\n⭐3: Aumenta área\n⭐4: Aumenta o dano em 10%\n⭐5: Aumenta área",
+  "vocao": "PALADIN",
+  "category": "Magias de Suporte"
+ },
+ {
+  "nome": "Utura",
+  "nvel": "2",
+  "tipo": "BUFF",
+  "recarga": "-",
+  "efeitos_de_power_up": "⭐1: Aumenta regeneração em 50%\n⭐2: Aumenta regeneração em 60%\n⭐3: Aumenta regeneração em 70%\n⭐4: Aumenta regeneração em 85%\n⭐5: Aumenta regeneração em 100%",
+  "vocao": "KNIGHT\nPALADIN\nSORCERER\nDRUID",
+  "category": "Magias de Suporte"
+ },
+ {
+  "nome": "Wealth Duplex",
+  "nvel": "2",
+  "tipo": "BUFF",
+  "recarga": "-",
+  "efeitos_de_power_up": "⭐1: Aumenta chance de drop em 2%\n⭐2: Aumenta chance de drop em 4%\n⭐3: Aumenta chance de drop em 6%\n⭐4: Aumenta chance de drop em 8%\n⭐5: Aumenta chance de drop em 10%",
+  "vocao": "KNIGHT\nPALADIN\nSORCERER\nDRUID",
+  "category": "Magias de Suporte"
+ },
+ {
+  "nome": "XP Boost",
+  "nvel": "2",
+  "tipo": "BUFF",
+  "recarga": "-",
+  "efeitos_de_power_up": "⭐1: Aumenta ganho de experiencia em 8%\n⭐2: Aumenta ganho de experiencia em 15%\n⭐3: Aumenta ganho de experiencia em 20%\n⭐4: Aumenta ganho de experiencia em 25%\n⭐5: Aumenta ganho de experiencia em 30%",
+  "vocao": "KNIGHT\nPALADIN\nSORCERER\nDRUID",
+  "category": "Magias de Suporte"
+ },
+ {
+  "nome": "Exevo Gran Frigo Hur",
+  "nvel": "0",
+  "tipo": "AREA",
+  "dano": "20-80",
+  "efeitos_de_power_up": "⭐1: Sinta meu poder",
+  "prrequisitos_combo": "Exevo Frigo Hur\nUtito Tempo",
+  "vocao": "DRUID",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Exevo Gran Mas San",
+  "nvel": "0",
+  "tipo": "AREA",
+  "dano": "50-100",
+  "efeitos_de_power_up": "⭐1: O chão vai tremer",
+  "prrequisitos_combo": "Exevo Mas San\nUtamo Tempo",
+  "vocao": "PALADIN",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Exevo Gran Ulus Tera",
+  "nvel": "0",
+  "tipo": "AREA",
+  "dano": "20-80",
+  "efeitos_de_power_up": "⭐1: Sinta a luz",
+  "prrequisitos_combo": "Exevo Ulus Tera\nXP Boost",
+  "vocao": "DRUID",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Exevo Gran Vis Lux",
+  "nvel": "0",
+  "tipo": "AREA",
+  "dano": "20-80",
+  "efeitos_de_power_up": "⭐1: Sinta meu poder",
+  "prrequisitos_combo": "Exevo Vis Lux\nUtito Tempo",
+  "vocao": "SORCERER",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Exevo Tempo Gran Mas San",
+  "nvel": "2",
+  "tipo": "GRENADE",
+  "dano": "20-80",
+  "efeitos_de_power_up": "⭐1: Sinta a luz",
+  "prrequisitos_combo": "Exevo Tempo Mas San\nXP Boost",
+  "vocao": "PALADIN",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Exevo Ultra Mas Flam",
+  "nvel": "0",
+  "tipo": "AREA",
+  "dano": "50-150",
+  "efeitos_de_power_up": "⭐1: O chão vai tremer",
+  "prrequisitos_combo": "Exevo Gran Mas Flam\nXP Boost",
+  "vocao": "SORCERER",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Exevo Ultra Mas Frigo",
+  "nvel": "0",
+  "tipo": "AREA",
+  "dano": "50-150",
+  "efeitos_de_power_up": "⭐1: O chão vai tremer",
+  "prrequisitos_combo": "Exevo Gran Mas Frigo\nUtamo Tempo",
+  "vocao": "DRUID",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Exevo Ultra Mas Vis",
+  "nvel": "0",
+  "tipo": "AREA",
+  "dano": "50-150",
+  "efeitos_de_power_up": "⭐1: O chão vai tremer",
+  "prrequisitos_combo": "Exevo Gran Mas Vis\nUtamo Tempo",
+  "vocao": "SORCERER",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Exori Gran",
+  "nvel": "0",
+  "tipo": "AREA",
+  "dano": "20-80",
+  "efeitos_de_power_up": "⭐1: Sinta meu poder",
+  "prrequisitos_combo": "Exori\nUtito Tempo",
+  "vocao": "KNIGHT",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Exori Gran Amp Kor",
+  "nvel": "0",
+  "tipo": "CHAIN",
+  "dano": "5-100",
+  "efeitos_de_power_up": "⭐1: Sou como um raio",
+  "prrequisitos_combo": "Exori Amp Kor\nXP Boost",
+  "vocao": "KNIGHT",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Exori Gran Con",
+  "nvel": "0",
+  "tipo": "RANGE",
+  "dano": "5-200",
+  "efeitos_de_power_up": "⭐1: Morra",
+  "prrequisitos_combo": "Exori Con\nAuto Loot",
+  "vocao": "PALADIN",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Exori Gran Flam",
+  "nvel": "0",
+  "tipo": "RANGE",
+  "dano": "5-200",
+  "efeitos_de_power_up": "⭐1: Morra",
+  "prrequisitos_combo": "Exori Flam\nAuto Loot",
+  "vocao": "SORCERER",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Exori Gran Frigo",
+  "nvel": "0",
+  "tipo": "RANGE",
+  "dano": "5-15",
+  "efeitos_de_power_up": "⭐1: Olhe oque posso fazer",
+  "prrequisitos_combo": "Exori Frigo\nExura",
+  "vocao": "DRUID",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Exori Gran Hur",
+  "nvel": "0",
+  "tipo": "RANGE",
+  "dano": "5-15",
+  "efeitos_de_power_up": "⭐1: Olhe oque posso fazer",
+  "prrequisitos_combo": "Exori Hur\nExura",
+  "vocao": "KNIGHT",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Exori Gran Ico",
+  "nvel": "0",
+  "tipo": "AREA",
+  "dano": "5-200",
+  "efeitos_de_power_up": "⭐1: Morra",
+  "prrequisitos_combo": "Exori Ico\nAuto Loot",
+  "vocao": "KNIGHT",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Exori Gran Mas",
+  "nvel": "0",
+  "tipo": "AREA",
+  "dano": "50-100",
+  "efeitos_de_power_up": "⭐1: O chão vai tremer",
+  "prrequisitos_combo": "Exori Mas\nUtamo Tempo",
+  "vocao": "KNIGHT",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Exori Gran Mas San",
+  "nvel": "0",
+  "tipo": "AREA",
+  "dano": "20-80",
+  "efeitos_de_power_up": "⭐1: Sinta meu poder",
+  "prrequisitos_combo": "Exori Mas San\nUtito Tempo",
+  "vocao": "PALADIN",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Exori Gran Min",
+  "nvel": "0",
+  "tipo": "AREA",
+  "dano": "5-150",
+  "efeitos_de_power_up": "⭐1: Sai da frente",
+  "prrequisitos_combo": "Exori Min\nUtani Hur",
+  "vocao": "KNIGHT\nPALADIN",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Exori Gran Moe Ico",
+  "nvel": "0",
+  "tipo": "RANGE",
+  "dano": "5-200",
+  "efeitos_de_power_up": "⭐1: Morra",
+  "prrequisitos_combo": "Exori Moe Ico\nUtani Hur",
+  "vocao": "DRUID",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Exori Gran Mort",
+  "nvel": "0",
+  "tipo": "RANGE",
+  "dano": "5-200",
+  "efeitos_de_power_up": "⭐1: Sai da frente",
+  "prrequisitos_combo": "Exori Mort\nUtani Hur",
+  "vocao": "SORCERER",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Exori Gran San",
+  "nvel": "0",
+  "tipo": "RANGE",
+  "dano": "5-15",
+  "efeitos_de_power_up": "⭐1: Olhe oque posso fazer",
+  "prrequisitos_combo": "Exori San\nExura",
+  "vocao": "PALADIN",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Exori Gran Tera",
+  "nvel": "0",
+  "tipo": "RANGE",
+  "dano": "5-200",
+  "efeitos_de_power_up": "⭐1: Morra",
+  "prrequisitos_combo": "Exori Tera\nAuto Loot",
+  "vocao": "DRUID",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Exori Gran Vis",
+  "nvel": "0",
+  "tipo": "RANGE",
+  "dano": "5-15",
+  "efeitos_de_power_up": "⭐1: Olhe oque posso fazer",
+  "prrequisitos_combo": "Exori Vis\nExura",
+  "vocao": "SORCERER",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Utevo Gran Res",
+  "nvel": "0",
+  "tipo": "SUMMON",
+  "dano": "50-100",
+  "efeitos_de_power_up": "⭐1: Destrua todos",
+  "prrequisitos_combo": "Utevo Res\nWealth Duplex",
+  "vocao": "KNIGHT\nPALADIN",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Utori Gran Kor",
+  "nvel": "0",
+  "tipo": "AREA_LOOP",
+  "dano": "10-40",
+  "efeitos_de_power_up": "⭐1: Você não passará",
+  "prrequisitos_combo": "Utori Kor\nUtura",
+  "vocao": "KNIGHT",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Utori Gran Mort",
+  "nvel": "0",
+  "tipo": "AREA_LOOP",
+  "dano": "10-40",
+  "efeitos_de_power_up": "⭐1: Você não passará",
+  "prrequisitos_combo": "Utori Mort\nUtura",
+  "vocao": "SORCERER",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Utori Gran Pox",
+  "nvel": "0",
+  "tipo": "AREA_LOOP",
+  "dano": "10-40",
+  "efeitos_de_power_up": "⭐1: Você não passará",
+  "prrequisitos_combo": "Utori Pox\nUtura",
+  "vocao": "DRUID",
+  "category": "Magias Supremas"
+ },
+ {
+  "nome": "Utori Gran San",
+  "nvel": "0",
+  "tipo": "AREA_LOOP",
+  "dano": "10-40",
+  "efeitos_de_power_up": "⭐1: Você não passará",
+  "prrequisitos_combo": "Utori San\nUtura",
+  "vocao": "PALADIN",
+  "category": "Magias Supremas"
+ }
+]

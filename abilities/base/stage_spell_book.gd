@@ -5,24 +5,30 @@ class_name StageSpellBook
 ## teaches a spell, gives one star to a spell already learned or turns it into
 ## its supreme spell (SpellGrowth
 ## has the values, SpellText what the cards say). Learned spells are cast on
-## their own: attacks and buffs when an enemy is in reach, heals when life is low.
+## their own: attacks when an enemy is in reach, heals when life is low. The
+## others are on all the time: SpellBoons and SpellCompanion.
 
 signal spells_changed
 
 const ATTACK_SLOTS := 4
-const SUPPORT_SLOTS := 2                # the same for every vocation
+## The same for every vocation. As many as the attacks: each supreme spell asks for a support of its own.
+const SUPPORT_SLOTS := 4
 const CAST_CHECK_INTERVAL := 0.15
 const CAST_RANGE := 420.0
-## An enemy this near is reason enough to cast what stays on the player.
-const BUFF_REACH := 260.0
+## An enemy this near is reason enough to raise a field.
+const FIELD_REACH := 260.0
 const ATTACK_REACH := 400.0
 const MIN_AREA_REACH := 60.0
+## A passive spell is never cast, so what it looks like shows for this long when it gets stronger.
+const GIFT_SECONDS := 1.5
 ## Heals come out under this share of the life.
 const HEAL_UNDER := 0.7
 
 var player: EntityBase
 var caster: SpellCasterComponent
 var growth: SpellGrowth
+var boons: SpellBoons
+var companion: SpellCompanion
 var stars: Dictionary[String, int] = {}   # spell_name -> its star, in the order they were learned
 var _source: Dictionary[String, SpellData] = {}   # spell_name -> the spell of the vocation
 var _copies: Dictionary[String, SpellData] = {}   # spell_name -> the spell with its stars, the one cast
@@ -32,6 +38,8 @@ var _check_left := 0.0
 func setup(player_node: EntityBase) -> void:
 	player = player_node
 	growth = SpellGrowth.new(player)
+	boons = SpellBoons.new(player)
+	add_child(boons)
 	caster = player.get("spell_caster") as SpellCasterComponent
 	if caster == null:
 		caster = SpellCasterComponent.new()
@@ -45,6 +53,8 @@ func setup(player_node: EntityBase) -> void:
 ## Nothing else is cast.
 func stop() -> void:
 	set_process(false)
+	if is_instance_valid(companion):
+		companion.queue_free()
 	if is_instance_valid(caster):
 		_give_to_caster([])
 
@@ -108,7 +118,7 @@ func learn(spell: SpellData) -> void:
 	_set_star(spell.spell_name, 1)
 
 
-## The supreme spell takes the slot of the attack it grew from.
+## The supreme spell takes the slot of the spell it grew from.
 func evolve(supreme: SpellData) -> void:
 	var from := supreme.evolves_from.spell_name
 	stars.erase(from)
@@ -145,18 +155,21 @@ func spell_offers() -> Array[SpellUpgrade]:
 	return out
 
 
-## The supreme spells ready to take the place of their attacks: the ones with
-## every star, once there is a support spell.
+## The supreme spells ready to take the place of the ones they grow from: those
+## have every star, and the spell each one asks for was learned.
 func supreme_offers() -> Array[SpellUpgrade]:
 	var out: Array[SpellUpgrade] = []
-	if learned_spells(true).is_empty():
-		return out
 	for supreme in supreme_spells():
 		var from := supreme.evolves_from
-		if rank(from.spell_name) == from.max_stars():
+		if rank(from.spell_name) == from.max_stars() and knows(supreme.evolves_with):
 			out.append(_make_offer(supreme, SpellUpgrade.Kind.EVOLVE,
 				SpellText.to_evolve(_copies[from.spell_name], growth.at_star(supreme, 1))))
 	return out
+
+
+## Whether the spell, or the supreme one it became, was learned.
+func knows(spell: SpellData) -> bool:
+	return stars.has(spell.spell_name) or has_evolved(spell)
 
 
 ## Whether a supreme spell already took the place of this one.
@@ -188,7 +201,7 @@ func _process(delta: float) -> void:
 	var nearest := _nearest_enemy_distance()
 	for spell_name in stars:
 		var spell := _copies[spell_name]
-		if caster.can_cast(spell) and _should_cast(spell, nearest):
+		if not spell.is_always_on() and caster.can_cast(spell) and _should_cast(spell, nearest):
 			caster.cast_spell(spell)
 
 
@@ -198,7 +211,22 @@ func _set_star(spell_name: String, star: int) -> void:
 	var spells: Array[SpellData] = []
 	spells.assign(_copies.values())
 	_give_to_caster(spells)
+	boons.give(spells)
+	_show_always_on(_copies[spell_name])
 	spells_changed.emit()
+
+
+## What a spell that is never cast shows: its look, or its companion, where the one before it was.
+func _show_always_on(spell: SpellData) -> void:
+	if spell.cast_type == SpellData.CastType.PASSIVE:
+		SpellVisuals.on_caster(player, SpellLooks.of(spell), GIFT_SECONDS)
+	elif spell.cast_type == SpellData.CastType.SUMMON:
+		var next := SpellCompanion.new(spell, player, ClassManager.current_class.id)
+		if is_instance_valid(companion):
+			next.position = companion.position
+			companion.queue_free()
+		companion = next
+		player.get_parent().add_child(companion)
 
 
 func _give_to_caster(spells: Array[SpellData]) -> void:
@@ -231,8 +259,8 @@ func _should_cast(spell: SpellData, nearest: float) -> bool:
 	if spell.heal_amount > 0.0 and spell.is_support():
 		return _health_share() < HEAL_UNDER
 	match spell.cast_type:
-		SpellData.CastType.BUFF, SpellData.CastType.STANCE, SpellData.CastType.FIELD:
-			return nearest < BUFF_REACH
+		SpellData.CastType.FIELD:
+			return nearest < FIELD_REACH
 		SpellData.CastType.AREA, SpellData.CastType.WAVE:
 			return nearest < maxf(spell.area_radius * 0.9, MIN_AREA_REACH)
 		_:

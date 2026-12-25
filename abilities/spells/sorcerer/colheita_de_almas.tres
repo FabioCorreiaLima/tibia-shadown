@@ -1,23 +1,25 @@
-[gd_resource type="Resource" script_class="SpellData" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="SpellData" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://abilities/base/spell_effect.tscn" id="2_effect"]
 [ext_resource type="Texture2D" path="res://abilities/spells/sorcerer/icons/colheita_de_almas.png" id="icon_tex"]
 [ext_resource type="Resource" path="res://abilities/spells/sorcerer/exori_mort.tres" id="4_from"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utani_hur.tres" id="5_with"]
 
 [resource]
 script = ExtResource("1_script")
-spell_name = "colheita de almas"
-display_name = "Colheita de Almas"
-mana_cost = 120.0
-cooldown = 4.0
-damage = 320.0
-level_required = 1
-cast_type = 1
-element = 0
-duration = 0.3
-area_radius = 160.0
-power_ups = PackedStringArray("Caveiras saem em redemoinho e levam quem encontram")
+spell_name = "exori gran mort"
+display_name = "Exori Gran Mort"
+level_required = 8
+element = 6
+cast_type = 3
+damage = 410.0
+cooldown = 2.0
+duration = 1.2
+area_radius = 28.0
+projectile_speed = 420.0
+power_ups = PackedStringArray("Sai da frente")
 effect_scene = ExtResource("2_effect")
 icon = ExtResource("icon_tex")
 evolves_from = ExtResource("4_from")
+evolves_with = ExtResource("5_with")

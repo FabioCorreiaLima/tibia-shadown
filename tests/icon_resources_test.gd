@@ -6,10 +6,10 @@ extends SceneTree
 
 const DIRS := [
 	"res://abilities/spells/knight/", "res://abilities/spells/paladin/",
-	"res://abilities/spells/sorcerer/", "res://abilities/spells/druid/",
+	"res://abilities/spells/sorcerer/", "res://abilities/spells/druid/", "res://abilities/spells/shared/",
 	"res://abilities/upgrades/",
 ]
-const EXPECTED := 55  # 51 spells, 4 level-up cards
+const EXPECTED := 70  # 66 spells, 4 level-up cards
 
 func _init() -> void:
 	var checked := 0

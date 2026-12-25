@@ -1,7 +1,7 @@
 import { POINTS_PER_LEVELS } from "../game-state/talent-tree.js";
 import { dictionary } from "../../shared/dictionary.js";
 import { TtlCache } from "../../shared/ttl-cache.js";
-import type { ContentRepository, ContentVocation, GameContent } from "./content.repository.js";
+import { EVERY_VOCATION, type ContentRepository, type ContentVocation, type GameContent } from "./content.repository.js";
 
 /** A change made on the site shows in the game this long after, at most. */
 const VERSION_TTL_MS = 10_000;
@@ -41,7 +41,10 @@ export class ContentService {
     // Each vocation lists its spells in the order the spells came.
     const withSpells: Record<string, ContentVocation> = {};
     for (const [key, vocation] of vocations) withSpells[key] = { ...vocation, spells: [] };
-    for (const [key, spell] of spells) withSpells[spell.vocation]?.spells.push(key);
+    for (const [key, spell] of spells) {
+      const owners = spell.vocation === EVERY_VOCATION ? Object.values(withSpells) : [withSpells[spell.vocation]];
+      for (const owner of owners) owner?.spells.push(key);
+    }
     return {
       version,
       items: dictionary(items),

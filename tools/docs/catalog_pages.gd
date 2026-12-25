@@ -6,7 +6,8 @@ const FOLDER := "res://docs/catalogo/%s.md"
 const NOTE := "Página gerada dos dados do jogo por `tools/docs/build_catalog.gd`. Não edite à mão: rode a ferramenta de novo.\n"
 const VOCATIONS := ["knight", "paladin", "sorcerer", "druid"]
 const VOCATION_PATH := "res://entities/player/vocations/%s.tres"
-const SPELLS_DIR := "res://abilities/spells/%s/"
+const SHARED_SPELLS := "res://abilities/spells/shared/"
+const SPELL_COLUMNS: Array[String] = ["Magia", "Nível", "Tipo", "Elemento", "Dano", "Cura", "Recarga (s)", "Suprema de"]
 const TALENTS := "res://data/talents/talent_tree.json"
 const CATEGORIES := {"weapon": "Armas e munição", "armor": "Armaduras e escudos", "accessory": "Acessórios",
 	"material": "Materiais e chaves", "consumable": "Poções e ferramentas"}
@@ -16,6 +17,7 @@ const CASTS := {
 	SpellData.CastType.TARGET: "Alvo", SpellData.CastType.AREA: "Área", SpellData.CastType.WAVE: "Onda",
 	SpellData.CastType.PROJECTILE: "Disparo", SpellData.CastType.BUFF: "Reforço", SpellData.CastType.STANCE: "Postura",
 	SpellData.CastType.CHAIN: "Corrente", SpellData.CastType.GRENADE: "Granada", SpellData.CastType.FIELD: "Campo",
+	SpellData.CastType.PASSIVE: "Sempre ativa", SpellData.CastType.SUMMON: "Companheiro",
 }
 
 
@@ -130,22 +132,22 @@ static func _spells() -> String:
 		var vocation: VocationData = load(VOCATION_PATH % id)
 		page.append("## %s\n" % ItemDatabase.VOCATION_NAMES[id])
 		page.append("Vida %d no nível 1 e %d no 100. Velocidade %d.\n" % [vocation.health_at(1), vocation.health_at(100), vocation.movement_speed])
-		page.append(_table(["Magia", "Nível", "Tipo", "Elemento", "Dano", "Cura", "Recarga (s)"], _spells_of(id).map(_spell_row)))
+		page.append(_table(SPELL_COLUMNS, _spells_of(vocation, false).map(_spell_row)))
+	page.append("## Suporte de todas as vocações\n")
+	page.append(_table(SPELL_COLUMNS, _spells_of(load(VOCATION_PATH % VOCATIONS[0]), true).map(_spell_row)))
 	return "\n".join(page)
 
 
-static func _spells_of(vocation: String) -> Array[SpellData]:
-	var spells: Array[SpellData] = []
-	for file in DirAccess.get_files_at(SPELLS_DIR % vocation):
-		if file.ends_with(".tres"):
-			spells.append(load(SPELLS_DIR % vocation + file))
-	spells.sort_custom(func(a: SpellData, b: SpellData) -> bool: return _order("", a.level_required, a.spell_name) < _order("", b.level_required, b.spell_name))
-	return spells
+## The spells of its own, or the ones it shares with the others.
+static func _spells_of(vocation: VocationData, shared: bool) -> Array[SpellData]:
+	return vocation.spells.filter(func(spell: SpellData) -> bool: return spell.resource_path.begins_with(SHARED_SPELLS) == shared)
 
 
 static func _spell_row(spell: SpellData) -> Array:
-	return [spell.spell_name, spell.level_required, CASTS[spell.cast_type], Elements.NAMES[spell.element],
-		_unless_zero(spell.damage), "%d%%" % roundi(spell.heal_share * 100.0) if spell.heal_share > 0.0 else "", spell.cooldown]
+	var grows := "%s + %s" % [spell.evolves_from.display_name, spell.evolves_with.display_name] if spell.is_supreme() else ""
+	return [spell.display_name, spell.level_required, CASTS[spell.cast_type], Elements.NAMES[spell.element],
+		_unless_zero(spell.damage), "%d%%" % roundi(spell.heal_share * 100.0) if spell.heal_share > 0.0 else "",
+		"" if spell.is_always_on() else _cell(spell.cooldown), grows]
 
 
 static func _unless_zero(value: float) -> String:

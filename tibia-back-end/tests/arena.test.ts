@@ -128,7 +128,7 @@ describe("arena fight", () => {
   it("halves the damage under a guard and heals no more than was lost", () => {
     const m = match({}, { vocation: "knight" });
     const now = walk(m, 1, 208, 348, START);
-    m.cast(2, "exura ico", now);
+    m.cast(2, "exura", now);
     expect(m.states(now)[1].hp).toBe(600);
     m.cast(2, "utamo tempo", now);
     expect(m.states(now)[1].guard).toBe(true);

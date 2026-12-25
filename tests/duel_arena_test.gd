@@ -77,7 +77,7 @@ func _check_arena(net: Node, arena: Node) -> void:
 	net._handle({"t": "arena_cast", "by": 1, "spell": "exori hur", "kind": "bolt", "x": 208, "y": 456, "tx": 208, "ty": 120})
 	if button.is_ready():
 		_fail("a magia que o servidor aceitou deveria recarregar")
-	for kind in [["attack", "strike"], ["exori", "burst"], ["utamo tempo", "guard"], ["exura ico", "heal"], ["exori", "mark"]]:
+	for kind in [["attack", "strike"], ["exori", "burst"], ["utamo tempo", "guard"], ["exura", "heal"], ["exori", "mark"]]:
 		net._handle({"t": "arena_cast", "by": 1, "spell": kind[0], "kind": kind[1], "x": 208, "y": 456, "tx": 208, "ty": 400})
 	net._handle({"t": "arena_hit", "on": 2, "spell": "exori hur", "amount": 25, "crit": true, "left": 275})
 	net._handle({"t": "arena_hit", "on": 1, "spell": "attack", "amount": 9, "crit": false, "left": 491})
@@ -111,7 +111,7 @@ func _start_message() -> Dictionary:
 		{"key": "exori hur", "kind": "bolt", "power": 0.9, "cooldown": 4000, "speed": 300, "range": 320},
 		{"key": "exori", "kind": "burst", "power": 1.3, "cooldown": 5000, "radius": 90},
 		{"key": "utamo tempo", "kind": "guard", "share": 0.5, "duration": 4000, "cooldown": 14000},
-		{"key": "exura ico", "kind": "heal", "share": 0.15, "cooldown": 12000},
+		{"key": "exura", "kind": "heal", "share": 0.15, "cooldown": 12000},
 	]
 	var fighters := _fighters(500, 500)
 	fighters[0].merge({"id": 5, "name": "Lia", "level": 10, "vocation": "Knight", "outfit": "", "spells": spells})

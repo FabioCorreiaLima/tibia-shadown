@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://abilities/base/spell_effect.tscn" id="2_effect"]
+[ext_resource type="Texture2D" path="res://abilities/spells/shared/icons/xp_boost.png" id="icon_tex"]
+
+[resource]
+script = ExtResource("1_script")
+spell_name = "xp boost"
+display_name = "XP Boost"
+level_required = 8
+element = 0
+cast_type = 9
+boons = Dictionary[String, float]({"experience": 0.08})
+power_ups = PackedStringArray("Aumenta ganho de experiencia em 8%", "Aumenta ganho de experiencia em 15%", "Aumenta ganho de experiencia em 20%", "Aumenta ganho de experiencia em 25%", "Aumenta ganho de experiencia em 30%")
+star_effects = Array[Dictionary]([{"experience": 0.07}, {"experience": 0.05}, {"experience": 0.05}, {"experience": 0.05}])
+effect_scene = ExtResource("2_effect")
+icon = ExtResource("icon_tex")

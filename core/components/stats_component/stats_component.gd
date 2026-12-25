@@ -27,6 +27,8 @@ signal stats_changed
 ## Elemento (DamageCalculator.Element) -> a parte do golpe que ele não leva;
 ## negativo é fraqueza, leva a mais.
 @export var resistances: Dictionary[int, float] = {}
+## A parte de qualquer dano que ele não leva, depois da defesa e das resistências.
+var protection := 0.0
 
 ## Resultados com os bônus. Leia estes; para mudar, mexa na base ou some um bônus.
 var damage_multiplier: float = 1.0

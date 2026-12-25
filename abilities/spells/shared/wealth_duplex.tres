@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://abilities/base/spell_effect.tscn" id="2_effect"]
+[ext_resource type="Texture2D" path="res://abilities/spells/shared/icons/wealth_duplex.png" id="icon_tex"]
+
+[resource]
+script = ExtResource("1_script")
+spell_name = "wealth duplex"
+display_name = "Wealth Duplex"
+level_required = 8
+element = 0
+cast_type = 9
+boons = Dictionary[String, float]({"fortune": 1.0})
+power_ups = PackedStringArray("Aumenta chance de drop em 2%", "Aumenta chance de drop em 4%", "Aumenta chance de drop em 6%", "Aumenta chance de drop em 8%", "Aumenta chance de drop em 10%")
+star_effects = Array[Dictionary]([{"fortune": 1.0}, {"fortune": 1.0}, {"fortune": 1.0}, {"fortune": 1.0}])
+effect_scene = ExtResource("2_effect")
+icon = ExtResource("icon_tex")

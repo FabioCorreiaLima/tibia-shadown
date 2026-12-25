@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://abilities/base/spell_effect.tscn" id="2_effect"]
+[ext_resource type="Texture2D" path="res://abilities/spells/knight/icons/utori_gran_kor.png" id="icon_tex"]
+[ext_resource type="Resource" path="res://abilities/spells/knight/laminas_em_volta.tres" id="4_from"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utura.tres" id="5_with"]
+
+[resource]
+script = ExtResource("1_script")
+spell_name = "utori gran kor"
+display_name = "Utori Gran Kor"
+level_required = 8
+element = 0
+cast_type = 8
+damage = 100.0
+cooldown = 8.0
+duration = 8.0
+area_radius = 110.0
+power_ups = PackedStringArray("Você não passará")
+effect_scene = ExtResource("2_effect")
+icon = ExtResource("icon_tex")
+evolves_from = ExtResource("4_from")
+evolves_with = ExtResource("5_with")

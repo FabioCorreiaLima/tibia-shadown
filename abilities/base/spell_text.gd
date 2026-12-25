@@ -5,6 +5,12 @@ class_name SpellText
 const AREA_TYPES: Array[SpellData.CastType] = [
 	SpellData.CastType.AREA, SpellData.CastType.WAVE, SpellData.CastType.GRENADE, SpellData.CastType.FIELD,
 ]
+## What the cards call each boon (SpellBoons) and how much of it 1 is worth.
+const BOONS := {
+	"power": ["Dano +%d%%", 100.0], "protection": ["Dano recebido -%d%%", 100.0], "haste": ["Velocidade +%d%%", 100.0],
+	"regeneration": ["Regeneração +%d%%", 100.0], "experience": ["Experiência +%d%%", 100.0],
+	"pickup": ["Alcance da coleta +%d%%", 100.0], "fortune": ["Chance de item +%d%%", 2.0],
+}
 
 
 static func title(spell: SpellData) -> String:
@@ -20,21 +26,23 @@ static func to_learn(spell: SpellData) -> String:
 		lines.append(_damage(spell))
 	if spell.heal_amount > 0.0:
 		lines.append("Cura %d" % roundi(spell.heal_amount))
-	lines.append_array(_buff_lines(spell))
-	if spell.cast_type in AREA_TYPES and not spell.is_support():
+	lines.append_array(_boon_lines(spell))
+	if spell.cast_type in AREA_TYPES and spell.damage > 0.0:
 		lines.append("Área %d" % roundi(spell.area_radius))
-	lines.append("Recarga %s" % _seconds(spell.cooldown))
+	lines.append(_recharge(spell))
 	if spell.projectile_count > 1:
 		lines.append("Disparos %d" % spell.projectile_count)
 	return "\n".join(lines)
 
 
-## A supreme spell, against the attack it takes the place of.
+## A supreme spell, against the one it takes the place of.
 static func to_evolve(from: SpellData, supreme: SpellData) -> String:
 	var lines: Array[String] = ["Suprema de %s" % title(from), supreme.power_ups[0]]
 	_add_change(lines, "Dano", from.damage, supreme.damage)
-	lines.append("Área %d" % roundi(supreme.area_radius))
-	lines.append("Recarga %s" % _seconds(supreme.cooldown))
+	if supreme.cast_type in AREA_TYPES:
+		lines.append("Área %d" % roundi(supreme.area_radius))
+	_add_change(lines, "Disparos", from.projectile_count, supreme.projectile_count)
+	lines.append(_recharge(supreme))
 	return "\n".join(lines)
 
 
@@ -45,8 +53,8 @@ static func to_star(star: int, now: SpellData, next: SpellData) -> String:
 	_add_change(lines, "Dano", now.damage, next.damage)
 	_add_change(lines, "Área", now.area_radius, next.area_radius)
 	_add_change(lines, "Cura", now.heal_amount, next.heal_amount)
-	if _buff_lines(next) != _buff_lines(now):
-		lines.append_array(_buff_lines(next))
+	if next.boons != now.boons:
+		lines.append_array(_boon_lines(next))
 	if not is_equal_approx(next.cooldown, now.cooldown):
 		lines.append("Recarga %s para %s" % [_seconds(now.cooldown), _seconds(next.cooldown)])
 	_add_change(lines, "Disparos", now.projectile_count, next.projectile_count)
@@ -65,18 +73,19 @@ static func _add_change(lines: Array[String], what: String, now: float, next: fl
 		lines.append("%s %d para %d" % [what, roundi(now), roundi(next)])
 
 
-## What a buff gives and for how long; empty for the other spells.
-static func _buff_lines(spell: SpellData) -> Array[String]:
+## What a passive spell gives.
+static func _boon_lines(spell: SpellData) -> Array[String]:
 	var lines: Array[String] = []
-	if not is_equal_approx(spell.damage_buff_multiplier, 1.0):
-		lines.append("Dano %+d%%" % roundi((spell.damage_buff_multiplier - 1.0) * 100.0))
-	if not is_equal_approx(spell.speed_buff_multiplier, 1.0):
-		lines.append("Velocidade %+d%%" % roundi((spell.speed_buff_multiplier - 1.0) * 100.0))
-	if spell.defense_buff > 0.0:
-		lines.append("Defesa +%d" % roundi(spell.defense_buff))
-	if not lines.is_empty():
-		lines.append("Dura %s" % _seconds(spell.duration))
+	for boon in spell.boons:
+		lines.append(str(BOONS[boon][0]) % roundi(spell.boons[boon] * float(BOONS[boon][1])))
 	return lines
+
+
+## A field is cast again the moment it ends, so it never stops either.
+static func _recharge(spell: SpellData) -> String:
+	if spell.is_always_on() or spell.cast_type == SpellData.CastType.FIELD:
+		return "Sempre ativa"
+	return "Recarga %s" % _seconds(spell.cooldown)
 
 
 static func _seconds(value: float) -> String:

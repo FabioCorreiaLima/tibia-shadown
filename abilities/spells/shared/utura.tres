@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://abilities/base/spell_effect.tscn" id="2_effect"]
+[ext_resource type="Texture2D" path="res://abilities/spells/shared/icons/utura.png" id="icon_tex"]
+
+[resource]
+script = ExtResource("1_script")
+spell_name = "utura"
+display_name = "Utura"
+level_required = 8
+element = 0
+cast_type = 9
+boons = Dictionary[String, float]({"regeneration": 0.5})
+power_ups = PackedStringArray("Aumenta regeneração em 50%", "Aumenta regeneração em 60%", "Aumenta regeneração em 70%", "Aumenta regeneração em 85%", "Aumenta regeneração em 100%")
+star_effects = Array[Dictionary]([{"regeneration": 0.1}, {"regeneration": 0.1}, {"regeneration": 0.15}, {"regeneration": 0.15}])
+effect_scene = ExtResource("2_effect")
+icon = ExtResource("icon_tex")

@@ -14,6 +14,7 @@ const STAGE_CHARGE := &"stage_charge"
 const ARENA_TIME_MANAGER := &"arena_time_manager"
 const EXPERIENCE_MANAGER := &"experience_manager"
 const HUNT_STATISTICS := &"hunt_statistics"
+const SPELL_BOONS := &"spell_boons"
 
 
 static func first_player(from: Node) -> Node2D:

@@ -83,7 +83,7 @@ func _report_run() -> void:
 	_say("Registrando a caçada...")
 	var cleared := not _defeated
 	# Online, the server measures the run itself; this only says how it ended.
-	if NetworkManager.stage.report_result(cleared, GameEvents.stage_kills):
+	if NetworkManager.stage.report_result(cleared, GameEvents.stage_kills, SpellBoons.fortune(self)):
 		NetworkManager.stage.recorded.connect(_on_stage_recorded, CONNECT_ONE_SHOT)
 		NetworkManager.server_error.connect(_on_server_error, CONNECT_ONE_SHOT)
 		var deadline := Time.get_ticks_msec() + int(RECORD_SECONDS * 1000.0)
@@ -101,7 +101,7 @@ func _report_over_http(stage_id: String, cleared: bool) -> void:
 	for attempt in TRIES:
 		if attempt > 0:
 			await get_tree().create_timer(RETRY_SECONDS).timeout
-		result = await ApiClient.stages.report(stage_id, cleared, GameEvents.stage_kills)
+		result = await ApiClient.stages.report(stage_id, cleared, GameEvents.stage_kills, SpellBoons.fortune(self))
 		# The answer of the online world may still arrive while this waits.
 		if _recorded:
 			return

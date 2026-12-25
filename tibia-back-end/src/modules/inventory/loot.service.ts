@@ -5,12 +5,17 @@ import { lootLuck, qualityOdds, rollQuality, type Rarity } from "./item-quality.
 import { chances, itemsFor, LOOT_RULES, stageKey, stageMaterials, sumWeights, type LootStage } from "./loot-odds.js";
 import type { LootTableItem, LootTableRepository } from "./loot-table.repository.js";
 
+/** `fortune`: only a character with this much luck gets it (LOOT_RULES.fortune). */
+type PlannedDrop = { kill: number; monster: string; fortune?: number } & BagStack;
+
 /** What one hunt will drop, decided before it starts: the kill and the monster that drop each item, and the boss's share. */
 export interface LootPlan {
   /** The item is earned at that kill; the game shows it when the next monster of that kind falls. */
-  drops: ({ kill: number; monster: string } & BagStack)[];
+  drops: PlannedDrop[];
   boss: BagStack[];
 }
+
+interface MonsterLoot { key: string; name: string; weight: number; items: LootTableItem[] }
 
 /** Decides what the monsters and the boss of a stage drop. Putting it in the bag is PlayerItemsService.grantLoot. */
 export class LootService {
@@ -42,7 +47,18 @@ export class LootService {
     }
     const key = stageKey(catalog, stage, danger);
     if (key && this.roll(1000) < key.chance * 1000) boss.push({ id: key.id, qty: 1 });
-    return { drops, boss };
+    return { drops: this.withLuckyDrops(catalog, monsters, drops, lootLuck(danger, false), best), boss };
+  }
+
+  /** The drops, some of them followed by a second item for who has luck enough. */
+  private withLuckyDrops(catalog: ItemCatalog, monsters: MonsterLoot[], drops: PlannedDrop[], luck: number, best: Rarity): PlannedDrop[] {
+    const { steps, chancePerStep } = LOOT_RULES.fortune;
+    return drops.flatMap((drop) => {
+      const { kill, monster } = drop;
+      const fortune = Math.floor(this.roll(100) / chancePerStep) + 1;
+      const item = fortune <= steps && this.pick(monsters.find((m) => m.key === monster)!.items);
+      return item ? [drop, { kill, monster, fortune, ...this.dropOf(catalog, item, luck, best) }] : [drop];
+    });
   }
 
   /** Every item each monster of this stage can drop at normal danger, rarest first, with the same odds rollLoot uses. */
@@ -83,7 +99,7 @@ export class LootService {
   }
 
   /** The stage's monsters with only the items its level lets fall; those with none are left out. */
-  private async stageLoot(catalog: ItemCatalog, stage: LootStage, danger: number) {
+  private async stageLoot(catalog: ItemCatalog, stage: LootStage, danger: number): Promise<{ monsters: MonsterLoot[]; bossItems: LootTableItem[] }> {
     const creatures = await this.lootTables.forStage(stage.id);
     const monsters = creatures
       .filter((c) => !c.boss && c.quantity > 0)

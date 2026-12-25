@@ -21,6 +21,12 @@ export const LOOT_RULES = {
   monsterLevels: { below: 15, above: 3 },
   bossLevels: { below: 5, above: 10 },
   bossItems: 2,
+  /**
+   * The Wealth Duplex spell: each star makes every drop of the monsters this many
+   * points in a hundred likelier to come twice. The game says the stars learned,
+   * and nobody can say more than `steps`.
+   */
+  fortune: { steps: 5, chancePerStep: 2 },
   materialMin: 1,
   materialMax: 2,
   /**

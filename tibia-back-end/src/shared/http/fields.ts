@@ -31,6 +31,9 @@ export const dangerLevel = z.number().int().min(0).max(20).default(0);
 /** Monsters the game says it beat; the server counts only what fits in the time played. */
 export const killCount = z.number().int().min(0).max(100_000);
 
+/** The luck with items the game says the character had; the drops ask for LOOT_RULES.fortune.steps at most. */
+export const fortuneSteps = z.number().int().min(0).max(100);
+
 /** What a player looks for in a list. */
 export const searchText = z.string().trim().max(60).optional();
 

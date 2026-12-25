@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { dangerLevel, gameKey, killCount, rowId } from "../shared/http/fields.js";
+import { dangerLevel, fortuneSteps, gameKey, killCount, rowId } from "../shared/http/fields.js";
 import type { ArenaSpell } from "./arena-rules.js";
 import type { StaminaView } from "../modules/stamina/stamina.service.js";
 import type { LootPlan } from "../modules/inventory/loot.service.js";
@@ -31,6 +31,7 @@ export const clientMessage = z.discriminatedUnion("t", [
     t: z.literal("stage_result"),
     cleared: z.boolean(),
     kills: killCount,
+    fortune: fortuneSteps.default(0),
   }).strict(),
   z.object({ t: z.literal("revive") }).strict(),
   z.object({ t: z.literal("raid_hit"), id: rowId }).strict(),
