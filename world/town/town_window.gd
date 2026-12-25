@@ -1,15 +1,15 @@
 class_name TownWindow
 extends RefCounted
 ## Base of every window of the town. A window gets the town, opens itself with
-## _hub.open_modal() and reaches the other windows through _hub.windows.
+## _hub.desk.open_modal() and reaches the other windows through _hub.windows.
 
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const LOADING_TEXT := "Carregando..."
 
-var _hub: Node
+var _hub: HubWorld
 
 
-func _init(hub: Node) -> void:
+func _init(hub: HubWorld) -> void:
 	_hub = hub
 
 

@@ -40,7 +40,7 @@ func _init(picture: Control, title: String, title_color: Color = PixelUI.LIGHT_T
 static func for_item(item_id: String, quantity: int = 1, suffix: String = "", quality: Dictionary = {}) -> IconCard:
 	var slot := item_slot(item_id, quantity, PICTURE, quality)
 	var item_name := str(ItemDatabase.get_item(item_id).get("name", item_id))
-	var card := IconCard.new(slot, item_name + suffix, ItemDatabase.rarity_color(ItemDatabase.rarity_of(quality)))
+	var card := IconCard.new(slot, item_name + suffix, ItemQuality.color(ItemQuality.rarity(quality)))
 	slot.pressed.connect(func() -> void: ItemInfo.toggle(card, item_id, "", quality))
 	return card
 

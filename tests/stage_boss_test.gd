@@ -54,9 +54,11 @@ func _run() -> void:
 
 ## An item waits for the monster that carries it.
 func _check_monster_drop(player: Node2D) -> void:
+	var creatures: GDScript = load("res://entities/enemies/stage_creatures/stage_creatures.gd")
 	for id in ["skeletonsoldier", "skeletonelite"]:
 		var enemy: Node2D = load("res://entities/enemies/scenes/animated_enemy.tscn").instantiate()
-		enemy.roster_id = id
+		var entry: Dictionary = creatures.roster_by_id()[id]
+		enemy.configure(entry, creatures.frames_for(entry["family"]), StageBalance.new(1, [entry] as Array[Dictionary]))
 		player.get_parent().add_child(enemy)
 		enemy.global_position = player.global_position + Vector2(300, 0)
 		root.get_node("GameEvents").emit_enemy_killed(enemy)

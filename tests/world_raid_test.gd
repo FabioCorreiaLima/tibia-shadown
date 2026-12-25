@@ -135,7 +135,7 @@ func _check_portal(town: Node, raid: Node) -> void:
 	# Without the server nobody goes in.
 	button.pressed.emit()
 	await _frames(3)
-	if town != current_scene or town._entering:
+	if town != current_scene or town.trips.leaving:
 		_fail("sem servidor o jogador deveria continuar na cidade")
 
 

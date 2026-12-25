@@ -87,9 +87,9 @@ func _run() -> void:
 	var said: String = chests.found_text(found)
 	_check(said.contains("Espada Básica, 90 de ouro e 12 de pó"), "says what was inside, got %s" % said)
 	await _check_chest_opening(town, chests, found)
-	var database: GDScript = load("res://items/item_database.gd")
+	var icons: GDScript = load("res://items/item_icons.gd")
 	for key in ["chave_de_madeira", "chave_de_ferro", "chave_de_bronze", "chave_de_prata", "chave_de_ouro", "chave_de_platina"]:
-		_check(database.icon(key) != null, "%s has a picture" % key)
+		_check(icons.of(key) != null, "%s has a picture" % key)
 	if _failures == 0:
 		print("BANK_TEST_PASSED")
 	quit(mini(_failures, 1))

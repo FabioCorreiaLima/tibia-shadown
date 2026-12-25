@@ -60,7 +60,7 @@ func _check_blows(stage: Node, player: Node2D, statistics: Node) -> void:
 	effect.set_process(false)
 	enemy.health_component.max_health = 100000.0
 	enemy.health_component.current_health = 100000.0
-	effect._apply_to_target(enemy)
+	effect.hit(enemy)
 	var lost: float = 100000.0 - enemy.health_component.current_health
 	_check(lost > 0.0 and is_equal_approx(statistics.dealt.get(spell.spell_name, 0.0), lost), "a spell counts what it took: %s" % str(statistics.dealt))
 	_check(_numbers().size() > numbers, "and shows its number")
@@ -133,7 +133,7 @@ func _monster(player: Node2D) -> Node2D:
 	var enemy: Node2D = load("res://entities/enemies/scenes/animated_enemy.tscn").instantiate()
 	var creatures: GDScript = load("res://entities/enemies/stage_creatures/stage_creatures.gd")
 	var entry: Dictionary = creatures.roster_by_id()["skeletonelite"]
-	enemy.configure_imported_profile(entry, creatures.frames_for(entry["family"]), StageBalance.new(1, [] as Array[Dictionary]))
+	enemy.configure(entry, creatures.frames_for(entry["family"]), StageBalance.new(1, [] as Array[Dictionary]))
 	player.get_parent().add_child(enemy)
 	enemy.global_position = player.global_position + Vector2(300, 0)
 	return enemy

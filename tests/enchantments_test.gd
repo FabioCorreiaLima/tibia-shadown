@@ -35,17 +35,17 @@ func _run() -> void:
 	inv.equipment["weapon"] = "espada_basica"
 	inv.equipment["body"] = "camiseta_basica"
 	api.enchantments.apply({"rules": rules, "active": []})
-	var before: Dictionary = inv.combat_bonuses()
+	var before: Dictionary = inv.gear.combat_bonuses()
 	api.enchantments.apply({"rules": rules, "active": [{"kind": "lamina_ardente", "usesLeft": 20, "itemKey": "espada_basica"}, {"kind": "sangue_forte", "usesLeft": 33, "itemKey": "camiseta_basica"}]})
-	var after: Dictionary = inv.combat_bonuses()
+	var after: Dictionary = inv.gear.combat_bonuses()
 	_check(is_equal_approx(after["damage_multiplier"], before["damage_multiplier"] + 0.1), "lâmina ardente adds 10% damage")
 	_check(is_equal_approx(after["max_health"], before["max_health"] + 40.0), "sangue forte adds 40 health")
 	_check(is_equal_approx(after["defense"], before["defense"]), "pele de pedra is not running")
 	_check(api.enchantments.uses_left("sangue_forte") == 33, "uses left from the server")
 	api.enchantments.apply({"rules": rules, "active": [{"kind": "pele_de_pedra", "usesLeft": 0, "itemKey": "camiseta_basica"}]})
-	_check(is_equal_approx(inv.combat_bonuses()["defense"], before["defense"]), "an ended enchantment adds nothing")
+	_check(is_equal_approx(inv.gear.combat_bonuses()["defense"], before["defense"]), "an ended enchantment adds nothing")
 	api.enchantments.apply({"rules": rules, "active": [{"kind": "lamina_ardente", "usesLeft": 20, "itemKey": "faca"}]})
-	_check(is_equal_approx(inv.combat_bonuses()["damage_multiplier"], before["damage_multiplier"]), "an enchantment on an item not worn adds nothing")
+	_check(is_equal_approx(inv.gear.combat_bonuses()["damage_multiplier"], before["damage_multiplier"]), "an enchantment on an item not worn adds nothing")
 
 	# What only helps in a stage joins the talents of the same name.
 	var stage_bonuses: GDScript = load("res://entities/player/stage_bonuses.gd")

@@ -16,7 +16,7 @@ var _busy := false
 ## "<prefix>Result".
 func _open_service(prefix: String, title: String, subtitle: String, note: String, icon: String = "gold") -> void:
 	_icon = icon
-	var modal: Dictionary = _hub.open_modal(title, subtitle, Vector2(560, 680))
+	var modal: Dictionary = _hub.desk.open_modal(title, subtitle, Vector2(560, 680))
 	var body: VBoxContainer = modal["body"]
 	_balance = _add_balance(body, icon, prefix + ("Gems" if icon == "gem" else "Gold"))
 	body.add_child(PixelUI.make_label(note, 13, PixelUI.MUTED_TEXT, true))

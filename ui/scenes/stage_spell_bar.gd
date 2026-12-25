@@ -5,10 +5,12 @@ extends HFlowContainer
 
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const SLOT := 31.0
+const BORDER := 2
+const INSIDE := SLOT - BORDER * 2
 
 var book: StageSpellBook
-var _shades: Dictionary = {}
-var _timers: Dictionary = {}
+var _shades: Dictionary[String, ColorRect] = {}
+var _timers: Dictionary[String, Label] = {}
 
 
 func _init() -> void:
@@ -26,65 +28,72 @@ func setup(spell_book: StageSpellBook) -> void:
 
 
 func _rebuild() -> void:
-	for c in get_children():
-		c.queue_free()
+	PixelUI.clear(self)
 	_shades.clear()
 	_timers.clear()
-	for key in book.order:
-		var spell: SpellData = book._source[key]
-		var slot := Panel.new()
-		slot.name = "Spell_" + str(key).replace(" ", "_")
-		slot.custom_minimum_size = Vector2(SLOT, SLOT)
-		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var frame := StyleBoxFlat.new()
-		frame.bg_color = Color("#14110E")
-		frame.border_color = PixelUI.GOLD_LINE
-		frame.set_border_width_all(2)
-		frame.set_corner_radius_all(4)
-		slot.add_theme_stylebox_override("panel", frame)
-		add_child(slot)
-		if spell.icon != null:
-			var icon := PixelUI.make_icon(spell.icon, SLOT - 4)
-			icon.position = Vector2(2, 2)
-			icon.size = Vector2(SLOT - 4, SLOT - 4)
-			slot.add_child(icon)
-		var shade := ColorRect.new()
-		shade.color = Color(0, 0, 0, 0.62)
-		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		shade.position = Vector2(2, 2)
-		shade.size = Vector2(SLOT - 4, 0)
-		slot.add_child(shade)
-		_shades[key] = shade
-		var secs := _outlined_label(13, Color.WHITE)
-		secs.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		secs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		secs.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		slot.add_child(secs)
-		_timers[key] = secs
-		var rank := _outlined_label(10, Color("#FFE9A0"))
-		rank.text = str(book.rank(key))
-		rank.position = Vector2(SLOT - 10, SLOT - 15)
-		slot.add_child(rank)
+	for spell_name in book.learned():
+		add_child(_make_slot(spell_name))
 
 
-func _outlined_label(font_size: int, color: Color) -> Label:
+func _make_slot(spell_name: String) -> Panel:
+	var slot := Panel.new()
+	slot.name = "Spell_" + spell_name.replace(" ", "_")
+	slot.custom_minimum_size = Vector2(SLOT, SLOT)
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_theme_stylebox_override("panel", _slot_frame())
+	var picture := book.spell_named(spell_name).icon
+	if picture != null:
+		var icon := PixelUI.make_icon(picture, INSIDE)
+		icon.position = Vector2(BORDER, BORDER)
+		icon.size = Vector2(INSIDE, INSIDE)
+		slot.add_child(icon)
+	_shades[spell_name] = _add_shade(slot)
+	_timers[spell_name] = _add_label(slot, 13, Color.WHITE)
+	var rank := _add_label(slot, 10, Color("#FFE9A0"))
+	rank.text = str(book.rank(spell_name))
+	rank.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	rank.position = Vector2(SLOT - 10, SLOT - 15)
+	return slot
+
+
+static func _slot_frame() -> StyleBoxFlat:
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = Color("#14110E")
+	frame.border_color = PixelUI.GOLD_LINE
+	frame.set_border_width_all(BORDER)
+	frame.set_corner_radius_all(4)
+	return frame
+
+
+## Covers the icon while the spell recharges.
+static func _add_shade(slot: Control) -> ColorRect:
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.62)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(shade)
+	return shade
+
+
+## A text in the middle of the slot.
+static func _add_label(slot: Control, font_size: int, color: Color) -> Label:
 	var label := Label.new()
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	PixelUI.outline(label, 4)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	slot.add_child(label)
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return label
 
 
 func _process(_delta: float) -> void:
 	if book == null:
 		return
-	for key in _shades.keys():
-		var left := book.cooldown_fraction(key)
-		var shade: ColorRect = _shades[key]
-		var h := (SLOT - 4) * left
-		shade.size = Vector2(SLOT - 4, h)
-		shade.position = Vector2(2, 2 + (SLOT - 4) - h)
-		var secs: Label = _timers[key]
-		var remaining := book.cooldown_seconds(key)
-		secs.text = str(ceili(remaining)) if remaining > 0.05 else ""
+	for spell_name in _shades:
+		var height := INSIDE * book.cooldown_fraction(spell_name)
+		_shades[spell_name].size = Vector2(INSIDE, height)
+		_shades[spell_name].position = Vector2(BORDER, BORDER + INSIDE - height)
+		var remaining := book.cooldown_seconds(spell_name)
+		_timers[spell_name].text = str(ceili(remaining)) if remaining > 0.05 else ""

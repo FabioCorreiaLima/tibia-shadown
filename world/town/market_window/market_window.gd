@@ -23,7 +23,7 @@ var _busy := false
 
 ## Opens the market on "buy", "sell" or "mine".
 func open_market(view: String = "buy") -> void:
-	var shell: Dictionary = _hub.open_modal("Mercado dos jogadores", "Compre e venda itens por ouro ou gemas", Vector2(580, 800))
+	var shell: Dictionary = _hub.desk.open_modal("Mercado dos jogadores", "Compre e venda itens por ouro ou gemas", Vector2(580, 800))
 	var body: VBoxContainer = shell["body"]
 	_tabs = PixelUI.make_tabs(TABS, view, "MarketTab", show_view)
 	body.add_child(_tabs)
@@ -148,7 +148,7 @@ func _add_button(card: IconCard, button_text: String, button_name: String, actio
 
 ## The item of an offer and its price.
 func _offer_card(listing: Dictionary, note: String) -> IconCard:
-	var card := IconCard.for_item(str(listing.get("itemKey", "")), int(listing.get("quantity", 1)), "", ItemDatabase.quality_of(listing))
+	var card := IconCard.for_item(str(listing.get("itemKey", "")), int(listing.get("quantity", 1)), "", ItemQuality.of(listing))
 	if not note.is_empty():
 		card.add_text(note)
 	var price := int(listing.get("price", 0))
@@ -251,14 +251,14 @@ static func _pieces_for_sale() -> Array[Dictionary]:
 			stacked[key] = true
 			pieces.append({"id": key, "qty": PlayerInventory.count_free(key), "index": -1})
 		else:
-			pieces.append({"id": key, "qty": int(entry["qty"]), "index": i, "quality": ItemDatabase.quality_of(entry)})
+			pieces.append({"id": key, "qty": int(entry["qty"]), "index": i, "quality": ItemQuality.of(entry)})
 	return pieces
 
 
 ## An item of the bag; touching it goes on to the sale, which shows its information.
 func _bag_tile(piece: Dictionary) -> TapCard:
 	var key := str(piece["id"])
-	var tile := ItemCard.tile(key, int(piece["qty"]), ItemCard.text_line(ItemDatabase.type_name(key)), false, _show_sell_form.bind(piece), ItemDatabase.quality_of(piece))
+	var tile := ItemCard.tile(key, int(piece["qty"]), ItemCard.text_line(ItemDatabase.type_name(key)), false, _show_sell_form.bind(piece), ItemQuality.of(piece))
 	tile.name = "MarketSellItem_%s" % key
 	return tile
 
@@ -276,7 +276,7 @@ func _show_sell_form(piece: Dictionary) -> void:
 	var form := MarketSellForm.new(most, rules)
 	form.confirmed.connect(_sell.bind(piece, form))
 	form.cancelled.connect(show_view.bind("sell"))
-	var item := IconCard.for_item(key, int(piece["qty"]), "", ItemDatabase.quality_of(piece))
+	var item := IconCard.for_item(key, int(piece["qty"]), "", ItemQuality.of(piece))
 	item.add_text(ItemDatabase.type_name(key))
 	_body.add_child(item)
 	_body.add_child(form)

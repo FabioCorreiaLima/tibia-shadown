@@ -15,7 +15,7 @@ const RANKING_BRACKETS := [["todos", "Todos"], ["1-9", "1 a 9"], ["10-29", "10 a
 
 ## How long the account has stayed with the town, and what that gives (Mestra Iara).
 func open_loyalty() -> void:
-	var shell: Dictionary = _hub.open_modal("Fidelidade", "Cada dia em que você joga conta para a sua conta toda", Vector2(520, 520))
+	var shell: Dictionary = _hub.desk.open_modal("Fidelidade", "Cada dia em que você joga conta para a sua conta toda", Vector2(520, 520))
 	var body: VBoxContainer = shell["body"]
 	var list := _add_list(body, "LoyaltyInfo")
 	_show_only(list, LOADING_TEXT)
@@ -61,7 +61,7 @@ static func loyalty_lines(data: Dictionary) -> PackedStringArray:
 
 ## Opens the ranking on the active character's own level range when it is known.
 func open_ranking(bracket: String = "") -> void:
-	var shell: Dictionary = _hub.open_modal("Classificação", "Quem chegou mais longe em cada faixa de nível", Vector2(560, 800))
+	var shell: Dictionary = _hub.desk.open_modal("Classificação", "Quem chegou mais longe em cada faixa de nível", Vector2(560, 800))
 	var body: VBoxContainer = shell["body"]
 	_tabs = PixelUI.make_tabs(RANKING_BRACKETS, bracket, "RankingBracket", _load_ranking)
 	body.add_child(_tabs)

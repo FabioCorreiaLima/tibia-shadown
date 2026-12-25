@@ -51,7 +51,7 @@ func _check_monster_ids() -> void:
 		enemy.free()
 	var skeleton: Node = load("res://entities/enemies/scenes/animated_enemy.tscn").instantiate()
 	var entry: Dictionary = creatures.roster_by_id()["skeleton"]
-	skeleton.configure_imported_profile(entry, creatures.frames_for("skeleton"), StageBalance.new(1, [entry] as Array[Dictionary]))
+	skeleton.configure(entry, creatures.frames_for("skeleton"), StageBalance.new(1, [entry] as Array[Dictionary]))
 	_check(creatures.id_of(skeleton) == "skeleton", "the skeleton has id '%s'" % creatures.id_of(skeleton))
 	skeleton.free()
 

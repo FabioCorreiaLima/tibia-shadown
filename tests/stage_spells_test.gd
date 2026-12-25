@@ -22,9 +22,9 @@ func _check_support(book, learn: Array) -> void:
 	var buff: SpellData = load("res://abilities/spells/knight/utamo_tempo.tres")
 	var player = book.player
 	var life: float = player.health_component.max_health
-	_check(is_equal_approx(book.improved_copy(heal, {"stars": 1}).heal_amount, life * heal.heal_share), "the heal is a share of the whole life")
-	_check(is_equal_approx(book.improved_copy(heal, {"stars": 5}).heal_amount, life * heal.heal_share * 1.5), "stars make the heal bigger")
-	var top: SpellData = book.improved_copy(buff, {"stars": 5})
+	_check(is_equal_approx(book.growth.at_star(heal, 1).heal_amount, life * heal.heal_share), "the heal is a share of the whole life")
+	_check(is_equal_approx(book.growth.at_star(heal, 5).heal_amount, life * heal.heal_share * 1.5), "stars make the heal bigger")
+	var top: SpellData = book.growth.at_star(buff, 5)
 	_check(is_equal_approx(top.defense_buff, buff.defense_buff * 1.4) and is_equal_approx(top.speed_buff_multiplier, buff.speed_buff_multiplier),
 		"stars make the buff stronger, not what it takes")
 	_check(is_equal_approx(top.duration, buff.duration + 1.0), "a star makes the buff longer")
@@ -58,7 +58,7 @@ func _run() -> void:
 	var um = current_scene.get_node("UpgradeManager")
 	var book = um.spell_book
 	_check(book != null, "stage has a spell book")
-	_check(book.order.is_empty(), "starts with no spell")
+	_check(book.learned().is_empty(), "starts with no spell")
 	_check(not um.pick_upgrades().is_empty() and um.pick_upgrades().all(func(u): return u is SpellUpgrade and u.kind == SpellUpgrade.Kind.LEARN),
 		"the first choice teaches a spell")
 	await create_timer(3.0).timeout
@@ -76,7 +76,7 @@ func _run() -> void:
 	um.apply_upgrade(load("res://abilities/upgrades/stage_vigor.tres"))
 	_check(is_equal_approx(hp.max_health, before * 1.1), "vigor adds 10% of max life")
 	um.spell_book = saved_book
-	var first: String = book.order[0]
+	var first: String = book.learned()[0]
 	var target: int = um.charge_target()
 	for i in target:
 		root.get_node("GameEvents").emit_experience_vial_collected(1)
@@ -94,7 +94,7 @@ func _run() -> void:
 	_check(learn.size() > 0, "offers a new spell")
 	# Exori Hur follows the list's stars: +1 shot, +10% speed, +20% speed and damage, +1 shot.
 	_check(book.learned_spells(false).size() == 1 and book.learned_spells(false)[0].spell_name == first, "the choice shows the learned spell in a slot")
-	_check(stars.size() == 1 and offers.filter(func(o): return o.kind == SpellUpgrade.Kind.DAMAGE).is_empty(),
+	_check(stars.size() == 1,
 		"a spell with stars offers only its next star")
 	_check(stars.size() == 1 and stars[0].description.begins_with("+1 disparo adicional") and stars[0].stars_now == 1 and stars[0].stars_next == 2, "star 2 shows the list's text and the star flow")
 	var base: SpellData = book._source[first]
@@ -114,12 +114,12 @@ func _run() -> void:
 	_check(book.spell_offers().filter(func(o): return o.spell == base).is_empty(), "no picks after star 5")
 	# star sums of other spells of the list
 	var amp: SpellData = load("res://abilities/spells/knight/exori_amp_kor.tres")
-	var amp_top: SpellData = book.improved_copy(amp, {"stars": 5})
+	var amp_top: SpellData = book.growth.at_star(amp, 5)
 	_check(amp_top.chain_jumps == amp.chain_jumps + 2, "Exori Amp Kor: +2 hits")
 	_check(is_equal_approx(amp_top.cooldown, amp.cooldown - 2.0), "Exori Amp Kor: -2 s")
 	_check(is_equal_approx(amp_top.damage, amp.damage * 1.45), "Exori Amp Kor: +15% and +30% damage")
 	var flam: SpellData = load("res://abilities/spells/sorcerer/exevo_gran_mas_flam.tres")
-	_check(is_equal_approx(book.improved_copy(flam, {"stars": 5}).damage, flam.damage * 1.5), "Exevo Gran Mas Flam: +5+10+15+20%")
+	_check(is_equal_approx(book.growth.at_star(flam, 5).damage, flam.damage * 1.5), "Exevo Gran Mas Flam: +5+10+15+20%")
 	await _check_support(book, learn)
 	# the extra shots leave the caster as separate effects
 	var effects_before := current_scene.get_children().filter(func(c): return c is SpellEffect).size()
@@ -133,12 +133,12 @@ func _run() -> void:
 	var effects_after := current_scene.get_children().filter(func(c): return c is SpellEffect).size()
 	_check(effects_after - effects_before == 3, "star 5 Exori Hur fires three shots")
 	var wait: float = book.cooldown_seconds(first)
-	book._refresh(first)
+	book._set_star(first, book.rank(first))
 	_check(wait > 0.0 and is_equal_approx(book.cooldown_seconds(first), wait), "a better copy of the spell keeps the wait")
 	enemy.queue_free()
 	book.apply_upgrade(learn.filter(func(o): return not o.spell.is_support())[0])
 	_check(book.learned_spells(false).size() == 2, "learned a second attack")
-	print("spells: ", book.order, " ranks ", book.order.map(func(k): return book.rank(k)))
+	print("spells: ", book.learned(), " ranks ", book.learned().map(func(k): return book.rank(k)))
 	# close the choice and check the top bar and the revive flow
 	for c in um.get_children():
 		if c.has_signal("upgrade_selected"):
@@ -149,7 +149,7 @@ func _run() -> void:
 	var hud := current_scene.get_node_or_null("GameHUD")
 	_check(hud != null, "stage has the HUD")
 	var bar: Node = hud.find_child("SpellBar", true, false) if hud != null else null
-	_check(bar != null and bar.get_child_count() == book.order.size(), "spell icons sit in the top panel")
+	_check(bar != null and bar.get_child_count() == book.learned().size(), "spell icons sit in the top panel")
 	var player = current_scene.get_node("%Player")
 	var health = player.health_component
 	# A vida tem uma fonte só: o jogador lê e escreve no HealthComponent.

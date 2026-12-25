@@ -1,6 +1,7 @@
 extends SceneTree
 # Checks that every player spell and level-up upgrade
-# points to an icon that loads as a 64x64 texture.
+# points to an icon that loads as a 64x64 texture, and that every picture of the
+# windows (ArtIcons) exists.
 # Run: godot --headless --path . --script res://tests/icon_resources_test.gd
 
 const DIRS := [
@@ -8,7 +9,7 @@ const DIRS := [
 	"res://abilities/spells/sorcerer/", "res://abilities/spells/druid/",
 	"res://abilities/upgrades/",
 ]
-const EXPECTED := 54  # 50 spell files (39 in use, 11 kept unused), 4 level-up cards
+const EXPECTED := 43  # 39 spells, 4 level-up cards
 
 func _init() -> void:
 	var checked := 0
@@ -29,6 +30,11 @@ func _init() -> void:
 			if tex == null or tex.get_width() != 64 or tex.get_height() != 64:
 				problems += 1
 				print("BAD ICON: ", m.get_string(1))
+	var pictures: Dictionary = load("res://ui/scripts/art_icons.gd").get_script_constant_map()["_PICTURES"]
+	for meaning: String in pictures:
+		if not ResourceLoader.exists(pictures[meaning]):
+			problems += 1
+			print("NO PICTURE: ", pictures[meaning])
 	print("checked %d, problems %d" % [checked, problems])
 	if problems == 0 and checked == EXPECTED:
 		print("ICON_RESOURCES_TEST_PASSED")

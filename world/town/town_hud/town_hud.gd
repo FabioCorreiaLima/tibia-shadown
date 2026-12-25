@@ -89,19 +89,19 @@ func _build_menu_buttons() -> HBoxContainer:
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 6)
 	buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for entry: Array in [["Menu", "MenuButton", menu_pressed, "red", "menu"], ["Chat", "ChatButton", chat_pressed, "navy", "chat"]]:
+	for entry: Array in [["Menu", "MenuButton", menu_pressed, "red", "menu"], ["Chat", "ChatButton", chat_pressed, "navy", "talk"]]:
 		var button := PixelUI.make_button(entry[0], Vector2(112, 44))
 		button.name = entry[1]
 		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		FantasySkin.apply_button(button, entry[3], 16)
-		button.icon = load("res://ui/art/icons/bar_%s.png" % entry[4])
+		button.icon = ArtIcons.texture(entry[4])
 		button.add_theme_constant_override("icon_max_width", 18)
 		button.pressed.connect((entry[2] as Signal).emit)
 		buttons.add_child(button)
 	return buttons
 
 
-## Botão central que só aparece quando há o que fazer (falar, treinar).
+## A button in the middle, there only when it has something to do (talk, train).
 func _action_button(button_name: String, height: float, style: String, font_size: int, pressed_signal: Signal) -> Button:
 	var btn := Button.new()
 	btn.name = button_name

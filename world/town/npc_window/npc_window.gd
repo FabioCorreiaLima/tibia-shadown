@@ -2,6 +2,8 @@ class_name NpcWindow
 extends TownWindow
 ## The talk with a townsperson: portrait, greeting and what they offer.
 
+## The day's gold, until the server says how much it is (GOLD_RULES.daily).
+const DAILY_GOLD := 100
 const PORTRAIT := "res://entities/npcs/portraits/npc_%s.png"
 
 ## The picture of each option, by the name of its button.
@@ -31,7 +33,7 @@ var _lore_line: Dictionary = {}   # npc id -> last story line told
 
 ## `data` is the townsperson's entry of hub_layout.json.
 func open_npc(data: Dictionary) -> void:
-	var shell: Dictionary = _hub.open_modal(str(data["name"]), "", Vector2(520, 600))
+	var shell: Dictionary = _hub.desk.open_modal(str(data["name"]), "", Vector2(520, 600))
 	var body: VBoxContainer = shell["body"]
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
@@ -75,7 +77,7 @@ func _options(data: Dictionary, shell: Dictionary, speech: Control) -> Array:
 		"quests":
 			return [
 				["", "DailyButton", _claim_daily.bind(shell)],
-				["Tarefas do dia", "MissionsButton", _close_then(shell, _hub.open_missions)],
+				["Tarefas do dia", "MissionsButton", _close_then(shell, _hub.desk.open_missions)],
 				["Ver a classificação", "RankingButton", _close_then(shell, _hub.windows.ranking.open_ranking)],
 				["Duelos ranqueados", "DuelsButton", _close_then(shell, _hub.windows.duels.open_duels)],
 				["Fidelidade", "LoyaltyButton", _close_then(shell, _hub.windows.ranking.open_loyalty)],
@@ -96,7 +98,7 @@ func _options(data: Dictionary, shell: Dictionary, speech: Control) -> Array:
 
 
 func _shop_options(merchant: String, shell: Dictionary) -> Array:
-	var options := [["Ver mercadorias", "TradeButton", _close_then(shell, _hub.open_shop.bind(merchant))]]
+	var options := [["Ver mercadorias", "TradeButton", _close_then(shell, _hub.desk.open_shop.bind(merchant))]]
 	match merchant:
 		"general":
 			options.append(["Mercado dos jogadores", "PlayerMarketButton", _close_then(shell, _hub.windows.market.open_market)])
@@ -132,7 +134,7 @@ func _tell_next_line(data: Dictionary, speech: Control) -> void:
 ## The day's gold on its button, or that it was already taken.
 func _show_daily(button: Button) -> void:
 	button.disabled = ApiClient.wallet.daily_gold_taken()
-	button.text = "Recompensa de hoje recebida" if button.disabled else "Pegar recompensa do dia (%d ouro)" % PlayerInventory.DAILY_REWARD
+	button.text = "Recompensa de hoje recebida" if button.disabled else "Pegar recompensa do dia (%d ouro)" % DAILY_GOLD
 
 
 ## The day may have turned since the town was opened.

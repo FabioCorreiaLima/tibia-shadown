@@ -81,7 +81,7 @@ static func _range(limits: Array) -> String:
 static func odds_text(rarities: Dictionary) -> String:
 	var parts: Array[String] = []
 	for rarity: String in rarities:
-		parts.append("%s %d%%" % [str(ItemDatabase.RARITIES.get(rarity, {}).get("name", rarity)), int(rarities[rarity])])
+		parts.append("%s %d%%" % [str(ItemQuality.RARITIES.get(rarity, {}).get("name", rarity)), int(rarities[rarity])])
 	return "Item: " + ", ".join(parts)
 
 

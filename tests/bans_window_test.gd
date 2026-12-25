@@ -42,7 +42,7 @@ func _check_town(gm: bool) -> void:
 	_check((button != null) == gm, "the menu has it only for a GM (%s)" % gm)
 	root.get_node("NetworkManager").room.players[88] = {"pos": Vector2(300, 300), "name": "Bia", "level": 9, "vocation": "druid", "anim": ""}
 	root.get_node("ApiClient").unlocks.levels = {"duel": 1}
-	town.windows.duels.open_duel_invite(88)
+	town.windows.duel_invites.challenge(88)
 	await _frames(2)
 	var from_player := town.find_child("BanPlayer", true, false) as Button
 	_check((from_player != null) == gm, "another player's window has it only for a GM (%s)" % gm)

@@ -2,7 +2,7 @@ extends RefCounted
 class_name SpellPatterns
 ## How the pieces of an area spell move, so two areas of the same class never
 ## look alike. Only the drawing: who gets hurt is the circle of the spell.
-## A look (SpellVisuals.LOOKS) names its pattern, the sheet of its "piece" and
+## A look (SpellLooks.LOOKS) names its pattern, the sheet of its "piece" and
 ## how much bigger it is drawn ("size").
 
 const TURN_SECONDS := 0.38
@@ -45,7 +45,7 @@ static func _rings(parent: Node, look: Dictionary, center: Vector2, radius: floa
 ## One long blade that goes all the way round.
 static func _sweep(parent: Node, look: Dictionary, center: Vector2, radius: float) -> void:
 	var pivot := Node2D.new()
-	pivot.position = center + SpellEffect.CHEST
+	pivot.position = center + SpellVisuals.CHEST
 	pivot.rotation = randf() * TAU
 	parent.add_child(pivot)
 	for i in SWEEP_COPIES:
@@ -66,11 +66,11 @@ static func _sweep(parent: Node, look: Dictionary, center: Vector2, radius: floa
 static func _burst(parent: Node, look: Dictionary, center: Vector2, radius: float) -> void:
 	for i in BURST_PIECES:
 		var way := Vector2.from_angle(TAU * float(i) / BURST_PIECES)
-		var piece := _piece(parent, look, center + SpellEffect.CHEST + way * 10.0, way.angle(), 0.0, true)
+		var piece := _piece(parent, look, center + SpellVisuals.CHEST + way * 10.0, way.angle(), 0.0, true)
 		if piece == null:
 			return
 		var flight := piece.create_tween()
-		flight.tween_property(piece, "position", center + SpellEffect.CHEST + way * radius, BURST_SECONDS).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		flight.tween_property(piece, "position", center + SpellVisuals.CHEST + way * radius, BURST_SECONDS).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 		flight.tween_property(piece, "modulate:a", 0.0, 0.12)
 		flight.tween_callback(piece.queue_free)
 

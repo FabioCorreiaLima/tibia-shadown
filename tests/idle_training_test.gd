@@ -63,18 +63,18 @@ func _check_town(town: Node, api: Node, away: Callable) -> void:
 	var panel: Control = town.find_child("AwayPanel", true, false)
 	var player: Node2D = town.player
 	_check(not button.visible and not panel.visible and player.visible, "in town, nothing of it shows")
-	player.global_position = town._training.area.get_center()
+	player.global_position = town.training.area.get_center()
 	await _frames(3)
 	_check(button.visible and button.text == "Treinar", "at the camp it offers to start: %s" % button.text)
 
 	away.call(3725)
 	await _frames(3)
 	_check(not player.visible and not player.can_process(), "who trains disappears and stands still")
-	_check(not town._training.is_active(), "and stops hitting the dummies")
+	_check(not town.training.is_active(), "and stops hitting the dummies")
 	_check(panel.visible and not button.visible, "the panel takes the place of the button")
 	_check(_text(town, "AwayClock") == "01:02:05" and _text(town, "AwayGains") == "+6 de experiência", "it counts: %s %s" % [_text(town, "AwayClock"), _text(town, "AwayGains")])
-	town.choose_stage(_stage())
-	_check(not town.is_portal_open(), "nobody hunts while training")
+	town.trips.choose_stage(_stage())
+	_check(not town.trips.is_portal_open(), "nobody hunts while training")
 
 	api.idle.apply({})
 	await _frames(3)
@@ -84,15 +84,15 @@ func _check_town(town: Node, api: Node, away: Callable) -> void:
 	town.windows.portal.open_portal()
 	await _frames(3)
 	_check(root.find_child("GoOffline", true, false) != null, "the guard offers the offline hunt")
-	town._portal.open(_stage(), 0, true)
-	_check(town._portal._trip["offline"], "the portal knows it is offline")
-	town._portal.turn_back()
+	town.trips._portal.open(_stage(), 0, true)
+	_check(town.trips._portal._trip["offline"], "the portal knows it is offline")
+	town.trips._portal.turn_back()
 	away.call(60, "dark_forest")
 	await _frames(2)
 	_check(_text(town, "AwayTitle") == "Caçando offline: Floresta Sombria", "the panel names the stage: %s" % _text(town, "AwayTitle"))
 	_check(_text(town, "AwayGains").begins_with("Começa a render"), "and says it still earns nothing")
 	var paid := {"stageId": "dark_forest", "experience": {"gained": 54}, "gold": {"gained": 120}, "loot": [{}, {}], "lootLost": 1}
-	_check(town._idle_training._report(paid) == "Caçada offline: +54 de experiência, +120 de ouro e 2 itens.\nMochila cheia: 1 item ficou para trás.", "tells what it paid: %s" % town._idle_training._report(paid))
+	_check(town.idle_training._report(paid) == "Caçada offline: +54 de experiência, +120 de ouro e 2 itens.\nMochila cheia: 1 item ficou para trás.", "tells what it paid: %s" % town.idle_training._report(paid))
 
 
 func _text(town: Node, label: String) -> String:

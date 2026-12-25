@@ -47,10 +47,6 @@ enum Element {
 @export var taunt_targets: bool = false
 @export var support_target_group: StringName = Groups.PLAYER
 @export var unlocked_by_default: bool = true
-## A ring that spins around the caster for the whole stage once it is
-## chosen (the Exori ring of each vocation). cooldown is the time between
-## hits and area_radius the size of the ring.
-@export var orbit: bool = false
 ## How many shots a PROJECTILE spell fires at once (each at its own enemy
 ## when there are enough of them).
 @export_range(1, 10, 1) var projectile_count: int = 1
@@ -64,8 +60,7 @@ enum Element {
 ## taken off), "projectiles" (extra shots), "speed" (share of the base shot
 ## speed added), "chain_hits" (extra chain jumps), "heal" (share of the base
 ## healing added), "buff" (share of what the buff gives added) and "duration"
-## (seconds more). Empty: the spell uses
-## the generic picks (+damage, +area, -recharge).
+## (seconds more). Empty: the spell doesn't go into a stage.
 @export var star_effects: Array[Dictionary] = []
 
 

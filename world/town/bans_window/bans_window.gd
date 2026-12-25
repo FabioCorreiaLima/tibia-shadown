@@ -21,7 +21,7 @@ var _list: VBoxContainer
 
 
 func open_bans(character: String = "") -> void:
-	var shell: Dictionary = _hub.open_modal("Banimentos", "Só contas de GM veem esta janela.", Vector2(560, 760))
+	var shell: Dictionary = _hub.desk.open_modal("Banimentos", "Só contas de GM veem esta janela.", Vector2(560, 760))
 	_layer = shell["layer"]
 	var body: VBoxContainer = shell["body"]
 	_days = 7

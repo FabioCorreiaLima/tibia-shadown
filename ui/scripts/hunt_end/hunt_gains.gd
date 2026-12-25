@@ -58,7 +58,7 @@ static func _is_equipment(entry: Dictionary) -> bool:
 
 func _add_item(grid: Control, entry: Dictionary) -> void:
 	var item_id := str(entry["id"])
-	var quality: Dictionary = ItemDatabase.quality_of(entry)
+	var quality: Dictionary = ItemQuality.of(entry)
 	var slot := IconCard.item_slot(item_id, int(entry.get("qty", 1)), SLOT, quality)
 	slot.pressed.connect(func() -> void: ItemInfo.toggle(slot, item_id, "", quality, grid))
 	grid.add_child(slot)

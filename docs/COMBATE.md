@@ -32,7 +32,7 @@ Toda fase começa só com o golpe da arma. A barra azul enche com o que os monst
 | Exura Med Ico, Gran San, Gran Mas Res, Utura Sio | 10 a 12% da vida a cada 10 a 12 s | 50% mais cura, 2 s a menos de recarga |
 | Utito, Utamo, Utori | Dano, defesa ou velocidade por 7 a 10 s | 40% mais forte, 1 s a mais e 2 s a menos de recarga |
 
-Toda cura vale 1% da vida por segundo de recarga, para nenhuma vocação se curar mais que as outras. Ela sai sozinha com a vida abaixo de 70%; o reforço, com um inimigo perto. Os números estão em `abilities/spells/<vocação>/` e as contas em `abilities/base/stage_spell_book.gd`.
+Toda cura vale 1% da vida por segundo de recarga, para nenhuma vocação se curar mais que as outras. Ela sai sozinha com a vida abaixo de 70%; o reforço, com um inimigo perto. Os números estão em `abilities/spells/<vocação>/` e as contas em `abilities/base/spell_growth.gd`.
 
 ## Corações
 

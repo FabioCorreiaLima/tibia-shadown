@@ -127,5 +127,5 @@ static func _amount_text(prize: Dictionary) -> String:
 
 static func _picture(prize: Dictionary) -> Texture2D:
 	if prize["kind"] == "item":
-		return ItemDatabase.icon(str(prize["item"]))
+		return ItemIcons.of(str(prize["item"]))
 	return ArtIcons.texture(PICTURES.get(prize["kind"], "gold"))

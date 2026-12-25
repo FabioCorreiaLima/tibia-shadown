@@ -60,7 +60,7 @@ func _on_experience_collected(amount: float) -> void:
 
 func _setup_spell_book() -> void:
 	var scene := get_tree().current_scene
-	var player := scene.find_child("Player", true, false) as Node2D if scene != null else null
+	var player := scene.find_child("Player", true, false) as EntityBase if scene != null else null
 	if player == null:
 		return
 	spell_book = StageSpellBook.new()

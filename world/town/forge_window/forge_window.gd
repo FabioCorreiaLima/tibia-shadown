@@ -61,12 +61,12 @@ func _item_card(entry: Dictionary) -> IconCard:
 		_add_offer(card, int(costs[tier]), int(dust[tier]), int(chances[tier]))
 		_add_forge_button(card, "Forjar", "Forge_%s" % item_id, _on_forge_pressed.bind(entry))
 		return card
-	var next := ItemDatabase.next_rarity(ItemDatabase.rarity_of(quality))
+	var next := ItemQuality.next(ItemQuality.rarity(quality))
 	var prices: Dictionary = rules.get("rarityCosts", {})
 	if not prices.has(next):
 		card.add_text("Nível e raridade no máximo" if not prices.is_empty() else "Nível máximo", PixelUI.GOLD)
 		return card
-	card.add_text("Vira %s e continua +%d" % [ItemDatabase.rarity_name(next), tier], ItemDatabase.rarity_color(next))
+	card.add_text("Vira %s e continua +%d" % [ItemQuality.title(next), tier], ItemQuality.color(next))
 	card.add_text(_rarity_gain_text(next), IconCard.GOOD)
 	_add_offer(card, int(prices[next]["gold"]), int(prices[next]["dust"]), 100)
 	_add_forge_button(card, "Subir raridade", "Raise_%s" % item_id, _on_raise_pressed.bind(entry))
@@ -128,7 +128,7 @@ static func gain_text(item_id: String, tier: int, quality: Dictionary) -> String
 	for stat: Array in [["attack", "Ataque"], ["defense", "Defesa"], ["armor", "Armadura"]]:
 		var base := int(ItemDatabase.get_item(item_id).get(stat[0], 0))
 		if base > 0:
-			var piece := base + ItemDatabase.quality_bonus(item_id, quality, stat[0])
+			var piece := base + ItemQuality.bonus(item_id, quality, stat[0])
 			parts.append("%s %d → %d" % [stat[1], piece + ApiClient.forge.bonus(item_id, base), piece + ApiClient.forge.bonus_at(tier, base)])
 	return "\n".join(parts)
 
@@ -144,4 +144,4 @@ func _forge_result_text(data: Dictionary, entry: Dictionary) -> String:
 
 func _on_raise_pressed(button: Button, entry: Dictionary) -> void:
 	_request(button, ApiClient.forge.raise_rarity.bind(str(entry["id"])), func(data: Dictionary) -> String:
-		return "%s agora é %s." % [entry["name"], ItemDatabase.rarity_name(ItemDatabase.rarity_of(data))])
+		return "%s agora é %s." % [entry["name"], ItemQuality.title(ItemQuality.rarity(data))])

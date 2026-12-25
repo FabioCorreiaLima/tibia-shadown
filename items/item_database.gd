@@ -3,11 +3,6 @@ extends RefCounted
 ## Every item the player can own, buy or equip.  Pure data, read by the
 ## PlayerInventory autoload, the item cards and the market.
 
-## Item pictures live in one folder per kind: weapons, equipment, consumables.
-const ICON_DIRS := ["res://items/weapons/", "res://items/equipment/", "res://items/consumables/", "res://items/materials/"]
-## The items whose icon moves and the time of its pictures (tools/items/animate_icons.py).
-const ICON_TIMES_PATH := "res://items/data/moving_icons.json"
-
 ## Equipment slots in the order the paperdoll shows them.
 const SLOTS := ["amulet", "head", "backpack", "weapon", "body", "shield", "ring", "legs", "ammo", "boots", "trinket"]
 const DATA_PATH := "res://items/data/items.json"
@@ -39,14 +34,6 @@ const SLOT_PLACEHOLDER := {
 	"ammo": "flecha_basica",
 	"boots": "botas_de_minotauro",
 	"trinket": "espelho_lunar",
-}
-
-const RARITIES := {
-	"common": {"name": "Comum", "color": Color("#C9C2B4")},
-	"uncommon": {"name": "Incomum", "color": Color("#7FD06A")},
-	"rare": {"name": "Raro", "color": Color("#5EA8F0")},
-	"epic": {"name": "Épico", "color": Color("#B57CF0")},
-	"legendary": {"name": "Lendário", "color": Color("#F0A63C")},
 }
 
 const CATEGORIES := {
@@ -102,10 +89,6 @@ static var _order: Array[String] = []
 static var _merchants: Dictionary = {}
 ## Version of the content in use; 0 means the file that ships with the game.
 static var _version := 0
-## Comes with the game, like the icons: the content of the server doesn't change it.
-static var _icon_times: Dictionary = {}
-## Item -> its moving picture, made the first time it is shown.
-static var _moving_icons: Dictionary = {}
 
 
 ## Replaces every item and merchant with content from the server.
@@ -200,74 +183,6 @@ static func sellers(item_id: String) -> Array[String]:
 	return names
 
 
-## The picture of the item; the same moving one for every place that shows it.
-static func icon(item_id: String) -> Texture2D:
-	if _icon_times.is_empty():
-		_icon_times = _read_json(ICON_TIMES_PATH)
-	if _moving_icons.has(item_id):
-		return _moving_icons[item_id]
-	if _icon_times.has(item_id):
-		_moving_icons[item_id] = _moving_icon(_icon_file(item_id + "_frames"), _icon_times[item_id])
-		return _moving_icons[item_id]
-	return _icon_file(item_id)
-
-
-static func _icon_file(file: String) -> Texture2D:
-	for dir in ICON_DIRS:
-		var path: String = dir + file + ".png"
-		if ResourceLoader.exists(path):
-			return load(path) as Texture2D
-	return null
-
-
-## `strip` has the pictures side by side; the first one stays `rest` seconds more.
-static func _moving_icon(strip: Texture2D, times: Dictionary) -> AnimatedTexture:
-	var image := strip.get_image()
-	var side := image.get_height()
-	var moving := AnimatedTexture.new()
-	moving.frames = image.get_width() / side
-	for frame in moving.frames:
-		moving.set_frame_texture(frame, ImageTexture.create_from_image(image.get_region(Rect2i(frame * side, 0, side, side))))
-		moving.set_frame_duration(frame, float(times["frame"]) + (float(times["rest"]) if frame == 0 else 0.0))
-	return moving
-
-
-## What makes this piece of the bag, of the loot or of an offer better than the
-## ordinary item; empty for a common one.
-static func quality_of(entry: Dictionary) -> Dictionary:
-	return entry["quality"] if entry.get("quality") is Dictionary else {}
-
-
-## The rarity belongs to each piece, not to the item: `quality` is what the
-## server rolled for it ({rarity, attack, defense}), empty for a common one.
-static func rarity_of(quality: Dictionary) -> String:
-	var rarity := str(quality.get("rarity", "common"))
-	return rarity if RARITIES.has(rarity) else "common"
-
-
-static func rarity_color(rarity: String) -> Color:
-	return RARITIES[rarity]["color"]
-
-
-static func rarity_name(rarity: String) -> String:
-	return RARITIES[rarity]["name"]
-
-
-## The rarity after this one, or empty after the last.
-static func next_rarity(rarity: String) -> String:
-	var order := RARITIES.keys()
-	var next := order.find(rarity) + 1
-	return order[next] if next < order.size() else ""
-
-
-## What the piece gained over the ordinary item in "attack", "defense" or
-## "armor". An item has defense or armor, and the piece's "defense" is for it.
-static func quality_bonus(item_id: String, quality: Dictionary, stat: String) -> int:
-	if quality.is_empty() or int(get_item(item_id).get(stat, 0)) <= 0:
-		return 0
-	return int(quality.get("attack" if stat == "attack" else "defense", 0))
-
-
 static func type_name(item_id: String) -> String:
 	return TYPE_NAMES.get(str(get_item(item_id).get("type", "")), "Item")
 
@@ -360,11 +275,11 @@ static func key_stat(item_id: String, quality: Dictionary = {}) -> String:
 	if item.has("damage"):
 		return "Dano %s" % str(item["damage"])
 	if item.has("attack"):
-		return "Ataque %d" % (int(item["attack"]) + quality_bonus(item_id, quality, "attack"))
+		return "Ataque %d" % (int(item["attack"]) + ItemQuality.bonus(item_id, quality, "attack"))
 	if item.has("defense"):
-		return "Defesa %d" % (int(item["defense"]) + quality_bonus(item_id, quality, "defense"))
+		return "Defesa %d" % (int(item["defense"]) + ItemQuality.bonus(item_id, quality, "defense"))
 	if item.has("armor"):
-		return "Armadura %d" % (int(item["armor"]) + quality_bonus(item_id, quality, "armor"))
+		return "Armadura %d" % (int(item["armor"]) + ItemQuality.bonus(item_id, quality, "armor"))
 	if item.has("bonus"):
 		return str(item["bonus"])
 	if item.has("protects"):
@@ -378,7 +293,7 @@ static func attributes(item_id: String, quality: Dictionary = {}) -> Dictionary:
 	var out := {}
 	for key in ["attack", "defense", "armor", "range"]:
 		if item.has(key):
-			out[key] = float(item[key]) + quality_bonus(item_id, quality, key)
+			out[key] = float(item[key]) + ItemQuality.bonus(item_id, quality, key)
 	if item.has("damage"):
 		var parts := str(item["damage"]).split("-")
 		if parts.size() == 2:

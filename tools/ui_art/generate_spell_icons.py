@@ -198,14 +198,6 @@ def compose(base, g, n):
     return base
 
 
-def layer():
-    raise RuntimeError("unused")
-
-
-def outlined(base, g):
-    raise RuntimeError("unused")
-
-
 def poly(d, pts, c):
     d.polygon(pts, fill=c + (255,) if len(c) == 3 else c)
 
@@ -389,8 +381,8 @@ def hourglass(d):
     d.line([(23.5, 23.5), (23.5, 25)], fill=GOLD[0] + (255,), width=0.5)
 
 
-TIMED = {"utamo_tempo", "utito_tempo", "utori_con", "utori_hur", "exori_kor_tempo",
-         "exori_moe_tempo", "utamo_vita", "utito_dru", "utura_sio"}
+TIMED = {"utamo_tempo", "utito_tempo", "utori_con", "utori_hur",
+         "utamo_vita", "utito_dru", "utura_sio"}
 
 # ---------- the icons ----------
 ICONS = []
@@ -405,13 +397,6 @@ K, P, S, D, U, M = "Cavaleiro (Knight)", "Paladino (Paladin)", "Feiticeiro (Sorc
 def _(d):
     arc(d, [5, 5, 26, 26], 200, 340, STEEL[0], 2); arc(d, [5, 5, 26, 26], 20, 160, STEEL[1], 2)
     sword(d, 10, 22, 22, 9)
-
-@icon("exori_gran", "Exori Gran", K, "physical")
-def _(d):
-    arc(d, [4, 4, 27, 27], 190, 350, STEEL[0], 2); arc(d, [4, 4, 27, 27], 10, 170, STEEL[0], 2)
-    arc(d, [8, 8, 23, 23], 200, 340, STEEL[1], 1); arc(d, [8, 8, 23, 23], 20, 160, STEEL[1], 1)
-    sword(d, 9, 23, 23, 8)
-    px(d, [(5, 9), (26, 22), (25, 6)], WHITE[:3])
 
 @icon("exori_mas", "Exori Mas", K, "physical")
 def _(d):
@@ -491,10 +476,6 @@ def _(d):
     boot(d, 17, 15)
     for p in ((24, 6), (26, 12)): sparkle(d, *p)
 
-@icon("exevo_flam_hur", "Exevo Flam Hur", S, "fire")
-def _(d):
-    flame(d, 9, 24, 10, 4); flame(d, 16, 24, 15, 5); flame(d, 23, 24, 11, 4)
-
 @icon("exevo_gran_mas_flam", "Exevo Gran Mas Flam", S, "fire")
 def _(d):
     d.ellipse([5, 5, 26, 26], fill=FIRE[3] + (255,)); d.ellipse([8, 8, 23, 23], fill=FIRE[2] + (255,))
@@ -507,32 +488,6 @@ def _(d):
 def _(d):
     bolt(d, [(11, 4), (6, 15), (10, 15), (7, 27), (15, 12), (11, 12), (14, 4)])
     bolt(d, [(22, 4), (17, 15), (21, 15), (18, 27), (26, 12), (22, 12), (25, 4)])
-
-@icon("exevo_max_mort", "Exevo Max Mort", S, "death")
-def _(d):
-    rings(d, 16, 16, (12,), (190, 90, 160), 1)
-    skull(d, 16, 14, 8)
-
-@icon("exevo_mort_ora", "Exevo Mort Ora", S, "death")
-def _(d):
-    d.line([(5, 27), (15, 17)], fill=(180, 80, 150, 255), width=3)
-    d.line([(7, 27), (15, 19)], fill=(120, 40, 100, 255), width=1)
-    skull(d, 20, 12, 6)
-
-@icon("exevo_vis_hur", "Exevo Vis Hur", S, "energy")
-def _(d):
-    bolt(d, [(4, 12), (16, 9), (15, 14), (28, 11), (16, 22), (17, 17), (4, 20)])
-
-@icon("exori_kor_tempo", "Exori Kor Tempo", S, "energy")
-def _(d):
-    rings(d, 16, 16, (12, 8), VIOLET[1], 1); rings(d, 16, 16, (4,), VIOLET[0], 2)
-    for p in ((5, 16), (27, 16), (16, 5), (16, 27)): sparkle(d, *p, c=VIOLET[0])
-
-@icon("exori_moe_tempo", "Exori Moe Tempo", S, "death")
-def _(d):
-    pts = [(16 + math.cos(t) * t * 1.5, 16 + math.sin(t) * t * 1.5) for t in [i * 0.25 for i in range(1, 36)]]
-    d.line(pts, fill=(214, 120, 190, 255), width=2)
-    d.ellipse([14, 14, 18, 18], fill=BONE[0] + (255,))
 
 @icon("exura_vita", "Exura Vita", S, "heal")
 def _(d):
@@ -549,22 +504,9 @@ def _(d):
 def _(d):
     shard(d, 9, 22, 10, 3); shard(d, 16, 23, 15, 4); shard(d, 23, 22, 11, 3)
 
-@icon("exevo_gran_frigo_hur", "Exevo Gran Frigo Hur", D, "ice")
-def _(d):
-    shard(d, 7, 22, 9, 3); shard(d, 13, 23, 15, 4); shard(d, 20, 23, 17, 4); shard(d, 26, 22, 10, 3)
-
 @icon("exevo_gran_mas_frigo", "Exevo Gran Mas Frigo", D, "ice")
 def _(d):
     snowflake(d, 16, 16, 11)
-
-@icon("exevo_gran_mas_tera", "Exevo Gran Mas Tera", D, "earth")
-def _(d):
-    rock(d, 10, 11, 5); rock(d, 22, 12, 4); rock(d, 16, 21, 6)
-    leaf(d, 24, 23, 4); leaf(d, 8, 22, 3, ang=0.6)
-
-@icon("exevo_tera_hur", "Exevo Tera Hur", D, "earth")
-def _(d):
-    leaf(d, 10, 20, 6, ang=-1.1); leaf(d, 17, 14, 7, ang=-0.8); leaf(d, 23, 20, 5, ang=-0.4)
 
 @icon("exura_gran_mas_res", "Exura Gran Mas Res", D, "heal")
 def _(d):
@@ -804,13 +746,6 @@ def hourglass(d):
 
 # ---------- talent tree nodes ----------
 # The spinning Exori ring of the other three vocations.
-@icon("exori_arco", "Exori Arco", P, "holy")
-def _(d):
-    arc(d, [5, 5, 26, 26], 200, 340, GOLD[0], 2); arc(d, [5, 5, 26, 26], 20, 160, GOLD[1], 2)
-    d.line([(9, 23), (22, 10)], fill=WOOD[1] + (255,), width=2)
-    poly(d, [(24, 8), (18, 10), (22, 14)], STEEL[1])
-    px(d, [(8, 21), (10, 25), (7, 24)], RED[1])
-
 @icon("exori_flam", "Exori Flam", S, "fire")
 def _(d):
     arc(d, [5, 5, 26, 26], 200, 340, FIRE[1], 2); arc(d, [5, 5, 26, 26], 20, 160, FIRE[2], 2)

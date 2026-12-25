@@ -32,17 +32,17 @@ func _run() -> void:
 	inv.bag = [{"id": weapon, "qty": 1}]
 	api.enchantments.apply({"rules": {"uses": 40, "kinds": {"lamina_ardente": {"title": "Lâmina ardente", "slot": "weapon", "damagePercent": 10}}}, "active": []})
 	api.wear.apply({"rules": {"repairPerUse": {"common": 1}}, "wear": []})
-	var whole: int = inv.totals()["attack"]
+	var whole: int = inv.gear.totals()["attack"]
 	_check(whole > 0 and api.wear.uses_left(weapon) == 40 and api.wear.repair_cost(weapon) == 0, "a new weapon has its 40 uses")
 	_check(not api.wear.is_broken("potion_health"), "what never wears never breaks")
 
 	var gear := {"wear": [{"itemKey": weapon, "usesLeft": 3}], "broken": [], "endedEnchantments": ["lamina_ardente"], "enchantments": []}
 	api.wear.apply_gear(gear)
-	_check(inv.totals()["attack"] == whole and api.wear.repair_cost(weapon) == 37, "still works with 3 uses")
+	_check(inv.gear.totals()["attack"] == whole and api.wear.repair_cost(weapon) == 37, "still works with 3 uses")
 	_check("|".join(news.lines(gear)) == "Espada Básica: faltam 3 usos.|O encantamento Lâmina ardente acabou: o espaço está vazio.", "warns, got %s" % [news.lines(gear)])
 	gear = {"wear": [{"itemKey": weapon, "usesLeft": 0}], "broken": [weapon], "endedEnchantments": [], "enchantments": [{"kind": "lamina_ardente", "itemKey": weapon, "usesLeft": 7}]}
 	api.wear.apply_gear(gear)
-	_check(inv.totals()["attack"] == 0, "a broken weapon gives nothing")
+	_check(inv.gear.totals()["attack"] == 0, "a broken weapon gives nothing")
 	_check(api.enchantments.uses_left("lamina_ardente") == 7, "its enchantment stays")
 	_check(news.lines(gear).size() == 1, "one line for what broke")
 	_check(inv.equip_from_bag(0) == ErrorText.of("ITEM_BROKEN"), "it can't be put on")

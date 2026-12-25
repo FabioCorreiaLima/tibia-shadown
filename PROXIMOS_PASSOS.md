@@ -58,16 +58,15 @@ Nada mais a unificar aqui.
 
 ### 3.2 Inimigos: alvo com provocação (Fase 2)
 
-O `EnemyBase._find_target()` respeita alvo forçado (provocação), mas o
-`AnimatedEnemy._target()` sempre persegue o jogador. Se a provocação deve valer
-para os monstros importados, faça `_target()` usar `_find_target()`. Isso muda
+O `EnemyBase._find_target()` respeita alvo forçado (provocação), mas os
+monstros das fases (`StageEnemy._walk_to_player()`) sempre perseguem o jogador. Se a provocação
+deve valer para eles, faça-os usar `_find_target()`. Isso muda
 o comportamento, então combine com o Fabio antes e teste com uma magia de
 provocação.
 
 ### 3.3 Cidade: `hub_world.gd` dividido — feito
 
-O `hub_world.gd` foi para cerca de 420 linhas: monta a cidade, liga os sinais e
-repassa pedidos às partes (veja "Cidade" em `ARQUITETURA_PROJETO.md`).
+O `hub_world.gd` só monta a cidade; janelas, conversa, viagens e avisos são peças próprias (veja "Cidade" em `ARQUITETURA_PROJETO.md`).
 `tests/town_hud_test.gd` cobre o painel, os timers, a ordem de desenho dos
 outros jogadores e a tecla de conversar.
 

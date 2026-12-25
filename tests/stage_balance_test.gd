@@ -46,7 +46,7 @@ func _check_neighbours() -> void:
 func _check_stages() -> void:
 	var registry: GDScript = load("res://world/stages/stage_registry.gd")
 	var creatures: GDScript = load("res://entities/enemies/stage_creatures/stage_creatures.gd")
-	var stages: Array = registry.all()
+	var stages: Array = registry.all().duplicate()
 	stages.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["level"] < b["level"])
 	var first := _average_health(creatures.monsters(stages[0]["id"]))
 	var last := _average_health(creatures.monsters(stages[-1]["id"]))
@@ -76,14 +76,14 @@ func _check_bow() -> void:
 	var inventory: Node = root.get_node("PlayerInventory")
 	var api: Node = root.get_node("ApiClient")
 	inventory.equipment = {"weapon": "arco_basico"}
-	var bare: int = inventory.totals()["attack"]
+	var bare: int = inventory.gear.totals()["attack"]
 	inventory.equipment = {"weapon": "arco_basico", "ammo": "flecha_basica"}
 	var arrow := int(ItemDatabase.get_item("flecha_basica")["attack"])
-	_check(inventory.totals()["attack"] == bare + arrow, "the arrow counts whole")
+	_check(inventory.gear.totals()["attack"] == bare + arrow, "the arrow counts whole")
 	api.forge.tiers = {"arco_basico": 10}
-	_check(inventory.totals()["attack"] == (bare + arrow) * 2, "the forge of the bow makes the shot stronger")
+	_check(inventory.gear.totals()["attack"] == (bare + arrow) * 2, "the forge of the bow makes the shot stronger")
 	inventory.equipment = {"weapon": "espada_basica", "ammo": "flecha_basica"}
-	_check(inventory.totals()["attack"] < arrow, "an arrow does nothing without a bow")
+	_check(inventory.gear.totals()["attack"] < arrow, "an arrow does nothing without a bow")
 	api.forge.tiers = {}
 	# Bows and crossbows hit less than their arrows; what is thrown hits by itself.
 	for id in ItemDatabase.all_ids():

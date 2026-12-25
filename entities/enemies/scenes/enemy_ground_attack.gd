@@ -43,7 +43,7 @@ func _on_frame_changed() -> void:
 	_has_damaged = true
 	for body in get_overlapping_bodies():
 		if body.is_in_group(Groups.PLAYER):
-			AnimatedEnemy.strike(body, _damage, _element, _attacker)
+			StageEnemy.strike(body, _damage, _element, _attacker)
 
 static func _make_vine_frames() -> SpriteFrames:
 	var frames := SpriteFrames.new()

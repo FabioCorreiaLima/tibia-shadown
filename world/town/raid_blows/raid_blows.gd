@@ -4,7 +4,6 @@ extends Node2D
 ## boss: each one's basic attack flies to what the server says they hit. Only for
 ## show: the life drops with what the server sends.
 
-const CHEST := Vector2(0, -12)
 ## How far from the player the arc of a sword is drawn.
 const SWING_REACH := 18.0
 const SWING := "swing"
@@ -33,7 +32,7 @@ func _on_blows(blows: Array[Dictionary]) -> void:
 func _strike(figure: RemoteCharacter, vocation: String, target: RaidInvader) -> void:
 	var art := ArenaSpells.art(vocation, ArenaSpells.ATTACK)
 	var look: Dictionary = art["look"]
-	var from := figure.global_position + CHEST
+	var from := figure.global_position + SpellVisuals.CHEST
 	figure.play_attack(target.global_position)
 	CombatSfx.play(self, art["sound"], from, CombatSfx.ENEMY_OFFSET_DB)
 	if look.has("projectile"):

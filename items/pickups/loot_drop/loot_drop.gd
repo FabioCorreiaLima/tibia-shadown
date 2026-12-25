@@ -30,7 +30,7 @@ func _ready() -> void:
 	add_to_group(&"loot_drop")
 	var icon := Sprite2D.new()
 	icon.name = "Icon"
-	icon.texture = ItemDatabase.icon(item_id)
+	icon.texture = ItemIcons.of(item_id)
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if icon.texture != null:
 		icon.scale = Vector2.ONE * ICON_SIZE / maxf(icon.texture.get_width(), 1.0)
@@ -41,7 +41,7 @@ func _ready() -> void:
 	var item_name := str(ItemDatabase.get_item(item_id).get("name", item_id))
 	label.text = "%s x%d" % [item_name, quantity] if quantity > 1 else item_name
 	label.add_theme_font_size_override("font_size", 9)
-	label.add_theme_color_override("font_color", ItemDatabase.rarity_color(ItemDatabase.rarity_of(quality)))
+	label.add_theme_color_override("font_color", ItemQuality.color(ItemQuality.rarity(quality)))
 	label.add_theme_color_override("font_outline_color", Color("#140E16"))
 	label.add_theme_constant_override("outline_size", 3)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

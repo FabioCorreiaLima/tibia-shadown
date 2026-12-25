@@ -1,15 +1,14 @@
-extends PlayerBase
 class_name Player
-## O jogador da caçada e da cidade. A vocação, o movimento, a animação e o ataque
-## vêm da PlayerBase e dos componentes dela. Aqui fica só o que é desta cena: a
-## classe escolhida, os bônus de talento e equipamento, o dano por contato e as
-## melhorias da partida.
+extends PlayerBase
+## The player of the hunts and of the town. Movement, animation and attack come
+## from PlayerBase and its components; here is only what belongs to this scene:
+## the bonuses of talents and gear, the monsters' touch and the upgrades of the hunt.
 
 @export var arena_time_manager: ArenaTimeManager
 @export var hurtbox_area: Area2D
 @export var town_mode: bool = false
 
-@onready var player_texture: PlayerTexture = %PlayerTexture
+@onready var player_texture: AnimatedSprite2D = %PlayerTexture
 @onready var figure: Node2D = $Visuals/Figure
 @onready var damage_interval_timer := $DamageIntervalTimer as Timer
 @onready var health_component := $HealthComponent as HealthComponent
@@ -29,33 +28,35 @@ var _touched_by := ""
 
 
 func _ready() -> void:
+	vocation_data = ClassManager.current_vocation_data
+	character_sprite = player_texture
 	super._ready()
 	# Armor weakens the spells of bosses, but never cancels them.
 	max_blocked_share = 0.5
-	var player_class := ClassManager.current_class
-	var vocation := player_class.vocation_data
-	if vocation != null:
-		apply_vocation(vocation)
-	_apply_skin(player_class, vocation)
-	health_component.max_health = player_class.max_health
-	if vocation != null:
-		health_component.max_health = vocation.health_at(PlayerInventory.player_level())
-		base_movement_speed = vocation.movement_speed
-	else:
-		base_movement_speed = float(player_class.move_speed)
+	wear_outfit()
+	_set_strength()
+	# A stage has no dash: the touch controls keep only the joystick there.
+	mobile_controls.set_dash_button_visible(town_mode)
+	health_bar.visible = not town_mode
+	if not town_mode:
+		_start_regeneration()
+	_listen()
+	_update_health_bar()
+	GameEvents.emit_player_spawned(self)
+
+
+## What the level, the gear, the talents and the enchantments make of the class.
+func _set_strength() -> void:
+	health_component.max_health = vocation_data.health_at(PlayerInventory.player_level())
 	_apply_equipment_bonuses()
 	_apply_stage_bonuses()
 	if ApiClient.is_gm():
 		health_component.invulnerable = true
 		base_damage_multiplier *= GM_DAMAGE
 	health_component.current_health = health_component.max_health
-	# A stage has no dash: the touch controls keep only the joystick there.
-	mobile_controls.set_dash_button_visible(town_mode)
 
-	health_bar.visible = !town_mode
-	if not town_mode:
-		_start_regeneration()
 
+func _listen() -> void:
 	hurtbox_area.body_entered.connect(on_body_entered)
 	hurtbox_area.body_exited.connect(on_body_exited)
 	damage_interval_timer.timeout.connect(on_damage_interval_timer_timeout)
@@ -63,23 +64,6 @@ func _ready() -> void:
 	health_component.hurt.connect(_on_hurt)
 	health_component.healed.connect(_on_healed)
 	GameEvents.ability_upgrade_added.connect(on_ability_upgrade_added)
-	_update_health_bar()
-	GameEvents.emit_player_spawned(self)
-
-
-func _apply_skin(player_class: PlayerClass, vocation: VocationData) -> void:
-	if vocation != null and vocation.sprite_frames != null:
-		player_texture.sprite_frames = vocation.sprite_frames
-	elif player_class.sprite_frames_path.is_empty():
-		player_texture.set_player_skin(
-			player_class.texture_path,
-			player_class.texture_region,
-			player_class.walk_texture_path,
-			player_class.attack_texture_path
-		)
-	else:
-		player_texture.set_sprite_frames_resource(player_class.sprite_frames_path)
-	wear_outfit()
 
 
 ## Shows the outfit (traje) the character wears.
@@ -87,8 +71,7 @@ func wear_outfit() -> void:
 	Outfits.dress(player_texture, figure, ClassManager.current_class.id, ApiClient.outfits.catalog, ApiClient.outfits.worn)
 
 
-# Dano por contato: a regra antiga, 1 de dano a cada meio segundo enquanto um
-# monstro encosta, menos durante o dash. Sai na fase 4, quando o monstro bater pelo AttackComponent.
+## A monster's touch: CONTACT_DAMAGE every half a second, except during a dash.
 func check_deal_damage() -> void:
 	if number_colliding_bodies == 0 or not damage_interval_timer.is_stopped():
 		return
@@ -112,8 +95,7 @@ func on_body_entered(body: Node2D) -> void:
 
 
 func on_body_exited(_body: Node2D) -> void:
-	if number_colliding_bodies == 0: return
-	number_colliding_bodies -= 1
+	number_colliding_bodies = maxi(number_colliding_bodies - 1, 0)
 
 
 func on_damage_interval_timer_timeout() -> void:
@@ -136,8 +118,8 @@ func _on_healed(amount: float) -> void:
 
 
 func on_ability_upgrade_added(ability_upgrade: AbilityUpgrade, current_upgrades: Dictionary) -> void:
-	if ability_upgrade.id == 'player_speed':
-		# Cada melhoria soma 10% à velocidade, por cima de talentos e equipamento.
+	if ability_upgrade.id == "player_speed":
+		# Each one adds 10% of speed, over talents and gear.
 		base_movement_multiplier = 1.0 + 0.1 * float(current_upgrades["player_speed"]["quantity"])
 
 
@@ -154,7 +136,7 @@ func _start_regeneration() -> void:
 	add_child(clock)
 
 
-## Soma o que os talentos e os encantamentos de fase dão a este personagem.
+## Adds what the talents and the stage enchantments give to this character.
 func _apply_stage_bonuses() -> void:
 	var bonus := StageBonuses.current()
 	if bonus.is_empty():
@@ -167,9 +149,9 @@ func _apply_stage_bonuses() -> void:
 
 ## Adds what the worn equipment gives (bag screen) to this character.
 func _apply_equipment_bonuses() -> void:
-	var bonus: Dictionary = PlayerInventory.combat_bonuses()
+	var bonus: Dictionary = PlayerInventory.gear.combat_bonuses()
 	health_component.max_health += float(bonus.get("max_health", 0.0))
 	base_movement_speed = maxf(base_movement_speed + float(bonus.get("speed", 0.0)) * 0.5, 10.0)
 	base_defense += float(bonus.get("defense", 0.0))
 	base_damage_multiplier = float(bonus.get("damage_multiplier", 1.0))
-	resistances = PlayerInventory.resistances()
+	resistances = PlayerInventory.gear.resistances()

@@ -3,7 +3,6 @@ extends TownWindow
 ## Where the portal should open to, asked by the guard: one tab per kind of
 ## trip, stage cards, danger level choice.
 
-
 ## Danger level the player last picked for each stage, by stage id.
 var _danger_choice: Dictionary = {}
 
@@ -11,7 +10,7 @@ var _danger_choice: Dictionary = {}
 ## The portal has one button per kind of trip: Caçar for the hunting
 ## grounds, and Desafio once stages of that kind exist.
 func open_portal(mode: String = "hunt") -> void:
-	var shell: Dictionary = _hub.open_modal("Portal", _subtitle(), Vector2(560, 760))
+	var shell: Dictionary = _hub.desk.open_modal("Portal", _subtitle(), Vector2(560, 760))
 	var body: VBoxContainer = shell["body"]
 	var modes := portal_modes()
 	if modes.size() > 1:
@@ -33,15 +32,11 @@ func _subtitle() -> String:
 	return "Cada fase gasta %d de stamina. Você tem %d." % [price, ApiClient.stamina.points()]
 
 
-## One stage: title, description, danger level (once unlocked) and the button that picks it.
+## One stage: its picture, what it is and the buttons that pick it.
 func _stage_card(stage: Dictionary, close: Callable) -> PanelContainer:
-	var stage_id := str(stage["id"])
-	var available := StageRegistry.is_available(stage)
-	var needed_level := int(stage.get("level", 1))
-	var strong_enough := PlayerInventory.player_level() >= needed_level
 	var card := PanelContainer.new()
-	card.name = "Stage_%s" % stage_id
-	card.add_theme_stylebox_override("panel", FantasySkin.card_style(available))
+	card.name = "Stage_%s" % stage["id"]
+	card.add_theme_stylebox_override("panel", FantasySkin.card_style(StageRegistry.is_available(stage)))
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 6)
 	card.add_child(column)
@@ -49,36 +44,52 @@ func _stage_card(stage: Dictionary, close: Callable) -> PanelContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	column.add_child(row)
-	var text := VBoxContainer.new()
-	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text.add_theme_constant_override("separation", 2)
-	row.add_child(text)
+	row.add_child(_stage_texts(stage))
+	row.add_child(_stage_trips(stage, close))
+	return card
+
+
+## Title, description and, once unlocked, the danger level.
+func _stage_texts(stage: Dictionary) -> VBoxContainer:
+	var stage_id := str(stage["id"])
+	var available := StageRegistry.is_available(stage)
+	var texts := VBoxContainer.new()
+	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texts.add_theme_constant_override("separation", 2)
 	var title := str(stage["title"])
 	if stage_id == ApiClient.daily.boss_stage_id():
 		title += " (chefe do dia)"
-	text.add_child(PixelUI.make_label(title, 18, PixelUI.GOLD if available else PixelUI.MUTED_TEXT, false))
-	text.add_child(PixelUI.make_label(str(stage["description"]), 13, PixelUI.LIGHT_TEXT if available else PixelUI.MUTED_TEXT, false))
-	if available and strong_enough and ApiClient.danger.unlocked_for(stage_id) > 0:
-		text.add_child(_danger_button(stage_id))
-	var go := _go_button(available, strong_enough, needed_level)
-	if not go.disabled:
-		go.pressed.connect(func() -> void:
-			close.call()
-			_hub.choose_stage(stage, _danger_for(stage_id))
-		)
+	texts.add_child(PixelUI.make_label(title, 18, PixelUI.GOLD if available else PixelUI.MUTED_TEXT, false))
+	texts.add_child(PixelUI.make_label(str(stage["description"]), 13, PixelUI.LIGHT_TEXT if available else PixelUI.MUTED_TEXT, false))
+	if available and _is_strong_enough(stage) and ApiClient.danger.unlocked_for(stage_id) > 0:
+		texts.add_child(_danger_button(stage_id))
+	return texts
+
+
+## The button that picks the stage and, when it can be picked, the offline hunt.
+func _stage_trips(stage: Dictionary, close: Callable) -> VBoxContainer:
 	var trips := VBoxContainer.new()
 	trips.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	trips.add_theme_constant_override("separation", 6)
+	var go := _go_button(stage)
 	trips.add_child(go)
-	row.add_child(trips)
-	if not go.disabled:
-		var offline := _offline_button()
-		offline.pressed.connect(func() -> void:
-			close.call()
-			_hub.choose_stage(stage, 0, true)
-		)
-		trips.add_child(offline)
-	return card
+	if go.disabled:
+		return trips
+	go.pressed.connect(func() -> void:
+		close.call()
+		_hub.trips.choose_stage(stage, _danger_for(str(stage["id"])))
+	)
+	var offline := _offline_button()
+	offline.pressed.connect(func() -> void:
+		close.call()
+		_hub.trips.choose_stage(stage, 0, true)
+	)
+	trips.add_child(offline)
+	return trips
+
+
+static func _is_strong_enough(stage: Dictionary) -> bool:
+	return PlayerInventory.player_level() >= int(stage.get("level", 1))
 
 
 ## The picture of the stage with the button that opens its information.
@@ -119,7 +130,9 @@ func _danger_button(stage_id: String) -> Button:
 	return btn
 
 
-func _go_button(available: bool, strong_enough: bool, needed_level: int) -> Button:
+func _go_button(stage: Dictionary) -> Button:
+	var available := StageRegistry.is_available(stage)
+	var strong_enough := _is_strong_enough(stage)
 	var btn := Button.new()
 	btn.name = "Go"
 	btn.custom_minimum_size = Vector2(96, 44)
@@ -129,7 +142,7 @@ func _go_button(available: bool, strong_enough: bool, needed_level: int) -> Butt
 	if not available:
 		btn.text = "Em breve"
 	elif not strong_enough:
-		btn.text = "Nível %d" % needed_level
+		btn.text = "Nível %d" % int(stage.get("level", 1))
 	elif not rested:
 		btn.text = "Sem stamina"
 	else:

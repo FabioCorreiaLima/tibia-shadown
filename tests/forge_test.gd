@@ -28,12 +28,12 @@ func _run() -> void:
 	var weapon := "espada_basica"
 	inv.equipment = {"weapon": weapon}
 	api.forge.apply({"upgrades": []})
-	var before: int = inv.totals()["attack"]
+	var before: int = inv.gear.totals()["attack"]
 	var base := int(ItemDatabase.get_item(weapon).get("attack", 0))
 	api.forge.apply({"upgrades": [{"itemKey": weapon, "tier": 2}], "rules": {"maxTier": 5, "costs": [4, 8, 12, 18, 25], "dust": [1, 2, 3, 4, 5], "chances": [100, 85, 70, 55, 40], "bonusPerTier": 0.1}})
 	_check(api.forge.tier_of(weapon) == 2, "tier from the server")
 	var expected := maxi(2, int(floor(base * 0.2)))
-	_check(inv.totals()["attack"] == before + expected, "forged weapon adds %d attack, got %d -> %d" % [expected, before, inv.totals()["attack"]])
+	_check(inv.gear.totals()["attack"] == before + expected, "forged weapon adds %d attack, got %d -> %d" % [expected, before, inv.gear.totals()["attack"]])
 	_check(api.forge.bonus("nothing", 10) == 0, "unforged item adds nothing")
 
 	var err := change_scene_to_file(TOWN)

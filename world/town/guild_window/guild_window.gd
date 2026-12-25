@@ -10,7 +10,7 @@ var _guild_acting := false
 
 
 func open_guild() -> void:
-	var shell: Dictionary = _hub.open_modal("Guilda", "", Vector2(560, 760))
+	var shell: Dictionary = _hub.desk.open_modal("Guilda", "", Vector2(560, 760))
 	_guild_body = _add_list(shell["body"], "GuildBody")
 	_status = PixelUI.make_label("", 14, Color("#FFCF7A"), true)
 	_status.name = "GuildStatus"

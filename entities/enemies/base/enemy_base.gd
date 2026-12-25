@@ -8,6 +8,8 @@ signal enemy_defeated(enemy: EnemyBase, experience_reward: float)
 @export var nature: StringName = &"":
 	set(value):
 		nature = value
+		if value.is_empty():
+			return
 		var kind: Dictionary = EnemyNature.KINDS[value]
 		attack_element = kind["attack"]
 		resistances.assign(kind["resistances"])

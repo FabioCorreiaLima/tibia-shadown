@@ -96,35 +96,6 @@ def eye_closed():
     save(stroke_shape(shape), "eye_closed")
 
 
-def mail():
-    def shape(d, col, w):
-        d.rectangle((36, 64, 220, 196), outline=col, width=w)
-        d.line([(40, 70), (128, 140), (216, 70)], fill=col, width=w, joint="curve")
-    save(stroke_shape(shape), "mail")
-
-
-def lock():
-    def shape(d, col, w):
-        d.arc((80, 28, 176, 140), 180, 360, fill=col, width=w)
-        d.line([(80, 84), (80, 112)], fill=col, width=w)
-        d.line([(176, 84), (176, 112)], fill=col, width=w)
-        d.rounded_rectangle((52, 110, 204, 226), radius=16, fill=col)
-    im = stroke_shape(shape)
-    d = ImageDraw.Draw(im)
-    d.ellipse((114, 146, 142, 174), fill=INK)
-    d.rectangle((122, 160, 134, 198), fill=INK)
-    save(im, "lock")
-
-
-def key():
-    def shape(d, col, w):
-        d.ellipse((30, 80, 126, 176), outline=col, width=w)
-        d.line([(124, 128), (226, 128)], fill=col, width=w)
-        d.line([(196, 128), (196, 168)], fill=col, width=w)
-        d.line([(220, 128), (220, 160)], fill=col, width=w)
-    save(stroke_shape(shape), "key")
-
-
 def back():
     def shape(d, col, w):
         d.line([(214, 128), (52, 128)], fill=col, width=w)
@@ -134,6 +105,6 @@ def back():
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for fn in (google, facebook, x_mark, eye_open, eye_closed, mail, lock, key, back):
+    for fn in (google, facebook, x_mark, eye_open, eye_closed, back):
         fn()
     print("icons written to", OUT)

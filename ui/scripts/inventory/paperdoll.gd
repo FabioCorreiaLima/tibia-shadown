@@ -37,7 +37,7 @@ func refresh(selected_slot: String) -> void:
 		slot.selected = slot_name == selected_slot
 		slot.show_own_copy()
 		slot.locked = PlayerInventory.equipment_locked.has(slot_name)
-	var totals := PlayerInventory.totals()
+	var totals := PlayerInventory.gear.totals()
 	for key in ["attack", "defense", "armor"]:
 		_totals[key].text = str(totals[key])
 	_totals["gold"].text = str(PlayerInventory.gold())

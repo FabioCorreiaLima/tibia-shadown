@@ -86,7 +86,7 @@ func _make_slot(spell: SpellData) -> Control:
 	if spell != null and spell.icon != null:
 		var icon := PixelUI.make_icon(spell.icon, SLOT_SIZE - 4.0)
 		slot.add_child(icon)
-		slot.tooltip_text = spell.display_name if not spell.display_name.is_empty() else spell.spell_name.capitalize()
+		slot.tooltip_text = SpellText.title(spell)
 	return slot
 
 

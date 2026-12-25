@@ -11,7 +11,6 @@ class_name PlayerBase
 @export var vocation_data: VocationData
 @export var spell_caster: SpellCasterComponent
 @export var character_sprite: AnimatedSprite2D
-@export var portrait_sprite: Sprite2D
 ## Desligado, o jogador não lê o teclado nem o toque (nenhum InputComponent).
 @export var control_movement: bool = true
 ## Quanto mais alto, mais rápido o jogador pega velocidade.
@@ -41,8 +40,6 @@ func _ready() -> void:
 		spell_caster = get_node_or_null("SpellCaster") as SpellCasterComponent
 	if character_sprite == null:
 		character_sprite = get_node_or_null("Visuals/Texture") as AnimatedSprite2D
-	if portrait_sprite == null:
-		portrait_sprite = get_node_or_null("Visuals/Portrait") as Sprite2D
 	_setup_components()
 	if vocation_data != null:
 		apply_vocation(vocation_data)
@@ -63,24 +60,7 @@ func apply_vocation(data: VocationData) -> void:
 	current_mana = base_max_mana
 	if character_sprite != null and data.sprite_frames != null:
 		character_sprite.sprite_frames = data.sprite_frames
-		character_sprite.visible = true
-		if portrait_sprite != null:
-			portrait_sprite.visible = false
-		if data.sprite_frames.has_animation("idledown"):
-			character_sprite.play("idledown")
-		elif data.sprite_frames.has_animation("idle"):
-			character_sprite.play("idle")
-	elif portrait_sprite != null and data.texture != null:
-		if data.texture_region.size == Vector2.ZERO:
-			portrait_sprite.texture = data.texture
-		else:
-			var atlas := AtlasTexture.new()
-			atlas.atlas = data.texture
-			atlas.region = data.texture_region
-			portrait_sprite.texture = atlas
-		portrait_sprite.visible = true
-		if character_sprite != null:
-			character_sprite.visible = false
+		character_sprite.play(&"idledown")
 	if spell_caster != null:
 		spell_caster.configure(data.spells, self, Groups.ENEMY)
 	_update_health_bar()
@@ -100,10 +80,7 @@ func _setup_components() -> void:
 	movement.dashed.connect(_on_dashed)
 	movement.dash_finished.connect(_on_dash_finished)
 
-	var sprite := character_sprite
-	if sprite == null:
-		sprite = get_node_or_null("%PlayerTexture") as AnimatedSprite2D
-	animation.sprite = sprite
+	animation.sprite = character_sprite
 	animation.visuals = visual_root as Node2D
 	animation.animation_player = get_node_or_null("AnimationPlayer") as AnimationPlayer
 	animation.origin = self

@@ -82,4 +82,4 @@ func _close_new(town: Node, before: Array[Node]) -> void:
 		if not before.has(child):
 			child.queue_free()
 	await _frames(2)
-	_check(town._open_windows == 0, "no window counts as open after all are closed")
+	_check(town.desk._open_windows == 0, "no window counts as open after all are closed")

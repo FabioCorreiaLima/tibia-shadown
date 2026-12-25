@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draws the game's gem currency icon as hard-edged pixel art.
 
-Writes ui/art/gems/gem.png (32x32), gem_16.png and gem_64.png.  Original art:
+Writes ui/art/gems/gem.png (32x32).  Original art:
 a brilliant-cut blue gem with a dark outline, lit from the top left.
 """
 from pathlib import Path
@@ -47,10 +47,7 @@ def draw(size: int) -> Image.Image:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    big = draw(32)
-    big.save(OUT / "gem.png")
-    big.resize((64, 64), Image.NEAREST).save(OUT / "gem_64.png")
-    draw(16).save(OUT / "gem_16.png")
+    draw(32).save(OUT / "gem.png")
     print("written", sorted(p.name for p in OUT.glob("*.png")))
 
 

@@ -12,6 +12,7 @@ const LASTING_KEYS := ["shield", "status", "mark"]
 const SHEET_KEYS := ["projectile", "piece", "hit", "strike", "ring", "center", "aura", "plus", "flash", "ground", "link"]
 
 var _failures := 0
+var _looks: GDScript
 var _visuals: GDScript
 var _portals: GDScript
 
@@ -21,6 +22,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	_looks = load("res://abilities/base/spell_looks.gd")
 	_visuals = load("res://abilities/base/spell_visuals.gd")
 	_portals = load("res://effects/portal_effects.gd")
 	_check_sheets()
@@ -47,7 +49,7 @@ func _check_sheets() -> void:
 			if not file.ends_with(".tres"):
 				continue
 			spells += 1
-			var look: Dictionary = _visuals.look_for(load(dir + file))
+			var look: Dictionary = _looks.of(load(dir + file))
 			for key in SHEET_KEYS:
 				if look.has(key):
 					_check(ResourceLoader.exists(_visuals.sheet_path(look, look[key])), "%s: falta %s" % [file, look[key]])
@@ -58,7 +60,7 @@ func _check_sheets() -> void:
 			if look.has("fuse"):
 				_check(ResourceLoader.exists(_portals.path(look["fuse"])), "%s: falta %s" % [file, look["fuse"]])
 	_check(spells > 100, "achou as magias (%d)" % spells)
-	for sheet in _visuals.ENDINGS.values() + _visuals.WINDUPS.values() + [_visuals.DEFAULT_WINDUP]:
+	for sheet in _looks.ENDINGS.values() + _visuals.WINDUPS.values() + [_visuals.DEFAULT_WINDUP]:
 		_check(ResourceLoader.exists(_visuals.sheet_path({}, sheet)), "falta " + sheet)
 
 
@@ -69,7 +71,7 @@ func _stage_attacks(folder: String) -> Array:
 		if file.ends_with(".tres"):
 			var spell: Resource = load("res://abilities/spells/%s/%s" % [folder, file])
 			if spell.has_stars() and not spell.is_support():
-				attacks.append([folder + "/" + file.trim_suffix(".tres"), _visuals.look_for(spell)])
+				attacks.append([folder + "/" + file.trim_suffix(".tres"), _looks.of(spell)])
 	return attacks
 
 

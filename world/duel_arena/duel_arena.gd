@@ -204,7 +204,7 @@ func _on_life_changed(change: Dictionary) -> void:
 		return
 	var side := int(change["on"])
 	var figure := _figure(side)
-	var chest := figure.global_position + Vector2(0, -12)
+	var chest := figure.global_position + SpellVisuals.CHEST
 	if change["heal"]:
 		if change["amount"] > 0:
 			FloatingText.show_text(get_tree(), chest, "+%d" % change["amount"], Color("#8EE08A"))

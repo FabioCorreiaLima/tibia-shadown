@@ -45,20 +45,20 @@ func _check_portal(town: Node) -> void:
 	var asleep := [0]
 	portal.found_asleep.connect(func() -> void: asleep[0] += 1)
 	await _walk_to_portal(player, portal)
-	if asleep[0] != 1 or town._entering:
+	if asleep[0] != 1 or town.trips.leaving:
 		_fail("sem fase escolhida o portal deveria só avisar, uma vez: %d" % asleep[0])
 	player.global_position = portal.global_position + Vector2(0, 80)
 	await _frames(2)
 
 	# Picking a stage opens the portal, and nobody leaves before walking in.
-	town.choose_stage(_stage("dark_forest"))
+	town.trips.choose_stage(_stage("dark_forest"))
 	await _frames(3)
-	if not town.is_portal_open() or portal.get_node("Sign").text != "Floresta Sombria":
+	if not town.trips.is_portal_open() or portal.get_node("Sign").text != "Floresta Sombria":
 		_fail("escolher a fase não abriu o portal")
-	if town._entering or player.modulate.a < 1.0:
+	if town.trips.leaving or player.modulate.a < 1.0:
 		_fail("o jogador saiu sem passar pelo portal")
 	await _walk_to_portal(player, portal)
-	if not town._entering:
+	if not town.trips.leaving:
 		_fail("entrar no portal não começou a viagem")
 	await create_timer(0.75).timeout
 	if player.modulate.a > 0.01:
@@ -67,7 +67,7 @@ func _check_portal(town: Node) -> void:
 	# The server refuses the hunt: back at the door, with the portal closed.
 	root.get_node("NetworkManager")._on_error({"code": "LEVEL_TOO_LOW", "message": ""})
 	await _frames(3)
-	if town.is_portal_open() or town._entering or player.modulate.a < 1.0 or player.position.y < portal.position.y + 20.0:
+	if town.trips.is_portal_open() or town.trips.leaving or player.modulate.a < 1.0 or player.position.y < portal.position.y + 20.0:
 		_fail("a fase recusada deveria devolver o jogador à frente do portal")
 
 
@@ -109,7 +109,7 @@ func _check_training(town: Node) -> void:
 	if abilities.process_mode == Node.PROCESS_MODE_DISABLED:
 		_fail("no treino os ataques deveriam estar ligados")
 	var book: Node = ground.spell_book()
-	if book == null or book.learned.is_empty():
+	if book == null or book.learned().is_empty():
 		_fail("no treino o personagem deveria ter as magias do nível dele")
 	# Left alone for a moment, the character's own attacks hit the dummies.
 	await create_timer(3.0).timeout

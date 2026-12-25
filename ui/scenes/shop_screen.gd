@@ -111,7 +111,7 @@ func _bag_entries() -> Array:
 	for i in PlayerInventory.bag.size():
 		var entry: Dictionary = PlayerInventory.bag[i]
 		if _filter.accepts(entry["id"]):
-			result.append({"id": entry["id"], "qty": int(entry["qty"]), "index": i, "quality": ItemDatabase.quality_of(entry)})
+			result.append({"id": entry["id"], "qty": int(entry["qty"]), "index": i, "quality": ItemQuality.of(entry)})
 	return result
 
 
@@ -147,7 +147,7 @@ func _tile(entry: Dictionary) -> TapCard:
 	var item_id: String = entry["id"]
 	var price := int(ItemDatabase.get_item(item_id).get("price" if _mode == "buy" else "sell", 0))
 	var line := ItemCard.price_line("gold", price) if _mode == "sell" or _is_sold(item_id) else ItemCard.text_line("Só cai")
-	var tile := ItemCard.tile(item_id, int(entry["qty"]), line, _is_selected(entry), _select.bind(item_id, int(entry["index"])), ItemDatabase.quality_of(entry))
+	var tile := ItemCard.tile(item_id, int(entry["qty"]), line, _is_selected(entry), _select.bind(item_id, int(entry["index"])), ItemQuality.of(entry))
 	tile.set_meta("entry", entry)
 	return tile
 
@@ -185,7 +185,7 @@ func _selling_card() -> PanelContainer:
 		"label": "Vender por %d" % int(ItemDatabase.get_item(_selected_id).get("sell", 0)), "kind": "gold", "name": "SellButton",
 		"price_icon": "gold", "callback": _sell.bind(_selected_index), "disabled": _busy or locked,
 	}
-	return ItemCard.detail(_selected_id, int(entry["qty"]), [action], "Travado: destrave na mochila para vender." if locked else "", ItemDatabase.quality_of(entry))
+	return ItemCard.detail(_selected_id, int(entry["qty"]), [action], "Travado: destrave na mochila para vender." if locked else "", ItemQuality.of(entry))
 
 
 func _select(item_id: String, index: int) -> void:
@@ -224,14 +224,14 @@ func _sell(index: int) -> void:
 		return
 	var item_name := str(ItemDatabase.get_item(PlayerInventory.bag[index]["id"])["name"])
 	_set_busy(true)
-	var value: int = await PlayerInventory.sell_at(index)
+	var sale: Dictionary = await PlayerInventory.sell_at(index)
 	_busy = false
 	if not is_inside_tree():
 		return
-	if value <= 0 and not PlayerInventory.last_sale_error.is_empty():
-		Toasts.say(self, PlayerInventory.last_sale_error, PixelUI.ERROR_TEXT)
+	if sale.error.is_empty():
+		Toasts.say(self, "Vendeu %s por %d de ouro" % [item_name, sale.earned], PixelUI.GOLD)
 	else:
-		Toasts.say(self, "Vendeu %s por %d de ouro" % [item_name, value], PixelUI.GOLD)
+		Toasts.say(self, sale.error, PixelUI.ERROR_TEXT)
 	if index >= PlayerInventory.bag.size() or PlayerInventory.bag[index]["id"] != _selected_id:
 		_selected_id = ""
 		_selected_index = -1

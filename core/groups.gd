@@ -22,6 +22,14 @@ static func first_player(from: Node) -> Node2D:
 	return from.get_tree().get_first_node_in_group(PLAYER) as Node2D
 
 
+## Where monsters, shots and drops of a stage live.
+static func entities_layer(from: Node) -> Node2D:
+	var layer := from.get_tree().get_first_node_in_group(ENTITIES_LAYER) as Node2D
+	if layer == null:
+		push_error("The scene has no node in the entities_layer group.")
+	return layer
+
+
 static func enemies(from: Node) -> Array[Node]:
 	if from == null or not from.is_inside_tree():
 		return []

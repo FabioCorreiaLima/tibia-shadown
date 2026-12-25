@@ -34,6 +34,7 @@ const _PICTURES := {
 	"feedback": "res://ui/art/icons/bar_letter.png",
 	"switch": "res://ui/art/icons/bar_swap.png",
 	"bans": "res://ui/art/icons/bar_ban.png",
+	"menu": "res://ui/art/icons/bar_menu.png",
 	"talk": "res://ui/art/icons/bar_chat.png",
 	"portal": _TALENTS % "spell_reach",
 	"experience": _TALENTS % "quick_cast",

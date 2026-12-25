@@ -29,7 +29,7 @@ func _run() -> void:
 	var balance := StageBalance.new(1, [] as Array[Dictionary])
 	for entry: Dictionary in creatures.roster_by_id().values():
 		var enemy: Node2D = (load(ENEMY) as PackedScene).instantiate()
-		enemy.configure_imported_profile(entry, creatures.frames_for(entry["family"]), balance)
+		enemy.configure(entry, creatures.frames_for(entry["family"]), balance)
 		layer.add_child(enemy)
 		enemy.set_physics_process(false)
 		_check_size(enemy, str(entry["id"]))
@@ -60,7 +60,7 @@ func _check_size(enemy: Node2D, who: String) -> void:
 func _check_death(creatures: GDScript, balance: StageBalance, layer: Node2D, id: String, pose: String) -> void:
 	var entry: Dictionary = creatures.roster_by_id()[id]
 	var enemy: Node2D = (load(ENEMY) as PackedScene).instantiate()
-	enemy.configure_imported_profile(entry, creatures.frames_for(entry["family"]), balance)
+	enemy.configure(entry, creatures.frames_for(entry["family"]), balance)
 	layer.add_child(enemy)
 	enemy.set_physics_process(false)
 	enemy.global_position = Vector2(50, 70)

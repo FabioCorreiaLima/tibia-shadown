@@ -34,7 +34,7 @@ var _laying_out := false
 func _ready() -> void:
 	theme = PixelUI.PIXEL_THEME.duplicate()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(PixelUI.make_background(null, "login"))
+	add_child(MenuBackground.new(MenuBackground.LOGIN_SHADE))
 	_build_ui()
 	resized.connect(_update_layout)
 	_update_layout.call_deferred()

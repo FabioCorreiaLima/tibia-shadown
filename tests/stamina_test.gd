@@ -39,7 +39,7 @@ func _run() -> void:
 	var label := town.find_child("StaminaLabel", true, false) as Label
 	_check(label != null and label.is_visible_in_tree() and label.text == "3/30", "the panel shows the points")
 	_check((town.find_child("StaminaNext", true, false) as Label).text.begins_with("+1 em "), "and when the next one comes")
-	town._training.set_active(true)
+	town.training.set_active(true)
 	await process_frame
 	_check((town.find_child("IdleTrainingButton", true, false) as Button).text.contains("(10 de stamina)"), "training tells its price")
 	town.windows.portal.open_portal()
