@@ -4,6 +4,8 @@ extends TapCard
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const StarRow = preload("res://ui/scenes/spell_star_row.gd")
 
+const SUPREME_BACK := Color("#3A2A10")
+
 ## Picked: the other cards are out from now on.
 signal picked
 ## The picked card finished its animation.
@@ -65,6 +67,8 @@ func set_ability_upgrade(upgrade: AbilityUpgrade) -> void:
 	description_label.text = upgrade.description
 	_show_icon(upgrade.icon)
 	_show_stars(upgrade)
+	if upgrade is SpellUpgrade and (upgrade as SpellUpgrade).kind == SpellUpgrade.Kind.EVOLVE:
+		_show_supreme()
 
 
 ## Star flow of a spell with stars, under the name: had, new and to come.
@@ -77,6 +81,17 @@ func _show_stars(upgrade: AbilityUpgrade) -> void:
 	row.setup(int(upgrade.get("stars_now")), int(upgrade.get("stars_next")), most)
 	var box: VBoxContainer = $MarginContainer/VBoxContainer
 	box.add_child(row)
+
+
+## A golden frame and name, so the supreme card stands out from the others.
+func _show_supreme() -> void:
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = SUPREME_BACK
+	frame.border_color = PixelUI.GOLD
+	frame.set_border_width_all(3)
+	frame.set_corner_radius_all(4)
+	add_theme_stylebox_override("panel", frame)
+	name_label.add_theme_color_override("font_color", PixelUI.GOLD)
 
 
 func _show_icon(texture: Texture2D) -> void:

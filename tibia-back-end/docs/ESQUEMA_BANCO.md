@@ -319,6 +319,9 @@ jogo: o teste do banco compara as duas. Desfazer: `migrations/undo/053_undo.sql`
 **Migração 054** (banimento por IP): três colunas anuláveis em `home_customuser`: `last_address`, `ban_address`
 e `ban_address_until`. Nenhuma linha muda. Desfazer: `migrations/undo/054_undo.sql`.
 
+**Migração 055** (campos físicos e supremas): só 12 linhas novas em `home_spells`, 3 por vocação. `group` ganha o valor
+`field`, e `effect_data.evolves_from` diz de qual ataque a suprema toma o lugar. Desfazer: `migrations/undo/055_undo.sql`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).
@@ -463,7 +466,7 @@ id bigint!, name varchar(100)!, item_type varchar(50)!, friendly_type_name varch
 ```
 
 ### home_spells
-Magias. Guarda também as magias do jogo (linhas com `game_key`, migrações 009 e 024). `group`, `effect` e `vocation` são texto livre. API: content, game-state.
+Magias. Guarda também as magias do jogo (linhas com `game_key`, migrações 009, 024 e 055). `group`, `effect` e `vocation` são texto livre. API: content, game-state.
 - PK(id); UNIQUE(name)
 ```
 id bigint!, name varchar(255)!, image text, spell_words text, prem bool!, mana int!, level int!, price int!, group text, effect text, vocation text, status bool!, item_name text, conjure_amount int, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_movement_speed_to_travel int!, bonus_equipment_slots int!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_magic_amount int!, bonus_potion_mana_amount int!, bonus_potion_movement_speed_to_travel_amount int!, heal_max int!, heal_min int!, game_key varchar(64), cooldown float8, damage float8, effect_data jsonb, damage_min float8, damage_max float8, power_ups text

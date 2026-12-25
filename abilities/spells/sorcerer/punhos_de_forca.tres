@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://abilities/base/spell_effect.tscn" id="2_effect"]
+[ext_resource type="Texture2D" path="res://abilities/spells/sorcerer/icons/punhos_de_forca.png" id="icon_tex"]
+
+[resource]
+script = ExtResource("1_script")
+spell_name = "punhos de forca"
+display_name = "Punhos de Força"
+mana_cost = 40.0
+cooldown = 8.0
+damage = 14.0
+cast_type = 8
+element = 0
+duration = 8.0
+area_radius = 72.0
+power_ups = PackedStringArray("Punhos de aço batem em volta de você em quem chega perto", "Aumenta a área em 15%", "Aumenta o dano em 15%", "Aumenta a área em 15%", "Aumenta o dano em 25%")
+star_effects = Array[Dictionary]([{"area": 0.15}, {"damage": 0.15}, {"area": 0.15}, {"damage": 0.25}])
+effect_scene = ExtResource("2_effect")
+icon = ExtResource("icon_tex")

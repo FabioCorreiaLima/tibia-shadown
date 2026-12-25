@@ -2,7 +2,8 @@ extends Node
 class_name StageSpellBook
 ## The spells the player picked during one stage, none at the start: until the
 ## first pick the character only has the attack of the weapon. Each pick
-## teaches a spell or gives one star to a spell already learned (SpellGrowth
+## teaches a spell, gives one star to a spell already learned or turns it into
+## its supreme spell (SpellGrowth
 ## has the values, SpellText what the cards say). Learned spells are cast on
 ## their own: attacks and buffs when an enemy is in reach, heals when life is low.
 
@@ -12,7 +13,7 @@ const ATTACK_SLOTS := 4
 const SUPPORT_SLOTS := 2                # the same for every vocation
 const CAST_CHECK_INTERVAL := 0.15
 const CAST_RANGE := 420.0
-## An enemy this near is reason enough to cast.
+## An enemy this near is reason enough to cast what stays on the player.
 const BUFF_REACH := 260.0
 const ATTACK_REACH := 400.0
 const MIN_AREA_REACH := 60.0
@@ -64,9 +65,9 @@ func learned_spells(support: bool) -> Array[SpellData]:
 	return out
 
 
-## The learned spell with this name, or null when it was not learned.
+## The spell with this name, also one that a supreme spell took the place of; null when it isn't of this stage.
 func spell_named(spell_name: String) -> SpellData:
-	return _source[spell_name] if stars.has(spell_name) else null
+	return _source.get(spell_name)
 
 
 func slot_count(support: bool) -> int:
@@ -80,13 +81,22 @@ func has_room_for(spell: SpellData) -> bool:
 ## The vocation spells the character's level allows. Only the ones with stars
 ## go into a stage.
 func vocation_spells() -> Array[SpellData]:
+	return _allowed_spells(func(spell: SpellData) -> bool: return spell.has_stars())
+
+
+## The supreme spells the character's level allows.
+func supreme_spells() -> Array[SpellData]:
+	return _allowed_spells(func(spell: SpellData) -> bool: return spell.is_supreme())
+
+
+func _allowed_spells(wanted: Callable) -> Array[SpellData]:
 	var out: Array[SpellData] = []
 	var vocation: VocationData = ClassManager.current_vocation_data
 	if vocation == null:
 		return out
 	var level := _character_level()
 	for spell in vocation.spells:
-		if spell != null and spell.has_stars() and spell.level_required <= level:
+		if spell != null and spell.level_required <= level and wanted.call(spell):
 			out.append(spell)
 	return out
 
@@ -98,6 +108,14 @@ func learn(spell: SpellData) -> void:
 	_set_star(spell.spell_name, 1)
 
 
+## The supreme spell takes the slot of the attack it grew from.
+func evolve(supreme: SpellData) -> void:
+	var from := supreme.evolves_from.spell_name
+	stars.erase(from)
+	_copies.erase(from)
+	learn(supreme)
+
+
 ## The star of the spell: 1 when just learned, 0 when it was not.
 func rank(spell_name: String) -> int:
 	return stars.get(spell_name, 0)
@@ -107,6 +125,8 @@ func apply_upgrade(upgrade: SpellUpgrade) -> void:
 	var spell_name := upgrade.spell.spell_name
 	if upgrade.kind == SpellUpgrade.Kind.LEARN:
 		learn(upgrade.spell)
+	elif upgrade.kind == SpellUpgrade.Kind.EVOLVE:
+		evolve(upgrade.spell)
 	elif stars.has(spell_name) and stars[spell_name] < upgrade.spell.max_stars():
 		_set_star(spell_name, stars[spell_name] + 1)
 
@@ -120,9 +140,28 @@ func spell_offers() -> Array[SpellUpgrade]:
 			out.append(_offer_star(_source[spell_name]))
 	var attacks := not learned_spells(false).is_empty()
 	for spell in vocation_spells():
-		if not stars.has(spell.spell_name) and has_room_for(spell) and (attacks or not spell.is_support()):
+		if not stars.has(spell.spell_name) and not has_evolved(spell) and has_room_for(spell) and (attacks or not spell.is_support()):
 			out.append(_make_offer(spell, SpellUpgrade.Kind.LEARN, SpellText.to_learn(growth.at_star(spell, 1))))
 	return out
+
+
+## The supreme spells ready to take the place of their attacks: the ones with
+## every star, once there is a support spell.
+func supreme_offers() -> Array[SpellUpgrade]:
+	var out: Array[SpellUpgrade] = []
+	if learned_spells(true).is_empty():
+		return out
+	for supreme in supreme_spells():
+		var from := supreme.evolves_from
+		if rank(from.spell_name) == from.max_stars():
+			out.append(_make_offer(supreme, SpellUpgrade.Kind.EVOLVE,
+				SpellText.to_evolve(_copies[from.spell_name], growth.at_star(supreme, 1))))
+	return out
+
+
+## Whether a supreme spell already took the place of this one.
+func has_evolved(spell: SpellData) -> bool:
+	return stars.keys().any(func(learned_name: String) -> bool: return _source[learned_name].evolves_from == spell)
 
 
 ## Seconds until the spell can be cast again.
@@ -181,7 +220,8 @@ func _make_offer(spell: SpellData, kind: SpellUpgrade.Kind, description: String)
 	offer.icon = spell.icon
 	offer.name = SpellText.title(spell)
 	offer.description = description
-	offer.stars_max = spell.max_stars()
+	# A supreme spell has no stars to show.
+	offer.stars_max = spell.max_stars() if spell.has_stars() else 0
 	offer.stars_now = rank(spell.spell_name)
 	offer.stars_next = offer.stars_now + 1
 	return offer
@@ -191,7 +231,7 @@ func _should_cast(spell: SpellData, nearest: float) -> bool:
 	if spell.heal_amount > 0.0 and spell.is_support():
 		return _health_share() < HEAL_UNDER
 	match spell.cast_type:
-		SpellData.CastType.BUFF, SpellData.CastType.STANCE:
+		SpellData.CastType.BUFF, SpellData.CastType.STANCE, SpellData.CastType.FIELD:
 			return nearest < BUFF_REACH
 		SpellData.CastType.AREA, SpellData.CastType.WAVE:
 			return nearest < maxf(spell.area_radius * 0.9, MIN_AREA_REACH)

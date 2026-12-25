@@ -9,7 +9,7 @@ extends SceneTree
 const FOLDERS := ["knight", "paladin", "sorcerer", "druid", "bosses", "enemies"]
 const CLASSES := ["knight", "paladin", "sorcerer", "druid"]
 const LASTING_KEYS := ["shield", "status", "mark"]
-const SHEET_KEYS := ["projectile", "piece", "hit", "strike", "ring", "center", "aura", "plus", "flash", "ground", "link"]
+const SHEET_KEYS := ["projectile", "piece", "hit", "strike", "ring", "center", "aura", "plus", "flash", "ground", "link", "base", "orbit"]
 
 var _failures := 0
 var _looks: GDScript
@@ -70,7 +70,7 @@ func _stage_attacks(folder: String) -> Array:
 	for file in DirAccess.get_files_at("res://abilities/spells/%s/" % folder):
 		if file.ends_with(".tres"):
 			var spell: Resource = load("res://abilities/spells/%s/%s" % [folder, file])
-			if spell.has_stars() and not spell.is_support():
+			if (spell.has_stars() or spell.is_supreme()) and not spell.is_support():
 				attacks.append([folder + "/" + file.trim_suffix(".tres"), _looks.of(spell)])
 	return attacks
 
@@ -81,12 +81,12 @@ func _check_no_twins() -> void:
 		var seen := {}
 		for attack in _stage_attacks(folder):
 			var look: Dictionary = attack[1]
-			_check(look.has("pattern") or look.has("projectile") or look.has("strike"), "%s não tem desenho próprio" % attack[0])
-			for key in ["pattern", "projectile", "hit"]:
+			_check(look.has("pattern") or look.has("projectile") or look.has("strike") or look.has("orbit"), "%s não tem desenho próprio" % attack[0])
+			for key in ["pattern", "projectile", "hit", "orbit"]:
 				var mine := "%s %s" % [key, look.get(key, "")]
-				# A blast is one drawing as big as the area: what counts is the drawing.
-				if mine == "pattern blast":
-					mine += " " + str(look["piece"])
+				# The same movement with other drawings is another blow.
+				if key == "pattern":
+					mine += " %s %s" % [look.get("piece", ""), look.get("base", "")]
 				if look.has(key):
 					_check(not seen.has(mine), "%s é igual a %s (%s)" % [attack[0], seen.get(mine), mine])
 				seen[mine] = attack[0]
@@ -105,7 +105,8 @@ func _check_every_attack() -> void:
 			_cast(attack[0], world, caster, enemy)
 	await process_frame
 	_check(world.get_child_count() > 60, "os golpes aparecem (%d)" % world.get_child_count())
-	await create_timer(6.0).timeout
+	# A field stays for eight seconds.
+	await create_timer(9.0).timeout
 	var left := world.get_children().filter(func(n: Node) -> bool: return n != caster and n != enemy)
 	_check(left.is_empty(), "os golpes saem da cena (%d ficaram)" % left.size())
 	world.free()

@@ -18,21 +18,25 @@ const EXPECTED_SPELLS: Dictionary = {
 	"knight": [
 		"exori hur", "exori", "exori amp kor", "exori ico",
 		"exori mas", "exori min", "exura ico", "exura med ico",
-		"exeta res", "utito tempo", "utamo tempo"
+		"exeta res", "utito tempo", "utamo tempo",
+		"laminas em volta", "furacao de aco", "terra partida"
 	],
 	"paladin": [
 		"exori san", "exevo mas san", "exevo tempo mas san", "exori con",
 		"exori mas san", "exori min paladin", "exura san", "exura gran san",
-		"utori con", "utori hur"
+		"utori con", "utori hur",
+		"circulo de flechas", "juizo de luz", "chuva de flechas"
 	],
 	"sorcerer": [
 		"exori vis", "exevo gran mas flam", "exevo gran mas vis", "exevo vis lux",
-		"exori flam", "exori mort", "exura vita", "utamo vita"
+		"exori flam", "exori mort", "exura vita", "utamo vita",
+		"punhos de forca", "tempestade sombria", "colheita de almas"
 	],
 	"druid": [
 		"exori frigo", "exevo frigo hur", "exevo gran mas frigo", "exevo ulus tera",
 		"exori moe ico", "exori tera", "exura sio", "exura gran mas res",
-		"utito dru", "utura sio"
+		"utito dru", "utura sio",
+		"espinhos do chao", "era do gelo", "furia da mata"
 	]
 }
 

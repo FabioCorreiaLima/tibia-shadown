@@ -8,6 +8,7 @@ import { loadEnv } from "../../src/config/env.js";
 import { createServices, type AppServices } from "../../src/container.js";
 import { applyMigrations } from "../../src/database/migrations.js";
 import { createPool, type Database } from "../../src/database/pool.js";
+import { PgContentRepository } from "../../src/modules/content/content.pg-repository.js";
 import { PgFeedbackRepository } from "../../src/modules/feedback/feedback.pg-repository.js";
 import { GEM_RULES } from "../../src/modules/gems/gem.service.js";
 import { PgGoldRepository } from "../../src/modules/gold/gold.pg-repository.js";
@@ -339,6 +340,18 @@ describe.skipIf(!SERVER)("with a real database", () => {
     await run("undo/040_undo.sql");
     await run("040_indexes_and_unique_names.sql");
     expect(await made()).toEqual(before);
+  });
+
+  it("reads the spells as the game's own files have them, and takes the ones of 055 away with its undo", async () => {
+    const run = async (file: string) => db.transaction(async (client) => client.query(await readFile(join(MIGRATIONS, file), "utf8")));
+    const fixture = JSON.parse(await readFile(join(MIGRATIONS, "../../tests/fixtures/phase3_content.json"), "utf8"));
+    const content = new PgContentRepository(db);
+    const spells = async () => Object.fromEntries(await content.spells());
+    expect(await spells()).toEqual(fixture.spells);
+    await run("undo/055_undo.sql");
+    expect(Object.keys(await spells())).toHaveLength(39);
+    await run("055_fields_and_supreme_spells.sql");
+    expect(await spells()).toEqual(fixture.spells);
   });
 
   it("takes the keys of 039 away with its undo, and gives them back", async () => {

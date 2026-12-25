@@ -49,6 +49,7 @@ Para gerar a arte de novo, rode na raiz do projeto:
 - `python3 tools/sprites/build_puppet_mobs.py` (lobo, esqueletos, magos, louva-a-deus, dragões, ursos polares, orcs, anões, elfos, formiga gigante, feras de chifres, slimes, golens, chacais, o povo do mar, os chefes com desenho próprio, o Cavaleiro, o Paladino e os trajes desenhados). Os desenhos ficam em `tools/sprites/stills/`, feitos da imagem recebida por `python3 tools/sprites/native_pixels.py`; cada monstro tem sua classe em `tools/sprites/puppet_mobs/`, que diz a ordem dos desenhos e anima o que não veio pronto
 - `python3 tools/sprites/build_effect_sheets.py <pasta dos pacotes>` (efeitos das magias)
 - `python3 tools/sprites/build_painted_spells.py <pasta das imagens>` (golpes das magias desenhados no GPT: cortes, flechas, chão quebrado, caveira e outros; as imagens ficam fora do git)
+- `python3 tools/ui_art/build_field_and_supreme_icons.py` (ícones dos campos físicos e das supremas, recortados dos golpes acima; rode depois deles)
 - `python3 tools/world/build_pack_stages.py <pasta dos pacotes>` (Bosque das Ruínas, Templo em Ruínas, Terra dos Mortos e Terra Amaldiçoada; depois rode `build_stage_previews.gd`)
 - `python3 tools/world/build_sunken_temple.py <pasta das três imagens>` (Templo Submerso: salões, pontes, paredes e luz pintados numa imagem só, e os objetos; depois rode `build_stage_previews.gd`)
 
@@ -208,8 +209,9 @@ explosões, escudos e auras). No código, o nome começa com `fx/`.
 `abilities/base/spell_looks.gd` diz qual efeito cada magia usa (projétil,
 impacto, anel, movimento, aura, `shield` e `status`, que ficam no personagem enquanto a magia
 dura). O movimento (`"pattern"`) de uma magia de área fica em `abilities/base/spell_patterns.gd`
-(varrer, abrir, cair do céu, raios, cruz, espiral, explosão, crescer): duas magias da mesma
-classe nunca usam o mesmo, e `tests/spell_looks_test.gd` confere. Magia sem linha própria usa o efeito do seu elemento (`ELEMENT_LOOKS`), e
+(varrer, abrir, redemoinho, cair do céu, raios, cruz, espiral, explosão, crescer) e o que gira
+em volta de um campo (`"orbit"`), em `abilities/base/spell_orbit.gd`: duas magias da mesma
+classe nunca usam o mesmo movimento com o mesmo desenho, e `tests/spell_looks_test.gd` confere. Magia sem linha própria usa o efeito do seu elemento (`ELEMENT_LOOKS`), e
 toda magia de dano ganha os toques do elemento (`TOUCHES`: clarão na saída do tiro,
 sobra no chão, marca em quem foi ferido; a marca é só visual, não muda a regra).
 `effects/pixel_effect.gd` toca as folhas; `effects/portal_effects.gd` cuida dos

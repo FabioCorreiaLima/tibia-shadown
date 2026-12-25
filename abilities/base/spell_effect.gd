@@ -5,12 +5,16 @@ class_name SpellEffect
 
 ## A grenade blows up this long after it lands.
 const GRENADE_FUSE := 3.0
+## A field hurts whoever is in it once every this many seconds.
+const FIELD_BEAT := 1.0
 ## A projectile this near has hit.
 const HIT_DISTANCE := 16.0
 ## A projectile that lost its target looks for another this many times its area away.
 const RETARGET_AREAS := 8.0
 ## A wave draws a ring of pieces when it gets to each of these shares of its size.
 const WAVE_RINGS: Array[float] = [0.3, 0.65, 1.0]
+## A chain sounds on each jump, and a field would sound every second.
+const QUIET_HITS: Array[SpellData.CastType] = [SpellData.CastType.CHAIN, SpellData.CastType.FIELD]
 ## Where the blast of a spell is drawn, from the feet.
 const CENTER_OFFSET := Vector2(0, -10)
 const FUSE_ALPHA := 0.45
@@ -35,6 +39,7 @@ var _hurt: Dictionary[Node2D, bool] = {}
 var _direction := Vector2.ZERO
 var _supported := false
 var _rings_shown := 0
+var _beats := 0
 var _flight: SpellFlight
 var _chain: SpellChain
 
@@ -94,12 +99,26 @@ func _advance(delta: float) -> bool:
 			return _fly(delta)
 		SpellData.CastType.CHAIN:
 			return not _chain.advance(delta)
+		SpellData.CastType.FIELD:
+			_beat()
+			return false
 		SpellData.CastType.GRENADE:
 			queue_redraw()
 			return _elapsed >= GRENADE_FUSE and _explode()
 		_:
 			_support()
 			return true
+
+
+## The field goes with the caster, and each beat hurts everyone in it again.
+func _beat() -> void:
+	global_position = caster.global_position
+	if _elapsed < _beats * FIELD_BEAT or _elapsed >= spell_data.duration:
+		return
+	_beats += 1
+	_hurt.clear()
+	_hit_in_radius(spell_data.area_radius)
+	SpellVisuals.leave_on_ground(get_parent(), look, global_position, spell_data.area_radius)
 
 
 func _wave_progress() -> float:
@@ -166,7 +185,7 @@ func hit(entity: Node2D) -> void:
 		if entity is EntityBase:
 			(entity as EntityBase).damage_taken.emit(caster.title(), spell_data.element, lost)
 		SpellVisuals.mark(entity, look)
-		if spell_data.cast_type != SpellData.CastType.CHAIN:
+		if not spell_data.cast_type in QUIET_HITS:
 			play_sound(CombatSfx.impact_sound(spell_data), entity.global_position)
 	if spell_data.taunt_targets and entity.has_method("set_forced_target"):
 		entity.call("set_forced_target", caster, spell_data.duration)
@@ -231,6 +250,8 @@ func _start_visuals() -> void:
 					global_position.distance_to(target.global_position) if target != null else 1.0)
 		SpellData.CastType.AREA:
 			_show_area()
+		SpellData.CastType.FIELD:
+			add_child(SpellOrbit.new(look, spell_data.area_radius))
 		SpellData.CastType.WAVE:
 			if look.has("pattern"):
 				_show_area()

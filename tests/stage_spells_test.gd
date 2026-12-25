@@ -12,6 +12,12 @@ func _check(ok: bool, what: String) -> void:
 		failures += 1
 		print("FAIL: ", what)
 
+class _Dummy extends Node2D:
+	var hits := 0
+	func take_damage(_amount: float, _element := 0) -> float:
+		hits += 1
+		return 1.0
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -39,6 +45,63 @@ func _check_support(book, learn: Array) -> void:
 	book.learn(buff)
 	_check(book.spell_offers().all(func(o): return o.kind != SpellUpgrade.Kind.LEARN or not o.spell.is_support()), "no third support spell")
 	_check(book.spell_offers().any(func(o): return o.kind == SpellUpgrade.Kind.LEARN), "support takes no attack slot")
+
+
+## A field goes with the player and hurts whoever is near once a second.
+func _check_field(player: Node2D) -> void:
+	var field: SpellData = load("res://abilities/spells/knight/laminas_em_volta.tres")
+	var dummy := _Dummy.new()
+	# A group of its own, so the other attacks of the player leave it alone.
+	dummy.add_to_group(&"field_dummy")
+	current_scene.add_child(dummy)
+	dummy.global_position = player.global_position + Vector2(40, 0)
+	var effect := field.effect_scene.instantiate()
+	effect.configure(field, player, dummy, &"field_dummy")
+	current_scene.add_child(effect)
+	await create_timer(2.3).timeout
+	_check(dummy.hits == 3, "a field hurts at once and then every second (%d)" % dummy.hits)
+	dummy.global_position = player.global_position + Vector2(400, 0)
+	await create_timer(1.0).timeout
+	_check(dummy.hits == 3 and effect.global_position == player.global_position, "out of the field nobody is hurt")
+	effect.free()
+	dummy.free()
+
+
+## The attack with every star and a support spell: the supreme one takes its slot.
+func _check_supreme(um: Node, book) -> void:
+	var from: SpellData = load("res://abilities/spells/knight/exori.tres")
+	var supreme: SpellData = load("res://abilities/spells/knight/furacao_de_aco.tres")
+	_check(not book.vocation_spells().has(supreme), "a supreme spell is not offered as a new one")
+	book.learn(from)
+	_check(book.supreme_offers().is_empty(), "no supreme spell before every star")
+	book._set_star(from.spell_name, from.max_stars())
+	var slots: int = book.learned_spells(false).size()
+	var ready: Array = book.supreme_offers()
+	_check(ready.size() == 1 and ready[0].spell == supreme and ready[0].stars_max == 0, "every star and a support spell bring the supreme one")
+	_check(um.pick_upgrades()[0].id == ready[0].id, "the supreme spell is always the first card")
+	var before: SpellData = book._copies[from.spell_name]
+	book.apply_upgrade(ready[0])
+	_check(book.rank(from.spell_name) == 0 and book.rank(supreme.spell_name) == 1, "it takes the place of the attack")
+	_check(book.learned_spells(false).size() == slots, "and its slot")
+	_check(book._copies[supreme.spell_name].damage / supreme.cooldown > before.damage / before.cooldown * 1.5, "and is much stronger")
+	_check(book.supreme_offers().is_empty() and book.spell_offers().all(func(o: SpellUpgrade) -> bool: return o.spell != from and o.spell != supreme), "neither comes back to the cards")
+	_check(book.spell_named(from.spell_name) == from, "the statistics still know the attack")
+
+
+## The same strength for every vocation, or one would be the best choice.
+func _check_even_classes() -> void:
+	var sums := {}
+	for id: String in ["knight", "paladin", "sorcerer", "druid"]:
+		var vocation: VocationData = load("res://entities/player/vocations/%s.tres" % id)
+		var fields := vocation.spells.filter(func(s: SpellData) -> bool: return s.cast_type == SpellData.CastType.FIELD)
+		var supremes := vocation.spells.filter(func(s: SpellData) -> bool: return s.is_supreme())
+		_check(fields.size() == 1 and fields[0].element == SpellData.Element.PHYSICAL and supremes.size() == 2, "%s: one physical field and two supremes" % id)
+		_check(supremes.all(func(s: SpellData) -> bool: return vocation.spells.has(s.evolves_from) and s.level_required == s.evolves_from.level_required), "%s: supremes grow from its own attacks" % id)
+		_check(supremes.filter(func(s: SpellData) -> bool: return s.element == SpellData.Element.PHYSICAL).size() == 1, "%s: one supreme is physical and the other elemental" % id)
+		var worth := (fields + supremes).map(func(s: SpellData) -> Array: return [s.damage, s.cooldown, s.area_radius])
+		worth.sort()
+		sums[str(worth)] = true
+	_check(sums.size() == 1, "fields and supremes are worth the same for every vocation")
 
 
 func _run() -> void:
@@ -139,6 +202,8 @@ func _run() -> void:
 	book.apply_upgrade(learn.filter(func(o): return not o.spell.is_support())[0])
 	_check(book.learned_spells(false).size() == 2, "learned a second attack")
 	print("spells: ", book.learned(), " ranks ", book.learned().map(func(k): return book.rank(k)))
+	_check_even_classes()
+	_check_supreme(um, book)
 	# close the choice and check the top bar and the revive flow
 	for c in um.get_children():
 		if c.has_signal("upgrade_selected"):
@@ -146,6 +211,7 @@ func _run() -> void:
 	paused = false
 	await process_frame
 	await process_frame
+	await _check_field(current_scene.get_node("%Player"))
 	var hud := current_scene.get_node_or_null("GameHUD")
 	_check(hud != null, "stage has the HUD")
 	var bar: Node = hud.find_child("SpellBar", true, false) if hud != null else null

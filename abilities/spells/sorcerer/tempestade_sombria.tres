@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://abilities/base/spell_effect.tscn" id="2_effect"]
+[ext_resource type="Texture2D" path="res://abilities/spells/sorcerer/icons/tempestade_sombria.png" id="icon_tex"]
+[ext_resource type="Resource" path="res://abilities/spells/sorcerer/exevo_vis_lux.tres" id="4_from"]
+
+[resource]
+script = ExtResource("1_script")
+spell_name = "tempestade sombria"
+display_name = "Tempestade Sombria"
+mana_cost = 80.0
+cooldown = 2.0
+damage = 180.0
+level_required = 1
+cast_type = 1
+element = 2
+duration = 0.3
+area_radius = 140.0
+power_ups = PackedStringArray("Raios escuros se abrem em volta de você")
+effect_scene = ExtResource("2_effect")
+icon = ExtResource("icon_tex")
+evolves_from = ExtResource("4_from")

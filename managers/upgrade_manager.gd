@@ -104,7 +104,7 @@ func _apply_filler(id: String) -> void:
 
 
 ## Always three choices per level: spells of the list (tibia_spells_completo.zip),
-## new ones or the next star of one already learned, and, when there aren't
+## a supreme one, new ones or the next star of one already learned, and, when there aren't
 ## three spells to offer, the FILLERS (potions, vigor, speed).
 func pick_upgrades() -> Array[AbilityUpgrade]:
 	var chosen_upgrades: Array[AbilityUpgrade] = []
@@ -112,6 +112,9 @@ func pick_upgrades() -> Array[AbilityUpgrade]:
 	if spell_book != null:
 		spells = spell_book.spell_offers()
 	spells.shuffle()
+	# A supreme spell doesn't depend on luck: once ready it is on the first card.
+	if spell_book != null:
+		spells = spell_book.supreme_offers() + spells
 	for offer in spells:
 		if chosen_upgrades.size() >= CHOICES:
 			break

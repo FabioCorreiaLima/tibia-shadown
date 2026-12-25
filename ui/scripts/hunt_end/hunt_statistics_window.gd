@@ -92,7 +92,7 @@ func _add_spells() -> void:
 		if spell != null:
 			title = SpellText.title(spell)
 		var details := _add_bar(icon, title, _statistics.dealt[source], whole, SPELL_BAR)
-		if spell != null and spell.has_stars():
+		if spell != null and spell.has_stars() and _book.rank(source) > 0:
 			details.add_child(_make_stars(spell))
 
 

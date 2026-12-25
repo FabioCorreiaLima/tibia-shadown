@@ -14,6 +14,8 @@ const SPIRAL_SECONDS := 0.45
 const SWEEP_COPIES := 6
 const SWEEP_GAP := 0.2
 const BURST_PIECES := 12
+const WHIRL_PIECES := 8
+const WHIRL_SECONDS := 0.6
 const RAYS := 6
 const CROSS_RAYS := 4
 const PIECES_PER_RAY := 4
@@ -24,6 +26,8 @@ const SPIRAL_TURNS := 2.0
 ## What fills the circle of an area: the pattern of the look, or two rings of
 ## pieces when it has none. `seconds` is how long a wave takes to grow.
 static func fill(parent: Node, look: Dictionary, center: Vector2, radius: float, seconds: float = BURST_SECONDS) -> void:
+	if look.has("base"):
+		_blast(parent, look, look["base"], center, radius, true)
 	match look.get("pattern", ""):
 		"": _rings(parent, look, center, radius)
 		"sweep": _sweep(parent, look, center, radius)
@@ -32,7 +36,8 @@ static func fill(parent: Node, look: Dictionary, center: Vector2, radius: float,
 		"rays": _rays(parent, look, center, radius, RAYS, randf() * TAU)
 		"cross": _rays(parent, look, center, radius, CROSS_RAYS, 0.0)
 		"spiral": _spiral(parent, look, center, radius)
-		"blast": _blast(parent, look, center, radius)
+		"blast": _blast(parent, look, look["piece"], center, radius, look.get("under", false))
+		"whirl": _whirl(parent, look, center, radius)
 		"swell": _swell(parent, look, center, radius, seconds)
 		_: push_error("Unknown spell pattern: %s" % look["pattern"])
 
@@ -75,6 +80,23 @@ static func _burst(parent: Node, look: Dictionary, center: Vector2, radius: floa
 		flight.tween_callback(piece.queue_free)
 
 
+## Pieces that leave the middle turning, like a tornado that opens.
+static func _whirl(parent: Node, look: Dictionary, center: Vector2, radius: float) -> void:
+	var pivot := Node2D.new()
+	pivot.position = center + SpellVisuals.CHEST
+	parent.add_child(pivot)
+	for i in WHIRL_PIECES:
+		var way := Vector2.from_angle(TAU * float(i) / WHIRL_PIECES)
+		var piece := _piece(pivot, look, way * radius * 0.15, way.angle(), 0.0, true)
+		if piece == null:
+			break
+		piece.create_tween().tween_property(piece, "position", way * radius * 0.9, WHIRL_SECONDS)
+	var turn := pivot.create_tween()
+	turn.tween_property(pivot, "rotation", TAU, WHIRL_SECONDS)
+	turn.tween_property(pivot, "modulate:a", 0.0, 0.15)
+	turn.tween_callback(pivot.queue_free)
+
+
 ## Pieces that land here and there, one after the other.
 static func _rain(parent: Node, look: Dictionary, center: Vector2, radius: float) -> void:
 	var count := clampi(roundi(radius / 10.0), 7, 14)
@@ -101,9 +123,8 @@ static func _spiral(parent: Node, look: Dictionary, center: Vector2, radius: flo
 
 
 ## One explosion as big as the area.
-static func _blast(parent: Node, look: Dictionary, center: Vector2, radius: float) -> void:
-	var under: bool = look.get("under", false)
-	var piece := _piece(parent, look, center if under else center + SpellVisuals.CHEST, 0.0)
+static func _blast(parent: Node, look: Dictionary, sheet: String, center: Vector2, radius: float, under: bool) -> void:
+	var piece := SpellVisuals.play(parent, look, sheet, center if under else center + SpellVisuals.CHEST)
 	if piece == null:
 		return
 	piece.scale = Vector2.ONE * radius * 2.0 / _width(piece)

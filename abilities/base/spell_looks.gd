@@ -17,6 +17,9 @@ extends RefCounted
 ##   hit:        played where a projectile or a strike lands ("hit_size": bigger)
 ##   strike:     played on the target of a single-target spell
 ##   pattern:    how an area's "piece" moves (see SpellPatterns); instead of ring
+##   base:       a sheet as big as the area, on the ground, below everyone and the pattern
+##   orbit:      looping sheet that turns around the caster while a field lasts
+##               (SpellOrbit); "outward" points it away from the caster
 ##   under:      a "blast" lies on the ground, under whoever is there
 ##   ring:       small sheet repeated around the caster at the spell's radius
 ##   turn:       ring pieces face along the circle (sword swings)
@@ -44,6 +47,9 @@ const LOOKS := {
 	"exori mas": {"cls": "knight", "pattern": "blast", "piece": "ground_break", "under": true, "mark": "stun"},
 	"exori min": {"cls": "knight", "pattern": "blast", "piece": "blade_storm"},
 	"exeta res": {"cls": "knight", "pattern": "blast", "piece": "war_cry", "under": true},
+	"laminas em volta": {"cls": "knight", "orbit": "flying_sword"},
+	"furacao de aco": {"cls": "knight", "pattern": "whirl", "piece": "flying_sword", "base": "blade_storm"},
+	"terra partida": {"cls": "knight", "pattern": "rain", "piece": "ground_break", "size": 0.6, "base": "ground_break", "ground": "rock", "mark": "stun"},
 	"exura ico": {"cls": "knight", "status": "heal", "plus": "heal_plus"},
 	"exura med ico": {"cls": "knight", "status": "heal", "plus": "heal_plus"},
 	"utamo tempo": {"cls": "knight", "shield": "holy"},
@@ -55,6 +61,9 @@ const LOOKS := {
 	"exori con": {"cls": "paladin", "projectile": "heavy_arrow", "hit": "arrow_break"},
 	"exori mas san": {"cls": "paladin", "pattern": "blast", "piece": "holy_blast"},
 	"exori min paladin": {"cls": "paladin", "pattern": "blast", "piece": "arrow_rain"},
+	"circulo de flechas": {"cls": "paladin", "orbit": "heavy_arrow"},
+	"chuva de flechas": {"cls": "paladin", "pattern": "rain", "piece": "arrow_rain", "size": 0.8},
+	"juizo de luz": {"cls": "paladin", "pattern": "rain", "piece": "holy_beam", "size": 1.5, "base": "holy_blast"},
 	"exura san": {"cls": "paladin", "status": "heal", "plus": "heal_plus"},
 	"exura gran san": {"cls": "paladin", "status": "heal", "plus": "heal_plus"},
 	"utori con": {"cls": "paladin", "status": "strength_up"},
@@ -66,6 +75,9 @@ const LOOKS := {
 	"exevo vis lux": {"cls": "sorcerer", "pattern": "swell", "piece": "fx/storm_ring"},
 	"exori flam": {"cls": "sorcerer", "projectile": "fx/fireball", "size": 1.6, "tail": true, "hit": "fx/fire_explosion"},
 	"exori mort": {"cls": "sorcerer", "projectile": "dark_skull", "path": "weave", "hit": "soul_burst"},
+	"punhos de forca": {"cls": "sorcerer", "orbit": "force_fist", "outward": true},
+	"tempestade sombria": {"cls": "sorcerer", "pattern": "rays", "piece": "fx/lightning_strike", "base": "storm_burst"},
+	"colheita de almas": {"cls": "sorcerer", "pattern": "whirl", "piece": "dark_skull", "base": "shadow_vortex"},
 	"exura vita": {"cls": "sorcerer", "status": "heal", "plus": "heal_plus"},
 	"utamo vita": {"cls": "sorcerer", "shield": "arcane"},
 	# Druid: ice, earth and nature.
@@ -76,6 +88,9 @@ const LOOKS := {
 	"exevo gran frigo hur": {"cls": "druid", "projectile": "fx/plasma_charged", "hit": "fx/ice_burst"},
 	"exori moe ico": {"cls": "druid", "projectile": "fx/frost_crystal", "size": 1.3, "path": "lob", "hit": "fx/ice_spikes_large", "flash": "fx/plasma_muzzle_flash", "mark": "freeze"},
 	"exori tera": {"cls": "druid", "projectile": "thorn_ball", "path": "lob", "hit": "fx/nature_hit"},
+	"espinhos do chao": {"cls": "druid", "orbit": "thorn_ball", "ground": "vine"},
+	"era do gelo": {"cls": "druid", "pattern": "spiral", "piece": "fx/ice_spikes_large", "base": "fx/frost_nova", "ground": "fx/snow_swirl"},
+	"furia da mata": {"cls": "druid", "pattern": "whirl", "piece": "thorn_ball", "size": 1.2, "base": "fx/poison_cloud", "ground": "vine"},
 	"exura gran mas res": {"cls": "druid", "ring": "heal_plus", "status": "heal"},
 	"exura sio": {"cls": "druid", "status": "heal", "plus": "heal_plus"},
 	"utito dru": {"cls": "druid", "shield": "nature"},
