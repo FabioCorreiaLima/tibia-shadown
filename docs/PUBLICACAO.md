@@ -27,7 +27,7 @@ O deploy automático já está pronto no workflow; falta só cadastrar os segred
 
 ## Segredos
 
-Nunca vão para o repositório, que é público.
+Nunca vão para o repositório, nem com ele privado.
 
 | Nome | Onde | Para quê |
 |---|---|---|
@@ -38,11 +38,20 @@ Nunca vão para o repositório, que é público.
 
 Guarde bem a chave do Android: sem ela, quem já instalou o aplicativo não consegue atualizar.
 
+## Deixar o repositório privado
+
+No GitHub: **Settings > General > Danger Zone > Change visibility > Make private**. Só o dono consegue. O que muda:
+
+- **Render:** precisa estar ligado à conta do GitHub. Se os serviços foram criados pelo endereço público, o próximo deploy falha até conectar.
+- **Aplicativo:** o aviso de versão nova (`ui/scripts/update_notice.gd`) baixa o APK das Releases, que deixam de abrir para os jogadores. Mude o endereço antes.
+- **Actions:** repositório privado gasta a cota grátis de minutos. O workflow do aplicativo roda de hora em hora: diminua antes.
+
 ## O que falta para as lojas
 
 - [ ] Nome e logo novos: "Tibia" é marca registrada da CipSoft.
 - [ ] Trocar os desenhos do Feiticeiro, do Druida e dos moradores, que são da Elusion Studios. A licença deles não permite este uso.
 - [x] Sons de combate e do baú: gravações CC0 (Kenney, OpenGameArt e FSD50K), pelo pacote `game-sound-effects` 0.2.5. Uso livre, sem crédito obrigatório.
+- [ ] Trocar os 64 ícones de magia e dar nomes próprios às magias: os de hoje são de outro jogo.
 - [ ] Conferir a origem das músicas, dos outros sons e das figuras dos itens.
 - [ ] Apagar a conta de dentro do jogo e uma página de privacidade.
 - [ ] Plano pago no Render: no grátis o servidor dorme e a primeira entrada demora.

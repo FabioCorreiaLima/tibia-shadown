@@ -29,16 +29,22 @@ Ataques e magias saem sozinhos quando há um inimigo por perto.
 
 ## Uma fase
 
-- Você começa só com o golpe da arma. Os monstros deixam frascos de experiência; a cada nível da partida, escolha uma de três cartas: magia nova, melhoria ou reforço.
+- Você começa só com o golpe da arma. Os monstros deixam frascos de experiência; a cada nível da partida, escolha uma de três magias: uma nova ou a próxima estrela de uma que já tem.
+- Quatro magias de ataque e quatro de suporte cabem na partida. Com 4 estrelas e o suporte certo, o ataque vira a sua **suprema**, a quinta estrela ([tabela](COMBATE.md#supremas)).
+- As magias valem só naquela fase: a próxima começa de novo com a arma.
 - São 5 minutos contra os monstros. Quando o tempo acaba, aparece o chefe.
 - A fase só é vencida quando o chefe morre. Cada fase pede um nível mínimo.
 - O botão "1x / 2x" acelera a caçada. Monstro deixado vivo ganha borda colorida e fica mais forte.
 - Vença a mesma fase 8 vezes para abrir o perigo dela.
-- Caiu? Levante uma vez por partida com 15 gemas.
+- Você tem 2 corações. Ao cair, perde um e volta na hora com a vida cheia. Sem corações, levante mais uma vez com 15 gemas.
 - No fim, o servidor paga experiência, ouro, gemas e os itens que caíram.
 - Terminar uma fase gasta 1 uso de cada equipamento que está vestido.
 
 Antes de entrar, "Informações" mostra a fraqueza de cada monstro e o que ele solta.
+
+## A arma e o elemento
+
+O golpe da arma usa o elemento dela, nas quatro vocações, e aparece na cor dele. No arco e na besta, quem manda é a flecha ou o virote. Arma sem elemento bate com físico. As magias têm elemento próprio, que não muda com a arma.
 
 ## Stamina
 
