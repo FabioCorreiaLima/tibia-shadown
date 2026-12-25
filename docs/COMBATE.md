@@ -85,7 +85,7 @@ Você entra na fase com 2 corações. Ao cair, perde um e volta na hora com a vi
 Físico, fogo, energia, gelo, terra, luz e morte.
 
 - **Magias:** cada uma tem o seu.
-- **Golpe básico:** usa o elemento da arma. No arco e na besta, o da flecha ou do virote.
+- **Golpe básico:** usa o elemento da arma, nas quatro vocações; a cor do golpe mostra qual é. Arma sem elemento bate com físico. No arco e na besta, o da flecha ou do virote.
 - **Monstros:** 15% menos dano do elemento que resistem, 15% mais do que temem.
 - **Chefes:** 30% menos do que resistem, 15% mais do que temem.
 - **Seus equipamentos:** a proteção das peças soma por elemento, até 30%. Algumas peças aumentam o dano de outro elemento.
