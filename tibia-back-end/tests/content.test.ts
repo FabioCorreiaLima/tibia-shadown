@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { InMemoryContentRepository } from "../src/modules/content/content.memory-repository.js";
-import { toContentSpell, toContentTalent, toContentVocation } from "../src/modules/content/content.pg-repository.js";
+import { toContentSpell, toContentTalent, toContentVocation } from "../src/modules/content/content-rows.js";
 import { TALENT_NODES } from "../src/modules/game-state/talent-tree.js";
 import { buildTestApp } from "./helpers.js";
 

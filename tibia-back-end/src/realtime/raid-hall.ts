@@ -3,7 +3,8 @@ import { AppError } from "../shared/errors.js";
 import type { Log } from "../shared/log.js";
 import type { ServerMessage } from "./protocol.js";
 import { RAID_ARENA, TOWN, type Session } from "./session.js";
-import { WorldRaid, type RaidEnd, type RaidPayout } from "./world-raid.js";
+import type { RaidPayout } from "./raid-rules.js";
+import { WorldRaid, type RaidEnd } from "./world-raid.js";
 
 /** Pays one helper of a finished invasion and wears down their gear; `ref` keeps it to once per invasion, null when it was already paid. */
 export type RaidPay = (playerId: number, gold: number, gems: number, ref: string) =>

@@ -510,7 +510,7 @@ id bigint!, name varchar(100)!, health int!, attack int, defense int, energy int
 ### home_monsterloot
 O que cada monstro deixa cair. Nos do jogo (migração 030), `drop_chance` é um peso: quanto o
 item sai em relação aos outros da mesma lista. O nível da fase decide quais itens da lista
-podem cair nela (`LOOT_RULES` em `loot.service.ts`), menos nas linhas com `any_level`
+podem cair nela (`LOOT_RULES` em `loot-odds.ts`), menos nas linhas com `any_level`
 verdadeiro, que são prêmios raros e caem em qualquer nível (migração 033); as colunas de bônus são do site e
 ficam em 0. API: inventory (sorteio da caçada).
 - PK(id); UNIQUE(item_id, monster_id); item_id -> home_item; monster_id -> home_monster

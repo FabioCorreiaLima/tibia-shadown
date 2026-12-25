@@ -111,8 +111,8 @@ describe("online world", () => {
     expect((await b.sock.next("duel_invited")).from).toBe(a.playerId);
 
     await players.grantExperience(a.playerId, 50);
-    const sessions = (app.gameWorld as unknown as { sessions: Map<number, { level: number }> }).sessions;
-    expect(sessions.get(a.playerId)!.level).toBe(11);
+    const { rooms } = app.gameWorld as unknown as { rooms: { get(id: number): { level: number } | undefined } };
+    expect(rooms.get(a.playerId)!.level).toBe(11);
   });
 
   it("runs a world invasion: the server checks each hit and pays the helpers when it ends", async () => {

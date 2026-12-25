@@ -5,12 +5,8 @@ import { gameDayStart } from "../../shared/game-day.js";
 import { TtlCache } from "../../shared/ttl-cache.js";
 import type { ContentService } from "../content/content.service.js";
 import type { EnchantmentService } from "../enchantments/enchantment.service.js";
-import { ENCHANTMENT_RULES, type EnchantmentKind } from "../enchantments/enchantment-rules.js";
 import type { ForgeService } from "../forge/forge.service.js";
-import { forgedValue } from "../forge/forge-rules.js";
 import type { GoldService } from "../gold/gold.service.js";
-import { usesAmmo } from "../inventory/bag.js";
-import { protectionOf, skillOf, weaponElement } from "../inventory/gear-effects.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { PlayerService } from "../players/player.service.js";
 import { assertUnlocked } from "../players/unlock-rules.js";
@@ -18,12 +14,7 @@ import { bracketOfLevel } from "../ranking/ranking.service.js";
 import { DUEL_RULES, seasonOf, simulateDuel, type DuelOutcome, type DuelStats } from "./duel-rules.js";
 import type { DuelRecord, DuelRepository, DuelStanding } from "./duel.repository.js";
 import { DUEL_POINTS } from "./duel.repository.js";
-
-const averageOf = (text: string | undefined) => {
-  const numbers = (text ?? "").match(/\d+/g)?.map(Number) ?? [];
-  if (numbers.length === 0) return 0;
-  return Math.round(numbers.reduce((s, n) => s + n, 0) / numbers.length);
-};
+import { fighterStats } from "./fighter-stats.js";
 
 /** The season table is read by everyone who opens the arena; a duel fought here renews it at once. */
 const TABLE_TTL_MS = 30_000;
@@ -49,42 +40,11 @@ export class DuelService {
 
   /** Level, worn gear, forge tiers and enchantments, read from the server's own records. */
   async statsOf(playerId: number): Promise<DuelStats> {
-    const [player, { items: catalog }, { equipment: worn, wornQuality }, broken, upgrades, enchantments] = await Promise.all([
+    const [player, { items: catalog }, gear, broken, forged, enchantments] = await Promise.all([
       this.players.load(playerId), this.content.get(), this.items.load(playerId), this.items.broken(playerId),
       this.forge.forged(playerId), this.enchantments.active(playerId),
     ]);
-    const forged = new Map(upgrades.map((f) => [f.itemKey, f.tier]));
-    let attack = 10 + player.level * 2;
-    let defense = 5 + player.level;
-    // Every character is created with the same maximum, so the level has to count here as it does in attack and defense.
-    let health = Math.max(player.healthMax, 150 + (player.level - 1) * 10);
-    for (const [slot, key] of Object.entries(worn)) {
-      const item = catalog[key];
-      if (!item || slot === "ammo" || broken.has(key)) continue;
-      const tier = forged.get(key);
-      const quality = wornQuality?.[slot];
-      // The arrow makes the blow of a bow, so it grows with the forge of the bow.
-      const shot = slot === "weapon" && usesAmmo(key) ? catalog[worn.ammo ?? ""]?.attack ?? 0 : 0;
-      attack += forgedValue((item.attack ?? 0) + shot, tier) + (quality?.attack ?? 0);
-      defense += forgedValue(item.defense ?? 0, tier) + forgedValue(item.armor ?? 0, tier) + (quality?.defense ?? 0);
-      if (slot === "weapon") attack += averageOf(item.damage);
-      attack += skillOf(item);
-    }
-    const working = Object.fromEntries(Object.entries(worn).filter(([, key]) => !broken.has(key)));
-    let damagePercent = 0;
-    for (const e of enchantments) {
-      const rule = ENCHANTMENT_RULES.kinds[e.kind as EnchantmentKind] as Record<string, unknown> | undefined;
-      if (!rule || worn[String(rule.slot)] !== e.itemKey || broken.has(e.itemKey)) continue;
-      damagePercent += Number(rule.damagePercent ?? 0);
-      defense += Number(rule.defense ?? 0);
-      health += Number(rule.maxHealth ?? 0);
-    }
-    attack = Math.round(attack * (1 + damagePercent / 100));
-    return {
-      playerId, name: player.name, level: player.level,
-      vocation: (player.vocationName ?? "").toLowerCase(), health, attack, defense,
-      element: weaponElement(working, catalog), protects: protectionOf(working, catalog),
-    };
+    return fighterStats({ player, catalog, gear, broken, forged, enchantments });
   }
 
   /** Throws with a code the game can show when these two can't fight a ranked duel now. */

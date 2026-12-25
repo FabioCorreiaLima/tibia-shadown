@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { invaderSpots, RAID_RULES, WorldRaid } from "../src/realtime/world-raid.js";
+import { invaderSpots, RAID_RULES } from "../src/realtime/raid-rules.js";
+import { WorldRaid } from "../src/realtime/world-raid.js";
 import { RAID_ARENA_RULES } from "../src/realtime/raid-arena.js";
 import { insideWall } from "../src/realtime/town-map.js";
 
