@@ -254,7 +254,7 @@ func _show_area() -> void:
 func _show_fuse() -> void:
 	var circle := PortalEffects.play(self, look["fuse"], Vector2.ZERO, true)
 	if circle != null:
-		circle.z_index = 0
+		circle.z_index = SpellVisuals.GROUND_LAYER
 		circle.modulate.a = FUSE_ALPHA
 		circle.scale = Vector2.ONE * spell_data.area_radius * 2.0 / circle.sprite_frames.get_frame_texture("default", 0).get_width()
 

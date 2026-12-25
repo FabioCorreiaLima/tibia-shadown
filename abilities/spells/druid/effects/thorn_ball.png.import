@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c85m187aejxx5"
-path="res://.godot/imported/orbit_arrow.png-63882eb3dc81c443bba4e942f175238b.ctex"
+uid="uid://bpot6mwk1j50n"
+path="res://.godot/imported/thorn_ball.png-cffbb91628be81c76470da9a8d2a1dd1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://abilities/spells/paladin/effects/orbit_arrow.png"
-dest_files=["res://.godot/imported/orbit_arrow.png-63882eb3dc81c443bba4e942f175238b.ctex"]
+source_file="res://abilities/spells/druid/effects/thorn_ball.png"
+dest_files=["res://.godot/imported/thorn_ball.png-cffbb91628be81c76470da9a8d2a1dd1.ctex"]
 
 [params]
 

@@ -84,6 +84,9 @@ func _check_no_twins() -> void:
 			_check(look.has("pattern") or look.has("projectile") or look.has("strike"), "%s não tem desenho próprio" % attack[0])
 			for key in ["pattern", "projectile", "hit"]:
 				var mine := "%s %s" % [key, look.get(key, "")]
+				# A blast is one drawing as big as the area: what counts is the drawing.
+				if mine == "pattern blast":
+					mine += " " + str(look["piece"])
 				if look.has(key):
 					_check(not seen.has(mine), "%s é igual a %s (%s)" % [attack[0], seen.get(mine), mine])
 				seen[mine] = attack[0]

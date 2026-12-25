@@ -16,3 +16,4 @@ ossos, dragão sombrio e o desenho de doze chefões (gárgula, colosso glacial, 
 cavaleiro do vitral, golem de minério, estátua desperta, matriarca dos espinhos, ancião do bosque, senhor da
 tempestade, titã de fogo e gelo e rei afogado) também: ele os gerou no GPT, assim como o piso, as paredes e os objetos do Templo Submerso e as casas, o chão e os objetos da cidade. O Cavaleiro, o Paladino e os trajes desenhados de
 `entities/player/outfits/` vieram do mesmo jeito.
+Os golpes de magia listados em `tools/sprites/build_painted_spells.py` também: ele os gerou no GPT.

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://can66lfbxnrvl"
-path="res://.godot/imported/soulfire.png-e8899541cbd07a4b21c9cd3f09e4a656.ctex"
+uid="uid://b8sae4fxbbu5p"
+path="res://.godot/imported/guiding_star.png-c055006766b26541de56c75dc0c4caca.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://abilities/spells/sorcerer/effects/soulfire.png"
-dest_files=["res://.godot/imported/soulfire.png-e8899541cbd07a4b21c9cd3f09e4a656.ctex"]
+source_file="res://abilities/spells/paladin/effects/guiding_star.png"
+dest_files=["res://.godot/imported/guiding_star.png-c055006766b26541de56c75dc0c4caca.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bxsc5kcf4016a"
-path="res://.godot/imported/slash_hit.png-183dd7e8ce186dae2ad90e907e52b144.ctex"
+uid="uid://60njoaxi3typ"
+path="res://.godot/imported/storm_burst.png-7b67af357f861a167948a4e664359fa0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://abilities/spells/knight/effects/slash_hit.png"
-dest_files=["res://.godot/imported/slash_hit.png-183dd7e8ce186dae2ad90e907e52b144.ctex"]
+source_file="res://abilities/spells/sorcerer/effects/storm_burst.png"
+dest_files=["res://.godot/imported/storm_burst.png-7b67af357f861a167948a4e664359fa0.ctex"]
 
 [params]
 

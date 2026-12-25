@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bh87aeflhknu2"
-path="res://.godot/imported/wisp.png-ca362c12a4a05083d18f1e61be34987d.ctex"
+uid="uid://bjgfan472hg01"
+path="res://.godot/imported/shadow_vortex.png-602df56e511f5cc9d8e4e5092c434101.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://abilities/spells/sorcerer/effects/wisp.png"
-dest_files=["res://.godot/imported/wisp.png-ca362c12a4a05083d18f1e61be34987d.ctex"]
+source_file="res://abilities/spells/sorcerer/effects/shadow_vortex.png"
+dest_files=["res://.godot/imported/shadow_vortex.png-602df56e511f5cc9d8e4e5092c434101.ctex"]
 
 [params]
 

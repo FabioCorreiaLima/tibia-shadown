@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bsgvxc86tm00d"
-path="res://.godot/imported/holy_burst.png-47ad77328760c57cfc22553790e2df50.ctex"
+uid="uid://b538alfh8ubev"
+path="res://.godot/imported/heavy_arrow.png-bb1bf66c2f7dc812998031f884240323.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://abilities/spells/paladin/effects/holy_burst.png"
-dest_files=["res://.godot/imported/holy_burst.png-47ad77328760c57cfc22553790e2df50.ctex"]
+source_file="res://abilities/spells/paladin/effects/heavy_arrow.png"
+dest_files=["res://.godot/imported/heavy_arrow.png-bb1bf66c2f7dc812998031f884240323.ctex"]
 
 [params]
 

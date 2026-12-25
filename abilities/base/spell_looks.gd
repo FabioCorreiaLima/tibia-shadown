@@ -3,6 +3,7 @@ extends RefCounted
 ## Which pixel-art effect each spell shows (SpellVisuals plays them). Sheets
 ## are one row of square frames, in two places:
 ##   abilities/spells/<class>/effects/<name>.png  tools/sprites/spell_fx/build.py
+##                                             tools/sprites/build_painted_spells.py
 ##   effects/sprites/spells/<name>.png            written "fx/<name>" in a look;
 ##                                                tools/sprites/build_effect_sheets.py
 ## A spell without a line in LOOKS (the bosses') gets its element's look.
@@ -16,6 +17,7 @@ extends RefCounted
 ##   hit:        played where a projectile or a strike lands ("hit_size": bigger)
 ##   strike:     played on the target of a single-target spell
 ##   pattern:    how an area's "piece" moves (see SpellPatterns); instead of ring
+##   under:      a "blast" lies on the ground, under whoever is there
 ##   ring:       small sheet repeated around the caster at the spell's radius
 ##   turn:       ring pieces face along the circle (sword swings)
 ##   center:     played once on the caster's spot
@@ -35,24 +37,24 @@ extends RefCounted
 
 const LOOKS := {
 	# Knight: steel, blood and guard.
-	"exori hur": {"cls": "knight", "projectile": "orbit_blade", "size": 1.7, "spin": true, "hit": "fx/steel_impact"},
-	"exori": {"cls": "knight", "pattern": "sweep", "piece": "orbit_blade", "center": "slash_hit"},
-	"exori amp kor": {"cls": "knight", "strike": "cross_slash", "hit": "slash_hit", "link": "fx/chain_arc"},
-	"exori ico": {"cls": "knight", "projectile": "fx/steel_charged", "size": 1.5, "tail": true, "hit": "cross_slash", "hit_size": 1.5},
-	"exori mas": {"cls": "knight", "pattern": "rays", "piece": "rock", "size": 2.0, "center": "fx/steel_blast", "mark": "stun"},
-	"exori min": {"cls": "knight", "pattern": "burst", "piece": "orbit_blade", "size": 1.3, "center": "slash_hit"},
-	"exeta res": {"cls": "knight", "aura": "taunt"},
+	"exori hur": {"cls": "knight", "projectile": "flying_sword", "hit": "fx/steel_impact"},
+	"exori": {"cls": "knight", "pattern": "blast", "piece": "spin_slash"},
+	"exori amp kor": {"cls": "knight", "strike": "cross_cut", "link": "fx/chain_arc"},
+	"exori ico": {"cls": "knight", "projectile": "fx/steel_charged", "size": 1.5, "tail": true, "hit": "cross_cut"},
+	"exori mas": {"cls": "knight", "pattern": "blast", "piece": "ground_break", "under": true, "mark": "stun"},
+	"exori min": {"cls": "knight", "pattern": "blast", "piece": "blade_storm"},
+	"exeta res": {"cls": "knight", "pattern": "blast", "piece": "war_cry", "under": true},
 	"exura ico": {"cls": "knight", "status": "heal", "plus": "heal_plus"},
 	"exura med ico": {"cls": "knight", "status": "heal", "plus": "heal_plus"},
 	"utamo tempo": {"cls": "knight", "shield": "holy"},
 	"utito tempo": {"cls": "knight", "status": "strength_up"},
 	# Paladin: the archer, holy light.
-	"exori san": {"cls": "paladin", "projectile": "holy_star", "size": 1.8, "tail": true, "hit": "fx/holy_hit"},
+	"exori san": {"cls": "paladin", "projectile": "guiding_star", "hit": "fx/holy_hit"},
 	"exevo mas san": {"cls": "paladin", "pattern": "rain", "piece": "holy_beam"},
-	"exevo tempo mas san": {"cls": "paladin", "pattern": "spiral", "piece": "holy_star", "size": 1.8, "center": "fx/holy_break"},
-	"exori con": {"cls": "paladin", "projectile": "spear", "size": 1.6, "tail": true, "hit": "spear_hit", "hit_size": 1.6},
-	"exori mas san": {"cls": "paladin", "pattern": "cross", "piece": "holy_burst", "size": 1.2, "center": "fx/holy_break"},
-	"exori min paladin": {"cls": "paladin", "pattern": "burst", "piece": "orbit_arrow", "size": 1.3, "center": "spear_hit"},
+	"exevo tempo mas san": {"cls": "paladin", "pattern": "burst", "piece": "guiding_star", "size": 0.8, "center": "holy_blast"},
+	"exori con": {"cls": "paladin", "projectile": "heavy_arrow", "hit": "arrow_break"},
+	"exori mas san": {"cls": "paladin", "pattern": "blast", "piece": "holy_blast"},
+	"exori min paladin": {"cls": "paladin", "pattern": "blast", "piece": "arrow_rain"},
 	"exura san": {"cls": "paladin", "status": "heal", "plus": "heal_plus"},
 	"exura gran san": {"cls": "paladin", "status": "heal", "plus": "heal_plus"},
 	"utori con": {"cls": "paladin", "status": "strength_up"},
@@ -60,10 +62,10 @@ const LOOKS := {
 	# Sorcerer: fire, energy and death.
 	"exori vis": {"cls": "sorcerer", "projectile": "fx/spark_orb", "size": 1.4, "hit": "fx/lightning_strike"},
 	"exevo gran mas flam": {"cls": "sorcerer", "pattern": "blast", "piece": "fx/fire_explosion"},
-	"exevo gran mas vis": {"cls": "sorcerer", "pattern": "rain", "piece": "fx/lightning_strike"},
+	"exevo gran mas vis": {"cls": "sorcerer", "pattern": "rain", "piece": "fx/lightning_strike", "center": "storm_burst"},
 	"exevo vis lux": {"cls": "sorcerer", "pattern": "swell", "piece": "fx/storm_ring"},
 	"exori flam": {"cls": "sorcerer", "projectile": "fx/fireball", "size": 1.6, "tail": true, "hit": "fx/fire_explosion"},
-	"exori mort": {"cls": "sorcerer", "projectile": "wisp", "size": 2.0, "path": "weave", "tail": true, "hit": "soulfire"},
+	"exori mort": {"cls": "sorcerer", "projectile": "dark_skull", "path": "weave", "hit": "soul_burst"},
 	"exura vita": {"cls": "sorcerer", "status": "heal", "plus": "heal_plus"},
 	"utamo vita": {"cls": "sorcerer", "shield": "arcane"},
 	# Druid: ice, earth and nature.
@@ -73,7 +75,7 @@ const LOOKS := {
 	"exevo ulus tera": {"cls": "druid", "pattern": "spiral", "piece": "vine", "size": 1.6, "center": "fx/poison_cloud"},
 	"exevo gran frigo hur": {"cls": "druid", "projectile": "fx/plasma_charged", "hit": "fx/ice_burst"},
 	"exori moe ico": {"cls": "druid", "projectile": "fx/frost_crystal", "size": 1.3, "path": "lob", "hit": "fx/ice_spikes_large", "flash": "fx/plasma_muzzle_flash", "mark": "freeze"},
-	"exori tera": {"cls": "druid", "projectile": "earth_glob", "size": 2.2, "path": "lob", "hit": "fx/acid_puddle"},
+	"exori tera": {"cls": "druid", "projectile": "thorn_ball", "path": "lob", "hit": "fx/nature_hit"},
 	"exura gran mas res": {"cls": "druid", "ring": "heal_plus", "status": "heal"},
 	"exura sio": {"cls": "druid", "status": "heal", "plus": "heal_plus"},
 	"utito dru": {"cls": "druid", "shield": "nature"},
@@ -82,13 +84,13 @@ const LOOKS := {
 
 ## Spells with no line above, by element (SpellData.Element).
 const ELEMENT_LOOKS := {
-	SpellData.Element.PHYSICAL: {"cls": "knight", "projectile": "fx/steel_projectile", "hit": "fx/steel_impact", "strike": "cross_slash", "ring": "rock", "center": "fx/steel_blast", "shield": "holy"},
+	SpellData.Element.PHYSICAL: {"cls": "knight", "projectile": "fx/steel_projectile", "hit": "fx/steel_impact", "strike": "cross_cut", "ring": "rock", "center": "fx/steel_blast", "shield": "holy"},
 	SpellData.Element.FIRE: {"cls": "sorcerer", "projectile": "fx/fireball", "hit": "fx/fire_burst", "strike": "fx/flame_pillar_large", "ring": "fx/flame_pillar", "center": "fx/fire_explosion", "shield": "holy"},
 	SpellData.Element.ENERGY: {"cls": "sorcerer", "projectile": "fx/spark_orb", "hit": "fx/thunder_burst", "strike": "fx/lightning_strike", "ring": "fx/crackle", "center": "fx/storm_ring", "shield": "arcane"},
 	SpellData.Element.ICE: {"cls": "druid", "projectile": "fx/ice_shard", "hit": "fx/ice_shatter", "strike": "fx/ice_spikes_large", "ring": "fx/ice_spikes", "center": "fx/frost_nova", "shield": "frost"},
 	SpellData.Element.EARTH: {"cls": "druid", "projectile": "earth_glob", "hit": "fx/acid_splash", "strike": "fx/acid_puddle", "ring": "fx/acid_splash", "center": "fx/poison_cloud", "shield": "nature"},
 	SpellData.Element.HOLY: {"cls": "paladin", "projectile": "holy_star", "hit": "fx/holy_hit", "strike": "holy_beam", "ring": "holy_star", "center": "fx/holy_break", "shield": "holy"},
-	SpellData.Element.DEATH: {"cls": "sorcerer", "projectile": "fx/arcane_charged", "hit": "fx/void_blast", "strike": "fx/void_collapse", "ring": "fx/void_impact", "center": "fx/rune_ring", "shield": "arcane"},
+	SpellData.Element.DEATH: {"cls": "sorcerer", "projectile": "fx/arcane_charged", "hit": "fx/void_blast", "strike": "fx/void_collapse", "ring": "fx/void_impact", "center": "shadow_vortex", "shield": "arcane"},
 }
 
 ## Small touches every harmful spell of an element gets.

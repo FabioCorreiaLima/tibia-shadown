@@ -12,6 +12,8 @@ const CHEST := Vector2(0, -12)
 ## What an area leaves on the ground: how many, and for how long.
 const GROUND_PIECES := 5
 const GROUND_SECONDS := 1.0
+## Over the floor of the stage and under everyone on it.
+const GROUND_LAYER := -1
 ## A boss this tall gets the usual size.
 const FIGURE_HEIGHT := 48.0
 const WINDUP_SCALE := 1.4
@@ -27,8 +29,8 @@ const WINDUPS := {
 ## under their base, so the base lands on the spot they are played at.
 const GROUNDED := {
 	"flame": 0, "ice_spike": 0, "vine": 0, "rock": 0,
-	"soulfire": 4, "holy_beam": 6, "heal": 8, "guard": 8, "rage": 8,
-	"taunt": 8, "holy_aura": 8, "swift": 8, "mana_shield": 8, "nature_aura": 8,
+	"holy_beam": 6, "arrow_rain": 43, "heal": 8, "guard": 8, "rage": 8,
+	"holy_aura": 8, "swift": 8, "mana_shield": 8, "nature_aura": 8,
 	"fx/flame_pillar": 0, "fx/flame_pillar_large": 0, "fx/ice_spikes": 0, "fx/ice_spikes_large": 0,
 	"fx/acid_splash": 0, "fx/acid_puddle": 0, "fx/lightning_strike": 0,
 	"fx/burning_ground": 0, "fx/frost_crystal": 0,
@@ -110,8 +112,7 @@ static func leave_on_ground(parent: Node, look: Dictionary, center: Vector2, rad
 		var at := center + Vector2.from_angle(angle) * radius * randf_range(0.35, 0.8)
 		var piece := play(parent, look, look["ground"], at, 0.0, 0.2 + 0.05 * i, true)
 		if piece != null:
-			# Under whoever walks over it.
-			piece.z_index = 0
+			piece.z_index = GROUND_LAYER
 			PixelEffect.end_after(piece, 0.2 + 0.05 * i + GROUND_SECONDS)
 
 

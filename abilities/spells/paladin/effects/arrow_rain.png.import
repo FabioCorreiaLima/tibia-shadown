@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://blkyqnrnfr51v"
-path="res://.godot/imported/cross_slash.png-8839c6c668e02e04df7822a034f463d0.ctex"
+uid="uid://4p1fciud2y6m"
+path="res://.godot/imported/arrow_rain.png-0db44e559d765acb3297e8249e1aca9c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://abilities/spells/knight/effects/cross_slash.png"
-dest_files=["res://.godot/imported/cross_slash.png-8839c6c668e02e04df7822a034f463d0.ctex"]
+source_file="res://abilities/spells/paladin/effects/arrow_rain.png"
+dest_files=["res://.godot/imported/arrow_rain.png-0db44e559d765acb3297e8249e1aca9c.ctex"]
 
 [params]
 

@@ -173,27 +173,6 @@ def glob(pal, size=16, n=4):
     return sh
 
 
-def spear(pal, size=24, n=2):
-    """Paladin's holy spear (Exori Con): gold shaft, bright head, glow."""
-    sh = Sheet(size, n)
-    cy = size // 2
-    for f in range(n):
-        for x in range(2, size - 7):
-            sh.px(f, x, cy, pal[2]); sh.px(f, x, cy + 1, pal[3])
-        for k in range(7):
-            half = max(0, 3 - abs(k - 2)) if k < 5 else 0
-            for y in range(cy - half, cy + half + 2):
-                sh.px(f, size - 7 + k, y, pal[0] if y <= cy else pal[1])
-        sh.px(f, size - 1, cy, pal[0]); sh.px(f, size - 1, cy + 1, pal[1])
-        for k in range(4):
-            sh.px(f, 2 + k, cy - 2 + (k % 2) * 5, pal[1])
-        sh.edge(f, pal[4])
-        if f == 1:
-            for x in range(4, size - 8, 3):
-                sh.px(f, x, cy - 1, pal[0])
-    return sh
-
-
 def arrow(size=16):
     """Paladin's arrow, pointing up (the bullet scene turns it)."""
     wood, steel, feather = PAL["wood"], PAL["steel"], [(255, 255, 255), (230, 236, 246), (200, 70, 60), (140, 40, 40), (60, 20, 20)]
@@ -284,24 +263,6 @@ def star(pal, size=16, n=4):
     return sh
 
 
-def wisp(pal, size=16, n=4):
-    """Death wisp: a small skull face in purple smoke."""
-    sh = Sheet(size, n)
-    for f in range(n):
-        cx, cy = size / 2, size / 2 - 1 - f * 0.5
-        for y in range(size):
-            for x in range(size):
-                d = math.hypot(x - cx, (y - cy) * 1.15) / 5
-                tail = y > cy and abs(x - cx - math.sin(y * 0.8 + f) * 1.5) < (size - y) * 0.35
-                if d < 1 or tail:
-                    sh.px(f, x, y, shade(pal, (d * 0.6 if d < 1 else 0.7) + 0.1))
-        for ex in (-2, 1):
-            sh.px(f, cx + ex, cy - 1, pal[4]); sh.px(f, cx + ex + 1, cy - 1, pal[4])
-        sh.px(f, cx, cy + 2, pal[4])
-        sh.edge(f, pal[4])
-    return sh
-
-
 def plus(pal, size=16, n=5):
     """Heal: a plus sign that rises and fades with two sparkles."""
     sh = Sheet(size, n)
@@ -362,43 +323,6 @@ def beam(pal, size=48, n=6):
     return sh
 
 
-def soulfire(pal, size=48, n=6):
-    """Death strike: purple flames lick up around the target, skulls rise."""
-    sh = Sheet(size, n)
-    fl = flame(pal, 16, 4)
-    for f in range(n):
-        h = [0.4, 0.8, 1.0, 1.0, 0.8, 0.4][f]
-        for k, ox in enumerate((-12, -4, 4, 12)):
-            fr = fl.img.crop((((f + k) % 4) * 16, 0, ((f + k) % 4) * 16 + 16, 16))
-            fr = fr.resize((16, max(1, int(16 * h * (1.3 if k in (1, 2) else 1)))), Image.NEAREST)
-            sh.img.alpha_composite(fr, (f * size + int(size / 2 + ox - 8), size - 4 - fr.height))
-        if 2 <= f <= 5:
-            w = wisp(pal, 16, 4)
-            fr = w.img.crop(((f % 4) * 16, 0, (f % 4) * 16 + 16, 16))
-            sh.img.alpha_composite(fr, (f * size + size // 2 - 8, size - 30 - f * 3))
-    return sh
-
-
-def cross_slash(pal, size=48, n=5):
-    """Knight's Exori Ico: two hard slashes crossing on the target."""
-    sh = Sheet(size, n)
-    c = size / 2
-    for f in range(n):
-        for k, (dx, dy) in enumerate(((1, 1), (1, -1))):
-            if f < k:
-                continue
-            ln = [10, 18, 20, 20, 14][f - k] if f - k < 5 else 0
-            fade = f - k >= 3
-            for i in range(-ln, ln + 1):
-                w = 1 if abs(i) > ln * 0.6 else 2
-                for j in range(-w, w + 1):
-                    x, y = c + i * dx * 0.7 + j * 0.7, c + i * dy * 0.7 - j * 0.7 * dx * dy
-                    sh.px(f, x, y, pal[0] if j == 0 else pal[2] if not fade else pal[3])
-        if f in (1, 2):
-            sh.disc(f, c, c, 3 + f, pal[0], 230)
-    return sh
-
-
 # ------------------------------------------------------- around the caster
 def aura(pal, size=48, n=8, kind="ring", seed=2):
     """Short cast flash on the caster: an ellipse on the ground and motes
@@ -445,13 +369,6 @@ def aura(pal, size=48, n=8, kind="ring", seed=2):
                 x0 = c - 12 + ((f * 5 + k * 7) % 12)
                 for i in range(8):
                     sh.px(f, x0 + i, y0 + math.sin(i * 0.8) * 1.2, pal[1 if i < 5 else 2], a)
-        if kind == "taunt":
-            for k in range(3):
-                ex = c - 9 + k * 9
-                top = c - 14 - (f % 2)
-                for i in range(4):
-                    sh.px(f, ex, top + i, pal[1]); sh.px(f, ex + 1, top + i, pal[2])
-                sh.px(f, ex, top + 6, pal[1]); sh.px(f, ex + 1, top + 6, pal[2])
     return sh
 
 
@@ -475,75 +392,23 @@ def swing(pal, size=48, n=4):
     return sh
 
 
-def blade(pal, size=24, n=4):
-    """Knight's spinning sword (the Exori ring), pointing right.
-    A light glint runs from the guard to the tip, then the cycle repeats."""
-    sh = Sheet(size, n)
-    cy = size // 2
-    gold = PAL["holy"]
-    for f in range(n):
-        for x in range(9, size - 2):                      # the blade
-            sh.px(f, x, cy - 1, pal[1]); sh.px(f, x, cy, pal[2])
-        sh.px(f, size - 2, cy - 1, pal[0]); sh.px(f, size - 1, cy - 1, pal[1])
-        for y in range(cy - 4, cy + 4):                   # the guard
-            sh.px(f, 7, y, gold[2]); sh.px(f, 8, y, gold[3])
-        for x in range(2, 7):                             # the grip
-            sh.px(f, x, cy - 1, PAL["wood"][2]); sh.px(f, x, cy, PAL["wood"][3])
-        sh.px(f, 1, cy - 1, gold[1]); sh.px(f, 1, cy, gold[2])
-        g = 10 + f * (size - 13) // max(1, n - 1)         # the glint
-        for k in range(3):
-            sh.px(f, g + k, cy - 1, pal[0])
-        sh.edge(f, pal[4])
-    return sh
-
-
-def orbit_arrow(pal, size=24, n=4):
-    """Paladin's spinning arrow (the Exori Arco ring), pointing right, with a
-    holy glow that pulses at the head."""
-    wood, steel = PAL["wood"], PAL["steel"]
-    feather = [(255, 255, 255), (230, 236, 246), (200, 70, 60)]
-    sh = Sheet(size, n)
-    cy = size // 2
-    for f in range(n):
-        glow = (1, 2, 3, 2)[f % 4]
-        sh.disc(f, size - 5, cy, glow + 1, pal[2], 150)
-        sh.disc(f, size - 5, cy, glow, pal[1], 220)
-        for x in range(4, size - 6):
-            sh.px(f, x, cy, wood[1]); sh.px(f, x, cy + 1, wood[2])
-        for k, w in enumerate((3, 2, 1, 0)):
-            for dy in range(-w, w + 2):
-                sh.px(f, size - 7 + k, cy + dy, steel[1] if dy <= 0 else steel[2])
-        for k in range(4):
-            sh.px(f, 2 + k, cy - 2 - (k % 2), feather[2 if k % 2 else 1])
-            sh.px(f, 2 + k, cy + 3 + (k % 2), feather[2 if k % 2 else 1])
-        sh.edge(f, pal[4])
-    return sh
-
-
 # ----------------------------------------------------------------- output
 def sheets():
     P = PAL
     return {
         "knight": {
-            "cross_slash": cross_slash(P["steel"]),
             "rock": rock(P["wood"]),
-            "slash_hit": burst(P["steel"], 24, 5, seed=5, sparks=6),
             "heal": aura(P["heal"], kind="ring"),
             "heal_plus": plus(P["heal"]),
             "guard": aura(P["steel"], kind="shield"),
             "rage": aura(P["rage"], kind="rage"),
-            "taunt": aura(P["rage"], kind="taunt"),
             "swing": swing(P["steel"]),
-            "orbit_blade": blade(P["steel"]),
         },
         "paladin": {
             "arrow": arrow(),
-            "orbit_arrow": orbit_arrow(P["holy"]),
-            "spear": spear(P["holy"]),
             "spear_hit": burst(P["holy"], 24, 5, seed=6),
             "holy_beam": beam(P["holy"]),
             "holy_star": star(P["holy"]),
-            "holy_burst": burst(P["holy"], 32, 6, seed=8, sparks=10),
             "heal": aura(P["holy"], kind="ring"),
             "heal_plus": plus(P["holy"]),
             "holy_aura": aura(P["holy"], kind="shield"),
@@ -552,8 +417,6 @@ def sheets():
         "sorcerer": {
             "fireball": fireball(P["fire"]),
             "flame": flame(P["fire"]),
-            "soulfire": soulfire(P["death"]),
-            "wisp": wisp(P["death"]),
             "heal": aura(P["heal"], kind="ring"),
             "heal_plus": plus(P["heal"]),
             "mana_shield": aura(P["heal"], kind="shield"),

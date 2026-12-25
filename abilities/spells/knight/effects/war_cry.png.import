@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c01vyrkelrhj"
-path="res://.godot/imported/taunt.png-2c544ae66c6d3535ba15bf8fcfab472d.ctex"
+uid="uid://sqfwh2ig7eap"
+path="res://.godot/imported/war_cry.png-d5f3a0c86dcae4cc630d79653394a53e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://abilities/spells/knight/effects/taunt.png"
-dest_files=["res://.godot/imported/taunt.png-2c544ae66c6d3535ba15bf8fcfab472d.ctex"]
+source_file="res://abilities/spells/knight/effects/war_cry.png"
+dest_files=["res://.godot/imported/war_cry.png-d5f3a0c86dcae4cc630d79653394a53e.ctex"]
 
 [params]
 

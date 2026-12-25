@@ -102,9 +102,13 @@ static func _spiral(parent: Node, look: Dictionary, center: Vector2, radius: flo
 
 ## One explosion as big as the area.
 static func _blast(parent: Node, look: Dictionary, center: Vector2, radius: float) -> void:
-	var piece := _piece(parent, look, center, 0.0)
-	if piece != null:
-		piece.scale = Vector2.ONE * radius * 2.0 / _width(piece)
+	var under: bool = look.get("under", false)
+	var piece := _piece(parent, look, center if under else center + SpellVisuals.CHEST, 0.0)
+	if piece == null:
+		return
+	piece.scale = Vector2.ONE * radius * 2.0 / _width(piece)
+	if under:
+		piece.z_index = SpellVisuals.GROUND_LAYER
 
 
 ## A ring that grows with the wave.

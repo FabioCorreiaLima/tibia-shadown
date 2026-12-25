@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c1jx02vg6wjva"
-path="res://.godot/imported/spear.png-fa409265348480e53c19ccb16b971312.ctex"
+uid="uid://owl21eno0llg"
+path="res://.godot/imported/spin_slash.png-1a0102e587a828ae06a14086385c9b2d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://abilities/spells/paladin/effects/spear.png"
-dest_files=["res://.godot/imported/spear.png-fa409265348480e53c19ccb16b971312.ctex"]
+source_file="res://abilities/spells/knight/effects/spin_slash.png"
+dest_files=["res://.godot/imported/spin_slash.png-1a0102e587a828ae06a14086385c9b2d.ctex"]
 
 [params]
 
