@@ -52,7 +52,7 @@ static func stat_chip(parent: Container, icon_name: String) -> Label:
 	parent.add_child(chip)
 	var row := passive(HBoxContainer.new(), 3)
 	chip.add_child(row)
-	row.add_child(PixelUI.make_pixel_icon(icon_name, Vector2(16, 16)))
+	row.add_child(PixelIcon.new(icon_name, Vector2(16, 16)))
 	var label := outlined_label(13, PixelUI.INK)
 	label.text = "0"
 	row.add_child(label)

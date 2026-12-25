@@ -28,5 +28,5 @@ static func art(vocation: String, key: String) -> Dictionary:
 	var spell: SpellData = load(path) if ResourceLoader.exists(path) else null
 	if spell == null:
 		return art(vocation, ATTACK)
-	return {"title": spell.display_name, "icon": spell.icon, "look": SpellVisuals.look_for(spell),
+	return {"title": spell.display_name, "icon": spell.icon, "look": SpellLooks.of(spell),
 		"sound": CombatSfx.cast_sound(spell), "impact": CombatSfx.impact_sound(spell)}

@@ -1,63 +1,71 @@
 class_name DailyContentApi
-extends RefCounted
+extends ApiPart
 ## What changes each day: creature of the day, timed events and the daily boss.
-## The numbers and signals stay on ApiClient, which keeps the public names
-## and forwards to this file.
 
-var _api: Node
+signal creature_changed(creature: Dictionary)
+signal events_changed(events: Dictionary)
+signal boss_changed(boss: Dictionary)
+
+## {family, name, description, experienceMultiplier}; empty when there is none.
+var creature: Dictionary = {}
+## {active: [...], upcoming: [...]}, each with title, description and when.
+var events: Dictionary = {}
+## {day, bonusGems, stage: {id, title, levelRequired} or null, claimed}, for the active character.
+var boss: Dictionary = {}
 
 
-func _init(api: Node) -> void:
-	_api = api
+func forget() -> void:
+	apply_boss({})
+
 
 
 ## Asks the server for today's creature; needs no login. Keeps the last answer
 ## when the server can't be reached.
-func refresh_daily_creature() -> Dictionary:
+func refresh_creature() -> Dictionary:
 	var result: Dictionary = await _api.request("GET", "/daily-creature", null, false)
-	if result.ok and result.data is Dictionary:
-		set_daily_creature(result.data)
+	if answered(result):
+		apply_creature(result.data)
 	return result
 
 
 ## Stores the server's answer; public so tests can feed it.
-func set_daily_creature(data: Dictionary) -> void:
-	var creature: Variant = data.get("creature")
-	_api.daily_creature = creature if creature is Dictionary else {}
-	_api.daily_creature_changed.emit(_api.daily_creature)
+func apply_creature(data: Dictionary) -> void:
+	var today: Variant = data.get("creature")
+	creature = today if today is Dictionary else {}
+	creature_changed.emit(creature)
 
 
 ## How much more experience a monster of this family leaves today (1 = normal).
-func daily_experience_multiplier(family: String) -> float:
-	if family.is_empty() or _api.daily_creature.is_empty():
+func experience_multiplier(family: String) -> float:
+	if family.is_empty() or creature.is_empty():
 		return 1.0
-	if str(_api.daily_creature.get("family", "")) != family:
+	if str(creature.get("family", "")) != family:
 		return 1.0
-	return maxf(1.0, float(_api.daily_creature.get("experienceMultiplier", 1.0)))
+	return maxf(1.0, float(creature.get("experienceMultiplier", 1.0)))
 
 
 ## Asks the server which timed events run now and which come next; needs no
 ## login. Keeps the last answer when the server can't be reached.
-func refresh_timed_events() -> Dictionary:
+func refresh_events() -> Dictionary:
 	var result: Dictionary = await _api.request("GET", "/events", null, false)
-	if result.ok and result.data is Dictionary:
-		set_timed_events(result.data)
+	if answered(result):
+		apply_events(result.data)
 	return result
 
 
 ## Stores the server's answer; public so tests can feed it.
-func set_timed_events(data: Dictionary) -> void:
-	_api.timed_events = data
-	_api.timed_events_changed.emit(_api.timed_events)
+func apply_events(data: Dictionary) -> void:
+	events = data
+	events_changed.emit(events)
 
 
 ## One line for the town banner: the running event, else the next one.
-func timed_event_text(events: Dictionary) -> String:
-	var active: Array = events.get("active", []) if events.get("active") is Array else []
+static func event_text(events_now: Dictionary) -> String:
+	var active: Array = events_now.get("active", [])
 	if not active.is_empty() and active[0] is Dictionary:
 		var e: Dictionary = active[0]
 		return "%s agora: %s Vale %s." % [str(e.get("title", "")), str(e.get("description", "")), str(e.get("when", ""))]
-	var upcoming: Array = events.get("upcoming", []) if events.get("upcoming") is Array else []
+	var upcoming: Array = events_now.get("upcoming", [])
 	if not upcoming.is_empty() and upcoming[0] is Dictionary:
 		var n: Dictionary = upcoming[0]
 		return "Próximo evento: %s, %s." % [str(n.get("title", "")), str(n.get("when", ""))]
@@ -65,22 +73,22 @@ func timed_event_text(events: Dictionary) -> String:
 
 
 ## Reads which stage boss pays a bonus today for the active character.
-func refresh_daily_boss() -> Dictionary:
+func refresh_boss() -> Dictionary:
 	var result: Dictionary = await _api.player_request("GET", "/daily-boss")
-	if result.ok and result.data is Dictionary:
-		set_daily_boss(result.data)
+	if answered(result):
+		apply_boss(result.data)
 	return result
 
 
 ## Stores the server's answer; public so tests can feed it.
-func set_daily_boss(data: Dictionary) -> void:
-	_api.daily_boss = data.duplicate()
-	_api.daily_boss_changed.emit(_api.daily_boss)
+func apply_boss(data: Dictionary) -> void:
+	boss = data.duplicate()
+	boss_changed.emit(boss)
 
 
 ## The id of today's boss stage, or "" when there is none or it was already paid.
-func daily_boss_stage_id() -> String:
-	var stage: Variant = _api.daily_boss.get("stage")
-	if not stage is Dictionary or bool(_api.daily_boss.get("claimed", false)):
+func boss_stage_id() -> String:
+	var stage: Variant = boss.get("stage")
+	if not stage is Dictionary or bool(boss.get("claimed", false)):
 		return ""
 	return str((stage as Dictionary).get("id", ""))

@@ -83,7 +83,7 @@ func _build_side(fighter: Dictionary, is_own: bool) -> VBoxContainer:
 	side.add_theme_constant_override("separation", 2)
 	var row := HBoxContainer.new()
 	side.add_child(row)
-	row.add_child(Outfits.portrait(fighter["vocation"], ApiClient.outfit_catalog, str(fighter.get("outfit", "")), 40.0))
+	row.add_child(Outfits.portrait(fighter["vocation"], ApiClient.outfits.catalog, str(fighter.get("outfit", "")), 40.0))
 	var title := PixelUI.make_label("%s\nNível %d" % [fighter["name"], fighter["level"]], 16, PixelUI.GOLD if is_own else PixelUI.LIGHT_TEXT, false)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.autowrap_mode = TextServer.AUTOWRAP_OFF

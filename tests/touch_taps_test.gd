@@ -85,7 +85,7 @@ func _check_notices(town: Node) -> void:
 
 
 func _check_list(town: Node) -> void:
-	var shell: Dictionary = town.open_modal("Lista", "", Vector2(400, 500))
+	var shell: Dictionary = town.desk.open_modal("Lista", "", Vector2(400, 500))
 	var scroll := TouchScroll.new()
 	(shell["body"] as Control).add_child(scroll)
 	var presses := [0]
@@ -110,7 +110,7 @@ func _check_list(town: Node) -> void:
 
 func _close_windows(town: Node) -> void:
 	for child in town.get_children():
-		if child is CanvasLayer and (child as CanvasLayer).layer == town.WINDOW_LAYER:
+		if child is CanvasLayer and (child as CanvasLayer).layer == town.desk.WINDOW_LAYER:
 			child.queue_free()
 	await process_frame
 	await process_frame

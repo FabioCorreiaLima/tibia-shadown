@@ -59,7 +59,7 @@ func _build() -> void:
 func show_hearts(left: int) -> void:
 	PixelUI.clear(_hearts)
 	for i in left:
-		_hearts.add_child(PixelUI.make_pixel_icon("heart", HEART_SIZE))
+		_hearts.add_child(PixelIcon.new("heart", HEART_SIZE))
 
 
 func _connect_stage_charge() -> void:

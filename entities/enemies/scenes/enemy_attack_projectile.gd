@@ -25,23 +25,19 @@ func configure(
 	damage: float,
 	element: int,
 	attacker: String,
-	sprite_frames: SpriteFrames,
 	tint: Color,
-	visual_scale: float,
-	hit_radius: float,
-	speed: float,
-	turns: bool = false
+	profile: EnemyAttackProfile
 ) -> void:
 	_direction = direction.normalized()
 	_damage = damage
 	_element = element
 	_attacker = attacker
-	_sprite_frames = sprite_frames
 	_tint = tint
-	_visual_scale = visual_scale
-	_hit_radius = hit_radius
-	_speed = speed
-	_turns = turns
+	_sprite_frames = profile.projectile_frames()
+	_visual_scale = profile.projectile_scale
+	_hit_radius = profile.projectile_hit_radius
+	_speed = profile.projectile_speed
+	_turns = profile.projectile_turns()
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
@@ -70,5 +66,5 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 
 	_spent = true
-	AnimatedEnemy.strike(body, _damage, _element, _attacker)
+	StageEnemy.strike(body, _damage, _element, _attacker)
 	queue_free()

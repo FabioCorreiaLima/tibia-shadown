@@ -204,15 +204,15 @@ func _build_sparks() -> CPUParticles2D:
 func _fill_prize(found: Dictionary, keys_left: int) -> void:
 	var item_id := str(found.get("item", ""))
 	var item: Dictionary = ItemDatabase.get_item(item_id)
-	var rarity := ItemDatabase.rarity_of(ItemDatabase.quality_of(found))
-	var color := ItemDatabase.rarity_color(rarity)
-	_item.texture = ItemDatabase.icon(item_id)
+	var rarity := ItemQuality.rarity(ItemQuality.of(found))
+	var color := ItemQuality.color(rarity)
+	_item.texture = ItemIcons.of(item_id)
 	_glow.self_modulate = color
 	_sparks.color = color.lightened(0.35)
 	_sparks.amount = SPARKS[rarity]
 	_name.text = str(item.get("name", item_id))
 	_name.add_theme_color_override("font_color", color)
-	_details.text = "%s, nível %d" % [ItemDatabase.rarity_name(rarity), int(item.get("level", 1))]
+	_details.text = "%s, nível %d" % [ItemQuality.title(rarity), int(item.get("level", 1))]
 	_gold.text = "+%d" % int(found.get("gold", 0))
 	_dust.text = "+%d" % int(found.get("dust", 0))
 	_again.text = "Abrir outro (%d)" % keys_left if keys_left > 0 else "Sem mais chaves"

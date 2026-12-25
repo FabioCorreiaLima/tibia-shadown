@@ -78,13 +78,13 @@ func _refresh_soon() -> void:
 func _refresh() -> void:
 	_refresh_queued = false
 	var bag: Array = PlayerInventory.bag
-	_subtitle.text = "Espaços: %d / %d   •   Pó: %d" % [bag.size(), PlayerInventory.BAG_SIZE, ApiClient.dust]
+	_subtitle.text = "Espaços: %d / %d   •   Pó: %d" % [bag.size(), PlayerInventory.BAG_SIZE, ApiClient.forge.dust]
 	_bag_label.text = "Bolsa  (%d/%d)" % [bag.size(), PlayerInventory.BAG_SIZE]
 	var selected_index := int(_selection["index"]) if _selection.get("kind") == "bag" else -1
 	for i in _bag_slots.size():
 		var slot := _bag_slots[i]
 		var filled := i < bag.size()
-		slot.set_item(bag[i]["id"] if filled else "", int(bag[i]["qty"]) if filled else 0, "", ItemDatabase.quality_of(bag[i]) if filled else {})
+		slot.set_item(bag[i]["id"] if filled else "", int(bag[i]["qty"]) if filled else 0, "", ItemQuality.of(bag[i]) if filled else {})
 		slot.drag_source = {"kind": "bag", "index": i} if filled else {}
 		slot.selected = i == selected_index
 		slot.show_own_copy()
@@ -101,7 +101,7 @@ func _refresh_detail() -> void:
 			var index := int(_selection["index"])
 			if index < PlayerInventory.bag.size():
 				var entry: Dictionary = PlayerInventory.bag[index]
-				_detail_holder.add_child(ItemCard.detail(entry["id"], int(entry["qty"]), _bag_actions(index), LOCKED_NOTE if PlayerInventory.is_locked(entry) else "", ItemDatabase.quality_of(entry)))
+				_detail_holder.add_child(ItemCard.detail(entry["id"], int(entry["qty"]), _bag_actions(index), LOCKED_NOTE if PlayerInventory.is_locked(entry) else "", ItemQuality.of(entry)))
 				return
 			_selection = {}
 		"equip":

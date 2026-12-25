@@ -41,8 +41,8 @@ func _run() -> void:
 	change_scene_to_file("res://world/town/hub_world.tscn")
 	await _frames(6)
 	var town := current_scene
-	api.set_gold(500)
-	api.roulette = _rules(4)
+	api.wallet.set_gold(500)
+	api.roulette.status = _rules(4)
 	var window: RefCounted = town.windows.roulette
 	window.open_roulette()
 	await _frames(2)
@@ -74,11 +74,11 @@ func _run() -> void:
 	window.open_roulette()
 	await _frames(2)
 	_check(window._wheel.slice_at_pointer() == 2, "opening again keeps the wheel where it stopped")
-	api._roulette_api._receive({"spinsLeft": 0, "gold": 300, "dust": 15})
+	api.roulette._receive({"spinsLeft": 0, "gold": 300, "dust": 15})
 	await _frames(2)
 	window._refresh()
 	await _frames(2)
-	_check(api.gold == 300 and api.dust == 15, "the prize reaches the character")
+	_check(api.wallet.gold == 300 and api.forge.dust == 15, "the prize reaches the character")
 	_check(_spin_button(window).disabled and _texts(window._list).contains("Volte depois"), "no spins left today")
 	if _failures == 0:
 		print("ROULETTE_TEST_PASSED")

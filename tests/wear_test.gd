@@ -30,28 +30,28 @@ func _run() -> void:
 	var weapon := "espada_basica"
 	inv.equipment = {"weapon": weapon}
 	inv.bag = [{"id": weapon, "qty": 1}]
-	api.set_enchantments({"rules": {"uses": 40, "kinds": {"lamina_ardente": {"title": "Lâmina ardente", "slot": "weapon", "damagePercent": 10}}}, "active": []})
-	api.set_wear({"rules": {"repairPerUse": {"common": 1}}, "wear": []})
-	var whole: int = inv.totals()["attack"]
-	_check(whole > 0 and api.uses_left(weapon) == 40 and api.repair_cost(weapon) == 0, "a new weapon has its 40 uses")
-	_check(not api.is_broken("potion_health"), "what never wears never breaks")
+	api.enchantments.apply({"rules": {"uses": 40, "kinds": {"lamina_ardente": {"title": "Lâmina ardente", "slot": "weapon", "damagePercent": 10}}}, "active": []})
+	api.wear.apply({"rules": {"repairPerUse": {"common": 1}}, "wear": []})
+	var whole: int = inv.gear.totals()["attack"]
+	_check(whole > 0 and api.wear.uses_left(weapon) == 40 and api.wear.repair_cost(weapon) == 0, "a new weapon has its 40 uses")
+	_check(not api.wear.is_broken("potion_health"), "what never wears never breaks")
 
 	var gear := {"wear": [{"itemKey": weapon, "usesLeft": 3}], "broken": [], "endedEnchantments": ["lamina_ardente"], "enchantments": []}
-	api.apply_gear(gear)
-	_check(inv.totals()["attack"] == whole and api.repair_cost(weapon) == 37, "still works with 3 uses")
+	api.wear.apply_gear(gear)
+	_check(inv.gear.totals()["attack"] == whole and api.wear.repair_cost(weapon) == 37, "still works with 3 uses")
 	_check("|".join(news.lines(gear)) == "Espada Básica: faltam 3 usos.|O encantamento Lâmina ardente acabou: o espaço está vazio.", "warns, got %s" % [news.lines(gear)])
 	gear = {"wear": [{"itemKey": weapon, "usesLeft": 0}], "broken": [weapon], "endedEnchantments": [], "enchantments": [{"kind": "lamina_ardente", "itemKey": weapon, "usesLeft": 7}]}
-	api.apply_gear(gear)
-	_check(inv.totals()["attack"] == 0, "a broken weapon gives nothing")
-	_check(api.enchantment_uses_left("lamina_ardente") == 7, "its enchantment stays")
+	api.wear.apply_gear(gear)
+	_check(inv.gear.totals()["attack"] == 0, "a broken weapon gives nothing")
+	_check(api.enchantments.uses_left("lamina_ardente") == 7, "its enchantment stays")
 	_check(news.lines(gear).size() == 1, "one line for what broke")
 	_check(inv.equip_from_bag(0) == ErrorText.of("ITEM_BROKEN"), "it can't be put on")
 
 	_check(change_scene_to_file(TOWN) == OK, "town opens")
 	await _frames(6)
 	var town := current_scene
-	api.set_gold(100)
-	api.apply_gear(gear)
+	api.wallet.set_gold(100)
+	api.wear.apply_gear(gear)
 	town.open_npc("smith")
 	await _frames(2)
 	var open: Button = town.find_child("RepairButton", true, false)
@@ -60,10 +60,10 @@ func _run() -> void:
 		open.pressed.emit()
 		await _frames(3)
 		var fix: Button = town.find_child("Repair_%s" % weapon, true, false)
-		_check(fix != null and not fix.disabled and api.repair_cost(weapon) == 40, "the weapon can be repaired for 40 gold")
+		_check(fix != null and not fix.disabled and api.wear.repair_cost(weapon) == 40, "the weapon can be repaired for 40 gold")
 		_check(town.find_child("Repair_all", true, false) == null, "one kind is listed once")
-	api.set_wear({})
-	api.set_enchantments({"active": []})
+	api.wear.apply({})
+	api.enchantments.apply({"active": []})
 	await _frames(2)
 	if _failures.is_empty():
 		print("WEAR_TEST_PASSED")

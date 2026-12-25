@@ -89,15 +89,15 @@ func _add_spells() -> void:
 		var spell: SpellData = _book.spell_named(source) if _book != null else null
 		var icon := spell.icon if spell != null else _weapon_icon()
 		var title := "Ataque da arma" if source == EntityBase.WEAPON else source
-		if spell != null and not spell.display_name.is_empty():
-			title = spell.display_name
+		if spell != null:
+			title = SpellText.title(spell)
 		var details := _add_bar(icon, title, _statistics.dealt[source], whole, SPELL_BAR)
 		if spell != null and spell.has_stars():
 			details.add_child(_make_stars(spell))
 
 
 func _weapon_icon() -> Texture2D:
-	var weapon := ItemDatabase.icon(str(PlayerInventory.equipment.get("weapon", "")))
+	var weapon := ItemIcons.of(str(PlayerInventory.equipment.get("weapon", "")))
 	return weapon if weapon != null else ArtIcons.texture("forge")
 
 

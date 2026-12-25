@@ -34,7 +34,7 @@ static func detail(item_id: String, quantity: int = 1, actions: Array = [], note
 	content.add_child(_detail_header(item_id, quantity, quality))
 	var line := ColorRect.new()
 	line.custom_minimum_size = Vector2(0, 2)
-	line.color = Color(ItemDatabase.rarity_color(ItemDatabase.rarity_of(quality)), 0.6)
+	line.color = Color(ItemQuality.color(ItemQuality.rarity(quality)), 0.6)
 	content.add_child(line)
 	var worn_id := _worn_instead_of(item_id, quality)
 	content.add_child(_stats_grid(item_id, quality, worn_id))
@@ -55,17 +55,17 @@ static func _detail_header(item_id: String, quantity: int, quality: Dictionary) 
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 10)
 	header.add_child(_item_slot(item_id, quantity, 64.0, quality))
-	var rarity := ItemDatabase.rarity_of(quality)
+	var rarity := ItemQuality.rarity(quality)
 	var names := VBoxContainer.new()
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	names.add_theme_constant_override("separation", 2)
 	names.alignment = BoxContainer.ALIGNMENT_CENTER
 	header.add_child(names)
-	names.add_child(PixelUI.make_label(str(ItemDatabase.get_item(item_id).get("name", "?")), 18, ItemDatabase.rarity_color(rarity), false))
+	names.add_child(PixelUI.make_label(str(ItemDatabase.get_item(item_id).get("name", "?")), 18, ItemQuality.color(rarity), false))
 	# Only equipment has rarities; a potion is just a potion.
 	var kind := ItemDatabase.type_name(item_id)
 	names.add_child(PixelUI.make_label(
-		"%s  •  %s" % [ItemDatabase.rarity_name(rarity), kind] if ItemDatabase.is_equipment(item_id) else kind,
+		"%s  •  %s" % [ItemQuality.title(rarity), kind] if ItemDatabase.is_equipment(item_id) else kind,
 		13, PixelUI.MUTED_TEXT, false
 	))
 	return header
@@ -102,7 +102,7 @@ static func _stats_grid(item_id: String, quality: Dictionary, worn_id: String) -
 	if item.has("bonus"):
 		grid.add("Bônus", str(item["bonus"]), GOOD)
 	if ItemDatabase.skill(item_id) > 0:
-		grid.add("Dano", "+%d%% pela habilidade" % roundi(ItemDatabase.skill(item_id) * PlayerInventory.DAMAGE_PER_SKILL * 100.0), GOOD)
+		grid.add("Dano", "+%d%% pela habilidade" % roundi(ItemDatabase.skill(item_id) * GearStats.DAMAGE_PER_SKILL * 100.0), GOOD)
 	if item.has("effect"):
 		grid.add("Efeito", str(item["effect"]), PROTECTION)
 	if item.has("protects"):
@@ -111,11 +111,11 @@ static func _stats_grid(item_id: String, quality: Dictionary, worn_id: String) -
 		grid.add("Encantos", str(int(item["imbuement_slots"])), PixelUI.LIGHT_TEXT)
 	if ItemDatabase.is_equipment(item_id):
 		_add_requirements(grid, item_id)
-	if ApiClient.forge_tier(item_id) > 0:
-		grid.add("Sua forja", "+%d" % ApiClient.forge_tier(item_id), GOOD)
+	if ApiClient.forge.tier_of(item_id) > 0:
+		grid.add("Sua forja", "+%d" % ApiClient.forge.tier_of(item_id), GOOD)
 	if ItemDatabase.max_durability(item_id) > 0:
-		grid.add("Usos", uses_text(item_id), BAD if ApiClient.is_broken(item_id) else PixelUI.LIGHT_TEXT)
-	var enchantments := ApiClient.enchantments_using(item_id)
+		grid.add("Usos", uses_text(item_id), BAD if ApiClient.wear.is_broken(item_id) else PixelUI.LIGHT_TEXT)
+	var enchantments := ApiClient.enchantments.using(item_id)
 	if not enchantments.is_empty():
 		grid.add("Encanta", ", ".join(enchantments), GOOD)
 	if ItemDatabase.dust(item_id) > 0:
@@ -125,8 +125,8 @@ static func _stats_grid(item_id: String, quality: Dictionary, worn_id: String) -
 
 ## "32 de 40", or "0 de 40 (consertar)" once it is out of use.
 static func uses_text(item_id: String) -> String:
-	var text := "%d de %d" % [ApiClient.uses_left(item_id), ItemDatabase.max_durability(item_id)]
-	return text + " (consertar)" if ApiClient.is_broken(item_id) else text
+	var text := "%d de %d" % [ApiClient.wear.uses_left(item_id), ItemDatabase.max_durability(item_id)]
+	return text + " (consertar)" if ApiClient.wear.is_broken(item_id) else text
 
 
 ## Numbers are compared with what is worn in the same slot. What the piece
@@ -138,10 +138,10 @@ static func _add_compared_stats(grid: ItemStats, item_id: String, mine: Dictiona
 	for pair in [["attack", "Ataque"], ["defense", "Defesa"], ["armor", "Armadura"], ["range", "Alcance"]]:
 		if item.has(pair[0]):
 			grid.add(pair[1], str(int(mine[pair[0]])) + _diff_text(mine, worn, pair[0]), _diff_color(mine, worn, pair[0]))
-			var gained := ItemDatabase.quality_bonus(item_id, quality, pair[0])
+			var gained := ItemQuality.bonus(item_id, quality, pair[0])
 			if gained > 0:
-				var rarity := ItemDatabase.rarity_of(quality)
-				grid.add(pair[1], "+%d por ser %s" % [gained, ItemDatabase.rarity_name(rarity).to_lower()], ItemDatabase.rarity_color(rarity))
+				var rarity := ItemQuality.rarity(quality)
+				grid.add(pair[1], "+%d por ser %s" % [gained, ItemQuality.title(rarity).to_lower()], ItemQuality.color(rarity))
 
 
 ## Level and vocation, in red when this character does not meet them.
@@ -187,7 +187,7 @@ static func tile(item_id: String, quantity: int, line: Control, selected: bool, 
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.alignment = BoxContainer.ALIGNMENT_CENTER
 	text.add_theme_constant_override("separation", 2)
-	text.add_child(_one_line(str(ItemDatabase.get_item(item_id).get("name", "?")), 15, ItemDatabase.rarity_color(ItemDatabase.rarity_of(quality))))
+	text.add_child(_one_line(str(ItemDatabase.get_item(item_id).get("name", "?")), 15, ItemQuality.color(ItemQuality.rarity(quality))))
 	text.add_child(line)
 	row.add_child(text)
 	TapCard.let_taps_through(card)

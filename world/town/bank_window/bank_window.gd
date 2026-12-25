@@ -8,12 +8,12 @@ var _typed := ""
 
 
 func open_bank() -> void:
-	ApiClient.set_bank({})
+	ApiClient.bank.apply({})
 	_typed = ""
 	_open_service("Bank", "Banco", "Banqueira Odete guarda o seu ouro",
 		"O ouro guardado rende todo dia, à meia-noite de Brasília. Você pode sacar quando quiser.")
 	var list := _list
-	var answer: Dictionary = await ApiClient.refresh_bank()
+	var answer: Dictionary = await ApiClient.bank.refresh()
 	if list != _list or not is_instance_valid(list):
 		return
 	if not answer.ok:
@@ -27,7 +27,7 @@ func open_bank() -> void:
 
 
 func _fill_list() -> void:
-	var bank: Dictionary = ApiClient.bank
+	var bank: Dictionary = ApiClient.bank.account
 	if bank.is_empty():
 		_show_only(_list, LOADING_TEXT)
 		return
@@ -46,8 +46,8 @@ func _fill_list() -> void:
 	_amount.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
 	PixelUI.style_line_edit(_amount)
 	_list.add_child(_amount)
-	_add_buttons("Depositar", "Deposit", ApiClient.bank_deposit, PlayerInventory.gold(), "Você depositou %d de ouro.")
-	_add_buttons("Sacar", "Withdraw", ApiClient.bank_withdraw, int(bank.get("bank", 0)), "Você sacou %d de ouro.")
+	_add_buttons("Depositar", "Deposit", ApiClient.bank.deposit, PlayerInventory.gold(), "Você depositou %d de ouro.")
+	_add_buttons("Sacar", "Withdraw", ApiClient.bank.withdraw, int(bank.get("bank", 0)), "Você sacou %d de ouro.")
 
 
 ## One button for the amount typed and one for everything there is.

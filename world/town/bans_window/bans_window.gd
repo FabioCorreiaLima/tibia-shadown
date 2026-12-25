@@ -21,7 +21,7 @@ var _list: VBoxContainer
 
 
 func open_bans(character: String = "") -> void:
-	var shell: Dictionary = _hub.open_modal("Banimentos", "Só contas de GM veem esta janela.", Vector2(560, 760))
+	var shell: Dictionary = _hub.desk.open_modal("Banimentos", "Só contas de GM veem esta janela.", Vector2(560, 760))
 	_layer = shell["layer"]
 	var body: VBoxContainer = shell["body"]
 	_days = 7
@@ -72,7 +72,7 @@ func _ban() -> void:
 	var asked := _layer
 	_ban_button.disabled = true
 	var character := _character.text.strip_edges()
-	var result: Dictionary = await ApiClient.ban(character, _days, _reason.text.strip_edges(), _network.button_pressed)
+	var result: Dictionary = await ApiClient.bans.ban(character, _days, _reason.text.strip_edges(), _network.button_pressed)
 	if result.get("ok", false):
 		_hub.notice("%s foi banido do jogo." % character)
 	else:
@@ -89,7 +89,7 @@ func _ban() -> void:
 
 func _lift(user_id: int) -> void:
 	var asked := _layer
-	var result: Dictionary = await ApiClient.lift_ban(user_id)
+	var result: Dictionary = await ApiClient.bans.lift(user_id)
 	if not result.get("ok", false):
 		_hub.toast(str(result.get("error", ErrorText.GENERIC)))
 	if is_instance_valid(asked):
@@ -98,7 +98,7 @@ func _lift(user_id: int) -> void:
 
 func _load() -> void:
 	var asked := _layer
-	var result: Dictionary = await ApiClient.bans()
+	var result: Dictionary = await ApiClient.bans.list_all()
 	if not is_instance_valid(asked):
 		return
 	if result.get("ok", false) and result.get("data") is Dictionary:

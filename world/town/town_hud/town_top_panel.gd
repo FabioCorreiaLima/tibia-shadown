@@ -104,7 +104,7 @@ func set_player_info(player_name: String, vocation_id: String, level: int) -> vo
 
 ## The character in the outfit it wears.
 func show_portrait(vocation_id: String) -> void:
-	Outfits.paint_portrait(_portrait, vocation_id, ApiClient.outfit_catalog, ApiClient.worn_outfit)
+	Outfits.paint_portrait(_portrait, vocation_id, ApiClient.outfits.catalog, ApiClient.outfits.worn)
 
 
 func set_gold(gold: int) -> void:
@@ -113,7 +113,7 @@ func set_gold(gold: int) -> void:
 
 func show_net_status(text: String) -> void:
 	if NetworkManager.is_online():
-		_status.text = "Online  ·  %d na cidade" % NetworkManager.player_count()
+		_status.text = "Online  ·  %d na cidade" % NetworkManager.room.count()
 	else:
 		_status.text = text
 
@@ -132,7 +132,7 @@ func on_daily_creature(creature: Dictionary) -> void:
 
 
 func on_timed_events(events: Dictionary) -> void:
-	var text := ApiClient.timed_event_text(events)
+	var text := DailyContentApi.event_text(events)
 	_event.text = text
 	_event.visible = not text.is_empty()
 

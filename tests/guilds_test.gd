@@ -28,7 +28,7 @@ func _run() -> void:
 	await _frames(6)
 	var town := current_scene
 	# Guilds open with the level.
-	root.get_node("SaveManager").set_class_stat(root.get_node("PlayerInventory").vocation_id(), "level", root.get_node("ApiClient").unlock_level("guild"))
+	root.get_node("SaveManager").set_class_stat(root.get_node("PlayerInventory").vocation_id(), "level", root.get_node("ApiClient").unlocks.level_for("guild"))
 	town.windows.guild.open_guild()
 	await _frames(3)
 	var rules := {"createCost": 20, "maxMembers": 30, "nameMin": 3, "nameMax": 20, "descriptionMax": 200}

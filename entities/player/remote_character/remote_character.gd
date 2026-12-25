@@ -25,7 +25,7 @@ func _init(state: Dictionary) -> void:
 
 
 func wear(outfit: String) -> void:
-	Outfits.dress(sprite, sprite, _vocation, ApiClient.outfit_catalog, outfit)
+	Outfits.dress(sprite, sprite, _vocation, ApiClient.outfits.catalog, outfit)
 
 
 ## Called every frame with the latest place and animation ("walkright").

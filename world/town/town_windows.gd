@@ -10,6 +10,7 @@ var bans: BansWindow
 var bestiary: BestiaryWindow
 var chat: ChatWindow
 var chests: ChestsWindow
+var duel_invites: DuelInvites
 var duels: DuelsWindow
 var enchantments: EnchantmentsWindow
 var forge: ForgeWindow
@@ -25,13 +26,14 @@ var roulette: RouletteWindow
 var stage_info: StageInfoWindow
 
 
-func _init(hub: Node) -> void:
+func _init(hub: HubWorld) -> void:
 	npc = NpcWindow.new(hub)
 	bank = BankWindow.new(hub)
 	bans = BansWindow.new(hub)
 	bestiary = BestiaryWindow.new(hub)
 	chat = ChatWindow.new(hub)
 	chests = ChestsWindow.new(hub)
+	duel_invites = DuelInvites.new(hub)
 	duels = DuelsWindow.new(hub)
 	enchantments = EnchantmentsWindow.new(hub)
 	forge = ForgeWindow.new(hub)

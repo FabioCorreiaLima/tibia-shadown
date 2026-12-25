@@ -28,8 +28,8 @@ func _frames(n: int) -> void:
 func _run() -> void:
 	await process_frame
 	var api: Node = root.get_node("ApiClient")
-	api.gems = 7
-	api.set_daily_creature({"day": "2026-12-21", "creature": {"name": "Lobo", "family": "wolf", "experienceMultiplier": 2}})
+	api.wallet.gems = 7
+	api.daily.apply_creature({"day": "2026-12-21", "creature": {"name": "Lobo", "family": "wolf", "experienceMultiplier": 2}})
 	_check(change_scene_to_file(TOWN) == OK, "town opens")
 	await _frames(6)
 	var town := current_scene
@@ -81,15 +81,15 @@ func _check_timers(town: Node) -> void:
 
 func _check_remote_players(town: Node) -> void:
 	var net: Node = root.get_node("NetworkManager")
-	net.remote_players[88] = {"pos": Vector2(300, 300), "name": "Bia", "vocation": "druid", "anim": ""}
-	net.players_changed.emit()
+	net.room.players[88] = {"pos": Vector2(300, 300), "name": "Bia", "vocation": "druid", "anim": ""}
+	net.room.players_changed.emit()
 	await _frames(1)
 	var avatar := town.find_child("Remote_88", true, false)
 	_check(avatar != null, "another player shows up")
 	if avatar != null:
 		_check((avatar.get_parent() as CanvasItem).y_sort_enabled, "other players are sorted by height on screen")
-	net.remote_players.erase(88)
-	net.players_changed.emit()
+	net.room.players.erase(88)
+	net.room.players_changed.emit()
 	await _frames(2)
 	_check(town.find_child("Remote_88", true, false) == null, "a player who left goes away")
 

@@ -1,34 +1,17 @@
 # Arquitetura do projeto
 
-## 1. Diagnóstico e estratégia de migração
+## 1. Ideia geral
 
-Antes desta refatoração, o jogador era uma `CharacterBody2D` com movimento,
-animações, seleção de classe e dano ligados diretamente a
-`entities/player/scenes/player.gd` e a componentes de cena (`HealthComponent`,
-`VelocityComponent` e `DashComponent`). Os atributos vinham de `PlayerClass`,
-mas ataques e efeitos ficavam nos controladores de habilidade e nas cenas de
-efeito.
+O jogo tem duas partes: o projeto Godot, que mostra tudo e lê o que o jogador faz, e
+`tibia-back-end/`, que decide o que vale (nível, ouro, itens, posições, prêmios) e guarda no banco.
 
-Os inimigos também tinham dois caminhos distintos: cenas próprias para mobs
-antigos e `AnimatedEnemy`, que monta as animações e escolhe ataques por família.
-`EnemyManager` lia variantes de `entities/enemies/data/enemy_roster.json`; os
-registros marcados como boss ainda eram tratados por esse mesmo script, sem uma
-classe ou dados específicos de boss. Os mapas já usavam `EnemyStageProfile`
-para selecionar IDs desse roster.
+Toda criatura herda de `EntityBase` e é feita de componentes pequenos (vida, mana, atributos,
+movimento, animação, ataque). O jogador é `PlayerBase` → `Player`; os monstros, `EnemyBase` →
+`StageEnemy`; os chefões, `EnemyBase` → `BossBase`. Vocações, magias, fases e chefões são dados
+(`Resource` ou JSON), separados do código.
 
-A nova arquitetura foi adicionada primeiro em `src/` e `data/`; em 15/12/2026
-tudo foi reorganizado por tipo (veja o mapa de pastas abaixo). `Player` agora deriva de
-`PlayerBase`, e `AnimatedEnemy` de `EnemyBase`; a lógica antiga e seus
-componentes continuam ativos para preservar o jogo. O seletor disponibiliza
-Knight, Paladin, Sorcerer e Druid com recursos `VocationData`. O `EnemyManager`
-também pode usar uma lista opcional de `EnemyData` e um `BossData`; com os novos
-campos vazios, continua usando o fluxo anterior.
-
-As magias listadas estão configuradas como dados e usam o efeito genérico
-procedural. Dano, mana, cooldown, área e duração são valores iniciais para
-ajuste no Inspector, não uma afirmação de balanceamento oficial do Tibia.
-Knight e Paladin reutilizam a arte animada de Soldier disponível; Druid reutiliza
-as animações direcionais do Mage. Não foram criados sprites novos nesta etapa.
+As regras do jogo ficam em arquivos só de regras, sem tela nem rede: `GearStats` e `ItemQuality`
+no jogo; `*-rules.ts`, `loot-odds.ts`, `run-experience.ts` e `fighter-stats.ts` no servidor.
 
 ## 2. Mapa de pastas
 
@@ -38,11 +21,11 @@ as cenas, scripts, dados, sprites e animações do mesmo assunto.
 | Pasta | O que tem |
 |---|---|
 | `entities/player/` | Tudo do jogador: `base/` (PlayerBase, VocationData), `scenes/` (cena do jogo e controles), `stats/`, `vocations/` (um `.tres` por vocação), `classes/` (tela de seleção), `animations/` (SpriteFrames por vocação) e `sprites/`. |
-| `entities/enemies/` | Monstros comuns: `base/` (EnemyBase, EnemyData), `scenes/` (inimigos antigos e projéteis), `data/` (EnemyData e `enemy_roster.json`), `animations/` e `sprites/`. |
+| `entities/enemies/` | Monstros comuns: `base/` (EnemyBase, StageEnemy), `scenes/` (um script por jeito de monstro e os projéteis), `components/` (perfil de ataque e tamanho), `data/enemy_roster.json` (a lista de monstros), `animations/` e `sprites/`. |
 | `entities/bosses/` | Chefões: `base/` (BossBase, BossData, BossPhaseData), `data/` (um `BossData` por chefão), `data/phases/` (fases), `animations/`, `sprites/`, `portraits/` e `boss_registry.gd`. |
 | `entities/npcs/` | Moradores da cidade: `animations/` (SpriteFrames e folhas) e `portraits/` (rosto do diálogo). Quem são e onde ficam está em `world/town/data/hub_layout.json`. |
-| `items/` | `item_database.gd`, `data/items.json` e as figuras separadas em `weapons/`, `equipment/` e `consumables/`; `pickups/` tem o frasco de experiência. |
-| `abilities/` | `base/` (SpellData, SpellCasterComponent, SpellEffect), `spells/` (magias das vocações, `enemies/` e `bosses/`), `scenes/` (efeitos em cena), `talents/`, `upgrades/`, `icons/` e `projectiles/`. |
+| `items/` | `item_database.gd` (os itens), `item_icons.gd` (as figuras, paradas ou animadas), `item_quality.gd` (raridade de cada peça), `gear_stats.gd` (o que o equipamento vestido dá), `data/items.json` e as figuras separadas em `weapons/`, `equipment/` e `consumables/`; `pickups/` tem o frasco de experiência. |
+| `abilities/` | `base/` (`SpellData`; `StageSpellBook`, as magias da caçada; `SpellGrowth`, o que cada estrela dá; `SpellText`, os textos; `SpellEffect`, a magia lançada; `SpellLooks` e `SpellVisuals`, a aparência), `spells/` (magias das vocações, `enemies/` e `bosses/`), `scenes/` (efeitos em cena), `talents/`, `upgrades/`, `icons/` e `projectiles/`. |
 | `world/` | `town/` (cidade online, mapa e dados), `arena/` (cena principal de caçada), `duel_arena/` (luta ao vivo entre dois jogadores), `raid_arena/` (o chefe da invasão), `stages/` (uma cena por fase, `stage_registry.gd` e `profiles/`), `objects/` (lojas, portas, baú) e `tiles/`. |
 | `ui/` | `scenes/` e `scripts/` das telas, `art/` (molduras, botões, fontes e imagens) e `theme/`. |
 | `effects/` | `sprites/`, `scenes/` e `shaders/` de efeitos visuais. |
@@ -171,18 +154,22 @@ provocação (`exeta res`) usam os mesmos dados/componente.
 `EnemyBase` aplica o Resource, procura um alvo do grupo configurado, persegue
 dentro do alcance de aggro e tenta conjurar ataques dentro do alcance de ataque.
 Em morte, emite `enemy_defeated` com a recompensa de experiência e instancia o
-loot opcional. Para manter compatibilidade, quando o `EnemyBase` é herdado pelo
-`AnimatedEnemy` sem `EnemyData`, o dano é encaminhado ao `HealthComponent`
-legado.
+loot opcional.
 
-Os monstros importados (`AnimatedEnemy`) tiram as regras de ataque de
+`StageEnemy` é a base dos monstros comuns das fases: a vida (com o nível de perigo), andar até
+o jogador e ficar em pé no tamanho certo. Dela vêm três jeitos de monstro:
+
+- `AnimatedEnemy`: todos os de `enemy_roster.json`, com quatro direções e ataque próprio;
+- `StripEnemy`: orc, demônio e monstro de sangue, que batem de perto e têm uma tira de figuras por movimento;
+- `WalkingEnemy`: morcego, mago e o monstro básico, que machucam ao encostar.
+
+Os monstros da lista (`AnimatedEnemy`) tiram as regras de ataque de
 `EnemyAttackProfile` (`entities/enemies/components/enemy_attack_profile.gd`),
 um perfil por família (`bushmage`, `skeleton`, `bossenemy`...): alcance,
 intervalo, golpe/cipó/projétil conforme a distância, quadro da animação em que
 o golpe acontece, animação de ataque, tiros extras, aparência e velocidade do
 projétil, classe de tamanho e velocidade ao andar. O `AnimatedEnemy` fica só com o ciclo do monstro:
-escolher o alvo (`_target`), andar e virar (`_face_movement`), decidir atacar
-(`wants_to_attack`) e tocar a animação. Para mudar como uma família ataca,
+andar e virar, decidir atacar (`wants_to_attack`), acertar o golpe no quadro certo e tocar a animação. Para mudar como uma família ataca,
 altere só o perfil; `tests/enemy_attack_profile_test.gd` guarda os números de
 cada família.
 
@@ -217,7 +204,7 @@ Cada vocação tem a sua pasta em `abilities/spells/<classe>/` (`knight`,
 `effects/sprites/spells/` guarda as folhas usadas por várias magias (tiros,
 explosões, escudos e auras). No código, o nome começa com `fx/`.
 
-`abilities/base/spell_visuals.gd` diz qual efeito cada magia usa (projétil,
+`abilities/base/spell_looks.gd` diz qual efeito cada magia usa (projétil,
 impacto, anel, movimento, aura, `shield` e `status`, que ficam no personagem enquanto a magia
 dura). O movimento (`"pattern"`) de uma magia de área fica em `abilities/base/spell_patterns.gd`
 (varrer, abrir, cair do céu, raios, cruz, espiral, explosão, crescer): duas magias da mesma
@@ -321,15 +308,17 @@ dash só aparece na cidade.
 
 ### Novo mob
 
-1. Duplique `enemies/data/mobs/skeleton.tres` e salve em
-   `enemies/data/mobs/`.
-2. No Inspector, altere `enemy_id`, `display_name`, `sprite_frames`, vida,
-   velocidade, alcance, defesa, recompensa e lista `spells`.
-3. Na cena principal, selecione `EnemyManager` e adicione o novo Resource a
-   `data_enemy_roster`. `data_enemy_scene` já aponta para
-   `entities/enemies/base/enemy_base.tscn`.
-4. Execute o jogo. Se `data_enemy_roster` estiver vazio, o spawn legado
-   continua sendo usado.
+1. Faça os desenhos e o `SpriteFrames` dele em `entities/enemies/animations/<família>.tres`
+   (`tools/sprites/build_puppet_mobs.py` ou `build_mob_sheets.py`).
+2. Acrescente uma entrada em `entities/enemies/data/enemy_roster.json`: `id`, `name`, `family`
+   (a animação e o perfil de ataque), `nature` (o que resiste e o que o fere, em `EnemyNature`),
+   vida, dano, experiência e `weight` (quanto mais, mais aparece).
+3. Se ele não ataca como os outros, dê à família um perfil em
+   `entities/enemies/components/enemy_attack_profile.gd`.
+4. Ponha o `id` em `enemy_profile_ids` da fase, em `world/stages/profiles/<fase>.tres`.
+   `StageBalance` ajusta a vida e o dano ao nível da fase.
+5. No servidor, uma migração com o monstro e a lista do que ele solta (veja "Itens que caem nas fases").
+6. Rode `tools/docs/build_catalog.gd` e os testes `elements`, `enemy_figure` e `stage_balance`.
 
 ### Novo boss
 
@@ -445,6 +434,7 @@ Botões, textos, painéis, abas e busca saem de `ui/scripts/pixel_ui.gd`, e os �
 
 | Peça | Para quê |
 |---|---|
+| `MenuBackground` | A pintura das ruínas atrás dos menus. |
 | `ModalShell` | Janela inteira pronta: fundo, moldura, título, corpo e Voltar, dentro da área segura do celular. |
 | `ModalBackdrop` | Fundo escuro; Esc ou Voltar do Android fecha só a janela de cima. |
 | `ItemFilter` | A busca e as listas de tipo e classe das lojas, do catálogo e do mercado: `accepts(id)` e o sinal `changed`. |
@@ -561,11 +551,11 @@ nunca mudam: com outros, o Android trata como outro aplicativo e não atualiza.
 - **Experiência:** `ExperienceBar` (`ui/scripts/experience_bar.gd`), no topo da cidade e no perfil.
 - **Cidade:** `world/town/hub_world.tscn` abre depois da escolha do personagem. Tem Mercador, Ferreira, Maga (lojas com estoques diferentes), Banqueira, Mestra de missões (recompensa diária) e um portal. O mapa, as casas e os moradores são gerados por `python3 tools/world/build_hub_map.py <pasta com os desenhos>` (`world/town/data/hub_layout.json`).
   - **Mudar a cidade:** casas e objetos ficam em `PLACES`, caminhos em `ROADS`, moradores em `SPOTS` e `TOWNSPEOPLE`, no próprio script. Depois rode `npm run sync:town` em `tibia-back-end/`, porque o servidor confere as mesmas paredes. Casas e objetos são cenas `world/prefabs/props/town_*`; o arco do portal fica em `town_portal/portal_gate.gd`.
-  - `hub_world.gd` só monta a cidade, liga os sinais e repassa pedidos. Cada parte tem a própria pasta em `world/town/`: `town_map/` (chão, paredes e camadas), `town_npcs/` (moradores), `town_portal/` (portal), `idle_training/` (treino e caça offline), `town_hud/` (painel e outros jogadores), `npc_window/` (conversa) e uma `<nome>_window/` por janela.
-  - **Janelas:** toda janela herda de `TownWindow` (`town_window.gd`) e tem uma linha em `TownWindows` (`town_windows.gd`). Abra com `windows`, por exemplo `town.windows.market.open_market("sell")`; de dentro de uma janela, `_hub.windows.guild.open_guild()`. Quem abre a partir da conversa fecha a conversa antes (`_close_then` em `npc_window.gd`).
+  - `hub_world.gd` só monta a cidade e mostra os avisos (`notice()`, `toast()`). O trabalho é de quatro peças: `desk` (`TownDesk`, abre janelas e segura o jogador), `talk` (`TownTalk`, quem está perto e o botão de conversar), `trips` (`TownTrips`, tudo que sai da cidade) e `news` (`TownNews`, o que o servidor avisa). As outras partes têm a própria pasta em `world/town/`: `town_map/` (chão, paredes e camadas), `town_npcs/` (moradores), `town_portal/` (portal), `idle_training/` (treino e caça offline), `town_hud/` (painel e outros jogadores), `npc_window/` (conversa) e uma `<nome>_window/` por janela.
+  - **Janelas:** toda janela herda de `TownWindow` (`town_window.gd`) e tem uma linha em `TownWindows` (`town_windows.gd`). Abra com `windows`, por exemplo `town.windows.market.open_market("sell")`; de dentro de uma janela, `_hub.windows.guild.open_guild()`. O fundo e a moldura vêm de `_hub.desk.open_modal()`. Quem abre a partir da conversa fecha a conversa antes (`_close_then` em `npc_window.gd`).
   - `town_sprites.gd` tem a sombra, o nome sobre a cabeça e a cor de cada vocação, usados pelo jogador, pelos moradores e pelos outros jogadores.
   - O `TownHud` não consulta a cidade: emite sinais (`talk_pressed`, `idle_pressed`...) e recebe o que mostrar.
-- **Ir para uma fase:** o Guarda Rui abre a janela das fases (`portal_window/`); a escolha chama `choose_stage()` da cidade, que abre o portal (`TownPortal.open()`). O jogador sobe os degraus, some no redemoinho e só então o servidor recebe `enter_stage`. Se ele recusar, `turn_back()` devolve o jogador. O portal dorme enquanto nenhuma fase foi escolhida.
+- **Ir para uma fase:** o Guarda Rui abre a janela das fases (`portal_window/`); a escolha chama `trips.choose_stage()`, que abre o portal (`TownPortal.open()`). O jogador sobe os degraus, some no redemoinho e só então o servidor recebe `enter_stage`. Se ele recusar, `turn_back()` devolve o jogador. O portal dorme enquanto nenhuma fase foi escolhida.
 - **Treino e caça offline:** o jogador começa o treino no campo de treino, ou escolhe "Caçar offline" com o Guarda Rui e entra no portal. O personagem some da cidade para todos (`GameWorld.setAway` no servidor, `_show_away()` na cidade), e só o dono vê o `AwayPanel` com o tempo e os ganhos. Conta com o jogo fechado. Um personagem tem uma sessão por vez (`home_idle_training`), então nunca treina e caça junto, nem entra em fase. Ganhos por hora, limites (treino 12 horas, caça 8), mínimo de 10 minutos e a melhor raridade por nível da fase ficam em `IDLE_TRAINING_RULES` (`tibia-back-end/src/modules/idle-training/`). A caça offline paga experiência e ouro conforme o nível da fase e itens dos monstros dela, gasta um uso do equipamento e não conta para ranking, chefe nem tarefas. Teste: `tests/idle_training_test.gd`.
 - **Fases do portal:** `world/stages/stage_registry.gd`. Uma fase com `scene` vazio aparece como "Em breve"; basta preencher o caminho da cena quando ela existir.
 - **Online:** `NetworkManager` (autoload) conecta por WebSocket ao servidor do jogo (`tibia-back-end`, rota `/ws`) com o token do login. Todos jogam no mesmo mundo pela internet: o servidor guarda as posições, confere cada passo contra a velocidade, repassa o chat e mede o tempo das fases. Com conta e personagem, a cidade conecta sozinha; não existe modo solo: sem conexão a cidade mostra "Desconectado", tenta reconectar sozinha e não deixa entrar em fase. Se a conexão cair no meio de uma fase, o resultado vai pela API HTTP. Ouro, mochila e prêmios só vêm do servidor. Teste: `tests/online_only_test.gd`. Teste: `tests/network_test.gd` (dois jogos ao mesmo tempo, `-- a` e `-- b`, com o servidor de teste rodando).
@@ -591,7 +581,14 @@ banco PostgreSQL do site. Ela segue o padrão de repositório: rotas chamam
 serviços, serviços chamam interfaces de repositório, e só os repositórios
 falam SQL. Detalhes, rotas e proteção dos dados estão em `tibia-back-end/README.md`.
 
-No Godot, o autoload `ApiClient` (`autoload/api_client.gd`) faz as chamadas:
+No Godot, o autoload `ApiClient` (`autoload/api_client.gd`) cuida do endereço, da sessão e do
+personagem ativo. Cada assunto do servidor tem o seu arquivo em `autoload/api/` (classe
+`ApiPart`), com as chamadas e a última resposta: `ApiClient.forge.upgrade("faca")`,
+`ApiClient.wallet.gold`. Assunto novo = arquivo novo ali e uma linha em `ApiClient`; se guarda algo
+do personagem, entra também em `_of_character` e se limpa em `forget()`. O autoload
+`NetworkManager` é igual para o mundo online: ele tem a conexão, e cada parte de
+`autoload/network/` (`NetPart`) tem as suas mensagens em `handlers()`:
+`NetworkManager.chat.send("oi")`. As chamadas principais:
 
 - a tela de login usa `/auth/login` e o botão "Criar conta" usa `/auth/register`;
 - ao escolher a vocação, o jogo busca ou cria o personagem da conta e carrega o
@@ -637,7 +634,8 @@ O servidor manda em tudo; o jogo só diz para onde anda e o que usa, e mostra a 
 |---|---|
 | `tibia-back-end/src/realtime/arena-rules.ts` | Todos os números: mapa, tempo, velocidade e as magias de cada vocação. Para equilibrar, mude só aqui: o jogo recebe tudo ao abrir a luta. |
 | `arena-match.ts` | Uma luta: passos, tiros, dano, cura e fim. Não conhece a rede. |
-| `arena-hall.ts` | A fila, as lutas abertas e a volta para a cidade. |
+| `arena-queue.ts` | A fila de quem procura adversário e quem luta com quem. |
+| `arena-hall.ts` | As lutas abertas e a volta para a cidade. |
 | `movement.ts` | A conferência de cada passo, a mesma da cidade. |
 | `world/duel_arena/duel_arena.gd` | A cena: junta o jogador, o adversário, os efeitos e a tela. |
 | `world/duel_arena/arena_spells.gd` | Ícone, efeito e som de cada magia, tirados de `abilities/spells/`. |
@@ -689,7 +687,7 @@ abre a Cripta e o Pântano no servidor.
 ### Itens que caem nas fases
 
 O servidor sorteia os itens ao entrar na fase, pelo nível **da fase** e não do
-jogador (`LOOT_RULES` em `loot.service.ts`), com os itens que estão no
+jogador (`LOOT_RULES` em `loot-odds.ts`), com os itens que estão no
 banco. Monstros comuns soltam itens durante a caçada e o chefão solta os dele ao
 morrer. Cada monstro e chefe tem a sua
 lista em `home_monsterloot` (migração 030), e o nível da fase decide quais itens dela
@@ -701,7 +699,7 @@ conforme as mortes contadas e se o chefão caiu.
 Cada arma ou armadura que cai tem a raridade sorteada à parte; chefões e perigo dão mais sorte.
 O perigo da fase também aumenta a chance dos itens mais raros da lista, e lendários podem cair
 dos chefões a partir da fase 50 e dos monstros a partir da fase 100 (`LOOT_RULES`, em
-`loot.service.ts`). A janela de informações mostra as chances no perigo normal.
+`loot-odds.ts`). A janela de informações mostra as chances no perigo normal.
 
 ### Equilíbrio das caçadas e dos duelos
 
@@ -750,7 +748,7 @@ volta à cidade e pode entrar de novo enquanto o chefe estiver de pé.
 
 | Onde | O que faz |
 |---|---|
-| `tibia-back-end/src/realtime/world-raid.ts` | A invasão: horário, monstros da praça, danos e prêmios (`RAID_RULES`). |
+| `tibia-back-end/src/realtime/world-raid.ts` | A invasão: horário, monstros da praça e danos. Os números, os lugares e os prêmios ficam em `raid-rules.ts` (`RAID_RULES`). |
 | `tibia-back-end/src/realtime/raid-arena.ts` | O chefe: mapa, vida (cresce com cada um que entra) e passos (`RAID_ARENA_RULES`). |
 | `tibia-back-end/src/realtime/raid-hall.ts` | Liga os dois aos jogadores: portal, entrada, saída, avisos e pagamento. |
 | `world/raid_arena/raid_arena.gd` | A cena. O chefe é o `RaidBoss` de `world/town/raid_boss/`, com o desenho, as fases e os ataques dele. |

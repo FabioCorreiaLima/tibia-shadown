@@ -50,19 +50,10 @@ func _run() -> void:
 		_check(player_class != null, "Could not load player class: %s" % class_id)
 		if player_class != null:
 			_check(player_class.vocation_data != null, "%s has no VocationData." % class_id)
-			if not player_class.sprite_frames_path.is_empty():
-				var frames := load(player_class.sprite_frames_path) as SpriteFrames
-				_check(frames != null, "%s has invalid SpriteFrames." % class_id)
-				if frames != null:
-					var has_attack := false
-					for animation_name in frames.get_animation_names():
-						has_attack = has_attack or str(animation_name).begins_with("attack")
-					_check(has_attack, "%s has no attack animation." % class_id)
-			else:
-				_check(
-					ResourceLoader.exists(player_class.attack_texture_path),
-					"%s has no valid attack texture." % class_id
-				)
+			var has_attack := false
+			for animation_name in player_class.vocation_data.sprite_frames.get_animation_names():
+				has_attack = has_attack or str(animation_name).begins_with("attack")
+			_check(has_attack, "%s has no attack animation." % class_id)
 
 	var loaded_vocations: Dictionary = {}
 	for vocation_id in VOCATION_PATHS:
@@ -91,7 +82,10 @@ func _run() -> void:
 		_finish()
 		return
 	player.vocation_data = loaded_vocations.get("knight") as VocationData
-	enemy.enemy_data = load("res://entities/enemies/data/skeleton.tres") as EnemyData
+	var skeleton := EnemyData.new()
+	skeleton.enemy_id = "skeleton"
+	skeleton.max_health = 500.0
+	enemy.enemy_data = skeleton
 	add_child(player)
 	add_child(enemy)
 	enemy.global_position = Vector2(16.0, 0.0)

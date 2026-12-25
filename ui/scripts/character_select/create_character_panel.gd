@@ -65,7 +65,7 @@ func submit() -> void:
 		return
 	_confirm.disabled = true
 	_cancel.disabled = true
-	var result: Dictionary = await ApiClient.create_player(form.character_name(), form.selected_class, form.server_id())
+	var result: Dictionary = await ApiClient.account.create_player(form.character_name(), form.selected_class, form.server_id())
 	_confirm.disabled = false
 	_cancel.disabled = false
 	if not result.get("ok", false):

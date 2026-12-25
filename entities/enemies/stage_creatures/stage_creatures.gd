@@ -49,7 +49,7 @@ static func roster_of(profile: EnemyStageProfile) -> Array[Dictionary]:
 
 ## The id of a monster in the stage; empty for a boss or anything else.
 static func id_of(enemy: Node) -> String:
-	if enemy is AnimatedEnemy and not (enemy as AnimatedEnemy).roster_id.is_empty():
+	if enemy is AnimatedEnemy:
 		return (enemy as AnimatedEnemy).roster_id
 	for entry in CLASSIC:
 		if entry["scene"] == enemy.scene_file_path:
@@ -57,13 +57,19 @@ static func id_of(enemy: Node) -> String:
 	return ""
 
 
-## What the player calls a monster of the stage; bosses have theirs in their data.
-static func name_of(enemy: AnimatedEnemy) -> String:
-	var id := id_of(enemy)
+## The entry of CLASSIC with this id; empty for a monster of the roster.
+static func classic(id: String) -> Dictionary:
 	for entry in CLASSIC:
 		if entry["id"] == id:
-			return entry["name"]
-	return str(roster_by_id().get(id, {}).get("name", String(enemy.name)))
+			return entry
+	return {}
+
+
+## What the player calls a monster of the stage; bosses have theirs in their data.
+static func name_of(enemy: StageEnemy) -> String:
+	var id := id_of(enemy)
+	var entry: Dictionary = roster_by_id().get(id, classic(id))
+	return str(entry.get("name", enemy.name))
 
 
 ## A still of a creature that is in the stage now.
@@ -132,9 +138,9 @@ static func _from_scene(entry: Dictionary) -> Dictionary:
 	var enemy := (load(entry["scene"]) as PackedScene).instantiate()
 	var health := float(enemy.get_node("HealthComponent").max_health)
 	var still: Texture2D = null
-	if enemy is AnimatedEnemy:
-		health = (enemy as AnimatedEnemy).max_health
-		still = _first_frame((enemy as AnimatedEnemy).idle_strip, Vector2.ONE * AnimatedEnemy.FRAME_SIZE)
+	if enemy is StripEnemy:
+		health = (enemy as StripEnemy).max_health
+		still = _first_frame((enemy as StripEnemy).idle_strip, Vector2.ONE * StripEnemy.FRAME_SIZE)
 	else:
 		var sprite := enemy.get_node("Visuals/Texture") as Sprite2D
 		still = _first_frame(sprite.texture, sprite.texture.get_size() / Vector2(sprite.hframes, sprite.vframes))

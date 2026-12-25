@@ -7,9 +7,6 @@ const PIXEL_THEME: Theme = preload("res://ui/theme/mobile_pixel_theme.tres")
 const SAFE_AREA_SCRIPT: Script = preload("res://ui/scripts/safe_area_container.gd")
 const COIN_TEXTURE := preload("res://ui/art/gold/coin.png")
 const GEM_TEXTURE := preload("res://ui/art/gems/gem.png")
-const PIXEL_ICON_SCRIPT: Script = preload("res://ui/scripts/pixel_icon.gd")
-
-const ORIGINAL_BACKGROUND: Texture2D = preload("res://ui/art/images/image_login.jpg")
 
 # Fantasy palette.  The old names are kept so every screen picks up the new
 # look: INK is now the light text colour, PEACH the navy panel fill.
@@ -30,18 +27,11 @@ const LIGHT_TEXT := Color("#F2E4C4")
 const ERROR_TEXT := Color("#FF9A86")
 
 
-static func prepare_screen(
-	root: Control,
-	background_art: Texture2D = null,
-	pixel_font: Font = null,
-	scene: String = "forest"
-) -> MarginContainer:
+## Gives a menu its theme and its background; returns where its parts go.
+static func prepare_screen(root: Control) -> MarginContainer:
 	root.theme = PIXEL_THEME.duplicate()
-	if pixel_font != null:
-		root.theme.default_font = pixel_font
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_child(make_background(background_art, scene))
-
+	root.add_child(MenuBackground.new())
 	return add_safe_area(root)
 
 
@@ -64,51 +54,6 @@ static func add_hud_column(layer: CanvasLayer) -> VBoxContainer:
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	safe_area.add_child(column)
 	return column
-
-
-static func make_background(art: Texture2D = null, scene: String = "forest") -> Control:
-	if art != null:
-		var background := TextureRect.new()
-		background.name = "BackgroundArt"
-		background.texture = art
-		background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		return background
-
-	# The project's own ruins painting behind every menu, with a shade so the
-	# panels stay readable ("login" keeps it brighter).
-	var holder := Control.new()
-	holder.name = "BackgroundArt"
-	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var painting := TextureRect.new()
-	painting.texture = ORIGINAL_BACKGROUND
-	painting.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	painting.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	painting.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	painting.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	holder.add_child(painting)
-	var shade := TextureRect.new()
-	var gradient := Gradient.new()
-	var top_alpha := 0.05 if scene == "login" else 0.35
-	var bottom_alpha := 0.35 if scene == "login" else 0.7
-	gradient.set_color(0, Color(0.03, 0.03, 0.08, top_alpha))
-	gradient.set_color(1, Color(0.03, 0.03, 0.08, bottom_alpha))
-	var gradient_texture := GradientTexture2D.new()
-	gradient_texture.gradient = gradient
-	gradient_texture.fill_from = Vector2(0.5, 0.0)
-	gradient_texture.fill_to = Vector2(0.5, 1.0)
-	gradient_texture.width = 4
-	gradient_texture.height = 128
-	shade.texture = gradient_texture
-	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	shade.stretch_mode = TextureRect.STRETCH_SCALE
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	holder.add_child(shade)
-	return holder
 
 
 static func make_label(
@@ -217,24 +162,13 @@ static func style_progress_bar(
 	bar.add_theme_stylebox_override("fill", FantasySkin.bar_fill_style(fill_color))
 
 
-static func make_pixel_icon(icon_name: String, icon_size: Vector2) -> Control:
-	var icon := Control.new()
-	icon.set_script(PIXEL_ICON_SCRIPT)
-	icon.set("icon_name", icon_name)
-	icon.custom_minimum_size = icon_size
-	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return icon
-
-
 ## A label with a small picture before it: "gold" for the coin, "gem" for the
 ## gem. The label keeps being the one to change; the row goes in the screen.
 static func with_icon(icon_name: String, label: Label) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(make_pixel_icon(icon_name, Vector2(18, 18)))
+	row.add_child(PixelIcon.new(icon_name, Vector2(18, 18)))
 	label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	row.add_child(label)
 	return row

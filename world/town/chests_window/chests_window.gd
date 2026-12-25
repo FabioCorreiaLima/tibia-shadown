@@ -12,11 +12,11 @@ var _opening: ChestOpening
 func open_chests() -> void:
 	_open_service("Chests", "Baús", "Banqueira Odete guarda baús que só a chave certa abre",
 		"Cada baú dá ouro, pó e um equipamento de qualquer vocação: o que você não usar, venda no mercado. As chaves caem dos chefes das fases.")
-	_load(ApiClient.refresh_chests, not ApiClient.chest_rules.is_empty())
+	_load(ApiClient.bank.refresh_chests, not ApiClient.bank.chest_rules.is_empty())
 
 
 func _fill_list() -> void:
-	var chests: Dictionary = ApiClient.chest_rules.get("chests", {})
+	var chests: Dictionary = ApiClient.bank.chest_rules.get("chests", {})
 	if chests.is_empty():
 		return
 	var kinds := chests.keys()
@@ -55,7 +55,7 @@ func _open(button: Button, kind: String, chest: Dictionary) -> void:
 	else:
 		_opening.shake()
 	var found := {}
-	await _request(button, ApiClient.open_chest.bind(kind), func(data: Dictionary) -> String:
+	await _request(button, ApiClient.bank.open_chest.bind(kind), func(data: Dictionary) -> String:
 		found.merge(data.get("found", {}))
 		return found_text(found))
 	if not is_instance_valid(_opening):
@@ -81,7 +81,7 @@ static func _range(limits: Array) -> String:
 static func odds_text(rarities: Dictionary) -> String:
 	var parts: Array[String] = []
 	for rarity: String in rarities:
-		parts.append("%s %d%%" % [str(ItemDatabase.RARITIES.get(rarity, {}).get("name", rarity)), int(rarities[rarity])])
+		parts.append("%s %d%%" % [str(ItemQuality.RARITIES.get(rarity, {}).get("name", rarity)), int(rarities[rarity])])
 	return "Item: " + ", ".join(parts)
 
 

@@ -51,7 +51,7 @@ func _check_monster() -> void:
 		_check(EnemyNature.KINDS.has(StringName(str(entry["nature"]))), "%s has a nature" % entry["id"])
 	var frost: Node = load("res://entities/enemies/scenes/animated_enemy.tscn").instantiate()
 	var entry: Dictionary = _creatures.roster_by_id()["iceslime"]
-	frost.configure_imported_profile(entry, _creatures.frames_for(entry["family"]), StageBalance.new(1, [entry] as Array[Dictionary]))
+	frost.configure(entry, _creatures.frames_for(entry["family"]), StageBalance.new(1, [entry] as Array[Dictionary]))
 	_check(frost.attack_element == ICE, "an ice monster hits with ice")
 	_check(frost.stats.resistance_to(ICE) > 0.0 and frost.stats.resistance_to(FIRE) < 0.0, "it resists ice and fears fire")
 	frost.free()
@@ -66,29 +66,29 @@ func _check_gear() -> void:
 	root.get_node("SaveManager").set_class_stat("knight", "level", 400)
 	var inventory: Node = root.get_node("PlayerInventory")
 	inventory.equipment = {"trinket": "tocha_acesa"}
-	_check(is_equal_approx(inventory.resistances()[FIRE], 0.05), "the torch protects from fire: %s" % inventory.resistances())
+	_check(is_equal_approx(inventory.gear.resistances()[FIRE], 0.05), "the torch protects from fire: %s" % inventory.gear.resistances())
 	inventory.equipment = {"trinket": "tocha_acesa", "amulet": "amuleto_da_terra"}
-	_check(is_equal_approx(inventory.resistances()[FIRE], 0.02), "a piece that burns takes part of it away")
+	_check(is_equal_approx(inventory.gear.resistances()[FIRE], 0.02), "a piece that burns takes part of it away")
 	inventory.equipment = {"trinket": "tocha_acesa", "shield": "escudo_de_escamas_de_dragao", "ring": "anel_de_plasma_vermelho",
 		"backpack": "mochila_demoniaca", "amulet": "amuleto_de_plasma_vermelho"}
-	_check(is_equal_approx(inventory.resistances()[FIRE], inventory.MAX_RESISTANCE), "never more than the limit: %s" % inventory.resistances())
+	_check(is_equal_approx(inventory.gear.resistances()[FIRE], inventory.gear.MAX_RESISTANCE), "never more than the limit: %s" % inventory.gear.resistances())
 
 
 ## The basic attack has the element of the weapon, or of the arrow, and the skill adds damage.
 func _check_weapon() -> void:
 	var inventory: Node = root.get_node("PlayerInventory")
 	inventory.equipment = {}
-	var plain: float = inventory.combat_bonuses()["damage_multiplier"]
-	_check(inventory.weapon_element() == DamageCalculator.Element.PHYSICAL, "bare hands are physical")
+	var plain: float = inventory.gear.combat_bonuses()["damage_multiplier"]
+	_check(inventory.gear.weapon_element() == DamageCalculator.Element.PHYSICAL, "bare hands are physical")
 	inventory.equipment = {"weapon": "machado_de_fogo", "trinket": "tocha_acesa"}
-	_check(inventory.weapon_element() == FIRE, "the fire axe burns")
+	_check(inventory.gear.weapon_element() == FIRE, "the fire axe burns")
 	var axe: float = float(ItemDatabase.get_item("machado_de_fogo")["attack"]) * 0.02
-	_check(is_equal_approx(inventory.combat_bonuses()["damage_multiplier"], plain + axe + 0.01), "each skill point is 1% more damage")
+	_check(is_equal_approx(inventory.gear.combat_bonuses()["damage_multiplier"], plain + axe + 0.01), "each skill point is 1% more damage")
 	_check(ItemDatabase.skill("tocha_acesa") == 1 and ItemDatabase.skill("faca") == 0, "the skill of a piece")
 	root.get_node("ClassManager").set_class("paladin")
 	root.get_node("SaveManager").set_class_stat("paladin", "level", 400)
 	inventory.equipment = {"weapon": "arco_basico", "ammo": "flecha_congelada"}
-	_check(inventory.weapon_element() == ICE, "the arrow gives the element of the bow")
+	_check(inventory.gear.weapon_element() == ICE, "the arrow gives the element of the bow")
 	root.get_node("ClassManager").set_class("knight")
 	var enemy := EnemyBase.new()
 	enemy.nature = &"fire"

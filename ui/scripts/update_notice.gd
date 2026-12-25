@@ -44,8 +44,8 @@ func _refresh() -> void:
 func _update() -> void:
 	disabled = true
 	text = "  Atualizando...  "
-	if ApiClient.has_active_player() and ApiClient.save_synced:
-		var sent: Dictionary = await ApiClient.push_state_now()
+	if ApiClient.has_active_player() and ApiClient.character.save_synced:
+		var sent: Dictionary = await ApiClient.character.push_save()
 		if not is_inside_tree():
 			return
 		# No answer (the town already says so): stay, or the progress is lost.

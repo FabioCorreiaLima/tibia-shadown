@@ -4,7 +4,7 @@ extends TownWindow
 
 
 func open_bestiary() -> void:
-	var book: Dictionary = _hub.open_modal("Chefões", "O que o Caçador Davi já enfrentou", Vector2(620, 820))
+	var book: Dictionary = _hub.desk.open_modal("Chefões", "O que o Caçador Davi já enfrentou", Vector2(620, 820))
 	var body: VBoxContainer = book["body"]
 	var list := _add_list(body, "BestiaryList", 10)
 	for boss in BossRegistry.all():

@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="PackedScene" path="res://entities/enemies/scenes/animated_enemy.tscn" id="1_base"]
 [ext_resource type="Texture2D" path="res://entities/enemies/sprites/tiny_rpg/blood_monster/idle.png" id="2_idle"]
@@ -6,16 +6,18 @@
 [ext_resource type="Texture2D" path="res://entities/enemies/sprites/tiny_rpg/blood_monster/attack01.png" id="4_attack_01"]
 [ext_resource type="Texture2D" path="res://entities/enemies/sprites/tiny_rpg/blood_monster/attack02.png" id="5_attack_02"]
 [ext_resource type="Texture2D" path="res://entities/enemies/sprites/tiny_rpg/blood_monster/hurt.png" id="6_hurt"]
-[ext_resource type="Texture2D" path="res://entities/enemies/sprites/tiny_rpg/blood_monster/death.png" id="7_death"]
+[ext_resource type="Script" path="res://entities/enemies/scenes/strip_enemy.gd" id="7_script"]
+[ext_resource type="Texture2D" path="res://entities/enemies/sprites/tiny_rpg/blood_monster/death.png" id="8_death"]
 
 [node name="BloodMonsterEnemy" instance=ExtResource("1_base")]
+script = ExtResource("7_script")
 nature = &"undead"
 idle_strip = ExtResource("2_idle")
 walk_strip = ExtResource("3_walk")
 attack_01_strip = ExtResource("4_attack_01")
 attack_02_strip = ExtResource("5_attack_02")
 hurt_strip = ExtResource("6_hurt")
-death_strip = ExtResource("7_death")
+death_strip = ExtResource("8_death")
 max_health = 52.0
 max_speed = 36
 acceleration = 5.0

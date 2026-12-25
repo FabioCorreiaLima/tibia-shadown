@@ -13,19 +13,19 @@ func _init() -> void:
 
 
 ## (Re)constrói os avatares com base na lista do NetworkManager.
-## Chamado pelo hub_world quando NetworkManager.players_changed é emitido.
+## Chamado pelo hub_world quando NetworkManager.room.players_changed é emitido.
 func sync_remote_nodes() -> void:
 	# Remove avatares que saíram da cidade.
 	for id in _remote_nodes.keys():
-		if not NetworkManager.remote_players.has(id):
+		if not NetworkManager.room.players.has(id):
 			_remote_nodes[id].queue_free()
 			_remote_nodes.erase(id)
 
 	# Cria avatares para jogadores novos.
-	for id in NetworkManager.remote_players.keys():
+	for id in NetworkManager.room.players.keys():
 		if _remote_nodes.has(id):
 			continue
-		var avatar := RemoteCharacter.new(NetworkManager.remote_players[id])
+		var avatar := RemoteCharacter.new(NetworkManager.room.players[id])
 		avatar.name = "Remote_%d" % int(id)
 		add_child(avatar)
 		_remote_nodes[id] = avatar
@@ -40,12 +40,12 @@ func figure(id: int) -> RemoteCharacter:
 ## Chamado pelo hub_world no _process(delta).
 func update_remote_nodes(delta: float) -> void:
 	for id in _remote_nodes.keys():
-		if NetworkManager.remote_players.has(id):
-			var state: Dictionary = NetworkManager.remote_players[id]
+		if NetworkManager.room.players.has(id):
+			var state: Dictionary = NetworkManager.room.players[id]
 			(_remote_nodes[id] as RemoteCharacter).follow(state["pos"], str(state.get("anim", "")), delta)
 
 
-## Reaplica trajes em todos os avatares (chamado quando ApiClient.outfits_changed é emitido).
+## Reaplica trajes em todos os avatares (chamado quando ApiClient.outfits.changed é emitido).
 func apply_outfits() -> void:
 	for id in _remote_nodes.keys():
-		(_remote_nodes[id] as RemoteCharacter).wear(str(NetworkManager.remote_players.get(id, {}).get("outfit", "")))
+		(_remote_nodes[id] as RemoteCharacter).wear(str(NetworkManager.room.players.get(id, {}).get("outfit", "")))

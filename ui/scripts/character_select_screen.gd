@@ -123,7 +123,7 @@ func _update_layout() -> void:
 ## Reads this account's characters from the server.
 func load_characters() -> void:
 	_show_notice("Carregando seus personagens...")
-	var listed: Dictionary = await ApiClient.list_players()
+	var listed: Dictionary = await ApiClient.character.list_all()
 	if not listed.get("ok", false):
 		_show_players([], [])
 		_show_notice("Não foi possível falar com o servidor. Volte e tente de novo.")
@@ -132,7 +132,7 @@ func load_characters() -> void:
 	var found: Array[Dictionary] = []
 	var class_ids: Array[String] = []
 	for player: Dictionary in listed.data.get("items", []):
-		var class_id: String = await ApiClient.class_for_player(player)
+		var class_id: String = await ApiClient.account.class_for_player(player)
 		if class_id.is_empty():
 			_show_players([], [])
 			_show_notice(ErrorText.NO_ANSWER)
@@ -193,7 +193,7 @@ func play() -> void:
 	_say("Carregando personagem do servidor...", PixelUI.LIGHT_TEXT)
 	ApiClient.select_player(player)
 	ClassManager.set_class(class_id)
-	var synced: Dictionary = await ApiClient.sync_active_player(class_id)
+	var synced: Dictionary = await ApiClient.character.sync(class_id)
 	if not synced.get("ok", false):
 		_loading = false
 		_play_button.disabled = false
@@ -234,7 +234,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _leave() -> void:
 	if _loading:
 		return
-	if not ApiClient.can_resume():
+	if not ApiClient.account.can_resume():
 		_sign_out()
 	elif not has_node("ConfirmDialog"):
 		ConfirmDialog.ask(self, "Sair da conta", "Para voltar, você vai precisar da senha de novo.", "Sair", _sign_out)

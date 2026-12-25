@@ -58,7 +58,7 @@ func _test_toasts() -> void:
 
 func _test_windows() -> void:
 	var town := current_scene
-	var shell: Dictionary = town.open_modal("Lista", "", Vector2(560, 800))
+	var shell: Dictionary = town.desk.open_modal("Lista", "", Vector2(560, 800))
 	_check(not town.player.input.enabled, "the player stands still with a window open")
 	var list: VBoxContainer = town.windows.market._add_list(shell["body"], "LongList")
 	for i in 60:
@@ -70,7 +70,7 @@ func _test_windows() -> void:
 	_check(root.get_visible_rect().encloses(panel.get_global_rect()), "a long list stays in the window: %s" % panel.get_global_rect())
 	_check((list.get_child(0).find_children("*", "Button", true, false)[0] as Control).mouse_filter == Control.MOUSE_FILTER_PASS, "buttons let a finger drag the list")
 
-	var second: Dictionary = town.open_modal("Por cima", "", Vector2(400, 400))
+	var second: Dictionary = town.desk.open_modal("Por cima", "", Vector2(400, 400))
 	await _frames(2)
 	_press_cancel()
 	await _frames(3)

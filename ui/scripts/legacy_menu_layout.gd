@@ -18,7 +18,7 @@ var _max_width := 0.0
 
 static func install(layer: CanvasLayer, panel: PanelContainer, add_background: bool, min_width: float, max_width: float) -> Node:
 	if add_background:
-		var background := PixelUI.make_background()
+		var background := MenuBackground.new()
 		layer.add_child(background)
 		layer.move_child(background, 0)
 	for button: Button in layer.find_children("*", "Button", true, false):

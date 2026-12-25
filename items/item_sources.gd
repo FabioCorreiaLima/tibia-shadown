@@ -14,7 +14,7 @@ static func refresh() -> bool:
 	if _loading or not _monsters.is_empty():
 		return false
 	_loading = true
-	var answer: Dictionary = await ApiClient.stage_drops()
+	var answer: Dictionary = await ApiClient.stages.drops()
 	_loading = false
 	if answer.ok and answer.data is Dictionary:
 		apply(answer.data)

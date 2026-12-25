@@ -17,11 +17,11 @@ func _check(ok: bool, label: String) -> void:
 func _run() -> void:
 	await process_frame
 	var api: Node = root.get_node("ApiClient")
-	_check(is_equal_approx(api.daily_experience_multiplier("skeleton"), 1.0), "no bonus before the server answers")
-	api.set_daily_creature({"day": "2026-12-18", "creature": {"family": "skeleton", "name": "Esqueletos", "description": "", "experienceMultiplier": 2}})
-	_check(is_equal_approx(api.daily_experience_multiplier("skeleton"), 2.0), "creature of the day gets x2")
-	_check(is_equal_approx(api.daily_experience_multiplier("firesprite"), 1.0), "other families stay x1")
-	_check(is_equal_approx(api.daily_experience_multiplier(""), 1.0), "unknown family stays x1")
+	_check(is_equal_approx(api.daily.experience_multiplier("skeleton"), 1.0), "no bonus before the server answers")
+	api.daily.apply_creature({"day": "2026-12-18", "creature": {"family": "skeleton", "name": "Esqueletos", "description": "", "experienceMultiplier": 2}})
+	_check(is_equal_approx(api.daily.experience_multiplier("skeleton"), 2.0), "creature of the day gets x2")
+	_check(is_equal_approx(api.daily.experience_multiplier("firesprite"), 1.0), "other families stay x1")
+	_check(is_equal_approx(api.daily.experience_multiplier(""), 1.0), "unknown family stays x1")
 
 	var heard: Array = []
 	var events: Node = root.get_node("GameEvents")
@@ -33,8 +33,8 @@ func _run() -> void:
 	vial.collect()
 	_check(heard == [2.0], "big vial gives its amount, got %s" % str(heard))
 
-	api.set_daily_creature({"day": "2026-12-19", "creature": null})
-	_check(api.daily_creature.is_empty() and is_equal_approx(api.daily_experience_multiplier("skeleton"), 1.0), "no creature clears the bonus")
+	api.daily.apply_creature({"day": "2026-12-19", "creature": null})
+	_check(api.daily.creature.is_empty() and is_equal_approx(api.daily.experience_multiplier("skeleton"), 1.0), "no creature clears the bonus")
 	await process_frame
 	if _failures.is_empty():
 		print("DAILY_CREATURE_TEST_PASSED")

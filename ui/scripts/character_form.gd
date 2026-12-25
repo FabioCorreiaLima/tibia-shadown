@@ -108,7 +108,7 @@ func select_vocation(class_id: String) -> void:
 ## Fills the world list from the server. With no worlds on the server the
 ## list is hidden and the character is created without one.
 func load_worlds() -> void:
-	var result: Dictionary = await ApiClient.list_servers()
+	var result: Dictionary = await ApiClient.account.list_servers()
 	world_option.clear()
 	_servers = []
 	if result.get("ok", false):

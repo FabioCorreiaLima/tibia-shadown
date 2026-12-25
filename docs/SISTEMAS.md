@@ -70,7 +70,7 @@ Cada fase pode ser jogada do perigo 0 ao 10. Cada nível dá aos monstros 30% a 
 
 Chefes e perigo maior aumentam a chance das melhores.
 
-`modules/inventory/item-quality.ts`, `modules/inventory/loot.service.ts`
+`modules/inventory/item-quality.ts`, `modules/inventory/loot-odds.ts`
 
 ## Mochila
 
@@ -195,7 +195,7 @@ Horário de Brasília.
 
 As gemas da invasão são só de quem feriu o chefe. Na arena dele, todos lutam contra o mesmo chefe, e a vida cresce a cada um que entra.
 
-`modules/events/timed-events.ts`, `realtime/world-raid.ts`
+`modules/events/timed-events.ts`, `realtime/raid-rules.ts`, `realtime/world-raid.ts`
 
 ## Fidelidade
 

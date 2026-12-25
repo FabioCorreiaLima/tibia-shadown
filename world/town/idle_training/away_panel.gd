@@ -45,12 +45,12 @@ func _line(column: VBoxContainer, line_name: String, font_size: int, color: Colo
 
 ## Writes the state ApiClient has now; `busy` while the server is asked.
 func show_state(busy: bool) -> void:
-	visible = ApiClient.is_away()
+	visible = ApiClient.idle.is_away()
 	if not visible:
 		return
-	var stage_id := ApiClient.offline_stage()
-	var seconds := int(ApiClient.offline_seconds())
-	var most := int(ApiClient.offline_rule("maxHours")) * 3600
+	var stage_id := ApiClient.idle.stage_id()
+	var seconds := int(ApiClient.idle.seconds_away())
+	var most := int(ApiClient.idle.rule("maxHours")) * 3600
 	_title.text = "Treinando" if stage_id.is_empty() else "Caçando offline: %s" % StageRegistry.title_of(stage_id)
 	_clock.text = clock_text(seconds)
 	_gains.text = _gains_text(stage_id, seconds)
@@ -60,10 +60,10 @@ func show_state(busy: bool) -> void:
 
 
 func _gains_text(stage_id: String, seconds: int) -> String:
-	var least := int(ApiClient.offline_rule("minMinutes"))
+	var least := int(ApiClient.idle.rule("minMinutes"))
 	if seconds < least * 60:
 		return "Começa a render depois de %d minutos." % least
-	var gains := ApiClient.offline_gains()
+	var gains := ApiClient.idle.gains()
 	if stage_id.is_empty():
 		return "+%d de experiência" % gains["experience"]
 	return "+%d de experiência, +%d de ouro e itens da fase" % [gains["experience"], gains["gold"]]

@@ -3,6 +3,7 @@ import { assertUnlocked } from "../modules/players/unlock-rules.js";
 import { AppError } from "../shared/errors.js";
 import type { Log } from "../shared/log.js";
 import { ArenaMatch, type ArenaResult, type Side } from "./arena-match.js";
+import { ArenaQueue } from "./arena-queue.js";
 import type { Anim, Direction, ServerMessage } from "./protocol.js";
 import type { Session } from "./session.js";
 
@@ -36,14 +37,14 @@ interface Bout { match: ArenaMatch; sides: [Session, Session]; closed: boolean }
 
 /** Characters looking for an opponent, and the fights going on in the arena. */
 export class ArenaHall {
-  private waiting: Session[] = [];
+  private readonly queue: ArenaQueue;
   private readonly bouts = new Map<number, { bout: Bout; side: Side }>();
-  /** Pairs that can't fight again today; the queue skips them until one leaves it. */
-  private readonly refused = new Set<string>();
   private pairing = false;
   private nextRoom = 1;
 
-  constructor(private readonly deps: HallDeps) {}
+  constructor(private readonly deps: HallDeps) {
+    this.queue = new ArenaQueue(deps);
+  }
 
   has(playerId: number) {
     return this.bouts.has(playerId);
@@ -55,32 +56,30 @@ export class ArenaHall {
     if (!this.deps.duels) throw new AppError("Duels are not open", 503, "DUELS_CLOSED");
     if (!this.deps.free(s)) throw new AppError("You can only duel in town", 409, "DUEL_NOT_FREE");
     assertUnlocked(s, "duel");
-    if (!this.waiting.includes(s)) {
+    if (!this.queue.has(s)) {
       await this.deps.duels.checkDailyLimit(s.id);
-      if (!this.deps.isHere(s) || !this.deps.free(s) || this.waiting.includes(s)) return;
-      this.waiting.push(s);
+      if (!this.deps.isHere(s) || !this.deps.free(s) || this.queue.has(s)) return;
+      this.queue.add(s);
     }
     s.conn.send({ t: "arena_waiting", waiting: true });
   }
 
   stopLooking(s: Session) {
-    if (!this.waiting.includes(s)) return;
-    this.waiting = this.waiting.filter((o) => o !== s);
-    for (const pair of this.refused) if (pair.split("-").includes(String(s.id))) this.refused.delete(pair);
+    if (!this.queue.remove(s)) return;
     s.conn.send({ t: "arena_waiting", waiting: false });
   }
 
   /** Puts together the first two of the same level range who may fight. */
   async pair() {
-    if (this.pairing || this.waiting.length < 2) return;
+    if (this.pairing || this.queue.size < 2) return;
     this.pairing = true;
     try {
-      for (const [a, b] of this.pairs()) {
+      for (const [a, b] of this.queue.pairs()) {
         try {
           await this.begin(a, b);
         } catch (err) {
           if (!(err instanceof AppError)) throw err;
-          this.refused.add(this.pairKey(a, b));
+          this.queue.refuse(a, b);
           if (err.code === "DUEL_DAILY_LIMIT") this.stopLooking(a);
           if (err.code === "DUEL_OPPONENT_LIMIT") this.stopLooking(b);
         }
@@ -90,24 +89,6 @@ export class ArenaHall {
     } finally {
       this.pairing = false;
     }
-  }
-
-  private pairs(): [Session, Session][] {
-    const found: [Session, Session][] = [];
-    const taken = new Set<Session>();
-    for (const [i, a] of this.waiting.entries()) {
-      if (taken.has(a) || !this.deps.free(a)) continue;
-      const b = this.waiting.slice(i + 1).find((o) => !taken.has(o) && this.deps.free(o)
-        && this.deps.bracketOf(o.level) === this.deps.bracketOf(a.level) && !this.refused.has(this.pairKey(a, o)));
-      if (!b) continue;
-      taken.add(a).add(b);
-      found.push([a, b]);
-    }
-    return found;
-  }
-
-  private pairKey(a: Session, b: Session) {
-    return [a.id, b.id].sort((x, y) => x - y).join("-");
   }
 
   // --- The fight -------------------------------------------------------------

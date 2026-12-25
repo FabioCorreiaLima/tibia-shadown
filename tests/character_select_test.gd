@@ -62,7 +62,7 @@ func _run() -> void:
 	RememberedLogin.keep(root.get_node("ApiClient").base_url, "a-token-of-this-device")
 	screen._loading = false
 	screen._leave()
-	_check(screen.has_node("ConfirmDialog") and root.get_node("ApiClient").can_resume(), "leaving asks first")
+	_check(screen.has_node("ConfirmDialog") and root.get_node("ApiClient").account.can_resume(), "leaving asks first")
 	RememberedLogin.clear()
 
 	if not _failed:

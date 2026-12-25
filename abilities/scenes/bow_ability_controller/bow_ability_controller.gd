@@ -52,8 +52,8 @@ func _on_timer_timeout() -> void:
 
 ## Sorcerer and Druid: one bolt at the nearest enemy.
 func _shoot_bolt(player: Player, target: Node2D, foreground: Node) -> void:
-	var element := PlayerInventory.weapon_element()
-	var look: Dictionary = SpellVisuals.ELEMENT_LOOKS[element]
+	var element := PlayerInventory.gear.weapon_element()
+	var look: Dictionary = SpellLooks.ELEMENT_LOOKS[element]
 	var bullet := _launch(player, target, foreground, BOLT_DAMAGE)
 	bullet.texture.hide()
 	# The sheet points right and the bullet flies toward its own top.
@@ -66,7 +66,7 @@ func _shoot_bolt(player: Player, target: Node2D, foreground: Node) -> void:
 func _shoot_arrow(player: Player, target: Node2D, foreground: Node) -> void:
 	var arrow := _launch(player, target, foreground, ARROW_DAMAGE)
 	arrow.texture.texture = PALADIN_ARROW
-	arrow.texture.modulate = Elements.COLORS[PlayerInventory.weapon_element()]
+	arrow.texture.modulate = Elements.COLORS[PlayerInventory.gear.weapon_element()]
 	arrow.texture.scale = Vector2.ONE
 	arrow.texture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	arrow.hit_sound = "arrow_hit"
@@ -78,7 +78,7 @@ func _launch(player: Player, target: Node2D, foreground: Node, damage: float) ->
 	var bullet := BULLET_SCENE.instantiate() as Bullet
 	foreground.add_child(bullet)
 	bullet.global_position = player.global_position + Vector2(0, -20)
-	bullet.launch(target.global_position - bullet.global_position, damage * player.damage_multiplier, PlayerInventory.weapon_element())
+	bullet.launch(target.global_position - bullet.global_position, damage * player.damage_multiplier, PlayerInventory.gear.weapon_element())
 	return bullet
 
 
@@ -94,7 +94,7 @@ func _knight_swing(player: Player, target: Node2D) -> void:
 	var facing := to_target.normalized()
 	var foreground := get_tree().get_first_node_in_group(Groups.FOREGROUND_LAYER) as Node
 	SpellVisuals.play(foreground, KNIGHT_LOOK, "swing",
-		player.global_position + Vector2(0, -12) + facing * 18.0, facing.angle())
+		player.global_position + SpellVisuals.CHEST + facing * 18.0, facing.angle())
 	for node in get_tree().get_nodes_in_group(Groups.ENEMY):
 		var enemy := node as Node2D
 		if enemy == null or not is_instance_valid(enemy):
@@ -102,7 +102,7 @@ func _knight_swing(player: Player, target: Node2D) -> void:
 		var offset := enemy.global_position - player.global_position
 		if offset.length() > KNIGHT_REACH or (offset.length() > 12.0 and offset.normalized().dot(facing) < 0.0):
 			continue
-		var lost := HealthComponent.hit(enemy, KNIGHT_DAMAGE * player.damage_multiplier, PlayerInventory.weapon_element())
+		var lost := HealthComponent.hit(enemy, KNIGHT_DAMAGE * player.damage_multiplier, PlayerInventory.gear.weapon_element())
 		if lost == HealthComponent.CANT_BE_HURT:
 			continue
 		player.damage_dealt.emit(EntityBase.WEAPON, lost)

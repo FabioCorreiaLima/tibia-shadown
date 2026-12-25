@@ -15,11 +15,11 @@ var _stopped := {}
 func open_roulette() -> void:
 	_open_service("Roulette", "Roleta da sorte", "Banqueira Odete gira, a sorte decide",
 		"Escolha uma roleta e pague em ouro. A chance de cada prêmio está na lista abaixo da roda.")
-	_load(ApiClient.refresh_roulette, not ApiClient.roulette.is_empty())
+	_load(ApiClient.roulette.refresh, not ApiClient.roulette.status.is_empty())
 
 
 func _fill_list() -> void:
-	var wheels: Dictionary = ApiClient.roulette.get("wheels", {})
+	var wheels: Dictionary = ApiClient.roulette.status.get("wheels", {})
 	if wheels.is_empty():
 		return
 	if not wheels.has(_picked):
@@ -42,14 +42,14 @@ func _fill_list() -> void:
 
 
 func _add_spin_button(cost: int) -> void:
-	var left := int(ApiClient.roulette.get("spinsLeft", 0))
+	var left := int(ApiClient.roulette.status.get("spinsLeft", 0))
 	var button := PixelUI.make_button("Girar por %d de ouro" % cost, Vector2(0, 48), true)
 	button.name = "RouletteSpin"
 	ArtIcons.on_button(button, "gold")
 	button.disabled = _busy or left <= 0 or PlayerInventory.gold() < cost
 	button.pressed.connect(_spin)
 	_list.add_child(button)
-	var note := "Giros de hoje: %d de %d" % [left, int(ApiClient.roulette.get("spinsPerDay", 0))]
+	var note := "Giros de hoje: %d de %d" % [left, int(ApiClient.roulette.status.get("spinsPerDay", 0))]
 	_list.add_child(PixelUI.make_label(note if left > 0 else "Você já usou os giros de hoje. Volte depois da meia-noite de Brasília.", 14, PixelUI.MUTED_TEXT, true))
 
 
@@ -95,7 +95,7 @@ func _spin() -> void:
 	_result.visible = false
 	(_list.get_node("RouletteSpin") as Button).disabled = true
 	var picked := _picked
-	var answer: Dictionary = await ApiClient.spin_roulette(picked)
+	var answer: Dictionary = await ApiClient.roulette.spin(picked)
 	if answer.ok:
 		var slice := int(answer.data.get("slice", 0))
 		if is_instance_valid(_wheel):
@@ -127,5 +127,5 @@ static func _amount_text(prize: Dictionary) -> String:
 
 static func _picture(prize: Dictionary) -> Texture2D:
 	if prize["kind"] == "item":
-		return ItemDatabase.icon(str(prize["item"]))
+		return ItemIcons.of(str(prize["item"]))
 	return ArtIcons.texture(PICTURES.get(prize["kind"], "gold"))

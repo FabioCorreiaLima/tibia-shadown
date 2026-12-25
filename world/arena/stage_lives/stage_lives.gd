@@ -36,10 +36,10 @@ func _on_player_downed() -> void:
 
 func _offer_gems() -> void:
 	var popup := RevivePopup.new()
-	popup.cost = ApiClient.revive_cost
-	popup.gems = ApiClient.gems
-	popup.pay_revive = ApiClient.revive_in_stage
-	ApiClient.gems_changed.connect(popup.set_gems)
+	popup.cost = ApiClient.stages.revive_cost
+	popup.gems = ApiClient.wallet.gems
+	popup.pay_revive = ApiClient.stages.revive
+	ApiClient.wallet.gems_changed.connect(popup.set_gems)
 	popup.revived.connect(_on_gems_paid)
 	popup.gave_up.connect(_on_gave_up)
 	add_child(popup)

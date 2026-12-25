@@ -15,11 +15,11 @@ const RANKING_BRACKETS := [["todos", "Todos"], ["1-9", "1 a 9"], ["10-29", "10 a
 
 ## How long the account has stayed with the town, and what that gives (Mestra Iara).
 func open_loyalty() -> void:
-	var shell: Dictionary = _hub.open_modal("Fidelidade", "Cada dia em que você joga conta para a sua conta toda", Vector2(520, 520))
+	var shell: Dictionary = _hub.desk.open_modal("Fidelidade", "Cada dia em que você joga conta para a sua conta toda", Vector2(520, 520))
 	var body: VBoxContainer = shell["body"]
 	var list := _add_list(body, "LoyaltyInfo")
 	_show_only(list, LOADING_TEXT)
-	var answer: Dictionary = await ApiClient.loyalty()
+	var answer: Dictionary = await ApiClient.ranking.loyalty()
 	if not is_instance_valid(list):
 		return
 	if answer.ok and answer.data is Dictionary:
@@ -61,7 +61,7 @@ static func loyalty_lines(data: Dictionary) -> PackedStringArray:
 
 ## Opens the ranking on the active character's own level range when it is known.
 func open_ranking(bracket: String = "") -> void:
-	var shell: Dictionary = _hub.open_modal("Classificação", "Quem chegou mais longe em cada faixa de nível", Vector2(560, 800))
+	var shell: Dictionary = _hub.desk.open_modal("Classificação", "Quem chegou mais longe em cada faixa de nível", Vector2(560, 800))
 	var body: VBoxContainer = shell["body"]
 	_tabs = PixelUI.make_tabs(RANKING_BRACKETS, bracket, "RankingBracket", _load_ranking)
 	body.add_child(_tabs)
@@ -72,7 +72,7 @@ func open_ranking(bracket: String = "") -> void:
 	_show_only(_ranking_body, LOADING_TEXT)
 	var first := bracket
 	var request := _request
-	var mine: Dictionary = await ApiClient.my_ranking()
+	var mine: Dictionary = await ApiClient.ranking.mine()
 	if mine.ok and mine.data is Dictionary:
 		show_ranking_mine(mine.data)
 		if first.is_empty():
@@ -87,7 +87,7 @@ func _load_ranking(bracket: String) -> void:
 	var request := _request
 	PixelUI.mark_tab(_tabs, bracket)
 	_show_only(_ranking_body, LOADING_TEXT)
-	var answer: Dictionary = await ApiClient.ranking(bracket)
+	var answer: Dictionary = await ApiClient.ranking.table(bracket)
 	if request != _request or not is_instance_valid(_ranking_body):
 		return
 	if answer.ok and answer.data is Dictionary:

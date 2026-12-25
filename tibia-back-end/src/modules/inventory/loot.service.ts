@@ -1,52 +1,9 @@
 import { between, indexAt, randomRoll, type Roll } from "../../shared/chance.js";
-import { keyOfStage } from "../chests/chest-rules.js";
 import type { ContentService } from "../content/content.service.js";
-import { EXPERIENCE_RULES } from "../stages/run-experience.js";
-import { EQUIPMENT_COLUMNS, type BagStack, type ItemCatalog } from "./bag.js";
-import { lootLuck, qualityOdds, rarityRank, rollQuality, type Rarity } from "./item-quality.js";
-import type { LootTableItem, LootTableRepository, StageCreature } from "./loot-table.repository.js";
-
-/**
- * How a stage drops items. Each monster has its own list (home_monsterloot);
- * which items of it can fall follows the level of the stage, not of the
- * character: monsters drop items around it, and the boss drops better ones.
- * The rare prizes of the highest bosses (migration 033) skip that rule.
- * Migration 030 fills the lists with the same level ranges.
- */
-const LOOT_RULES = {
-  /** One monster in this many drops an item, give or take. */
-  killsPerDropMin: 24,
-  killsPerDropMax: 72,
-  maxMonsterDrops: 6,
-  /** Item levels, counted from the level of the stage. */
-  monsterLevels: { below: 15, above: 3 },
-  bossLevels: { below: 5, above: 10 },
-  bossItems: 2,
-  materialMin: 1,
-  materialMax: 2,
-  /**
-   * Each danger level makes an item this much likelier for each step of
-   * home_item.rarity, which says how hard the item is to find. The rarity the
-   * player sees is the piece's own, rolled in item-quality.ts.
-   */
-  dangerPerRarity: 0.15,
-  /**
-   * The chance that a drop is a legendary from outside the lists: the bosses from
-   * one stage on, the monsters from a higher one. It takes legendaries up to
-   * `levelsAbove` the stage that a character can grow into; the highest ones stay
-   * with the bosses of migration 033.
-   */
-  legendary: {
-    levelsAbove: 150,
-    boss: { fromLevel: 50, chance: 0.03, perDanger: 0.01 },
-    monster: { fromLevel: 100, chance: 0.01, perDanger: 0.003 },
-  },
-} as const;
-
-/** An item a stage can drop and the share of the drops that are it (0 to 1). */
-interface DropChance { id: string; chance: number }
-
-interface LootStage { id: string; levelRequired: number }
+import type { BagStack, ItemCatalog } from "./bag.js";
+import { lootLuck, qualityOdds, rollQuality, type Rarity } from "./item-quality.js";
+import { chances, itemsFor, LOOT_RULES, stageKey, stageMaterials, sumWeights, type LootStage } from "./loot-odds.js";
+import type { LootTableItem, LootTableRepository } from "./loot-table.repository.js";
 
 /** What one hunt will drop, decided before it starts: the kill and the monster that drop each item, and the boss's share. */
 export interface LootPlan {
@@ -80,7 +37,7 @@ export class LootService {
       const item = this.pick(bossItems);
       if (item) boss.push(this.dropOf(catalog, item, lootLuck(danger, true), best));
     }
-    for (const id of this.stageMaterials(catalog, stage.id)) {
+    for (const id of stageMaterials(catalog, stage.id)) {
       boss.push({ id, qty: between(this.roll, LOOT_RULES.materialMin, LOOT_RULES.materialMax) });
     }
     const key = stageKey(catalog, stage, danger);
@@ -110,7 +67,7 @@ export class LootService {
       boss: {
         items: chances(bossItems),
         count: LOOT_RULES.bossItems,
-        materials: this.stageMaterials(catalog, stage.id),
+        materials: stageMaterials(catalog, stage.id),
         materialMin: LOOT_RULES.materialMin,
         materialMax: LOOT_RULES.materialMax,
         key: stageKey(catalog, stage, 0),
@@ -125,37 +82,15 @@ export class LootService {
     return { id: item.id, qty: between(this.roll, item.min, item.max), ...(quality && { quality }) };
   }
 
-  /** The materials the boss of this stage always leaves. */
-  private stageMaterials(catalog: ItemCatalog, stageId: string): string[] {
-    return Object.entries(catalog)
-      .filter(([, item]) => item.type === "material" && item.drops_in?.includes(stageId))
-      .map(([id]) => id);
-  }
-
   /** The stage's monsters with only the items its level lets fall; those with none are left out. */
   private async stageLoot(catalog: ItemCatalog, stage: LootStage, danger: number) {
     const creatures = await this.lootTables.forStage(stage.id);
     const monsters = creatures
       .filter((c) => !c.boss && c.quantity > 0)
-      .map((c) => ({ key: c.key, name: c.name, weight: c.quantity, items: this.itemsFor(catalog, c, stage, danger) }))
+      .map((c) => ({ key: c.key, name: c.name, weight: c.quantity, items: itemsFor(catalog, c, stage, danger) }))
       .filter((c) => c.items.length > 0);
     const boss = creatures.find((c) => c.boss);
-    return { monsters, bossItems: boss ? this.itemsFor(catalog, boss, stage, danger) : [] };
-  }
-
-  private itemsFor(catalog: ItemCatalog, creature: StageCreature, stage: LootStage, danger: number): LootTableItem[] {
-    const range = creature.boss ? LOOT_RULES.bossLevels : LOOT_RULES.monsterLevels;
-    const stageLevel = Math.max(1, stage.levelRequired);
-    const level = (i: LootTableItem) => catalog[i.id]!.level || 1;
-    const known = creature.items.filter((i) => catalog[i.id] && i.weight > 0);
-    const prizes = known.filter((i) => i.anyLevel);
-    const reachable = known.filter((i) => !i.anyLevel && level(i) <= stageLevel + range.above);
-    const near = reachable.filter((i) => level(i) >= stageLevel - range.below);
-    // Few items around this level (or none): take whatever is below it.
-    const pool = [...(near.length > 0 ? near : reachable), ...prizes].map((i) => ({
-      ...i, weight: i.weight * (1 + danger * LOOT_RULES.dangerPerRarity * rarityRank(catalog[i.id]!.rarity)),
-    }));
-    return withLegendaries(pool, catalog, stageLevel, danger, creature.boss ? LOOT_RULES.legendary.boss : LOOT_RULES.legendary.monster);
+    return { monsters, bossItems: boss ? itemsFor(catalog, boss, stage, danger) : [] };
   }
 
   /** One of these at random, the heavier the likelier; null when there are none. */
@@ -169,32 +104,4 @@ export class LootService {
   private async catalog(): Promise<ItemCatalog> {
     return (await this.content.get()).items;
   }
-}
-
-/** The key of a chest the boss of this stage can leave, and its chance. */
-function stageKey(catalog: ItemCatalog, stage: LootStage, danger: number): DropChance | null {
-  const key = keyOfStage(stage.levelRequired, danger);
-  return catalog[key.id] ? key : null;
-}
-
-/** The list with the legendaries of this stage, which together come out as often as the rule says. */
-function withLegendaries(pool: LootTableItem[], catalog: ItemCatalog, stageLevel: number, danger: number,
-    rule: { fromLevel: number; chance: number; perDanger: number }): LootTableItem[] {
-  if (stageLevel < rule.fromLevel || pool.length === 0) return pool;
-  const listed = new Set(pool.map((i) => i.id));
-  const highest = Math.min(stageLevel + LOOT_RULES.legendary.levelsAbove, EXPERIENCE_RULES.maxLevel);
-  const extra = Object.entries(catalog).filter(([id, item]) => item.rarity === "legendary" && item.slot in EQUIPMENT_COLUMNS
-    && item.slot !== "ammo" && (item.level || 1) <= highest && !listed.has(id));
-  const chance = rule.chance + rule.perDanger * danger;
-  const weight = sumWeights(pool) * chance / (1 - chance) / extra.length;
-  return [...pool, ...extra.map(([id]) => ({ id, weight, min: 1, max: 1 }))];
-}
-
-function sumWeights(pool: { weight: number }[]): number {
-  return pool.reduce((sum, p) => sum + p.weight, 0);
-}
-
-function chances(pool: LootTableItem[]): DropChance[] {
-  const total = sumWeights(pool);
-  return pool.map(({ id, weight }) => ({ id, chance: weight / total })).sort((a, b) => a.chance - b.chance);
 }

@@ -1,37 +1,42 @@
 class_name DangerApi
-extends RefCounted
+extends ApiPart
 ## Danger levels: what each stage has unlocked and what the chosen level changes.
-## The numbers and signals stay on ApiClient, which keeps the public names
-## and forwards to this file.
 
-var _api: Node
+## Mirrors the server's DANGER_RULES until it answers.
+var rules := {"maxLevel": 10, "monsterHealthPerLevel": 0.3, "monsterDamagePerLevel": 0.15, "experiencePerLevel": 0.25, "gemsPerLevel": 2}
+## The highest level the character may pick, by stage.
+var unlocked: Dictionary = {}
+## The level of the trip being played; 0 is normal.
+var current := 0
 
 
-func _init(api: Node) -> void:
-	_api = api
+func forget() -> void:
+	unlocked = {}
+	current = 0
+
 
 
 ## Stores the server's answer; public so tests can feed it.
-func set_danger_levels(data: Dictionary) -> void:
+func apply(data: Dictionary) -> void:
 	if data.get("rules") is Dictionary:
-		_api.danger_rules.merge(data.rules, true)
-	_api.danger_unlocked = {}
+		rules.merge(data.rules, true)
+	unlocked = {}
 	for item in data.get("items", []):
 		if item is Dictionary:
-			_api.danger_unlocked[str(item.get("stageId", ""))] = int(item.get("unlocked", 0))
+			unlocked[str(item.get("stageId", ""))] = int(item.get("unlocked", 0))
 
 
-func danger_unlocked_for(stage_id: String) -> int:
-	return int(_api.danger_unlocked.get(stage_id, 0))
+func unlocked_for(stage_id: String) -> int:
+	return int(unlocked.get(stage_id, 0))
 
 
-func danger_health_multiplier() -> float:
-	return 1.0 + float(_api.danger_rules.get("monsterHealthPerLevel", 0.0)) * _api.current_danger
+func health_multiplier() -> float:
+	return 1.0 + float(rules.get("monsterHealthPerLevel", 0.0)) * current
 
 
-func danger_damage_multiplier() -> float:
-	return 1.0 + float(_api.danger_rules.get("monsterDamagePerLevel", 0.0)) * _api.current_danger
+func damage_multiplier() -> float:
+	return 1.0 + float(rules.get("monsterDamagePerLevel", 0.0)) * current
 
 
-func danger_experience_multiplier() -> float:
-	return 1.0 + float(_api.danger_rules.get("experiencePerLevel", 0.0)) * _api.current_danger
+func experience_multiplier() -> float:
+	return 1.0 + float(rules.get("experiencePerLevel", 0.0)) * current

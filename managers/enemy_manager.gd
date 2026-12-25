@@ -16,31 +16,31 @@ const ROSTER_SHARE := 0.5
 const USUAL_WEIGHT := 10
 ## The roster's bosses only join the hunt from here on.
 const ROSTER_BOSS_DIFFICULTY := 24
+## Seconds taken off the wait between groups at each step of difficulty, and at most.
+const SPAWN_TIME_STEP := 0.1 / 12
+const MAX_SPAWN_TIME_OFF := 0.7
+## The classics (StageCreatures.CLASSIC) that join a hunt as it gets harder, and
+## how often each one comes: difficulty -> [id, weight].
+const CLASSIC_WAVES := {
+	0: ["mummy", 10], 6: ["wizard", 15], 12: ["orc", 12], 18: ["bat", 10], 24: ["demon", 8], 36: ["bloodmonster", 6],
+}
+const BOSS_SCENE: PackedScene = preload("res://entities/bosses/base/boss_base.tscn")
 
-@export var basic_enemy_scene: PackedScene
-@export var wizard_enemy_scene: PackedScene
-@export var bat_enemy_scene: PackedScene
-@export var orc_enemy_scene: PackedScene
-@export var demon_enemy_scene: PackedScene
-@export var blood_monster_enemy_scene: PackedScene
 @export var arena_time_manager: ArenaTimeManager
 @export var stage_profile: EnemyStageProfile
-@export var data_enemy_roster: Array[EnemyData] = []
-@export var data_enemy_scene: PackedScene = preload("res://entities/enemies/base/enemy_base.tscn")
 @export var data_boss: BossData
-@export var data_boss_scene: PackedScene = preload("res://entities/bosses/base/boss_base.tscn")
 
 @onready var timer := $Timer
 
 var base_spawn_time := 0.0
-var enemy_table := WeightedTable.new()
+var _classic_table := WeightedTable.new()
 var _roster_table := WeightedTable.new()
 var _roster_bosses: Array[Dictionary] = []
 var _balance: StageBalance
 
 func _ready() -> void:
-	enemy_table.add_item(basic_enemy_scene, 10)
 	_load_roster()
+	_add_newcomers(0)
 	base_spawn_time = timer.wait_time
 	timer.timeout.connect(on_timer_timeout)
 	arena_time_manager.arena_difficulty_increased.connect(on_arena_difficulty_increased)
@@ -48,8 +48,9 @@ func _ready() -> void:
 		arena_time_manager.boss_time_started.connect(_on_boss_time_started)
 
 func get_spawn_position() -> Vector2:
-	var player := get_tree().get_first_node_in_group(Groups.PLAYER) as Node2D
-	if player == null: return Vector2.ZERO
+	var player := Groups.first_player(self)
+	if player == null:
+		return Vector2.ZERO
 
 	var origin: Vector2 = player.global_position
 	var space := get_tree().root.world_2d.direct_space_state
@@ -81,72 +82,41 @@ func on_timer_timeout() -> void:
 	timer.start()
 	if get_tree().get_node_count_in_group(Groups.ENEMY) >= MAX_ALIVE:
 		return
-	var entities_layer := get_tree().get_first_node_in_group(Groups.ENTITIES_LAYER) as Node
-	if entities_layer == null:
-		push_error("Cannot spawn an enemy: entities_layer group was not found.")
-		return
-
-	if not data_enemy_roster.is_empty():
-		_spawn_data_enemy(entities_layer)
-		return
-
 	for i in GROUP:
-		if stage_profile != null and (not stage_profile.with_classics or randf() < ROSTER_SHARE):
-			_spawn_roster_enemy(entities_layer)
-		else:
-			_spawn_classic_enemy(entities_layer)
+		var enemy := _new_monster()
+		if enemy != null:
+			_add_to_stage(enemy)
 
 
-func _spawn_classic_enemy(entities_layer: Node) -> void:
-	var enemy_scene := enemy_table.pick_item() as PackedScene
-	if enemy_scene == null:
-		push_error("Cannot spawn an enemy: the enemy table is empty.")
-		return
-	var enemy := enemy_scene.instantiate() as Node2D
-	entities_layer.add_child(enemy)
-	enemy.global_position = get_spawn_position()
+## A monster of the stage's own list or, where they live too, a classic.
+func _new_monster() -> StageEnemy:
+	if stage_profile == null or (stage_profile.with_classics and randf() >= ROSTER_SHARE):
+		return (_classic_table.pick_item() as PackedScene).instantiate() as StageEnemy
+	var entry: Variant = _roster_table.pick_item()
+	if entry == null:
+		return null
+	var enemy := ROSTER_ENEMY_SCENE.instantiate() as AnimatedEnemy
+	enemy.configure(entry, StageCreatures.frames_for(str(entry["family"])), _balance)
+	return enemy
 
 
-func _spawn_data_enemy(entities_layer: Node) -> void:
-	var data := data_enemy_roster[randi_range(0, data_enemy_roster.size() - 1)]
-	if data == null:
-		push_error("Cannot spawn an enemy from an empty EnemyData entry.")
-		return
-	var enemy := data_enemy_scene.instantiate() as EnemyBase
-	if enemy == null:
-		push_error("The data-driven enemy scene must have an EnemyBase root.")
-		return
-	enemy.enemy_data = data
-	entities_layer.add_child(enemy)
+func _add_to_stage(enemy: Node2D) -> void:
+	Groups.entities_layer(self).add_child(enemy)
 	enemy.global_position = get_spawn_position()
 
 
 ## The clock ran out: no more monsters, only the boss and those already here.
 func _on_boss_time_started() -> void:
 	timer.stop()
-	var entities_layer := get_tree().get_first_node_in_group(Groups.ENTITIES_LAYER) as Node
-	if entities_layer == null:
-		push_error("Cannot spawn the boss: entities_layer group was not found.")
-		arena_time_manager.finish_stage()
-		return
-	_spawn_data_boss(entities_layer)
-
-
-func _spawn_data_boss(entities_layer: Node) -> void:
-	var boss := data_boss_scene.instantiate() as BossBase
-	if boss == null:
-		push_error("The data-driven boss scene must have a BossBase root.")
-		arena_time_manager.finish_stage()
-		return
+	var boss := BOSS_SCENE.instantiate() as BossBase
 	boss.boss_data = data_boss
-	boss.danger_damage = ApiClient.danger_damage_multiplier()
-	entities_layer.add_child(boss)
+	boss.danger_damage = ApiClient.danger.damage_multiplier()
+	_add_to_stage(boss)
 	# Danger levels make the boss tougher too, and it hits harder.
-	var danger_health: float = ApiClient.danger_health_multiplier()
+	var danger_health: float = ApiClient.danger.health_multiplier()
 	if danger_health > 1.0:
 		boss.base_max_health *= danger_health
 		boss.current_health = boss.base_max_health
-	boss.global_position = get_spawn_position()
 	boss.arrive()
 	boss.boss_defeated.connect(arena_time_manager.on_boss_defeated)
 
@@ -165,33 +135,16 @@ func _load_roster() -> void:
 			_roster_table.add_item(monster, int(monster.get("weight", USUAL_WEIGHT)))
 
 
-func _spawn_roster_enemy(entities_layer: Node) -> void:
-	var monster: Variant = _roster_table.pick_item()
-	if monster == null:
-		return
-	var enemy := ROSTER_ENEMY_SCENE.instantiate() as AnimatedEnemy
-	if enemy == null:
-		push_error("Could not instantiate the roster's enemy scene.")
-		return
-	enemy.configure_imported_profile(monster, StageCreatures.frames_for(str(monster["family"])), _balance)
-	entities_layer.add_child(enemy)
-	enemy.global_position = get_spawn_position()
-
-
 func on_arena_difficulty_increased(arena_difficulty: int) -> void:
-	var time_off := (.1 / 12) * arena_difficulty
-	time_off = minf(time_off, .7)
-	timer.wait_time = base_spawn_time - time_off
-	if arena_difficulty == 6:
-		enemy_table.add_item(wizard_enemy_scene, 15)
-	if arena_difficulty == 12:
-		enemy_table.add_item(orc_enemy_scene, 12)
-	if arena_difficulty == 18:
-		enemy_table.add_item(bat_enemy_scene, 10)
+	timer.wait_time = base_spawn_time - minf(SPAWN_TIME_STEP * arena_difficulty, MAX_SPAWN_TIME_OFF)
+	_add_newcomers(arena_difficulty)
+
+
+## The monsters that start to come at this difficulty.
+func _add_newcomers(arena_difficulty: int) -> void:
 	if arena_difficulty == ROSTER_BOSS_DIFFICULTY:
 		for boss in _roster_bosses:
 			_roster_table.add_item(boss, USUAL_WEIGHT)
-	if arena_difficulty == 24:
-		enemy_table.add_item(demon_enemy_scene, 8)
-	if arena_difficulty == 36:
-		enemy_table.add_item(blood_monster_enemy_scene, 6)
+	if CLASSIC_WAVES.has(arena_difficulty) and (stage_profile == null or stage_profile.with_classics):
+		var wave: Array = CLASSIC_WAVES[arena_difficulty]
+		_classic_table.add_item(load(StageCreatures.classic(wave[0])["scene"]), wave[1])

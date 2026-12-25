@@ -30,15 +30,15 @@ static func enchantment_effect_text(rule: Dictionary) -> String:
 func open_enchantments() -> void:
 	_open_service("Enchant", "Encantamentos", "Maga Selene encanta a arma ou a armadura que você veste",
 		"Dura %d usos: cada caçada ou invasão com o item vestido gasta 1. Renovar enche de novo." % _most_uses())
-	_load(ApiClient.refresh_enchantments, not _kinds().is_empty())
+	_load(ApiClient.enchantments.refresh, not _kinds().is_empty())
 
 
 func _most_uses() -> int:
-	return int(ApiClient.enchantment_rules.get("uses", 40))
+	return int(ApiClient.enchantments.rules.get("uses", 40))
 
 
 func _kinds() -> Dictionary:
-	var kinds: Variant = ApiClient.enchantment_rules.get("kinds", {})
+	var kinds: Variant = ApiClient.enchantments.rules.get("kinds", {})
 	return kinds if kinds is Dictionary else {}
 
 
@@ -68,16 +68,16 @@ func _slot_card(slot: String) -> IconCard:
 	if kind.is_empty():
 		card.add_text("Encantamento: vazio")
 		return card
-	card.add_text(ApiClient.enchantment_title(kind), PixelUI.GOLD)
-	card.add_uses(ApiClient.enchantment_uses_left(kind), _most_uses())
+	card.add_text(ApiClient.enchantments.title(kind), PixelUI.GOLD)
+	card.add_uses(ApiClient.enchantments.uses_left(kind), _most_uses())
 	card.add_side(PixelUI.make_icon(ArtIcons.texture(kind), 40.0))
 	return card
 
 
 ## The running enchantment on this item; "" when none.
 static func enchantment_on(item_id: String) -> String:
-	for kind: String in ApiClient.enchantments:
-		if not item_id.is_empty() and ApiClient.enchantment_item(kind) == item_id and ApiClient.enchantment_uses_left(kind) > 0:
+	for kind: String in ApiClient.enchantments.active:
+		if not item_id.is_empty() and ApiClient.enchantments.item_of(kind) == item_id and ApiClient.enchantments.uses_left(kind) > 0:
 			return kind
 	return ""
 
@@ -88,10 +88,10 @@ static func uses_left_text(uses: int) -> String:
 
 ## What it does, the item it goes on, the materials and the price.
 func _enchantment_card(kind: String, rule: Dictionary) -> IconCard:
-	var left := ApiClient.enchantment_uses_left(kind)
+	var left := ApiClient.enchantments.uses_left(kind)
 	var card := IconCard.for_art(kind, str(rule.get("title", kind)))
 	card.add_text(enchantment_effect_text(rule), IconCard.GOOD, 16)
-	card.add_text(enchantment_item_text(rule, ApiClient.enchantment_item(kind) if left > 0 else ""))
+	card.add_text(enchantment_item_text(rule, ApiClient.enchantments.item_of(kind) if left > 0 else ""))
 	card.add_detail(_materials(card, rule))
 	card.add_price("gold", int(rule.get("cost", 0)), PlayerInventory.gold())
 	var button := PixelUI.make_button("Renovar" if left > 0 else "Encantar", Vector2.ZERO, true)
@@ -112,7 +112,7 @@ func _materials(card: IconCard, rule: Dictionary) -> HFlowContainer:
 
 
 func _on_enchant_pressed(kind: String, rule: Dictionary, button: Button) -> void:
-	_request(button, ApiClient.enchant.bind(kind), func(_data: Dictionary) -> String:
+	_request(button, ApiClient.enchantments.put.bind(kind), func(_data: Dictionary) -> String:
 		return "%s está ativo." % str(rule.get("title", kind)))
 
 

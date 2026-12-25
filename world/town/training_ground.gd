@@ -82,7 +82,7 @@ func _start_spells() -> void:
 	_book = StageSpellBook.new()
 	_book.name = "TrainingSpellBook"
 	add_child(_book)
-	_book.setup(player)
+	_book.setup(player as EntityBase)
 	for spell in _book.vocation_spells():
 		if _book.has_room_for(spell):
 			_book.learn(spell)

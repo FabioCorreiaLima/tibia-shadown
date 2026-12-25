@@ -10,7 +10,7 @@ const FIXTURE := "res://tests/fixtures/phase3_content.json"
 const SPELL_FIELDS: Array[String] = [
 	"display_name", "mana_cost", "cooldown", "damage", "heal_amount", "level_required",
 	"duration", "area_radius", "projectile_speed", "damage_buff_multiplier", "defense_buff",
-	"speed_buff_multiplier", "taunt_targets", "unlocked_by_default", "orbit",
+	"speed_buff_multiplier", "taunt_targets", "unlocked_by_default",
 ]
 const VOCATION_FIELDS: Array[String] = [
 	"max_health", "max_mana", "mana_regeneration", "movement_speed", "defense",

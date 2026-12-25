@@ -6,12 +6,10 @@ extends Node
 
 signal changed
 
-## The most the gear takes off the damage of one element.
-const MAX_RESISTANCE := 0.3
-## Damage each skill point ("+1 habilidade") of the worn pieces adds.
-const DAMAGE_PER_SKILL := 0.01
 const BAG_SIZE := 20
 
+## What the worn pieces are worth.
+var gear := GearStats.new(self)
 var bag: Array = []
 var equipment: Dictionary = {}
 ## Slot -> what makes the worn piece better than the ordinary item. In the bag it
@@ -26,9 +24,9 @@ var equipment_locked: Array = []
 
 func _ready() -> void:
 	# ApiClient enters the tree after this autoload, but it already exists.
-	ApiClient.gold_changed.connect(func(_gold: int) -> void: changed.emit())
-	ApiClient.items_changed.connect(apply_server_view)
-	ApiClient.wear_changed.connect(changed.emit)
+	ApiClient.wallet.gold_changed.connect(func(_gold: int) -> void: changed.emit())
+	ApiClient.items.changed.connect(apply_server_view)
+	ApiClient.wear.changed.connect(changed.emit)
 
 
 # ---------------------------------------------------------------- server
@@ -39,7 +37,7 @@ func apply_server_view(view: Dictionary) -> void:
 		# An item this version doesn't know keeps its place: the bag changes
 		# sent to the server point at places.
 		if entry is Dictionary:
-			bag.append(_stack(str(entry.get("id", "")), int(entry.get("qty", 1)), entry.get("locked") == true, ItemDatabase.quality_of(entry)))
+			bag.append(_stack(str(entry.get("id", "")), int(entry.get("qty", 1)), entry.get("locked") == true, ItemQuality.of(entry)))
 	equipment = {}
 	equipment_quality = {}
 	var worn: Variant = view.get("equipment", {})
@@ -57,7 +55,7 @@ func apply_server_view(view: Dictionary) -> void:
 
 
 func _tell_server(action: String, body: Dictionary) -> void:
-	ApiClient.items_action(action, body)
+	ApiClient.items.change(action, body)
 
 
 # ---------------------------------------------------------------- queries
@@ -107,94 +105,6 @@ static func _stack(item_id: String, qty: int, locked: bool, quality: Dictionary 
 	return entry
 
 
-## Sum of attack, defense and armor of everything worn that the current
-## character can use.
-func totals() -> Dictionary:
-	var result := {"attack": 0, "defense": 0, "armor": 0}
-	for slot in equipment:
-		var item_id := str(equipment[slot])
-		if slot == "ammo" or not equip_problem(item_id).is_empty():
-			continue
-		var item := ItemDatabase.get_item(item_id)
-		for key in result:
-			var base := int(item.get(key, 0))
-			if key == "attack" and slot == "weapon":
-				base += _ammo_attack()
-			result[key] += base + ItemDatabase.quality_bonus(item_id, equipped_quality(slot), key) + ApiClient.forge_bonus(item_id, base)
-	var weapon := ItemDatabase.get_item(equipped("weapon"))
-	if weapon.has("damage") and equip_problem(equipped("weapon")).is_empty():
-		result["attack"] += int(ItemDatabase.attributes(equipped("weapon")).get("damage", 0.0))
-	return result
-
-
-## The arrow makes the blow of a bow: it counts whole, and grows with the forge
-## of the bow (the server's duels do the same). Zero for any other weapon.
-func _ammo_attack() -> int:
-	var ammo := equipped("ammo")
-	if ammo.is_empty() or not ItemDatabase.uses_ammo(equipped("weapon")) or not equip_problem(ammo).is_empty():
-		return 0
-	return int(ItemDatabase.get_item(ammo).get("attack", 0))
-
-
-## What the equipment adds to a character in a hunt or battle.
-func combat_bonuses() -> Dictionary:
-	var t := totals()
-	var bonus := {
-		"damage_multiplier": 1.0 + float(t["attack"]) * 0.02,
-		"defense": float(t["defense"]) * 0.25 + float(t["armor"]) * 0.5,
-		"max_health": 0.0,
-		"speed": 0.0,
-	}
-	for slot in equipment:
-		var item_id := str(equipment[slot])
-		if not equip_problem(item_id).is_empty():
-			continue
-		bonus["damage_multiplier"] += ItemDatabase.skill(item_id) * DAMAGE_PER_SKILL
-		var text := str(ItemDatabase.get_item(item_id).get("bonus", ""))
-		var number := text.to_int()
-		if text.contains("velocidade"):
-			bonus["speed"] += float(number)
-		elif text.contains("vida") and not text.contains("/s"):
-			bonus["max_health"] += float(number) if not text.contains("%") else 0.0
-		elif text.contains("dano") and text.contains("%"):
-			bonus["damage_multiplier"] += float(number) / 100.0
-	var magic: Dictionary = ApiClient.enchantment_bonuses()
-	bonus["damage_multiplier"] += float(magic["damage_percent"]) / 100.0
-	bonus["defense"] += float(magic["defense"])
-	bonus["max_health"] += float(magic["max_health"])
-	return bonus
-
-
-## DamageCalculator.Element of the basic attack: the weapon's, or the arrow's in
-## a bow (the server's duels do the same).
-func weapon_element() -> int:
-	var item_id := equipped("weapon")
-	if ItemDatabase.uses_ammo(item_id):
-		item_id = equipped("ammo")
-	if item_id.is_empty() or not equip_problem(item_id).is_empty():
-		return DamageCalculator.Element.PHYSICAL
-	return maxi(Elements.KEYS.find(str(ItemDatabase.get_item(item_id).get("element", ""))), DamageCalculator.Element.PHYSICAL)
-
-
-## What the worn pieces protect from, summed by element, for the character's
-## StatsComponent: {Element: 0.12}. No element passes MAX_RESISTANCE.
-func resistances() -> Dictionary[int, float]:
-	var percent := {}
-	for slot in equipment:
-		var item_id := str(equipment[slot])
-		if not equip_problem(item_id).is_empty():
-			continue
-		var protects: Dictionary = ItemDatabase.get_item(item_id).get("protects", {})
-		for key: String in protects:
-			percent[key] = float(percent.get(key, 0.0)) + float(protects[key])
-	var result: Dictionary[int, float] = {}
-	for key: String in percent:
-		var element := Elements.KEYS.find(key)
-		if element >= 0:
-			result[element] = clampf(percent[key] / 100.0, -MAX_RESISTANCE, MAX_RESISTANCE)
-	return result
-
-
 # ---------------------------------------------------------------- who wears it
 func vocation_id() -> String:
 	var id := str(ClassManager.current_class.id)
@@ -216,7 +126,7 @@ func equip_problem(item_id: String) -> String:
 	var level := int(item.get("level", 1))
 	if player_level() < level:
 		return "Requer nível %d." % level
-	if ApiClient.is_broken(item_id):
+	if ApiClient.wear.is_broken(item_id):
 		return ErrorText.of("ITEM_BROKEN")
 	return ""
 
@@ -253,7 +163,7 @@ func _remove_at_local(index: int, qty: int) -> void:
 func lock_bag(index: int, on: bool) -> void:
 	if index < 0 or index >= bag.size():
 		return
-	bag[index] = _stack(bag[index]["id"], int(bag[index]["qty"]), on, ItemDatabase.quality_of(bag[index]))
+	bag[index] = _stack(bag[index]["id"], int(bag[index]["qty"]), on, ItemQuality.of(bag[index]))
 	changed.emit()
 	_tell_server("lock", {"index": index, "locked": on})
 
@@ -283,7 +193,7 @@ func dismantle_at(index: int) -> Dictionary:
 	var entry: Dictionary = bag[index]
 	if not await is_still_at(index, entry):
 		return {"gained": 0, "error": ErrorText.of("ITEM_NOT_IN_BAG")}
-	var result: Dictionary = await ApiClient.dismantle_item(index, entry["id"], int(entry["qty"]))
+	var result: Dictionary = await ApiClient.forge.dismantle(index, entry["id"], int(entry["qty"]))
 	if not result.get("ok", false):
 		return {"gained": 0, "error": str(result.error)}
 	return {"gained": int(result.data.get("gained", 0)), "error": ""}
@@ -292,9 +202,9 @@ func dismantle_at(index: int) -> Dictionary:
 ## Waits for the changes on their way and says if this piece is still at that
 ## place: the same item, as many and as good. The lock doesn't matter.
 func is_still_at(index: int, piece: Dictionary) -> bool:
-	await ApiClient.items_idle()
+	await ApiClient.items.settled()
 	return index < bag.size() and bag[index]["id"] == piece["id"] \
-		and int(bag[index]["qty"]) == int(piece["qty"]) and ItemDatabase.quality_of(bag[index]) == ItemDatabase.quality_of(piece)
+		and int(bag[index]["qty"]) == int(piece["qty"]) and ItemQuality.of(bag[index]) == ItemQuality.of(piece)
 
 
 ## Moves the bag item at `index` into its slot, swapping out whatever was worn.
@@ -314,8 +224,8 @@ func equip_from_bag(index: int) -> String:
 		bag.insert(index, _take_off(slot))
 	equipment[slot] = item_id
 	_set_slot_lock(slot, is_locked(piece))
-	if not ItemDatabase.quality_of(piece).is_empty():
-		equipment_quality[slot] = ItemDatabase.quality_of(piece)
+	if not ItemQuality.of(piece).is_empty():
+		equipment_quality[slot] = ItemQuality.of(piece)
 	if slot == "ammo":
 		ammo_count = int(piece["qty"])
 	changed.emit()
@@ -369,7 +279,7 @@ func use_at(index: int) -> String:
 
 ## The character's gold, as the server counts it; 0 until the first answer.
 func gold() -> int:
-	return maxi(ApiClient.gold, 0)
+	return maxi(ApiClient.wallet.gold, 0)
 
 
 ## Buys one item: the server takes the gold and puts it in the bag. Returns an
@@ -380,31 +290,19 @@ func buy(item_id: String, merchant: String = "") -> String:
 		return "Ouro insuficiente."
 	if not can_fit(item_id):
 		return "A bolsa está cheia."
-	var result: Dictionary = await ApiClient.shop_buy(merchant, item_id, 1)
+	var result: Dictionary = await ApiClient.wallet.buy(merchant, item_id, 1)
 	return "" if result.get("ok", false) else str(result.error)
 
 
-## Sells one of the item at this bag slot. Returns the gold received (0 when
-## the sale didn't go through; `last_sale_error` says why).
-var last_sale_error := ""
-
-
-func sell_at(index: int) -> int:
-	last_sale_error = ""
+## Sells one of the item at this bag slot. Returns {earned, error}, with an
+## empty error when it worked.
+func sell_at(index: int) -> Dictionary:
 	if index < 0 or index >= bag.size():
-		return 0
+		return {"earned": 0, "error": "Item não encontrado."}
 	var piece: Dictionary = bag[index]
 	if not await is_still_at(index, piece):
-		last_sale_error = ErrorText.of("ITEM_NOT_IN_BAG")
-		return 0
-	var item_id: String = piece["id"]
-	var value := int(ItemDatabase.get_item(item_id).get("sell", 0))
-	var result: Dictionary = await ApiClient.shop_sell(item_id, 1, index)
+		return {"earned": 0, "error": ErrorText.of("ITEM_NOT_IN_BAG")}
+	var result: Dictionary = await ApiClient.wallet.sell(piece["id"], 1, index)
 	if not result.get("ok", false):
-		last_sale_error = str(result.error)
-		return 0
-	return int(result.data.get("earned", value)) if result.data is Dictionary else value
-
-
-## Daily reward from the mission giver in town: once per calendar day.
-const DAILY_REWARD := 100
+		return {"earned": 0, "error": str(result.error)}
+	return {"earned": int(result.data.get("earned", 0)), "error": ""}

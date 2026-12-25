@@ -11,7 +11,7 @@ var _selected := ""
 
 func open_catalog() -> void:
 	_selected = ""
-	var shell: Dictionary = _hub.open_modal("Catálogo de itens", "Tudo o que existe e onde conseguir", Vector2(580, 820))
+	var shell: Dictionary = _hub.desk.open_modal("Catálogo de itens", "Tudo o que existe e onde conseguir", Vector2(580, 820))
 	var body: VBoxContainer = shell["body"]
 	_filter = ItemFilter.new(ItemDatabase.all_ids())
 	_filter.changed.connect(_refresh)

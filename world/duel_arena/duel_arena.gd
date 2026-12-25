@@ -22,7 +22,7 @@ var _ended := false
 
 
 func _ready() -> void:
-	_arena = NetworkManager.arena
+	_arena = NetworkManager.arena.fight
 	# It was over before the scene opened: the connection fell or the other one left.
 	if _arena.is_empty():
 		_go_to_town.call_deferred()
@@ -72,7 +72,7 @@ func _add_layers() -> void:
 	add_child(hud)
 	hud.setup(_arena)
 	hud.spell_wanted.connect(_on_spell_wanted)
-	hud.gave_up.connect(NetworkManager.leave_arena)
+	hud.gave_up.connect(NetworkManager.arena.leave)
 	hud.left.connect(_go_to_town)
 
 
@@ -95,11 +95,11 @@ func _frame_arena() -> void:
 
 
 func _connect_network() -> void:
-	NetworkManager.arena_state_changed.connect(_show_state)
-	NetworkManager.arena_cast_seen.connect(_on_cast)
-	NetworkManager.arena_life_changed.connect(_on_life_changed)
-	NetworkManager.arena_ended.connect(_on_ended)
-	NetworkManager.position_corrected.connect(_on_corrected)
+	NetworkManager.arena.state_changed.connect(_show_state)
+	NetworkManager.arena.cast_seen.connect(_on_cast)
+	NetworkManager.arena.life_changed.connect(_on_life_changed)
+	NetworkManager.arena.ended.connect(_on_ended)
+	NetworkManager.room.position_corrected.connect(_on_corrected)
 
 
 func _fighter(side: int) -> Dictionary:
@@ -125,7 +125,7 @@ func _process(delta: float) -> void:
 
 
 func _send_place() -> void:
-	NetworkManager.send_state(player.global_position, str(player.player_texture.animation))
+	NetworkManager.room.send_state(player.global_position, str(player.player_texture.animation))
 
 
 ## The place goes first, so the server casts from where this player sees themselves.
@@ -133,7 +133,7 @@ func _on_spell_wanted(key: String) -> void:
 	if not _fighting:
 		return
 	_send_place()
-	NetworkManager.send_arena_cast(key)
+	NetworkManager.arena.cast(key)
 
 
 func _on_corrected(pos: Vector2) -> void:
@@ -204,7 +204,7 @@ func _on_life_changed(change: Dictionary) -> void:
 		return
 	var side := int(change["on"])
 	var figure := _figure(side)
-	var chest := figure.global_position + Vector2(0, -12)
+	var chest := figure.global_position + SpellVisuals.CHEST
 	if change["heal"]:
 		if change["amount"] > 0:
 			FloatingText.show_text(get_tree(), chest, "+%d" % change["amount"], Color("#8EE08A"))

@@ -136,24 +136,6 @@ def fireball(pal, size=16, n=4):
     return sh
 
 
-def bolt(pal, size=16, n=4):
-    """Energy bolt: a zigzag spark with a bright tip."""
-    sh = Sheet(size, n)
-    rnd = random.Random(3)
-    for f in range(n):
-        pts = [(1, size / 2)]
-        for k in range(1, 6):
-            pts.append((1 + k * (size - 4) / 5, size / 2 + rnd.choice((-3, -2, 2, 3)) * (1 if k < 5 else 0)))
-        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-            sh.line(f, x0, y0 - 1, x1, y1 - 1, pal[2])
-            sh.line(f, x0, y0 + 1, x1, y1 + 1, pal[2])
-            sh.line(f, x0, y0, x1, y1, pal[0] if x1 > size * 0.5 else pal[1])
-        sh.disc(f, size - 4, size / 2, 2.4, pal[1])
-        sh.disc(f, size - 4, size / 2, 1.2, pal[0])
-        sh.edge(f, pal[4])
-    return sh
-
-
 def shard(pal, size=16, n=4):
     """Ice shard: a long crystal with a light glint running along it."""
     sh = Sheet(size, n)
@@ -243,24 +225,6 @@ def flame(pal, size=16, n=4):
     return sh
 
 
-def spark(pal, size=16, n=4):
-    sh = Sheet(size, n)
-    rnd = random.Random(7)
-    for f in range(n):
-        c = size // 2
-        for a in range(4):
-            ang = a * math.pi / 2 + f * 0.4 + rnd.uniform(-0.3, 0.3)
-            ln = 5 + rnd.randint(0, 2)
-            x, y = c, c
-            for k in range(ln):
-                x += math.cos(ang) + rnd.choice((-0.6, 0, 0.6))
-                y += math.sin(ang) + rnd.choice((-0.6, 0, 0.6))
-                sh.px(f, x, y, pal[1] if k < 3 else pal[2])
-        sh.disc(f, c, c, 1.6, pal[0])
-        sh.edge(f, pal[4])
-    return sh
-
-
 def spike(pal, size=16, n=5):
     """Ice/rock spike that pushes out of the ground and breaks."""
     sh = Sheet(size, n)
@@ -335,26 +299,6 @@ def wisp(pal, size=16, n=4):
             sh.px(f, cx + ex, cy - 1, pal[4]); sh.px(f, cx + ex + 1, cy - 1, pal[4])
         sh.px(f, cx, cy + 2, pal[4])
         sh.edge(f, pal[4])
-    return sh
-
-
-def slash(pal, size=24, n=4):
-    """One sword swipe: a bright crescent that sweeps and thins out."""
-    sh = Sheet(size, n)
-    c = size / 2
-    for f in range(n):
-        start = -2.4 + f * 0.7
-        span = 1.6
-        for y in range(size):
-            for x in range(size):
-                d = math.hypot(x + 0.5 - c, y + 0.5 - c)
-                a = math.atan2(y + 0.5 - c, x + 0.5 - c)
-                rel = (a - start) % math.tau
-                if rel < span:
-                    u = rel / span
-                    w = 3.2 * math.sin(math.pi * u) * (1 - f * 0.18)
-                    if abs(d - size * 0.36) < w:
-                        sh.px(f, x, y, pal[0] if d > size * 0.36 else pal[1] if u > 0.3 else pal[2])
     return sh
 
 
@@ -511,32 +455,6 @@ def aura(pal, size=48, n=8, kind="ring", seed=2):
     return sh
 
 
-def falling(pal, kind, size=48, n=8, seed=20):
-    """Basic attack of the mages: something drops from above (frames 0-2),
-    hits the ground on frame 3 and bursts (4-7). Ground is row size-8."""
-    sh = Sheet(size, n)
-    c = size / 2
-    ground = size - 8
-    head = fireball(pal, 16, 4) if kind == "fire" else shard(pal, 16, 4)
-    for f in range(3):
-        fr = head.img.crop((f * 16, 0, f * 16 + 16, 16)).rotate(-90 if kind == "fire" else -90, expand=True)
-        y = int(2 + f * (ground - 18) / 2)
-        sh.img.alpha_composite(fr, (f * size + int(c - 8), y))
-    b = burst(pal, 32, 5, seed=seed, sparks=10)
-    for k in range(5):
-        fr = b.img.crop((k * 32, 0, k * 32 + 32, 32))
-        sh.img.alpha_composite(fr, ((3 + k) * size + int(c - 16), ground - 20))
-    if kind == "ice":
-        for f in range(3, 6):
-            for j in range(5):
-                x = c - 8 + j * 4
-                h = [4, 7, 9, 7, 4][j] - (f - 3) * 2
-                for y in range(ground - h, ground + 1):
-                    sh.px(f, x, y, pal[1] if j < 2 else pal[2])
-                    sh.px(f, x + 1, y, pal[2])
-    return sh
-
-
 def swing(pal, size=48, n=4):
     """Knight's sword swing, facing right: a wide arc that sweeps down."""
     sh = Sheet(size, n)
@@ -602,19 +520,13 @@ def orbit_arrow(pal, size=24, n=4):
     return sh
 
 
-def tile(sheet_fn, *args, **kw):
-    return sheet_fn(*args, **kw)
-
-
 # ----------------------------------------------------------------- output
 def sheets():
     P = PAL
     return {
         "knight": {
-            "slash": slash(P["steel"], 24, 4),
             "cross_slash": cross_slash(P["steel"]),
             "rock": rock(P["wood"]),
-            "dust_hit": burst(P["wood"], 24, 5, seed=4),
             "slash_hit": burst(P["steel"], 24, 5, seed=5, sparks=6),
             "heal": aura(P["heal"], kind="ring"),
             "heal_plus": plus(P["heal"]),
@@ -639,31 +551,21 @@ def sheets():
         },
         "sorcerer": {
             "fireball": fireball(P["fire"]),
-            "fire_hit": burst(P["fire"], 32, 6, seed=9),
             "flame": flame(P["fire"]),
-            "energy_bolt": bolt(P["energy"]),
-            "energy_hit": burst(P["energy"], 32, 6, seed=10),
-            "spark": spark(P["energy"]),
             "soulfire": soulfire(P["death"]),
             "wisp": wisp(P["death"]),
-            "death_hit": burst(P["death"], 32, 6, seed=11),
-            "fire_fall": burst(P["fire"], 32, 6, seed=12, sparks=10),
             "heal": aura(P["heal"], kind="ring"),
             "heal_plus": plus(P["heal"]),
             "mana_shield": aura(P["heal"], kind="shield"),
         },
         "druid": {
             "ice_shard": shard(P["ice"]),
-            "ice_hit": burst(P["ice"], 32, 6, seed=13),
             "ice_spike": spike(P["ice"]),
             "earth_glob": glob(P["earth"]),
-            "earth_hit": burst(P["earth"], 32, 6, seed=14),
             "vine": leaf(P["leaf"]),
             "heal": aura(P["leaf"], kind="ring"),
             "heal_plus": plus(P["leaf"]),
             "nature_aura": aura(P["leaf"], kind="wind"),
-            "ice_fall": burst(P["ice"], 32, 6, seed=15, sparks=10),
-            "icicle": falling(P["ice"], "ice", seed=21),
         },
     }
 

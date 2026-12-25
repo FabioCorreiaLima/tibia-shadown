@@ -32,13 +32,13 @@ func _run() -> void:
 	(catalog._list.find_child("ShowMore", true, false) as Button).pressed.emit()
 	_check(list.get_child_count() == PAGE * 2, "the button brings another page")
 
-	var torch := ItemDatabase.icon("tocha_acesa") as AnimatedTexture
+	var torch := ItemIcons.of("tocha_acesa") as AnimatedTexture
 	_check(torch != null and torch.frames > 1 and torch.get_width() == 64, "the flame of the torch moves")
-	_check(torch == ItemDatabase.icon("tocha_acesa"), "every place shares the same moving icon")
+	_check(torch == ItemIcons.of("tocha_acesa"), "every place shares the same moving icon")
 	for id: String in JSON.parse_string(FileAccess.get_file_as_string("res://items/data/moving_icons.json")):
-		var moving := ItemDatabase.icon(id) as AnimatedTexture
+		var moving := ItemIcons.of(id) as AnimatedTexture
 		_check(moving != null and moving.frames > 1 and moving.get_width() == 64, "%s has its moving pictures" % id)
-	_check(not ItemDatabase.icon("faca") is AnimatedTexture, "the other icons stay still")
+	_check(not ItemIcons.of("faca") is AnimatedTexture, "the other icons stay still")
 
 	var sources: GDScript = load("res://items/item_sources.gd")
 	sources.apply(DROPS)

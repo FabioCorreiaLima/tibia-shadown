@@ -4,7 +4,6 @@ extends Node2D
 ## boss: each one's basic attack flies to what the server says they hit. Only for
 ## show: the life drops with what the server sends.
 
-const CHEST := Vector2(0, -12)
 ## How far from the player the arc of a sword is drawn.
 const SWING_REACH := 18.0
 const SWING := "swing"
@@ -18,7 +17,7 @@ func setup(others: RemotePlayers, target_of: Callable) -> void:
 	_others = others
 	_target_of = target_of
 	z_index = 30
-	NetworkManager.raid_blows_seen.connect(_on_blows)
+	NetworkManager.raid.blows_seen.connect(_on_blows)
 
 
 ## `blows` is what ServerMessages.raid_blows gives.
@@ -27,13 +26,13 @@ func _on_blows(blows: Array[Dictionary]) -> void:
 		var figure := _others.figure(blow["by"])
 		var target: RaidInvader = _target_of.call(blow["on"])
 		if figure != null and target != null:
-			_strike(figure, str(NetworkManager.remote_players[blow["by"]]["vocation"]), target)
+			_strike(figure, str(NetworkManager.room.players[blow["by"]]["vocation"]), target)
 
 
 func _strike(figure: RemoteCharacter, vocation: String, target: RaidInvader) -> void:
 	var art := ArenaSpells.art(vocation, ArenaSpells.ATTACK)
 	var look: Dictionary = art["look"]
-	var from := figure.global_position + CHEST
+	var from := figure.global_position + SpellVisuals.CHEST
 	figure.play_attack(target.global_position)
 	CombatSfx.play(self, art["sound"], from, CombatSfx.ENEMY_OFFSET_DB)
 	if look.has("projectile"):

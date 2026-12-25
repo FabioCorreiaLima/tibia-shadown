@@ -103,7 +103,7 @@ func _equipment_card() -> PanelContainer:
 		slot.pressed.connect(_show_item.bind(PlayerInventory.equipped(slot_name), slot_name))
 		slots.add_child(slot)
 
-	var totals := PlayerInventory.totals()
+	var totals := PlayerInventory.gear.totals()
 	equip_box.add_child(PixelUI.make_label(
 		"Ataque %d   •   Defesa %d   •   Armadura %d" % [totals["attack"], totals["defense"], totals["armor"]],
 		14, PixelUI.LIGHT_TEXT, false

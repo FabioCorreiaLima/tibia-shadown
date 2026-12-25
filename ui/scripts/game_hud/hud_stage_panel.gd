@@ -32,7 +32,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	GameEvents.enemy_killed.connect(_refresh_counts)
-	ApiClient.gems_changed.connect(func(_gems: int) -> void: _refresh_counts())
+	ApiClient.wallet.gems_changed.connect(func(_gems: int) -> void: _refresh_counts())
 	_refresh_counts()
 
 
@@ -60,4 +60,4 @@ func _refresh_counts() -> void:
 	_gold_label.text = str(PlayerInventory.gold())
 	_kills_label.text = str(GameEvents.stage_kills)
 	# Below zero: the server hasn't said yet.
-	_gems_label.text = str(ApiClient.gems) if ApiClient.gems >= 0 else "-"
+	_gems_label.text = str(ApiClient.wallet.gems) if ApiClient.wallet.gems >= 0 else "-"

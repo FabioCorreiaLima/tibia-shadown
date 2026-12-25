@@ -16,11 +16,11 @@ static func lines(gear: Variant) -> Array[String]:
 	for item_id in gear.get("broken", []):
 		news.append("%s chegou a 0 usos: conserte na Ferreira Tália." % _name_of(str(item_id)))
 	for item_id: String in PlayerInventory.equipment.values():
-		var left: int = ApiClient.uses_left(item_id)
+		var left: int = ApiClient.wear.uses_left(item_id)
 		if left > 0 and left <= FEW_USES:
 			news.append("%s: %s." % [_name_of(item_id), EnchantmentsWindow.uses_left_text(left)])
 	for kind in gear.get("endedEnchantments", []):
-		news.append("O encantamento %s acabou: o espaço está vazio." % ApiClient.enchantment_title(str(kind)))
+		news.append("O encantamento %s acabou: o espaço está vazio." % ApiClient.enchantments.title(str(kind)))
 	return news
 
 

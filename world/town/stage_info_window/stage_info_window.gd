@@ -18,7 +18,7 @@ var _hint: Label
 
 func open_stage_info(stage: Dictionary) -> void:
 	var stage_id := str(stage["id"])
-	var shell: Dictionary = _hub.open_modal(str(stage["title"]), "Nível %d ou mais" % int(stage.get("level", 1)), Vector2(560, 820))
+	var shell: Dictionary = _hub.desk.open_modal(str(stage["title"]), "Nível %d ou mais" % int(stage.get("level", 1)), Vector2(560, 820))
 	var body: VBoxContainer = shell["body"]
 	var list := _add_list(body, "StageInfo")
 	_hint = PixelUI.make_label(HINT, 13, PixelUI.LIGHT_TEXT, true)
@@ -29,7 +29,7 @@ func open_stage_info(stage: Dictionary) -> void:
 	list.add_child(make_preview(stage_id))
 	var loading := PixelUI.make_label("Carregando as informações...", 14, PixelUI.MUTED_TEXT, true)
 	list.add_child(loading)
-	var result: Dictionary = await ApiClient.stage_info(stage_id)
+	var result: Dictionary = await ApiClient.stages.info(stage_id)
 	# The player may have closed the window while the server answered.
 	if not is_instance_valid(list):
 		return
@@ -165,9 +165,9 @@ func _add_rarities(list: VBoxContainer, loot: Dictionary) -> void:
 		return
 	list.add_child(PixelUI.make_label("Cada arma e armadura cai com uma raridade sorteada:", 13, PixelUI.LIGHT_TEXT, true))
 	var flow := _flow(list, "Rarities")
-	for rarity: String in ItemDatabase.RARITIES:
-		var text := "%s %s%%" % [ItemDatabase.rarity_name(rarity), _percent(float(odds.get(rarity, 0.0)))]
-		var label := PixelUI.make_label(text, 14, ItemDatabase.rarity_color(rarity), false)
+	for rarity: String in ItemQuality.RARITIES:
+		var text := "%s %s%%" % [ItemQuality.title(rarity), _percent(float(odds.get(rarity, 0.0)))]
+		var label := PixelUI.make_label(text, 14, ItemQuality.color(rarity), false)
 		label.autowrap_mode = TextServer.AUTOWRAP_OFF
 		flow.add_child(label)
 
@@ -191,7 +191,7 @@ func _add_item(flow: HFlowContainer, slot: float, item_id: String, chance: Strin
 		item.get("name", item_id), ItemDatabase.type_name(item_id),
 		maxi(1, int(item.get("level", 1))), chance])
 	btn.name = "Item_%s" % item_id
-	var art := PixelUI.make_icon(ItemDatabase.icon(item_id), slot - 16.0)
+	var art := PixelUI.make_icon(ItemIcons.of(item_id), slot - 16.0)
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
 	btn.add_child(art)
 	flow.add_child(btn)

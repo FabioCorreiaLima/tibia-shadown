@@ -12,7 +12,7 @@ Cada um leva 15% menos dano do que resiste e 15% mais do que teme.
 | Anão Soldado | Blindado | Físico | Físico | Gelo | Mina Abandonada, Fortaleza dos Anões |
 | Anão da Forja | Fogo | Fogo | Fogo | Gelo | Forja Vulcânica, Fortaleza dos Anões |
 | Arqueiro Sombrio | Morto-vivo | Morte | Morte | Fogo | Bosque dos Cogumelos |
-| Arqueiro da Luz | Luz | Luz | Luz | Físico | Praça da Capela |
+| Arqueiro da Luz | Fera | Físico |  | Luz | Praça da Capela |
 | Arqueiro da Terra | Terra | Terra | Terra | Fogo | Ruínas Antigas, Salão das Estátuas, Oásis das Dunas |
 | Arqueiro da Água | Água | Gelo | Gelo | Terra | Pântano Venenoso, Porto Naufragado |
 | Arqueiro de Gelo | Gelo | Gelo | Gelo | Fogo | Caverna de Cristal |
@@ -48,13 +48,13 @@ Cada um leva 15% menos dano do que resiste e 15% mais do que teme.
 | Esqueleto Guerreiro | Morto-vivo | Morte | Morte | Fogo | Inferno de Lich |
 | Esqueleto Mago | Morto-vivo | Morte | Morte | Fogo | Templo em Ruínas, Terra dos Mortos |
 | Esqueleto de Elite | Morto-vivo | Morte | Morte | Fogo | Cripta Esquecida, Catedral Profanada, Campo de Cinzas |
-| Formiga Gigante | Terra | Terra | Terra | Fogo | Oásis das Dunas, Bosque dos Cogumelos |
+| Formiga Gigante | Fera | Físico |  | Luz | Oásis das Dunas, Bosque dos Cogumelos |
 | Ginete do Dragão de Gelo | Gelo | Gelo | Gelo | Fogo | Cavernas Geladas |
 | Golem de Pedra | Blindado | Físico | Físico | Gelo | Salão das Estátuas, Mina Abandonada, Templo em Ruínas |
 | Homem-Peixe | Água | Gelo | Gelo | Terra | Templo Submerso |
-| Lanceiro do Gelo | Gelo | Gelo | Gelo | Fogo | Cavernas Geladas, Cidadela Celeste |
+| Lanceiro do Gelo | Fera | Físico |  | Luz | Cavernas Geladas, Cidadela Celeste |
 | Lich Coroado | Morto-vivo | Morte | Morte | Fogo | Inferno de Lich, Terra Amaldiçoada |
-| Lobo Sombrio | Morto-vivo | Morte | Morte | Fogo | Floresta Sombria, Acampamento Orc, Bosque das Ruínas |
+| Lobo Sombrio | Fera | Físico |  | Luz | Floresta Sombria, Acampamento Orc, Bosque das Ruínas |
 | Louva-a-Deus Sombrio | Morto-vivo | Morte | Morte | Fogo | Terra Amaldiçoada |
 | Mago Ceifador | Morto-vivo | Morte | Morte | Fogo | Inferno de Lich, Terra dos Mortos |
 | Mago Sombrio | Morto-vivo | Morte | Morte | Fogo | Catedral Profanada |

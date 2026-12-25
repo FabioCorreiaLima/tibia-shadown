@@ -8,16 +8,13 @@ func add_item(item: Variant, weight: int) -> void:
 	_items.append({"item": item, "weight": weight})
 
 
-## One of them at random, leaving out the excluded ones; null when none is left.
-func pick_item(exclude: Array = []) -> Variant:
-	var candidates := _items.filter(func(entry: Dictionary) -> bool: return not entry["item"] in exclude)
+## One of them at random; null when the bag is empty.
+func pick_item() -> Variant:
 	var total := 0
-	for entry: Dictionary in candidates:
+	for entry in _items:
 		total += int(entry["weight"])
-	if total <= 0:
-		return null
 	var chosen := randi_range(1, total)
-	for entry: Dictionary in candidates:
+	for entry in _items:
 		chosen -= int(entry["weight"])
 		if chosen <= 0:
 			return entry["item"]
