@@ -1,4 +1,6 @@
+class_name HitFlashComponent
 extends Node
+## Makes a character blink white when hurt, and draws the outline around it.
 
 @export var health_component: HealthComponent
 @export var sprite: CanvasItem
@@ -23,3 +25,10 @@ func on_health_decreased_changed() -> void:
 	).set_trans(
 		Tween.TRANS_CUBIC
 	)
+
+
+## `width` pixels of the game around the drawing, whatever its scale.
+func show_outline(color: Color, width: float = 1.5) -> void:
+	var outlined := sprite.material as ShaderMaterial
+	outlined.set_shader_parameter("outline_color", color)
+	outlined.set_shader_parameter("outline_width", width / absf((sprite as Node2D).global_scale.y))

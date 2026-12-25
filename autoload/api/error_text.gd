@@ -78,6 +78,7 @@ const BY_CODE := {
 	"LEVEL_TOO_LOW": "Seu nível ainda não basta para essa fase.",
 	"STAGE_LOCKED": "Essa fase ainda não abriu.",
 	"DANGER_LOCKED": "Vença antes o perigo anterior desta fase.",
+	"DANGER_CLOSED": "Vença esta fase mais vezes para abrir o perigo.",
 	"DANGER_INVALID": "Esse nível de perigo não existe.",
 	"IN_STAGE": "Você já está numa fase.",
 	"NOT_IN_STAGE": "Você não está numa fase.",

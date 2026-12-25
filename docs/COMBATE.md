@@ -65,6 +65,18 @@ A vida e o golpe saem do nível da fase, não do seu:
 
 Dentro da fase, um monstro vale de metade a 2,5 vezes a média (`world/stages/stage_balance.gd`). Chefes têm números próprios; a meta é uma luta de 20 a 45 segundos.
 
+## Monstro furioso
+
+Monstro que fica vivo muito tempo se enfurece, um passo a cada 15 segundos da caçada, até 3:
+
+| Vivo há | Borda | Dano | Velocidade |
+|---|---|---|---|
+| 15 s | amarela | +20% | +10% |
+| 30 s | laranja | +40% | +20% |
+| 45 s | vermelha | +60% | +30% |
+
+Vale para o golpe, o tiro e o toque. Nos testes, metade dos monstros cai em 8 segundos e nove em cada dez em 13, então a fúria pega quem só foge. Chefes não se enfurecem assim. Os números estão em `entities/enemies/components/enemy_rage.gd`.
+
 ## Lutas entre jogadores
 
 - O ataque vem do nível, dos equipamentos, da forja, da raridade e dos encantamentos. Cada ponto de habilidade vale 1 de ataque.

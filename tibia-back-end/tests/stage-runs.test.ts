@@ -28,6 +28,12 @@ describe("stage runs", () => {
     expect(settleRun(600_000, true, 1_000_000)).toMatchObject({ kills: hour.kills, score: hour.score });
   });
 
+  it("can be won in half the time at double speed, with no more to earn", () => {
+    expect(settleRun(150_000, true, 800)).toMatchObject({ cleared: true, kills: 800 });
+    expect(settleRun(140_000, true, 800).cleared).toBe(false);
+    expect(settleRun(300_000, true, 1_000_000).kills).toBe(3_600);
+  });
+
   it("are one and the same for the online world and the HTTP routes", async () => {
     const t = await start();
     const online = await t.stages.enterOnline(t.accountId, t.id, "dark_forest");

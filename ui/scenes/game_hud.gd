@@ -4,7 +4,7 @@ extends CanvasLayer
 ##             [atk  def  speed ] [gold kills]
 ##             [spells + recharge][gems      ]
 ##  [ wide spell charge bar      stage level ]
-##  [hearts]                          [ pause ]
+##  [hearts]                  [speed] [ pause ]
 ## Each part is in ui/scripts/game_hud/; here they are put together and
 ## connected to the stage.
 
@@ -14,6 +14,7 @@ signal pause_requested
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 
 const HEART_SIZE := Vector2(26, 26)
+const BUTTON_SIZE := Vector2(50, 46)
 
 var pause_button: Button
 var _hearts := HudParts.passive(HBoxContainer.new(), 4)
@@ -40,19 +41,37 @@ func _build() -> void:
 	top.add_child(_stage_panel)
 	root.add_child(_charge_bar)
 
-	pause_button = PixelUI.make_button("II", Vector2(50, 46))
-	pause_button.name = "PauseButton"
-	pause_button.add_theme_font_size_override("font_size", 20)
-	pause_button.tooltip_text = "Pausa"
-	pause_button.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
-	pause_button.custom_minimum_size = Vector2(50, 46)
+	pause_button = _button("PauseButton", "II", "Pausa")
 	pause_button.pressed.connect(pause_requested.emit)
+	var speed_button := _button("SpeedButton", "", "Velocidade da caçada")
+	speed_button.pressed.connect(func() -> void:
+		HuntSpeed.toggle()
+		_show_speed(speed_button)
+	)
+	_show_speed(speed_button)
 	var below := HudParts.passive(HBoxContainer.new(), 6)
 	root.add_child(below)
 	_hearts.name = "Hearts"
+	_hearts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_hearts.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	below.add_child(_hearts)
+	below.add_child(speed_button)
 	below.add_child(pause_button)
+
+
+static func _button(node_name: String, text: String, hint: String) -> Button:
+	var button := PixelUI.make_button(text, BUTTON_SIZE)
+	button.name = node_name
+	button.custom_minimum_size = BUTTON_SIZE
+	button.add_theme_font_size_override("font_size", 20)
+	button.tooltip_text = hint
+	button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	return button
+
+
+static func _show_speed(button: Button) -> void:
+	button.text = "2x" if HuntSpeed.is_double() else "1x"
+	button.modulate = PixelUI.GOLD if HuntSpeed.is_double() else Color.WHITE
 
 
 ## The chances left in this stage, one heart each.

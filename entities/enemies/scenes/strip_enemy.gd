@@ -32,7 +32,7 @@ var _next_blow := &"attack_01"
 func _ready() -> void:
 	super._ready()
 	_set_life(max_health)
-	velocity_component.max_speed = max_speed
+	_set_speed(max_speed)
 	velocity_component.acceleration = acceleration
 	($VialDropComponent as VialDropComponent).drop_percent = drop_percent
 	_stand(sprite, _cut_frames(), &"idle", "small")

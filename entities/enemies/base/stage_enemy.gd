@@ -1,16 +1,24 @@
 class_name StageEnemy
 extends EnemyBase
 ## A common monster of a stage: walks after the player and is hurt through its
-## HealthComponent. The danger level played makes it tougher.
+## HealthComponent. The danger level played makes it tougher, and so does being
+## left alive (EnemyRage).
 
 @onready var health_component: HealthComponent = $HealthComponent
 @onready var velocity_component: VelocityComponent = $VelocityComponent
 @onready var visuals: Node2D = $Visuals
 
+var rage := EnemyRage.new()
+## Its speed before the rage.
+var _calm_speed := 0
+
 
 func _ready() -> void:
 	super._ready()
 	($HurtboxComponent as HurtboxComponent).hit.connect(($HitRandomAudioPlayerComponent as RandomStreamPlayer2DComponent).play_random)
+	_calm_speed = velocity_component.max_speed
+	rage.grew.connect(_show_rage)
+	add_child(rage)
 
 
 func title() -> String:
@@ -21,6 +29,16 @@ func title() -> String:
 func _set_life(amount: float) -> void:
 	health_component.max_health = amount * ApiClient.danger.health_multiplier()
 	health_component.current_health = health_component.max_health
+
+
+func _set_speed(speed: int) -> void:
+	_calm_speed = speed
+	velocity_component.max_speed = roundi(speed * rage.speed_multiplier())
+
+
+func _show_rage() -> void:
+	_set_speed(_calm_speed)
+	($HitFlashComponent as HitFlashComponent).show_outline(rage.outline())
 
 
 func _walk_to_player() -> void:

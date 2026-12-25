@@ -117,12 +117,12 @@ export class PgStageRepository implements StageRepository {
   }
 
   async listDanger(playerId: number): Promise<StageDanger[]> {
-    const { rows } = await this.db.query<{ stage_id: string; best_cleared: number }>(
-      `select l.game_key as stage_id, max(g.danger) as best_cleared
+    const { rows } = await this.db.query<{ stage_id: string; best_cleared: number; wins: number }>(
+      `select l.game_key as stage_id, max(g.danger) as best_cleared, count(*)::int as wins
          from home_pvecombatlog g join home_location l on l.id = g.location_id
         where g.player_id = $1 and g.status_combat = 'victory' and g.danger is not null
         group by l.game_key order by l.game_key`, [playerId],
     );
-    return rows.map((r) => ({ stageId: r.stage_id, bestCleared: r.best_cleared }));
+    return rows.map((r) => ({ stageId: r.stage_id, bestCleared: r.best_cleared, wins: r.wins }));
   }
 }

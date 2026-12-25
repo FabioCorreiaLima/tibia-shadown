@@ -249,9 +249,11 @@ O que o servidor confere contra trapaça (números em `src/realtime/world-rules.
   para a rede), dentro do mapa e fora das paredes da cidade, sem atravessar
   nenhuma no caminho. Teleporte, parede ou posição fora do mapa: o servidor
   manda `correction` e o jogador volta para onde estava.
-- O tempo da fase é medido pelo servidor. Vitória antes de 290 segundos não
-  conta, e o número de abates é limitado a 6 por segundo de jogo. Depois de 10
-  minutos o tempo não rende mais abates nem pontos.
+- O tempo da fase é medido pelo servidor. Como o jogo pode correr em 2x, a
+  vitória conta a partir de 145 segundos. Os abates param em 12 por segundo e em
+  3600 por partida, e depois de 10 minutos o tempo não rende mais nada (`stage-run.ts`).
+- O perigo de uma fase abre com 8 vitórias nela; depois, cada nível vencido abre
+  o seguinte (`danger-rules.ts`).
 - Entrar em fases: no máximo 6 vezes a cada 30 segundos.
 - O que usa o banco roda uma ação de cada vez por personagem, e com 10 na fila as próximas são recusadas.
 - Chat: até 120 caracteres, sem caracteres de controle, no máximo 5 mensagens

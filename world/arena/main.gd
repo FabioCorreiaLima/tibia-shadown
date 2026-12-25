@@ -15,6 +15,7 @@ func _ready() -> void:
 	add_child(_lives)
 	_setup_game_hud()
 	add_child(HuntStatistics.new(player))
+	add_child(HuntSpeed.new())
 	var loot := StageLoot.new()
 	loot.name = "StageLoot"
 	loot.setup(NetworkManager.stage.loot)

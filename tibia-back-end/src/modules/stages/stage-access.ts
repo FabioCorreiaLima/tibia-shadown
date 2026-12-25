@@ -1,9 +1,9 @@
 import { AppError } from "../../shared/errors.js";
 import type { PlayerService } from "../players/player.service.js";
 import type { Player } from "../players/player.types.js";
-import { DANGER_RULES } from "./danger-rules.js";
+import { DANGER_RULES, highestOpen } from "./danger-rules.js";
 import type { StageCatalog } from "./stage-catalog.js";
-import type { StageRepository } from "./stage.repository.js";
+import type { StageDanger, StageRepository } from "./stage.repository.js";
 
 /** What each character has done in the stages, and which ones it may enter. */
 export class StageAccess {
@@ -25,10 +25,10 @@ export class StageAccess {
 
   /** The same for other services (ownership already checked). */
   async dangerLevelsOf(player: Player) {
-    const cleared = new Map((await this.stages.listDanger(player.id)).map((d) => [d.stageId, d.bestCleared]));
-    const items = (await this.catalog.list()).map((s) => {
-      const bestCleared = cleared.get(s.id) ?? -1;
-      return { stageId: s.id, bestCleared, unlocked: player.isGm ? DANGER_RULES.maxLevel : Math.min(DANGER_RULES.maxLevel, bestCleared + 1) };
+    const won = await this.stages.listDanger(player.id);
+    const items = (await this.catalog.list()).map(({ id }) => {
+      const record = recordIn(won, id);
+      return { ...record, unlocked: player.isGm ? DANGER_RULES.maxLevel : highestOpen(record) };
     });
     return { rules: DANGER_RULES, items };
   }
@@ -45,11 +45,15 @@ export class StageAccess {
       throw new AppError("Unknown danger level", 422, "DANGER_INVALID");
     }
     if (danger > 0 && !player.isGm) {
-      const best = (await this.stages.listDanger(playerId)).find((d) => d.stageId === stageId)?.bestCleared ?? -1;
-      if (danger > best + 1) {
-        throw new AppError(`Clear danger ${danger - 1} in this stage first`, 422, "DANGER_LOCKED");
-      }
+      const open = highestOpen(recordIn(await this.stages.listDanger(playerId), stageId));
+      if (open === 0) throw new AppError(`Win this stage ${DANGER_RULES.winsToOpen} times first`, 422, "DANGER_CLOSED");
+      if (danger > open) throw new AppError(`Clear danger ${danger - 1} in this stage first`, 422, "DANGER_LOCKED");
     }
     return stage;
   }
+}
+
+/** What was won in this stage; nothing yet when it has no record. */
+function recordIn(won: StageDanger[], stageId: string): StageDanger {
+  return won.find((d) => d.stageId === stageId) ?? { stageId, bestCleared: -1, wins: 0 };
 }

@@ -38,10 +38,11 @@ export interface OpenStageRun {
   danger: number;
 }
 
-/** The highest danger level a character has cleared in a stage (home_pvecombatlog.danger). */
+/** What a character has won in a stage (home_pvecombatlog): the highest danger level cleared and how many wins at any level. */
 export interface StageDanger {
   stageId: string;
   bestCleared: number;
+  wins: number;
 }
 
 export interface StageRepository {
@@ -57,6 +58,6 @@ export interface StageRepository {
   listProgress(playerId: number): Promise<StageProgress[]>;
   /** Writes a finished run, with the danger level it was played at, and returns the updated record. */
   recordRun(playerId: number, stageId: string, result: StageRunResult, danger: number): Promise<StageProgress>;
-  /** The danger levels this character has cleared, one row per stage. */
+  /** What this character has won, one row per stage with a win. */
   listDanger(playerId: number): Promise<StageDanger[]>;
 }
