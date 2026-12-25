@@ -163,16 +163,7 @@ func _run() -> void:
 	book.learn(load("res://abilities/spells/knight/exori_hur.tres"))
 	_check(book.slot_count(false) == 4 and book.slot_count(true) == 4, "four attack slots and four of support")
 	_check(um.MAX_CHARGES == 38, "bar fills up to 38 times")
-	# Always three cards: with no spells to offer, potions/vigor/speed fill in.
-	var saved_book = um.spell_book
-	um.spell_book = null
-	var fill: Array = um.pick_upgrades()
-	_check(fill.size() == 3, "always three choices, even with no spell to offer")
-	var hp = current_scene.find_child("Player", true, false).health_component
-	var before: float = hp.max_health
-	um.apply_upgrade(load("res://abilities/upgrades/stage_vigor.tres"))
-	_check(is_equal_approx(hp.max_health, before * 1.1), "vigor adds 10% of max life")
-	um.spell_book = saved_book
+	_check(um.pick_upgrades().size() == 3, "three choices")
 	var first: String = book.learned()[0]
 	var target: int = um.charge_target()
 	for i in target:

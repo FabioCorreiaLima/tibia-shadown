@@ -476,13 +476,9 @@ func _player_scene() -> void:
 	if talent_tree.current_bonuses().is_empty():
 		_check(_near(player.movement.max_speed, vocation.movement_speed), "player: with no talents or gear, the speed is the vocation's")
 
-	var upgrade := AbilityUpgrade.new()
-	upgrade.id = "player_speed"
 	var speed := player.movement.max_speed
-	player.on_ability_upgrade_added(upgrade, {"player_speed": {"quantity": 2}})
-	_check(_near(player.movement.max_speed, speed * 1.2), "player: each speed upgrade adds 10% of the speed")
 	player.apply_spell_buff(1.0, 0.0, 1.15, 0.0)
-	_check(_near(player.movement.max_speed, speed * 1.2 * 1.15), "player: a speed spell stacks on top, and it moves the player")
+	_check(_near(player.movement.max_speed, speed * 1.15), "player: a speed spell moves the player")
 
 	var health: HealthComponent = player.health_component
 	var life := health.current_health

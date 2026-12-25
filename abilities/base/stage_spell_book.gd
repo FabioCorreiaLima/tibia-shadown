@@ -244,7 +244,6 @@ func _make_offer(spell: SpellData, kind: SpellUpgrade.Kind, description: String)
 	offer.spell = spell
 	offer.kind = kind
 	offer.id = "spell:%s:%d" % [spell.spell_name, kind]
-	offer.max_quantity = 1
 	offer.icon = spell.icon
 	offer.name = SpellText.title(spell)
 	offer.description = description

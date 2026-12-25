@@ -19,14 +19,11 @@ static func title(spell: SpellData) -> String:
 
 ## A spell the player doesn't have yet, with the values it starts with.
 static func to_learn(spell: SpellData) -> String:
-	var lines: Array[String] = ["Nova magia"]
-	if not spell.power_ups.is_empty():
-		lines.append(spell.power_ups[0])
+	var lines: Array[String] = [spell.power_ups[0]]
 	if spell.damage > 0.0:
 		lines.append(_damage(spell))
 	if spell.heal_amount > 0.0:
 		lines.append("Cura %d" % roundi(spell.heal_amount))
-	lines.append_array(_boon_lines(spell))
 	if spell.cast_type in AREA_TYPES and spell.damage > 0.0:
 		lines.append("Área %d" % roundi(spell.area_radius))
 	lines.append(_recharge(spell))
@@ -37,7 +34,7 @@ static func to_learn(spell: SpellData) -> String:
 
 ## A supreme spell, against the one it takes the place of.
 static func to_evolve(from: SpellData, supreme: SpellData) -> String:
-	var lines: Array[String] = ["Suprema de %s" % title(from), supreme.power_ups[0]]
+	var lines: Array[String] = [supreme.power_ups[0]]
 	_add_change(lines, "Dano", from.damage, supreme.damage)
 	if supreme.cast_type in AREA_TYPES:
 		lines.append("Área %d" % roundi(supreme.area_radius))

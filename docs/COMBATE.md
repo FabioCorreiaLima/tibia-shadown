@@ -25,7 +25,7 @@ Cada elemento tem o seu material (fogo crepita, gelo racha, terra desaba) e cada
 
 ## Magias na fase
 
-Toda fase começa só com o golpe da arma. A barra azul enche com o que os monstros soltam; cheia, abre a escolha e sobe o nível da partida.
+Toda fase começa só com o golpe da arma. A barra azul enche com o que os monstros soltam; cheia, abre a escolha e sobe o nível da partida. As três cartas são sempre magias; quando sobram menos, aparecem menos cartas.
 
 - **Ataque:** 4 espaços (5 com o talento Grimório Ampliado).
 - **Suporte:** 4 espaços. As dez magias são as mesmas para todas as vocações. Só aparece depois da primeira magia de ataque.

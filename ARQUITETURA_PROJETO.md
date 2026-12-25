@@ -127,7 +127,7 @@ outro emissor dos mesmos sinais.
 Como a velocidade agora sai do `StatsComponent`, as magias de velocidade (por
 exemplo Utito Tempo, +15%) passam a valer no movimento do jogador; antes ele lia
 a velocidade de um `VelocityComponent` e ignorava esse bônus. Talentos,
-equipamento e a melhoria `player_speed` mexem só no `StatsComponent`. O
+equipamento e magias mexem só no `StatsComponent`. O
 `VelocityComponent` continua existindo, mas só para os monstros.
 
 O dano por contato dos monstros continua no `Player` (1 de dano a cada 0,5 s, e
