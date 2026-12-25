@@ -1,0 +1,92 @@
+{
+ "sway": {
+  "fire": [
+   "torch", "machado_de_fogo", "virote_infernal", "varinha_do_fogo_infernal", "colar_de_chamas", "colar_de_chamas_forte"
+  ],
+  "cyan": [
+   "tocha_acesa", "cajado_da_alma", "varinha_da_alma", "livro_da_alma", "virote_espectral"
+  ],
+  "green": [
+   "cajado_necrotico"
+  ],
+  "white": [
+   "incenso_consagrado"
+  ]
+ },
+ "flash": {
+  "gold": [
+   "martelo_do_trovao", "arco_do_trovao", "besta_do_trovao", "varinha_do_trovao", "capacete_do_trovao", "capa_do_trovao",
+   "calcas_do_trovao", "botas_do_trovao", "botas_de_relampago", "glandula_eletrica", "flecha_explosiva"
+  ],
+  "purple": [
+   "flecha_energizada", "virote_energizado", "cajado_energizado"
+  ],
+  "cyan": [
+   "varinha_da_tempestade", "cajado_tempestade_de_gelo", "amuleto_de_plasma_azul", "anel_de_plasma_azul"
+  ],
+  "fire": [
+   "amuleto_de_plasma_vermelho", "anel_de_plasma_vermelho"
+  ],
+  "green": [
+   "amuleto_de_plasma_verde", "anel_de_plasma_verde"
+  ]
+ },
+ "pulse": {
+  "green": [
+   "colar_da_corrupcao", "anel_da_corrupcao", "botas_da_corrupcao", "capacete_de_corrupcao", "espada_da_corrupcao",
+   "calcas_da_corrupcao", "armadura_da_corrupcao", "livro_da_corrupcao", "arco_da_corrupcao", "besta_da_corrupcao",
+   "machado_da_corrupcao", "escudo_da_corrupcao", "flecha_venenosa", "virote_venenoso", "estrela_vibora", "potion_antidote"
+  ],
+  "purple": [
+   "espada_amaldicoada", "machado_amaldicoado", "capacete_de_guerreiro_maldito", "capacete_de_arqueiro_maldito",
+   "chapeu_de_curandeiro_maldito", "chapeu_de_mago_maldito", "livro_umbral", "cajado_amaldicoado", "varinha_amaldicoada",
+   "arco_amaldicoado", "besta_amaldicoada", "tunica_amaldicoada", "capa_amaldicoada", "placa_amaldicoada",
+   "armadura_amaldicoada", "calcas_malditas", "calcas_maldita", "caminhante_maldito", "canelas_malditas",
+   "botas_de_arqueiro_malditas", "botas_de_guerreiro_malditas", "botas_de_mago_malditas", "botas_de_curandeiro_malditas",
+   "escudo_maldito", "livro_maldito", "ombreira_maldita", "anel_forte", "colar_forte", "varinha_magica_nobre",
+   "cajado_magico_nobre", "livro_magico_nobre"
+  ],
+  "fire": [
+   "calcas_demoniacas", "capacete_demoniaco", "escudo_demoniaco", "mochila_demoniaca", "botas_demoniacas", "armadura_demoniaca",
+   "besta_forjada", "varinha_do_dragao", "anel_do_dragao", "colar_do_dragao", "anel_de_poder", "cristal_flamejante",
+   "cerne_petreo", "glandula_ignea", "fragmento_profano", "livro_do_controle", "potion_health", "potion_strong_health"
+  ],
+  "cyan": [
+   "tunica_magica_de_minotauro", "calcas_magicas_de_minotauro", "botas_magicas_de_minotauro", "capacete_magico_de_minotauro", "espada_mistica", "espada_magica",
+   "espada_longa_magica", "alabarda", "armadura_de_placa_magica", "amuleto_runico", "mochila_fantasma", "pena_eterea",
+   "potion_mana", "potion_strong_mana"
+  ],
+  "gold": [
+   "capturador_de_sol", "colar_sagrado_forte"
+  ]
+ },
+ "shine": {
+  "any": [
+   "orvalho_glacial", "lamina_glacial", "colar_de_rubi", "anel_de_aco", "colar_de_aco", "capacete_de_aco", "armadura_de_aco",
+   "calcas_de_aco", "botas_de_aco", "arco_de_aco", "armadura_real", "escudo_de_aco", "virote_congelado", "besta_de_aco",
+   "calcas_reais", "botas_reais", "capacete_real", "escudo_real", "cajado_de_gelo", "calcas_douradas", "espada_do_farao",
+   "flecha_congelada", "lanca_real", "colar_de_prata", "machado_real", "machado_cristalino", "placa_divina", "calcas_sagradas",
+   "livro_cristalino", "colar_sagrado", "flecha_sagrada", "arco_lendario", "capa_real", "capacete_sagrado",
+   "colar_de_pedra_de_gelo", "machado_solar", "calcas_do_guardabosque_cristalino", "casco_cristalino", "capacete_cristalino",
+   "chapeu_cristalino", "escudo_cristalino", "botas_sagradas", "besta_lendaria", "calcas_cristalina", "anel_prismatico",
+   "calcas_cristalinas", "colar_de_pedra_de_gelo_forte", "colar_de_prata_forte", "espada_cristalina", "flecha_de_diamante",
+   "armadura_sagrada", "livro_glacial_mistico", "colar_prismatico", "virote_cristalino_prime", "estrela_real", "besta_real",
+   "cajado_glacial_mistico", "varinha_glacial_mistica", "arco_glacial_mistico", "espada_dourada", "besta_glacial_mistica",
+   "escudo_glacial_mistico", "espada_do_falcao", "coroa_do_falcao", "machado_de_batalha_do_falcao", "cajado_do_falcao",
+   "varinha_do_falcao", "arco_do_falcao", "armadura_do_falcao", "calcas_do_falcao", "capacete_do_falcao", "escudo_do_falcao",
+   "escudo_emblematico_de_falcao", "chave_de_prata", "chave_de_ouro", "chave_de_platina", "espada_hyliana", "espada_larga",
+   "estrela", "estrela_assassina", "machado_duplo", "lanca_encantada", "amuleto_azul", "amuleto_da_salvacao", "anel_do_tempo",
+   "calice_abencoado", "espelho_lunar", "olho_do_vidente", "ocarina_escaravelho", "flecha_certeira", "escama_resiliente",
+   "adaga_afiada", "botas_da_velocidade", "mochila_alada", "bobina_runica", "anel_vampiro", "colar_vampiro",
+   "livro_dos_misterios", "chave_de_bronze", "chave_de_ferro",
+   "mochila_do_dragao", "armadura_de_dragao", "calcas_de_dragao", "botas_de_escamas_de_dragao", "chapeu_de_dragao",
+   "capacete_de_dragao", "escudo_de_dragao", "escudo_de_escamas_de_dragao", "flecha_de_escama_de_dragao",
+   "arco_matador_de_dragoes", "besta_matadora_de_dragoes", "armadura_de_escamas_de_dragao", "escudo_matador_de_dragoes",
+   "calcas_matadoras_de_dragao", "calcas_de_vampiro", "botas_matadoras_de_dragao", "botas_de_vampiro",
+   "capacete_matador_de_dragao", "capacete_de_vampiro", "escudo_de_vampiro", "armadura_matadora_de_dragoes",
+   "virote_de_escama_de_dragao", "espada_matadora_de_dragoes", "machado_de_ferro", "maca", "estrela_da_manha",
+   "mascara_represiva", "escudo_de_anao", "armadura_da_morte", "espora_de_guerra", "amuleto_de_bronze", "besta_arbaleste",
+   "presa_dilacerante", "lanca", "amuleto_de_pedra_preta"
+  ]
+ }
+}

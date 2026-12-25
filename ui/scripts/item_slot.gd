@@ -70,10 +70,10 @@ func _init(slot_size: float = 56.0) -> void:
 
 	_icon = TextureRect.new()
 	_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_icon.offset_left = 7
-	_icon.offset_top = 7
-	_icon.offset_right = -7
-	_icon.offset_bottom = -7
+	_icon.offset_left = 4
+	_icon.offset_top = 4
+	_icon.offset_right = -4
+	_icon.offset_bottom = -4
 	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
