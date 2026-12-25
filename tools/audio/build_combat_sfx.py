@@ -1,21 +1,26 @@
 #!/usr/bin/env python3
-"""Synthesizes the combat sounds into audio/combat/:
+"""Mixes the combat sounds into audio/combat/ out of recordings: each sound is a
+few layers of the free pack `game-sound-effects` (CC0: Kenney, OpenGameArt and
+FSD50K), cut, filtered and put together here.
 
-  basic attacks   sword_swing, sword_hit, bow_release, arrow_hit
-  spell casts     cast_<element> for physical, fire, energy, ice, earth,
-                  holy and death
-  spell impacts   impact_<element> for the same seven elements
-  special         wave_sweep, chain_zap, grenade_tick, explosion,
-                  buff_shimmer, heal_chime
+  <kind>_<element>   kind: cast (bolts and blows), area, wave, impact
+  the rest           the basic attacks, what the monsters and the player suffer,
+                     heals, buffs, chains, grenades and the chests
 
-Everything is made from shaped noise and sine waves (tools/audio/synth.py),
-so the sounds belong to the project.  CombatSfx (core/audio/combat_sfx.gd)
-picks them by spell kind and element.
+Every sound comes in a few takes (<name>_1.ogg, <name>_2.ogg...), from different
+moments of the recordings, so a hunt doesn't repeat the same one hundreds of
+times. CombatSfx (core/audio/combat_sfx.gd) picks the sound and the take.
 
-Run from the repository root:  python3 tools/audio/build_combat_sfx.py
+A phone plays almost nothing under 200 Hz and what rings sounds like a bell. So
+no layer is a struck note, and the loudness is measured above 200 Hz.
+
+Get the pack (npm pack game-sound-effects@0.2.5) and run from the repository root:
+  python3 tools/audio/build_combat_sfx.py <pack>/public/sounds
 """
 import os
+import subprocess
 import sys
+from functools import lru_cache
 
 import numpy as np
 
@@ -25,271 +30,281 @@ import synth as sy  # noqa: E402
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "audio", "combat")
 RATE = sy.RATE
+LOUDNESS = 0.2
+PEAK = 0.89
+SILENCE = 0.004
+LOWEST_HEARD = 200
+
+OGA = "opengameart/"
+FREESOUND = "freesound/"
+HIT = "impact-sounds/"
+RPG = "rpg-audio/"
+SCIFI = "sci-fi-sounds/"
+
+pack = ""
 
 
-def t_of(n):
-    return np.arange(n) / RATE
+@lru_cache(maxsize=None)
+def recording(name):
+    raw = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", os.path.join(pack, name + ".mp3"), "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"],
+        capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).astype(float)
 
 
-def swept_noise(n, rng, centre_start, centre_end, width=0.8):
-    """Noise whose band glides from centre_start to centre_end Hz."""
-    win, hop = 1024, 256
-    noise = rng.normal(size=n + win)
-    out = np.zeros(n + win)
-    norm = np.zeros(n + win)
-    window = np.hanning(win)
-    freqs = np.fft.rfftfreq(win, 1.0 / RATE)
-    frames = max(1, (n - 1) // hop + 1)
-    for k in range(frames):
-        a = k * hop
-        frac = min(1.0, a / max(1, n))
-        centre = centre_start * (centre_end / centre_start) ** frac
-        lo, hi = centre * (1 - width * 0.5), centre * (1 + width)
-        gain = 1.0 / (1.0 + (lo / np.maximum(freqs, 1)) ** 4) / (1.0 + (freqs / hi) ** 4)
-        spec = np.fft.rfft(noise[a:a + win] * window) * gain
-        out[a:a + win] += np.fft.irfft(spec, win) * window
-        norm[a:a + win] += window ** 2
-    return (out / np.maximum(norm, 1e-3))[:n]
+def layer(name, gain=1.0, start=0.0, length=None, at=0.0, speed=1.0, low=None, high=None, rise=0.003, fall=None):
+    """`length` seconds of a recording from `start`, placed `at` seconds into the sound.
+
+    speed below 1 makes it deeper and longer; low and high cut what is outside of
+    them; fall is how fast it dies away, in seconds.
+    """
+    clip = recording(name)[sy.seconds(start):]
+    if length is not None:
+        clip = clip[:sy.seconds(length * speed)]
+    if speed != 1.0:
+        clip = np.interp(np.arange(0, len(clip) - 1, speed), np.arange(len(clip)), clip)
+    if low is not None:
+        clip = sy.highpass(clip, low)
+    if high is not None:
+        clip = sy.lowpass(clip, high)
+    clip = clip * np.clip(np.arange(len(clip)) / RATE / rise, 0, 1)
+    if fall is not None:
+        clip = clip * sy.envelope(len(clip), rise, fall)
+    clip = sy.fade(clip, 0.0, min(0.06, len(clip) / RATE / 3))
+    return np.concatenate([np.zeros(sy.seconds(at)), gain * clip / (np.sqrt(np.mean(clip ** 2)) + 1e-9)])
 
 
-def tones(n, partials, decay_each):
-    """A struck sound: sine partials (Hz, level), each fading over its decay."""
-    t = t_of(n)
-    sig = np.zeros(n)
-    for (f, level), dec in zip(partials, decay_each):
-        sig += level * np.sin(2 * np.pi * f * t) * np.exp(-t * 4.0 / dec)
-    return sig
+def mix(*layers):
+    out = np.zeros(max(len(one) for one in layers))
+    for one in layers:
+        out[:len(one)] += one
+    return level(out)
 
 
-def clicks(n, rng, count, lo, hi, length=0.01, level=(0.3, 1.0)):
-    """Short bright clicks scattered over n samples (crackle, gravel, glass)."""
-    sig = np.zeros(n)
-    m = sy.seconds(length)
-    tt = t_of(m)
-    for _ in range(count):
-        at = rng.integers(0, max(1, n - m))
-        f = rng.uniform(lo, hi)
-        sig[at:at + m] += rng.uniform(*level) * np.sin(2 * np.pi * f * tt) * np.exp(-tt * 6.0 / length)
-    return sig
+def level(sound):
+    """As loud as the others at its loudest tenth of a second, without clipping."""
+    window = sy.seconds(0.1)
+    heard = sy.highpass(sound, LOWEST_HEARD) ** 2
+    power = np.convolve(heard, np.ones(window) / window, "valid" if len(heard) > window else "same")
+    sound = PEAK * np.tanh(sound * LOUDNESS / np.sqrt(power.max()) / PEAK)
+    audible = np.flatnonzero(np.abs(sound) > SILENCE)
+    return sy.fade(sound[:audible[-1] + 1], 0.0, 0.02)
 
 
-def boom(n, rng, f0=90, f1=40, decay=0.4):
-    t = t_of(n)
-    tone = np.sin(sy.sweep(n, f0, f1)) * np.exp(-t * 4.0 / decay)
-    rumble = sy.lowpass(rng.normal(size=n), 400) * np.exp(-t * 4.0 / (decay * 1.4))
-    return tone + 0.8 * sy.normalize(rumble, 1.0)
+def pick(names, take):
+    return names[take % len(names)]
 
 
-def finish(sig, peak=0.85, fade_out=0.03):
-    return sy.normalize(sy.fade(sig, 0.002, fade_out), peak)
+# ---------------------------------------------------------------- the elements
+# Each one has what it is made of in the air (`cast`) and what it does (`impact`);
+# area and wave are the same matter, bigger.
+
+def air_physical(take, length, speed=1.0):
+    return [layer(RPG + pick(["cloth2", "cloth1", "cloth4"], take), 0.8, speed=1.5 * speed, high=3500),
+            layer(OGA + "whoosh-1", 0.6, 0.3 + 0.3 * take, length, speed=0.8 * speed, low=500, high=5000, rise=length * 0.3, fall=length)]
 
 
-# ------------------------------------------------------------------ sounds
-def sword_swing(rng):
-    n = sy.seconds(0.28)
-    env = np.sin(np.pi * np.clip(t_of(n) / 0.28, 0, 1)) ** 2
-    return finish(swept_noise(n, rng, 500, 2600, 0.6) * env, 0.7)
+def hit_physical(take, speed=1.0):
+    return [layer(OGA + "slap-1", 0.8, speed=(0.8 + 0.08 * take) * speed, high=4500, fall=0.12),
+            layer(HIT + "impactPunch_heavy_00%d" % take, 1.0, speed=1.1 * speed, fall=0.2),
+            layer(RPG + "chop", 0.7, speed=(0.85 + 0.1 * take) * speed, fall=0.12)]
 
 
-def sword_hit(rng):
-    n = sy.seconds(0.35)
-    ring = tones(n, [(820, 0.6), (1310, 0.45), (2170, 0.35), (3190, 0.25)], [0.25, 0.2, 0.14, 0.09])
-    hit = sy.highpass(rng.normal(size=n), 1500) * sy.envelope(n, 0.001, 0.03)
-    return finish(ring + 0.6 * hit + 0.5 * boom(n, rng, 160, 80, 0.08))
+def air_fire(take, length, speed=1.0):
+    return [layer(OGA + "ocean_wave-2", 1.0, 0.2 + 0.25 * take, length, speed=0.75 * speed, low=150, high=2600, rise=length * 0.2, fall=length * 1.1),
+            layer(FREESOUND + "frying_sizzle-2", 0.35, 1.0 + take, length, low=2500, rise=0.05, fall=length)]
 
 
-def bow_release(rng):
-    n = sy.seconds(0.3)
-    t = t_of(n)
-    string = np.sin(sy.sweep(n, 220, 170)) * np.exp(-t * 14) * (1 + 0.3 * np.sin(2 * np.pi * 30 * t))
-    whoosh = swept_noise(n, rng, 1800, 900, 0.7) * sy.envelope(n, 0.02, 0.18)
-    pluck = sy.highpass(rng.normal(size=n), 2500) * sy.envelope(n, 0.001, 0.012)
-    return finish(string + 0.4 * whoosh + 0.5 * pluck, 0.75)
+def hit_fire(take, speed=1.0):
+    return [layer(SCIFI + "explosionCrunch_002", 1.0, 0.05 * take, 0.4, speed=(1.0 + 0.1 * take) * speed, high=5000, fall=0.3),
+            layer(OGA + "ocean_wave-3", 0.6, 0.4 + 0.2 * take, 0.35, speed=0.8 * speed, low=200, high=2500, fall=0.35),
+            layer(FREESOUND + "frying_sizzle-2", 0.3, 4.0 + take, 0.45, low=3000, fall=0.4)]
 
 
-def arrow_hit(rng):
-    n = sy.seconds(0.22)
-    thunk = boom(n, rng, 180, 90, 0.07)
-    wood = tones(n, [(430, 0.5), (690, 0.3)], [0.06, 0.04])
-    return finish(thunk + wood, 0.8)
+def air_energy(take, length, speed=1.0):
+    return [layer(OGA + "electric-1", 1.0, 0.3 + 0.55 * take, length, speed=speed, low=300, high=8000, fall=length * 1.2)]
 
 
-def cast_physical(rng):
-    n = sy.seconds(0.3)
-    env = np.sin(np.pi * np.clip(t_of(n) / 0.3, 0, 1)) ** 2
-    return finish(swept_noise(n, rng, 300, 1400, 0.7) * env, 0.7)
+def hit_energy(take, speed=1.0):
+    return [layer(OGA + "electric-1", 1.0, 0.6 + 0.5 * take, 0.28, speed=0.9 * speed, low=250, high=9000, fall=0.22),
+            layer(OGA + "slap-1", 0.8, speed=1.2 * speed, fall=0.06),
+            layer(HIT + "impactPunch_medium_00%d" % take, 0.6, speed=1.2 * speed, fall=0.12)]
 
 
-def impact_physical(rng):
-    n = sy.seconds(0.25)
-    return finish(boom(n, rng, 140, 60, 0.09) + 0.3 * clicks(n, rng, 6, 300, 900, 0.008))
+def air_ice(take, length, speed=1.0):
+    return [layer(OGA + "whoosh-4", 0.7, 0.1 + 0.1 * take, length, speed=0.8 * speed, low=1200, high=9000, rise=length * 0.25, fall=length),
+            layer(OGA + "ice-2", 0.6, 0.42 + 0.12 * take, length, speed=1.25 * speed, low=900, fall=length * 0.8)]
 
 
-def cast_fire(rng):
-    n = sy.seconds(0.45)
-    t = t_of(n)
-    roar = swept_noise(n, rng, 400, 1600, 0.9) * np.clip(t / 0.08, 0, 1) * np.exp(-np.maximum(t - 0.1, 0) * 7)
-    crackle = clicks(n, rng, 40, 1500, 5000, 0.006, (0.1, 0.5))
-    return finish(roar + crackle, 0.75)
+def hit_ice(take, speed=1.0):
+    source, start = pick([("ice-4", 0.12), ("ice-2", 0.42), ("ice-3", 0.36)], take)
+    return [layer(OGA + source, 1.0, start, 0.4, speed=1.15 * speed, low=350, fall=0.32),
+            layer(OGA + "twig_snap-1", 0.6, 0.04, 0.2, speed=0.9 * speed, fall=0.1),
+            layer(HIT + "impactPunch_medium_00%d" % take, 0.5, speed=1.2 * speed, fall=0.1)]
 
 
-def impact_fire(rng):
-    n = sy.seconds(0.5)
-    blast = boom(n, rng, 110, 45, 0.25)
-    crackle = clicks(n, rng, 50, 1200, 4500, 0.007, (0.1, 0.6)) * np.exp(-t_of(n) * 5)
-    whump = swept_noise(n, rng, 1200, 300, 0.9) * sy.envelope(n, 0.005, 0.25)
-    return finish(blast + crackle + 0.6 * whump)
+def air_earth(take, length, speed=1.0):
+    return [layer(OGA + "dig-1", 1.0, 0.0, 0.2, speed=(0.7 + 0.1 * take) * speed, high=4000, fall=0.2),
+            layer(OGA + pick(["car_crash-1", "car_crash-2"], take), 0.6, 0.35, length, speed=0.6 * speed, low=150, high=1800, rise=0.05, fall=length)]
 
 
-def cast_energy(rng):
-    n = sy.seconds(0.28)
-    t = t_of(n)
-    phase = sy.sweep(n, 1900, 260)
-    zap = np.sign(np.sin(phase)) * 0.5 + np.sin(phase * 2.01) * 0.3
-    buzz = 1 + 0.5 * np.sign(np.sin(2 * np.pi * 70 * t))
-    return finish(sy.lowpass(zap * buzz, 6000) * sy.envelope(n, 0.003, 0.22), 0.6)
+def hit_earth(take, speed=1.0):
+    return [layer(OGA + "ground_slam-%d" % pick([4, 1, 5], take), 1.0, speed=0.9 * speed, high=5000, fall=0.3),
+            layer(OGA + "dig-1", 0.7, 0.0, 0.25, speed=(0.8 + 0.1 * take) * speed, high=6000, fall=0.2),
+            layer(HIT + "impactPunch_heavy_00%d" % take, 0.8, speed=0.9 * speed, fall=0.2)]
 
 
-def impact_energy(rng):
-    n = sy.seconds(0.3)
-    crack = sy.highpass(rng.normal(size=n), 2500) * sy.envelope(n, 0.001, 0.05)
-    zap = np.sin(sy.sweep(n, 1400, 200)) * sy.envelope(n, 0.002, 0.2)
-    return finish(crack + 0.6 * zap + 0.3 * clicks(n, rng, 12, 2000, 6000, 0.004), 0.75)
+def air_holy(take, length, speed=1.0):
+    return [layer(OGA + "magic-4", 0.6, 0.1 + 0.1 * take, length, speed=1.2 * speed, low=350, high=3500, rise=length * 0.4, fall=length),
+            layer(OGA + "whoosh-4", 0.7, 0.1 + 0.1 * take, length, speed=1.1 * speed, low=2000, rise=length * 0.4, fall=length)]
 
 
-def cast_ice(rng):
-    n = sy.seconds(0.5)
-    shimmer = np.zeros(n)
-    for k in range(9):
-        at = sy.seconds(0.03 * k)
-        m = n - at
-        f = rng.uniform(2200, 5200)
-        shimmer[at:] += 0.4 * np.sin(2 * np.pi * f * t_of(m)) * np.exp(-t_of(m) * 18)
-    air = swept_noise(n, rng, 3500, 2000, 0.6) * sy.envelope(n, 0.05, 0.35)
-    return finish(shimmer + 0.4 * air, 0.65)
+def hit_holy(take, speed=1.0):
+    return [layer(OGA + "slap-1", 0.7, speed=(1.1 + 0.1 * take) * speed, fall=0.08),
+            layer(OGA + "whoosh-4", 0.9, 0.05 + 0.05 * take, 0.35, speed=0.9 * speed, low=900, fall=0.25),
+            layer(OGA + "magic-4", 0.4, 0.5 + 0.1 * take, 0.35, speed=1.2 * speed, low=350, high=3000, rise=0.06, fall=0.3),
+            layer(HIT + "impactPunch_medium_00%d" % take, 0.6, speed=1.1 * speed, fall=0.12)]
 
 
-def impact_ice(rng):
-    n = sy.seconds(0.4)
-    glass = clicks(n, rng, 40, 2500, 7000, 0.012, (0.2, 1.0)) * np.exp(-t_of(n) * 7)
-    burst = sy.highpass(rng.normal(size=n), 1800) * sy.envelope(n, 0.001, 0.08)
-    return finish(glass + 0.6 * burst + 0.4 * boom(n, rng, 200, 120, 0.06), 0.75)
+def air_death(take, length, speed=1.0):
+    return [layer(OGA + "roar-1", 0.7, 0.2 + 0.4 * take, length, speed=0.7 * speed, low=150, high=2200, rise=length * 0.3, fall=length),
+            layer(OGA + "breath-1", 0.9, speed=0.5 * speed, high=2500, fall=length)]
 
 
-def cast_earth(rng):
-    n = sy.seconds(0.45)
-    rumble = boom(n, rng, 75, 50, 0.35)
-    grit = clicks(n, rng, 25, 200, 900, 0.01, (0.1, 0.5))
-    return finish(rumble + grit, 0.85)
+def hit_death(take, speed=1.0):
+    return [layer(OGA + "squish-%d" % pick([4, 3, 5], take), 0.9, speed=0.75 * speed, high=4000, fall=0.25),
+            layer(OGA + "breath-1", 0.6, 0.0, 0.3, speed=0.55 * speed, high=2500, fall=0.3),
+            layer(HIT + "impactPunch_heavy_00%d" % take, 0.9, speed=0.85 * speed, fall=0.25)]
 
 
-def impact_earth(rng):
-    n = sy.seconds(0.5)
-    thump = boom(n, rng, 90, 35, 0.22)
-    gravel = clicks(n, rng, 45, 250, 1200, 0.012, (0.1, 0.7)) * np.exp(-t_of(n) * 6)
-    return finish(thump + 0.8 * gravel, 0.9)
-
-
-def cast_holy(rng):
-    n = sy.seconds(0.8)
-    bell = tones(n, [(880, 0.6), (1320, 0.4), (1760, 0.3), (2640, 0.2), (3520, 0.1)], [0.7, 0.55, 0.45, 0.3, 0.2])
-    air = swept_noise(n, rng, 3000, 4500, 0.5) * sy.envelope(n, 0.1, 0.5) * 0.25
-    return finish(bell + air, 0.6, 0.1)
-
-
-def impact_holy(rng):
-    n = sy.seconds(0.5)
-    chime = tones(n, [(1320, 0.5), (1980, 0.4), (2640, 0.3)], [0.4, 0.3, 0.2])
-    burst = swept_noise(n, rng, 2500, 1200, 0.8) * sy.envelope(n, 0.003, 0.15)
-    return finish(chime + 0.5 * burst, 0.7)
-
-
-def cast_death(rng):
-    n = sy.seconds(0.6)
-    t = t_of(n)
-    drone = (np.sin(sy.sweep(n, 120, 80)) + np.sin(sy.sweep(n, 127, 84))) * 0.5
-    breath = swept_noise(n, rng, 900, 400, 0.8) * 0.5
-    env = np.clip(t / 0.15, 0, 1) * np.exp(-np.maximum(t - 0.2, 0) * 6)
-    return finish((drone + breath) * env, 0.7)
-
-
-def impact_death(rng):
-    n = sy.seconds(0.45)
-    t = t_of(n)
-    thud = boom(n, rng, 80, 40, 0.18)
-    hiss = swept_noise(n, rng, 600, 200, 0.9) * np.clip(t / 0.05, 0, 1) * np.exp(-t * 8)
-    return finish(thud + 0.7 * hiss, 0.8)
-
-
-def wave_sweep(rng):
-    n = sy.seconds(0.7)
-    env = np.sin(np.pi * np.clip(t_of(n) / 0.7, 0, 1))
-    return finish(swept_noise(n, rng, 200, 2200, 0.8) * env, 0.7, 0.08)
-
-
-def chain_zap(rng):
-    n = sy.seconds(0.14)
-    phase = sy.sweep(n, 2400, 900)
-    return finish(np.sign(np.sin(phase)) * sy.envelope(n, 0.002, 0.1) + 0.3 * sy.highpass(rng.normal(size=n), 3000) * sy.envelope(n, 0.001, 0.03), 0.5)
-
-
-def grenade_tick(rng):
-    n = sy.seconds(0.4)
-    sig = np.zeros(n)
-    m = sy.seconds(0.03)
-    for at in (0.0, 0.2):
-        a = sy.seconds(at)
-        sig[a:a + m] += np.sin(2 * np.pi * 1700 * t_of(m)) * np.exp(-t_of(m) * 140)
-    return finish(sig, 0.5)
-
-
-def explosion(rng):
-    n = sy.seconds(1.1)
-    t = t_of(n)
-    blast = boom(n, rng, 70, 30, 0.7)
-    debris = clicks(n, rng, 60, 300, 2500, 0.01, (0.05, 0.4)) * np.exp(-t * 3)
-    crack = sy.highpass(rng.normal(size=n), 1000) * sy.envelope(n, 0.001, 0.06)
-    return finish(blast + debris + 0.6 * crack, 0.9, 0.2)
-
-
-def buff_shimmer(rng):
-    n = sy.seconds(0.65)
-    sig = np.zeros(n)
-    for k, f in enumerate((523, 659, 784, 1047)):
-        a = sy.seconds(0.08 * k)
-        m = n - a
-        sig[a:] += 0.5 * np.sin(2 * np.pi * f * t_of(m)) * np.exp(-t_of(m) * 5) * (1 + 0.2 * np.sin(2 * np.pi * 6 * t_of(m)))
-    return finish(sig, 0.55, 0.1)
-
-
-def heal_chime(rng):
-    n = sy.seconds(0.8)
-    chord = tones(n, [(659, 0.5), (831, 0.4), (988, 0.35), (1319, 0.2)], [0.6, 0.55, 0.5, 0.35])
-    t = t_of(n)
-    chord *= np.clip(t / 0.03, 0, 1)
-    return finish(chord, 0.5, 0.15)
-
-
-SOUNDS = {
-    "sword_swing": sword_swing, "sword_hit": sword_hit, "bow_release": bow_release, "arrow_hit": arrow_hit,
-    "cast_physical": cast_physical, "impact_physical": impact_physical,
-    "cast_fire": cast_fire, "impact_fire": impact_fire,
-    "cast_energy": cast_energy, "impact_energy": impact_energy,
-    "cast_ice": cast_ice, "impact_ice": impact_ice,
-    "cast_earth": cast_earth, "impact_earth": impact_earth,
-    "cast_holy": cast_holy, "impact_holy": impact_holy,
-    "cast_death": cast_death, "impact_death": impact_death,
-    "wave_sweep": wave_sweep, "chain_zap": chain_zap, "grenade_tick": grenade_tick,
-    "explosion": explosion, "buff_shimmer": buff_shimmer, "heal_chime": heal_chime,
+ELEMENTS = {
+    "physical": (air_physical, hit_physical), "fire": (air_fire, hit_fire), "energy": (air_energy, hit_energy),
+    "ice": (air_ice, hit_ice), "earth": (air_earth, hit_earth), "holy": (air_holy, hit_holy), "death": (air_death, hit_death),
 }
 
 
+def rumble(take, length=0.8):
+    return layer(SCIFI + "explosionCrunch_00%d" % pick([0, 3], take), 0.6, 0.0, length, speed=0.9, low=90, high=1500, fall=length * 0.8)
+
+
+def cast(air, hit, take):
+    return mix(*air(take, 0.32))
+
+
+def area(air, hit, take):
+    """Falls all around: the blow comes first and its matter spreads."""
+    return mix(*hit(take, 0.75), *[0.7 * one for one in air(take, 0.8, 0.8)], rumble(take))
+
+
+def wave(air, hit, take):
+    """Runs over the ground: swells and passes."""
+    return mix(*air(take, 0.75, 0.85), layer(OGA + "ocean_wave-1", 0.5, 0.5 + 0.3 * take, 0.75, low=150, high=2000, rise=0.25, fall=0.8))
+
+
+def impact(air, hit, take):
+    return mix(*hit(take))
+
+
+# ------------------------------------------------------------------- the rest
+def sword_swing(take):
+    return mix(layer(RPG + pick(["knifeSlice", "knifeSlice2"], take), 0.6, 0.1, 0.25, speed=0.75 + 0.1 * take, high=7000, fall=0.2),
+               layer(OGA + "whoosh-1", 1.0, 0.2 + 0.4 * take, 0.24, speed=0.9, low=400, high=4500, rise=0.07, fall=0.2))
+
+
+def sword_hit(take):
+    return mix(layer(RPG + "chop", 1.0, speed=0.8 + 0.1 * take, fall=0.15),
+               layer(OGA + "squish-%d" % pick([3, 4, 1], take), 0.6, speed=0.9, fall=0.15),
+               layer(HIT + "impactPunch_medium_00%d" % take, 0.9, speed=1.1, fall=0.15),
+               layer(RPG + "drawKnife2", 0.25, 0.05, 0.15, speed=1.0 + 0.1 * take, low=2500, fall=0.08))
+
+
+def bow_release(take):
+    return mix(layer(OGA + "arrow-1", 1.0, pick([0.53, 1.18, 2.03], take), 0.35, fall=0.28),
+               layer(OGA + "whoosh-1", 0.4, 0.3 + 0.3 * take, 0.2, speed=1.3, low=1200, rise=0.04, fall=0.16))
+
+
+def arrow_hit(take):
+    return mix(layer(FREESOUND + "chop_food-%d" % (4 + take), 0.9, speed=0.9, fall=0.12),
+               layer(OGA + "squish-%d" % pick([4, 3, 5], take), 0.6, speed=1.1, fall=0.12),
+               layer(HIT + "impactPunch_medium_00%d" % take, 0.9, speed=1.3, fall=0.1))
+
+
+def monster_death(take):
+    return mix(layer(OGA + "squish-%d" % pick([1, 3, 5], take), 0.6, speed=0.7, high=3500, fall=0.25),
+               layer(HIT + "impactSoft_heavy_00%d" % take, 0.7, speed=1.3, fall=0.25),
+               layer(OGA + "whoosh-4", 0.5, 0.1, 0.4, speed=0.8, low=1500, high=6000, rise=0.1, fall=0.35))
+
+
+def player_hurt(take):
+    return mix(layer(HIT + "impactPunch_medium_00%d" % (take + 1), 1.0, speed=1.2, fall=0.18),
+               layer(OGA + "slap-1", 0.7, speed=0.7 + 0.08 * take, high=3000, fall=0.12),
+               layer(RPG + pick(["cloth2", "cloth4", "cloth3"], take), 0.5, speed=1.4, high=3000, fall=0.2))
+
+
+def chain_zap(take):
+    return mix(layer(OGA + "electric-1", 1.0, 0.4 + 0.7 * take, 0.18, speed=1.15, low=500, fall=0.14),
+               layer(OGA + "slap-1", 0.5, speed=1.5, fall=0.04))
+
+
+def grenade_fuse(take):
+    return mix(layer(FREESOUND + "frying_sizzle-2", 0.8, 6.0 + take, 0.5, speed=1.3, low=2000, rise=0.05, fall=0.6),
+               layer(RPG + "cloth2", 0.8, speed=1.5, high=3000, fall=0.2))
+
+
+def explosion(take):
+    return mix(*hit_fire(take, 0.8), layer(SCIFI + "explosionCrunch_00%d" % pick([0, 1, 3], take), 1.0, 0.0, 1.1, low=80, high=4000, fall=0.9))
+
+
+def buff(take):
+    return mix(layer(OGA + "ocean_wave-1", 0.9, 0.4 + 0.3 * take, 0.5, speed=1.2, low=300, high=3500, rise=0.28, fall=0.4),
+               layer(OGA + "magic-3", 0.35, 0.1 + 0.1 * take, 0.55, low=300, high=2500, rise=0.25, fall=0.5),
+               layer(RPG + "cloth4", 0.6, at=0.28, speed=1.2, fall=0.2))
+
+
+def heal(take):
+    return mix(layer(OGA + "sprinkle-1", 0.5, 0.2 + 0.5 * take, 0.6, speed=0.8, low=1500, high=9000, rise=0.12, fall=0.6),
+               layer(OGA + "magic-4", 0.5, 0.1 + 0.15 * take, 0.6, low=300, high=2500, rise=0.25, fall=0.6),
+               layer(OGA + "breath-2", 0.4, speed=0.6, high=3000, fall=0.4))
+
+
+def chest_open(take):
+    return mix(layer(RPG + "metalLatch", 1.0, speed=0.8),
+               layer(RPG + "creak2", 0.6, 0.0, 0.5, at=0.08, fall=0.5),
+               layer(OGA + "ocean_wave-1", 0.6, 0.4, 0.7, at=0.15, low=400, high=4000, rise=0.3, fall=0.7),
+               layer(RPG + "handleCoins", 0.8, at=0.35))
+
+
+KINDS = {"cast": (cast, 3), "area": (area, 2), "wave": (wave, 2), "impact": (impact, 3)}
+OTHERS = {
+    "sword_swing": (sword_swing, 3), "sword_hit": (sword_hit, 3), "bow_release": (bow_release, 3), "arrow_hit": (arrow_hit, 3),
+    "monster_death": (monster_death, 3), "player_hurt": (player_hurt, 3), "chain_zap": (chain_zap, 3),
+    "grenade_fuse": (grenade_fuse, 2), "explosion": (explosion, 2), "buff": (buff, 2), "heal": (heal, 2),
+    "chest_open": (chest_open, 1),
+}
+
+
+def sounds():
+    """Every (name, take, samples)."""
+    for kind, (make, takes) in KINDS.items():
+        for element, (air, hit) in ELEMENTS.items():
+            for take in range(takes):
+                yield "%s_%s" % (kind, element), take, make(air, hit, take)
+    for name, (make, takes) in OTHERS.items():
+        for take in range(takes):
+            yield name, take, make(take)
+
+
 def main():
+    global pack
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    pack = sys.argv[1]
     os.makedirs(OUT, exist_ok=True)
-    for i, (name, make) in enumerate(SOUNDS.items()):
-        sig = make(np.random.default_rng(100 + i))
-        sy.write_ogg(os.path.join(OUT, f"{name}.ogg"), sig, 4)
-    print("combat sounds written:", len(SOUNDS))
+    total = 0
+    for name, take, samples in sounds():
+        sy.write_ogg(os.path.join(OUT, "%s_%d.ogg" % (name, take + 1)), samples, 2)
+        total += 1
+    print("combat sounds written:", total)
 
 
 if __name__ == "__main__":

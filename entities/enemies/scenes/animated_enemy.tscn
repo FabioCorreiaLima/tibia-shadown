@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://entities/enemies/scenes/animated_enemy.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://core/components/health_component.tscn" id="2_health"]
@@ -8,10 +8,6 @@
 [ext_resource type="PackedScene" path="res://core/components/hurtbox_component.tscn" id="6_hurtbox"]
 [ext_resource type="PackedScene" path="res://core/components/hit_flash_component.tscn" id="7_hit_flash"]
 [ext_resource type="Shader" path="res://core/components/hit_flash_component.gdshader" id="8_shader"]
-[ext_resource type="PackedScene" path="res://core/components/random_stream_player_2d_component.tscn" id="9_audio"]
-[ext_resource type="AudioStream" path="res://audio/impactGeneric_light_000.ogg" id="10_hit_0"]
-[ext_resource type="AudioStream" path="res://audio/impactGeneric_light_001.ogg" id="11_hit_1"]
-[ext_resource type="AudioStream" path="res://audio/impactGeneric_light_002.ogg" id="12_hit_2"]
 [ext_resource type="PackedScene" path="res://core/components/shadow_component.tscn" id="13_shadow"]
 
 [sub_resource type="ShaderMaterial" id="HitFlashMaterial"]
@@ -47,9 +43,6 @@ hit_flash_material = SubResource("HitFlashMaterial")
 [node name="DeathComponent" parent="." node_paths=PackedStringArray("health_component", "sprite") instance=ExtResource("5_death")]
 health_component = NodePath("../HealthComponent")
 sprite = NodePath("../Visuals/Texture")
-
-[node name="HitRandomAudioPlayerComponent" parent="." instance=ExtResource("9_audio")]
-streams = Array[AudioStream]([ExtResource("10_hit_0"), ExtResource("11_hit_1"), ExtResource("12_hit_2")])
 
 [node name="Visuals" type="Node2D" parent="."]
 

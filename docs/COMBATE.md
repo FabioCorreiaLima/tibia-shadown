@@ -19,6 +19,10 @@ Contas em `core/combat/damage_calculator.gd` e `autoload/player_inventory.gd`.
 - A barra de vida do personagem e a do chefe vão do verde ao amarelo e ao vermelho.
 - As **Estatísticas** (na pausa e no fim da caçada) somam o dano de cada magia, os abates e quem mais feriu. São só para o jogador ver: o pagamento é conta do servidor. Quem conta é `world/arena/hunt_statistics/hunt_statistics.gd`.
 
+## Sons
+
+Cada elemento tem o seu material (fogo crepita, gelo racha, terra desaba) e cada jeito de lançar, o seu tamanho: tiro, área em volta ou onda. O golpe, a morte do monstro e a sua dor têm som próprio. Quem escolhe e o volume de cada um: `core/audio/combat_sfx.gd`. Quem mistura as gravações: `tools/audio/build_combat_sfx.py`.
+
 ## Magias na fase
 
 Toda fase começa só com o golpe da arma. A barra azul enche com o que os monstros soltam; cheia, abre a escolha e sobe o nível da partida.
@@ -67,15 +71,15 @@ Dentro da fase, um monstro vale de metade a 2,5 vezes a média (`world/stages/st
 
 ## Monstro furioso
 
-Monstro que fica vivo muito tempo se enfurece, um passo a cada 15 segundos da caçada, até 3:
+Monstro que fica vivo muito tempo se enfurece, em até 3 passos:
 
-| Vivo há | Borda | Dano | Velocidade |
+| Passo | Borda | Dano | Velocidade |
 |---|---|---|---|
-| 15 s | amarela | +20% | +10% |
-| 30 s | laranja | +40% | +20% |
-| 45 s | vermelha | +60% | +30% |
+| 1 | amarela | +20% | +10% |
+| 2 | laranja | +40% | +20% |
+| 3 | vermelha | +60% | +30% |
 
-Vale para o golpe, o tiro e o toque. Nos testes, metade dos monstros cai em 8 segundos e nove em cada dez em 13, então a fúria pega quem só foge. Chefes não se enfurecem assim. Os números estão em `entities/enemies/components/enemy_rage.gd`.
+Cada passo leva 20 segundos para os monstros do começo da caçada, quando você só tem a arma, e vai baixando até 8 segundos para os que chegam depois de 2 minutos, quando as magias já derrubam quase todos em menos que isso. Vale para o golpe, o tiro e o toque. Chefes não se enfurecem assim. Os números estão em `entities/enemies/components/enemy_rage.gd`.
 
 ## Lutas entre jogadores
 

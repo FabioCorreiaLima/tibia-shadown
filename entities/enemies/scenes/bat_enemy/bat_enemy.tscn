@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3 uid="uid://b505dt1cwkrrq"]
+[gd_scene load_steps=17 format=3 uid="uid://b505dt1cwkrrq"]
 
 [ext_resource type="Script" path="res://entities/enemies/scenes/walking_enemy.gd" id="1_pmti0"]
 [ext_resource type="PackedScene" uid="uid://dmegso3kjij1s" path="res://core/components/health_component.tscn" id="2_t3f1w"]
@@ -7,12 +7,6 @@
 [ext_resource type="PackedScene" uid="uid://dc7qpjp7vnymr" path="res://core/components/hit_flash_component.tscn" id="5_v4rfg"]
 [ext_resource type="Shader" path="res://core/components/hit_flash_component.gdshader" id="6_k4ysp"]
 [ext_resource type="PackedScene" uid="uid://cf7bhpjr84lm5" path="res://core/components/death_component.tscn" id="7_60dis"]
-[ext_resource type="PackedScene" uid="uid://dw7d0tgixjav7" path="res://core/components/random_stream_player_2d_component.tscn" id="8_xu0x6"]
-[ext_resource type="AudioStream" uid="uid://ba4yvxghfpvs8" path="res://audio/footstep_carpet_000.ogg" id="9_p5qty"]
-[ext_resource type="AudioStream" uid="uid://dxmmcy0cw2m5n" path="res://audio/footstep_carpet_001.ogg" id="10_ml0dg"]
-[ext_resource type="AudioStream" uid="uid://dpju6t4youwva" path="res://audio/footstep_carpet_002.ogg" id="11_nviph"]
-[ext_resource type="AudioStream" uid="uid://b5h2j2kvs6myr" path="res://audio/footstep_carpet_003.ogg" id="12_6iy43"]
-[ext_resource type="AudioStream" uid="uid://cqhbbk86y1esc" path="res://audio/footstep_carpet_004.ogg" id="13_egm8d"]
 [ext_resource type="Texture2D" uid="uid://dwcfx16y75j3h" path="res://entities/enemies/scenes/bat_enemy/bat.png" id="14_mhtkk"]
 [ext_resource type="PackedScene" uid="uid://7jwo8f2bjjf8" path="res://core/components/hurtbox_component.tscn" id="15_ht2t6"]
 [ext_resource type="PackedScene" uid="uid://pwibcmv2na4x" path="res://core/components/shadow_component.tscn" id="15_v3xcm"]
@@ -122,9 +116,6 @@ hit_flash_material = SubResource("ShaderMaterial_aug0p")
 [node name="DeathComponent" parent="." node_paths=PackedStringArray("health_component", "sprite") instance=ExtResource("7_60dis")]
 health_component = NodePath("../HealthComponent")
 sprite = NodePath("../Visuals/Texture")
-
-[node name="HitRandomAudioPlayerComponent" parent="." instance=ExtResource("8_xu0x6")]
-streams = Array[AudioStream]([ExtResource("9_p5qty"), ExtResource("10_ml0dg"), ExtResource("11_nviph"), ExtResource("12_6iy43"), ExtResource("13_egm8d")])
 
 [node name="Visuals" type="Node2D" parent="."]
 

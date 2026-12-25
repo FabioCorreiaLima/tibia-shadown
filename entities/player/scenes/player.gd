@@ -109,7 +109,7 @@ func on_damage_interval_timer_timeout() -> void:
 func on_health_decreased() -> void:
 	GameEvents.emit_player_damaged()
 	animation.play_hurt()
-	$HitRandomStreamPlayer.play_random()
+	CombatSfx.play(self, "player_hurt", global_position)
 
 
 func _on_hurt(amount: float, _element: int) -> void:

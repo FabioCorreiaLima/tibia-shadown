@@ -42,6 +42,10 @@ func _run() -> void:
 	layer.add_child(bat)
 	_check_rage(bat)
 
+	var rage: GDScript = load("res://entities/enemies/components/enemy_rage.gd")
+	_check(rage.step_seconds(0) == rage.FIRST_STEP_SECONDS and rage.step_seconds(60) == rage.LAST_STEP_SECONDS
+		and rage.step_seconds(12) < rage.step_seconds(0), "the later it comes, the sooner it gets angry")
+
 	for failure in _failures:
 		printerr("MONSTER_RAGE_TEST_FAILED: ", failure)
 	if _failures.is_empty():

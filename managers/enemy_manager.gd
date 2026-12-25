@@ -85,6 +85,7 @@ func on_timer_timeout() -> void:
 	for i in GROUP:
 		var enemy := _new_monster()
 		if enemy != null:
+			enemy.rage.wait_time = EnemyRage.step_seconds(arena_time_manager.arena_difficulty)
 			_add_to_stage(enemy)
 
 

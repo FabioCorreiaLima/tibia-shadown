@@ -15,7 +15,6 @@ var _calm_speed := 0
 
 func _ready() -> void:
 	super._ready()
-	($HurtboxComponent as HurtboxComponent).hit.connect(($HitRandomAudioPlayerComponent as RandomStreamPlayer2DComponent).play_random)
 	_calm_speed = velocity_component.max_speed
 	rage.grew.connect(_show_rage)
 	add_child(rage)
