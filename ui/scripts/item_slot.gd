@@ -130,7 +130,7 @@ func set_item(new_item_id: String, new_quantity: int = 1, new_placeholder: Strin
 ## The character's own copy: how worn down it is.
 func show_own_copy() -> void:
 	var most := ItemDatabase.max_durability(item_id)
-	wear = float(ApiClient.uses_left(item_id)) / most if most > 0 else 1.0
+	wear = float(ApiClient.wear.uses_left(item_id)) / most if most > 0 else 1.0
 
 
 func _draw() -> void:

@@ -40,7 +40,7 @@ func _ready() -> void:
 	_update_layout.call_deferred()
 	var ended := ApiClient.session_ended
 	ApiClient.session_ended = false
-	if ApiClient.can_resume():
+	if ApiClient.account.can_resume():
 		_resume.call_deferred()
 	elif ended:
 		_show_message.call_deferred("Sua sessão terminou. Entre de novo.", PixelUI.LIGHT_TEXT)
@@ -176,7 +176,7 @@ func _resume() -> void:
 	_show_message("Entrando na sua conta...", PixelUI.LIGHT_TEXT)
 	for i in RESUME_TRIES:
 		_set_busy(true)
-		var result: Dictionary = await ApiClient.resume_session()
+		var result: Dictionary = await ApiClient.account.resume()
 		if not is_inside_tree():
 			return
 		_set_busy(false)

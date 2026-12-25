@@ -86,7 +86,7 @@ func send_code() -> void:
 		return
 	busy_changed.emit(true)
 	message.emit("Enviando o código...", PixelUI.LIGHT_TEXT)
-	var result: Dictionary = await ApiClient.forgot_password(email)
+	var result: Dictionary = await ApiClient.account.forgot_password(email)
 	busy_changed.emit(false)
 	if result.get("ok", false):
 		code_field.text = ""
@@ -114,7 +114,7 @@ func change_password() -> void:
 		warn(wrong)
 		return
 	busy_changed.emit(true)
-	var result: Dictionary = await ApiClient.reset_password(
+	var result: Dictionary = await ApiClient.account.reset_password(
 		email_field.text, code_field.text.strip_edges(), password_field.text)
 	busy_changed.emit(false)
 	if result.get("ok", false):

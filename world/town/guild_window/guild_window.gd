@@ -18,7 +18,7 @@ func open_guild() -> void:
 	shell["body"].add_child(_status)
 	_guild_acting = false
 	_show_only(_guild_body, LOADING_TEXT)
-	var answer: Dictionary = await ApiClient.guild_info()
+	var answer: Dictionary = await ApiClient.guilds.mine()
 	if not is_instance_valid(_guild_body):
 		return
 	if answer.ok and answer.data is Dictionary:
@@ -63,7 +63,7 @@ func show_guild_view(view: Dictionary) -> void:
 	elif view.get("pendingRequest") is Dictionary:
 		_show_pending_request(view["pendingRequest"])
 	else:
-		var locked := ApiClient.locked_text(UnlocksApi.GUILD)
+		var locked := ApiClient.unlocks.locked_text(UnlocksApi.GUILD)
 		_guild_body.add_child(PixelUI.make_label("Você não está numa guilda. Procure uma para pedir entrada ou funde a sua." if locked.is_empty() else locked, 14, PixelUI.MUTED_TEXT, true))
 		_add_search()
 		if locked.is_empty():
@@ -92,7 +92,7 @@ func _show_own_guild(view: Dictionary, rules: Dictionary) -> void:
 			_guild_body.add_child(_request_card(request))
 	var leave := PixelUI.make_button("Sair da guilda", Vector2(0, 42), false)
 	leave.name = "GuildLeave"
-	leave.pressed.connect(_confirm.bind("Sair da guilda", "Sair da guilda %s? Para voltar, você precisa pedir entrada de novo." % guild.get("name", ""), "Sair", ApiClient.leave_guild))
+	leave.pressed.connect(_confirm.bind("Sair da guilda", "Sair da guilda %s? Para voltar, você precisa pedir entrada de novo." % guild.get("name", ""), "Sair", ApiClient.guilds.leave))
 	_guild_body.add_child(leave)
 
 
@@ -109,7 +109,7 @@ func _member_card(member: Dictionary, can_remove: bool) -> IconCard:
 		var member_id := int(member.get("playerId", 0))
 		var kick := PixelUI.make_button("Tirar", Vector2(90, 36), false)
 		kick.name = "GuildRemove_%d" % member_id
-		kick.pressed.connect(_confirm.bind("Tirar da guilda", "Tirar %s da guilda?" % member.get("name", ""), "Tirar", ApiClient.remove_guild_member.bind(member_id)))
+		kick.pressed.connect(_confirm.bind("Tirar da guilda", "Tirar %s da guilda?" % member.get("name", ""), "Tirar", ApiClient.guilds.remove_member.bind(member_id)))
 		card.add_action(kick)
 	return card
 
@@ -122,7 +122,7 @@ func _request_card(request: Dictionary) -> IconCard:
 	for accept: bool in [true, false]:
 		var btn := PixelUI.make_button("Aceitar" if accept else "Recusar", Vector2.ZERO, accept)
 		btn.name = "Guild%s_%d" % ["Accept" if accept else "Reject", request_id]
-		btn.pressed.connect(_guild_action.bind(ApiClient.answer_guild_request.bind(request_id, accept)))
+		btn.pressed.connect(_guild_action.bind(ApiClient.guilds.answer_request.bind(request_id, accept)))
 		answers.append(btn)
 	card.add_choices(answers[0], answers[1])
 	return card
@@ -132,7 +132,7 @@ func _show_pending_request(pending: Dictionary) -> void:
 	_guild_body.add_child(PixelUI.make_label("Você pediu para entrar em %s. O líder ainda não respondeu." % pending.get("guildName", ""), 15, PixelUI.LIGHT_TEXT, true))
 	var cancel := PixelUI.make_button("Cancelar pedido", Vector2(0, 42), false)
 	cancel.name = "GuildCancelRequest"
-	cancel.pressed.connect(_guild_action.bind(ApiClient.cancel_guild_request))
+	cancel.pressed.connect(_guild_action.bind(ApiClient.guilds.cancel_request))
 	_guild_body.add_child(cancel)
 
 
@@ -142,7 +142,7 @@ func _add_search() -> void:
 	results.add_theme_constant_override("separation", 6)
 	var search := func(text: String) -> void:
 		_show_only(results, LOADING_TEXT)
-		var answer: Dictionary = await ApiClient.list_guilds(text.strip_edges())
+		var answer: Dictionary = await ApiClient.guilds.find(text.strip_edges())
 		if not is_instance_valid(results):
 			return
 		if answer.ok and answer.data is Dictionary:
@@ -170,7 +170,7 @@ func _add_founding_form(rules: Dictionary) -> void:
 	_guild_body.add_child(desc_input)
 	var found := PixelUI.make_button("Fundar guilda", Vector2(0, 44), true)
 	found.name = "GuildCreate"
-	found.pressed.connect(func() -> void: _guild_action(ApiClient.create_guild.bind(name_input.text, desc_input.text)))
+	found.pressed.connect(func() -> void: _guild_action(ApiClient.guilds.create.bind(name_input.text, desc_input.text)))
 	_guild_body.add_child(found)
 
 
@@ -183,10 +183,10 @@ func show_guild_results(results: VBoxContainer, items: Array) -> void:
 		var card := _guild_card(g)
 		card.add_text(PixelUI.count_text(int(g.get("members", 0)), "membro", "membros"))
 		results.add_child(card)
-		if not ApiClient.is_unlocked(UnlocksApi.GUILD):
+		if not ApiClient.unlocks.is_unlocked(UnlocksApi.GUILD):
 			continue
 		var guild_id := int(g.get("id", 0))
 		var ask := PixelUI.make_button("Pedir entrada", Vector2(150, 36), false)
 		ask.name = "GuildAsk_%d" % guild_id
-		ask.pressed.connect(_guild_action.bind(ApiClient.request_guild.bind(guild_id)))
+		ask.pressed.connect(_guild_action.bind(ApiClient.guilds.ask_in.bind(guild_id)))
 		card.add_action(ask)

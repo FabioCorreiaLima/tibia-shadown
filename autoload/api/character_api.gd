@@ -1,32 +1,61 @@
 class_name CharacterApi
-extends RefCounted
-## The active character's save, level and stage runs timed by the server.
-## The numbers and signals stay on ApiClient, which keeps the public names
-## and forwards to this file.
+extends ApiPart
+## The active character's save and level.
 
-var _api: Node
+const DEBOUNCE_SECONDS := 2.0
+## Wait before sending again a save the server did not take.
+const RETRY_SECONDS := 15.0
+
+## The server's save is already loaded, so changes made here may be sent.
+var save_synced := false
+var _save_timer := Timer.new()
 
 
 func _init(api: Node) -> void:
-	_api = api
+	super(api)
+	_save_timer.one_shot = true
+	_save_timer.timeout.connect(push_save)
+	api.add_child(_save_timer, false, Node.INTERNAL_MODE_BACK)
 
 
-func list_players() -> Dictionary:
+func forget() -> void:
+	save_synced = false
+
+
+## Sends now a save that was waiting, while its character is still the active one.
+func flush_save() -> void:
+	if not _save_timer.is_stopped():
+		_save_timer.stop()
+		push_save()
+
+
+## Sends a while after the first change, so steady changes still get through.
+func save_later() -> void:
+	if save_synced:
+		_send_in(DEBOUNCE_SECONDS)
+
+
+func _send_in(seconds: float) -> void:
+	if _api.has_active_player() and _save_timer.is_stopped():
+		_save_timer.start(seconds)
+
+
+func list_all() -> Dictionary:
 	var result: Dictionary = await _api.request("GET", "/players")
-	if result.ok and result.data is Dictionary:
-		_api.set_unlocks(result.data.get("unlocks"))
+	if answered(result):
+		_api.unlocks.apply(result.data.get("unlocks"))
 	return result
 
 
 ## Loads the server save into the game, or uploads the local one if the
 ## server has none yet.
-func sync_active_player(class_id: String = "") -> Dictionary:
+func sync(class_id: String = "") -> Dictionary:
 	var remote: Dictionary = await _api.player_request("GET", "/state", null, "Nenhum personagem conectado.")
 	if not remote.ok:
 		return remote
 	if not remote.data is Dictionary:
 		return _api.fail(0, ErrorText.GENERIC)
-	_api.save_synced = true
+	save_synced = true
 	var has_save: bool = remote.data.get("state") is Dictionary \
 		and not (remote.data.get("state") as Dictionary).is_empty()
 	if not has_save:
@@ -34,7 +63,7 @@ func sync_active_player(class_id: String = "") -> Dictionary:
 		# another account or character left on this device.
 		SaveManager.replace_player_data({})
 		_prepare_class(class_id)
-		return await push_state_now()
+		return await push_save()
 	SaveManager.replace_player_data(remote.data.state)
 	_prepare_class(class_id)
 	return remote
@@ -50,12 +79,18 @@ func _prepare_class(class_id: String) -> void:
 
 
 ## The server is what grows a character's level: the game always shows the server's.
-func apply_server_level(level: int, experience: int) -> void:
+func apply_level(level: int, experience: int) -> void:
 	if not _api.has_active_player() or level < 1:
 		return
 	_api.active_player["level"] = level
 	_api.active_player["experience"] = max(experience, 0)
 	_adopt_server_level(SaveManager.get_current_class())
+
+
+## The {level, experience} an answer brought, if it brought any.
+func take_experience(raw: Variant) -> void:
+	if raw is Dictionary:
+		apply_level(int(raw.get("level", 1)), int(raw.get("experience", 0)))
 
 
 func _adopt_server_level(class_id: String) -> void:
@@ -69,50 +104,9 @@ func _adopt_server_level(class_id: String) -> void:
 	SaveManager.set_player_stat("xp", server_xp)
 
 
-## Asks the server to start timing a stage run. The server keeps the clock,
-## so a run only counts if it was started here first.
-func start_stage_run(stage_id: String) -> Dictionary:
-	_api.stage_run = {}
-	if stage_id.is_empty():
-		return _api.fail(0, "Offline")
-	var result: Dictionary = await _api.player_request("POST", "/stages/%s/start" % stage_id, {"danger": _api.current_danger})
-	if result.ok and result.data is Dictionary:
-		_api.stage_run = {"stage_id": stage_id, "run_id": str(result.data.runId)}
-	return result
-
-
-## Starts a run for the stage whose scene is open, if it is one.
-func start_stage_run_for_scene(scene_path: String) -> void:
-	var stage_id := StageRegistry.id_of_scene(scene_path)
-	if not stage_id.is_empty():
-		await start_stage_run(stage_id)
-
-
-## Says how the run ended. Time, score, experience and gold are worked out by
-## the server, so the game only sends whether the stage was cleared and the kills.
-func report_stage_run(stage_id: String, cleared: bool, kills: int = 0) -> Dictionary:
-	if _api.stage_run.is_empty() or str(_api.stage_run.get("stage_id", "")) != stage_id:
-		return _api.fail(0, "Esta partida não foi iniciada no servidor")
-	var body := {"runId": _api.stage_run.run_id, "cleared": cleared, "kills": max(kills, 0)}
-	var result: Dictionary = await _api.player_request("POST", "/stages/%s/runs" % stage_id, body)
-	# Without an answer the run stays open on the server, so it can be sent again; it pays only once.
-	if result.ok or str(result.code) == "RUN_NOT_OPEN":
-		_api.stage_run = {}
-	if result.ok and result.data is Dictionary and result.data.get("gems") is Dictionary:
-		_api.set_gems(int(result.data.gems.get("balance", _api.gems)))
-	if result.ok and result.data is Dictionary and result.data.get("gold") is Dictionary:
-		_api.set_gold(int(result.data.gold.get("balance", _api.gold)))
-	if result.ok and result.data is Dictionary and result.data.get("experience") is Dictionary:
-		var xp: Dictionary = result.data.experience
-		apply_server_level(int(xp.get("level", 1)), int(xp.get("experience", 0)))
-	if result.ok and result.data is Dictionary:
-		_api.apply_items(result.data.get("items"))
-		_api.apply_gear(result.data.get("gear"))
-	return result
-
-
-func push_state_now() -> Dictionary:
-	if not _api.save_synced:
+## Sends the save now instead of waiting for the pause after the last change.
+func push_save() -> Dictionary:
+	if not save_synced:
 		return _api.fail(0, "O save do servidor ainda não carregou.")
 	var state := SaveManager.get_player_data()
 	# The e-mail and "remember me" belong to this device.
@@ -122,5 +116,5 @@ func push_state_now() -> Dictionary:
 	if not result.ok and result.code != _api.OTHER_CHARACTER:
 		_api.sync_failed.emit(result.error)
 		if result.status == 0 or result.status >= 500:
-			_api.retry_save_later()
+			_send_in(RETRY_SECONDS)
 	return result

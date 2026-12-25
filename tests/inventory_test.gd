@@ -18,7 +18,7 @@ func _run() -> void:
 	var api: Node = root.get_node("ApiClient")
 	inv.bag = [{"id": "escudo_basico", "qty": 1}, {"id": "potion_health", "qty": 2}]
 	inv.equipment = {"weapon": "espada_basica"}
-	api.set_gold(100)
+	api.wallet.set_gold(100)
 
 	_check(inv.equip_from_bag(0) == "", "equip shield")
 	_check(inv.equipped("shield") == "escudo_basico", "shield worn")
@@ -37,7 +37,7 @@ func _run() -> void:
 	# Without the server nothing is bought or sold, and the bag stays as it was.
 	_check(await inv.buy("potion_health") != "", "no purchase without the server")
 	_check(await inv.sell_at(1) == 0 and not inv.last_sale_error.is_empty(), "no sale without the server")
-	_check(not (await root.get_node("ApiClient").claim_daily_gold()).ok, "no daily prize without the server")
+	_check(not (await root.get_node("ApiClient").wallet.claim_daily_gold()).ok, "no daily prize without the server")
 	_check(inv.gold() == 100 and inv.bag.size() == 2, "gold and bag did not change")
 
 	inv.bag = []

@@ -29,16 +29,16 @@ func _run() -> void:
 	var training := {"experiencePerHour": 6, "goldPerHour": 0, "maxHours": 12, "minMinutes": 10}
 	var hunting := {"experiencePerHour": 9.0, "goldPerHour": 20.0, "maxHours": 8, "minMinutes": 10}
 	var away := func(seconds: int, stage: Variant = null) -> void:
-		api.set_idle_training({"training": true, "stageId": stage, "elapsedSeconds": seconds, "rules": training if stage == null else hunting})
+		api.idle.apply({"training": true, "stageId": stage, "elapsedSeconds": seconds, "rules": training if stage == null else hunting})
 	away.call(5 * 60)
-	_check(api.offline_gains() == {"experience": 0, "gold": 0}, "nothing before 10 minutes")
+	_check(api.idle.gains() == {"experience": 0, "gold": 0}, "nothing before 10 minutes")
 	away.call(2 * 3600)
-	_check(api.offline_gains() == {"experience": 12, "gold": 0}, "two hours of training make 12")
+	_check(api.idle.gains() == {"experience": 12, "gold": 0}, "two hours of training make 12")
 	away.call(40 * 3600)
-	_check(api.offline_gains()["experience"] == 72 and api.offline_seconds() == 12 * 3600, "capped at 12 hours")
+	_check(api.idle.gains()["experience"] == 72 and api.idle.seconds_away() == 12 * 3600, "capped at 12 hours")
 	away.call(40 * 3600, "dark_forest")
-	_check(api.offline_gains() == {"experience": 72, "gold": 160} and api.offline_seconds() == 8 * 3600, "a hunt pays gold too, for 8 hours: %s" % api.offline_gains())
-	api.set_idle_training({})
+	_check(api.idle.gains() == {"experience": 72, "gold": 160} and api.idle.seconds_away() == 8 * 3600, "a hunt pays gold too, for 8 hours: %s" % api.idle.gains())
+	api.idle.apply({})
 
 	# Nobody answers there: the real server would refuse this login in the middle of the test.
 	api.base_url = "http://127.0.0.1:9"
@@ -47,7 +47,7 @@ func _run() -> void:
 	_check(change_scene_to_file(TOWN) == OK, "town opens")
 	await _frames(6)
 	await _check_town(current_scene, api, away)
-	api.set_idle_training({})
+	api.idle.apply({})
 	api.active_player = {}
 	api.token = ""
 	await _frames(2)
@@ -76,7 +76,7 @@ func _check_town(town: Node, api: Node, away: Callable) -> void:
 	town.choose_stage(_stage())
 	_check(not town.is_portal_open(), "nobody hunts while training")
 
-	api.set_idle_training({})
+	api.idle.apply({})
 	await _frames(3)
 	_check(player.visible and player.can_process() and not panel.visible, "back in town")
 

@@ -80,7 +80,7 @@ func submit() -> void:
 	submitted.emit(email)
 	busy_changed.emit(true)
 	message.emit("Criando sua conta...", PixelUI.LIGHT_TEXT)
-	var result: Dictionary = await ApiClient.register(
+	var result: Dictionary = await ApiClient.account.register(
 		email, password_field.text, hero, class_id, character_form.server_id(), SaveManager.get_remember_me())
 	if not result.get("ok", false):
 		busy_changed.emit(false)
@@ -88,7 +88,7 @@ func submit() -> void:
 		return
 	ClassManager.set_class(class_id)
 	SaveManager.set_player_name(hero)
-	var synced: Dictionary = await ApiClient.sync_active_player(class_id)
+	var synced: Dictionary = await ApiClient.character.sync(class_id)
 	busy_changed.emit(false)
 	password_field.text = ""
 	repeat_field.text = ""

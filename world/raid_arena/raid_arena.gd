@@ -23,7 +23,7 @@ var _over := false
 
 
 func _ready() -> void:
-	var opened := NetworkManager.raid_arena
+	var opened := NetworkManager.raid.arena
 	# It was over before the scene opened, or the connection fell.
 	if opened.is_empty():
 		_go_to_town.call_deferred()
@@ -98,12 +98,12 @@ func _target(id: int) -> RaidBoss:
 
 
 func _connect_network() -> void:
-	NetworkManager.raid_boss_changed.connect(_on_boss_changed)
-	NetworkManager.players_changed.connect(_on_players_changed)
-	NetworkManager.position_corrected.connect(_on_corrected)
-	NetworkManager.raid_ended.connect(_on_raid_ended)
-	NetworkManager.raid_rewarded.connect(hud.show_prize)
-	NetworkManager.raid_arena_lost.connect(_on_connection_lost)
+	NetworkManager.raid.boss_changed.connect(_on_boss_changed)
+	NetworkManager.room.players_changed.connect(_on_players_changed)
+	NetworkManager.room.position_corrected.connect(_on_corrected)
+	NetworkManager.raid.ended.connect(_on_raid_ended)
+	NetworkManager.raid.rewarded.connect(hud.show_prize)
+	NetworkManager.raid.arena_lost.connect(_on_connection_lost)
 
 
 func _process(delta: float) -> void:
@@ -112,8 +112,8 @@ func _process(delta: float) -> void:
 	_others.update_remote_nodes(delta)
 	_send_in -= delta
 	if _send_in <= 0.0:
-		_send_in = 1.0 / NetworkManager.SEND_RATE
-		NetworkManager.send_state(player.global_position, str(player.player_texture.animation))
+		_send_in = 1.0 / RoomNet.SEND_RATE
+		NetworkManager.room.send_state(player.global_position, str(player.player_texture.animation))
 
 
 # ---------------------------------------------------------------- the server
@@ -128,7 +128,7 @@ func _on_players_changed() -> void:
 	if _over:
 		return
 	_others.sync_remote_nodes()
-	hud.show_fighters(NetworkManager.player_count())
+	hud.show_fighters(NetworkManager.room.count())
 
 
 func _on_corrected(pos: Vector2) -> void:
@@ -175,7 +175,7 @@ func _stop() -> bool:
 
 func _leave() -> void:
 	_over = true
-	NetworkManager.leave_raid_arena()
+	NetworkManager.raid.leave_arena()
 	_go_to_town()
 
 

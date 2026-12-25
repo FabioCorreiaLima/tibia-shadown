@@ -29,7 +29,7 @@ func _frames(n: int) -> void:
 func _run() -> void:
 	await process_frame
 	var net: Node = root.get_node("NetworkManager")
-	var reply: Dictionary = await net.enter_stage("dark_forest")
+	var reply: Dictionary = await net.stage.enter("dark_forest")
 	_check(not reply.ok and reply.message == net.OFFLINE_TEXT, "no stage opens without a connection")
 
 	_check(change_scene_to_file(TOWN) == OK, "town opens")
@@ -44,19 +44,19 @@ func _run() -> void:
 	await _frames(3)
 	_check(not portal.is_open() and town.player.modulate.a == 1.0, "the portal turns the player back")
 	_check(current_scene == town and not town._entering, "the player stays in town and can try again")
-	net._set_status("Reconectando...")
+	net.set_status("Reconectando...")
 	var status := town.find_child("NetStatusLabel", true, false) as Label
 	_check(status.text == "Reconectando...", "the panel shows the reconnection, got %s" % status.text)
 
 	# Entered online: the stage still opens the record used if the connection drops.
 	var api: Node = root.get_node("ApiClient")
 	api.base_url = "http://127.0.0.1:9"
-	api.stage_run = {"stage_id": "old", "run_id": "old"}
-	net.in_stage = "dark_forest"
+	api.stages.run = {"stage_id": "old", "run_id": "old"}
+	net.stage.current = "dark_forest"
 	_check(change_scene_to_file(STAGE["scene"]) == OK, "stage opens")
 	await _frames(4)
-	_check(api.stage_run.is_empty(), "the stage asks the server for a new record")
-	net.in_stage = ""
+	_check(api.stages.run.is_empty(), "the stage asks the server for a new record")
+	net.stage.current = ""
 	if _failures.is_empty():
 		print("ONLINE_ONLY_TEST_PASSED")
 	quit(0 if _failures.is_empty() else 1)

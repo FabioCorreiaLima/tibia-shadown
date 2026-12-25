@@ -40,8 +40,8 @@ func _check_town(gm: bool) -> void:
 	await _frames(2)
 	var button := town.find_child("BansButton", true, false) as TapCard
 	_check((button != null) == gm, "the menu has it only for a GM (%s)" % gm)
-	root.get_node("NetworkManager").remote_players[88] = {"pos": Vector2(300, 300), "name": "Bia", "level": 9, "vocation": "druid", "anim": ""}
-	root.get_node("ApiClient").unlock_levels = {"duel": 1}
+	root.get_node("NetworkManager").room.players[88] = {"pos": Vector2(300, 300), "name": "Bia", "level": 9, "vocation": "druid", "anim": ""}
+	root.get_node("ApiClient").unlocks.levels = {"duel": 1}
 	town.windows.duels.open_duel_invite(88)
 	await _frames(2)
 	var from_player := town.find_child("BanPlayer", true, false) as Button

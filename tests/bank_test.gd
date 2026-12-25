@@ -42,9 +42,9 @@ func _run() -> void:
 	var bank: RefCounted = town.windows.bank
 	bank.open_bank()
 	await _frames(3)
-	api.set_bank(BANK)
+	api.bank.apply(BANK)
 	bank._refresh()
-	_check(api.gold == 700, "the wallet follows the bank's answer")
+	_check(api.wallet.gold == 700, "the wallet follows the bank's answer")
 	var texts := _texts(bank._list)
 	_check(texts.contains("Guardado: 2500") and texts.contains("rende +25 de ouro"), "shows the gold kept and what it earns, got %s" % texts)
 	for button_name in ["Deposit", "DepositAll", "Withdraw", "WithdrawAll"]:
@@ -61,19 +61,19 @@ func _run() -> void:
 	_check(town.find_child("BankAmount", true, false).text == "75", "a refusal keeps the amount typed")
 
 	inv.bag = [{"id": "espada_basica", "qty": 1}]
-	api.forge_rules = {"maxTier": 10}
+	api.forge.rules = {"maxTier": 10}
 	api._leave_active_player()
-	_check(inv.bag.is_empty() and api.forge_rules.is_empty(), "nothing of who left stays for the next character")
+	_check(inv.bag.is_empty() and api.forge.rules.is_empty(), "nothing of who left stays for the next character")
 	town.windows.forge.open_forge()
 	await _frames(3)
 	_check(_texts(town.windows.forge._list).contains("Feche e abra"), "the forge says when it could not load, got %s" % _texts(town.windows.forge._list))
 	town.windows.repair.open_repair()
 	await _frames(3)
 	_check(not _texts(town.windows.repair._list).contains("inteiro"), "the repair doesn't claim that all is well")
-	var lost: Dictionary = api._wallet_api._revive_answer({"ok": false, "code": "REVIVE_USED"})
+	var lost: Dictionary = api.stages._revive_answer({"ok": false, "code": "REVIVE_USED"})
 	_check(lost.ok, "a revive already paid brings the player back")
 
-	api.chest_rules = CHESTS
+	api.bank.chest_rules = CHESTS
 	inv.bag = [{"id": "chave_de_prata", "qty": 2}]
 	var chests: RefCounted = town.windows.chests
 	chests.open_chests()
@@ -110,9 +110,9 @@ func open_chest(_chest: String) -> Dictionary: return {"ok": true, "data": {"fou
 """
 	yes.reload()
 	var api := root.get_node("ApiClient")
-	var real: RefCounted = api._bank_api
-	api._bank_api = yes.new(api)
-	api._bank_api.found = found
+	var real: RefCounted = api.bank
+	api.bank = yes.new(api)
+	api.bank.found = found
 	(town.find_child("OpenChest_silver", true, false) as Button).pressed.emit()
 	await _frames(4)
 	var opened := town.find_child("ChestOpening", true, false)
@@ -120,7 +120,7 @@ func open_chest(_chest: String) -> Dictionary: return {"ok": true, "data": {"fou
 	_check(opened != null and _texts(opened).contains("Baú de prata"), "it is the chest that was picked")
 	if opened != null:
 		opened.queue_free()
-	api._bank_api = real
+	api.bank = real
 
 	var show: CanvasLayer = load("res://world/town/chests_window/chest_opening.gd").new("silver", "Baú de prata", Color.WHITE)
 	var asked := []

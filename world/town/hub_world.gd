@@ -51,68 +51,66 @@ func _ready() -> void:
 
 func _connect_network() -> void:
 	NetworkManager.status_changed.connect(_town_hud.top.show_net_status)
-	NetworkManager.players_changed.connect(_on_players_changed)
-	NetworkManager.position_corrected.connect(_on_server_position)
+	NetworkManager.room.players_changed.connect(_on_players_changed)
+	NetworkManager.room.position_corrected.connect(_on_server_position)
 	NetworkManager.server_error.connect(_toast)
-	NetworkManager.chat_received.connect(_on_chat)
-	NetworkManager.raid_changed.connect(_raid.sync)
+	NetworkManager.chat.received.connect(_on_chat)
+	NetworkManager.raid.changed.connect(_raid.sync)
 	_raid.player_knocked_out.connect(func(seconds: float) -> void:
 		notice("Você caiu! De volta à luta em %d segundos." % int(seconds)))
 	_raid.portal_opened.connect(func(boss_name: String) -> void:
 		notice("A praça está livre! %s espera atrás do portal vermelho." % boss_name))
-	NetworkManager.raid_started.connect(func(_count: int) -> void:
+	NetworkManager.raid.started.connect(func(_count: int) -> void:
 		notice("Invasão! Monstros cercam a praça. Quem lutar ganha ouro."))
-	NetworkManager.raid_ended.connect(func(won: bool) -> void:
+	NetworkManager.raid.ended.connect(func(won: bool) -> void:
 		notice("A cidade venceu a invasão!" if won else "Os invasores foram embora antes de cair."))
-	NetworkManager.raid_rewarded.connect(_on_raid_reward)
-	NetworkManager.duel_invited.connect(windows.duels.on_duel_invited)
-	NetworkManager.duel_sent.connect(func(_id: int, to_name: String) -> void: notice("Convite de duelo enviado para %s." % to_name))
-	NetworkManager.duel_declined.connect(windows.duels.on_duel_declined)
-	NetworkManager.duel_cancelled.connect(windows.duels.on_duel_cancelled)
-	NetworkManager.duel_finished.connect(windows.duels.show_duel_result)
-	NetworkManager.arena_started.connect(_enter_arena)
-	NetworkManager.arena_waiting_changed.connect(windows.duels.on_arena_waiting)
-	NetworkManager.outfit_changed.connect(_on_outfit_changed)
+	NetworkManager.raid.rewarded.connect(_on_raid_reward)
+	NetworkManager.duels.invited.connect(windows.duels.on_duel_invited)
+	NetworkManager.duels.sent.connect(func(_id: int, to_name: String) -> void: notice("Convite de duelo enviado para %s." % to_name))
+	NetworkManager.duels.declined.connect(windows.duels.on_duel_declined)
+	NetworkManager.duels.cancelled.connect(windows.duels.on_duel_cancelled)
+	NetworkManager.duels.finished.connect(windows.duels.show_duel_result)
+	NetworkManager.arena.started.connect(_enter_arena)
+	NetworkManager.arena.waiting_changed.connect(windows.duels.on_arena_waiting)
+	NetworkManager.room.outfit_changed.connect(_on_outfit_changed)
 
 
 func _connect_api() -> void:
-	ApiClient.outfits_changed.connect(apply_outfits)
-	ApiClient.daily_creature_changed.connect(_town_hud.top.on_daily_creature)
-	ApiClient.daily_boss_changed.connect(_town_hud.top.on_daily_boss)
-	ApiClient.timed_events_changed.connect(_town_hud.top.on_timed_events)
-	ApiClient.gems_changed.connect(_town_hud.top.on_gems_changed)
+	ApiClient.outfits.changed.connect(apply_outfits)
+	ApiClient.daily.creature_changed.connect(_town_hud.top.on_daily_creature)
+	ApiClient.daily.boss_changed.connect(_town_hud.top.on_daily_boss)
+	ApiClient.daily.events_changed.connect(_town_hud.top.on_timed_events)
+	ApiClient.wallet.gems_changed.connect(_town_hud.top.on_gems_changed)
 	PlayerInventory.changed.connect(_refresh_hud)
-	ApiClient.idle_training_changed.connect(func(_status: Dictionary) -> void: _refresh_hud())
+	ApiClient.idle.changed.connect(func(_status: Dictionary) -> void: _refresh_hud())
 	ApiClient.sync_failed.connect(_toast)
 
 
 ## Shows what is already known, tells the server we are here and asks for news.
 func _enter_town() -> void:
 	ContentService.check_for_updates()
-	NetworkManager.local_name = _player_name()
-	NetworkManager.local_vocation = PlayerInventory.vocation_id()
-	_raid.sync(NetworkManager.raid_view)
+	_raid.sync(NetworkManager.raid.view)
 	# Back in town: the next trip starts at normal danger unless picked again.
-	ApiClient.current_danger = 0
+	ApiClient.danger.current = 0
 	# Back from a stage: tell the server we are in town again.
-	if not NetworkManager.in_stage.is_empty():
-		NetworkManager.leave_stage()
+	if not NetworkManager.stage.current.is_empty():
+		NetworkManager.stage.leave()
 	if not NetworkManager.is_online() and not NetworkManager.is_connecting():
 		NetworkManager.connect_online()
-	_town_hud.top.on_daily_creature(ApiClient.daily_creature)
-	_town_hud.top.on_daily_boss(ApiClient.daily_boss)
-	_town_hud.top.on_timed_events(ApiClient.timed_events)
-	_town_hud.top.on_gems_changed(ApiClient.gems)
+	_town_hud.top.on_daily_creature(ApiClient.daily.creature)
+	_town_hud.top.on_daily_boss(ApiClient.daily.boss)
+	_town_hud.top.on_timed_events(ApiClient.daily.events)
+	_town_hud.top.on_gems_changed(ApiClient.wallet.gems)
 	_town_hud.refresh_chat()
 	_on_players_changed()
-	ApiClient.refresh_town()
+	ApiClient.town.refresh()
 
 
 ## What changes by the clock: the events and, when the day turns, its creature and boss.
 func _refresh_day() -> void:
-	ApiClient.refresh_timed_events()
-	ApiClient.refresh_daily_creature()
-	ApiClient.refresh_daily_boss()
+	ApiClient.daily.refresh_events()
+	ApiClient.daily.refresh_creature()
+	ApiClient.daily.refresh_boss()
 
 
 func _load_layout() -> Dictionary:
@@ -237,10 +235,10 @@ func _process(delta: float) -> void:
 		return
 	_update_nearby()
 	_send_timer -= delta
-	if _send_timer <= 0.0 and not _entering and not ApiClient.is_away():
-		_send_timer = 1.0 / NetworkManager.SEND_RATE
+	if _send_timer <= 0.0 and not _entering and not ApiClient.idle.is_away():
+		_send_timer = 1.0 / RoomNet.SEND_RATE
 		var texture := player.get_node_or_null("%PlayerTexture") as AnimatedSprite2D
-		NetworkManager.send_state(player.global_position, str(texture.animation) if texture != null else "")
+		NetworkManager.room.send_state(player.global_position, str(texture.animation) if texture != null else "")
 	_remote_players.update_remote_nodes(delta)
 
 
@@ -262,7 +260,7 @@ func _update_nearby() -> void:
 		NEARBY_NPC:
 			_town_hud.show_talk_button("Falar com %s" % str(_nearby["name"]))
 		NEARBY_RAID_PORTAL:
-			_town_hud.show_talk_button("Enfrentar %s%s" % [_nearby["name"], StaminaApi.price_tag(NetworkManager.raid_arena_price())])
+			_town_hud.show_talk_button("Enfrentar %s%s" % [_nearby["name"], StaminaApi.price_tag(NetworkManager.raid.arena_price())])
 		_:
 			_town_hud.hide_talk_button()
 
@@ -270,7 +268,7 @@ func _update_nearby() -> void:
 ## What the talk button would do from here: go through the portal of the
 ## invasion, talk to the closest townsperson or, with none around, challenge the closest character to a duel.
 func _find_nearby() -> Dictionary:
-	if ApiClient.is_away():
+	if ApiClient.idle.is_away():
 		return {}
 	var here := player.global_position
 	var raid_portal := _raid.portal()
@@ -281,8 +279,8 @@ func _find_nearby() -> Dictionary:
 		return {"kind": NEARBY_NPC, "id": str(npc["id"]), "name": str(npc["name"])}
 	var found: Dictionary = {}
 	var best_dist := TALK_DISTANCE
-	for id in NetworkManager.remote_players:
-		var state: Dictionary = NetworkManager.remote_players[id]
+	for id in NetworkManager.room.players:
+		var state: Dictionary = NetworkManager.room.players[id]
 		var pos: Vector2 = state.get("pos", Vector2.ZERO)
 		var dist := here.distance_to(pos)
 		if dist < best_dist:
@@ -380,13 +378,13 @@ func is_portal_open() -> bool:
 
 ## Says why when the player can't leave town now.
 func _can_leave() -> bool:
-	if ApiClient.is_away():
+	if ApiClient.idle.is_away():
 		_toast(ErrorText.of("TRAINING_ACTIVE"))
 		return false
 	if not NetworkManager.is_online():
 		_toast(NetworkManager.OFFLINE_TEXT)
 		return false
-	if not ApiClient.has_stamina(StaminaApi.STAGE):
+	if not ApiClient.stamina.has_enough(StaminaApi.STAGE):
 		_toast(ErrorText.of("NOT_ENOUGH_STAMINA"))
 		return false
 	return true
@@ -408,14 +406,14 @@ func _enter_stage(trip: Dictionary) -> void:
 		_portal.turn_back()
 		return
 	# The server checks the level and starts the clock for this run.
-	var reply: Dictionary = await NetworkManager.enter_stage(trip["id"], int(trip["danger"]))
+	var reply: Dictionary = await NetworkManager.stage.enter(trip["id"], int(trip["danger"]))
 	if not bool(reply.get("ok", false)):
 		_entering = false
 		_let_player_walk(true)
 		_portal.turn_back()
 		_toast(str(reply.get("message", "Não foi possível entrar na fase.")))
 		return
-	ApiClient.current_danger = int(trip["danger"])
+	ApiClient.danger.current = int(trip["danger"])
 	ScreenTransition.transition_to_scene(trip["scene"])
 
 
@@ -439,7 +437,7 @@ func _enter_raid_arena() -> void:
 		return
 	_entering = true
 	_let_player_walk(false)
-	var reply: Dictionary = await NetworkManager.enter_raid_arena()
+	var reply: Dictionary = await NetworkManager.raid.enter_arena()
 	if not bool(reply.get("ok", false)):
 		_entering = false
 		_let_player_walk(true)
@@ -485,6 +483,6 @@ func apply_outfits() -> void:
 
 func _on_outfit_changed(player_id: int, outfit: String) -> void:
 	if player_id == int(ApiClient.active_player.get("id", 0)):
-		ApiClient.worn_outfit = "" if outfit == Outfits.DEFAULT else outfit
+		ApiClient.outfits.worn = "" if outfit == Outfits.DEFAULT else outfit
 		PortalEffects.play(player, "prism_blink_blink_in", Vector2(0, -16))
 	apply_outfits()

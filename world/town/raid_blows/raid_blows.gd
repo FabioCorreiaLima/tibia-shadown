@@ -18,7 +18,7 @@ func setup(others: RemotePlayers, target_of: Callable) -> void:
 	_others = others
 	_target_of = target_of
 	z_index = 30
-	NetworkManager.raid_blows_seen.connect(_on_blows)
+	NetworkManager.raid.blows_seen.connect(_on_blows)
 
 
 ## `blows` is what ServerMessages.raid_blows gives.
@@ -27,7 +27,7 @@ func _on_blows(blows: Array[Dictionary]) -> void:
 		var figure := _others.figure(blow["by"])
 		var target: RaidInvader = _target_of.call(blow["on"])
 		if figure != null and target != null:
-			_strike(figure, str(NetworkManager.remote_players[blow["by"]]["vocation"]), target)
+			_strike(figure, str(NetworkManager.room.players[blow["by"]]["vocation"]), target)
 
 
 func _strike(figure: RemoteCharacter, vocation: String, target: RaidInvader) -> void:

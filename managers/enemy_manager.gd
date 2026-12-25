@@ -139,10 +139,10 @@ func _spawn_data_boss(entities_layer: Node) -> void:
 		arena_time_manager.finish_stage()
 		return
 	boss.boss_data = data_boss
-	boss.danger_damage = ApiClient.danger_damage_multiplier()
+	boss.danger_damage = ApiClient.danger.damage_multiplier()
 	entities_layer.add_child(boss)
 	# Danger levels make the boss tougher too, and it hits harder.
-	var danger_health: float = ApiClient.danger_health_multiplier()
+	var danger_health: float = ApiClient.danger.health_multiplier()
 	if danger_health > 1.0:
 		boss.base_max_health *= danger_health
 		boss.current_health = boss.base_max_health

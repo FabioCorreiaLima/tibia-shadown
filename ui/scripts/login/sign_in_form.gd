@@ -84,7 +84,7 @@ func submit() -> void:
 		return
 	busy_changed.emit(true)
 	message.emit("Conectando ao servidor...", PixelUI.LIGHT_TEXT)
-	var result: Dictionary = await ApiClient.login(email, password_field.text, _remember_me)
+	var result: Dictionary = await ApiClient.account.login(email, password_field.text, _remember_me)
 	busy_changed.emit(false)
 	if not result.get("ok", false):
 		show_error(result)

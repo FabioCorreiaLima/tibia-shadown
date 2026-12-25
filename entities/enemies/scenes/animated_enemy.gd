@@ -58,8 +58,8 @@ var _attack_impact_frame := 0
 func _ready() -> void:
 	super._ready()
 	# Danger levels make every monster of the run tougher and hit harder.
-	max_health *= ApiClient.danger_health_multiplier()
-	_attack_damage *= ApiClient.danger_damage_multiplier()
+	max_health *= ApiClient.danger.health_multiplier()
+	_attack_damage *= ApiClient.danger.damage_multiplier()
 	health_component.max_health = max_health
 	health_component.current_health = max_health
 	velocity_component.max_speed = max_speed

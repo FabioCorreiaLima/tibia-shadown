@@ -131,13 +131,13 @@ func _tell_next_line(data: Dictionary, speech: Control) -> void:
 
 ## The day's gold on its button, or that it was already taken.
 func _show_daily(button: Button) -> void:
-	button.disabled = ApiClient.daily_gold_taken()
+	button.disabled = ApiClient.wallet.daily_gold_taken()
 	button.text = "Recompensa de hoje recebida" if button.disabled else "Pegar recompensa do dia (%d ouro)" % PlayerInventory.DAILY_REWARD
 
 
 ## The day may have turned since the town was opened.
 func _reload_daily(button: Button) -> void:
-	await ApiClient.refresh_gold()
+	await ApiClient.wallet.refresh_gold()
 	if is_instance_valid(button):
 		_show_daily(button)
 
@@ -145,7 +145,7 @@ func _reload_daily(button: Button) -> void:
 func _claim_daily(shell: Dictionary) -> void:
 	var button: Button = shell["body"].find_child("DailyButton", true, false)
 	button.disabled = true
-	var answer: Dictionary = await ApiClient.claim_daily_gold()
+	var answer: Dictionary = await ApiClient.wallet.claim_daily_gold()
 	if answer.ok:
 		Toasts.say(_hub, "Você recebeu %d de ouro. Volte amanhã!" % int(answer.data.get("gained", 0)), PixelUI.GREEN)
 	else:

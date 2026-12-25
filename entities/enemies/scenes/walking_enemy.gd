@@ -21,7 +21,7 @@ var _stepping := false
 func _ready() -> void:
 	super._ready()
 	_visuals.scale = Vector2.ONE * DRAWN_SCALE
-	health_component.max_health *= ApiClient.danger_health_multiplier()
+	health_component.max_health *= ApiClient.danger.health_multiplier()
 	health_component.current_health = health_component.max_health
 	($HurtboxComponent as HurtboxComponent).hit.connect(($HitRandomAudioPlayerComponent as RandomStreamPlayer2DComponent).play_random)
 

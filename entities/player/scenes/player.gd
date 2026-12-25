@@ -84,7 +84,7 @@ func _apply_skin(player_class: PlayerClass, vocation: VocationData) -> void:
 
 ## Shows the outfit (traje) the character wears.
 func wear_outfit() -> void:
-	Outfits.dress(player_texture, figure, ClassManager.current_class.id, ApiClient.outfit_catalog, ApiClient.worn_outfit)
+	Outfits.dress(player_texture, figure, ClassManager.current_class.id, ApiClient.outfits.catalog, ApiClient.outfits.worn)
 
 
 # Dano por contato: a regra antiga, 1 de dano a cada meio segundo enquanto um

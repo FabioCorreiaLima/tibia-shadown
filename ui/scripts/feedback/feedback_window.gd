@@ -59,7 +59,7 @@ func _refresh() -> void:
 
 func _send() -> void:
 	_send_button.disabled = true
-	var result: Dictionary = await ApiClient.send_feedback(_kind, _message())
+	var result: Dictionary = await ApiClient.feedback.send(_kind, _message())
 	# Closed while it was on its way: there is nobody left to tell.
 	if not is_inside_tree():
 		return

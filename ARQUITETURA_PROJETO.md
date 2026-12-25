@@ -591,7 +591,14 @@ banco PostgreSQL do site. Ela segue o padrão de repositório: rotas chamam
 serviços, serviços chamam interfaces de repositório, e só os repositórios
 falam SQL. Detalhes, rotas e proteção dos dados estão em `tibia-back-end/README.md`.
 
-No Godot, o autoload `ApiClient` (`autoload/api_client.gd`) faz as chamadas:
+No Godot, o autoload `ApiClient` (`autoload/api_client.gd`) cuida do endereço, da sessão e do
+personagem ativo. Cada assunto do servidor tem o seu arquivo em `autoload/api/` (classe
+`ApiPart`), com as chamadas e a última resposta: `ApiClient.forge.upgrade("faca")`,
+`ApiClient.wallet.gold`. Assunto novo = arquivo novo ali e uma linha em `ApiClient`; se guarda algo
+do personagem, entra também em `_of_character` e se limpa em `forget()`. O autoload
+`NetworkManager` é igual para o mundo online: ele tem a conexão, e cada parte de
+`autoload/network/` (`NetPart`) tem as suas mensagens em `handlers()`:
+`NetworkManager.chat.send("oi")`. As chamadas principais:
 
 - a tela de login usa `/auth/login` e o botão "Criar conta" usa `/auth/register`;
 - ao escolher a vocação, o jogo busca ou cria o personagem da conta e carrega o

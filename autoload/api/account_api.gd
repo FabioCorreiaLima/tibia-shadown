@@ -1,16 +1,18 @@
 class_name AccountApi
-extends RefCounted
+extends ApiPart
 ## Account calls: log in, register, password reset, worlds and new characters.
-## The numbers and signals stay on ApiClient, which keeps the public names
-## and forwards to this file.
 
-var _api: Node
+## Vocation name on the server for each class id in the game.
+const CLASS_TO_VOCATION := {
+	"knight": "Knight",
+	"soldier": "Knight",
+	"paladin": "Paladin",
+	"sorcerer": "Sorcerer",
+	"druid": "Druid",
+}
+
 ## Vocation id on the server by lower-case name; read once.
 var _vocations_by_name: Dictionary = {}
-
-
-func _init(api: Node) -> void:
-	_api = api
 
 
 func login(email: String, password: String, stay_signed_in: bool = false) -> Dictionary:
@@ -53,7 +55,7 @@ func _remember_device(stay_signed_in: bool) -> void:
 	if not stay_signed_in:
 		return
 	var result: Dictionary = await _api.request("POST", "/auth/remember", {})
-	if result.ok and result.data is Dictionary:
+	if answered(result):
 		RememberedLogin.keep(_api.base_url, str(result.data.get("token", "")))
 
 
@@ -62,14 +64,14 @@ func _remember_device(stay_signed_in: bool) -> void:
 func register(email: String, password: String, character_name: String, class_id: String = "knight", server_id: int = 0, stay_signed_in: bool = false) -> Dictionary:
 	var character := {
 		"name": character_name.strip_edges(),
-		"vocation": str(_api.CLASS_TO_VOCATION.get(class_id, class_id.capitalize())),
+		"vocation": str(CLASS_TO_VOCATION.get(class_id, class_id.capitalize())),
 	}
 	if server_id > 0:
 		character["serverId"] = server_id
 	var body := {"email": email.strip_edges(), "password": password, "character": character}
 	var result: Dictionary = await _api.request("POST", "/auth/register", body, false)
 	_api.apply_session(result)
-	if result.ok and result.data is Dictionary and result.data.get("player") is Dictionary:
+	if answered(result) and result.data.get("player") is Dictionary:
 		_api.select_player(result.data.player)
 	if result.ok:
 		await _remember_device(stay_signed_in)
@@ -112,7 +114,7 @@ func class_for_player(player: Dictionary) -> String:
 	var raw: Variant = player.get("vocationId")
 	var vocation_id := int(raw) if raw is int or raw is float else 0
 	for class_id in ["knight", "paladin", "sorcerer", "druid"]:
-		if int(_vocations_by_name.get(str(_api.CLASS_TO_VOCATION[class_id]).to_lower(), -1)) == vocation_id:
+		if int(_vocations_by_name.get(str(CLASS_TO_VOCATION[class_id]).to_lower(), -1)) == vocation_id:
 			return class_id
 	return "knight"
 
@@ -123,5 +125,5 @@ func _vocation_id_for(class_id: String) -> int:
 		if listed.ok and listed.data is Dictionary:
 			for v in listed.data.get("items", []):
 				_vocations_by_name[str(v.get("name", "")).to_lower()] = int(v.get("id", 0))
-	var wanted := str(_api.CLASS_TO_VOCATION.get(class_id, class_id)).to_lower()
+	var wanted := str(CLASS_TO_VOCATION.get(class_id, class_id)).to_lower()
 	return int(_vocations_by_name.get(wanted, 0))

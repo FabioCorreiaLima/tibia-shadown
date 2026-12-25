@@ -20,11 +20,11 @@ var _look_button: Button
 
 ## Asks before sending a ranked duel invite to a character nearby.
 func open_duel_invite(player_id: int) -> void:
-	var state: Dictionary = NetworkManager.remote_players.get(player_id, {})
+	var state: Dictionary = NetworkManager.room.players.get(player_id, {})
 	if state.is_empty():
 		return
-	if not ApiClient.is_unlocked(UnlocksApi.DUEL):
-		_hub.notice(ApiClient.locked_text(UnlocksApi.DUEL))
+	if not ApiClient.unlocks.is_unlocked(UnlocksApi.DUEL):
+		_hub.notice(ApiClient.unlocks.locked_text(UnlocksApi.DUEL))
 		return
 	var shell: Dictionary = _hub.open_modal("Duelo ranqueado", "", Vector2(480, 440 if ApiClient.is_gm() else 380))
 	var body: VBoxContainer = shell["body"]
@@ -47,7 +47,7 @@ func _add_challenge(body: VBoxContainer, shell: Dictionary, player_id: int, live
 	var send := PixelUI.make_button("Lutar na arena" if live else "Duelo automático", Vector2(0, 46), live)
 	send.name = "SendArenaInvite" if live else "SendDuelInvite"
 	send.pressed.connect(func() -> void:
-		NetworkManager.send_duel_invite(player_id, live)
+		NetworkManager.duels.invite(player_id, live)
 		shell["close"].call()
 	)
 	body.add_child(send)
@@ -72,7 +72,7 @@ func on_duel_invited(from_id: int, from_name: String, level: int, seconds: float
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var accept: bool = entry[2]
 		btn.pressed.connect(func() -> void:
-			NetworkManager.send_duel_answer(from_id, accept)
+			NetworkManager.duels.answer(from_id, accept)
 			_close_duel_invite()
 		)
 		row.add_child(btn)
@@ -83,7 +83,7 @@ func on_duel_invited(from_id: int, from_name: String, level: int, seconds: float
 		if _duel_invite_shell.get("layer") == layer:
 			_duel_invite_shell = {}
 			_duel_invite_from = 0
-			NetworkManager.send_duel_answer(from_id, false)
+			NetworkManager.duels.answer(from_id, false)
 	)
 	# The time of this window, not of the player: they may invite again.
 	_hub.get_tree().create_timer(seconds).timeout.connect(func() -> void:
@@ -138,7 +138,7 @@ func open_duels() -> void:
 	body.add_child(PixelUI.make_label("Toque em Procurar adversário, ou chegue perto de alguém na cidade e toque em Desafiar.", 16, PixelUI.MUTED_TEXT, true))
 	_look_button = PixelUI.make_button("", Vector2(0, 46), true)
 	_look_button.name = "LookForOpponent"
-	_look_button.pressed.connect(func() -> void: NetworkManager.look_for_opponent(not NetworkManager.arena_waiting))
+	_look_button.pressed.connect(func() -> void: NetworkManager.arena.look_for_opponent(not NetworkManager.arena.waiting))
 	body.add_child(_look_button)
 	_refresh_look_button()
 	var mine_label := PixelUI.make_label("", 14, PixelUI.GOLD, true)
@@ -146,10 +146,10 @@ func open_duels() -> void:
 	body.add_child(mine_label)
 	var list := _add_list(body, "DuelsList", 4)
 	_show_only(list, LOADING_TEXT)
-	var mine: Dictionary = await ApiClient.my_duels()
+	var mine: Dictionary = await ApiClient.ranking.my_duels()
 	if mine.ok and mine.data is Dictionary and is_instance_valid(mine_label):
 		mine_label.text = duels_mine_text(mine.data)
-	var table: Dictionary = await ApiClient.duel_table()
+	var table: Dictionary = await ApiClient.ranking.duel_table()
 	if not is_instance_valid(list):
 		return
 	if table.ok and table.data is Dictionary:
@@ -167,11 +167,11 @@ func on_arena_waiting(waiting: bool) -> void:
 func _refresh_look_button() -> void:
 	if not is_instance_valid(_look_button):
 		return
-	_look_button.disabled = not ApiClient.is_unlocked(UnlocksApi.DUEL)
+	_look_button.disabled = not ApiClient.unlocks.is_unlocked(UnlocksApi.DUEL)
 	if _look_button.disabled:
-		_look_button.text = ApiClient.locked_text(UnlocksApi.DUEL)
+		_look_button.text = ApiClient.unlocks.locked_text(UnlocksApi.DUEL)
 	else:
-		_look_button.text = "Procurando... toque para parar" if NetworkManager.arena_waiting else "Procurar adversário"
+		_look_button.text = "Procurando... toque para parar" if NetworkManager.arena.waiting else "Procurar adversário"
 
 
 static func duels_mine_text(data: Dictionary) -> String:

@@ -1,17 +1,10 @@
 class_name RankingApi
-extends RefCounted
+extends ApiPart
 ## Ranking, loyalty and ranked duel tables.
-## ApiClient keeps the public names and forwards to this file.
-
-var _api: Node
-
-
-func _init(api: Node) -> void:
-	_api = api
 
 
 ## Characters by level in one level range ("todos", "1-9", "10-29", "30-49", "50-100"...).
-func ranking(bracket: String = "todos", page_size: int = 30) -> Dictionary:
+func table(bracket: String = "todos", page_size: int = 30) -> Dictionary:
 	return await _api.request("GET", "/ranking?bracket=%s&pageSize=%d" % [bracket.uri_encode(), page_size], null, false)
 
 
@@ -31,5 +24,5 @@ func my_duels() -> Dictionary:
 
 
 ## Where the active character stands in their own level range and overall.
-func my_ranking() -> Dictionary:
+func mine() -> Dictionary:
 	return await _api.player_request("GET", "/ranking")

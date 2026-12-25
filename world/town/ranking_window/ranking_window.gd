@@ -19,7 +19,7 @@ func open_loyalty() -> void:
 	var body: VBoxContainer = shell["body"]
 	var list := _add_list(body, "LoyaltyInfo")
 	_show_only(list, LOADING_TEXT)
-	var answer: Dictionary = await ApiClient.loyalty()
+	var answer: Dictionary = await ApiClient.ranking.loyalty()
 	if not is_instance_valid(list):
 		return
 	if answer.ok and answer.data is Dictionary:
@@ -72,7 +72,7 @@ func open_ranking(bracket: String = "") -> void:
 	_show_only(_ranking_body, LOADING_TEXT)
 	var first := bracket
 	var request := _request
-	var mine: Dictionary = await ApiClient.my_ranking()
+	var mine: Dictionary = await ApiClient.ranking.mine()
 	if mine.ok and mine.data is Dictionary:
 		show_ranking_mine(mine.data)
 		if first.is_empty():
@@ -87,7 +87,7 @@ func _load_ranking(bracket: String) -> void:
 	var request := _request
 	PixelUI.mark_tab(_tabs, bracket)
 	_show_only(_ranking_body, LOADING_TEXT)
-	var answer: Dictionary = await ApiClient.ranking(bracket)
+	var answer: Dictionary = await ApiClient.ranking.table(bracket)
 	if request != _request or not is_instance_valid(_ranking_body):
 		return
 	if answer.ok and answer.data is Dictionary:

@@ -47,4 +47,4 @@ static func _gold_text() -> String:
 
 
 static func _gems_text() -> String:
-	return "Suas gemas: %d" % maxi(ApiClient.gems, 0)
+	return "Suas gemas: %d" % maxi(ApiClient.wallet.gems, 0)

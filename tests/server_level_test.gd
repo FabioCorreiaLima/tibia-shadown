@@ -26,17 +26,17 @@ func _run() -> void:
 	api.token = "teste"
 	api.active_player = {"id": 99, "level": 1, "experience": 0}
 
-	api.apply_server_level(5, 3)
+	api.character.apply_level(5, 3)
 	_check(int(data.get_class_stat("knight", "level", 0)) == 5, "server level 5 reaches the save")
 	_check(int(data.get_class_stat("knight", "xp", -1)) == 3, "server experience reaches the save")
 	_check(int(api.active_player.level) == 5, "active character remembers the level")
 
 	data.set_class_stat("knight", "level", 8)
 	data.set_class_stat("knight", "xp", 1)
-	api.apply_server_level(6, 0)
+	api.character.apply_level(6, 0)
 	_check(int(data.get_class_stat("knight", "level", 0)) == 6, "the server's level replaces a higher one of the device")
 
-	api.apply_server_level(0, 0)
+	api.character.apply_level(0, 0)
 	_check(int(api.active_player.level) == 6, "a broken level is ignored")
 	api.active_player = {}
 	api.token = ""

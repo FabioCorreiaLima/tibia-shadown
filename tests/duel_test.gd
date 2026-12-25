@@ -35,8 +35,8 @@ func _check_duels(town: Node) -> void:
 	var net: Node = root.get_node("NetworkManager")
 
 	# Another character standing next to the player can be challenged.
-	net.remote_players[77] = {"name": "Teo", "vocation": "knight", "level": 5, "pos": town.player.global_position + Vector2(20, 0)}
-	net.players_changed.emit()
+	net.room.players[77] = {"name": "Teo", "vocation": "knight", "level": 5, "pos": town.player.global_position + Vector2(20, 0)}
+	net.room.players_changed.emit()
 	await _frames(3)
 	town._update_nearby()
 	var nearby: Dictionary = town._nearby
@@ -46,11 +46,11 @@ func _check_duels(town: Node) -> void:
 		_fail("o botão deveria dizer Desafiar Teo, diz %s" % town._town_hud.talk_button.text)
 
 	# An invite from the server shows Accept and Decline, and closes when cancelled.
-	net.duel_invited.emit(77, "Teo", 5, 20.0, true)
+	net.duels.invited.emit(77, "Teo", 5, 20.0, true)
 	await _frames(2)
 	if town.find_child("AcceptDuel", true, false) == null or town.find_child("DeclineDuel", true, false) == null:
 		_fail("o convite deveria mostrar Aceitar e Recusar")
-	net.duel_cancelled.emit(77)
+	net.duels.cancelled.emit(77)
 	await _frames(3)
 	if town.find_child("AcceptDuel", true, false) != null:
 		_fail("o convite cancelado deveria fechar")
@@ -88,8 +88,8 @@ func _check_duels(town: Node) -> void:
 	var mine: String = town.windows.duels.duels_mine_text({"position": 2, "standing": {"points": 6, "wins": 2, "losses": 1}, "duelsLeftToday": 7})
 	if mine != "Você está em 2º, com 6 pontos (2 vitórias, 1 derrota). Restam 7 duelos hoje.":
 		_fail("linha do personagem errada: %s" % mine)
-	net.remote_players.erase(77)
-	net.players_changed.emit()
+	net.room.players.erase(77)
+	net.room.players_changed.emit()
 
 
 func _frames(n: int) -> void:

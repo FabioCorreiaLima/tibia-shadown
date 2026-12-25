@@ -23,8 +23,8 @@ func setup(hud: TownHud, camp: TrainingGround) -> void:
 	_hud.away_panel.back_pressed.connect(_come_back)
 	if _camp != null:
 		_camp.training_changed.connect(func(_active: bool) -> void: refresh())
-	ApiClient.idle_training_changed.connect(func(_status: Dictionary) -> void: refresh())
-	ApiClient.stamina_changed.connect(refresh)
+	ApiClient.idle.changed.connect(func(_status: Dictionary) -> void: refresh())
+	ApiClient.stamina.changed.connect(refresh)
 	var timer := Timer.new()
 	timer.name = "IdleTrainingTimer"
 	timer.wait_time = REFRESH_SECONDS
@@ -36,10 +36,10 @@ func setup(hud: TownHud, camp: TrainingGround) -> void:
 
 ## Shows the button at the camp or, while away, the panel.
 func refresh() -> void:
-	var away := ApiClient.is_away()
+	var away := ApiClient.idle.is_away()
 	var at_camp := _camp != null and _camp.is_active()
 	_hud.show_idle_button(at_camp and not away,
-		"Treinar" + StaminaApi.price_tag(ApiClient.stamina_cost(StaminaApi.TRAINING)), _busy)
+		"Treinar" + StaminaApi.price_tag(ApiClient.stamina.cost(StaminaApi.TRAINING)), _busy)
 	_hud.away_panel.show_state(_busy)
 	if away != _away:
 		_away = away
@@ -51,7 +51,7 @@ func leave(stage_id: String = "") -> void:
 	if _busy:
 		return
 	_set_busy(true)
-	var result: Dictionary = await ApiClient.start_idle_training(stage_id)
+	var result: Dictionary = await ApiClient.idle.start(stage_id)
 	_set_busy(false)
 	if not result.ok:
 		_hud.toast(str(result.error))
@@ -61,7 +61,7 @@ func _come_back() -> void:
 	if _busy:
 		return
 	_set_busy(true)
-	var result: Dictionary = await ApiClient.claim_idle_training()
+	var result: Dictionary = await ApiClient.idle.claim()
 	_set_busy(false)
 	if result.ok:
 		_hud.notice(_report(result.data))

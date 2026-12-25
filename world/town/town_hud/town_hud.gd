@@ -130,7 +130,7 @@ func show_idle_button(shown: bool, text: String, busy: bool) -> void:
 
 func refresh_chat() -> void:
 	var lines: Array = []
-	for entry in NetworkManager.chat_log.slice(-4):
+	for entry in NetworkManager.chat.history.slice(-4):
 		var tag := "[Guilda] " if str(entry.get("channel", "global")) == "guild" else ""
 		lines.append("%s%s: %s" % [tag, entry["name"], entry["text"]])
 	hud_chat.text = "\n".join(lines)

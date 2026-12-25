@@ -64,7 +64,7 @@ func _chosen_currency() -> String:
 
 
 func _refresh_payout() -> void:
-	_payout.text = "Você recebe %s quando alguém comprar." % MarketText.price(ApiClient.market_payout(int(_price.value)), _chosen_currency())
+	_payout.text = "Você recebe %s quando alguém comprar." % MarketText.price(ApiClient.market.payout(int(_price.value)), _chosen_currency())
 
 
 func _add_number(input_name: String, prefix: String, lowest: int, highest: int, start: int) -> SpinBox:

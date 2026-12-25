@@ -55,7 +55,7 @@ func apply_damage(amount: float, _element: int = -1) -> float:
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - _last_sent >= SEND_GAP:
 		_last_sent = now
-		NetworkManager.send_raid_hit(invader_id)
+		NetworkManager.raid.send_hit(invader_id)
 		hit_sent.emit(invader_id)
 	return amount
 

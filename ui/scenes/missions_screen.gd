@@ -32,7 +32,7 @@ func _ready() -> void:
 
 
 func _load() -> void:
-	var result: Dictionary = await ApiClient.daily_tasks()
+	var result: Dictionary = await ApiClient.wallet.daily_tasks()
 	if not is_inside_tree():
 		return
 	if not result.get("ok", false) or not (result.get("data") is Dictionary):
@@ -68,7 +68,7 @@ func _claim(task_key: String, card: TaskCard) -> void:
 		return
 	_busy = true
 	card.lock()
-	var result: Dictionary = await ApiClient.claim_daily_task(task_key)
+	var result: Dictionary = await ApiClient.wallet.claim_daily_task(task_key)
 	_busy = false
 	if not is_inside_tree():
 		return

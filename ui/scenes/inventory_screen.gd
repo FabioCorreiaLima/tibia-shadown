@@ -78,7 +78,7 @@ func _refresh_soon() -> void:
 func _refresh() -> void:
 	_refresh_queued = false
 	var bag: Array = PlayerInventory.bag
-	_subtitle.text = "Espaços: %d / %d   •   Pó: %d" % [bag.size(), PlayerInventory.BAG_SIZE, ApiClient.dust]
+	_subtitle.text = "Espaços: %d / %d   •   Pó: %d" % [bag.size(), PlayerInventory.BAG_SIZE, ApiClient.forge.dust]
 	_bag_label.text = "Bolsa  (%d/%d)" % [bag.size(), PlayerInventory.BAG_SIZE]
 	var selected_index := int(_selection["index"]) if _selection.get("kind") == "bag" else -1
 	for i in _bag_slots.size():

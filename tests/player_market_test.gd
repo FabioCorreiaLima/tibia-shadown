@@ -44,12 +44,12 @@ func _run() -> void:
 	var api: Node = root.get_node("/root/ApiClient")
 	var saved_bag: Array = inventory.bag.duplicate(true)
 	# The market opens with the level.
-	root.get_node("SaveManager").set_class_stat(inventory.vocation_id(), "level", api.unlock_level("market"))
+	root.get_node("SaveManager").set_class_stat(inventory.vocation_id(), "level", api.unlocks.level_for("market"))
 	inventory.bag = [{"id": "potion_health", "qty": 3}, {"id": "potion_health", "qty": 2}]
 	_check(inventory.count_of("potion_health") == 5, "counts an item over more than one stack")
 
-	_check(api.market_payout(20) == 19, "the seller gets the price minus 5%")
-	_check(api.market_payout(2) == 1, "the fee is at least one gem")
+	_check(api.market.payout(20) == 19, "the seller gets the price minus 5%")
+	_check(api.market.payout(2) == 1, "the fee is at least one gem")
 
 	var err := change_scene_to_file(TOWN)
 	_check(err == OK, "town opens")

@@ -123,7 +123,7 @@ func _add_note(text: String, font_size := 14, centered := true) -> void:
 
 ## Says from which level on the market opens; true while it is closed.
 func _note_if_locked() -> bool:
-	var text := ApiClient.locked_text(UnlocksApi.MARKET)
+	var text := ApiClient.unlocks.locked_text(UnlocksApi.MARKET)
 	if text.is_empty():
 		return false
 	_add_note(text)
@@ -153,7 +153,7 @@ func _offer_card(listing: Dictionary, note: String) -> IconCard:
 		card.add_text(note)
 	var price := int(listing.get("price", 0))
 	if str(listing.get("currency", "gold")) == "gems":
-		card.add_price_detail("gem", price, ApiClient.gems)
+		card.add_price_detail("gem", price, ApiClient.wallet.gems)
 	else:
 		card.add_price_detail("gold", price, PlayerInventory.gold())
 	return card
@@ -165,7 +165,7 @@ func _fits_in_bag(listing: Dictionary) -> bool:
 
 # ---------------------------------------------------------------- buy
 func _show_offers() -> void:
-	var data: Dictionary = await _fetch(ApiClient.market_offers.bind(_filter.search(), _filter.type(), _filter.vocation()))
+	var data: Dictionary = await _fetch(ApiClient.market.offers.bind(_filter.search(), _filter.type(), _filter.vocation()))
 	if data.is_empty():
 		return
 	_list_offers(data.get("items", []).filter(_can_buy))
@@ -197,7 +197,7 @@ func _offers_tile(key: String, offers: Array, grid: GridContainer) -> TapCard:
 ## The cheapest first, the ones in gold before the ones in gems.
 func _show_offers_of(offers: Array) -> void:
 	PixelUI.clear(_detail)
-	var locked := not ApiClient.locked_text(UnlocksApi.MARKET).is_empty()
+	var locked := not ApiClient.unlocks.locked_text(UnlocksApi.MARKET).is_empty()
 	var sorted := offers.duplicate()
 	sorted.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _price_place(a) < _price_place(b))
 	for listing: Dictionary in sorted:
@@ -220,14 +220,14 @@ func _buy(listing: Dictionary) -> void:
 	if not _fits_in_bag(listing):
 		show_view("buy", "Sua mochila não tem espaço para esse item.")
 		return
-	_act(ApiClient.market_buy.bind(int(listing.get("id", 0))), "buy", "Você comprou %s." % MarketText.offer(listing))
+	_act(ApiClient.market.buy.bind(int(listing.get("id", 0))), "buy", "Você comprou %s." % MarketText.offer(listing))
 
 
 # ---------------------------------------------------------------- sell
 func _show_bag() -> void:
 	if _note_if_locked():
 		return
-	var rules: Dictionary = ApiClient.market_rules
+	var rules: Dictionary = ApiClient.market.rules
 	_add_note("O mercado fica com %d%% do preço. A oferta fica à venda por %d dias, e você pode retirá-la quando quiser." % [int(rules.get("feePercent", 5)), int(rules.get("days", 7))], 13)
 	var pieces := _pieces_for_sale()
 	if pieces.is_empty():
@@ -271,7 +271,7 @@ func _show_sell_form(piece: Dictionary) -> void:
 	var key := str(piece["id"])
 	if not _start_view():
 		return
-	var rules: Dictionary = ApiClient.market_rules
+	var rules: Dictionary = ApiClient.market.rules
 	var most := mini(int(piece["qty"]), mini(ItemDatabase.max_stack(key), int(rules.get("maxQuantity", 100))))
 	var form := MarketSellForm.new(most, rules)
 	form.confirmed.connect(_sell.bind(piece, form))
@@ -295,7 +295,7 @@ func _sell(quantity: int, price: int, currency: String, piece: Dictionary, form:
 		if token == _view_token:
 			show_view("sell", "Você não tem mais esse item na mochila.")
 		return
-	var answer: Dictionary = await ApiClient.market_sell(key, quantity, price, currency, index)
+	var answer: Dictionary = await ApiClient.market.sell(key, quantity, price, currency, index)
 	_busy = false
 	if answer.ok:
 		var done := "%s está à venda por %s." % [_item_name(key), MarketText.price(price, currency)]
@@ -311,11 +311,11 @@ func _sell(quantity: int, price: int, currency: String, piece: Dictionary, form:
 
 # ---------------------------------------------------------------- own offers
 func _show_own_offers() -> void:
-	var data: Dictionary = await _fetch(ApiClient.my_market)
+	var data: Dictionary = await _fetch(ApiClient.market.mine)
 	if data.is_empty():
 		return
 	var listings: Array = data.get("listings", [])
-	_add_note("%d de %d ofertas" % [listings.size(), int(ApiClient.market_rules.get("maxListings", 10))], 13, false)
+	_add_note("%d de %d ofertas" % [listings.size(), int(ApiClient.market.rules.get("maxListings", 10))], 13, false)
 	if listings.is_empty():
 		_add_note("Você não tem ofertas no mercado.")
 	for listing: Dictionary in listings:
@@ -328,4 +328,4 @@ func _take_back(listing: Dictionary) -> void:
 	if not _fits_in_bag(listing):
 		show_view("mine", "Libere espaço na mochila para retirar a oferta.")
 		return
-	_act(ApiClient.market_cancel.bind(int(listing.get("id", 0))), "mine", "A oferta saiu do mercado e o item voltou para a mochila.")
+	_act(ApiClient.market.cancel.bind(int(listing.get("id", 0))), "mine", "A oferta saiu do mercado e o item voltou para a mochila.")

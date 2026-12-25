@@ -29,8 +29,8 @@ func _run() -> void:
 	_check_messages()
 	var arena := await _open(net)
 	await _check_fight(arena, net)
-	net.raid_ended.emit(true)
-	net.raid_rewarded.emit(150, 3, {})
+	net.raid.ended.emit(true)
+	net.raid.rewarded.emit(150, 3, {})
 	await process_frame
 	var prize := arena.find_child("Prize", true, false) as Label
 	_check(prize != null and prize.text == "Pela invasão: 150 de ouro e 3 gemas", "the prize shows with the victory")
@@ -43,7 +43,7 @@ func _run() -> void:
 	await process_frame
 	_check((arena.find_child("Message", true, false) as Label).text.begins_with("Você caiu!"), "falling says the portal stays open")
 	await create_timer(arena.FALL_SECONDS + 0.2).timeout
-	_check(net.raid_arena.is_empty(), "who falls leaves the arena")
+	_check(net.raid.arena.is_empty(), "who falls leaves the arena")
 	if _failures.is_empty():
 		print("RAID_ARENA_TEST_PASSED")
 	quit(0 if _failures.is_empty() else 1)
@@ -63,7 +63,7 @@ func _check_messages() -> void:
 
 
 func _open(net: Node) -> Node:
-	net.raid_arena = _opening()
+	net.raid.arena = _opening()
 	change_scene_to_file(ARENA)
 	await process_frame
 	await process_frame
@@ -80,8 +80,8 @@ func _check_fight(arena: Node, net: Node) -> void:
 	arena.boss.hit_sent.connect(func(id: int) -> void: sent.append(id))
 	_check(HealthComponent.hit(arena.boss, 6.0) != HealthComponent.CANT_BE_HURT and sent == [9], "a blow asks the server: %s" % str(sent))
 	_check(is_equal_approx(arena.boss.life(), 900.0), "the life only drops when the server says so")
-	net.remote_players[88] = {"pos": Vector2(300, 520), "name": "Bia", "vocation": "druid", "anim": ""}
-	net.players_changed.emit()
+	net.room.players[88] = {"pos": Vector2(300, 520), "name": "Bia", "vocation": "druid", "anim": ""}
+	net.room.players_changed.emit()
 	await process_frame
 	_check(arena.find_child("Remote_88", true, false) != null, "another fighter shows up")
 	_check((arena.find_child("Fighters", true, false) as Label).text == "2 lutando", "it counts who fights")
@@ -93,8 +93,8 @@ func _check_fight(arena: Node, net: Node) -> void:
 	await create_timer(1.0).timeout
 	_check(shot.get_ref() == null, "the shot ends on the boss")
 	_check(is_equal_approx(arena.boss.life(), 900.0), "a shown blow takes no life")
-	net.remote_players.clear()
-	net.raid_boss_changed.emit({"pos": Vector2(320, 500), "hp": 400.0, "max": 1000.0})
+	net.room.players.clear()
+	net.raid.boss_changed.emit({"pos": Vector2(320, 500), "hp": 400.0, "max": 1000.0})
 	_check(is_equal_approx(arena.boss.life(), 400.0), "the server's life reaches the boss")
 	var health: HealthComponent = arena.player.health_component
 	var full := health.max_health

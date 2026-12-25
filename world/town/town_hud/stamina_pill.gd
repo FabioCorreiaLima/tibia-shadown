@@ -32,15 +32,15 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	ApiClient.stamina_changed.connect(refresh)
+	ApiClient.stamina.changed.connect(refresh)
 	refresh()
 
 
 func refresh() -> void:
-	visible = not ApiClient.stamina.is_empty()
-	var points := ApiClient.stamina_points()
-	_points.text = "%d/%d" % [points, ApiClient.stamina_max()]
-	_points.add_theme_color_override("font_color", COLOR if ApiClient.has_stamina(StaminaApi.STAGE) else EMPTY_COLOR)
-	var seconds := ApiClient.stamina_next_in()
+	visible = not ApiClient.stamina.status.is_empty()
+	var points := ApiClient.stamina.points()
+	_points.text = "%d/%d" % [points, ApiClient.stamina.most()]
+	_points.add_theme_color_override("font_color", COLOR if ApiClient.stamina.has_enough(StaminaApi.STAGE) else EMPTY_COLOR)
+	var seconds := ApiClient.stamina.next_in()
 	# The line keeps its place, so nothing under it moves when it fills up.
 	_next.text = "+1 em %d:%02d" % [seconds / 60, seconds % 60] if seconds > 0 else " "

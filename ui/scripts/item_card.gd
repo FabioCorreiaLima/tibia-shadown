@@ -111,11 +111,11 @@ static func _stats_grid(item_id: String, quality: Dictionary, worn_id: String) -
 		grid.add("Encantos", str(int(item["imbuement_slots"])), PixelUI.LIGHT_TEXT)
 	if ItemDatabase.is_equipment(item_id):
 		_add_requirements(grid, item_id)
-	if ApiClient.forge_tier(item_id) > 0:
-		grid.add("Sua forja", "+%d" % ApiClient.forge_tier(item_id), GOOD)
+	if ApiClient.forge.tier_of(item_id) > 0:
+		grid.add("Sua forja", "+%d" % ApiClient.forge.tier_of(item_id), GOOD)
 	if ItemDatabase.max_durability(item_id) > 0:
-		grid.add("Usos", uses_text(item_id), BAD if ApiClient.is_broken(item_id) else PixelUI.LIGHT_TEXT)
-	var enchantments := ApiClient.enchantments_using(item_id)
+		grid.add("Usos", uses_text(item_id), BAD if ApiClient.wear.is_broken(item_id) else PixelUI.LIGHT_TEXT)
+	var enchantments := ApiClient.enchantments.using(item_id)
 	if not enchantments.is_empty():
 		grid.add("Encanta", ", ".join(enchantments), GOOD)
 	if ItemDatabase.dust(item_id) > 0:
@@ -125,8 +125,8 @@ static func _stats_grid(item_id: String, quality: Dictionary, worn_id: String) -
 
 ## "32 de 40", or "0 de 40 (consertar)" once it is out of use.
 static func uses_text(item_id: String) -> String:
-	var text := "%d de %d" % [ApiClient.uses_left(item_id), ItemDatabase.max_durability(item_id)]
-	return text + " (consertar)" if ApiClient.is_broken(item_id) else text
+	var text := "%d de %d" % [ApiClient.wear.uses_left(item_id), ItemDatabase.max_durability(item_id)]
+	return text + " (consertar)" if ApiClient.wear.is_broken(item_id) else text
 
 
 ## Numbers are compared with what is worn in the same slot. What the piece

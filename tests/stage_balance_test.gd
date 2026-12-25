@@ -80,11 +80,11 @@ func _check_bow() -> void:
 	inventory.equipment = {"weapon": "arco_basico", "ammo": "flecha_basica"}
 	var arrow := int(ItemDatabase.get_item("flecha_basica")["attack"])
 	_check(inventory.totals()["attack"] == bare + arrow, "the arrow counts whole")
-	api.forge_tiers = {"arco_basico": 10}
+	api.forge.tiers = {"arco_basico": 10}
 	_check(inventory.totals()["attack"] == (bare + arrow) * 2, "the forge of the bow makes the shot stronger")
 	inventory.equipment = {"weapon": "espada_basica", "ammo": "flecha_basica"}
 	_check(inventory.totals()["attack"] < arrow, "an arrow does nothing without a bow")
-	api.forge_tiers = {}
+	api.forge.tiers = {}
 	# Bows and crossbows hit less than their arrows; what is thrown hits by itself.
 	for id in ItemDatabase.all_ids():
 		var item := ItemDatabase.get_item(id)

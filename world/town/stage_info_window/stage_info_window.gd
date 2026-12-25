@@ -29,7 +29,7 @@ func open_stage_info(stage: Dictionary) -> void:
 	list.add_child(make_preview(stage_id))
 	var loading := PixelUI.make_label("Carregando as informações...", 14, PixelUI.MUTED_TEXT, true)
 	list.add_child(loading)
-	var result: Dictionary = await ApiClient.stage_info(stage_id)
+	var result: Dictionary = await ApiClient.stages.info(stage_id)
 	# The player may have closed the window while the server answered.
 	if not is_instance_valid(list):
 		return

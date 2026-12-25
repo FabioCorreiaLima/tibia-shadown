@@ -46,7 +46,7 @@ func _check_raid(town: Node) -> void:
 		_fail("fora da invasão as armas deveriam ficar desligadas na cidade")
 
 	# The server's view arrives through the network signal, like online.
-	root.get_node("NetworkManager").raid_changed.emit(_view([
+	root.get_node("NetworkManager").raid.changed.emit(_view([
 		{"id": 1, "pos": Vector2(530, 620), "hp": 400.0, "max": 400.0},
 		{"id": 2, "pos": Vector2(690, 620), "hp": 400.0, "max": 400.0},
 		{"id": 3, "pos": Vector2(608, 760), "hp": 120.0, "max": 400.0},
@@ -73,7 +73,7 @@ func _check_raid(town: Node) -> void:
 		_fail("o invasor deveria ser alvo das armas")
 
 	# The server says one fell and another lost life.
-	root.get_node("NetworkManager").raid_changed.emit(_view([
+	root.get_node("NetworkManager").raid.changed.emit(_view([
 		{"id": 1, "pos": Vector2(530, 620), "hp": 300.0, "max": 400.0},
 		{"id": 2, "pos": Vector2(690, 620), "hp": 400.0, "max": 400.0},
 	]))
@@ -84,7 +84,7 @@ func _check_raid(town: Node) -> void:
 	await _check_fall(town, raid)
 	await _check_portal(town, raid)
 
-	root.get_node("NetworkManager").raid_changed.emit({})
+	root.get_node("NetworkManager").raid.changed.emit({})
 	await _frames(25)
 	if raid.portal() != null:
 		_fail("o portal deveria fechar com a invasão")
@@ -117,9 +117,9 @@ func _check_portal(town: Node, raid: Node) -> void:
 	raid.portal_opened.connect(func(boss_name: String) -> void: opened.append(boss_name))
 	var view := _view([])
 	view["portal"] = {"boss": "ossuary_king", "pos": town.player.global_position + Vector2(0, -30)}
-	root.get_node("ApiClient").set_stamina({"current": 30, "max": 30, "costs": {"raidBoss": 10}})
-	root.get_node("NetworkManager").raid_view = view
-	root.get_node("NetworkManager").raid_changed.emit(view)
+	root.get_node("ApiClient").stamina.apply({"current": 30, "max": 30, "costs": {"raidBoss": 10}})
+	root.get_node("NetworkManager").raid.view = view
+	root.get_node("NetworkManager").raid.changed.emit(view)
 	await _frames(3)
 	if raid.portal() == null or opened != ["Rei Ossário"]:
 		_fail("o portal do chefe deveria abrir e avisar: %s" % str(opened))

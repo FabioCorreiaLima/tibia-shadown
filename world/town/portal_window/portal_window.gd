@@ -27,10 +27,10 @@ func open_portal(mode: String = "hunt") -> void:
 
 ## What a trip costs, once the server said it.
 func _subtitle() -> String:
-	var price := ApiClient.stamina_cost(StaminaApi.STAGE)
+	var price := ApiClient.stamina.cost(StaminaApi.STAGE)
 	if price <= 0:
 		return "Escolha a fase e depois entre no portal"
-	return "Cada fase gasta %d de stamina. Você tem %d." % [price, ApiClient.stamina_points()]
+	return "Cada fase gasta %d de stamina. Você tem %d." % [price, ApiClient.stamina.points()]
 
 
 ## One stage: title, description, danger level (once unlocked) and the button that picks it.
@@ -54,11 +54,11 @@ func _stage_card(stage: Dictionary, close: Callable) -> PanelContainer:
 	text.add_theme_constant_override("separation", 2)
 	row.add_child(text)
 	var title := str(stage["title"])
-	if stage_id == ApiClient.daily_boss_stage_id():
+	if stage_id == ApiClient.daily.boss_stage_id():
 		title += " (chefe do dia)"
 	text.add_child(PixelUI.make_label(title, 18, PixelUI.GOLD if available else PixelUI.MUTED_TEXT, false))
 	text.add_child(PixelUI.make_label(str(stage["description"]), 13, PixelUI.LIGHT_TEXT if available else PixelUI.MUTED_TEXT, false))
-	if available and strong_enough and ApiClient.danger_unlocked_for(stage_id) > 0:
+	if available and strong_enough and ApiClient.danger.unlocked_for(stage_id) > 0:
 		text.add_child(_danger_button(stage_id))
 	var go := _go_button(available, strong_enough, needed_level)
 	if not go.disabled:
@@ -100,7 +100,7 @@ func _preview(stage: Dictionary) -> Control:
 
 ## The danger level picked for a stage, never above what is unlocked.
 func _danger_for(stage_id: String) -> int:
-	return mini(int(_danger_choice.get(stage_id, 0)), ApiClient.danger_unlocked_for(stage_id))
+	return mini(int(_danger_choice.get(stage_id, 0)), ApiClient.danger.unlocked_for(stage_id))
 
 
 ## Each press moves to the next unlocked danger level, then back to normal.
@@ -113,7 +113,7 @@ func _danger_button(stage_id: String) -> Button:
 	FantasySkin.apply_button(btn, "red", 13)
 	btn.text = danger_label(_danger_for(stage_id))
 	btn.pressed.connect(func() -> void:
-		_danger_choice[stage_id] = (_danger_for(stage_id) + 1) % (ApiClient.danger_unlocked_for(stage_id) + 1)
+		_danger_choice[stage_id] = (_danger_for(stage_id) + 1) % (ApiClient.danger.unlocked_for(stage_id) + 1)
 		btn.text = danger_label(_danger_for(stage_id))
 	)
 	return btn
@@ -124,7 +124,7 @@ func _go_button(available: bool, strong_enough: bool, needed_level: int) -> Butt
 	btn.name = "Go"
 	btn.custom_minimum_size = Vector2(96, 44)
 	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var rested := ApiClient.has_stamina(StaminaApi.STAGE)
+	var rested := ApiClient.stamina.has_enough(StaminaApi.STAGE)
 	btn.disabled = not (available and strong_enough and rested)
 	if not available:
 		btn.text = "Em breve"
@@ -142,8 +142,8 @@ func _go_button(available: bool, strong_enough: bool, needed_level: int) -> Butt
 func _offline_button() -> Button:
 	var btn := Button.new()
 	btn.name = "GoOffline"
-	btn.disabled = not ApiClient.is_unlocked(UnlocksApi.OFFLINE_HUNT)
-	btn.text = "Offline: nível %d" % ApiClient.unlock_level(UnlocksApi.OFFLINE_HUNT) if btn.disabled else "Caçar offline"
+	btn.disabled = not ApiClient.unlocks.is_unlocked(UnlocksApi.OFFLINE_HUNT)
+	btn.text = "Offline: nível %d" % ApiClient.unlocks.level_for(UnlocksApi.OFFLINE_HUNT) if btn.disabled else "Caçar offline"
 	btn.custom_minimum_size = Vector2(96, 38)
 	FantasySkin.apply_button(btn, "navy", 13)
 	return btn
@@ -170,7 +170,7 @@ func danger_label(level: int) -> String:
 		return "Perigo: normal"
 	return "Perigo %d: vida dos monstros +%d%%, dano +%d%%, experiência +%d%%" % [
 		level,
-		roundi(float(ApiClient.danger_rules.get("monsterHealthPerLevel", 0.3)) * 100.0 * level),
-		roundi(float(ApiClient.danger_rules.get("monsterDamagePerLevel", 0.15)) * 100.0 * level),
-		roundi(float(ApiClient.danger_rules.get("experiencePerLevel", 0.25)) * 100.0 * level),
+		roundi(float(ApiClient.danger.rules.get("monsterHealthPerLevel", 0.3)) * 100.0 * level),
+		roundi(float(ApiClient.danger.rules.get("monsterDamagePerLevel", 0.15)) * 100.0 * level),
+		roundi(float(ApiClient.danger.rules.get("experiencePerLevel", 0.25)) * 100.0 * level),
 	]

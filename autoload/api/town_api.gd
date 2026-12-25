@@ -1,23 +1,18 @@
 class_name TownApi
-extends RefCounted
+extends ApiPart
 ## Everything the town shows as the character enters it, read in one call
 ## (GET /players/:id/town). Each part goes to the file that looks after it.
 
 ## Waits before each try: without this answer the town has nothing to show.
 const WAITS: Array[float] = [0.0, 2.0, 5.0, 10.0]
 
-var _api: Node
 ## Asked for when the character was picked, for the first time it enters.
 var _asked_ahead := false
 
 
-func _init(api: Node) -> void:
-	_api = api
-
-
 ## Asks while the town is still loading; its first refresh uses this answer.
 func ask_ahead() -> void:
-	refresh_town()
+	refresh()
 	_asked_ahead = true
 
 
@@ -25,7 +20,7 @@ func forget() -> void:
 	_asked_ahead = false
 
 
-func refresh_town() -> void:
+func refresh() -> void:
 	if _asked_ahead:
 		_asked_ahead = false
 		return
@@ -36,20 +31,20 @@ func refresh_town() -> void:
 		if not _api.has_active_player() or _api.active_player.get("id") != player_id:
 			return
 		# A bag change on its way would make this bag an old one.
-		await _api.items_idle()
+		await _api.items.settled()
 		var result: Dictionary = await _api.player_request("GET", "/town")
-		if result.ok and result.data is Dictionary:
-			set_town(result.data)
+		if answered(result):
+			apply(result.data)
 			return
 
 
 ## Stores the server's answer; public so tests can feed it.
-func set_town(data: Dictionary) -> void:
+func apply(data: Dictionary) -> void:
 	var takers := {
-		"items": _api.apply_items, "wear": _api.set_wear, "forge": _api.set_forge, "enchantments": _api.set_enchantments,
-		"gems": _api.set_gem_wallet, "gold": _api.set_gold_wallet, "outfits": _api.set_outfits, "stamina": _api.set_stamina,
-		"training": _api.set_idle_training, "danger": _api.set_danger_levels, "creature": _api.set_daily_creature,
-		"boss": _api.set_daily_boss, "events": _api.set_timed_events,
+		"items": _api.items.apply, "wear": _api.wear.apply, "forge": _api.forge.apply, "enchantments": _api.enchantments.apply,
+		"gems": _api.wallet.apply_gems, "gold": _api.wallet.apply_gold, "outfits": _api.outfits.apply, "stamina": _api.stamina.apply,
+		"training": _api.idle.apply, "danger": _api.danger.apply, "creature": _api.daily.apply_creature,
+		"boss": _api.daily.apply_boss, "events": _api.daily.apply_events,
 	}
 	for part: String in takers:
 		if data.get(part) is Dictionary:

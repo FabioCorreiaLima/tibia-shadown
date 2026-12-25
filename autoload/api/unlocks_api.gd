@@ -1,8 +1,7 @@
 class_name UnlocksApi
-extends RefCounted
+extends ApiPart
 ## What each level opens: the market, duels, guilds and the offline hunt.
 ## The levels come from the server, which is who refuses; the game only says it before.
-## They stay on ApiClient, which keeps the public names and forwards to this file.
 
 const MARKET := "market"
 const DUEL := "duel"
@@ -16,21 +15,18 @@ const TEXTS := {
 	OFFLINE_HUNT: "A caça offline abre no nível %d.",
 }
 
-var _api: Node
-
-
-func _init(api: Node) -> void:
-	_api = api
+## The level that opens each thing. Mirrors the server's UNLOCK_RULES until it answers.
+var levels := {MARKET: 10, DUEL: 10, GUILD: 20, OFFLINE_HUNT: 30}
 
 
 ## Stores the levels the server sent with the characters; public so tests can feed it.
-func set_unlocks(data: Variant) -> void:
+func apply(data: Variant) -> void:
 	if data is Dictionary:
-		_api.unlock_levels.merge(data, true)
+		levels.merge(data, true)
 
 
 func level_for(what: String) -> int:
-	return int(_api.unlock_levels.get(what, 1))
+	return int(levels.get(what, 1))
 
 
 func is_unlocked(what: String) -> bool:

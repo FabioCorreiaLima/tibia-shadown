@@ -7,7 +7,7 @@ extends RefCounted
 
 static func current() -> Dictionary:
 	var total := TalentTree.current_bonuses()
-	var enchanted: Dictionary = ApiClient.enchantment_bonuses()["stage"]
+	var enchanted: Dictionary = ApiClient.enchantments.bonuses()["stage"]
 	for bonus: String in enchanted:
 		total[bonus] = float(total.get(bonus, 0.0)) + float(enchanted[bonus])
 	return total

@@ -54,7 +54,7 @@ func open_chat(channel: String = "global") -> void:
 	var send := func(_text: String = "") -> void:
 		if input.text.strip_edges().is_empty() or send_btn.disabled:
 			return
-		NetworkManager.send_chat(input.text, channel)
+		NetworkManager.chat.send(input.text, channel)
 		input.text = ""
 	input.text_submitted.connect(send)
 	send_btn.pressed.connect(send)
@@ -73,7 +73,7 @@ func _guild_button(close: Callable) -> Button:
 ## Calls refresh on every change that shows in the chat, until the window closes.
 func _refresh_while_open(refresh: Callable, window: Node) -> void:
 	var changes: Array[Signal] = [
-		NetworkManager.chat_received, NetworkManager.guild_changed, NetworkManager.status_changed, NetworkManager.players_changed,
+		NetworkManager.chat.received, NetworkManager.chat.guild_changed, NetworkManager.status_changed, NetworkManager.room.players_changed,
 	]
 	for change in changes:
 		change.connect(refresh)
@@ -85,21 +85,21 @@ func _refresh_while_open(refresh: Callable, window: Node) -> void:
 
 
 func _can_send(channel: String) -> bool:
-	return NetworkManager.is_online() and (channel == "global" or not NetworkManager.guild_name.is_empty())
+	return NetworkManager.is_online() and (channel == "global" or not NetworkManager.chat.guild_name.is_empty())
 
 
 func _info_text(channel: String) -> String:
 	if not NetworkManager.is_online():
 		return NetworkManager.OFFLINE_TEXT
 	if channel != "guild":
-		return "%d na cidade veem o que você escreve." % NetworkManager.player_count()
-	if NetworkManager.guild_name.is_empty():
+		return "%d na cidade veem o que você escreve." % NetworkManager.room.count()
+	if NetworkManager.chat.guild_name.is_empty():
 		return "Você ainda não está numa guilda."
-	return "Guilda %s: só os membros online veem." % NetworkManager.guild_name
+	return "Guilda %s: só os membros online veem." % NetworkManager.chat.guild_name
 
 
 func _history_text(channel: String) -> String:
 	var lines: Array = []
-	for entry in NetworkManager.chat_lines(channel).slice(-SHOWN_LINES):
+	for entry in NetworkManager.chat.lines(channel).slice(-SHOWN_LINES):
 		lines.append("%s: %s" % [entry["name"], entry["text"]])
 	return "Ninguém falou ainda." if lines.is_empty() else "\n".join(lines)

@@ -26,9 +26,9 @@ var equipment_locked: Array = []
 
 func _ready() -> void:
 	# ApiClient enters the tree after this autoload, but it already exists.
-	ApiClient.gold_changed.connect(func(_gold: int) -> void: changed.emit())
-	ApiClient.items_changed.connect(apply_server_view)
-	ApiClient.wear_changed.connect(changed.emit)
+	ApiClient.wallet.gold_changed.connect(func(_gold: int) -> void: changed.emit())
+	ApiClient.items.changed.connect(apply_server_view)
+	ApiClient.wear.changed.connect(changed.emit)
 
 
 # ---------------------------------------------------------------- server
@@ -57,7 +57,7 @@ func apply_server_view(view: Dictionary) -> void:
 
 
 func _tell_server(action: String, body: Dictionary) -> void:
-	ApiClient.items_action(action, body)
+	ApiClient.items.change(action, body)
 
 
 # ---------------------------------------------------------------- queries
@@ -120,7 +120,7 @@ func totals() -> Dictionary:
 			var base := int(item.get(key, 0))
 			if key == "attack" and slot == "weapon":
 				base += _ammo_attack()
-			result[key] += base + ItemDatabase.quality_bonus(item_id, equipped_quality(slot), key) + ApiClient.forge_bonus(item_id, base)
+			result[key] += base + ItemDatabase.quality_bonus(item_id, equipped_quality(slot), key) + ApiClient.forge.bonus(item_id, base)
 	var weapon := ItemDatabase.get_item(equipped("weapon"))
 	if weapon.has("damage") and equip_problem(equipped("weapon")).is_empty():
 		result["attack"] += int(ItemDatabase.attributes(equipped("weapon")).get("damage", 0.0))
@@ -158,7 +158,7 @@ func combat_bonuses() -> Dictionary:
 			bonus["max_health"] += float(number) if not text.contains("%") else 0.0
 		elif text.contains("dano") and text.contains("%"):
 			bonus["damage_multiplier"] += float(number) / 100.0
-	var magic: Dictionary = ApiClient.enchantment_bonuses()
+	var magic: Dictionary = ApiClient.enchantments.bonuses()
 	bonus["damage_multiplier"] += float(magic["damage_percent"]) / 100.0
 	bonus["defense"] += float(magic["defense"])
 	bonus["max_health"] += float(magic["max_health"])
@@ -216,7 +216,7 @@ func equip_problem(item_id: String) -> String:
 	var level := int(item.get("level", 1))
 	if player_level() < level:
 		return "Requer nível %d." % level
-	if ApiClient.is_broken(item_id):
+	if ApiClient.wear.is_broken(item_id):
 		return ErrorText.of("ITEM_BROKEN")
 	return ""
 
@@ -283,7 +283,7 @@ func dismantle_at(index: int) -> Dictionary:
 	var entry: Dictionary = bag[index]
 	if not await is_still_at(index, entry):
 		return {"gained": 0, "error": ErrorText.of("ITEM_NOT_IN_BAG")}
-	var result: Dictionary = await ApiClient.dismantle_item(index, entry["id"], int(entry["qty"]))
+	var result: Dictionary = await ApiClient.forge.dismantle(index, entry["id"], int(entry["qty"]))
 	if not result.get("ok", false):
 		return {"gained": 0, "error": str(result.error)}
 	return {"gained": int(result.data.get("gained", 0)), "error": ""}
@@ -292,7 +292,7 @@ func dismantle_at(index: int) -> Dictionary:
 ## Waits for the changes on their way and says if this piece is still at that
 ## place: the same item, as many and as good. The lock doesn't matter.
 func is_still_at(index: int, piece: Dictionary) -> bool:
-	await ApiClient.items_idle()
+	await ApiClient.items.settled()
 	return index < bag.size() and bag[index]["id"] == piece["id"] \
 		and int(bag[index]["qty"]) == int(piece["qty"]) and ItemDatabase.quality_of(bag[index]) == ItemDatabase.quality_of(piece)
 
@@ -369,7 +369,7 @@ func use_at(index: int) -> String:
 
 ## The character's gold, as the server counts it; 0 until the first answer.
 func gold() -> int:
-	return maxi(ApiClient.gold, 0)
+	return maxi(ApiClient.wallet.gold, 0)
 
 
 ## Buys one item: the server takes the gold and puts it in the bag. Returns an
@@ -380,7 +380,7 @@ func buy(item_id: String, merchant: String = "") -> String:
 		return "Ouro insuficiente."
 	if not can_fit(item_id):
 		return "A bolsa está cheia."
-	var result: Dictionary = await ApiClient.shop_buy(merchant, item_id, 1)
+	var result: Dictionary = await ApiClient.wallet.buy(merchant, item_id, 1)
 	return "" if result.get("ok", false) else str(result.error)
 
 
@@ -399,7 +399,7 @@ func sell_at(index: int) -> int:
 		return 0
 	var item_id: String = piece["id"]
 	var value := int(ItemDatabase.get_item(item_id).get("sell", 0))
-	var result: Dictionary = await ApiClient.shop_sell(item_id, 1, index)
+	var result: Dictionary = await ApiClient.wallet.sell(item_id, 1, index)
 	if not result.get("ok", false):
 		last_sale_error = str(result.error)
 		return 0

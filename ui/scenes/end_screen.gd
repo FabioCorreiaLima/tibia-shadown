@@ -61,8 +61,8 @@ func _stage_id() -> String:
 func _show_facts(seconds: int, kills: int) -> void:
 	PixelUI.clear(_facts)
 	var facts: Array[String] = ["Tempo %02d:%02d" % [seconds / 60, seconds % 60], "Abates %d" % kills]
-	if ApiClient.current_danger > 0:
-		facts.append("Perigo %d" % ApiClient.current_danger)
+	if ApiClient.danger.current > 0:
+		facts.append("Perigo %d" % ApiClient.danger.current)
 	for fact in facts:
 		var label := PixelUI.make_label(fact, 16, PixelUI.LIGHT_TEXT)
 		label.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -83,8 +83,8 @@ func _report_run() -> void:
 	_say("Registrando a caçada...")
 	var cleared := not _defeated
 	# Online, the server measures the run itself; this only says how it ended.
-	if NetworkManager.report_stage_result(cleared, GameEvents.stage_kills):
-		NetworkManager.stage_recorded.connect(_on_stage_recorded, CONNECT_ONE_SHOT)
+	if NetworkManager.stage.report_result(cleared, GameEvents.stage_kills):
+		NetworkManager.stage.recorded.connect(_on_stage_recorded, CONNECT_ONE_SHOT)
 		NetworkManager.server_error.connect(_on_server_error, CONNECT_ONE_SHOT)
 		var deadline := Time.get_ticks_msec() + int(RECORD_SECONDS * 1000.0)
 		while not _recorded and not _refused and NetworkManager.is_online() and Time.get_ticks_msec() < deadline:
@@ -101,7 +101,7 @@ func _report_over_http(stage_id: String, cleared: bool) -> void:
 	for attempt in TRIES:
 		if attempt > 0:
 			await get_tree().create_timer(RETRY_SECONDS).timeout
-		result = await ApiClient.report_stage_run(stage_id, cleared, GameEvents.stage_kills)
+		result = await ApiClient.stages.report(stage_id, cleared, GameEvents.stage_kills)
 		# The answer of the online world may still arrive while this waits.
 		if _recorded:
 			return

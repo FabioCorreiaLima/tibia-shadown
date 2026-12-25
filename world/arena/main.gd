@@ -17,11 +17,11 @@ func _ready() -> void:
 	add_child(HuntStatistics.new(player))
 	var loot := StageLoot.new()
 	loot.name = "StageLoot"
-	loot.setup(NetworkManager.stage_loot)
+	loot.setup(NetworkManager.stage.loot)
 	add_child(loot)
 	# The online world times the hunt. This second record, kept in the server's
 	# database, saves the result if the connection drops before the end.
-	ApiClient.start_stage_run_for_scene(scene_file_path)
+	ApiClient.stages.start_for_scene(scene_file_path)
 	PortalEffects.teleport(player.get_parent(), StageRegistry.portal_theme(scene_file_path), player.position)
 
 func _setup_game_hud() -> void:

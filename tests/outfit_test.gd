@@ -47,25 +47,25 @@ func _check_outfits(town: Node) -> void:
 	var own := town.player.get_node_or_null("%PlayerTexture") as AnimatedSprite2D
 
 	# The server's answer: the catalog, what the character owns and wears.
-	api.set_outfits({"catalog": CATALOG, "owned": ["aventureiro", "rubi"], "worn": "rubi", "gems": 5})
+	api.outfits.apply({"catalog": CATALOG, "owned": ["aventureiro", "rubi"], "worn": "rubi", "gems": 5})
 	await _frames(2)
-	if str(api.worn_outfit) != "rubi":
-		_fail("o traje vestido deveria ser rubi, veio %s" % str(api.worn_outfit))
+	if str(api.outfits.worn) != "rubi":
+		_fail("o traje vestido deveria ser rubi, veio %s" % str(api.outfits.worn))
 	var mat := own.material as ShaderMaterial if own != null else null
 	if mat == null or absf(float(mat.get_shader_parameter("strength")) - 0.8) > 0.01:
 		_fail("o personagem deveria estar tingido com o traje rubi")
 
 	# The adventurer's outfit takes the dye off.
-	api.set_outfits({"worn": "aventureiro"})
+	api.outfits.apply({"worn": "aventureiro"})
 	await _frames(2)
 	if own != null and own.material != null:
 		_fail("o traje de aventureiro deveria tirar a tinta da roupa")
-	if str(api.worn_outfit) != "":
-		_fail("o traje de aventureiro se guarda como vazio, veio %s" % str(api.worn_outfit))
+	if str(api.outfits.worn) != "":
+		_fail("o traje de aventureiro se guarda como vazio, veio %s" % str(api.outfits.worn))
 
 	# An outfit with its own drawing changes the animations and the size, and back.
 	var knight: SpriteFrames = own.sprite_frames
-	api.set_outfits({"worn": "arqueiro_celeste"})
+	api.outfits.apply({"worn": "arqueiro_celeste"})
 	await _frames(2)
 	if own.sprite_frames == knight or not own.sprite_frames.has_animation("attackup"):
 		_fail("o Arqueiro Celeste deveria trocar o desenho do personagem")
@@ -73,14 +73,14 @@ func _check_outfits(town: Node) -> void:
 		_fail("o traje desenhado deveria ficar do tamanho do personagem")
 	if own.sprite_frames.get_animation_loop("attackdown"):
 		_fail("o golpe do traje não pode se repetir sozinho, ou o personagem trava")
-	api.set_outfits({"worn": "aventureiro"})
+	api.outfits.apply({"worn": "aventureiro"})
 	await _frames(2)
 	if own.sprite_frames != knight or own.get_parent().scale.x >= 1.0:
 		_fail("o traje de aventureiro deveria trazer o desenho da vocação de volta")
 
 	# Another player in town arrives dressed, and changes outfit later.
-	net.remote_players[88] = {"name": "Gil", "vocation": "druid", "level": 3, "outfit": "safira", "pos": town.player.global_position + Vector2(200, 0)}
-	net.players_changed.emit()
+	net.room.players[88] = {"name": "Gil", "vocation": "druid", "level": 3, "outfit": "safira", "pos": town.player.global_position + Vector2(200, 0)}
+	net.room.players_changed.emit()
 	await _frames(2)
 	var other: AnimatedSprite2D = town._remote_players._remote_nodes[88].get_node("Sprite")
 	var other_mat := other.material as ShaderMaterial
