@@ -60,16 +60,15 @@ func _setup_spell_book() -> void:
 
 
 ## Three choices per level, all of them spells of the lists (tools/content/data):
-## a supreme one, new ones or the next star of one already learned. Fewer when
-## that is all there is left, and none when every spell has every star.
+## a supreme one, new ones or the next star of one already learned.
 func pick_upgrades() -> Array[AbilityUpgrade]:
 	var chosen_upgrades: Array[AbilityUpgrade] = []
 	if spell_book == null:
 		return chosen_upgrades
-	var spells := spell_book.spell_offers()
-	spells.shuffle()
 	# A supreme spell doesn't depend on luck: once ready it is on the first card.
-	chosen_upgrades.assign((spell_book.supreme_offers() + spells).slice(0, CHOICES))
+	for offers: Array[SpellUpgrade] in [spell_book.supreme_offers(), spell_book.spell_offers(), spell_book.extra_offers()]:
+		offers.shuffle()
+		chosen_upgrades.append_array(offers.slice(0, CHOICES - chosen_upgrades.size()))
 	return chosen_upgrades
 
 

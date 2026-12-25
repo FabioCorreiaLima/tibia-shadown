@@ -80,8 +80,10 @@ func spell_named(spell_name: String) -> SpellData:
 	return _source.get(spell_name)
 
 
+## The slots, and one more for each spell learned beyond them (extra_offers).
 func slot_count(support: bool) -> int:
-	return SUPPORT_SLOTS if support else ATTACK_SLOTS + int(growth.bonus("spell_slots"))
+	var slots := SUPPORT_SLOTS if support else ATTACK_SLOTS + int(growth.bonus("spell_slots"))
+	return maxi(slots, learned_spells(support).size())
 
 
 func has_room_for(spell: SpellData) -> bool:
@@ -118,12 +120,13 @@ func learn(spell: SpellData) -> void:
 	_set_star(spell.spell_name, 1)
 
 
-## The supreme spell takes the slot of the spell it grew from.
+## The supreme spell is the last star of the spell it grew from, and takes its slot.
 func evolve(supreme: SpellData) -> void:
 	var from := supreme.evolves_from.spell_name
 	stars.erase(from)
 	_copies.erase(from)
-	learn(supreme)
+	_source[supreme.spell_name] = supreme
+	_set_star(supreme.spell_name, supreme.evolves_from.max_stars())
 
 
 ## The star of the spell: 1 when just learned, 0 when it was not.
@@ -137,8 +140,14 @@ func apply_upgrade(upgrade: SpellUpgrade) -> void:
 		learn(upgrade.spell)
 	elif upgrade.kind == SpellUpgrade.Kind.EVOLVE:
 		evolve(upgrade.spell)
-	elif stars.has(spell_name) and stars[spell_name] < upgrade.spell.max_stars():
+	elif stars.has(spell_name) and stars[spell_name] < last_star(upgrade.spell):
 		_set_star(spell_name, stars[spell_name] + 1)
+
+
+## How far the stars of a spell go: all of them, or all but the last when that one is its supreme spell.
+func last_star(spell: SpellData) -> int:
+	var grows := supreme_spells().any(func(supreme: SpellData) -> bool: return supreme.evolves_from == spell)
+	return spell.max_stars() - 1 if grows else spell.max_stars()
 
 
 ## Choices for the spells: the next star of each one learned and new ones
@@ -146,22 +155,36 @@ func apply_upgrade(upgrade: SpellUpgrade) -> void:
 func spell_offers() -> Array[SpellUpgrade]:
 	var out: Array[SpellUpgrade] = []
 	for spell_name in stars:
-		if stars[spell_name] < _source[spell_name].max_stars():
+		if stars[spell_name] < last_star(_source[spell_name]):
 			out.append(_offer_star(_source[spell_name]))
-	var attacks := not learned_spells(false).is_empty()
 	for spell in vocation_spells():
-		if not stars.has(spell.spell_name) and not has_evolved(spell) and has_room_for(spell) and (attacks or not spell.is_support()):
-			out.append(_make_offer(spell, SpellUpgrade.Kind.LEARN, SpellText.to_learn(growth.at_star(spell, 1))))
+		if _is_new(spell) and has_room_for(spell):
+			out.append(_offer_new(spell))
 	return out
 
 
+## New spells for when the others don't fill the cards: there are always three
+## to choose from, so these come over the slots and before their level.
+func extra_offers() -> Array[SpellUpgrade]:
+	var out: Array[SpellUpgrade] = []
+	var allowed := vocation_spells()
+	for spell in ClassManager.current_vocation_data.spells:
+		if spell.has_stars() and _is_new(spell) and not (has_room_for(spell) and spell in allowed):
+			out.append(_offer_new(spell))
+	return out
+
+
+func _is_new(spell: SpellData) -> bool:
+	return not knows(spell) and (not spell.is_support() or not learned_spells(false).is_empty())
+
+
 ## The supreme spells ready to take the place of the ones they grow from: those
-## have every star, and the spell each one asks for was learned.
+## have every star but the last, and the spell each one asks for was learned.
 func supreme_offers() -> Array[SpellUpgrade]:
 	var out: Array[SpellUpgrade] = []
 	for supreme in supreme_spells():
 		var from := supreme.evolves_from
-		if rank(from.spell_name) == from.max_stars() and knows(supreme.evolves_with):
+		if rank(from.spell_name) == last_star(from) and knows(supreme.evolves_with):
 			out.append(_make_offer(supreme, SpellUpgrade.Kind.EVOLVE,
 				SpellText.to_evolve(_copies[from.spell_name], growth.at_star(supreme, 1))))
 	return out
@@ -233,6 +256,10 @@ func _give_to_caster(spells: Array[SpellData]) -> void:
 	caster.configure(spells, player, Groups.ENEMY, CAST_RANGE)
 
 
+func _offer_new(spell: SpellData) -> SpellUpgrade:
+	return _make_offer(spell, SpellUpgrade.Kind.LEARN, SpellText.to_learn(growth.at_star(spell, 1)))
+
+
 func _offer_star(spell: SpellData) -> SpellUpgrade:
 	var star := stars[spell.spell_name] + 1
 	return _make_offer(spell, SpellUpgrade.Kind.STAR,
@@ -247,9 +274,10 @@ func _make_offer(spell: SpellData, kind: SpellUpgrade.Kind, description: String)
 	offer.icon = spell.icon
 	offer.name = SpellText.title(spell)
 	offer.description = description
-	# A supreme spell has no stars to show.
-	offer.stars_max = spell.max_stars() if spell.has_stars() else 0
-	offer.stars_now = rank(spell.spell_name)
+	# A supreme spell is the last star of the one it grows from.
+	var counted := spell.evolves_from if spell.is_supreme() else spell
+	offer.stars_max = counted.max_stars()
+	offer.stars_now = rank(counted.spell_name)
 	offer.stars_next = offer.stars_now + 1
 	return offer
 

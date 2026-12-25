@@ -25,12 +25,12 @@ Cada elemento tem o seu material (fogo crepita, gelo racha, terra desaba) e cada
 
 ## Magias na fase
 
-Toda fase começa só com o golpe da arma. A barra azul enche com o que os monstros soltam; cheia, abre a escolha e sobe o nível da partida. As três cartas são sempre magias; quando sobram menos, aparecem menos cartas.
+Toda fase começa só com o golpe da arma. A barra azul enche com o que os monstros soltam; cheia, abre a escolha e sobe o nível da partida. São sempre três cartas, e todas são magias. Quando as aprendidas não completam as três, entram magias novas, mesmo com os espaços cheios ou antes do nível delas.
 
 - **Ataque:** 4 espaços (5 com o talento Grimório Ampliado).
 - **Suporte:** 4 espaços. As dez magias são as mesmas para todas as vocações. Só aparece depois da primeira magia de ataque.
 
-| Suporte | Com 1 estrela | Com 5 estrelas |
+| Suporte | Com 1 estrela | Com todas as estrelas |
 |---|---|---|
 | Exura | Cura 6% da vida a cada 6 s, com a vida abaixo de 70% | 9,6% a cada 3 s |
 | Utito Tempo | +20% de dano | +100% |
@@ -40,7 +40,7 @@ Toda fase começa só com o golpe da arma. A barra azul enche com o que os monst
 | XP Boost | +8% de experiência na barra da partida | +30% |
 | Auto Loot | Recolhe de 50% mais longe | De mais de 11 vezes mais longe |
 | Wealth Duplex | 2% de chance de cada item cair em dobro | 10% |
-| Utevo Res | Um companheiro que fere em 30 a cada 1,5 s | 30% mais dano, 30% mais rápido |
+| Utevo Res | Um companheiro que fere em 30 a cada 1,5 s | 30% mais dano, 10% mais rápido |
 
 Fora a Exura e o companheiro, todas ficam **sempre ativas**: valem assim que são escolhidas. As contas:
 
@@ -50,11 +50,11 @@ Fora a Exura e o companheiro, todas ficam **sempre ativas**: valem assim que sã
 
 ### Campos físicos
 
-Cada vocação tem um: **Utori Kor**, **Utori San**, **Utori Pox** e **Utori Mort**. Ele anda com você e fere quem está perto uma vez por segundo. Ocupa um espaço de ataque e vale o mesmo nas quatro: 14 de dano numa área de 72 no começo; com 5 estrelas, 20% mais dano e 40% mais área.
+Cada vocação tem um: **Utori Kor**, **Utori San**, **Utori Pox** e **Utori Mort**. Ele anda com você e fere quem está perto uma vez por segundo. Ocupa um espaço de ataque e vale o mesmo nas quatro: 14 de dano numa área de 72 no começo; com 4 estrelas, 20% mais dano e 20% mais área.
 
 ### Supremas
 
-Com um ataque em 5 estrelas **e o suporte certo** aprendido, a suprema vem sempre na primeira carta da escolha, de moldura dourada. Ela toma o lugar daquele ataque, sem gastar outro espaço, e não tem estrelas.
+A quinta estrela de um ataque é a suprema dele. Com 4 estrelas **e o suporte certo** aprendido, ela vem sempre na primeira carta da escolha, de moldura dourada, e toma o lugar do ataque sem gastar outro espaço. Os outros suportes vão até a quinta estrela da lista.
 
 | Suporte que pede | Cavaleiro | Paladino | Feiticeiro | Druida |
 |---|---|---|---|---|
@@ -66,7 +66,7 @@ Com um ataque em 5 estrelas **e o suporte certo** aprendido, a suprema vem sempr
 | Utani Hur | Exori Min → **Exori Gran Min** | Exori Min (Paladin) → **Exori Gran Min** | Exori Mort → **Exori Gran Mort** | Exori Moe Ico → **Exori Gran Moe Ico** |
 | Utura | Utori Kor → **Utori Gran Kor** | Utori San → **Utori Gran San** | Utori Mort → **Utori Gran Mort** | Utori Pox → **Utori Gran Pox** |
 
-O companheiro também tem a sua, para todos: Utevo Res com 5 estrelas + Wealth Duplex → **Utevo Gran Res**.
+O companheiro também tem a sua, para todos: Utevo Res com 4 estrelas + Wealth Duplex → **Utevo Gran Res**.
 
 O dano é o da lista de magias. A recarga e a área a lista não traz: aqui valem perto de 100 de dano por segundo num grupo ou 200 num inimigo só, para nenhuma ser a única que presta.
 

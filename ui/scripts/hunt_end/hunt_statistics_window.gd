@@ -92,7 +92,7 @@ func _add_spells() -> void:
 		if spell != null:
 			title = SpellText.title(spell)
 		var details := _add_bar(icon, title, _statistics.dealt[source], whole, SPELL_BAR)
-		if spell != null and spell.has_stars() and _book.rank(source) > 0:
+		if spell != null and _book.rank(source) > 0:
 			details.add_child(_make_stars(spell))
 
 
@@ -103,7 +103,7 @@ func _weapon_icon() -> Texture2D:
 
 func _make_stars(spell: SpellData) -> StarRow:
 	var stars := StarRow.new()
-	stars.setup(_book.rank(spell.spell_name), 0, spell.max_stars())
+	stars.setup(_book.rank(spell.spell_name), 0, (spell.evolves_from if spell.is_supreme() else spell).max_stars())
 	stars.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	return stars
 

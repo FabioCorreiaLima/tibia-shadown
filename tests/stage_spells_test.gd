@@ -105,24 +105,47 @@ func _check_supreme(um: Node, book) -> void:
 	_check(not book.vocation_spells().has(supreme), "a supreme spell is not offered as a new one")
 	book.learn(from)
 	var ready := func() -> Array: return book.supreme_offers().filter(func(o: SpellUpgrade) -> bool: return o.spell == supreme)
-	_check(ready.call().is_empty(), "no supreme spell before every star")
+	_check(ready.call().is_empty(), "no supreme spell with one star")
 	var partner: String = supreme.evolves_with.spell_name
 	var star: int = book.stars[partner]
 	book.stars.erase(partner)
-	book._set_star(from.spell_name, from.max_stars())
+	book._set_star(from.spell_name, book.last_star(from))
 	_check(ready.call().is_empty(), "nor without the support it asks for")
 	book.stars[partner] = star
 	var slots: int = book.learned_spells(false).size()
 	var offers: Array = ready.call()
-	_check(offers.size() == 1 and offers[0].stars_max == 0, "every star and its support bring the supreme one")
+	_check(offers.size() == 1 and offers[0].stars_now == 4 and offers[0].stars_next == 5 and offers[0].stars_max == 5, "the supreme one is the fifth star")
 	_check(um.pick_upgrades()[0].kind == SpellUpgrade.Kind.EVOLVE, "a supreme spell is always the first card")
 	var before: SpellData = book._copies[from.spell_name]
 	book.apply_upgrade(offers[0])
-	_check(book.rank(from.spell_name) == 0 and book.rank(supreme.spell_name) == 1, "it takes the place of the attack")
+	_check(book.rank(from.spell_name) == 0 and book.rank(supreme.spell_name) == 5, "it takes the place of the attack")
 	_check(book.learned_spells(false).size() == slots, "and its slot")
 	_check(book._copies[supreme.spell_name].damage / supreme.cooldown > before.damage / before.cooldown * 1.5, "and is much stronger")
 	_check(ready.call().is_empty() and book.spell_offers().all(func(o: SpellUpgrade) -> bool: return o.spell != from and o.spell != supreme), "neither comes back to the cards")
 	_check(book.spell_named(from.spell_name) == from, "the statistics still know the attack")
+
+
+## A whole stage of choices, every time the bar can fill: three cards, always.
+func _check_always_three(um: Node) -> void:
+	var before = um.spell_book
+	for run in 6:
+		var book = load("res://abilities/base/stage_spell_book.gd").new()
+		um.add_child(book)
+		book.setup(before.player)
+		book.set_process(false)
+		um.spell_book = book
+		for i in um.MAX_CHARGES:
+			var cards: Array = um.pick_upgrades()
+			var names := {}
+			for card in cards:
+				names[card.spell.spell_name] = true
+			_check(names.size() == 3, "run %d, choice %d: three different spells (%d)" % [run, i + 1, names.size()])
+			if not cards.is_empty():
+				book.apply_upgrade(cards.pick_random())
+		if is_instance_valid(book.companion):
+			book.companion.free()
+		book.free()
+	um.spell_book = before
 
 
 ## What the list gives, for every vocation: the same support and as many supreme spells.
@@ -189,17 +212,17 @@ func _run() -> void:
 	book.apply_upgrade(stars[0])
 	_check(book.rank(first) == 2, "rank goes up")
 	_check(book._copies[first].projectile_count == 2, "star 2 adds a shot")
-	for i in 3:
+	for i in 2:
 		var next_star = book.spell_offers().filter(func(o): return o.kind == SpellUpgrade.Kind.STAR and o.spell == base)
 		_check(next_star.size() == 1, "offers star %d" % (i + 3))
 		if next_star.size() == 1:
 			book.apply_upgrade(next_star[0])
 	var top: SpellData = book._copies[first]
-	_check(book.rank(first) == 5, "reaches star 5")
-	_check(top.projectile_count == 3, "two extra shots at star 5")
+	_check(book.rank(first) == 4, "reaches star 4")
+	_check(top.projectile_count == 2, "one extra shot at star 4")
 	_check(is_equal_approx(top.projectile_speed, base.projectile_speed * 1.3), "+10% and +20% shot speed")
 	_check(is_equal_approx(top.damage, base.damage * 1.2), "+20% damage at star 4")
-	_check(book.spell_offers().filter(func(o): return o.spell == base).is_empty(), "no picks after star 5")
+	_check(book.spell_offers().filter(func(o): return o.spell == base).is_empty(), "after star 4 comes only the supreme one")
 	# star sums of other spells of the list
 	var amp: SpellData = load("res://abilities/spells/knight/exori_amp_kor.tres")
 	var amp_top: SpellData = book.growth.at_star(amp, 5)
@@ -219,7 +242,7 @@ func _run() -> void:
 	enemy.global_position = current_scene.get_node("%Player").global_position + Vector2(200, 0)
 	book.caster.cast_spell(shot, enemy)
 	var effects_after := current_scene.get_children().filter(func(c): return c is SpellEffect).size()
-	_check(effects_after - effects_before == 3, "star 5 Exori Hur fires three shots")
+	_check(effects_after - effects_before == 2, "star 4 Exori Hur fires two shots")
 	var wait: float = book.cooldown_seconds(first)
 	book._set_star(first, book.rank(first))
 	_check(wait > 0.0 and is_equal_approx(book.cooldown_seconds(first), wait), "a better copy of the spell keeps the wait")
@@ -229,6 +252,7 @@ func _run() -> void:
 	print("spells: ", book.learned(), " ranks ", book.learned().map(func(k): return book.rank(k)))
 	_check_even_classes()
 	_check_supreme(um, book)
+	_check_always_three(um)
 	# close the choice and check the top bar and the revive flow
 	for c in um.get_children():
 		if c.has_signal("upgrade_selected"):
