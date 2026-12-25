@@ -50,9 +50,17 @@ Gastam gemas: levantar na fase (15), fundar guilda (20), trajes e compras no mer
 
 ## Perigo
 
-Cada fase pode ser jogada do perigo 0 ao 10. Cada nível dá aos monstros 30% a mais de vida e 15% a mais de dano. Em troca, dá 25% a mais de experiência, itens melhores e mais chaves.
+Cada fase pode ser jogada do perigo 0 (normal) ao 10. O perigo de uma fase abre depois de **8 vitórias** nela; depois, vencer um nível abre o seguinte. Quem já tinha vencido um nível de perigo não perde nada. O cartão da fase mostra quantas vitórias faltam.
+
+Cada nível dá aos monstros 30% a mais de vida e 15% a mais de dano. Em troca, dá 25% a mais de experiência, itens melhores e mais chaves.
 
 `modules/stages/danger-rules.ts`
+
+## Velocidade 2x
+
+O botão "1x / 2x", ao lado da pausa, faz a caçada correr duas vezes mais rápido: o relógio, os monstros que chegam e os seus golpes. É a mesma caçada, com os mesmos monstros e o mesmo pagamento, em 2 minutos e meio em vez de 5. Pausa, escolha de magia e janelas ficam na velocidade normal.
+
+`world/arena/hunt_speed/hunt_speed.gd`; o servidor aceita a vitória a partir de 145 segundos (`modules/stages/stage-run.ts`).
 
 ## Itens que caem
 

@@ -9,7 +9,7 @@ const DIRS := [
 	"res://abilities/spells/sorcerer/", "res://abilities/spells/druid/",
 	"res://abilities/upgrades/",
 ]
-const EXPECTED := 43  # 39 spells, 4 level-up cards
+const EXPECTED := 55  # 51 spells, 4 level-up cards
 
 func _init() -> void:
 	var checked := 0

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="VocationData" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="VocationData" load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://entities/player/base/vocation_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="2_spell_script"]
@@ -13,6 +13,9 @@
 [ext_resource type="Resource" path="res://abilities/spells/knight/exeta_res.tres" id="11_exeta_res"]
 [ext_resource type="Resource" path="res://abilities/spells/knight/utito_tempo.tres" id="12_utito_tempo"]
 [ext_resource type="Resource" path="res://abilities/spells/knight/utamo_tempo.tres" id="13_utamo_tempo"]
+[ext_resource type="Resource" path="res://abilities/spells/knight/laminas_em_volta.tres" id="20_laminas_em_volta"]
+[ext_resource type="Resource" path="res://abilities/spells/knight/furacao_de_aco.tres" id="21_furacao_de_aco"]
+[ext_resource type="Resource" path="res://abilities/spells/knight/terra_partida.tres" id="22_terra_partida"]
 [ext_resource type="SpriteFrames" path="res://entities/player/animations/knight.tres" id="91_frames"]
 
 [resource]
@@ -25,4 +28,4 @@ max_mana = 50.0
 mana_regeneration = 1.0
 movement_speed = 75.0
 defense = 5.0
-spells = Array[ExtResource("2_spell_script")]([ExtResource("3_exori_hur"), ExtResource("4_exori"), ExtResource("5_exori_amp_kor"), ExtResource("6_exori_ico"), ExtResource("7_exori_mas"), ExtResource("8_exori_min"), ExtResource("9_exura_ico"), ExtResource("10_exura_med_ico"), ExtResource("11_exeta_res"), ExtResource("12_utito_tempo"), ExtResource("13_utamo_tempo")])
+spells = Array[ExtResource("2_spell_script")]([ExtResource("3_exori_hur"), ExtResource("4_exori"), ExtResource("5_exori_amp_kor"), ExtResource("6_exori_ico"), ExtResource("7_exori_mas"), ExtResource("8_exori_min"), ExtResource("9_exura_ico"), ExtResource("10_exura_med_ico"), ExtResource("11_exeta_res"), ExtResource("12_utito_tempo"), ExtResource("13_utamo_tempo"), ExtResource("20_laminas_em_volta"), ExtResource("21_furacao_de_aco"), ExtResource("22_terra_partida")])

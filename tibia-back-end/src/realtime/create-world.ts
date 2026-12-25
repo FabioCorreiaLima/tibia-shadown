@@ -24,7 +24,7 @@ export function createWorld(s: AppServices, log: Log, now?: () => number): GameW
   });
   // A new password ends every older login, here and in the online world.
   s.resets.onPasswordChanged = (userId, accountId) => {
-    s.auth.forget(userId);
+    s.sessions.forget(userId);
     if (accountId !== null) world.signOut(accountId);
   };
   s.bans.onBan = (accountId) => world.ban(accountId);

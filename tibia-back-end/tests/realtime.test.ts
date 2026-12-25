@@ -268,7 +268,7 @@ describe("online world", () => {
     now += 30_000;
     await a.sock.send({ t: "stage_result", cleared: true, kills: 99_999 });
     const quick = await a.sock.next("stage_recorded");
-    expect(quick).toMatchObject({ cleared: false, timeSeconds: 30, kills: 180, score: 300 });
+    expect(quick).toMatchObject({ cleared: false, timeSeconds: 30, kills: 360, score: 300 });
     expect(await a.sock.next("stage_left")).toMatchObject({ room: "town" });
 
     await a.sock.send({ t: "enter_stage", stageId: "dark_forest" });

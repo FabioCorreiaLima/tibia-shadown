@@ -45,18 +45,26 @@ src/
     *.pg-repository.ts     implementação com SQL parametrizado
     *.memory-repository.ts implementação em memória para os testes
     *.service.ts           regras do jogo, sem HTTP e sem SQL
+    *-rules.ts             números e contas, sem banco (o que se mexe para equilibrar)
     *.routes.ts            rotas Fastify e validação da entrada
-  container.ts             único lugar que liga repositórios e serviços
-  app.ts                   monta o app (plugins, segurança, rotas)
+  repositories.ts          a lista de repositórios e os de PostgreSQL
+  container.ts             único lugar que liga os serviços entre si, no servidor e nos testes
+  app.ts                   monta o app (plugins e segurança)
+  routes.ts                liga cada módulo às suas rotas
   server.ts                sobe o servidor
-  realtime/                mundo online: protocolo, regras, GameWorld (com StagePortal, TownChat, RaidHall, DuelLobby e ArenaHall) e a rota /ws
+  realtime/                mundo online: protocolo, regras, GameWorld (com StagePortal, TownChat, RaidHall, DuelLobby e ArenaHall), WorldSocket (uma conexão) e a rota /ws
 migrations/                SQL das tabelas novas, aplicado por `npm run migrate`
 tests/                     testes com vitest e um servidor em memória para o Godot
 ```
 
 As camadas só conversam para baixo: rota → serviço → repositório. Os serviços
-recebem os repositórios pelo construtor, então os testes trocam o banco por
-memória sem mudar nenhuma regra.
+recebem os repositórios pelo construtor. `createServices` monta tudo a partir de
+`Repositories`: o servidor passa os de PostgreSQL (`pgRepositories`) e os testes
+os de memória (`tests/helpers.ts`), então os testes usam a mesma montagem do
+servidor de verdade.
+
+Serviço novo: crie o módulo, ponha o repositório em `repositories.ts`, o serviço
+em `container.ts`, as rotas em `routes.ts` e a versão em memória em `tests/helpers.ts`.
 
 ### Mudanças que mexem em várias coisas de uma vez
 
@@ -241,9 +249,11 @@ O que o servidor confere contra trapaça (números em `src/realtime/world-rules.
   para a rede), dentro do mapa e fora das paredes da cidade, sem atravessar
   nenhuma no caminho. Teleporte, parede ou posição fora do mapa: o servidor
   manda `correction` e o jogador volta para onde estava.
-- O tempo da fase é medido pelo servidor. Vitória antes de 290 segundos não
-  conta, e o número de abates é limitado a 6 por segundo de jogo. Depois de 10
-  minutos o tempo não rende mais abates nem pontos.
+- O tempo da fase é medido pelo servidor. Como o jogo pode correr em 2x, a
+  vitória conta a partir de 145 segundos. Os abates param em 12 por segundo e em
+  3600 por partida, e depois de 10 minutos o tempo não rende mais nada (`stage-run.ts`).
+- O perigo de uma fase abre com 8 vitórias nela; depois, cada nível vencido abre
+  o seguinte (`danger-rules.ts`).
 - Entrar em fases: no máximo 6 vezes a cada 30 segundos.
 - O que usa o banco roda uma ação de cada vez por personagem, e com 10 na fila as próximas são recusadas.
 - Chat: até 120 caracteres, sem caracteres de controle, no máximo 5 mensagens

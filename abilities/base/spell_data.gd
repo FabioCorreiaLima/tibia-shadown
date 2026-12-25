@@ -11,7 +11,9 @@ enum CastType {
 	## Hits the target, then jumps to the nearest enemies one after another.
 	CHAIN,
 	## Marks the ground at the target and blows up there after a few seconds.
-	GRENADE
+	GRENADE,
+	## Stays around the caster while it lasts and hurts whoever is near, beat by beat.
+	FIELD
 }
 
 enum Element {
@@ -56,12 +58,16 @@ enum Element {
 ## others are its improvements in a stage.
 @export var power_ups: PackedStringArray = PackedStringArray()
 ## What stars 2 to 5 do, one Dictionary each, in order. Keys (all optional):
-## "damage" (share of the base damage added, 0.1 = +10%), "cooldown" (seconds
+## "damage" (share of the base damage added, 0.1 = +10%), "area" (the same for
+## the radius), "cooldown" (seconds
 ## taken off), "projectiles" (extra shots), "speed" (share of the base shot
 ## speed added), "chain_hits" (extra chain jumps), "heal" (share of the base
 ## healing added), "buff" (share of what the buff gives added) and "duration"
 ## (seconds more). Empty: the spell doesn't go into a stage.
 @export var star_effects: Array[Dictionary] = []
+## Only a supreme spell has it: the attack it takes the place of in a stage,
+## once that one has every star and a support spell was learned.
+@export var evolves_from: SpellData
 
 
 ## Whether the spell improves star by star (the list's power-ups).
@@ -72,6 +78,11 @@ func has_stars() -> bool:
 ## Highest star the spell can reach (1 = just learned).
 func max_stars() -> int:
 	return 1 + star_effects.size()
+
+
+## A stage never offers it as a new spell, only in place of the attack it grew from.
+func is_supreme() -> bool:
+	return evolves_from != null
 
 
 ## Heals and buffs: they help the caster and hurt nobody. In a stage they have

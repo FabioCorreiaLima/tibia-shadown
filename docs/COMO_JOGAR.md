@@ -32,6 +32,8 @@ Ataques e magias saem sozinhos quando há um inimigo por perto.
 - Você começa só com o golpe da arma. Os monstros deixam frascos de experiência; a cada nível da partida, escolha uma de três cartas: magia nova, melhoria ou reforço.
 - São 5 minutos contra os monstros. Quando o tempo acaba, aparece o chefe.
 - A fase só é vencida quando o chefe morre. Cada fase pede um nível mínimo.
+- O botão "1x / 2x" acelera a caçada. Monstro deixado vivo ganha borda colorida e fica mais forte.
+- Vença a mesma fase 8 vezes para abrir o perigo dela.
 - Caiu? Levante uma vez por partida com 15 gemas.
 - No fim, o servidor paga experiência, ouro, gemas e os itens que caíram.
 - Terminar uma fase gasta 1 uso de cada equipamento que está vestido.

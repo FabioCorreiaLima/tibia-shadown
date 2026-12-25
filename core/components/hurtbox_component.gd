@@ -3,8 +3,6 @@ class_name HurtboxComponent
 ## The part of a character that weapons hit: passes the damage on to the
 ## HealthComponent and shows the number of every blow it takes, also of spells.
 
-signal hit
-
 @export var health_component: HealthComponent
 
 
@@ -22,7 +20,6 @@ func _on_area_entered(area: Area2D) -> void:
 	var shooter := Groups.first_player(self) as EntityBase
 	if shooter != null:
 		shooter.damage_dealt.emit(EntityBase.WEAPON, lost)
-	hit.emit()
 
 
 ## A little to the side each time, so the numbers of a volley can be read.

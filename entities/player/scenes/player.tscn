@@ -1,14 +1,8 @@
-[gd_scene load_steps=24 format=3 uid="uid://dermboxi5ld4"]
+[gd_scene load_steps=18 format=3 uid="uid://dermboxi5ld4"]
 
 [ext_resource type="Script" path="res://entities/player/scenes/player.gd" id="1_x14sp"]
 [ext_resource type="PackedScene" path="res://abilities/scenes/bow_ability_controller/bow_ability_controller.tscn" id="2_bow"]
-[ext_resource type="PackedScene" uid="uid://dw7d0tgixjav7" path="res://core/components/random_stream_player_2d_component.tscn" id="2_x5gjg"]
-[ext_resource type="AudioStream" uid="uid://cki3xagyio521" path="res://audio/impactMining_000.ogg" id="3_rdpjg"]
 [ext_resource type="PackedScene" uid="uid://dmegso3kjij1s" path="res://core/components/health_component.tscn" id="4_8g6dd"]
-[ext_resource type="AudioStream" uid="uid://r24ed4ifmvgk" path="res://audio/impactMining_001.ogg" id="4_ofvka"]
-[ext_resource type="AudioStream" uid="uid://frkxm5guifff" path="res://audio/impactMining_002.ogg" id="5_jotl6"]
-[ext_resource type="AudioStream" uid="uid://dh38e4wv4f7fc" path="res://audio/impactMining_003.ogg" id="6_kbdsc"]
-[ext_resource type="AudioStream" uid="uid://b3ko521qeo8pm" path="res://audio/impactMining_004.ogg" id="7_g7dbb"]
 [ext_resource type="PackedScene" uid="uid://pwibcmv2na4x" path="res://core/components/shadow_component.tscn" id="12_d7a52"]
 [ext_resource type="PackedScene" uid="uid://c6ok3qiorsyuj" path="res://entities/player/scenes/player_texture.tscn" id="13_1xm0l"]
 [ext_resource type="PackedScene" uid="uid://uvsk5gj4gosp" path="res://abilities/scenes/dash_ability_controller/dash_ability_controller.tscn" id="13_w8p8k"]
@@ -209,9 +203,6 @@ motion_mode = 1
 script = ExtResource("1_x14sp")
 dash_effect_scene = ExtResource("13_w8p8k")
 hurtbox_area = NodePath("CollisionArea2D")
-
-[node name="HitRandomStreamPlayer" parent="." instance=ExtResource("2_x5gjg")]
-streams = Array[AudioStream]([ExtResource("3_rdpjg"), ExtResource("4_ofvka"), ExtResource("5_jotl6"), ExtResource("6_kbdsc"), ExtResource("7_g7dbb")])
 
 [node name="SpellCaster" type="Node" parent="."]
 script = ExtResource("15_caster")

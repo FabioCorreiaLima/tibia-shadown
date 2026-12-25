@@ -48,10 +48,12 @@ Para gerar a arte de novo, rode na raiz do projeto:
 - `python3 tools/sprites/build_mob_sheets.py <pasta das imagens> <pasta dos pacotes>` (cultistas, vampiros, magos e três chefões, nas quatro direções)
 - `python3 tools/sprites/build_puppet_mobs.py` (lobo, esqueletos, magos, louva-a-deus, dragões, ursos polares, orcs, anões, elfos, formiga gigante, feras de chifres, slimes, golens, chacais, o povo do mar, os chefes com desenho próprio, o Cavaleiro, o Paladino e os trajes desenhados). Os desenhos ficam em `tools/sprites/stills/`, feitos da imagem recebida por `python3 tools/sprites/native_pixels.py`; cada monstro tem sua classe em `tools/sprites/puppet_mobs/`, que diz a ordem dos desenhos e anima o que não veio pronto
 - `python3 tools/sprites/build_effect_sheets.py <pasta dos pacotes>` (efeitos das magias)
+- `python3 tools/sprites/build_painted_spells.py <pasta das imagens>` (golpes das magias desenhados no GPT: cortes, flechas, chão quebrado, caveira e outros; as imagens ficam fora do git)
+- `python3 tools/ui_art/build_field_and_supreme_icons.py` (ícones dos campos físicos e das supremas, recortados dos golpes acima; rode depois deles)
 - `python3 tools/world/build_pack_stages.py <pasta dos pacotes>` (Bosque das Ruínas, Templo em Ruínas, Terra dos Mortos e Terra Amaldiçoada; depois rode `build_stage_previews.gd`)
 - `python3 tools/world/build_sunken_temple.py <pasta das três imagens>` (Templo Submerso: salões, pontes, paredes e luz pintados numa imagem só, e os objetos; depois rode `build_stage_previews.gd`)
 
-Os três últimos leem os pacotes originais já abertos, que ficam fora do git: as
+Os scripts de pacotes e de imagens leem os originais já abertos, que ficam fora do git: as
 licenças deixam usar a arte no jogo, não republicar os pacotes (`licenses/pacotes_de_arte.md`).
 - `python3 tools/world/build_hub_map.py <pasta com os desenhos>` (cidade: chão, casas, objetos e moradores)
 
@@ -207,8 +209,9 @@ explosões, escudos e auras). No código, o nome começa com `fx/`.
 `abilities/base/spell_looks.gd` diz qual efeito cada magia usa (projétil,
 impacto, anel, movimento, aura, `shield` e `status`, que ficam no personagem enquanto a magia
 dura). O movimento (`"pattern"`) de uma magia de área fica em `abilities/base/spell_patterns.gd`
-(varrer, abrir, cair do céu, raios, cruz, espiral, explosão, crescer): duas magias da mesma
-classe nunca usam o mesmo, e `tests/spell_looks_test.gd` confere. Magia sem linha própria usa o efeito do seu elemento (`ELEMENT_LOOKS`), e
+(varrer, abrir, redemoinho, cair do céu, raios, cruz, espiral, explosão, crescer) e o que gira
+em volta de um campo (`"orbit"`), em `abilities/base/spell_orbit.gd`: duas magias da mesma
+classe nunca usam o mesmo movimento com o mesmo desenho, e `tests/spell_looks_test.gd` confere. Magia sem linha própria usa o efeito do seu elemento (`ELEMENT_LOOKS`), e
 toda magia de dano ganha os toques do elemento (`TOUCHES`: clarão na saída do tiro,
 sobra no chão, marca em quem foi ferido; a marca é só visual, não muda a regra).
 `effects/pixel_effect.gd` toca as folhas; `effects/portal_effects.gd` cuida dos
@@ -716,7 +719,10 @@ dos chefões a partir da fase 50 e dos monstros a partir da fase 100 (`LOOT_RULE
   conta da caça offline. Os frascos da partida não mudam, porque também abrem as escolhas de magia.
 - **Chefe:** números próprios em `entities/bosses/data/`. Procure uma luta de 20 a 45 segundos.
 - **Perigo:** de 1 a 10 (`DANGER_RULES`, em `danger-rules.ts`). A fase mais forte é de nível 120; os
-  níveis 6 a 10 são o desafio de quem passou dela.
+  níveis 6 a 10 são o desafio de quem passou dela. Abre com 8 vitórias na fase (`winsToOpen`).
+- **Velocidade 2x:** `HuntSpeed` (`world/arena/hunt_speed/`) muda o `Engine.time_scale` só na fase e fora das pausas.
+  Relógio de verdade numa tela da fase? Use `create_timer(..., true, false, true)`, que ignora essa velocidade.
+- **Fúria:** `EnemyRage` (`entities/enemies/components/`) entra em todo `StageEnemy` e cresce com o tempo de vida dele.
 - **Personagem:** a vida da vocação cresce 1% por nível (`VocationData.health_at`).
 - **Arco e besta:** batem com o ataque da flecha, que cresce com a forja do arco
   (`PlayerInventory.totals` no jogo e `DuelService.statsOf` no servidor). Lança e estrela são de arremesso.

@@ -33,7 +33,7 @@ func at_star(spell: SpellData, stars: int) -> SpellData:
 	copy.speed_buff_multiplier = _stronger(spell.speed_buff_multiplier, total["buff"])
 	copy.defense_buff = spell.defense_buff * (1.0 + total["buff"])
 	copy.duration = spell.duration + total["duration"]
-	copy.area_radius = spell.area_radius * (1.0 + bonus("spell_area"))
+	copy.area_radius = spell.area_radius * (1.0 + total["area"]) * (1.0 + bonus("spell_area"))
 	copy.projectile_count = spell.projectile_count + int(total["projectiles"])
 	copy.projectile_speed = spell.projectile_speed * (1.0 + total["speed"])
 	copy.chain_jumps = spell.chain_jumps + int(total["chain_hits"])
@@ -43,7 +43,7 @@ func at_star(spell: SpellData, stars: int) -> SpellData:
 
 
 static func _star_totals(spell: SpellData, stars: int) -> Dictionary[String, float]:
-	var total: Dictionary[String, float] = {"damage": 0.0, "cooldown": 0.0, "projectiles": 0.0, "speed": 0.0,
+	var total: Dictionary[String, float] = {"damage": 0.0, "area": 0.0, "cooldown": 0.0, "projectiles": 0.0, "speed": 0.0,
 		"chain_hits": 0.0, "heal": 0.0, "buff": 0.0, "duration": 0.0}
 	for i in clampi(stars - 1, 0, spell.star_effects.size()):
 		var effect := spell.star_effects[i]

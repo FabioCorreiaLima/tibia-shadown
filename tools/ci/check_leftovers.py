@@ -22,6 +22,7 @@ JUNK = re.compile(r"(\.bak|\.tmp|\.orig|\.rej|\.log|~|\.DS_Store|Thumbs\.db)$")
 OUTSIDE = ("tibia-back-end/", "tests/", "tools/", "third_party/", ".claude/")
 # Names built in code: the folder, and what the file names look like.
 PATTERNS = {
+    "audio/combat/": r"\w+_\d",
     "effects/sprites/portals/": r"\w+_(portal|rift)_(open|idle|close)|\w+_rune_(\d|circle)|\w+_teleport|\w+_spawn_(warning|pop)",
     "effects/sprites/spells/": r"\w+_(raise|bubble|break|start|loop|end)",
     "entities/npcs/portraits/": r"npc_\w+",

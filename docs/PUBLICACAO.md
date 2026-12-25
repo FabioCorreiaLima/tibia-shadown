@@ -42,7 +42,8 @@ Guarde bem a chave do Android: sem ela, quem já instalou o aplicativo não cons
 
 - [ ] Nome e logo novos: "Tibia" é marca registrada da CipSoft.
 - [ ] Trocar os desenhos do Feiticeiro, do Druida e dos moradores, que são da Elusion Studios. A licença deles não permite este uso.
-- [ ] Conferir a origem das músicas, dos sons e das figuras dos itens.
+- [x] Sons de combate e do baú: gravações CC0 (Kenney, OpenGameArt e FSD50K), pelo pacote `game-sound-effects` 0.2.5. Uso livre, sem crédito obrigatório.
+- [ ] Conferir a origem das músicas, dos outros sons e das figuras dos itens.
 - [ ] Apagar a conta de dentro do jogo e uma página de privacidade.
 - [ ] Plano pago no Render: no grátis o servidor dorme e a primeira entrada demora.
 - [ ] Conta de desenvolvedor na Play Store e um grupo de testadores.

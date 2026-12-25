@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { UnauthorizedError } from "../../shared/errors.js";
-import type { AuthService, SessionClaims, SignedIn } from "./auth.service.js";
+import type { AuthService } from "./auth.service.js";
+import type { SessionClaims, SignedIn } from "./session.js";
 import type { RememberedLoginRepository } from "./remembered-login.repository.js";
 import { DAY_MS } from "../../shared/game-day.js";
 

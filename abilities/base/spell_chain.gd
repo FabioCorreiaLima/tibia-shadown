@@ -18,7 +18,8 @@ func _init(effect: SpellEffect) -> void:
 ## False when there is nobody else to hit.
 func advance(delta: float) -> bool:
 	if _hits == 0:
-		return _hit(_effect.target)
+		# The target may have fallen while the spell was on its way.
+		return is_instance_valid(_effect.target) and _hit(_effect.target)
 	_clock += delta
 	if _clock < STEP_SECONDS:
 		return true
@@ -29,7 +30,7 @@ func advance(delta: float) -> bool:
 
 
 func _hit(entity: Node2D) -> bool:
-	if not is_instance_valid(entity):
+	if entity == null:
 		return false
 	var at := entity.global_position + SpellVisuals.CHEST
 	_effect.hit(entity)

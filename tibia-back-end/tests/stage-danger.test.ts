@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildTestApp } from "./helpers.js";
 import { GEM_RULES } from "../src/modules/gems/gem.service.js";
-import { DANGER_RULES } from "../src/modules/stages/danger-rules.js";
+import { DANGER_RULES, highestOpen } from "../src/modules/stages/danger-rules.js";
 
 let app: FastifyInstance;
 afterEach(async () => app?.close());
@@ -21,7 +21,15 @@ async function newCharacter(email: string) {
 }
 
 describe("stage danger levels", () => {
-  it("opens the next level after a clear and pays more gems for it", async () => {
+  it("keeps open what was cleared before the wins were asked for", () => {
+    expect(highestOpen({ bestCleared: -1, wins: 0 })).toBe(0);
+    expect(highestOpen({ bestCleared: 0, wins: DANGER_RULES.winsToOpen - 1 })).toBe(0);
+    expect(highestOpen({ bestCleared: 0, wins: DANGER_RULES.winsToOpen })).toBe(1);
+    expect(highestOpen({ bestCleared: 3, wins: 4 })).toBe(4);
+    expect(highestOpen({ bestCleared: DANGER_RULES.maxLevel, wins: 50 })).toBe(DANGER_RULES.maxLevel);
+  });
+
+  it("opens after enough wins, then a level for each clear, which pays more gems", async () => {
     let now = 9_000_000;
     ({ app } = await buildTestApp({ clock: () => now }));
     const { token, playerId } = await newCharacter("perigo@example.com");
@@ -31,10 +39,10 @@ describe("stage danger levels", () => {
 
     const before = await levels();
     expect(before.rules.maxLevel).toBe(DANGER_RULES.maxLevel);
-    expect(before.items.find((i: { stageId: string }) => i.stageId === "dark_forest")).toEqual({ stageId: "dark_forest", bestCleared: -1, unlocked: 0 });
+    expect(before.items.find((i: { stageId: string }) => i.stageId === "dark_forest")).toEqual({ stageId: "dark_forest", bestCleared: -1, wins: 0, unlocked: 0 });
     const locked = await start(1);
     expect(locked.statusCode).toBe(422);
-    expect(locked.json().code ?? locked.json().error).toBeTruthy();
+    expect(locked.json().error).toBe("DANGER_CLOSED");
     expect((await start(DANGER_RULES.maxLevel + 1)).statusCode).toBe(422);
 
     const clear = async (danger: number) => {
@@ -47,9 +55,16 @@ describe("stage danger levels", () => {
       return done.json().gems as { gained: number };
     };
     expect((await clear(0)).gained).toBe(GEM_RULES.stageClear + GEM_RULES.firstClear);
+    for (let wins = 1; wins < DANGER_RULES.winsToOpen; wins++) {
+      expect((await start(1)).statusCode).toBe(422);
+      await clear(0);
+      // Stamina comes back with time.
+      now += 3_600_000;
+    }
     expect((await levels()).items.find((i: { stageId: string }) => i.stageId === "dark_forest").unlocked).toBe(1);
     expect((await clear(1)).gained).toBe(GEM_RULES.stageClear + DANGER_RULES.gemsPerLevel);
-    expect((await levels()).items.find((i: { stageId: string }) => i.stageId === "dark_forest")).toEqual({ stageId: "dark_forest", bestCleared: 1, unlocked: 2 });
+    expect((await levels()).items.find((i: { stageId: string }) => i.stageId === "dark_forest")).toEqual({ stageId: "dark_forest", bestCleared: 1, wins: DANGER_RULES.winsToOpen + 1, unlocked: 2 });
+    expect((await start(3)).json().error).toBe("DANGER_LOCKED");
     // A lost run at a level doesn't open the next one.
     const lost = await start(2);
     now += 60_000;

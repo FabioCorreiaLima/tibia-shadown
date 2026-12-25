@@ -22,7 +22,8 @@ const REGENERATION_SECONDS := 5.0
 const NUMBER_PLACE := Vector2(0, -48)
 
 var number_colliding_bodies: int = 0
-## The element and the name of the last monster that touched the character.
+## How hard, the element and the name of the last monster that touched the character.
+var _touch_damage := CONTACT_DAMAGE
 var _touch_element := -1
 var _touched_by := ""
 
@@ -77,7 +78,7 @@ func check_deal_damage() -> void:
 		return
 	damage_interval_timer.start()
 	if not movement.dashing:
-		take_monster_hit(CONTACT_DAMAGE, _touch_element, _touched_by)
+		take_monster_hit(_touch_damage, _touch_element, _touched_by)
 
 
 ## A monster's blow or touch, softened by what the gear protects from and by the armor.
@@ -88,6 +89,9 @@ func take_monster_hit(damage: float, element: int, attacker: String) -> void:
 
 func on_body_entered(body: Node2D) -> void:
 	number_colliding_bodies += 1
+	_touch_damage = CONTACT_DAMAGE
+	if body is StageEnemy:
+		_touch_damage *= (body as StageEnemy).rage.damage_multiplier()
 	if body is EnemyBase:
 		_touch_element = (body as EnemyBase).attack_element
 		_touched_by = (body as EnemyBase).title()
@@ -105,7 +109,7 @@ func on_damage_interval_timer_timeout() -> void:
 func on_health_decreased() -> void:
 	GameEvents.emit_player_damaged()
 	animation.play_hurt()
-	$HitRandomStreamPlayer.play_random()
+	CombatSfx.play(self, "player_hurt", global_position)
 
 
 func _on_hurt(amount: float, _element: int) -> void:

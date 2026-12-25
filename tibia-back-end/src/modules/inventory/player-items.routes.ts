@@ -2,7 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { bagIndex, gameKey, MOST_AT_ONCE, quantityUpTo } from "../../shared/http/fields.js";
 import { ownCharacter, requireAuth } from "../../shared/http/auth.js";
-import { EQUIPMENT_COLUMNS } from "./bag.js";
+import { EQUIPMENT_COLUMNS } from "./worn-gear.js";
 import type { PlayerItemsService } from "./player-items.service.js";
 
 const indexBody = z.strictObject({ index: bagIndex });

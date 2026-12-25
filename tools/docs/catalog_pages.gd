@@ -15,7 +15,7 @@ const NATURES := {&"fire": "Fogo", &"ice": "Gelo", &"water": "Água", &"earth": 
 const CASTS := {
 	SpellData.CastType.TARGET: "Alvo", SpellData.CastType.AREA: "Área", SpellData.CastType.WAVE: "Onda",
 	SpellData.CastType.PROJECTILE: "Disparo", SpellData.CastType.BUFF: "Reforço", SpellData.CastType.STANCE: "Postura",
-	SpellData.CastType.CHAIN: "Corrente", SpellData.CastType.GRENADE: "Granada",
+	SpellData.CastType.CHAIN: "Corrente", SpellData.CastType.GRENADE: "Granada", SpellData.CastType.FIELD: "Campo",
 }
 
 

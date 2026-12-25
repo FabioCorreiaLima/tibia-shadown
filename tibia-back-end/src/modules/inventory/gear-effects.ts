@@ -1,5 +1,5 @@
 import type { ContentItem } from "../content/content.repository.js";
-import { usesAmmo } from "./bag.js";
+import { usesAmmo } from "./worn-gear.js";
 
 /** What the worn gear does besides its numbers; the game counts it the same way (PlayerInventory). */
 

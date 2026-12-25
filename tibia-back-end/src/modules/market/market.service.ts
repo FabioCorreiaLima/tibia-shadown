@@ -7,7 +7,7 @@ import type { GoldService } from "../gold/gold.service.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { PlayerService } from "../players/player.service.js";
 import { assertUnlocked } from "../players/unlock-rules.js";
-import type { MarketCurrency, MarketFilter, MarketListing, MarketRepository } from "./market.repository.js";
+import type { MarketCurrency, MarketFilter, MarketListing, MarketRepository, TakenListing } from "./market.repository.js";
 
 /** The player market's numbers. Prices are for the whole offer, in the gold or gems the seller chose. */
 export const MARKET_RULES = {
@@ -109,7 +109,6 @@ export class MarketService {
     const listing = await this.market.find(listingId);
     if (!listing || this.expired(listing) || !listing.itemKey) throw new AppError(GONE.message, 404, GONE.code);
     if (listing.sellerId === playerId) throw new AppError("This offer is yours", 422, "OWN_LISTING");
-    const ref = String(listingId);
     const inGold = listing.currency === "gold";
     // Early answer for a full bag; the transaction checks it again.
     await this.items.assertFits(playerId, [{ id: listing.itemKey, qty: listing.quantity }]);
@@ -120,30 +119,35 @@ export class MarketService {
     return this.uow.run(async () => {
       const taken = await this.market.take(listingId);
       if (!taken) throw new AppError(GONE.message, 409, GONE.code);
-      const earned = taken.price - marketFee(taken.price);
-      // Both wallets are locked in the order of the characters' ids, so two
-      // players buying from each other at once never wait on each other.
-      let balance = 0;
-      const pay = async () => {
-        balance = inGold
-          ? await this.gold.spend(playerId, taken.price, "market_buy", ref, "This offer")
-          : await this.gems.spend(playerId, taken.price, "market_buy", ref, "This offer", GONE);
-      };
-      const earn = async () => {
-        if (inGold) await this.gold.grant(taken.sellerId, earned, "market_sale", ref);
-        else await this.gems.reward(taken.sellerId, earned, "market_sale", ref);
-      };
-      if (playerId < taken.sellerId) {
-        await pay();
-        await earn();
-      } else {
-        await earn();
-        await pay();
-      }
+      const balance = await this.payOver(playerId, taken);
       await this.market.logSale({ itemId: taken.itemId, quantity: taken.quantity, price: taken.price, currency: taken.currency, buyerId: playerId, sellerId: taken.sellerId });
       const bag = await this.items.give(playerId, [{ id: taken.itemKey!, qty: taken.quantity, quality: taken.quality }]);
       return { itemKey: taken.itemKey, quantity: taken.quantity, spent: taken.price, currency: taken.currency, ...(inGold ? { gold: balance } : { gems: balance }), items: bag };
     });
+  }
+
+  /**
+   * The buyer pays the offer and the seller gets the price minus the fee;
+   * returns what the buyer has left. The wallets are locked in the order of the
+   * characters' ids, so two players buying from each other at once never wait
+   * on each other.
+   */
+  private async payOver(buyerId: number, { id, sellerId, price, currency }: TakenListing): Promise<number> {
+    const ref = String(id);
+    const earned = price - marketFee(price);
+    const pay = () => currency === "gold"
+      ? this.gold.spend(buyerId, price, "market_buy", ref, "This offer")
+      : this.gems.spend(buyerId, price, "market_buy", ref, "This offer", GONE);
+    const earn = () => currency === "gold"
+      ? this.gold.grant(sellerId, earned, "market_sale", ref)
+      : this.gems.reward(sellerId, earned, "market_sale", ref);
+    if (buyerId > sellerId) {
+      await earn();
+      return pay();
+    }
+    const balance = await pay();
+    await earn();
+    return balance;
   }
 
   /** Takes the seller's offer off the market; the item goes back into the bag in the same transaction. */

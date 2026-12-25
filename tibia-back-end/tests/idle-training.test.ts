@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildTestApp } from "./helpers.js";
 import { InMemoryContentRepository } from "../src/modules/content/content.memory-repository.js";
-import { bestRarityAt, gainsOf, paceOf } from "../src/modules/idle-training/idle-training.service.js";
+import { bestRarityAt, gainsOf, paceOf } from "../src/modules/idle-training/idle-training-rules.js";
 
 let app: FastifyInstance;
 afterEach(async () => app?.close());

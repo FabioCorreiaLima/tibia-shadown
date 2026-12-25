@@ -1,9 +1,10 @@
 extends AbilityUpgrade
 class_name SpellUpgrade
-## A choice from the stage's spell bar: learn a vocation spell, or give one
-## more star to a spell already learned (SpellData.star_effects).
+## A choice from the stage's spell bar: learn a vocation spell, give one more
+## star to a spell already learned (SpellData.star_effects), or turn it into
+## its supreme spell (SpellData.evolves_from).
 
-enum Kind { LEARN, STAR }
+enum Kind { LEARN, STAR, EVOLVE }
 
 var spell: SpellData
 var kind: Kind = Kind.LEARN

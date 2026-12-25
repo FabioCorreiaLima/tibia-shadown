@@ -1,6 +1,7 @@
 import { ENCHANTMENT_RULES, type EnchantmentKind } from "../enchantments/enchantment-rules.js";
 import { forgedValue } from "../forge/forge-rules.js";
-import { usesAmmo, type ItemCatalog, type PlayerItems } from "../inventory/bag.js";
+import type { ItemCatalog, PlayerItems } from "../inventory/bag.js";
+import { usesAmmo } from "../inventory/worn-gear.js";
 import { protectionOf, skillOf, weaponElement } from "../inventory/gear-effects.js";
 import type { Player } from "../players/player.types.js";
 import type { DuelStats } from "./duel-rules.js";

@@ -56,7 +56,7 @@ func _ready() -> void:
 		queue_free()
 		return
 	_set_life(_life)
-	velocity_component.max_speed = _speed
+	_set_speed(_speed)
 	_cooldown_left = _profile.cooldown * 0.5
 	_stand(sprite, _frames, _animation("idle", "down"), _profile.size)
 	health_component.health_decreased.connect(_flash)
@@ -142,13 +142,18 @@ func _land_attack() -> void:
 	match _attack:
 		"melee":
 			if global_position.distance_to(target.global_position) <= _profile.attack_range:
-				strike(target, _damage, attack_element, title())
+				strike(target, _blow(), attack_element, title())
 		"vine":
 			var vine := GROUND_ATTACK_SCENE.instantiate() as EnemyGroundAttack
-			vine.configure(direction, _damage, attack_element, _tint, title())
+			vine.configure(direction, _blow(), attack_element, _tint, title())
 			_add_to_stage(vine, global_position)
 		_:
 			_shoot(direction)
+
+
+## What one blow takes: its strength, more with the rage.
+func _blow() -> float:
+	return _damage * rage.damage_multiplier()
 
 
 ## One shot for each direction of the family, side by side.
@@ -156,7 +161,7 @@ func _shoot(direction: Vector2) -> void:
 	var directions := _profile.shot_directions(direction)
 	for index in directions.size():
 		var shot := PROJECTILE_SCENE.instantiate() as EnemyAttackProjectile
-		shot.configure(directions[index], _damage, attack_element, title(), _tint, _profile)
+		shot.configure(directions[index], _blow(), attack_element, title(), _tint, _profile)
 		var side := float(index - (directions.size() - 1) / 2) * SHOT_GAP
 		_add_to_stage(shot, global_position + direction * MUZZLE_DISTANCE + direction.orthogonal() * side)
 

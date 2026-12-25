@@ -61,8 +61,11 @@ func _stage_texts(stage: Dictionary) -> VBoxContainer:
 		title += " (chefe do dia)"
 	texts.add_child(PixelUI.make_label(title, 18, PixelUI.GOLD if available else PixelUI.MUTED_TEXT, false))
 	texts.add_child(PixelUI.make_label(str(stage["description"]), 13, PixelUI.LIGHT_TEXT if available else PixelUI.MUTED_TEXT, false))
-	if available and _is_strong_enough(stage) and ApiClient.danger.unlocked_for(stage_id) > 0:
-		texts.add_child(_danger_button(stage_id))
+	if available and _is_strong_enough(stage):
+		if ApiClient.danger.unlocked_for(stage_id) > 0:
+			texts.add_child(_danger_button(stage_id))
+		else:
+			texts.add_child(_danger_progress(stage_id))
 	return texts
 
 
@@ -112,6 +115,15 @@ func _preview(stage: Dictionary) -> Control:
 ## The danger level picked for a stage, never above what is unlocked.
 func _danger_for(stage_id: String) -> int:
 	return mini(int(_danger_choice.get(stage_id, 0)), ApiClient.danger.unlocked_for(stage_id))
+
+
+## How far the character is from opening the danger of a stage.
+static func _danger_progress(stage_id: String) -> Label:
+	var text := "Perigo abre com %d vitórias: %d/%d" % [
+		ApiClient.danger.wins_to_open(), ApiClient.danger.wins_for(stage_id), ApiClient.danger.wins_to_open()]
+	var label := PixelUI.make_label(text, 13, PixelUI.MUTED_TEXT, false)
+	label.name = "DangerProgress"
+	return label
 
 
 ## Each press moves to the next unlocked danger level, then back to normal.

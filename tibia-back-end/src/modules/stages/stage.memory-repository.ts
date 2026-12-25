@@ -63,6 +63,6 @@ export class InMemoryStageRepository implements StageRepository, Snapshottable {
 
   async listDanger(playerId: number): Promise<StageDanger[]> {
     return [...this.danger.entries()].filter(([k]) => k.startsWith(`${playerId}:`))
-      .map(([k, bestCleared]) => ({ stageId: k.slice(k.indexOf(":") + 1), bestCleared }));
+      .map(([k, bestCleared]) => ({ stageId: k.slice(k.indexOf(":") + 1), bestCleared, wins: this.progress.get(k)!.clears }));
   }
 }

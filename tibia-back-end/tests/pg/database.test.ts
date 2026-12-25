@@ -8,10 +8,13 @@ import { loadEnv } from "../../src/config/env.js";
 import { createServices, type AppServices } from "../../src/container.js";
 import { applyMigrations } from "../../src/database/migrations.js";
 import { createPool, type Database } from "../../src/database/pool.js";
+import { PgContentRepository } from "../../src/modules/content/content.pg-repository.js";
 import { PgFeedbackRepository } from "../../src/modules/feedback/feedback.pg-repository.js";
 import { GEM_RULES } from "../../src/modules/gems/gem.service.js";
 import { PgGoldRepository } from "../../src/modules/gold/gold.pg-repository.js";
 import { PgUnitOfWork } from "../../src/database/unit-of-work.js";
+import { pgRepositories } from "../../src/repositories.js";
+import { DjangoPasswordHasher } from "../../src/shared/security/django-password.js";
 import { MemoryMailer } from "../../src/shared/mail/mailer.js";
 import { brokenByHostileInputs } from "../hostile-inputs.js";
 import { MIGRATIONS, siteSchemaSql } from "./site-schema.js";
@@ -45,7 +48,7 @@ describe.skipIf(!SERVER)("with a real database", () => {
     expect(new Set(applied.flat()).size).toBe(applied.flat().length);
     expect(applied.flat().length).toBeGreaterThan(30);
     const env = loadEnv({ NODE_ENV: "test", DATABASE_URL: url.href, JWT_SECRET: "a-secret-only-for-tests-0123456789abcdef", AUTH_RATE_LIMIT: "1000", ACCOUNTS_PER_ADDRESS: "1000" });
-    services = createServices(db, mailer);
+    services = createServices(pgRepositories(db), { uow: new PgUnitOfWork(db), hasher: new DjangoPasswordHasher(), mailer });
     app = await buildApp({ env, db, services });
   }, 60_000);
 
@@ -337,6 +340,18 @@ describe.skipIf(!SERVER)("with a real database", () => {
     await run("undo/040_undo.sql");
     await run("040_indexes_and_unique_names.sql");
     expect(await made()).toEqual(before);
+  });
+
+  it("reads the spells as the game's own files have them, and takes the ones of 055 away with its undo", async () => {
+    const run = async (file: string) => db.transaction(async (client) => client.query(await readFile(join(MIGRATIONS, file), "utf8")));
+    const fixture = JSON.parse(await readFile(join(MIGRATIONS, "../../tests/fixtures/phase3_content.json"), "utf8"));
+    const content = new PgContentRepository(db);
+    const spells = async () => Object.fromEntries(await content.spells());
+    expect(await spells()).toEqual(fixture.spells);
+    await run("undo/055_undo.sql");
+    expect(Object.keys(await spells())).toHaveLength(39);
+    await run("055_fields_and_supreme_spells.sql");
+    expect(await spells()).toEqual(fixture.spells);
   });
 
   it("takes the keys of 039 away with its undo, and gives them back", async () => {

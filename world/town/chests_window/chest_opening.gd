@@ -9,7 +9,7 @@ signal again_pressed(button: Button)
 
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const ART := "res://world/town/chests_window/art/chest_%s.png"
-const OPEN_SOUND := preload("res://audio/combat/heal_chime.ogg")
+const OPEN_SOUND := preload("res://audio/combat/chest_open_1.ogg")
 const LAYER := 30
 const FRAME := Vector2(48, 48)
 const FRAMES := 4

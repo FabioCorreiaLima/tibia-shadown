@@ -19,6 +19,10 @@ Contas em `core/combat/damage_calculator.gd` e `autoload/player_inventory.gd`.
 - A barra de vida do personagem e a do chefe vão do verde ao amarelo e ao vermelho.
 - As **Estatísticas** (na pausa e no fim da caçada) somam o dano de cada magia, os abates e quem mais feriu. São só para o jogador ver: o pagamento é conta do servidor. Quem conta é `world/arena/hunt_statistics/hunt_statistics.gd`.
 
+## Sons
+
+Cada elemento tem o seu material (fogo crepita, gelo racha, terra desaba) e cada jeito de lançar, o seu tamanho: tiro, área em volta ou onda. O golpe, a morte do monstro e a sua dor têm som próprio. Quem escolhe e o volume de cada um: `core/audio/combat_sfx.gd`. Quem mistura as gravações: `tools/audio/build_combat_sfx.py`.
+
 ## Magias na fase
 
 Toda fase começa só com o golpe da arma. A barra azul enche com o que os monstros soltam; cheia, abre a escolha e sobe o nível da partida.
@@ -33,6 +37,25 @@ Toda fase começa só com o golpe da arma. A barra azul enche com o que os monst
 | Utito, Utamo, Utori | Dano, defesa ou velocidade por 7 a 10 s | 40% mais forte, 1 s a mais e 2 s a menos de recarga |
 
 Toda cura vale 1% da vida por segundo de recarga, para nenhuma vocação se curar mais que as outras. Ela sai sozinha com a vida abaixo de 70%; o reforço, com um inimigo perto. Os números estão em `abilities/spells/<vocação>/` e as contas em `abilities/base/spell_growth.gd`.
+
+### Campos físicos
+
+Cada vocação tem um: **Lâminas em Volta**, **Círculo de Flechas**, **Espinhos do Chão** e **Punhos de Força**. Ele anda com você e fere quem está perto uma vez por segundo. Ocupa um espaço de ataque e vale o mesmo nas quatro: 14 de dano numa área de 72 no começo; com 5 estrelas, 40% mais dano e 30% mais área.
+
+### Supremas
+
+Com uma magia de ataque em 5 estrelas e qualquer magia de suporte aprendida, a suprema dela vem sempre na primeira carta da escolha, de moldura dourada. Ela toma o lugar daquele ataque, sem gastar outro espaço, e não tem estrelas. São duas por vocação, com a mesma força nas quatro:
+
+| Vocação | 180 de dano a cada 2 s, área 140 | 320 de dano a cada 4 s, área 160 |
+|---|---|---|
+| Cavaleiro | Exori → Furacão de Aço (físico) | Exori Mas → Terra Partida (terra) |
+| Paladino | Exori Mas San → Juízo de Luz (luz) | Exori Con → Chuva de Flechas (físico) |
+| Druida | Exevo Frigo Hur → Era do Gelo (gelo) | Exevo Ulus Tera → Fúria da Mata (físico) |
+| Feiticeiro | Exevo Vis Lux → Tempestade Sombria (energia) | Exori Mort → Colheita de Almas (físico) |
+
+Cada vocação tem uma suprema física e uma de elemento: assim a resistência dos monstros pesa igual para todas (`tests/elements_test.gd` confere).
+
+Para criar outra: um `.tres` como os das magias, com `evolves_from` apontando para o ataque, mais a linha dela em `abilities/base/spell_looks.gd`.
 
 ## Corações
 
@@ -64,6 +87,18 @@ A vida e o golpe saem do nível da fase, não do seu:
 - Golpe médio: 0,45 × (1 + 4% por nível da fase acima do 1).
 
 Dentro da fase, um monstro vale de metade a 2,5 vezes a média (`world/stages/stage_balance.gd`). Chefes têm números próprios; a meta é uma luta de 20 a 45 segundos.
+
+## Monstro furioso
+
+Monstro que fica vivo muito tempo se enfurece, em até 3 passos:
+
+| Passo | Borda | Dano | Velocidade |
+|---|---|---|---|
+| 1 | amarela | +20% | +10% |
+| 2 | laranja | +40% | +20% |
+| 3 | vermelha | +60% | +30% |
+
+Cada passo leva 20 segundos para os monstros do começo da caçada, quando você só tem a arma, e vai baixando até 8 segundos para os que chegam depois de 2 minutos, quando as magias já derrubam quase todos em menos que isso. Vale para o golpe, o tiro e o toque. Chefes não se enfurecem assim. Os números estão em `entities/enemies/components/enemy_rage.gd`.
 
 ## Lutas entre jogadores
 

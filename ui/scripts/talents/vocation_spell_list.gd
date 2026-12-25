@@ -34,6 +34,8 @@ func _build_card(spell: SpellData, unlocked: bool) -> PanelContainer:
 	row.add_child(title)
 	_add_note(row, "Nv.%d" % spell.level_required, PixelUI.MUTED_TEXT)
 	_add_note(row, "%d de mana" % int(spell.mana_cost), Color("#8FD3F0"))
+	if spell.is_supreme():
+		_add_note(row, "Suprema", PixelUI.GOLD)
 	_add_note(row, "Liberada" if unlocked else "Bloq.", Color("#8EE08A") if unlocked else PixelUI.RED)
 	return card
 

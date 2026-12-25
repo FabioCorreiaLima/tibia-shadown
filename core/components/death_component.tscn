@@ -1,15 +1,6 @@
-[gd_scene load_steps=8 format=3 uid="uid://cf7bhpjr84lm5"]
+[gd_scene load_steps=2 format=3 uid="uid://cf7bhpjr84lm5"]
 
 [ext_resource type="Script" path="res://core/components/death_component.gd" id="1_6hfwe"]
-[ext_resource type="PackedScene" uid="uid://dw7d0tgixjav7" path="res://core/components/random_stream_player_2d_component.tscn" id="3_4a78i"]
-[ext_resource type="AudioStream" uid="uid://ba4yvxghfpvs8" path="res://audio/footstep_carpet_000.ogg" id="4_m5dqt"]
-[ext_resource type="AudioStream" uid="uid://dxmmcy0cw2m5n" path="res://audio/footstep_carpet_001.ogg" id="5_k0iub"]
-[ext_resource type="AudioStream" uid="uid://dpju6t4youwva" path="res://audio/footstep_carpet_002.ogg" id="6_kbwlu"]
-[ext_resource type="AudioStream" uid="uid://b5h2j2kvs6myr" path="res://audio/footstep_carpet_003.ogg" id="7_3yglr"]
-[ext_resource type="AudioStream" uid="uid://cqhbbk86y1esc" path="res://audio/footstep_carpet_004.ogg" id="8_4t73y"]
 
 [node name="DeathComponent" type="Node2D"]
 script = ExtResource("1_6hfwe")
-
-[node name="HitRandomAudioPlayerComponent" parent="." instance=ExtResource("3_4a78i")]
-streams = Array[AudioStream]([ExtResource("4_m5dqt"), ExtResource("5_k0iub"), ExtResource("6_kbwlu"), ExtResource("7_3yglr"), ExtResource("8_4t73y")])

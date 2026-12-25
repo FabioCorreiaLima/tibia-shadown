@@ -15,23 +15,23 @@ func _run() -> void:
 			continue
 		spells += 1
 		for sound in [CombatSfx.cast_sound(spell), CombatSfx.impact_sound(spell)]:
-			if not ResourceLoader.exists(CombatSfx.DIR + sound + ".ogg"):
+			if CombatSfx.takes_of(sound).is_empty():
 				push_error("%s: no sound %s" % [path, sound]); fails += 1
 	if spells < 20:
 		push_error("only %d spells found" % spells); fails += 1
-	for sound in ["sword_swing", "sword_hit", "bow_release", "arrow_hit", "cast_fire", "impact_fire",
-			"cast_ice", "impact_ice", "chain_zap", "explosion"]:
-		if not ResourceLoader.exists(CombatSfx.DIR + sound + ".ogg"):
+	for sound in ["sword_swing", "sword_hit", "bow_release", "arrow_hit", "chain_zap", "explosion",
+			"monster_death", "player_hurt"]:
+		if CombatSfx.takes_of(sound).is_empty():
 			push_error("no sound %s" % sound); fails += 1
 	var heal := SpellData.new()
 	heal.heal_amount = 20.0
 	heal.cast_type = SpellData.CastType.TARGET
-	if CombatSfx.cast_sound(heal) != "heal_chime":
+	if CombatSfx.cast_sound(heal) != "heal":
 		push_error("heal: %s" % CombatSfx.cast_sound(heal)); fails += 1
 	var wave := SpellData.new()
 	wave.cast_type = SpellData.CastType.WAVE
 	wave.element = SpellData.Element.ICE
-	if CombatSfx.cast_sound(wave) != "wave_sweep" or CombatSfx.impact_sound(wave) != "impact_ice":
+	if CombatSfx.cast_sound(wave) != "wave_ice" or CombatSfx.impact_sound(wave) != "impact_ice":
 		push_error("wave: %s %s" % [CombatSfx.cast_sound(wave), CombatSfx.impact_sound(wave)]); fails += 1
 	# the same sound twice in a row: the second is skipped
 	var holder := Node2D.new()

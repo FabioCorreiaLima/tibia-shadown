@@ -176,7 +176,7 @@ describe("players, saves and stages", () => {
     expect(faked.statusCode).toBe(400);
     const quick = await app.inject({ method: "POST", url: `${base}/runs`, headers: auth(token), payload: { runId, cleared: true, kills: 9999 } });
     expect(quick.statusCode).toBe(201);
-    expect(quick.json().run).toMatchObject({ cleared: false, timeSeconds: 20, kills: 120, score: 200, goldGained: 0 });
+    expect(quick.json().run).toMatchObject({ cleared: false, timeSeconds: 20, kills: 240, score: 200, goldGained: 0 });
 
     // The same run can't be sent twice.
     const again = await app.inject({ method: "POST", url: `${base}/runs`, headers: auth(token), payload: { runId, cleared: true } });
@@ -185,7 +185,7 @@ describe("players, saves and stages", () => {
     runId = await start();
     now += 300_000;
     const full = await app.inject({ method: "POST", url: `${base}/runs`, headers: auth(token), payload: { runId, cleared: true, kills: 40 } });
-    expect(full.json()).toMatchObject({ runs: 2, clears: 1, bestTimeSeconds: 300, bestScore: 4000, totalKills: 160 });
+    expect(full.json()).toMatchObject({ runs: 2, clears: 1, bestTimeSeconds: 300, bestScore: 4000, totalKills: 280 });
 
     // Someone else's account can't finish this character's run.
     runId = await start();
