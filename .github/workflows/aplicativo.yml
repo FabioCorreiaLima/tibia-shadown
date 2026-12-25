@@ -96,6 +96,6 @@ jobs:
         env:
           TAG: ${{ steps.alvo.outputs.tag }}
         run: |
-          gh release create "$TAG" --target "$(git rev-parse HEAD)" --latest --title "Shadown para Android ($TAG)" \
+          gh release create "$TAG" --target "$(git rev-parse HEAD)" --latest --title "Sombraval para Android ($TAG)" \
             --notes "Baixe o Shadown.apk no celular e abra para instalar." \
             "$RUNNER_TEMP/app/Shadown.apk" "$RUNNER_TEMP/app/version.txt"

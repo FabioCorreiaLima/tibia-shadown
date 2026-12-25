@@ -6,7 +6,7 @@ extends Control
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const CHARACTER_SELECT_SCENE := "res://ui/scenes/CharacterSelectScreen.tscn"
 const HUB_SCENE := "res://world/town/hub_world.tscn"
-const LOGO: Texture2D = preload("res://ui/art/images/logo_tibia.png")
+const LOGO: Texture2D = preload("res://ui/art/images/logo.png")
 const CARD_WIDTH := 400.0
 ## The sign-up form has more to show, so its card is a little wider.
 const SIGN_UP_EXTRA_WIDTH := 40.0
@@ -232,9 +232,9 @@ func _fit_card(window: Vector2, two_columns: bool) -> void:
 
 
 func _fit_logo(window: Vector2) -> void:
-	var side := clampf(minf(window.x * 0.42, window.y * (0.16 if window.y < 600.0 else 0.22)), 88.0, 200.0)
+	var width := clampf(minf(window.x - 44.0, window.y * (0.48 if window.y < 600.0 else 0.6)), 200.0, 480.0)
 	if _mode == "signup":
 		# The sign-up card is tall, so the logo gets smaller to keep it clear
 		# of the title.
-		side *= 0.6
-	_logo.custom_minimum_size = Vector2(side * 1.15, side * 0.85)
+		width *= 0.6
+	_logo.custom_minimum_size = Vector2(width, width * LOGO.get_height() / LOGO.get_width())

@@ -63,7 +63,7 @@ A quinta estrela de um ataque é a suprema dele. Com 4 estrelas **e o suporte ce
 | Exura | Exori Hur → **Exori Gran Hur** | Exori San → **Exori Gran San** | Exori Vis → **Exori Gran Vis** | Exori Frigo → **Exori Gran Frigo** |
 | Auto Loot | Exori Ico → **Exori Gran Ico** | Exori Con → **Exori Gran Con** | Exori Flam → **Exori Gran Flam** | Exori Tera → **Exori Gran Tera** |
 | Utamo Tempo | Exori Mas → **Exori Gran Mas** | Exevo Mas San → **Exevo Gran Mas San** | Exevo Gran Mas Vis → **Exevo Ultra Mas Vis** | Exevo Gran Mas Frigo → **Exevo Ultra Mas Frigo** |
-| Utani Hur | Exori Min → **Exori Gran Min** | Exori Min (Paladin) → **Exori Gran Min** | Exori Mort → **Exori Gran Mort** | Exori Moe Ico → **Exori Gran Moe Ico** |
+| Utani Hur | Exori Min → **Exori Gran Min** | Exori Min → **Exori Gran Min** | Exori Mort → **Exori Gran Mort** | Exori Moe Ico → **Exori Gran Moe Ico** |
 | Utura | Utori Kor → **Utori Gran Kor** | Utori San → **Utori Gran San** | Utori Mort → **Utori Gran Mort** | Utori Pox → **Utori Gran Pox** |
 
 O companheiro também tem a sua, para todos: Utevo Res com 4 estrelas + Wealth Duplex → **Utevo Gran Res**.
@@ -75,6 +75,10 @@ O dano é o da lista de magias. A recarga e a área a lista não traz: aqui vale
 `tools/content/data/tibia_spells_support.json` guarda a lista; `tools/content/support_and_supremes_from_zip.py` escreve os `.tres` e as magias de cada vocação, e tem numa tabela cada número que a lista não diz. Mudou algo lá? Rode ele, depois `tools/content/build_support_and_supremes_migration.py` e o catálogo. A aparência de cada uma fica em `abilities/base/spell_looks.gd`.
 
 Só existem as magias das duas listas: as curas e os reforços antigos (Exura Ico, Utori Con, Exeta Res e outros) saíram do jogo. A arena de duelos usa a Exura e o Utamo Tempo.
+
+### Ícones das magias
+
+São os 64 da lista de magias. Para trocar algum, ponha as imagens novas numa pasta com os mesmos nomes de arquivo e rode `python3 tools/ui_art/import_spell_icons.py <pasta>`. Eles são de outro site e precisam ser trocados antes das lojas ([Publicar o jogo](PUBLICACAO.md#o-que-falta-para-as-lojas)).
 
 ## Corações
 
@@ -132,5 +136,7 @@ Cada passo leva 20 segundos para os monstros do começo da caçada, quando você
 | Teste | Confere |
 |---|---|
 | `tests/elements_test.gd` | Nenhuma vocação ganha muito mais com os elementos de uma fase ou chefe |
+| `tests/basic_attack_test.gd` | O golpe de cada vocação sai com o elemento do que ela segura |
+| `tests/stage_spells_test.gd` | Sempre três cartas, estrelas e supremas |
 | `tests/stage_balance_test.gd` | Força dos monstros de cada fase |
 | `tibia-back-end/tests/balance.test.ts` | Nos duelos, nenhuma vocação passa dos limites de vitórias |

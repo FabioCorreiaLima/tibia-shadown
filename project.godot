@@ -14,7 +14,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="Tibia Shadown"
+config/name="Sombraval"
 config/quit_on_go_back=false
 run/main_scene="res://ui/scenes/LoginScreen.tscn"
 config/use_custom_user_dir=true
@@ -22,7 +22,7 @@ config/custom_user_dir_name="DungeonSurvival"
 config/features=PackedStringArray("4.7", "Forward Plus")
 boot_splash/bg_color=Color(0, 0, 0, 1)
 boot_splash/stretch_mode=1
-boot_splash/image="res://ui/art/images/logo_tibia.png"
+boot_splash/image="res://ui/art/images/logo.png"
 boot_splash/use_filter=true
 config/icon="res://icon.png"
 config/windows_native_icon="res://icon.ico"

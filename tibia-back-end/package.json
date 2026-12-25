@@ -2,7 +2,7 @@
   "name": "tibia-back-end",
   "version": "0.1.0",
   "private": true,
-  "description": "API that connects Tibia Shadown to its PostgreSQL database.",
+  "description": "API that connects Sombraval to its PostgreSQL database.",
   "type": "module",
   "engines": {
     "node": ">=22"

@@ -20,15 +20,15 @@ as cenas, scripts, dados, sprites e animações do mesmo assunto.
 
 | Pasta | O que tem |
 |---|---|
-| `entities/player/` | Tudo do jogador: `base/` (PlayerBase, VocationData), `scenes/` (cena do jogo e controles), `stats/`, `vocations/` (um `.tres` por vocação), `classes/` (tela de seleção), `animations/` (SpriteFrames por vocação) e `sprites/`. |
+| `entities/player/` | Tudo do jogador: `base/` (PlayerBase, VocationData), `scenes/` (cena do jogo e controles), `vocations/` (um `.tres` por vocação), `classes/` (tela de seleção), `animations/` (SpriteFrames por vocação) e `sprites/`. |
 | `entities/enemies/` | Monstros comuns: `base/` (EnemyBase, StageEnemy), `scenes/` (um script por jeito de monstro e os projéteis), `components/` (perfil de ataque e tamanho), `data/enemy_roster.json` (a lista de monstros), `animations/` e `sprites/`. |
 | `entities/bosses/` | Chefões: `base/` (BossBase, BossData, BossPhaseData), `data/` (um `BossData` por chefão), `data/phases/` (fases), `animations/`, `sprites/`, `portraits/` e `boss_registry.gd`. |
 | `entities/npcs/` | Moradores da cidade: `animations/` (SpriteFrames e folhas) e `portraits/` (rosto do diálogo). Quem são e onde ficam está em `world/town/data/hub_layout.json`. |
 | `items/` | `item_database.gd` (os itens), `item_icons.gd` (as figuras, paradas ou animadas), `item_quality.gd` (raridade de cada peça), `gear_stats.gd` (o que o equipamento vestido dá), `data/items.json` e as figuras separadas em `weapons/`, `equipment/` e `consumables/`; `pickups/` tem o frasco de experiência. |
 | `abilities/` | `base/` (`SpellData`; `StageSpellBook`, as magias da caçada; `SpellGrowth`, o que cada estrela dá; `SpellText`, os textos; `SpellBoons`, o que os suportes sempre ativos dão; `SpellCompanion`, o companheiro invocado; `SpellEffect`, a magia lançada; `SpellLooks` e `SpellVisuals`, a aparência), `spells/` (magias das vocações, `shared/` com as de todas, `enemies/` e `bosses/`), `scenes/` (efeitos em cena), `talents/`, `upgrades/`, `icons/` e `projectiles/`. |
-| `world/` | `town/` (cidade online, mapa e dados), `arena/` (cena principal de caçada), `duel_arena/` (luta ao vivo entre dois jogadores), `raid_arena/` (o chefe da invasão), `stages/` (uma cena por fase, `stage_registry.gd` e `profiles/`), `objects/` (lojas, portas, baú) e `tiles/`. |
+| `world/` | `town/` (cidade online, mapa e dados), `arena/` (cena principal de caçada), `duel_arena/` (luta ao vivo entre dois jogadores), `raid_arena/` (o chefe da invasão), `stages/` (uma cena por fase, `stage_registry.gd` e `profiles/`), `prefabs/` (casas, árvores e objetos) e `tiles/`. |
 | `ui/` | `scenes/` e `scripts/` das telas, `art/` (molduras, botões, fontes e imagens) e `theme/`. |
-| `effects/` | `sprites/`, `scenes/` e `shaders/` de efeitos visuais. |
+| `effects/` | `sprites/`, `corpse/` (a morte dos monstros) e os scripts que tocam as folhas de efeito. |
 | `audio/` | Músicas e sons. |
 | `core/` | `entity_base.gd`, `components/` (vida, dano, hit flash e os componentes de uma pasta cada: stats, mana, barra de vida, entrada, movimento, animação e ataque), `camera/` e utilidades. |
 | `managers/` | Gerentes da partida: inimigos, tempo, experiência e upgrades. |
@@ -124,10 +124,7 @@ fim da animação de ataque chama `AttackComponent.finish_attack()`. O jogador
 remoto (fase 7) e a IA dos monstros (fase 4) vão trocar o `InputComponent` por
 outro emissor dos mesmos sinais.
 
-Como a velocidade agora sai do `StatsComponent`, as magias de velocidade (por
-exemplo Utito Tempo, +15%) passam a valer no movimento do jogador; antes ele lia
-a velocidade de um `VelocityComponent` e ignorava esse bônus. Talentos,
-equipamento e magias mexem só no `StatsComponent`. O
+A velocidade sai do `StatsComponent`: talentos, equipamento e magias (Utani Hur) mexem só nele. O
 `VelocityComponent` continua existindo, mas só para os monstros.
 
 O dano por contato dos monstros continua no `Player` (1 de dano a cada 0,5 s, e
@@ -143,8 +140,9 @@ lógica do efeito.
 
 `SpellData` contém palavra mágica, nome de exibição, custo, cooldown, dano,
 cura, tipo de conjuração, elemento, cena do efeito, duração, área, velocidade
-de projétil e modificadores temporários. Os tipos atuais são alvo, área, onda,
-projétil, buff e stance; os elementos são físico, fogo, energia, gelo, terra,
+de projétil e modificadores temporários. Os tipos (`CastType`) são alvo, área, onda,
+projétil, buff, stance, corrente, granada, campo (`FIELD`), sempre ativa (`PASSIVE`) e
+companheiro (`SUMMON`); os elementos são físico, fogo, energia, gelo, terra,
 sagrado e morte.
 
 O caster valida Resource, cooldown e mana, resolve um alvo quando necessário,
@@ -223,7 +221,10 @@ A fase começa sem nenhuma magia: o personagem só tem o ataque da arma
 (`abilities/scenes/bow_ability_controller/`), sozinho no inimigo mais perto. O
 cavaleiro golpeia de perto, o paladino solta uma flecha, o feiticeiro e o druida
 um tiro da varinha ou do cajado. As magias entram só quando o jogador escolhe
-uma carta. A primeira magia da lista (`exori hur`, `exori san`, `exori vis`,
+uma carta, e são sempre três cartas (`UpgradeManager.pick_upgrades()`): a suprema
+pronta, depois estrelas e magias novas, e por fim `extra_offers()`, que completa
+com magias além dos espaços. O golpe usa o elemento da arma ou da flecha
+(`GearStats.weapon_element()`). A primeira magia da lista (`exori hur`, `exori san`, `exori vis`,
 `exori frigo`) é um tiro em linha reta a cada 2 s.
 
 As magias de ataque vêm da lista `tools/content/data/tibia_spells.json` (Tibia
@@ -241,8 +242,9 @@ início, para o inimigo mais perto) e `grenade` (marca o chão e explode 3 s
 depois). Dano = média da faixa da lista x 4.
 
 As estrelas de power-up da lista são as melhorias de cada magia na fase: a
-estrela 1 é aprender a magia, e cada escolha seguinte dá a próxima estrela, até
-a 5. O texto das estrelas fica em `SpellData.power_ups` e o efeito das estrelas
+estrela 1 é aprender a magia, e cada escolha seguinte dá a próxima, até a 5. Numa
+magia que tem suprema (`evolves_from`, na suprema), a quinta estrela é ela
+(`StageSpellBook.last_star()`). O texto das estrelas fica em `SpellData.power_ups` e o efeito das estrelas
 2 a 5 em `SpellData.star_effects` (`damage`, `cooldown`, `projectiles`, `speed`,
 `chain_hits`), somados sobre o valor base. O `spells_from_zip.py` lê esses
 textos e para se encontrar uma frase que não conhece. Os suportes, os campos e as
@@ -408,36 +410,10 @@ Botões, textos, painéis, abas e busca saem de `ui/scripts/pixel_ui.gd`, e os �
 | `BansWindow` | Banimentos por conta e por IP, na cidade, só para GM: `windows.bans.open_bans()`. |
 | `ConfirmDialog` | Pergunta antes do que não tem volta (largar item, sair da guilda). |
 
-### Balanceamento de magias
+### Níveis das magias
 
-O `SpellData` (`abilities/base/spell_data.gd`) recebeu dois novos campos:
-
-- `level_required` (int, padrão 1): nível mínimo da classe para desbloquear a magia.
-- `unlocked_by_default` (bool, padrão true): se a magia está disponível desde o início.
-
-**Todas as 4 vocações agora possuem magias de cura**, cada uma com valores diferentes:
-
-| Magia | Vocação | Cura | Mana | Cooldown | Nível req. | Observação |
-|-------|---------|------|------|----------|------------|------------|
-| Exura Ico | Knight | 35 | 20 | 5.0 | 1 | Cura básica |
-| Exura Med Ico | Knight | 70 | 70 | 10.0 | 5 | Cura média |
-| Exura San | Paladin | 45 | 25 | 5.0 | 1 | Cura básica |
-| Exura Gran San | Paladin | 85 | 60 | 10.0 | 8 | Cura forte |
-| Exura Sio | Druid | 55 | 35 | 4.0 | 1 | Cura básica |
-| Utura Sio | Druid | 30 | 25 | 12.0 | 1 | Cura leve |
-| Exura Gran Mas Res | Druid | 45 | 100 | 12.0 | 8 | Cura de grupo |
-| Exura Vita | Sorcerer | 60 | 40 | 6.0 | 1 | Cura do Sorcerer (NOVA) |
-
-Outros ajustes de valores aplicados:
-
-| Magia | Vocação | Dano | Mana | Cooldown | Nível req. | Observação |
-|-------|---------|------|------|----------|------------|------------|
-| Exori Gran | Knight | 58 | 55 | 4.0 | 8 | Dano/mana melhorado |
-| Exevo Max Mort | Sorcerer | 95 | 90 | 7.0 | 8 | Dano aumentado, mana reduzida |
-| Exeta Res | Knight | taunt | 50 | 8.0 | 8 | Área 160, provocação |
-| Utito Tempo | Knight | buff | 60 | 20.0 | 8 | Dano +35%, vel +15% |
-
-Outras magias mantêm `level_required = 1` e `unlocked_by_default = true`.
+`SpellData.level_required` é o nível em que a magia passa a aparecer nas escolhas da fase: 1 ou 8. Os números de
+cada magia ficam em `docs/catalogo/magias.md`, e as regras das escolhas, em `docs/COMBATE.md`.
 
 ### Persistência de progressão
 
@@ -450,16 +426,14 @@ Isso evita que o jogador perca a evolução ao reiniciar o jogo.
 
 ### Tela de Talentos / Habilidades
 
-Nova cena `ui/scenes/talent_screen.tscn` (CanvasLayer, camada 2):
+`ui/scenes/talent_screen.tscn` (CanvasLayer, camada 2):
 
 - **Árvore de talentos** dividida em 4 categorias: Combate, Magia, Sobrevivência, Utilidade.
 - **Pontos de talento**: 1 ponto a cada 2 níveis (a partir do nível 3).
 - Cada talento pode conceder bônus de atributo (vida, mana, defesa, velocidade, dano, etc.) ou desbloquear magias.
 - O progresso é salvo por classe via `SaveManager.set_class_stat` / `get_class_stat`.
-- Acessível pelo atalho **"Talentos"** no hub principal.
+- Abre em Menu > Talentos, na cidade.
 - O cartão do talento e a lista de magias ficam em `ui/scripts/talents/`.
-
-Acessado pelo atalho **"Talentos"** no hub principal.
 
 ### Chat Global e de Guilda
 
@@ -469,7 +443,7 @@ A janela de chat é `world/town/chat_window/`, aberta pelo botão **Chat** da ci
 
 ### HUD unificado do jogo
 
-Nova cena `ui/scenes/game_hud.tscn` (CanvasLayer) que reúne em uma única interface o jogo em tempo real:
+`ui/scenes/game_hud.tscn` (CanvasLayer) reúne em uma única interface o jogo em tempo real:
 
 - `ui/scripts/game_hud/hud_player_panel.gd`: retrato, vida, ataque, defesa, velocidade e magias da fase.
 - `ui/scripts/game_hud/hud_stage_panel.gd`: relógio (vira "Chefe" na vez do chefão), ouro, abates e gemas.
