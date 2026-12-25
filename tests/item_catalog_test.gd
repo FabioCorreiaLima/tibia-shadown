@@ -35,6 +35,9 @@ func _run() -> void:
 	var torch := ItemDatabase.icon("tocha_acesa") as AnimatedTexture
 	_check(torch != null and torch.frames > 1 and torch.get_width() == 64, "the flame of the torch moves")
 	_check(torch == ItemDatabase.icon("tocha_acesa"), "every place shares the same moving icon")
+	for id: String in JSON.parse_string(FileAccess.get_file_as_string("res://items/data/moving_icons.json")):
+		var moving := ItemDatabase.icon(id) as AnimatedTexture
+		_check(moving != null and moving.frames > 1 and moving.get_width() == 64, "%s has its moving pictures" % id)
 	_check(not ItemDatabase.icon("faca") is AnimatedTexture, "the other icons stay still")
 
 	var sources: GDScript = load("res://items/item_sources.gd")

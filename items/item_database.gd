@@ -5,8 +5,8 @@ extends RefCounted
 
 ## Item pictures live in one folder per kind: weapons, equipment, consumables.
 const ICON_DIRS := ["res://items/weapons/", "res://items/equipment/", "res://items/consumables/", "res://items/materials/"]
-## How long each picture of a moving icon stays.
-const FRAME_SECONDS := 0.12
+## The items whose icon moves and the time of its pictures (tools/items/animate_icons.py).
+const ICON_TIMES_PATH := "res://items/data/moving_icons.json"
 
 ## Equipment slots in the order the paperdoll shows them.
 const SLOTS := ["amulet", "head", "backpack", "weapon", "body", "shield", "ring", "legs", "ammo", "boots", "trinket"]
@@ -102,7 +102,9 @@ static var _order: Array[String] = []
 static var _merchants: Dictionary = {}
 ## Version of the content in use; 0 means the file that ships with the game.
 static var _version := 0
-## Item -> its moving picture, one for every place that shows it.
+## Comes with the game, like the icons: the content of the server doesn't change it.
+static var _icon_times: Dictionary = {}
+## Item -> its moving picture, made the first time it is shown.
 static var _moving_icons: Dictionary = {}
 
 
@@ -143,19 +145,20 @@ static func _ensure_loaded() -> void:
 	if not _items.is_empty():
 		return
 	_version = 0
-	var file := FileAccess.open(DATA_PATH, FileAccess.READ)
-	if file == null:
-		push_error("ItemDatabase: cannot open %s" % DATA_PATH)
-		return
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	if not parsed is Dictionary:
-		push_error("ItemDatabase: bad JSON in %s" % DATA_PATH)
-		return
+	var parsed := _read_json(DATA_PATH)
 	_items = parsed.get("items", {})
 	_merchants = parsed.get("merchants", {})
 	_order.clear()
 	for key in _items.keys():
 		_order.append(str(key))
+
+
+static func _read_json(path: String) -> Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not parsed is Dictionary:
+		push_error("ItemDatabase: cannot read %s" % path)
+		return {}
+	return parsed
 
 
 static func all_ids() -> Array[String]:
@@ -197,30 +200,35 @@ static func sellers(item_id: String) -> Array[String]:
 	return names
 
 
-## The picture of the item. One that moves (a torch) has its frames side by side
-## in <id>_frames.png, next to the still picture.
+## The picture of the item; the same moving one for every place that shows it.
 static func icon(item_id: String) -> Texture2D:
+	if _icon_times.is_empty():
+		_icon_times = _read_json(ICON_TIMES_PATH)
 	if _moving_icons.has(item_id):
 		return _moving_icons[item_id]
+	if _icon_times.has(item_id):
+		_moving_icons[item_id] = _moving_icon(_icon_file(item_id + "_frames"), _icon_times[item_id])
+		return _moving_icons[item_id]
+	return _icon_file(item_id)
+
+
+static func _icon_file(file: String) -> Texture2D:
 	for dir in ICON_DIRS:
-		var frames: String = dir + item_id + "_frames.png"
-		if ResourceLoader.exists(frames):
-			_moving_icons[item_id] = _moving_icon(load(frames) as Texture2D)
-			return _moving_icons[item_id]
-		var path: String = dir + item_id + ".png"
+		var path: String = dir + file + ".png"
 		if ResourceLoader.exists(path):
 			return load(path) as Texture2D
 	return null
 
 
-static func _moving_icon(strip: Texture2D) -> AnimatedTexture:
+## `strip` has the pictures side by side; the first one stays `rest` seconds more.
+static func _moving_icon(strip: Texture2D, times: Dictionary) -> AnimatedTexture:
 	var image := strip.get_image()
 	var side := image.get_height()
 	var moving := AnimatedTexture.new()
 	moving.frames = image.get_width() / side
 	for frame in moving.frames:
 		moving.set_frame_texture(frame, ImageTexture.create_from_image(image.get_region(Rect2i(frame * side, 0, side, side))))
-		moving.set_frame_duration(frame, FRAME_SECONDS)
+		moving.set_frame_duration(frame, float(times["frame"]) + (float(times["rest"]) if frame == 0 else 0.0))
 	return moving
 
 
