@@ -258,6 +258,8 @@ func _run() -> void:
 		if c.has_signal("upgrade_selected"):
 			c.queue_free()
 	paused = false
+	# No more choices: one opening on its own would pause the seconds measured below.
+	um.charges_used = um.MAX_CHARGES
 	await process_frame
 	await process_frame
 	await _check_field(current_scene.get_node("%Player"))
