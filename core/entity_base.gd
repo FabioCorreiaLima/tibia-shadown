@@ -149,12 +149,14 @@ func take_damage(amount: float, element: int = -1) -> float:
 	return apply_damage(maxf(result.final_damage, amount * (1.0 - max_blocked_share)), element)
 
 
-## Removes damage that was already calculated (defense and resistances done).
+## Removes damage that was already calculated (defense and resistances done),
+## less the share its protection keeps away.
 ## Delegates to HealthComponent when present, otherwise uses local storage.
 ## Returns the life it took.
 func apply_damage(amount: float, element: int = -1) -> float:
 	if _is_dead or amount <= 0.0:
 		return 0.0
+	amount *= 1.0 - stats.protection
 	if _health_node != null:
 		# The HealthComponent reports the change, handles death and the hit effect.
 		return _health_node.damage(amount, element)

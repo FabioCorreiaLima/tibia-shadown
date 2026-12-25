@@ -2,7 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { publicFor } from "../../shared/http/cache.js";
 import { z } from "zod";
 import { keyInAddress, ownCharacter, requireAuth } from "../../shared/http/auth.js";
-import { dangerLevel, killCount } from "../../shared/http/fields.js";
+import { dangerLevel, fortuneSteps, killCount } from "../../shared/http/fields.js";
 import type { StageAccess } from "./stage-access.js";
 import type { StageCatalog } from "./stage-catalog.js";
 import type { StageService } from "./stage.service.js";
@@ -13,6 +13,7 @@ const runBody = z.strictObject({
   runId: z.string().uuid(),
   cleared: z.boolean(),
   kills: killCount.default(0),
+  fortune: fortuneSteps.default(0),
 });
 
 const startBody = z.strictObject({ danger: dangerLevel });
@@ -39,9 +40,9 @@ export async function stageRoutes(app: FastifyInstance, opts: { stages: StageSer
   });
 
   app.post("/players/:id/stages/:stageId/runs", { preHandler: requireAuth }, async (request, reply) => {
-    const body = runBody.parse(request.body);
+    const { runId, ...claim } = runBody.parse(request.body);
     const { result, progress, ...earned } = await opts.stages.finishRun(
-      ...ownCharacter(request), keyInAddress(request, "stageId"), body.runId, body.cleared, body.kills);
+      ...ownCharacter(request), keyInAddress(request, "stageId"), runId, claim);
     return reply.status(201).send({ ...progress, run: result, ...earned });
   });
 

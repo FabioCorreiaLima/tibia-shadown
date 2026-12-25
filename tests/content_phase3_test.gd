@@ -6,6 +6,8 @@ extends SceneTree
 ## data/talents/talent_tree.json. Also checks that ContentService keeps them.
 ## Run: godot --headless --path . --audio-driver Dummy --script res://tests/content_phase3_test.gd
 
+## The spells every vocation has.
+const SHARED := "res://abilities/spells/shared/"
 const FIXTURE := "res://tests/fixtures/phase3_content.json"
 const SPELL_FIELDS: Array[String] = [
 	"display_name", "mana_cost", "cooldown", "damage", "heal_amount", "level_required",
@@ -40,7 +42,7 @@ func _run() -> void:
 	var vocations: Dictionary = content.get("vocations", {})
 	var spells: Dictionary = content.get("spells", {})
 	_check(vocations.size() == 4, "4 vocations in the content")
-	_check(spells.size() == 51, "51 spells in the content")
+	_check(spells.size() == 66, "66 spells in the content")
 	_vocations_match(vocations, spells)
 	_spells_match(spells)
 	_talents_match(content.get("talents", {}))
@@ -62,15 +64,19 @@ func _vocations_match(vocations: Dictionary, spells: Dictionary) -> void:
 		var listed: Array = wanted["spells"]
 		_check(listed.size() == data.spells.size(), "%s: same number of spells" % key)
 		for index in mini(listed.size(), data.spells.size()):
-			var stem := data.spells[index].resource_path.get_file().get_basename()
+			var path := data.spells[index].resource_path
+			var shared := path.begins_with(SHARED)
+			var stem := ("shared_" if shared else "") + path.get_file().get_basename()
 			_check(stem == str(listed[index]), "%s: spell %d is %s" % [key, index, stem])
-			_check(spells.has(str(listed[index])) and str(spells[str(listed[index])]["vocation"]) == key, "%s: %s belongs to it" % [key, listed[index]])
+			_check(spells.has(str(listed[index])) and str(spells[str(listed[index])]["vocation"]) == ("all" if shared else key), "%s: %s belongs to it" % [key, listed[index]])
 
 
 func _spells_match(spells: Dictionary) -> void:
 	for key: String in spells:
 		var wanted: Dictionary = spells[key]
-		var path := "res://abilities/spells/%s/%s.tres" % [wanted["vocation"], key]
+		var path := SHARED + key.trim_prefix("shared_") + ".tres"
+		if wanted["vocation"] != "all":
+			path = "res://abilities/spells/%s/%s.tres" % [wanted["vocation"], key]
 		var data := load(path) as SpellData
 		_check(data != null, "%s: the spell file loads" % key)
 		if data == null:
@@ -128,7 +134,7 @@ func _service_keeps_content(content: Dictionary) -> void:
 		"talents": content["talents"],
 	}
 	_check(service.apply(applied), "content with the new sections is applied")
-	_check(service.vocations.size() == 4 and service.spells.size() == 51, "the service keeps vocations and spells")
+	_check(service.vocations.size() == 4 and service.spells.size() == 66, "the service keeps vocations and spells")
 	_check(service.talents.get("nodes", []).size() == 17, "the service keeps the talents")
 	_check(service.apply({"version": 12, "items": applied["items"], "merchants": {}}), "older content without the new sections still applies")
 	_check(service.vocations.is_empty() and service.spells.is_empty() and service.talents.is_empty(), "missing sections leave the service empty")

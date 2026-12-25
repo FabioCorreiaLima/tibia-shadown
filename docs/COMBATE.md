@@ -25,37 +25,56 @@ Cada elemento tem o seu material (fogo crepita, gelo racha, terra desaba) e cada
 
 ## Magias na fase
 
-Toda fase começa só com o golpe da arma. A barra azul enche com o que os monstros soltam; cheia, abre a escolha e sobe o nível da partida.
+Toda fase começa só com o golpe da arma. A barra azul enche com o que os monstros soltam; cheia, abre a escolha e sobe o nível da partida. São sempre três cartas, e todas são magias. Quando as aprendidas não completam as três, entram magias novas, mesmo com os espaços cheios ou antes do nível delas.
 
 - **Ataque:** 4 espaços (5 com o talento Grimório Ampliado).
-- **Suporte:** 2 espaços, iguais para todas as vocações. Só aparece depois da primeira magia de ataque.
+- **Suporte:** 4 espaços. As dez magias são as mesmas para todas as vocações. Só aparece depois da primeira magia de ataque.
 
-| Suporte | No começo | Com 5 estrelas |
+| Suporte | Com 1 estrela | Com todas as estrelas |
 |---|---|---|
-| Exura Ico, San, Vita, Sio | 4 a 6% da vida a cada 4 a 6 s | 50% mais cura, 1 s a menos de recarga |
-| Exura Med Ico, Gran San, Gran Mas Res, Utura Sio | 10 a 12% da vida a cada 10 a 12 s | 50% mais cura, 2 s a menos de recarga |
-| Utito, Utamo, Utori | Dano, defesa ou velocidade por 7 a 10 s | 40% mais forte, 1 s a mais e 2 s a menos de recarga |
+| Exura | Cura 6% da vida a cada 6 s, com a vida abaixo de 70% | 9,6% a cada 3 s |
+| Utito Tempo | +20% de dano | +100% |
+| Utamo Tempo | 20% menos dano recebido | 67% menos |
+| Utani Hur | +2% de velocidade | +10% |
+| Utura | +50% da recuperação natural | +100% |
+| XP Boost | +8% de experiência na barra da partida | +30% |
+| Auto Loot | Recolhe de 50% mais longe | De mais de 11 vezes mais longe |
+| Wealth Duplex | 2% de chance de cada item cair em dobro | 10% |
+| Utevo Res | Um companheiro que fere em 30 a cada 1,5 s | 30% mais dano, 10% mais rápido |
 
-Toda cura vale 1% da vida por segundo de recarga, para nenhuma vocação se curar mais que as outras. Ela sai sozinha com a vida abaixo de 70%; o reforço, com um inimigo perto. Os números estão em `abilities/spells/<vocação>/` e as contas em `abilities/base/spell_growth.gd`.
+Fora a Exura e o companheiro, todas ficam **sempre ativas**: valem assim que são escolhidas. As contas:
+
+- **Utamo Tempo:** cada estrela tira 20% do que ainda sobra. Cinco vezes 20% do total seria não levar dano nenhum.
+- **Utura:** a recuperação natural é 1% da vida por segundo (`abilities/base/spell_boons.gd`).
+- **Wealth Duplex:** o jogo diz quantas estrelas foram aprendidas, o servidor sorteia e nunca passa de 10% (`LOOT_RULES.fortune`). Não vale na caça offline.
 
 ### Campos físicos
 
-Cada vocação tem um: **Lâminas em Volta**, **Círculo de Flechas**, **Espinhos do Chão** e **Punhos de Força**. Ele anda com você e fere quem está perto uma vez por segundo. Ocupa um espaço de ataque e vale o mesmo nas quatro: 14 de dano numa área de 72 no começo; com 5 estrelas, 40% mais dano e 30% mais área.
+Cada vocação tem um: **Utori Kor**, **Utori San**, **Utori Pox** e **Utori Mort**. Ele anda com você e fere quem está perto uma vez por segundo. Ocupa um espaço de ataque e vale o mesmo nas quatro: 14 de dano numa área de 72 no começo; com 4 estrelas, 20% mais dano e 20% mais área.
 
 ### Supremas
 
-Com uma magia de ataque em 5 estrelas e qualquer magia de suporte aprendida, a suprema dela vem sempre na primeira carta da escolha, de moldura dourada. Ela toma o lugar daquele ataque, sem gastar outro espaço, e não tem estrelas. São duas por vocação, com a mesma força nas quatro:
+A quinta estrela de um ataque é a suprema dele. Com 4 estrelas **e o suporte certo** aprendido, ela vem sempre na primeira carta da escolha, de moldura dourada, e toma o lugar do ataque sem gastar outro espaço. Os outros suportes vão até a quinta estrela da lista.
 
-| Vocação | 180 de dano a cada 2 s, área 140 | 320 de dano a cada 4 s, área 160 |
-|---|---|---|
-| Cavaleiro | Exori → Furacão de Aço (físico) | Exori Mas → Terra Partida (terra) |
-| Paladino | Exori Mas San → Juízo de Luz (luz) | Exori Con → Chuva de Flechas (físico) |
-| Druida | Exevo Frigo Hur → Era do Gelo (gelo) | Exevo Ulus Tera → Fúria da Mata (físico) |
-| Feiticeiro | Exevo Vis Lux → Tempestade Sombria (energia) | Exori Mort → Colheita de Almas (físico) |
+| Suporte que pede | Cavaleiro | Paladino | Feiticeiro | Druida |
+|---|---|---|---|---|
+| Utito Tempo | Exori → **Exori Gran** | Exori Mas San → **Exori Gran Mas San** | Exevo Vis Lux → **Exevo Gran Vis Lux** | Exevo Frigo Hur → **Exevo Gran Frigo Hur** |
+| XP Boost | Exori Amp Kor → **Exori Gran Amp Kor** | Exevo Tempo Mas San → **Exevo Tempo Gran Mas San** | Exevo Gran Mas Flam → **Exevo Ultra Mas Flam** | Exevo Ulus Tera → **Exevo Gran Ulus Tera** |
+| Exura | Exori Hur → **Exori Gran Hur** | Exori San → **Exori Gran San** | Exori Vis → **Exori Gran Vis** | Exori Frigo → **Exori Gran Frigo** |
+| Auto Loot | Exori Ico → **Exori Gran Ico** | Exori Con → **Exori Gran Con** | Exori Flam → **Exori Gran Flam** | Exori Tera → **Exori Gran Tera** |
+| Utamo Tempo | Exori Mas → **Exori Gran Mas** | Exevo Mas San → **Exevo Gran Mas San** | Exevo Gran Mas Vis → **Exevo Ultra Mas Vis** | Exevo Gran Mas Frigo → **Exevo Ultra Mas Frigo** |
+| Utani Hur | Exori Min → **Exori Gran Min** | Exori Min (Paladin) → **Exori Gran Min** | Exori Mort → **Exori Gran Mort** | Exori Moe Ico → **Exori Gran Moe Ico** |
+| Utura | Utori Kor → **Utori Gran Kor** | Utori San → **Utori Gran San** | Utori Mort → **Utori Gran Mort** | Utori Pox → **Utori Gran Pox** |
 
-Cada vocação tem uma suprema física e uma de elemento: assim a resistência dos monstros pesa igual para todas (`tests/elements_test.gd` confere).
+O companheiro também tem a sua, para todos: Utevo Res com 4 estrelas + Wealth Duplex → **Utevo Gran Res**.
 
-Para criar outra: um `.tres` como os das magias, com `evolves_from` apontando para o ataque, mais a linha dela em `abilities/base/spell_looks.gd`.
+O dano é o da lista de magias. A recarga e a área a lista não traz: aqui valem perto de 100 de dano por segundo num grupo ou 200 num inimigo só, para nenhuma ser a única que presta.
+
+### De onde vêm os números
+
+`tools/content/data/tibia_spells_support.json` guarda a lista; `tools/content/support_and_supremes_from_zip.py` escreve os `.tres` e as magias de cada vocação, e tem numa tabela cada número que a lista não diz. Mudou algo lá? Rode ele, depois `tools/content/build_support_and_supremes_migration.py` e o catálogo. A aparência de cada uma fica em `abilities/base/spell_looks.gd`.
+
+Só existem as magias das duas listas: as curas e os reforços antigos (Exura Ico, Utori Con, Exeta Res e outros) saíram do jogo. A arena de duelos usa a Exura e o Utamo Tempo.
 
 ## Corações
 
@@ -66,7 +85,7 @@ Você entra na fase com 2 corações. Ao cair, perde um e volta na hora com a vi
 Físico, fogo, energia, gelo, terra, luz e morte.
 
 - **Magias:** cada uma tem o seu.
-- **Golpe básico:** usa o elemento da arma. No arco e na besta, o da flecha ou do virote.
+- **Golpe básico:** usa o elemento da arma, nas quatro vocações; a cor do golpe mostra qual é. Arma sem elemento bate com físico. No arco e na besta, o da flecha ou do virote.
 - **Monstros:** 15% menos dano do elemento que resistem, 15% mais do que temem.
 - **Chefes:** 30% menos do que resistem, 15% mais do que temem.
 - **Seus equipamentos:** a proteção das peças soma por elemento, até 30%. Algumas peças aumentam o dano de outro elemento.

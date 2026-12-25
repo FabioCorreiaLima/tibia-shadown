@@ -195,7 +195,7 @@ export class GameWorld {
         case "chat": return this.chat.say(s, message.text, message.channel);
         case "enter_stage": return await this.inOrder(s, () => this.stages.enter(s, message.stageId, message.danger));
         case "leave_stage": return await this.inOrder(s, () => this.stages.leave(s));
-        case "stage_result": return await this.inOrder(s, () => this.stages.result(s, message.cleared, message.kills));
+        case "stage_result": return await this.inOrder(s, () => this.stages.result(s, message));
         case "revive": return await this.inOrder(s, () => this.stages.revive(s));
         case "raid_hit": return s.away ? undefined : await this.raid.hit(s, message.id);
         case "raid_arena_enter": return await this.inOrder(s, () => this.raid.enterArena(s));

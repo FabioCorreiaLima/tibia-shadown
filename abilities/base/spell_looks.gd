@@ -19,7 +19,8 @@ extends RefCounted
 ##   pattern:    how an area's "piece" moves (see SpellPatterns); instead of ring
 ##   base:       a sheet as big as the area, on the ground, below everyone and the pattern
 ##   orbit:      looping sheet that turns around the caster while a field lasts
-##               (SpellOrbit); "outward" points it away from the caster
+##               (SpellOrbit); "outward" points it away from the caster and
+##               "pieces" says how many
 ##   under:      a "blast" lies on the ground, under whoever is there
 ##   ring:       small sheet repeated around the caster at the spell's radius
 ##   turn:       ring pieces face along the circle (sword swings)
@@ -46,14 +47,20 @@ const LOOKS := {
 	"exori ico": {"cls": "knight", "projectile": "fx/steel_charged", "size": 1.5, "tail": true, "hit": "cross_cut"},
 	"exori mas": {"cls": "knight", "pattern": "blast", "piece": "ground_break", "under": true, "mark": "stun"},
 	"exori min": {"cls": "knight", "pattern": "blast", "piece": "blade_storm"},
-	"exeta res": {"cls": "knight", "pattern": "blast", "piece": "war_cry", "under": true},
-	"laminas em volta": {"cls": "knight", "orbit": "flying_sword"},
-	"furacao de aco": {"cls": "knight", "pattern": "whirl", "piece": "flying_sword", "base": "blade_storm"},
-	"terra partida": {"cls": "knight", "pattern": "rain", "piece": "ground_break", "size": 0.6, "base": "ground_break", "ground": "rock", "mark": "stun"},
-	"exura ico": {"cls": "knight", "status": "heal", "plus": "heal_plus"},
-	"exura med ico": {"cls": "knight", "status": "heal", "plus": "heal_plus"},
+	"utori kor": {"cls": "knight", "orbit": "flying_sword"},
+	"exori gran": {"cls": "knight", "pattern": "whirl", "piece": "flying_sword", "base": "blade_storm"},
+	"exori gran mas": {"cls": "knight", "pattern": "rain", "piece": "ground_break", "size": 0.6, "base": "ground_break", "ground": "rock", "mark": "stun"},
+	"exori gran hur": {"cls": "knight", "projectile": "flying_sword", "size": 1.5, "tail": true, "hit": "fx/steel_blast"},
+	"exori gran amp kor": {"cls": "knight", "strike": "spin_slash", "link": "fx/chain_arc", "hit": "fx/thunder_burst"},
+	"exori gran ico": {"cls": "knight", "pattern": "rays", "piece": "cross_cut", "size": 1.3, "base": "ground_break"},
+	"exori gran min": {"cls": "knight", "pattern": "whirl", "piece": "spin_slash", "size": 0.6, "base": "blade_storm"},
+	"utori gran kor": {"cls": "knight", "orbit": "flying_sword", "size": 1.4, "pieces": 9, "ground": "rock"},
+	# Every vocation: the support. What shows when one that is always on gets stronger.
+	"exura": {"cls": "knight", "status": "heal", "plus": "heal_plus"},
 	"utamo tempo": {"cls": "knight", "shield": "holy"},
 	"utito tempo": {"cls": "knight", "status": "strength_up"},
+	"utani hur": {"cls": "knight", "status": "haste"},
+	"utura": {"cls": "knight", "status": "heal", "plus": "heal_plus"},
 	# Paladin: the archer, holy light.
 	"exori san": {"cls": "paladin", "projectile": "guiding_star", "hit": "fx/holy_hit"},
 	"exevo mas san": {"cls": "paladin", "pattern": "rain", "piece": "holy_beam"},
@@ -61,13 +68,14 @@ const LOOKS := {
 	"exori con": {"cls": "paladin", "projectile": "heavy_arrow", "hit": "arrow_break"},
 	"exori mas san": {"cls": "paladin", "pattern": "blast", "piece": "holy_blast"},
 	"exori min paladin": {"cls": "paladin", "pattern": "blast", "piece": "arrow_rain"},
-	"circulo de flechas": {"cls": "paladin", "orbit": "heavy_arrow"},
-	"chuva de flechas": {"cls": "paladin", "pattern": "rain", "piece": "arrow_rain", "size": 0.8},
-	"juizo de luz": {"cls": "paladin", "pattern": "rain", "piece": "holy_beam", "size": 1.5, "base": "holy_blast"},
-	"exura san": {"cls": "paladin", "status": "heal", "plus": "heal_plus"},
-	"exura gran san": {"cls": "paladin", "status": "heal", "plus": "heal_plus"},
-	"utori con": {"cls": "paladin", "status": "strength_up"},
-	"utori hur": {"cls": "paladin", "status": "haste"},
+	"utori san": {"cls": "paladin", "orbit": "heavy_arrow"},
+	"exori gran min paladin": {"cls": "paladin", "pattern": "rain", "piece": "arrow_rain", "size": 0.8},
+	"exori gran con": {"cls": "paladin", "projectile": "heavy_arrow", "size": 1.8, "tail": true, "hit": "arrow_rain"},
+	"exori gran san": {"cls": "paladin", "projectile": "guiding_star", "size": 1.3, "tail": true, "hit": "fx/holy_break"},
+	"exevo gran mas san": {"cls": "paladin", "pattern": "rain", "piece": "guiding_star", "size": 1.3, "base": "holy_blast"},
+	"exevo tempo gran mas san": {"cls": "paladin", "pattern": "whirl", "piece": "guiding_star", "size": 1.2, "base": "holy_blast", "center": "holy_beam"},
+	"utori gran san": {"cls": "paladin", "orbit": "heavy_arrow", "size": 1.4, "pieces": 9, "ground": "arrow_break"},
+	"exori gran mas san": {"cls": "paladin", "pattern": "rain", "piece": "holy_beam", "size": 1.5, "base": "holy_blast"},
 	# Sorcerer: fire, energy and death.
 	"exori vis": {"cls": "sorcerer", "projectile": "fx/spark_orb", "size": 1.4, "hit": "fx/lightning_strike"},
 	"exevo gran mas flam": {"cls": "sorcerer", "pattern": "blast", "piece": "fx/fire_explosion"},
@@ -75,26 +83,29 @@ const LOOKS := {
 	"exevo vis lux": {"cls": "sorcerer", "pattern": "swell", "piece": "fx/storm_ring"},
 	"exori flam": {"cls": "sorcerer", "projectile": "fx/fireball", "size": 1.6, "tail": true, "hit": "fx/fire_explosion"},
 	"exori mort": {"cls": "sorcerer", "projectile": "dark_skull", "path": "weave", "hit": "soul_burst"},
-	"punhos de forca": {"cls": "sorcerer", "orbit": "force_fist", "outward": true},
-	"tempestade sombria": {"cls": "sorcerer", "pattern": "rays", "piece": "fx/lightning_strike", "base": "storm_burst"},
-	"colheita de almas": {"cls": "sorcerer", "pattern": "whirl", "piece": "dark_skull", "base": "shadow_vortex"},
-	"exura vita": {"cls": "sorcerer", "status": "heal", "plus": "heal_plus"},
-	"utamo vita": {"cls": "sorcerer", "shield": "arcane"},
+	"utori mort": {"cls": "sorcerer", "orbit": "force_fist", "outward": true},
+	"exevo gran vis lux": {"cls": "sorcerer", "pattern": "rays", "piece": "fx/lightning_strike", "base": "storm_burst"},
+	"exori gran mort": {"cls": "sorcerer", "projectile": "dark_skull", "size": 1.7, "path": "weave", "tail": true, "hit": "shadow_vortex"},
+	"exori gran flam": {"cls": "sorcerer", "projectile": "fx/fireball", "size": 2.6, "tail": true, "hit": "fx/fire_explosion", "hit_size": 1.8},
+	"exori gran vis": {"cls": "sorcerer", "projectile": "fx/spark_orb", "size": 2.0, "tail": true, "hit": "fx/lightning_strike"},
+	"exevo ultra mas flam": {"cls": "sorcerer", "pattern": "rain", "piece": "fx/fire_explosion", "base": "fx/fire_explosion", "ground": "fx/burning_ground"},
+	"exevo ultra mas vis": {"cls": "sorcerer", "pattern": "rain", "piece": "fx/lightning_strike", "size": 1.3, "base": "storm_burst"},
+	"utori gran mort": {"cls": "sorcerer", "orbit": "force_fist", "outward": true, "size": 1.4, "pieces": 9, "ground": "fx/void_impact"},
 	# Druid: ice, earth and nature.
 	"exori frigo": {"cls": "druid", "projectile": "fx/ice_shard", "hit": "fx/ice_shatter"},
 	"exevo frigo hur": {"cls": "druid", "pattern": "rays", "piece": "fx/ice_spikes", "size": 1.4, "center": "fx/frost_nova"},
 	"exevo gran mas frigo": {"cls": "druid", "pattern": "rain", "piece": "fx/ice_spikes_large", "center": "fx/ice_burst", "ground": "fx/snow_swirl"},
 	"exevo ulus tera": {"cls": "druid", "pattern": "spiral", "piece": "vine", "size": 1.6, "center": "fx/poison_cloud"},
-	"exevo gran frigo hur": {"cls": "druid", "projectile": "fx/plasma_charged", "hit": "fx/ice_burst"},
 	"exori moe ico": {"cls": "druid", "projectile": "fx/frost_crystal", "size": 1.3, "path": "lob", "hit": "fx/ice_spikes_large", "flash": "fx/plasma_muzzle_flash", "mark": "freeze"},
 	"exori tera": {"cls": "druid", "projectile": "thorn_ball", "path": "lob", "hit": "fx/nature_hit"},
-	"espinhos do chao": {"cls": "druid", "orbit": "thorn_ball", "ground": "vine"},
-	"era do gelo": {"cls": "druid", "pattern": "spiral", "piece": "fx/ice_spikes_large", "base": "fx/frost_nova", "ground": "fx/snow_swirl"},
-	"furia da mata": {"cls": "druid", "pattern": "whirl", "piece": "thorn_ball", "size": 1.2, "base": "fx/poison_cloud", "ground": "vine"},
-	"exura gran mas res": {"cls": "druid", "ring": "heal_plus", "status": "heal"},
-	"exura sio": {"cls": "druid", "status": "heal", "plus": "heal_plus"},
-	"utito dru": {"cls": "druid", "shield": "nature"},
-	"utura sio": {"cls": "druid", "status": "heal", "plus": "heal_plus"},
+	"utori pox": {"cls": "druid", "orbit": "thorn_ball", "ground": "vine"},
+	"exevo gran frigo hur": {"cls": "druid", "pattern": "spiral", "piece": "fx/ice_spikes_large", "base": "fx/frost_nova", "ground": "fx/snow_swirl"},
+	"exevo gran ulus tera": {"cls": "druid", "pattern": "whirl", "piece": "thorn_ball", "size": 1.2, "base": "fx/poison_cloud", "ground": "vine"},
+	"exori gran frigo": {"cls": "druid", "projectile": "fx/ice_shard", "size": 1.7, "tail": true, "hit": "fx/ice_burst"},
+	"exori gran moe ico": {"cls": "druid", "projectile": "fx/frost_crystal", "size": 2.2, "path": "lob", "hit": "fx/frost_nova", "hit_size": 0.8, "mark": "freeze"},
+	"exori gran tera": {"cls": "druid", "projectile": "thorn_ball", "size": 1.8, "path": "lob", "hit": "fx/poison_cloud"},
+	"exevo ultra mas frigo": {"cls": "druid", "pattern": "rain", "piece": "fx/ice_spikes_large", "size": 1.3, "base": "fx/ice_burst", "ground": "fx/snow_swirl"},
+	"utori gran pox": {"cls": "druid", "orbit": "thorn_ball", "size": 1.4, "pieces": 9, "ground": "vine"},
 }
 
 ## Spells with no line above, by element (SpellData.Element).

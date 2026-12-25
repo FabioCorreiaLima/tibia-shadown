@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="VocationData" load_steps=18 format=3]
+[gd_resource type="Resource" script_class="VocationData" load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://entities/player/base/vocation_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="2_spell_script"]
@@ -8,14 +8,24 @@
 [ext_resource type="Resource" path="res://abilities/spells/knight/exori_ico.tres" id="6_exori_ico"]
 [ext_resource type="Resource" path="res://abilities/spells/knight/exori_mas.tres" id="7_exori_mas"]
 [ext_resource type="Resource" path="res://abilities/spells/knight/exori_min.tres" id="8_exori_min"]
-[ext_resource type="Resource" path="res://abilities/spells/knight/exura_ico.tres" id="9_exura_ico"]
-[ext_resource type="Resource" path="res://abilities/spells/knight/exura_med_ico.tres" id="10_exura_med_ico"]
-[ext_resource type="Resource" path="res://abilities/spells/knight/exeta_res.tres" id="11_exeta_res"]
-[ext_resource type="Resource" path="res://abilities/spells/knight/utito_tempo.tres" id="12_utito_tempo"]
-[ext_resource type="Resource" path="res://abilities/spells/knight/utamo_tempo.tres" id="13_utamo_tempo"]
-[ext_resource type="Resource" path="res://abilities/spells/knight/laminas_em_volta.tres" id="20_laminas_em_volta"]
-[ext_resource type="Resource" path="res://abilities/spells/knight/furacao_de_aco.tres" id="21_furacao_de_aco"]
-[ext_resource type="Resource" path="res://abilities/spells/knight/terra_partida.tres" id="22_terra_partida"]
+[ext_resource type="Resource" path="res://abilities/spells/knight/laminas_em_volta.tres" id="9_laminas_em_volta"]
+[ext_resource type="Resource" path="res://abilities/spells/knight/furacao_de_aco.tres" id="10_furacao_de_aco"]
+[ext_resource type="Resource" path="res://abilities/spells/knight/exori_gran_amp_kor.tres" id="11_exori_gran_amp_kor"]
+[ext_resource type="Resource" path="res://abilities/spells/knight/exori_gran_hur.tres" id="12_exori_gran_hur"]
+[ext_resource type="Resource" path="res://abilities/spells/knight/exori_gran_ico.tres" id="13_exori_gran_ico"]
+[ext_resource type="Resource" path="res://abilities/spells/knight/terra_partida.tres" id="14_terra_partida"]
+[ext_resource type="Resource" path="res://abilities/spells/knight/exori_gran_min.tres" id="15_exori_gran_min"]
+[ext_resource type="Resource" path="res://abilities/spells/knight/utori_gran_kor.tres" id="16_utori_gran_kor"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/auto_loot.tres" id="17_auto_loot"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/exura.tres" id="18_exura"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utamo_tempo.tres" id="19_utamo_tempo"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utani_hur.tres" id="20_utani_hur"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utevo_res.tres" id="21_utevo_res"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utito_tempo.tres" id="22_utito_tempo"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utura.tres" id="23_utura"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/wealth_duplex.tres" id="24_wealth_duplex"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/xp_boost.tres" id="25_xp_boost"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utevo_gran_res.tres" id="26_utevo_gran_res"]
 [ext_resource type="SpriteFrames" path="res://entities/player/animations/knight.tres" id="91_frames"]
 
 [resource]
@@ -28,4 +38,4 @@ max_mana = 50.0
 mana_regeneration = 1.0
 movement_speed = 75.0
 defense = 5.0
-spells = Array[ExtResource("2_spell_script")]([ExtResource("3_exori_hur"), ExtResource("4_exori"), ExtResource("5_exori_amp_kor"), ExtResource("6_exori_ico"), ExtResource("7_exori_mas"), ExtResource("8_exori_min"), ExtResource("9_exura_ico"), ExtResource("10_exura_med_ico"), ExtResource("11_exeta_res"), ExtResource("12_utito_tempo"), ExtResource("13_utamo_tempo"), ExtResource("20_laminas_em_volta"), ExtResource("21_furacao_de_aco"), ExtResource("22_terra_partida")])
+spells = Array[ExtResource("2_spell_script")]([ExtResource("3_exori_hur"), ExtResource("4_exori"), ExtResource("5_exori_amp_kor"), ExtResource("6_exori_ico"), ExtResource("7_exori_mas"), ExtResource("8_exori_min"), ExtResource("9_laminas_em_volta"), ExtResource("10_furacao_de_aco"), ExtResource("11_exori_gran_amp_kor"), ExtResource("12_exori_gran_hur"), ExtResource("13_exori_gran_ico"), ExtResource("14_terra_partida"), ExtResource("15_exori_gran_min"), ExtResource("16_utori_gran_kor"), ExtResource("17_auto_loot"), ExtResource("18_exura"), ExtResource("19_utamo_tempo"), ExtResource("20_utani_hur"), ExtResource("21_utevo_res"), ExtResource("22_utito_tempo"), ExtResource("23_utura"), ExtResource("24_wealth_duplex"), ExtResource("25_xp_boost"), ExtResource("26_utevo_gran_res")])

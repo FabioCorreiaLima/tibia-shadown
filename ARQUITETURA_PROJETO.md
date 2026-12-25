@@ -25,7 +25,7 @@ as cenas, scripts, dados, sprites e animações do mesmo assunto.
 | `entities/bosses/` | Chefões: `base/` (BossBase, BossData, BossPhaseData), `data/` (um `BossData` por chefão), `data/phases/` (fases), `animations/`, `sprites/`, `portraits/` e `boss_registry.gd`. |
 | `entities/npcs/` | Moradores da cidade: `animations/` (SpriteFrames e folhas) e `portraits/` (rosto do diálogo). Quem são e onde ficam está em `world/town/data/hub_layout.json`. |
 | `items/` | `item_database.gd` (os itens), `item_icons.gd` (as figuras, paradas ou animadas), `item_quality.gd` (raridade de cada peça), `gear_stats.gd` (o que o equipamento vestido dá), `data/items.json` e as figuras separadas em `weapons/`, `equipment/` e `consumables/`; `pickups/` tem o frasco de experiência. |
-| `abilities/` | `base/` (`SpellData`; `StageSpellBook`, as magias da caçada; `SpellGrowth`, o que cada estrela dá; `SpellText`, os textos; `SpellEffect`, a magia lançada; `SpellLooks` e `SpellVisuals`, a aparência), `spells/` (magias das vocações, `enemies/` e `bosses/`), `scenes/` (efeitos em cena), `talents/`, `upgrades/`, `icons/` e `projectiles/`. |
+| `abilities/` | `base/` (`SpellData`; `StageSpellBook`, as magias da caçada; `SpellGrowth`, o que cada estrela dá; `SpellText`, os textos; `SpellBoons`, o que os suportes sempre ativos dão; `SpellCompanion`, o companheiro invocado; `SpellEffect`, a magia lançada; `SpellLooks` e `SpellVisuals`, a aparência), `spells/` (magias das vocações, `shared/` com as de todas, `enemies/` e `bosses/`), `scenes/` (efeitos em cena), `talents/`, `upgrades/`, `icons/` e `projectiles/`. |
 | `world/` | `town/` (cidade online, mapa e dados), `arena/` (cena principal de caçada), `duel_arena/` (luta ao vivo entre dois jogadores), `raid_arena/` (o chefe da invasão), `stages/` (uma cena por fase, `stage_registry.gd` e `profiles/`), `objects/` (lojas, portas, baú) e `tiles/`. |
 | `ui/` | `scenes/` e `scripts/` das telas, `art/` (molduras, botões, fontes e imagens) e `theme/`. |
 | `effects/` | `sprites/`, `scenes/` e `shaders/` de efeitos visuais. |
@@ -49,7 +49,7 @@ Para gerar a arte de novo, rode na raiz do projeto:
 - `python3 tools/sprites/build_puppet_mobs.py` (lobo, esqueletos, magos, louva-a-deus, dragões, ursos polares, orcs, anões, elfos, formiga gigante, feras de chifres, slimes, golens, chacais, o povo do mar, os chefes com desenho próprio, o Cavaleiro, o Paladino e os trajes desenhados). Os desenhos ficam em `tools/sprites/stills/`, feitos da imagem recebida por `python3 tools/sprites/native_pixels.py`; cada monstro tem sua classe em `tools/sprites/puppet_mobs/`, que diz a ordem dos desenhos e anima o que não veio pronto
 - `python3 tools/sprites/build_effect_sheets.py <pasta dos pacotes>` (efeitos das magias)
 - `python3 tools/sprites/build_painted_spells.py <pasta das imagens>` (golpes das magias desenhados no GPT: cortes, flechas, chão quebrado, caveira e outros; as imagens ficam fora do git)
-- `python3 tools/ui_art/build_field_and_supreme_icons.py` (ícones dos campos físicos e das supremas, recortados dos golpes acima; rode depois deles)
+- `python3 tools/ui_art/import_spell_icons.py <pasta do zip das magias>` (ícones das magias, das imagens da lista)
 - `python3 tools/world/build_pack_stages.py <pasta dos pacotes>` (Bosque das Ruínas, Templo em Ruínas, Terra dos Mortos e Terra Amaldiçoada; depois rode `build_stage_previews.gd`)
 - `python3 tools/world/build_sunken_temple.py <pasta das três imagens>` (Templo Submerso: salões, pontes, paredes e luz pintados numa imagem só, e os objetos; depois rode `build_stage_previews.gd`)
 
@@ -127,7 +127,7 @@ outro emissor dos mesmos sinais.
 Como a velocidade agora sai do `StatsComponent`, as magias de velocidade (por
 exemplo Utito Tempo, +15%) passam a valer no movimento do jogador; antes ele lia
 a velocidade de um `VelocityComponent` e ignorava esse bônus. Talentos,
-equipamento e a melhoria `player_speed` mexem só no `StatsComponent`. O
+equipamento e magias mexem só no `StatsComponent`. O
 `VelocityComponent` continua existindo, mas só para os monstros.
 
 O dano por contato dos monstros continua no `Player` (1 de dano a cada 0,5 s, e
@@ -149,7 +149,7 @@ sagrado e morte.
 
 O caster valida Resource, cooldown e mana, resolve um alvo quando necessário,
 instancia a cena configurada e passa os dados ao `SpellEffect`. Cura, buffs e
-provocação (`exeta res`) usam os mesmos dados/componente.
+provocação (`taunt_targets`) usam os mesmos dados/componente.
 
 ### `EnemyBase` e `EnemyData`
 
@@ -196,7 +196,8 @@ Os valores de dano/mana/cooldown podem ser alterados em cada Resource no
 Inspector. Os caminhos abaixo são relativos a `res://`.
 
 Cada vocação tem a sua pasta em `abilities/spells/<classe>/` (`knight`,
-`paladin`, `sorcerer`, `druid`) com tudo da magia junto:
+`paladin`, `sorcerer`, `druid`) e os suportes de todas ficam em
+`abilities/spells/shared/`, com tudo da magia junto:
 
 - `*.tres` — os dados da magia (`SpellData`);
 - `icons/` — o ícone de 64 px de cada magia, mesmo nome do `.tres`;
@@ -244,11 +245,9 @@ estrela 1 é aprender a magia, e cada escolha seguinte dá a próxima estrela, a
 a 5. O texto das estrelas fica em `SpellData.power_ups` e o efeito das estrelas
 2 a 5 em `SpellData.star_effects` (`damage`, `cooldown`, `projectiles`, `speed`,
 `chain_hits`), somados sobre o valor base. O `spells_from_zip.py` lê esses
-textos e para se encontrar uma frase que não conhece. Magias sem estrelas
-(curas e buffs) continuam com as melhorias genéricas (+25% de dano, área, -1 s),
-mas por enquanto não entram nas fases: lá só aparecem as magias da lista (com
-estrelas), e as melhorias antigas (machado, bigorna, velocidade) saíram das
-escolhas. As curas e buffs continuam nas listas das vocações para uso futuro.
+textos e para se encontrar uma frase que não conhece. Os suportes, os campos e as
+supremas vêm da segunda lista, por `support_and_supremes_from_zip.py`
+(`docs/COMBATE.md` explica cada um).
 
 Câmera das fases (`world/arena/main.tscn`, `GameCamera`): zoom 1,6 em tela
 deitada (`landscape_zoom_vector`) e 1,3 com o celular em pé (`zoom_vector`).
@@ -256,56 +255,8 @@ Ela para nas bordas do mapa (`set_bounds`, chamado pelo `ChurchStage`).
 Nos controles de toque das fases fica só o joystick: o pause é o do HUD e o
 dash só aparece na cidade.
 
-### Knight — `entities/player/vocations/knight.tres`
-
-- `exori hur` — `abilities/spells/knight/exori_hur.tres`
-- `exori` — `abilities/spells/knight/exori.tres`
-- `exori amp kor` — `abilities/spells/knight/exori_amp_kor.tres`
-- `exori ico` — `abilities/spells/knight/exori_ico.tres`
-- `exori mas` — `abilities/spells/knight/exori_mas.tres`
-- `exori min` — `abilities/spells/knight/exori_min.tres`
-- `exura ico` — `abilities/spells/knight/exura_ico.tres`
-- `exura med ico` — `abilities/spells/knight/exura_med_ico.tres`
-- `exeta res` — `abilities/spells/knight/exeta_res.tres`
-- `utito tempo` — `abilities/spells/knight/utito_tempo.tres`
-- `utamo tempo` — `abilities/spells/knight/utamo_tempo.tres`
-
-### Paladin — `entities/player/vocations/paladin.tres`
-
-- `exori san` — `abilities/spells/paladin/exori_san.tres`
-- `exevo mas san` — `abilities/spells/paladin/exevo_mas_san.tres`
-- `exevo tempo mas san` — `abilities/spells/paladin/exevo_tempo_mas_san.tres`
-- `exori con` — `abilities/spells/paladin/exori_con.tres`
-- `exori mas san` — `abilities/spells/paladin/exori_mas_san.tres`
-- `exori min paladin` — `abilities/spells/paladin/exori_min_paladin.tres`
-- `exura san` — `abilities/spells/paladin/exura_san.tres`
-- `exura gran san` — `abilities/spells/paladin/exura_gran_san.tres`
-- `utori con` — `abilities/spells/paladin/utori_con.tres`
-- `utori hur` — `abilities/spells/paladin/utori_hur.tres`
-
-### Sorcerer — `entities/player/vocations/sorcerer.tres`
-
-- `exori vis` — `abilities/spells/sorcerer/exori_vis.tres`
-- `exevo gran mas flam` — `abilities/spells/sorcerer/exevo_gran_mas_flam.tres`
-- `exevo gran mas vis` — `abilities/spells/sorcerer/exevo_gran_mas_vis.tres`
-- `exevo vis lux` — `abilities/spells/sorcerer/exevo_vis_lux.tres`
-- `exori flam` — `abilities/spells/sorcerer/exori_flam.tres`
-- `exori mort` — `abilities/spells/sorcerer/exori_mort.tres`
-- `exura vita` — `abilities/spells/sorcerer/exura_vita.tres`
-- `utamo vita` — `abilities/spells/sorcerer/utamo_vita.tres`
-
-### Druid — `entities/player/vocations/druid.tres`
-
-- `exori frigo` — `abilities/spells/druid/exori_frigo.tres`
-- `exevo frigo hur` — `abilities/spells/druid/exevo_frigo_hur.tres`
-- `exevo gran mas frigo` — `abilities/spells/druid/exevo_gran_mas_frigo.tres`
-- `exevo ulus tera` — `abilities/spells/druid/exevo_ulus_tera.tres`
-- `exori moe ico` — `abilities/spells/druid/exori_moe_ico.tres`
-- `exori tera` — `abilities/spells/druid/exori_tera.tres`
-- `exura sio` — `abilities/spells/druid/exura_sio.tres`
-- `exura gran mas res` — `abilities/spells/druid/exura_gran_mas_res.tres`
-- `utito dru` — `abilities/spells/druid/utito_dru.tres`
-- `utura sio` — `abilities/spells/druid/utura_sio.tres`
+As magias de cada vocação, com os números: `docs/catalogo/magias.md`. A lista de cada
+uma fica em `entities/player/vocations/<classe>.tres`.
 
 ## 5. Criar conteúdo pelo Inspector
 

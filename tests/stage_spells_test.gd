@@ -24,16 +24,11 @@ func _initialize() -> void:
 ## Heals and buffs have slots of their own and are cast by themselves.
 func _check_support(book, learn: Array) -> void:
 	_check(learn.any(func(o): return o.spell.is_support()), "support is offered after the first attack")
-	var heal: SpellData = load("res://abilities/spells/knight/exura_ico.tres")
-	var buff: SpellData = load("res://abilities/spells/knight/utamo_tempo.tres")
+	var heal: SpellData = load("res://abilities/spells/shared/exura.tres")
 	var player = book.player
 	var life: float = player.health_component.max_health
 	_check(is_equal_approx(book.growth.at_star(heal, 1).heal_amount, life * heal.heal_share), "the heal is a share of the whole life")
-	_check(is_equal_approx(book.growth.at_star(heal, 5).heal_amount, life * heal.heal_share * 1.5), "stars make the heal bigger")
-	var top: SpellData = book.growth.at_star(buff, 5)
-	_check(is_equal_approx(top.defense_buff, buff.defense_buff * 1.4) and is_equal_approx(top.speed_buff_multiplier, buff.speed_buff_multiplier),
-		"stars make the buff stronger, not what it takes")
-	_check(is_equal_approx(top.duration, buff.duration + 1.0), "a star makes the buff longer")
+	_check(is_equal_approx(book.growth.at_star(heal, 5).heal_amount, life * heal.heal_share * 1.6), "stars make the heal bigger")
 	book.learn(heal)
 	paused = false
 	player.health_component.current_health = life * 0.9
@@ -42,9 +37,45 @@ func _check_support(book, learn: Array) -> void:
 	player.health_component.current_health = life * 0.3
 	await create_timer(0.4).timeout
 	_check(book.cooldown_seconds(heal.spell_name) > 0.0, "low life casts the heal by itself")
-	book.learn(buff)
-	_check(book.spell_offers().all(func(o): return o.kind != SpellUpgrade.Kind.LEARN or not o.spell.is_support()), "no third support spell")
+	_check_boons(book, player)
+	_check(book.spell_offers().all(func(o): return o.kind != SpellUpgrade.Kind.LEARN or not o.spell.is_support()), "no fifth support spell")
 	_check(book.spell_offers().any(func(o): return o.kind == SpellUpgrade.Kind.LEARN), "support takes no attack slot")
+
+
+## The support that is always on: it counts from the moment it is learned.
+func _check_boons(book, player) -> void:
+	var damage: float = player.damage_multiplier
+	for spell_name in ["utito_tempo", "utamo_tempo", "auto_loot"]:
+		var spell: SpellData = load("res://abilities/spells/shared/%s.tres" % spell_name)
+		book.learn(spell)
+		_check(not book.caster.spells.is_empty() and book.cooldown_seconds(spell.spell_name) == 0.0, "%s is never cast" % spell_name)
+	_check(is_equal_approx(player.damage_multiplier, damage * 1.2), "Utito Tempo: +20% damage")
+	_check(is_equal_approx(player.stats.protection, 0.2), "Utamo Tempo: 20% less damage taken")
+	_check(is_equal_approx(player.get_node("PickupArea").scale.x, 1.5), "Auto Loot reaches further")
+	book._set_star("utito tempo", 5)
+	book._set_star("utamo tempo", 5)
+	_check(is_equal_approx(player.damage_multiplier, damage * 2.0), "five stars double the damage")
+	_check(absf(player.stats.protection - (1.0 - pow(0.8, 5.0))) < 0.001, "each star keeps 20% of what is left away")
+	var life: float = player.health_component.current_health
+	player.apply_damage(10.0)
+	_check(absf(life - player.health_component.current_health - 10.0 * pow(0.8, 5.0)) < 0.01, "and the blows come softer")
+
+
+## The companion stays while the spell is learned and hits who is near.
+func _check_companion(book, player: Node2D) -> void:
+	var dummy := _Dummy.new()
+	dummy.add_to_group(&"companion_dummy")
+	current_scene.add_child(dummy)
+	dummy.global_position = player.global_position + Vector2(60, 0)
+	book._show_always_on(load("res://abilities/spells/shared/utevo_res.tres"))
+	var companion = book.companion
+	companion.target_group = &"companion_dummy"
+	await create_timer(3.0).timeout
+	_check(dummy.hits >= 1, "the companion goes and hits (%d)" % dummy.hits)
+	book._show_always_on(load("res://abilities/spells/shared/utevo_gran_res.tres"))
+	_check(book.companion != companion and book.companion.position == companion.position, "the supreme one takes its place")
+	book.companion.queue_free()
+	dummy.free()
 
 
 ## A field goes with the player and hurts whoever is near once a second.
@@ -67,41 +98,67 @@ func _check_field(player: Node2D) -> void:
 	dummy.free()
 
 
-## The attack with every star and a support spell: the supreme one takes its slot.
+## The attack with every star and the support of the list: the supreme one takes its slot.
 func _check_supreme(um: Node, book) -> void:
 	var from: SpellData = load("res://abilities/spells/knight/exori.tres")
 	var supreme: SpellData = load("res://abilities/spells/knight/furacao_de_aco.tres")
 	_check(not book.vocation_spells().has(supreme), "a supreme spell is not offered as a new one")
 	book.learn(from)
-	_check(book.supreme_offers().is_empty(), "no supreme spell before every star")
-	book._set_star(from.spell_name, from.max_stars())
+	var ready := func() -> Array: return book.supreme_offers().filter(func(o: SpellUpgrade) -> bool: return o.spell == supreme)
+	_check(ready.call().is_empty(), "no supreme spell with one star")
+	var partner: String = supreme.evolves_with.spell_name
+	var star: int = book.stars[partner]
+	book.stars.erase(partner)
+	book._set_star(from.spell_name, book.last_star(from))
+	_check(ready.call().is_empty(), "nor without the support it asks for")
+	book.stars[partner] = star
 	var slots: int = book.learned_spells(false).size()
-	var ready: Array = book.supreme_offers()
-	_check(ready.size() == 1 and ready[0].spell == supreme and ready[0].stars_max == 0, "every star and a support spell bring the supreme one")
-	_check(um.pick_upgrades()[0].id == ready[0].id, "the supreme spell is always the first card")
+	var offers: Array = ready.call()
+	_check(offers.size() == 1 and offers[0].stars_now == 4 and offers[0].stars_next == 5 and offers[0].stars_max == 5, "the supreme one is the fifth star")
+	_check(um.pick_upgrades()[0].kind == SpellUpgrade.Kind.EVOLVE, "a supreme spell is always the first card")
 	var before: SpellData = book._copies[from.spell_name]
-	book.apply_upgrade(ready[0])
-	_check(book.rank(from.spell_name) == 0 and book.rank(supreme.spell_name) == 1, "it takes the place of the attack")
+	book.apply_upgrade(offers[0])
+	_check(book.rank(from.spell_name) == 0 and book.rank(supreme.spell_name) == 5, "it takes the place of the attack")
 	_check(book.learned_spells(false).size() == slots, "and its slot")
 	_check(book._copies[supreme.spell_name].damage / supreme.cooldown > before.damage / before.cooldown * 1.5, "and is much stronger")
-	_check(book.supreme_offers().is_empty() and book.spell_offers().all(func(o: SpellUpgrade) -> bool: return o.spell != from and o.spell != supreme), "neither comes back to the cards")
+	_check(ready.call().is_empty() and book.spell_offers().all(func(o: SpellUpgrade) -> bool: return o.spell != from and o.spell != supreme), "neither comes back to the cards")
 	_check(book.spell_named(from.spell_name) == from, "the statistics still know the attack")
 
 
-## The same strength for every vocation, or one would be the best choice.
+## A whole stage of choices, every time the bar can fill: three cards, always.
+func _check_always_three(um: Node) -> void:
+	var before = um.spell_book
+	for run in 6:
+		var book = load("res://abilities/base/stage_spell_book.gd").new()
+		um.add_child(book)
+		book.setup(before.player)
+		book.set_process(false)
+		um.spell_book = book
+		for i in um.MAX_CHARGES:
+			var cards: Array = um.pick_upgrades()
+			var names := {}
+			for card in cards:
+				names[card.spell.spell_name] = true
+			_check(names.size() == 3, "run %d, choice %d: three different spells (%d)" % [run, i + 1, names.size()])
+			if not cards.is_empty():
+				book.apply_upgrade(cards.pick_random())
+		if is_instance_valid(book.companion):
+			book.companion.free()
+		book.free()
+	um.spell_book = before
+
+
+## What the list gives, for every vocation: the same support and as many supreme spells.
 func _check_even_classes() -> void:
-	var sums := {}
 	for id: String in ["knight", "paladin", "sorcerer", "druid"]:
 		var vocation: VocationData = load("res://entities/player/vocations/%s.tres" % id)
-		var fields := vocation.spells.filter(func(s: SpellData) -> bool: return s.cast_type == SpellData.CastType.FIELD)
+		var fields := vocation.spells.filter(func(s: SpellData) -> bool: return s.cast_type == SpellData.CastType.FIELD and s.has_stars())
+		var shared := vocation.spells.filter(func(s: SpellData) -> bool: return s.is_support() and s.has_stars())
 		var supremes := vocation.spells.filter(func(s: SpellData) -> bool: return s.is_supreme())
-		_check(fields.size() == 1 and fields[0].element == SpellData.Element.PHYSICAL and supremes.size() == 2, "%s: one physical field and two supremes" % id)
-		_check(supremes.all(func(s: SpellData) -> bool: return vocation.spells.has(s.evolves_from) and s.level_required == s.evolves_from.level_required), "%s: supremes grow from its own attacks" % id)
-		_check(supremes.filter(func(s: SpellData) -> bool: return s.element == SpellData.Element.PHYSICAL).size() == 1, "%s: one supreme is physical and the other elemental" % id)
-		var worth := (fields + supremes).map(func(s: SpellData) -> Array: return [s.damage, s.cooldown, s.area_radius])
-		worth.sort()
-		sums[str(worth)] = true
-	_check(sums.size() == 1, "fields and supremes are worth the same for every vocation")
+		_check(fields.size() == 1 and fields[0].element == SpellData.Element.PHYSICAL, "%s: one physical field" % id)
+		_check(shared.size() == 10 and supremes.size() == 8, "%s: ten support spells and eight supremes (%d, %d)" % [id, shared.size(), supremes.size()])
+		for supreme: SpellData in supremes:
+			_check(vocation.spells.has(supreme.evolves_from) and shared.has(supreme.evolves_with), "%s: %s grows from its own spells" % [id, supreme.display_name])
 
 
 func _run() -> void:
@@ -127,18 +184,9 @@ func _run() -> void:
 	await create_timer(3.0).timeout
 	_check(book.caster.spells.is_empty() and current_scene.get_children().all(func(c): return not c is SpellEffect), "no spell comes out before the first choice")
 	book.learn(load("res://abilities/spells/knight/exori_hur.tres"))
-	_check(book.slot_count(false) == 4 and book.slot_count(true) == 2, "four attack slots and two of support")
+	_check(book.slot_count(false) == 4 and book.slot_count(true) == 4, "four attack slots and four of support")
 	_check(um.MAX_CHARGES == 38, "bar fills up to 38 times")
-	# Always three cards: with no spells to offer, potions/vigor/speed fill in.
-	var saved_book = um.spell_book
-	um.spell_book = null
-	var fill: Array = um.pick_upgrades()
-	_check(fill.size() == 3, "always three choices, even with no spell to offer")
-	var hp = current_scene.find_child("Player", true, false).health_component
-	var before: float = hp.max_health
-	um.apply_upgrade(load("res://abilities/upgrades/stage_vigor.tres"))
-	_check(is_equal_approx(hp.max_health, before * 1.1), "vigor adds 10% of max life")
-	um.spell_book = saved_book
+	_check(um.pick_upgrades().size() == 3, "three choices")
 	var first: String = book.learned()[0]
 	var target: int = um.charge_target()
 	for i in target:
@@ -164,17 +212,17 @@ func _run() -> void:
 	book.apply_upgrade(stars[0])
 	_check(book.rank(first) == 2, "rank goes up")
 	_check(book._copies[first].projectile_count == 2, "star 2 adds a shot")
-	for i in 3:
+	for i in 2:
 		var next_star = book.spell_offers().filter(func(o): return o.kind == SpellUpgrade.Kind.STAR and o.spell == base)
 		_check(next_star.size() == 1, "offers star %d" % (i + 3))
 		if next_star.size() == 1:
 			book.apply_upgrade(next_star[0])
 	var top: SpellData = book._copies[first]
-	_check(book.rank(first) == 5, "reaches star 5")
-	_check(top.projectile_count == 3, "two extra shots at star 5")
+	_check(book.rank(first) == 4, "reaches star 4")
+	_check(top.projectile_count == 2, "one extra shot at star 4")
 	_check(is_equal_approx(top.projectile_speed, base.projectile_speed * 1.3), "+10% and +20% shot speed")
 	_check(is_equal_approx(top.damage, base.damage * 1.2), "+20% damage at star 4")
-	_check(book.spell_offers().filter(func(o): return o.spell == base).is_empty(), "no picks after star 5")
+	_check(book.spell_offers().filter(func(o): return o.spell == base).is_empty(), "after star 4 comes only the supreme one")
 	# star sums of other spells of the list
 	var amp: SpellData = load("res://abilities/spells/knight/exori_amp_kor.tres")
 	var amp_top: SpellData = book.growth.at_star(amp, 5)
@@ -194,7 +242,7 @@ func _run() -> void:
 	enemy.global_position = current_scene.get_node("%Player").global_position + Vector2(200, 0)
 	book.caster.cast_spell(shot, enemy)
 	var effects_after := current_scene.get_children().filter(func(c): return c is SpellEffect).size()
-	_check(effects_after - effects_before == 3, "star 5 Exori Hur fires three shots")
+	_check(effects_after - effects_before == 2, "star 4 Exori Hur fires two shots")
 	var wait: float = book.cooldown_seconds(first)
 	book._set_star(first, book.rank(first))
 	_check(wait > 0.0 and is_equal_approx(book.cooldown_seconds(first), wait), "a better copy of the spell keeps the wait")
@@ -204,6 +252,7 @@ func _run() -> void:
 	print("spells: ", book.learned(), " ranks ", book.learned().map(func(k): return book.rank(k)))
 	_check_even_classes()
 	_check_supreme(um, book)
+	_check_always_three(um)
 	# close the choice and check the top bar and the revive flow
 	for c in um.get_children():
 		if c.has_signal("upgrade_selected"):
@@ -212,6 +261,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	await _check_field(current_scene.get_node("%Player"))
+	await _check_companion(book, current_scene.get_node("%Player"))
 	var hud := current_scene.get_node_or_null("GameHUD")
 	_check(hud != null, "stage has the HUD")
 	var bar: Node = hud.find_child("SpellBar", true, false) if hud != null else null

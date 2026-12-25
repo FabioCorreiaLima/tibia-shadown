@@ -83,7 +83,8 @@ func _launch(player: Player, target: Node2D, foreground: Node, damage: float) ->
 
 
 ## The Knight swings only when something is within reach, and hits
-## everything in front of him in that reach.
+## everything in front of him in that reach. A weapon with an element colours
+## the swing and marks who it hits.
 func _knight_swing(player: Player, target: Node2D) -> void:
 	var to_target := target.global_position - player.global_position
 	if to_target.length() > KNIGHT_REACH:
@@ -93,8 +94,9 @@ func _knight_swing(player: Player, target: Node2D) -> void:
 	var hit_any := false
 	var facing := to_target.normalized()
 	var foreground := get_tree().get_first_node_in_group(Groups.FOREGROUND_LAYER) as Node
+	var element := PlayerInventory.gear.weapon_element()
 	SpellVisuals.play(foreground, KNIGHT_LOOK, "swing",
-		player.global_position + SpellVisuals.CHEST + facing * 18.0, facing.angle())
+		player.global_position + SpellVisuals.CHEST + facing * 18.0, facing.angle()).modulate = Elements.COLORS[element]
 	for node in get_tree().get_nodes_in_group(Groups.ENEMY):
 		var enemy := node as Node2D
 		if enemy == null or not is_instance_valid(enemy):
@@ -102,13 +104,17 @@ func _knight_swing(player: Player, target: Node2D) -> void:
 		var offset := enemy.global_position - player.global_position
 		if offset.length() > KNIGHT_REACH or (offset.length() > 12.0 and offset.normalized().dot(facing) < 0.0):
 			continue
-		var lost := HealthComponent.hit(enemy, KNIGHT_DAMAGE * player.damage_multiplier, PlayerInventory.gear.weapon_element())
+		var lost := HealthComponent.hit(enemy, KNIGHT_DAMAGE * player.damage_multiplier, element)
 		if lost == HealthComponent.CANT_BE_HURT:
 			continue
 		player.damage_dealt.emit(EntityBase.WEAPON, lost)
+		if element != DamageCalculator.Element.PHYSICAL:
+			SpellVisuals.land(foreground, SpellLooks.ELEMENT_LOOKS[element], enemy.global_position + SpellVisuals.CHEST)
 		if not hit_any:
 			hit_any = true
 			CombatSfx.play(player, "sword_hit", enemy.global_position)
+			if element != DamageCalculator.Element.PHYSICAL:
+				CombatSfx.play(player, "impact_" + CombatSfx.element_name(element), enemy.global_position)
 
 
 func _get_nearest_enemy(player: Player) -> Node2D:

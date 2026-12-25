@@ -29,7 +29,7 @@ run() {
   fi
 }
 
-for t in bans_window docs_catalog hunt_end elements ui_readability town_hud npc_window online_only combat_sfx stage_atmosphere loyalty outfit duel duel_arena world_raid raid_arena stamina stage_boss stage_balance monster_rage hunt_speed stage_info touch_taps update_notice install_button feedback server_link font item_catalog mage_basic_attack timed_events ranking player_market guilds unlocks enchantments forge wear bank roulette daily_boss idle_training server_level chat_channels daily_tasks daily_creature stage_danger stage_spells content_phase3 player_components inventory \
+for t in bans_window docs_catalog hunt_end elements basic_attack ui_readability town_hud npc_window online_only combat_sfx stage_atmosphere loyalty outfit duel duel_arena world_raid raid_arena stamina stage_boss stage_balance monster_rage hunt_speed stage_info touch_taps update_notice install_button feedback server_link font item_catalog mage_basic_attack timed_events ranking player_market guilds unlocks enchantments forge wear bank roulette daily_boss idle_training server_level chat_channels daily_tasks daily_creature stage_danger stage_spells content_phase3 player_components inventory \
          ui_navigation town_portal_training church_stage boss_npc content_service icon_resources base_architecture enemy_attack_profile enemy_figure login_screen character_select game_hud bag_and_talents spell_looks ui_windows; do
   case $t in
     content_service) marker="CONTENT_TEST_PASSED" ;;

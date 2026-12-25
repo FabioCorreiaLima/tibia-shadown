@@ -64,7 +64,6 @@ func _listen() -> void:
 	health_component.health_decreased.connect(on_health_decreased)
 	health_component.hurt.connect(_on_hurt)
 	health_component.healed.connect(_on_healed)
-	GameEvents.ability_upgrade_added.connect(on_ability_upgrade_added)
 
 
 ## Shows the outfit (traje) the character wears.
@@ -119,12 +118,6 @@ func _on_hurt(amount: float, _element: int) -> void:
 func _on_healed(amount: float) -> void:
 	if roundi(amount) > 0:
 		FloatingText.show_text(get_tree(), global_position + NUMBER_PLACE, "+%d" % roundi(amount), FloatingText.HEAL_COLOR)
-
-
-func on_ability_upgrade_added(ability_upgrade: AbilityUpgrade, current_upgrades: Dictionary) -> void:
-	if ability_upgrade.id == "player_speed":
-		# Each one adds 10% of speed, over talents and gear.
-		base_movement_multiplier = 1.0 + 0.1 * float(current_upgrades["player_speed"]["quantity"])
 
 
 ## Gives back life for the whole stage, the boss included: so much per second, from

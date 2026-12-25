@@ -1,4 +1,4 @@
-import type { StageService } from "../modules/stages/stage.service.js";
+import type { RunClaim, StageService } from "../modules/stages/stage.service.js";
 import { AppError } from "../shared/errors.js";
 import { stageRoom, TOWN, type Session } from "./session.js";
 
@@ -46,12 +46,12 @@ export class StagePortal {
   }
 
   /** The clock and the kill count are checked by the stage service, never taken on the game's word. */
-  async result(s: Session, claimedCleared: boolean, claimedKills: number) {
+  async result(s: Session, claim: RunClaim) {
     const stage = s.stage;
     if (!stage) throw notInStage();
     let done;
     try {
-      done = await this.deps.stages.finishRun(s.accountId, s.id, stage.id, stage.runId, claimedCleared, claimedKills);
+      done = await this.deps.stages.finishRun(s.accountId, s.id, stage.id, stage.runId, claim);
     } catch (err) {
       // Nothing left to finish there (it took too long, or ended elsewhere): don't leave them stuck in the stage.
       if (err instanceof AppError && err.code === "RUN_NOT_OPEN" && this.deps.isHere(s)) this.deps.backToTown(s);

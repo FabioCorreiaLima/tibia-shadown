@@ -13,7 +13,7 @@ For every attack spell of the list it writes, for each vocation that has it:
 It says which attacks still have no look in abilities/base/spell_visuals.gd: looks
 are drawn by hand there.
 
-Heals and buffs (spells without damage) stay as they are, after the attacks.
+The other spells (support, fields and supremes) stay as they are, after the attacks.
 Attack spells that the list does not have are taken out of the vocation's list
 (their files stay on disk, unused). Then run
 build_vocations_spells_migration.py's fixture step (see --fixture below).
@@ -190,32 +190,26 @@ def write_icon(vocation, s, entry):
     Image.open(src).convert("RGBA").resize((64, 64), Image.NEAREST).save(dst)
 
 
-def read_support(vocation):
-    """The spells of the vocation that deal no damage, in their current order: they stay."""
+def read_others(vocation):
+    """The other spells of the vocation (support, fields and supremes), as paths in their current order:
+    they stay. support_and_supremes_from_zip.py writes them."""
     path = ROOT / f"entities/player/vocations/{vocation}.tres"
     text = path.read_text(encoding="utf-8")
-    refs = {m.group(2): m.group(1) for m in re.finditer(r'\[ext_resource [^\]]*?path="([^"]+)"[^\]]*?id="([^"]+)"\]', text)}
-    ids = re.findall(r'ExtResource\("([^"]+)"\)', re.search(r"^spells = .*$", text, re.M).group(0).split("(", 1)[1])
-    keep = []
-    for i in ids:
-        stem = Path(refs[i]).stem
-        spell = (ROOT / f"abilities/spells/{vocation}/{stem}.tres").read_text(encoding="utf-8")
-        damage = re.search(r"^damage = ([0-9.]+)", spell, re.M)
-        if damage is None or float(damage.group(1)) <= 0.0:
-            keep.append(stem)
-    return keep
+    listed = re.findall(r'\[ext_resource type="Resource" path="res://(abilities/spells/[^"]+)"', text)
+    mine = {stem_of(e["nome"], vocation, e["vocao"].split()) for e in json.loads(DATA.read_text(encoding="utf-8"))}
+    return [p for p in listed if Path(p).stem not in mine]
 
 
-def write_vocation(vocation, attack_stems, support_stems):
+def write_vocation(vocation, paths):
+    """The spells list of the vocation: these files, in this order."""
     path = ROOT / f"entities/player/vocations/{vocation}.tres"
     text = path.read_text(encoding="utf-8")
-    stems = attack_stems + support_stems
-    ids = {stem: f"{i + 3}_{stem}" for i, stem in enumerate(stems)}
+    ids = {p: f"{i + 3}_{Path(p).stem}" for i, p in enumerate(paths)}
     lines = [l for l in text.splitlines() if not re.match(r'\[ext_resource type="Resource" path="res://abilities/spells/', l)]
     at = next(i for i, l in enumerate(lines) if 'id="2_spell_script"' in l) + 1
-    new = [f'[ext_resource type="Resource" path="res://abilities/spells/{vocation}/{stem}.tres" id="{ids[stem]}"]' for stem in stems]
+    new = [f'[ext_resource type="Resource" path="res://{p}" id="{ids[p]}"]' for p in paths]
     lines[at:at] = new
-    refs = ", ".join(f'ExtResource("{ids[stem]}")' for stem in stems)
+    refs = ", ".join(f'ExtResource("{ids[p]}")' for p in paths)
     lines = [f'spells = Array[ExtResource("2_spell_script")]([{refs}])' if l.startswith("spells = ") else l for l in lines]
     ext_count = sum(1 for l in lines if l.startswith("[ext_resource"))
     lines[0] = re.sub(r"load_steps=\d+", f"load_steps={ext_count + 1}", lines[0])
@@ -242,14 +236,14 @@ def main():
             specs.append(s)
             (ROOT / f"abilities/spells/{vocation}/{s['stem']}.tres").write_text(tres_text(vocation, s), encoding="utf-8")
             write_icon(vocation, s, e)
-        support = read_support(vocation)
-        write_vocation(vocation, [s["stem"] for s in specs], support)
+        others = read_others(vocation)
+        write_vocation(vocation, [f"abilities/spells/{vocation}/{s['stem']}.tres" for s in specs] + others)
         attacks[vocation] = [s["words"] for s in specs]
-        summary[vocation] = (len(specs), len(support))
+        summary[vocation] = (len(specs), len(others))
     for words in missing_looks(attacks):
         print(f"no look yet: {words}")
     for vocation, (a, b) in summary.items():
-        print(f"{vocation}: {a} attacks, {b} support")
+        print(f"{vocation}: {a} attacks, {b} others")
 
 
 if __name__ == "__main__":

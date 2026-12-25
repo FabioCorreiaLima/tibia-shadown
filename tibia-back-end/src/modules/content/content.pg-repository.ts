@@ -8,6 +8,7 @@ import type {
   ContentTalentTree,
   ContentVocation,
 } from "./content.repository.js";
+import { EVERY_VOCATION } from "./content.repository.js";
 import {
   toContentItem, toContentSpell, toContentTalent, toContentVocation,
   type ItemRow, type SpellRow, type TalentRow, type VocationRow,
@@ -64,12 +65,13 @@ export class PgContentRepository implements ContentRepository {
 
   async spells(): Promise<Array<[string, ContentSpell]>> {
     const { rows } = await this.db.query<SpellRow>(
-      `select s.game_key, s.name, s.spell_words, lower(v.name) as vocation_key, s.mana, s.level,
+      `select s.game_key, coalesce(s.effect_data->>'title', s.name) as name, s.spell_words, coalesce(lower(v.name), $1) as vocation_key, s.mana, s.level,
               s.heal_min, s."group" as cast_type, s.effect as element, s.cooldown, s.damage, s.effect_data
          from home_spells s
-         join home_vocation v on lower(v.name) = lower(s.vocation) and v.start_health is not null
-        where s.game_key is not null and s.status = true
+         left join home_vocation v on lower(v.name) = lower(s.vocation) and v.start_health is not null
+        where s.game_key is not null and s.status = true and (v.id is not null or lower(s.vocation) = $1)
         order by (s.effect_data->>'order')::int nulls last, s.id`,
+      [EVERY_VOCATION],
     );
     return rows.map((r) => [r.game_key, toContentSpell(r)]);
   }

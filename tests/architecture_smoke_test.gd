@@ -17,28 +17,34 @@ const PLAYER_CLASS_PATHS: Dictionary = {
 const EXPECTED_SPELLS: Dictionary = {
 	"knight": [
 		"exori hur", "exori", "exori amp kor", "exori ico",
-		"exori mas", "exori min", "exura ico", "exura med ico",
-		"exeta res", "utito tempo", "utamo tempo",
-		"laminas em volta", "furacao de aco", "terra partida"
+		"exori mas", "exori min", "utori kor",
+		"exori gran", "exori gran amp kor", "exori gran hur", "exori gran ico",
+		"exori gran mas", "exori gran min", "utori gran kor"
 	],
 	"paladin": [
 		"exori san", "exevo mas san", "exevo tempo mas san", "exori con",
-		"exori mas san", "exori min paladin", "exura san", "exura gran san",
-		"utori con", "utori hur",
-		"circulo de flechas", "juizo de luz", "chuva de flechas"
+		"exori mas san", "exori min paladin", "utori san", "exevo gran mas san",
+		"exevo tempo gran mas san", "exori gran con", "exori gran mas san", "exori gran min paladin",
+		"exori gran san", "utori gran san"
 	],
 	"sorcerer": [
 		"exori vis", "exevo gran mas flam", "exevo gran mas vis", "exevo vis lux",
-		"exori flam", "exori mort", "exura vita", "utamo vita",
-		"punhos de forca", "tempestade sombria", "colheita de almas"
+		"exori flam", "exori mort", "utori mort", "exevo gran vis lux",
+		"exevo ultra mas flam", "exevo ultra mas vis", "exori gran flam", "exori gran mort",
+		"exori gran vis", "utori gran mort"
 	],
 	"druid": [
 		"exori frigo", "exevo frigo hur", "exevo gran mas frigo", "exevo ulus tera",
-		"exori moe ico", "exori tera", "exura sio", "exura gran mas res",
-		"utito dru", "utura sio",
-		"espinhos do chao", "era do gelo", "furia da mata"
+		"exori moe ico", "exori tera", "utori pox", "exevo gran frigo hur",
+		"exevo gran ulus tera", "exevo ultra mas frigo", "exori gran frigo", "exori gran moe ico",
+		"exori gran tera", "utori gran pox"
 	]
 }
+## What every vocation has after its own.
+const SHARED_SPELLS: Array[String] = [
+	"auto loot", "exura", "utamo tempo", "utani hur", "utevo res",
+	"utito tempo", "utura", "wealth duplex", "xp boost", "utevo gran res"
+]
 
 var _failed: bool = false
 
@@ -74,7 +80,7 @@ func _run() -> void:
 			actual_spell_names.append(spell.spell_name)
 			_check(spell.effect_scene != null, "%s has no effect scene." % spell.spell_name)
 		_check(
-			actual_spell_names == EXPECTED_SPELLS[vocation_id],
+			actual_spell_names == EXPECTED_SPELLS[vocation_id] + SHARED_SPELLS,
 			"%s has an incomplete or misordered spell list." % vocation_id
 		)
 

@@ -4,7 +4,7 @@ import type { Ground } from "./ground.js";
  * The live arena: two characters walk, dodge and cast, and the server decides
  * every hit. The game receives the map and the spells when a fight starts, so
  * these numbers live only here. Spell names are the ones of the Godot project
- * (abilities/spells/<vocation>), which has their icons and effects.
+ * (abilities/spells/<vocation> or shared), which has their icons and effects.
  */
 export type ArenaSpell = {
   key: string;
@@ -38,19 +38,19 @@ const guard = (key: string, share: number, duration: number, cooldown: number): 
 const SPELLS: Record<string, readonly ArenaSpell[]> = {
   knight: [
     { key: ATTACK, kind: "strike", power: 0.7, cooldown: 700, range: 58 },
-    bolt("exori hur", 0.9, 4_000, 300, "physical"), burst("exori", 1.3, 5_000, 90, "physical"), guard("utamo tempo", 0.5, 4_000, 14_000), heal("exura ico", 0.15, 12_000),
+    bolt("exori hur", 0.9, 4_000, 300, "physical"), burst("exori", 1.3, 5_000, 90, "physical"), guard("utamo tempo", 0.5, 4_000, 14_000), heal("exura", 0.15, 12_000),
   ],
   paladin: [
     bolt(ATTACK, 0.6, 800, 300),
-    bolt("exori san", 1.1, 4_000, 280, "holy"), burst("exori mas san", 1, 6_000, 90, "holy"), mark("exevo tempo mas san", 1.6, 9_000, 90, "holy"), heal("exura san", 0.15, 12_000),
+    bolt("exori san", 1.1, 4_000, 280, "holy"), burst("exori mas san", 1, 6_000, 90, "holy"), mark("exevo tempo mas san", 1.6, 9_000, 90, "holy"), heal("exura", 0.15, 12_000),
   ],
   sorcerer: [
     bolt(ATTACK, 0.6, 800),
-    bolt("exori flam", 1.2, 4_000, 260, "fire"), mark("exevo gran mas flam", 1.8, 9_000, 95, "fire"), guard("utamo vita", 0.5, 4_000, 14_000), heal("exura vita", 0.12, 12_000),
+    bolt("exori flam", 1.2, 4_000, 260, "fire"), mark("exevo gran mas flam", 1.8, 9_000, 95, "fire"), guard("utamo tempo", 0.5, 4_000, 14_000), heal("exura", 0.12, 12_000),
   ],
   druid: [
     bolt(ATTACK, 0.6, 800),
-    bolt("exori frigo", 1.1, 4_000, 260, "ice"), burst("exevo tera hur", 1.1, 6_000, 95, "earth"), mark("exevo gran mas frigo", 1.5, 9_000, 95, "ice"), heal("exura sio", 0.2, 12_000),
+    bolt("exori frigo", 1.1, 4_000, 260, "ice"), burst("exevo ulus tera", 1.1, 6_000, 95, "earth"), mark("exevo gran mas frigo", 1.5, 9_000, 95, "ice"), heal("exura", 0.2, 12_000),
   ],
 };
 

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="VocationData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="VocationData" load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://entities/player/base/vocation_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="2_spell_script"]
@@ -8,13 +8,24 @@
 [ext_resource type="Resource" path="res://abilities/spells/druid/exevo_ulus_tera.tres" id="6_exevo_ulus_tera"]
 [ext_resource type="Resource" path="res://abilities/spells/druid/exori_moe_ico.tres" id="7_exori_moe_ico"]
 [ext_resource type="Resource" path="res://abilities/spells/druid/exori_tera.tres" id="8_exori_tera"]
-[ext_resource type="Resource" path="res://abilities/spells/druid/exura_sio.tres" id="9_exura_sio"]
-[ext_resource type="Resource" path="res://abilities/spells/druid/exura_gran_mas_res.tres" id="10_exura_gran_mas_res"]
-[ext_resource type="Resource" path="res://abilities/spells/druid/utito_dru.tres" id="11_utito_dru"]
-[ext_resource type="Resource" path="res://abilities/spells/druid/utura_sio.tres" id="12_utura_sio"]
-[ext_resource type="Resource" path="res://abilities/spells/druid/espinhos_do_chao.tres" id="20_espinhos_do_chao"]
-[ext_resource type="Resource" path="res://abilities/spells/druid/era_do_gelo.tres" id="21_era_do_gelo"]
-[ext_resource type="Resource" path="res://abilities/spells/druid/furia_da_mata.tres" id="22_furia_da_mata"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/espinhos_do_chao.tres" id="9_espinhos_do_chao"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/era_do_gelo.tres" id="10_era_do_gelo"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/furia_da_mata.tres" id="11_furia_da_mata"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/exevo_ultra_mas_frigo.tres" id="12_exevo_ultra_mas_frigo"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/exori_gran_frigo.tres" id="13_exori_gran_frigo"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/exori_gran_moe_ico.tres" id="14_exori_gran_moe_ico"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/exori_gran_tera.tres" id="15_exori_gran_tera"]
+[ext_resource type="Resource" path="res://abilities/spells/druid/utori_gran_pox.tres" id="16_utori_gran_pox"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/auto_loot.tres" id="17_auto_loot"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/exura.tres" id="18_exura"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utamo_tempo.tres" id="19_utamo_tempo"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utani_hur.tres" id="20_utani_hur"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utevo_res.tres" id="21_utevo_res"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utito_tempo.tres" id="22_utito_tempo"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utura.tres" id="23_utura"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/wealth_duplex.tres" id="24_wealth_duplex"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/xp_boost.tres" id="25_xp_boost"]
+[ext_resource type="Resource" path="res://abilities/spells/shared/utevo_gran_res.tres" id="26_utevo_gran_res"]
 [ext_resource type="SpriteFrames" path="res://entities/player/animations/druid.tres" id="91_frames"]
 
 [resource]
@@ -27,4 +38,4 @@ max_mana = 140.0
 mana_regeneration = 1.8
 movement_speed = 78.0
 defense = 1.0
-spells = Array[ExtResource("2_spell_script")]([ExtResource("3_exori_frigo"), ExtResource("4_exevo_frigo_hur"), ExtResource("5_exevo_gran_mas_frigo"), ExtResource("6_exevo_ulus_tera"), ExtResource("7_exori_moe_ico"), ExtResource("8_exori_tera"), ExtResource("9_exura_sio"), ExtResource("10_exura_gran_mas_res"), ExtResource("11_utito_dru"), ExtResource("12_utura_sio"), ExtResource("20_espinhos_do_chao"), ExtResource("21_era_do_gelo"), ExtResource("22_furia_da_mata")])
+spells = Array[ExtResource("2_spell_script")]([ExtResource("3_exori_frigo"), ExtResource("4_exevo_frigo_hur"), ExtResource("5_exevo_gran_mas_frigo"), ExtResource("6_exevo_ulus_tera"), ExtResource("7_exori_moe_ico"), ExtResource("8_exori_tera"), ExtResource("9_espinhos_do_chao"), ExtResource("10_era_do_gelo"), ExtResource("11_furia_da_mata"), ExtResource("12_exevo_ultra_mas_frigo"), ExtResource("13_exori_gran_frigo"), ExtResource("14_exori_gran_moe_ico"), ExtResource("15_exori_gran_tera"), ExtResource("16_utori_gran_pox"), ExtResource("17_auto_loot"), ExtResource("18_exura"), ExtResource("19_utamo_tempo"), ExtResource("20_utani_hur"), ExtResource("21_utevo_res"), ExtResource("22_utito_tempo"), ExtResource("23_utura"), ExtResource("24_wealth_duplex"), ExtResource("25_xp_boost"), ExtResource("26_utevo_gran_res")])

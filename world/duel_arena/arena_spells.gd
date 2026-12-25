@@ -24,8 +24,11 @@ static func art(vocation: String, key: String) -> Dictionary:
 		var attack: Dictionary = ATTACKS.get(vocation, ATTACKS["knight"])
 		return {"title": "Atacar", "icon": load("res://abilities/icons/talents/%s.png" % attack["icon"]),
 			"look": attack["look"], "sound": attack["sound"], "impact": attack["impact"]}
-	var path := RESOURCE % [vocation, key.replace(" ", "_")]
-	var spell: SpellData = load(path) if ResourceLoader.exists(path) else null
+	var spell: SpellData
+	for folder: String in [vocation, "shared"]:
+		var path := RESOURCE % [folder, key.replace(" ", "_")]
+		if ResourceLoader.exists(path):
+			spell = load(path)
 	if spell == null:
 		return art(vocation, ATTACK)
 	return {"title": spell.display_name, "icon": spell.icon, "look": SpellLooks.of(spell),

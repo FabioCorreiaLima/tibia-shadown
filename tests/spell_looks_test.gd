@@ -6,7 +6,7 @@ extends SceneTree
 ## Run: godot --headless --path . --audio-driver Dummy --script res://tests/spell_looks_test.gd
 ## Prints "SPELL_LOOKS_TEST_PASSED" and exits 0 on success.
 
-const FOLDERS := ["knight", "paladin", "sorcerer", "druid", "bosses", "enemies"]
+const FOLDERS := ["knight", "paladin", "sorcerer", "druid", "shared", "bosses", "enemies"]
 const CLASSES := ["knight", "paladin", "sorcerer", "druid"]
 const LASTING_KEYS := ["shield", "status", "mark"]
 const SHEET_KEYS := ["projectile", "piece", "hit", "strike", "ring", "center", "aura", "plus", "flash", "ground", "link", "base", "orbit"]
@@ -64,21 +64,26 @@ func _check_sheets() -> void:
 		_check(ResourceLoader.exists(_visuals.sheet_path({}, sheet)), "falta " + sheet)
 
 
-## The attacks a player picks from in a stage: [path, look].
+## The attacks and fields a player picks from in a stage: [path, look, the path of what it takes the place of].
 func _stage_attacks(folder: String) -> Array:
 	var attacks := []
 	for file in DirAccess.get_files_at("res://abilities/spells/%s/" % folder):
 		if file.ends_with(".tres"):
 			var spell: Resource = load("res://abilities/spells/%s/%s" % [folder, file])
-			if (spell.has_stars() or spell.is_supreme()) and not spell.is_support():
-				attacks.append([folder + "/" + file.trim_suffix(".tres"), _looks.of(spell)])
+			if (spell.has_stars() or spell.is_supreme()) and spell.damage > 0.0:
+				var from: String = spell.evolves_from.resource_path.get_file().trim_suffix(".tres") if spell.is_supreme() else ""
+				attacks.append([folder + "/" + file.trim_suffix(".tres"), _looks.of(spell), folder + "/" + from])
 	return attacks
 
 
-## Each attack of a class has a movement or a projectile of its own.
+## Each attack of a class has a movement or a projectile of its own. A supreme one may
+## fly as the attack it replaces does: they are never there together.
 func _check_no_twins() -> void:
 	for folder in CLASSES:
 		var seen := {}
+		var replaced := {}
+		for attack in _stage_attacks(folder):
+			replaced[attack[0]] = attack[2]
 		for attack in _stage_attacks(folder):
 			var look: Dictionary = attack[1]
 			_check(look.has("pattern") or look.has("projectile") or look.has("strike") or look.has("orbit"), "%s não tem desenho próprio" % attack[0])
@@ -88,7 +93,7 @@ func _check_no_twins() -> void:
 				if key == "pattern":
 					mine += " %s %s" % [look.get("piece", ""), look.get("base", "")]
 				if look.has(key):
-					_check(not seen.has(mine), "%s é igual a %s (%s)" % [attack[0], seen.get(mine), mine])
+					_check(not seen.has(mine) or attack[2] == seen[mine] or replaced.get(seen[mine]) == attack[0], "%s é igual a %s (%s)" % [attack[0], seen.get(mine), mine])
 				seen[mine] = attack[0]
 
 
@@ -133,7 +138,7 @@ func _check_scene() -> void:
 	var enemy := _entity(world, Vector2(40, 0))
 	enemy.add_to_group("enemy")
 	_cast("sorcerer/exevo_gran_mas_flam", world, caster, enemy)
-	_cast("sorcerer/utamo_vita", world, caster, caster)
+	_visuals.on_caster(caster, {"cls": "sorcerer", "shield": "arcane"}, 5.0)
 	await process_frame
 	await process_frame
 	_check(enemy.has_node("Lasting_burn"), "o inimigo ferido pelo fogo fica marcado")
@@ -160,7 +165,7 @@ func _check_scene() -> void:
 func _entity(world: Node, at: Vector2) -> Node2D:
 	var entity: Node2D = load("res://core/entity_base.gd").new()
 	entity.position = at
-	entity.base_max_health = 5000.0
+	entity.base_max_health = 50000.0
 	world.add_child(entity)
 	return entity
 

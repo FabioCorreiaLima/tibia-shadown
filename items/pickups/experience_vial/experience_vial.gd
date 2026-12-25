@@ -29,7 +29,7 @@ func tween_collect(percent: float, start_position: Vector2) -> void:
 
 
 func collect() -> void:
-	GameEvents.emit_experience_vial_collected(amount)
+	GameEvents.emit_experience_vial_collected(amount * (1.0 + SpellBoons.of(self, "experience")))
 	queue_free()
 
 

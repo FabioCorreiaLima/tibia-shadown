@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SpellData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://abilities/base/spell_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://abilities/base/spell_effect.tscn" id="2_effect"]
+[ext_resource type="Texture2D" path="res://abilities/spells/shared/icons/auto_loot.png" id="icon_tex"]
+
+[resource]
+script = ExtResource("1_script")
+spell_name = "auto loot"
+display_name = "Auto Loot"
+level_required = 8
+element = 0
+cast_type = 9
+boons = Dictionary[String, float]({"pickup": 0.5})
+power_ups = PackedStringArray("Apanha automaticamente o loot ao redor", "Dobra a área de saque", "Dobra a área de saque", "Aumenta a área de saque em 50%", "Aumenta a área de saque em 30%")
+star_effects = Array[Dictionary]([{"pickup": 1.5}, {"pickup": 3.0}, {"pickup": 3.0}, {"pickup": 2.7}])
+effect_scene = ExtResource("2_effect")
+icon = ExtResource("icon_tex")

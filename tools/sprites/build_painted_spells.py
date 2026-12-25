@@ -36,7 +36,6 @@ SHEETS = {
     "spin_slash": ("knight", AREA, TALL, "glow"),
     "blade_storm": ("knight", AREA, (283, 584), "glow"),
     "ground_break": ("knight", AREA, TALL, "glow"),
-    "war_cry": ("knight", AREA, TALL, "glow"),
     "heavy_arrow": ("paladin", BOLT, TALL, "glow"),
     "arrow_break": ("paladin", BOLT, SQUARE, "glow"),
     "arrow_rain": ("paladin", AREA, (200, 632), "disc"),

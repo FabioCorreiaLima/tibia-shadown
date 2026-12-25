@@ -2,7 +2,6 @@ extends Node
 ## Barramento de eventos do jogo. Quem emite não precisa saber quem escuta.
 
 signal experience_vial_collected(number: float)
-signal ability_upgrade_added(upgrade: AbilityUpgrade, current_upgrades: Dictionary)
 signal player_damaged
 signal enemy_killed
 signal player_spawned(player: Node2D)
@@ -18,10 +17,6 @@ var stage_kills := 0
 
 func emit_experience_vial_collected(number: float) -> void:
 	experience_vial_collected.emit(number)
-
-
-func emit_ability_upgrade_added(upgrade: AbilityUpgrade, current_upgrades: Dictionary) -> void:
-	ability_upgrade_added.emit(upgrade, current_upgrades)
 
 
 func emit_player_damaged() -> void:

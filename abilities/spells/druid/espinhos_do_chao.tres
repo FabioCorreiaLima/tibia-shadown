@@ -6,16 +6,16 @@
 
 [resource]
 script = ExtResource("1_script")
-spell_name = "espinhos do chao"
-display_name = "Espinhos do Chão"
-mana_cost = 40.0
-cooldown = 8.0
-damage = 14.0
-cast_type = 8
+spell_name = "utori pox"
+display_name = "Utori Pox"
+level_required = 8
 element = 0
+cast_type = 8
+damage = 14.0
+cooldown = 8.0
 duration = 8.0
 area_radius = 72.0
-power_ups = PackedStringArray("Bolas de espinho rolam em volta de você e ferem quem chega perto", "Aumenta a área em 15%", "Aumenta o dano em 15%", "Aumenta a área em 15%", "Aumenta o dano em 25%")
-star_effects = Array[Dictionary]([{"area": 0.15}, {"damage": 0.15}, {"area": 0.15}, {"damage": 0.25}])
+power_ups = PackedStringArray("Gera um campo de sangramento", "Aumenta o dano em 10%", "Aumenta área", "Aumenta o dano em 10%", "Aumenta área")
+star_effects = Array[Dictionary]([{"damage": 0.1}, {"area": 0.2}, {"damage": 0.1}, {"area": 0.2}])
 effect_scene = ExtResource("2_effect")
 icon = ExtResource("icon_tex")

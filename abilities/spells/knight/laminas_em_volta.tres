@@ -6,16 +6,16 @@
 
 [resource]
 script = ExtResource("1_script")
-spell_name = "laminas em volta"
-display_name = "Lâminas em Volta"
-mana_cost = 40.0
-cooldown = 8.0
-damage = 14.0
-cast_type = 8
+spell_name = "utori kor"
+display_name = "Utori Kor"
+level_required = 8
 element = 0
+cast_type = 8
+damage = 14.0
+cooldown = 8.0
 duration = 8.0
 area_radius = 72.0
-power_ups = PackedStringArray("Espadas giram em volta de você e cortam quem chega perto", "Aumenta a área em 15%", "Aumenta o dano em 15%", "Aumenta a área em 15%", "Aumenta o dano em 25%")
-star_effects = Array[Dictionary]([{"area": 0.15}, {"damage": 0.15}, {"area": 0.15}, {"damage": 0.25}])
+power_ups = PackedStringArray("Gera um campo de sangramento", "Aumenta o dano em 10%", "Aumenta área", "Aumenta o dano em 10%", "Aumenta área")
+star_effects = Array[Dictionary]([{"damage": 0.1}, {"area": 0.2}, {"damage": 0.1}, {"area": 0.2}])
 effect_scene = ExtResource("2_effect")
 icon = ExtResource("icon_tex")

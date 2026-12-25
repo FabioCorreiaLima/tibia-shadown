@@ -123,11 +123,11 @@ describe("player items on the server", () => {
     expect(low.boss.some((l: { id: string }) => l.id === "brasa_eterna")).toBe(true);
 
     // Lost before the first drop: nothing. Lost after it: the monsters' items, not the boss's.
-    expect((await services.playerItems.grantLoot(id, low, 0, false)).loot).toEqual([]);
-    const lost = await services.playerItems.grantLoot(id, low, low.drops[0]!.kill, false);
+    expect((await services.playerItems.grantLoot(id, low, { kills: 0, cleared: false })).loot).toEqual([]);
+    const lost = await services.playerItems.grantLoot(id, low, { kills: low.drops[0]!.kill, cleared: false });
     expect(lost.loot).toEqual([{ id: low.drops[0]!.id, qty: 1 }]);
 
-    const won = await services.playerItems.grantLoot(id, low, 0, true);
+    const won = await services.playerItems.grantLoot(id, low, { kills: 0, cleared: true });
     expect(won.loot.some((l: { id: string }) => l.id === "brasa_eterna")).toBe(true);
     expect((await itemsRepo.load(id)).bag.length).toBe(won.items.bag.length);
   });
@@ -172,7 +172,7 @@ describe("player items on the server", () => {
   });
 
   it("gives each monster its own list, by how common it is", async () => {
-    const { services } = await setup();
+    const { id: hunter, services } = await setup();
     const one = (id: string, weight = 1) => ({ id, weight, min: 1, max: 1 });
     services.lootTables.creatures = [
       { key: "mage", name: "Mago", family: "", boss: false, quantity: 3, items: [one("wand_spark", 3), one("potion_health"), one("axe_war", 50)] },
@@ -191,7 +191,11 @@ describe("player items on the server", () => {
     expect(Object.fromEntries(monsters.items.map((i) => [i.id, i.chance]))).toEqual({ potion_health: 0.1875, sword_rusty: 0.25, wand_spark: 0.5625 });
     expect(boss.items).toEqual([{ id: "armor_leather", chance: 1 }]);
     const plan = await services.loot.rollLoot(stage);
-    expect(plan.drops).toHaveLength(6);
+    // This dice always comes up first, so each drop brings the second one of who has any luck.
+    expect(plan.drops.map((d) => d.fortune)).toEqual(Array.from({ length: 6 }, () => [undefined, 1]).flat());
+    const earned = async (fortune?: number) =>
+      (await services.playerItems.grantLoot(hunter, plan, { kills: plan.drops[0]!.kill, cleared: false, fortune })).loot.length;
+    expect([await earned(), await earned(1), await earned(100)]).toEqual([1, 2, 2]);
     expect(plan.drops.every((d) => d.monster === "mage" && d.id === "wand_spark")).toBe(true);
     services.lootTables.creatures = [];
     expect((await services.loot.rollLoot(stage)).drops).toEqual([]);
@@ -221,7 +225,7 @@ describe("player items on the server", () => {
   it("counts what didn't fit in the bag", async () => {
     const { id, services } = await setup();
     itemsRepo.byPlayer.set(id, { slots: 1, bag: [{ id: "axe_war", qty: 1 }], equipment: {}, ammo: 0 });
-    const got = await services.playerItems.grantLoot(id, { drops: [], boss: [{ id: "armor_leather", qty: 1 }] }, 0, true);
+    const got = await services.playerItems.grantLoot(id, { drops: [], boss: [{ id: "armor_leather", qty: 1 }] }, { kills: 0, cleared: true });
     expect(got).toMatchObject({ loot: [], lootLost: 1 });
   });
 

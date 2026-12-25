@@ -164,9 +164,10 @@ export class PlayerItemsService {
    * accepted, and the boss's share when the stage was cleared. What doesn't
    * fit is left behind.
    */
-  async grantLoot(playerId: number, plan: LootPlan, kills: number, cleared: boolean) {
+  async grantLoot(playerId: number, plan: LootPlan, { kills, cleared, fortune = 0 }: { kills: number; cleared: boolean; fortune?: number }) {
     const catalog = await this.catalog();
-    const earned: BagStack[] = plan.drops.filter((d) => d.kill <= kills).map(({ id, qty, quality }) => ({ id, qty, ...(quality && { quality }) }));
+    const earned: BagStack[] = plan.drops.filter((d) => d.kill <= kills && (d.fortune ?? 0) <= fortune)
+     .map(({ id, qty, quality }) => ({ id, qty, ...(quality && { quality }) }));
     if (cleared) earned.push(...plan.boss);
     const { items, result } = await this.items.update(playerId, (it) =>
       earned.filter((s) => addItem(it, catalog, s.id, s.qty, s.quality)));

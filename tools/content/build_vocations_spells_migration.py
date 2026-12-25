@@ -41,7 +41,9 @@ DESCRIPTIONS = {
     "druid": "Curandeiro que usa a força da natureza.",
 }
 # SpellData.CastType and SpellData.Element, in the order of the enums.
-CAST_TYPES = ["target", "area", "wave", "projectile", "buff", "stance", "chain", "grenade", "field"]
+CAST_TYPES = ["target", "area", "wave", "projectile", "buff", "stance", "chain", "grenade", "field", "passive", "summon"]
+# home_spells.vocation of the spells every vocation has, whose files are in abilities/spells/shared.
+SHARED = "all"
 ELEMENTS = ["physical", "fire", "energy", "ice", "earth", "holy", "death"]
 # The defaults written in abilities/base/spell_data.gd.
 SPELL_DEFAULTS = {
@@ -112,7 +114,7 @@ def read_vocation(vocation_id):
     path = ROOT / f"entities/player/vocations/{vocation_id}.tres"
     refs, props = read_tres(path)
     spell_ids = re.findall(r'ExtResource\("([^"]+)"\)', props["spells"].split("(", 1)[1])
-    spells = [Path(refs[i]).stem for i in spell_ids]
+    spells = [refs[i].removeprefix("res://") for i in spell_ids]
     return {
         "name": parse_value(props["display_name"]),
         "description": DESCRIPTIONS[vocation_id],
@@ -123,6 +125,12 @@ def read_vocation(vocation_id):
         "defense": float(parse_value(props["defense"])),
         "spells": spells,
     }
+
+
+def spell_key(path):
+    """The game_key of a spell file; the ones of shared/ may repeat the name of one of a vocation."""
+    stem = Path(path).stem
+    return f"shared_{stem}" if Path(path).parent.name == "shared" else stem
 
 
 def q(value):
@@ -140,12 +148,12 @@ def build():
     for vocation_id in VOCATIONS:
         record = read_vocation(vocation_id)
         vocations[vocation_id] = record
-        for stem in record["spells"]:
-            spell = spell_record(ROOT / f"abilities/spells/{vocation_id}/{stem}.tres")
-            spell["vocation"] = vocation_id
-            spell["order"] = order
-            spells[stem] = spell
-            order += 1
+        for path in record["spells"]:
+            key = spell_key(path)
+            if key not in spells:
+                spells[key] = {**spell_record(ROOT / path), "vocation": SHARED if key.startswith("shared_") else vocation_id, "order": order, "file": path}
+                order += 1
+        record["spells"] = [spell_key(path) for path in record["spells"]]
     tree = json.loads((ROOT / "data/talents/talent_tree.json").read_text(encoding="utf-8"))
     talents = {"columns": tree["columns"], "rows": tree["rows"],
                "points_per_levels": tree["points_per_levels"], "nodes": tree["nodes"]}
@@ -388,7 +396,7 @@ def main():
     UNDO_010_OUT.write_text(talents_010_undo_sql(), encoding="utf-8")
     FIXTURE_OUT.parent.mkdir(parents=True, exist_ok=True)
     # What /content sends: spells keyed by game key, without the generator's helper fields.
-    content_spells = {k: {f: v for f, v in s.items() if f != "order"} for k, s in spells.items()}
+    content_spells = {k: {f: v for f, v in s.items() if f not in ("order", "file")} for k, s in spells.items()}
     content = {"vocations": vocations, "spells": content_spells, "talents": talents}
     FIXTURE_OUT.write_text(json.dumps(content, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{len(vocations)} vocations, {len(spells)} spells, {len(talents['nodes'])} talent nodes")

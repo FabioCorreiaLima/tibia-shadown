@@ -14,9 +14,12 @@ func _init(look: Dictionary, radius: float) -> void:
 	position = SpellVisuals.CHEST
 	# A piece that strikes outwards points away from the caster; the others follow the turn.
 	var facing := 0.0 if look.get("outward", false) else PI / 2.0
-	for i in PIECES:
-		var angle := TAU * float(i) / PIECES
-		SpellVisuals.play(self, look, look["orbit"], Vector2.from_angle(angle) * radius * REACH, angle + facing, 0.0, true)
+	var pieces: int = look.get("pieces", PIECES)
+	for i in pieces:
+		var angle := TAU * float(i) / pieces
+		var piece := SpellVisuals.play(self, look, look["orbit"], Vector2.from_angle(angle) * radius * REACH, angle + facing, 0.0, true)
+		if piece != null:
+			piece.scale = Vector2.ONE * float(look.get("size", 1.0))
 
 
 func _ready() -> void:
