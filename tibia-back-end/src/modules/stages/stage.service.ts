@@ -13,12 +13,12 @@ import type { LootService } from "../inventory/loot.service.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { LoyaltyService } from "../loyalty/loyalty.service.js";
 import type { PlayerService } from "../players/player.service.js";
-import type { Player } from "../players/player.types.js";
 import type { StaminaService, StaminaView } from "../stamina/stamina.service.js";
 import type { WearService } from "../wear/wear.service.js";
 import { DANGER_RULES } from "./danger-rules.js";
 import { LootPlans } from "./loot-plans.js";
 import { runExperience } from "./run-experience.js";
+import type { StageAccess } from "./stage-access.js";
 import type { StageCatalog } from "./stage-catalog.js";
 import { RUN_TTL_MS, settleRun } from "./stage-run.js";
 import type { OpenStageRun, Stage, StageRepository, StageRunResult } from "./stage.repository.js";
@@ -26,6 +26,7 @@ import type { OpenStageRun, Stage, StageRepository, StageRunResult } from "./sta
 interface StageDeps {
   stages: StageRepository;
   catalog: StageCatalog;
+  access: StageAccess;
   players: PlayerService;
   gems: GemService;
   gold: GoldService;
@@ -38,8 +39,7 @@ interface StageDeps {
   offline: Pick<IdleTrainingRepository, "find">;
   stamina: StaminaService;
   loyalty: LoyaltyService;
-  /** Left out by tests that count gems exactly. */
-  dailyBoss?: DailyBossService;
+  dailyBoss: DailyBossService;
   /** Ending a run records it and pays for it in one transaction. */
   uow: UnitOfWork;
   now?: () => number;
@@ -47,7 +47,7 @@ interface StageDeps {
 }
 
 /**
- * Stage rules: which ones a character may enter and how runs are recorded.
+ * The runs in the stages: how they start, end, are recorded and paid.
  * A character has one open run at a time, saved in the database. The online
  * world and the HTTP routes share it, so a hunt pays once whichever way its
  * end arrives, even if the socket drops or the server restarts in the middle.
@@ -75,7 +75,7 @@ export class StageService {
   async startRun(accountId: number, playerId: number, stageId: string, danger = 0) {
     const online = await this.onlineRun(playerId);
     const run = online && online.stageId === stageId && online.danger === danger
-      ? (await this.assertCanEnter(accountId, playerId, stageId, danger), online)
+      ? (await this.deps.access.assertCanEnter(accountId, playerId, stageId, danger), online)
       : (await this.openRun(accountId, playerId, stageId, danger)).run;
     return { runId: run.id, stageId, danger, startedAt: run.startedAt.toISOString() };
   }
@@ -96,7 +96,7 @@ export class StageService {
   }
 
   private async openRun(accountId: number, playerId: number, stageId: string, danger: number): Promise<{ run: OpenStageRun; stamina: StaminaView }> {
-    await this.assertCanEnter(accountId, playerId, stageId, danger);
+    await this.deps.access.assertCanEnter(accountId, playerId, stageId, danger);
     const startedAt = this.now();
     const run: OpenStageRun = { id: randomUUID(), playerId, stageId, danger, startedAt: new Date(startedAt) };
     const stamina = await this.deps.uow.run(async () => {
@@ -155,7 +155,7 @@ export class StageService {
     // Both go by the level the character entered with.
     // The plan stays here: what didn't fall may still wait for the next hunt.
     const { player, plan: _plan, result, gems, ...rest } = done;
-    const boss = await this.quietly("daily boss", async () => this.deps.dailyBoss?.recordRun(player, stageId, result.cleared));
+    const boss = await this.quietly("daily boss", async () => this.deps.dailyBoss.recordRun(player, stageId, result.cleared));
     await this.quietly("daily tasks", () => this.deps.dailyTasks.recordRun(player, result));
     return {
       ...rest, result, events: bonus.events, dailyBossGems: boss?.gained ?? 0,
@@ -189,46 +189,6 @@ export class StageService {
       this.log.error({ err }, `${what} not counted for a run`);
       return undefined;
     }
-  }
-
-  async progress(accountId: number, playerId: number) {
-    await this.players.getOwned(accountId, playerId);
-    return this.stages.listProgress(playerId);
-  }
-
-  /** The danger level each stage is open to for this character. */
-  async dangerLevels(accountId: number, playerId: number) {
-    return this.dangerLevelsOf(await this.players.getOwned(accountId, playerId));
-  }
-
-  /** The same for other services (ownership already checked). */
-  async dangerLevelsOf(player: Player) {
-    const cleared = new Map((await this.stages.listDanger(player.id)).map((d) => [d.stageId, d.bestCleared]));
-    const items = (await this.deps.catalog.list()).map((s) => {
-      const bestCleared = cleared.get(s.id) ?? -1;
-      return { stageId: s.id, bestCleared, unlocked: player.isGm ? DANGER_RULES.maxLevel : Math.min(DANGER_RULES.maxLevel, bestCleared + 1) };
-    });
-    return { rules: DANGER_RULES, items };
-  }
-
-  /** Throws unless this character may enter the stage now, at this danger level. */
-  async assertCanEnter(accountId: number, playerId: number, stageId: string, danger = 0) {
-    const player = await this.players.getOwned(accountId, playerId);
-    const stage = await this.deps.catalog.require(stageId);
-    if (!stage.available) throw new AppError("This stage is not open yet", 422, "STAGE_LOCKED");
-    if (player.level < stage.levelRequired) {
-      throw new AppError(`This stage needs level ${stage.levelRequired}`, 422, "LEVEL_TOO_LOW");
-    }
-    if (!Number.isInteger(danger) || danger < 0 || danger > DANGER_RULES.maxLevel) {
-      throw new AppError("Unknown danger level", 422, "DANGER_INVALID");
-    }
-    if (danger > 0 && !player.isGm) {
-      const best = (await this.stages.listDanger(playerId)).find((d) => d.stageId === stageId)?.bestCleared ?? -1;
-      if (danger > best + 1) {
-        throw new AppError(`Clear danger ${danger - 1} in this stage first`, 422, "DANGER_LOCKED");
-      }
-    }
-    return stage;
   }
 
   /** Pays for a revive in an open run; once per run. */

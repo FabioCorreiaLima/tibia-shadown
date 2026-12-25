@@ -1,6 +1,7 @@
 import { keyOfStage } from "../chests/chest-rules.js";
 import { EXPERIENCE_RULES } from "../stages/run-experience.js";
-import { EQUIPMENT_COLUMNS, type ItemCatalog } from "./bag.js";
+import type { ItemCatalog } from "./bag.js";
+import { EQUIPMENT_COLUMNS } from "./worn-gear.js";
 import { rarityRank } from "./item-quality.js";
 import type { LootTableItem, StageCreature } from "./loot-table.repository.js";
 

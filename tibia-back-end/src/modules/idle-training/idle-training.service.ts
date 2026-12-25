@@ -1,83 +1,23 @@
 import type { UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
-import { GOLD_RULES, type GoldService } from "../gold/gold.service.js";
-import type { Rarity } from "../inventory/item-quality.js";
+import type { GoldService } from "../gold/gold.service.js";
 import type { LootService } from "../inventory/loot.service.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { PlayerService } from "../players/player.service.js";
 import { assertUnlocked } from "../players/unlock-rules.js";
-import { EXPERIENCE_RULES, stageShare } from "../stages/run-experience.js";
+import type { StageAccess } from "../stages/stage-access.js";
 import type { Stage, StageRepository } from "../stages/stage.repository.js";
 import type { StageCatalog } from "../stages/stage-catalog.js";
-import type { StageService } from "../stages/stage.service.js";
 import type { StaminaService } from "../stamina/stamina.service.js";
 import type { WearService } from "../wear/wear.service.js";
+import { bestRarityAt, gainsOf, paceOf } from "./idle-training-rules.js";
 import type { IdleTrainingRepository, OfflineSession } from "./idle-training.repository.js";
-
-/**
- * Offline time: the character leaves the town to train at the camp or to hunt
- * in a stage and earns by the hour, with the game open or closed. Training pays
- * experience only; hunting also pays gold and what the monsters drop, more in
- * the harder stages. Both are much slower than playing, stop counting after a
- * while and keep the character away from everything else until they end.
- */
-const IDLE_TRAINING_RULES = {
-  /** Ending sooner than this gives nothing. */
-  minMinutes: 10,
-  training: { experiencePerHour: 6, maxHours: 12 },
-  hunt: {
-    maxHours: 8,
-    killsPerHour: 20,
-    experiencePerKill: EXPERIENCE_RULES.experiencePerKill,
-    goldPerKill: GOLD_RULES.perKill,
-    /** The best rarity a piece can have, by the level of the stage. */
-    bestRarity: [[1, "uncommon"], [20, "rare"], [50, "epic"], [100, "legendary"]] satisfies readonly (readonly [number, Rarity])[],
-  },
-} as const;
-
-/** What an hour pays and how long it counts. The game counts on with these numbers. */
-interface OfflinePace {
-  experiencePerHour: number;
-  goldPerHour: number;
-  killsPerHour: number;
-  maxHours: number;
-  minMinutes: number;
-}
-
-/** The pace of a hunt in a stage of this level or, with null, of the training. */
-export function paceOf(stageLevel: number | null): OfflinePace {
-  const { training, hunt, minMinutes } = IDLE_TRAINING_RULES;
-  if (stageLevel === null) return { ...training, goldPerHour: 0, killsPerHour: 0, minMinutes };
-  const share = stageShare(stageLevel);
-  return {
-    experiencePerHour: hunt.killsPerHour * hunt.experiencePerKill * share,
-    goldPerHour: hunt.killsPerHour * hunt.goldPerKill * share,
-    killsPerHour: hunt.killsPerHour,
-    maxHours: hunt.maxHours,
-    minMinutes,
-  };
-}
-
-/** What this long away earned: nothing before the minimum, no more after the cap. */
-export function gainsOf(elapsedMs: number, pace: OfflinePace) {
-  const seconds = Math.min(Math.max(0, Math.floor(elapsedMs / 1000)), pace.maxHours * 3600);
-  const hours = seconds < pace.minMinutes * 60 ? 0 : seconds / 3600;
-  return {
-    experience: Math.floor(hours * pace.experiencePerHour),
-    gold: Math.floor(hours * pace.goldPerHour),
-    kills: Math.floor(hours * pace.killsPerHour),
-  };
-}
-
-export function bestRarityAt(stageLevel: number): Rarity {
-  return IDLE_TRAINING_RULES.hunt.bestRarity.findLast(([from]) => from <= Math.max(1, stageLevel))![1];
-}
 
 interface IdleTrainingDeps {
   sessions: IdleTrainingRepository;
   players: PlayerService;
   runs: Pick<StageRepository, "dropRuns">;
-  stages: Pick<StageService, "assertCanEnter">;
+  access: Pick<StageAccess, "assertCanEnter">;
   catalog: Pick<StageCatalog, "find">;
   stamina: StaminaService;
   gold: GoldService;
@@ -89,6 +29,7 @@ interface IdleTrainingDeps {
   now?: () => number;
 }
 
+/** Characters away from the town, training or hunting while the game may be closed. */
 export class IdleTrainingService {
   /** Told when a character leaves the town or comes back, so the online world hides or shows it. */
   onChange: (playerId: number, away: boolean) => void = () => {};
@@ -114,11 +55,11 @@ export class IdleTrainingService {
 
   /** Leaves to train or, with a stage, to hunt there at normal danger. */
   async start(accountId: number, playerId: number, stageId: string | null = null) {
-    const { players, stages, sessions, runs, uow } = this.deps;
+    const { players, access, sessions, runs, uow } = this.deps;
     const player = await players.getOwned(accountId, playerId);
     if (stageId !== null) {
       assertUnlocked(player, "offlineHunt");
-      await stages.assertCanEnter(accountId, playerId, stageId);
+      await access.assertCanEnter(accountId, playerId, stageId);
     }
     const session: OfflineSession = { startedAt: new Date(this.now()), stageId };
     const stamina = await uow.run(async () => {

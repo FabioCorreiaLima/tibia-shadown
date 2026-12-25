@@ -3,9 +3,10 @@ import { AppError } from "../../shared/errors.js";
 import type { ContentService } from "../content/content.service.js";
 import type { PlayerService } from "../players/player.service.js";
 import {
-  addItem, countOf, equip, itemsView, lockAt, lockWorn, moveInBag, plainestAt, removeAt, removeItem, unequip, useAt,
+  addItem, countOf, itemsView, lockAt, moveInBag, plainestAt, removeAt, removeItem, useAt,
   type BagStack, type ItemCatalog, type PlayerItems,
 } from "./bag.js";
+import { equip, lockWorn, unequip } from "./worn-gear.js";
 import { qualityOf } from "./item-quality.js";
 import type { LootPlan } from "./loot.service.js";
 import type { WearRepository } from "../wear/wear.repository.js";

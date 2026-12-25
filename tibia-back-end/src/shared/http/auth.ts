@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
-import type { SessionClaims } from "../../modules/auth/auth.service.js";
+import type { SessionClaims } from "../../modules/auth/session.js";
 import { UnauthorizedError } from "../errors.js";
 import { addressId, gameKey } from "./fields.js";
 
@@ -19,7 +19,7 @@ declare module "@fastify/jwt" {
 
 declare module "fastify" {
   interface FastifyInstance {
-    /** Throws unless the session a valid token names still stands (AuthService.assertSession). */
+    /** Throws unless the session a valid token names still stands (SessionGuard.assertSession). */
     checkSession(claims: SessionClaims, address: string): Promise<void>;
     /** The network a request came from (clientAddress). */
     addressOf(request: FastifyRequest): string;

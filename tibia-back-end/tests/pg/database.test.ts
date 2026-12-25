@@ -12,6 +12,8 @@ import { PgFeedbackRepository } from "../../src/modules/feedback/feedback.pg-rep
 import { GEM_RULES } from "../../src/modules/gems/gem.service.js";
 import { PgGoldRepository } from "../../src/modules/gold/gold.pg-repository.js";
 import { PgUnitOfWork } from "../../src/database/unit-of-work.js";
+import { pgRepositories } from "../../src/repositories.js";
+import { DjangoPasswordHasher } from "../../src/shared/security/django-password.js";
 import { MemoryMailer } from "../../src/shared/mail/mailer.js";
 import { brokenByHostileInputs } from "../hostile-inputs.js";
 import { MIGRATIONS, siteSchemaSql } from "./site-schema.js";
@@ -45,7 +47,7 @@ describe.skipIf(!SERVER)("with a real database", () => {
     expect(new Set(applied.flat()).size).toBe(applied.flat().length);
     expect(applied.flat().length).toBeGreaterThan(30);
     const env = loadEnv({ NODE_ENV: "test", DATABASE_URL: url.href, JWT_SECRET: "a-secret-only-for-tests-0123456789abcdef", AUTH_RATE_LIMIT: "1000", ACCOUNTS_PER_ADDRESS: "1000" });
-    services = createServices(db, mailer);
+    services = createServices(pgRepositories(db), { uow: new PgUnitOfWork(db), hasher: new DjangoPasswordHasher(), mailer });
     app = await buildApp({ env, db, services });
   }, 60_000);
 

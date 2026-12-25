@@ -5,15 +5,13 @@ import { cleanLine } from "../../shared/text.js";
 import { currentUser, requireAuth } from "../../shared/http/auth.js";
 import { isInternal } from "../../shared/http/client-address.js";
 import { AttemptLimiter } from "../../shared/attempt-limiter.js";
-import type { AuthService, SignedIn } from "./auth.service.js";
+import type { AuthService } from "./auth.service.js";
+import type { SignedIn } from "./session.js";
+import type { SignUpService } from "./sign-up.service.js";
 import type { RememberedLoginService } from "./remembered-login.service.js";
 import type { PasswordResetService } from "./password-reset.service.js";
 import { CHARACTER_NAME } from "../players/player.routes.js";
-import type { PlayerService } from "../players/player.service.js";
-import type { Player } from "../players/player.types.js";
-import type { VocationRepository } from "../vocations/vocation.repository.js";
-import type { WorldService } from "../world/world.service.js";
-import { AppError, NotFoundError } from "../../shared/errors.js";
+import { AppError } from "../../shared/errors.js";
 
 const credentials = z.strictObject({
   email: z.string().trim().email().max(254),
@@ -50,11 +48,9 @@ const registerBody = credentials.extend({
 
 interface AuthRouteOptions {
   auth: AuthService;
+  signUp: SignUpService;
   attemptsPer15Min: number;
   accountsPerAddress: number;
-  players: PlayerService;
-  vocations: VocationRepository;
-  world: WorldService;
   resets: PasswordResetService;
   remembered: RememberedLoginService;
 }
@@ -78,41 +74,9 @@ export async function authRoutes(app: FastifyInstance, opts: AuthRouteOptions) {
     const address = app.addressOf(request);
     // Without the player's own address everyone would share the same two accounts.
     const origin = { address, mostAccounts: isInternal(address) ? Infinity : opts.accountsPerAddress };
-    const name = body.name ?? body.character?.name ?? body.email.split("@")[0]!;
-    if (!body.character) {
-      return reply.status(201).send(issue(await opts.auth.register({ email: body.email, password: body.password, name }, origin)));
-    }
-    const character = {
-      name: body.character.name,
-      vocationId: await resolveVocation(body.character),
-      serverId: await resolveServer(body.character.serverId),
-    };
-    // Name and vocation are checked before the account exists, so a taken
-    // name doesn't leave an account with no character behind.
-    await opts.players.checkNew(character);
-    const { extra: playerId, ...signedIn } = await opts.auth.registerWith(
-      { email: body.email, password: body.password, name },
-      origin,
-      (accountId) => opts.players.insert(accountId, character),
-    );
-    const player: Player = await opts.players.load(playerId!);
-    return reply.status(201).send({ ...issue(signedIn), player });
+    const { player, ...signedIn } = await opts.signUp.signUp(body, origin);
+    return reply.status(201).send({ ...issue(signedIn), ...(player && { player }) });
   });
-
-  async function resolveVocation(c: { vocationId?: number; vocation?: string }): Promise<number> {
-    if (c.vocationId !== undefined) return c.vocationId;
-    const wanted = c.vocation!.toLowerCase();
-    const found = (await opts.vocations.list()).find((v) => v.name.toLowerCase() === wanted);
-    if (!found) throw new NotFoundError("Vocation");
-    return found.id;
-  }
-
-  async function resolveServer(serverId?: number): Promise<number | null> {
-    if (serverId === undefined) return null;
-    const servers = await opts.world.servers();
-    if (!servers.some((s) => s.id === serverId)) throw new NotFoundError("World");
-    return serverId;
-  }
 
   app.post("/auth/login", limited, async (request) => {
     const body = credentials.parse(request.body);

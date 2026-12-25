@@ -13,8 +13,8 @@ import { tryMove } from "./movement.js";
 import { TownChat } from "./town-chat.js";
 import { TOWN_LAYOUT } from "./town-map.js";
 import { WORLD_RULES, type WorldRules } from "./world-rules.js";
-import { RateWindow } from "./rate-window.js";
 import { Rooms } from "./rooms.js";
+import { RunningWork } from "./running-work.js";
 import { StagePortal } from "./stage-portal.js";
 import { RaidHall, type RaidFee, type RaidPay } from "./raid-hall.js";
 
@@ -49,15 +49,13 @@ export class GameWorld {
   private readonly chat: TownChat;
   private readonly now: () => number;
   private readonly log: Log;
-  /** Work started by a message or a tick and not finished yet, waited for when the server stops. */
-  private readonly running = new Set<Promise<unknown>>();
+  private readonly work: RunningWork;
   private timer: NodeJS.Timeout | null = null;
-  /** Keeps a mistake that repeats on every tick from filling the log. */
-  private readonly tickErrors = new RateWindow(5, 60_000);
 
   constructor(deps: WorldDeps) {
     this.now = deps.now ?? Date.now;
     this.log = deps.log ?? consoleLog;
+    this.work = new RunningWork(this.now, this.log);
     const free = (s: Session | undefined): s is Session => !!s && s.room === TOWN && !s.away && !s.departing && !s.dueling;
     const announce = (text: string) => this.rooms.broadcast(TOWN, { t: "system", text });
     this.arena = new ArenaHall({
@@ -134,7 +132,7 @@ export class GameWorld {
     this.timer = null;
     for (const s of this.rooms.everyone()) s.conn.close(1001, "server stopping");
     this.rooms.clear();
-    await Promise.allSettled(this.running);
+    await this.work.finish();
   }
 
   stats() {
@@ -154,7 +152,7 @@ export class GameWorld {
     conn.send({ t: "welcome", you: publicView(s), room: s.room, players: this.rooms.others(s), tickRate: this.rules.tickRate });
     this.rooms.showArrival(s);
     this.raid.greet(s);
-    this.track(this.chat.loadGuild(s));
+    this.work.track(this.chat.loadGuild(s));
   }
 
   /** Called when the socket closes. Ignores a socket that was already replaced. */
@@ -187,7 +185,7 @@ export class GameWorld {
 
   handle(playerId: number, message: ClientMessage): Promise<void> {
     const s = this.rooms.get(playerId);
-    return s ? this.track(this.answer(s, message)) : Promise.resolve();
+    return s ? this.work.track(this.answer(s, message)) : Promise.resolve();
   }
 
   private async answer(s: Session, message: ClientMessage): Promise<void> {
@@ -217,46 +215,22 @@ export class GameWorld {
     }
   }
 
-  private track<T>(work: Promise<T>): Promise<T> {
-    this.running.add(work);
-    const done = () => this.running.delete(work);
-    work.then(done, done);
-    return work;
-  }
-
   // --- Moving around --------------------------------------------------------
 
   tick() {
-    this.step("raid", () => {
+    this.work.step("raid", () => {
       const paying = this.raid.tick();
-      if (paying) this.background("raid", paying);
+      if (paying) this.work.background("raid", paying);
     });
-    this.step("duel invites", () => this.duels.expire());
-    this.step("arena", () => {
-      for (const closing of this.arena.tick()) this.background("arena", closing);
-      this.background("arena", this.arena.pair());
+    this.work.step("duel invites", () => this.duels.expire());
+    this.work.step("arena", () => {
+      for (const closing of this.arena.tick()) this.work.background("arena", closing);
+      this.work.background("arena", this.arena.pair());
     });
-    this.step("positions", () => {
+    this.work.step("positions", () => {
       this.rooms.sendPositions(TOWN);
       this.rooms.sendPositions(RAID_ARENA);
     });
-  }
-
-  /** One part of a tick. Nobody waits for a tick, so a mistake thrown there would end the server for everyone. */
-  private step(part: string, work: () => void) {
-    try {
-      work();
-    } catch (err) {
-      this.tickFailed(part, err);
-    }
-  }
-
-  private background(part: string, work: Promise<unknown>) {
-    this.track(work.catch((err) => this.tickFailed(part, err)));
-  }
-
-  private tickFailed(part: string, err: unknown) {
-    if (this.tickErrors.hit(this.now())) this.log.error({ err, part }, "world tick failed");
   }
 
   private move(s: Session, x: number, y: number, dir: Direction, anim: Anim) {
@@ -300,7 +274,7 @@ export class GameWorld {
   /** Reads the guild again for a character who is online, after they joined or left one. */
   refreshGuild(playerId: number) {
     const s = this.rooms.get(playerId);
-    if (s) this.track(this.chat.loadGuild(s));
+    if (s) this.work.track(this.chat.loadGuild(s));
   }
 
   // --- In and out of town ---------------------------------------------------
@@ -347,7 +321,7 @@ export class GameWorld {
     this.rooms.remove(s);
     this.duels.drop(s.id);
     const closing = this.arena.leave(s);
-    if (closing) this.track(closing);
+    if (closing) this.work.track(closing);
     this.rooms.showDeparture(s);
   }
 }

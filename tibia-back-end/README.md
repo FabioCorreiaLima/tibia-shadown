@@ -45,18 +45,26 @@ src/
     *.pg-repository.ts     implementação com SQL parametrizado
     *.memory-repository.ts implementação em memória para os testes
     *.service.ts           regras do jogo, sem HTTP e sem SQL
+    *-rules.ts             números e contas, sem banco (o que se mexe para equilibrar)
     *.routes.ts            rotas Fastify e validação da entrada
-  container.ts             único lugar que liga repositórios e serviços
-  app.ts                   monta o app (plugins, segurança, rotas)
+  repositories.ts          a lista de repositórios e os de PostgreSQL
+  container.ts             único lugar que liga os serviços entre si, no servidor e nos testes
+  app.ts                   monta o app (plugins e segurança)
+  routes.ts                liga cada módulo às suas rotas
   server.ts                sobe o servidor
-  realtime/                mundo online: protocolo, regras, GameWorld (com StagePortal, TownChat, RaidHall, DuelLobby e ArenaHall) e a rota /ws
+  realtime/                mundo online: protocolo, regras, GameWorld (com StagePortal, TownChat, RaidHall, DuelLobby e ArenaHall), WorldSocket (uma conexão) e a rota /ws
 migrations/                SQL das tabelas novas, aplicado por `npm run migrate`
 tests/                     testes com vitest e um servidor em memória para o Godot
 ```
 
 As camadas só conversam para baixo: rota → serviço → repositório. Os serviços
-recebem os repositórios pelo construtor, então os testes trocam o banco por
-memória sem mudar nenhuma regra.
+recebem os repositórios pelo construtor. `createServices` monta tudo a partir de
+`Repositories`: o servidor passa os de PostgreSQL (`pgRepositories`) e os testes
+os de memória (`tests/helpers.ts`), então os testes usam a mesma montagem do
+servidor de verdade.
+
+Serviço novo: crie o módulo, ponha o repositório em `repositories.ts`, o serviço
+em `container.ts`, as rotas em `routes.ts` e a versão em memória em `tests/helpers.ts`.
 
 ### Mudanças que mexem em várias coisas de uma vez
 

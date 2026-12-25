@@ -33,21 +33,6 @@ export interface PlayerItems {
 
 export type ItemCatalog = Record<string, ContentItem>;
 
-/** The game's body slots, each with its column in home_equipment. */
-export const EQUIPMENT_COLUMNS: Record<string, string> = {
-  weapon: "weapon_id",
-  body: "armor_id",
-  legs: "leg_id",
-  boots: "boots_id",
-  head: "helmet_id",
-  shield: "shield_id",
-  ring: "ring_id",
-  amulet: "amulet_id",
-  backpack: "backpack_id",
-  ammo: "ammo_id",
-  trinket: "trinket_id",
-};
-
 export const BAG_SLOTS = 20;
 
 /** What a new character starts with (the game's old STARTER_BAG and STARTER_EQUIPMENT, with the items of the sheet that took their place). */
@@ -143,7 +128,7 @@ export function removeItem(items: PlayerItems, key: string, qty = 1): boolean {
   return true;
 }
 
-function stackAt(items: PlayerItems, index: number): BagStack {
+export function stackAt(items: PlayerItems, index: number): BagStack {
   const entry = Number.isInteger(index) ? items.bag[index] : undefined;
   if (!entry) throw new AppError("There is no item there", 404, "ITEM_NOT_IN_BAG");
   return entry;
@@ -163,68 +148,14 @@ function takeAt(items: PlayerItems, index: number, qty: number): BagStack {
   return bagStack(entry.id, qty, false, entry.quality);
 }
 
-function bagStack(id: string, qty: number, locked: boolean, quality?: Quality): BagStack {
+export function bagStack(id: string, qty: number, locked: boolean, quality?: Quality): BagStack {
   return { id, qty, ...(locked && { locked }), ...(quality && { quality }) };
-}
-
-/** Empties the slot and returns what was worn there, ready for the bag; undefined when nothing was. */
-function takeOff(items: PlayerItems, slot: string): BagStack | undefined {
-  const key = items.equipment[slot];
-  if (!key) return undefined;
-  const taken = bagStack(key, slot === "ammo" ? Math.max(items.ammo, 1) : 1, setSlotLock(items, slot, false), items.wornQuality?.[slot]);
-  delete items.equipment[slot];
-  delete items.wornQuality?.[slot];
-  if (slot === "ammo") items.ammo = 0;
-  return taken;
-}
-
-/** Locks or frees what is worn in the slot; returns how it was. */
-function setSlotLock(items: PlayerItems, slot: string, locked: boolean): boolean {
-  const others = (items.lockedSlots ?? []).filter((s) => s !== slot);
-  const was = others.length !== (items.lockedSlots ?? []).length;
-  items.lockedSlots = locked ? [...others, slot] : others;
-  return was;
 }
 
 export function lockAt(items: PlayerItems, index: number, locked: boolean) {
   const entry = stackAt(items, index);
   if (locked) entry.locked = true;
   else delete entry.locked;
-}
-
-export function lockWorn(items: PlayerItems, slot: string, locked: boolean) {
-  if (!items.equipment[slot]) throw new AppError("Nothing is worn there", 404, "NOTHING_WORN");
-  setSlotLock(items, slot, locked);
-}
-
-/** Why this character can't wear the item; null when it can. */
-function equipProblem(catalog: ItemCatalog, key: string, level: number, vocation: string): string | null {
-  const item = catalog[key];
-  if (!item) return "Unknown item";
-  if (item.vocations.length > 0 && !item.vocations.includes(vocation)) return "Not for this vocation";
-  if (level < (item.level || 1)) return `Needs level ${item.level}`;
-  return null;
-}
-
-/** Wears the bag item at `index`, putting what was worn there in its place. */
-export function equip(items: PlayerItems, catalog: ItemCatalog, index: number, level: number, vocation: string) {
-  const entry = stackAt(items, index);
-  const slot = catalog[entry.id]?.slot ?? "";
-  if (!slot || !(slot in EQUIPMENT_COLUMNS)) throw new AppError("This item can't be worn", 422, "NOT_WEARABLE");
-  const problem = equipProblem(catalog, entry.id, level, vocation);
-  if (problem) throw new AppError(problem, 422, "CANNOT_WEAR");
-  const previous = takeOff(items, slot);
-  items.bag.splice(index, 1, ...(previous ? [previous] : []));
-  setSlotLock(items, slot, entry.locked === true);
-  items.equipment[slot] = entry.id;
-  if (entry.quality) items.wornQuality = { ...items.wornQuality, [slot]: entry.quality };
-  if (slot === "ammo") items.ammo = entry.qty;
-}
-
-export function unequip(items: PlayerItems, slot: string) {
-  if (!items.equipment[slot]) throw new AppError("Nothing is worn there", 404, "NOTHING_WORN");
-  if (items.bag.length >= items.slots) throw new AppError("The bag is full", 422, "BAG_FULL");
-  items.bag.push(takeOff(items, slot)!);
 }
 
 /** Drag and drop: puts the stack at `from` in front of `to`. */
@@ -242,9 +173,4 @@ export function useAt(items: PlayerItems, catalog: ItemCatalog, index: number): 
   if (catalog[entry.id]?.type !== "consumable") throw new AppError("This item can't be used", 422, "NOT_USABLE");
   takeAt(items, index, 1);
   return entry.id;
-}
-
-/** Bows and crossbows shoot what is in the ammo slot; spears and stars are thrown (the game asks the same in ItemDatabase.uses_ammo). */
-export function usesAmmo(weapon: string | undefined | null): boolean {
-  return !!weapon && /^(arco|besta)_/.test(weapon);
 }

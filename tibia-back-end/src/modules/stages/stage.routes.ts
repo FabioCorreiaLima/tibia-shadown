@@ -3,6 +3,7 @@ import { publicFor } from "../../shared/http/cache.js";
 import { z } from "zod";
 import { keyInAddress, ownCharacter, requireAuth } from "../../shared/http/auth.js";
 import { dangerLevel, killCount } from "../../shared/http/fields.js";
+import type { StageAccess } from "./stage-access.js";
 import type { StageCatalog } from "./stage-catalog.js";
 import type { StageService } from "./stage.service.js";
 
@@ -17,7 +18,7 @@ const runBody = z.strictObject({
 const startBody = z.strictObject({ danger: dangerLevel });
 const reviveBody = runBody.pick({ runId: true });
 
-export async function stageRoutes(app: FastifyInstance, opts: { stages: StageService; catalog: StageCatalog }) {
+export async function stageRoutes(app: FastifyInstance, opts: { stages: StageService; catalog: StageCatalog; access: StageAccess }) {
   app.get("/stages", { preHandler: publicFor(60) }, async () => ({ items: await opts.catalog.list() }));
 
   app.get("/stages/drops", { preHandler: publicFor(300) }, async () => ({ stages: await opts.catalog.drops() }));
@@ -26,10 +27,10 @@ export async function stageRoutes(app: FastifyInstance, opts: { stages: StageSer
     opts.catalog.info(keyInAddress(request, "stageId")));
 
   app.get("/players/:id/stages", { preHandler: requireAuth }, async (request) =>
-    ({ items: await opts.stages.progress(...ownCharacter(request)) }));
+    ({ items: await opts.access.progress(...ownCharacter(request)) }));
 
   app.get("/players/:id/stages/danger", { preHandler: requireAuth }, async (request) =>
-    opts.stages.dangerLevels(...ownCharacter(request)));
+    opts.access.dangerLevels(...ownCharacter(request)));
 
   app.post("/players/:id/stages/:stageId/start", { preHandler: requireAuth }, async (request, reply) => {
     const { danger } = startBody.parse(request.body ?? {});

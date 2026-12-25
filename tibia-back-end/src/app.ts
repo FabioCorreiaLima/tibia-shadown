@@ -6,47 +6,15 @@ import rateLimit from "@fastify/rate-limit";
 import type { Env } from "./config/env.js";
 import type { Db } from "./database/pool.js";
 import type { AppServices } from "./container.js";
-import type { SessionClaims } from "./modules/auth/auth.service.js";
+import type { SessionClaims } from "./modules/auth/session.js";
 import { clientAddress } from "./shared/http/client-address.js";
 import { neverStoreByDefault } from "./shared/http/cache.js";
 import { errorHandler, unknownAddress } from "./shared/http/error-handler.js";
-import { healthRoutes } from "./modules/health/health.routes.js";
-import { authRoutes } from "./modules/auth/auth.routes.js";
-import { banRoutes } from "./modules/bans/ban.routes.js";
-import { playerRoutes } from "./modules/players/player.routes.js";
-import { gameStateRoutes } from "./modules/game-state/game-state.routes.js";
-import { stageRoutes } from "./modules/stages/stage.routes.js";
-import { gemRoutes } from "./modules/gems/gem.routes.js";
-import { dailyTaskRoutes } from "./modules/daily-tasks/daily-task.routes.js";
-import { dailyCreatureRoutes } from "./modules/daily-creature/daily-creature.routes.js";
-import { bankRoutes } from "./modules/bank/bank.routes.js";
-import { rouletteRoutes } from "./modules/roulette/roulette.routes.js";
-import { chestRoutes } from "./modules/chests/chest.routes.js";
-import { wearRoutes } from "./modules/wear/wear.routes.js";
-import { enchantmentRoutes } from "./modules/enchantments/enchantment.routes.js";
-import { outfitRoutes } from "./modules/outfits/outfit.routes.js";
-import { loyaltyRoutes } from "./modules/loyalty/loyalty.routes.js";
-import { feedbackRoutes } from "./modules/feedback/feedback.routes.js";
-import { guildRoutes } from "./modules/guilds/guild.routes.js";
-import { forgeRoutes } from "./modules/forge/forge.routes.js";
-import { staminaRoutes } from "./modules/stamina/stamina.routes.js";
-import { idleTrainingRoutes } from "./modules/idle-training/idle-training.routes.js";
-import { dailyBossRoutes } from "./modules/daily-boss/daily-boss.routes.js";
-import { playerItemsRoutes } from "./modules/inventory/player-items.routes.js";
-import { contentRoutes } from "./modules/content/content.routes.js";
-import { vocationRoutes } from "./modules/vocations/vocation.routes.js";
-import { worldRoutes } from "./modules/world/world.routes.js";
-import { marketRoutes } from "./modules/market/market.routes.js";
-import { rankingRoutes } from "./modules/ranking/ranking.routes.js";
-import { duelRoutes } from "./modules/duels/duel.routes.js";
-import { eventRoutes } from "./modules/events/events.routes.js";
-import { townRoutes } from "./modules/town/town.routes.js";
-import { TownService } from "./modules/town/town.service.js";
-import { goldRoutes } from "./modules/gold/gold.routes.js";
+import { httpRoutes } from "./routes.js";
 import { createWorld } from "./realtime/create-world.js";
 import { realtimeRoutes } from "./realtime/realtime.routes.js";
 
-interface AppDeps {
+export interface AppDeps {
   env: Pick<Env, "CORS_ORIGIN" | "JWT_SECRET" | "NODE_ENV" | "TRUST_PROXY" | "AUTH_RATE_LIMIT" | "ACCOUNTS_PER_ADDRESS">;
   services: AppServices;
   db?: Db;
@@ -92,42 +60,9 @@ export async function buildApp({ env, services: s, db, clock }: AppDeps): Promis
   neverStoreByDefault(app);
   app.setErrorHandler(errorHandler);
   app.setNotFoundHandler(unknownAddress);
-  app.decorate("checkSession", (claims: SessionClaims, address: string) => s.auth.assertSession(claims, address));
+  app.decorate("checkSession", (claims: SessionClaims, address: string) => s.sessions.assertSession(claims, address));
 
-  await app.register(healthRoutes, { db });
-  await app.register(authRoutes, {
-    auth: s.auth, attemptsPer15Min: env.AUTH_RATE_LIMIT, accountsPerAddress: env.ACCOUNTS_PER_ADDRESS, players: s.players, vocations: s.vocations, world: s.world, resets: s.resets, remembered: s.remembered,
-  });
-  await app.register(banRoutes, { bans: s.bans });
-  await app.register(playerRoutes, { players: s.players });
-  await app.register(gameStateRoutes, { gameState: s.gameState });
-  await app.register(stageRoutes, { stages: s.stages, catalog: s.stageCatalog });
-  await app.register(gemRoutes, { gems: s.gems });
-  await app.register(dailyTaskRoutes, { dailyTasks: s.dailyTasks });
-  await app.register(dailyCreatureRoutes, { dailyCreature: s.dailyCreature });
-  await app.register(idleTrainingRoutes, { idleTraining: s.idleTraining });
-  await app.register(staminaRoutes, { stamina: s.stamina });
-  await app.register(forgeRoutes, { forge: s.forge });
-  await app.register(bankRoutes, { bank: s.bank });
-  await app.register(chestRoutes, { chests: s.chests });
-  await app.register(rouletteRoutes, { roulette: s.roulette });
-  await app.register(wearRoutes, { wear: s.wear });
-  await app.register(enchantmentRoutes, { enchantments: s.enchantments });
-  await app.register(outfitRoutes, { outfits: s.outfits });
-  await app.register(loyaltyRoutes, { loyalty: s.loyalty });
-  await app.register(feedbackRoutes, { feedback: s.feedback });
-  await app.register(dailyBossRoutes, { dailyBoss: s.dailyBoss });
-  await app.register(playerItemsRoutes, { items: s.playerItems });
-  await app.register(vocationRoutes, { vocations: s.vocations });
-  await app.register(worldRoutes, { world: s.world });
-  await app.register(marketRoutes, { market: s.market });
-  await app.register(rankingRoutes, { ranking: s.ranking });
-  await app.register(duelRoutes, { duels: s.duels });
-  await app.register(eventRoutes, { clock });
-  await app.register(townRoutes, { town: new TownService(s, clock) });
-  await app.register(goldRoutes, { gold: s.gold });
-  await app.register(contentRoutes, { content: s.content });
-  await app.register(guildRoutes, { guilds: s.guilds });
+  await app.register(httpRoutes, { env, db, clock, services: s });
 
   // The online world lives in the same process, behind the same login.
   const world = createWorld(s, app.log, clock);

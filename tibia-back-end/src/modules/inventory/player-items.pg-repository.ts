@@ -1,6 +1,7 @@
 import type { Db, Queryable } from "../../database/pool.js";
 import { PIECE_COLUMNS, pieceQuality, pieceValues, qualityColumns, type QualityRow } from "../../shared/item-bonus.js";
-import { BAG_SLOTS, cloneItems, EQUIPMENT_COLUMNS, type BagStack, type PlayerItems } from "./bag.js";
+import { BAG_SLOTS, cloneItems, type BagStack, type PlayerItems } from "./bag.js";
+import { EQUIPMENT_COLUMNS } from "./worn-gear.js";
 import type { PlayerItemsRepository } from "./player-items.repository.js";
 
 /** One home_item row per game key, even if a key was ever written twice. */

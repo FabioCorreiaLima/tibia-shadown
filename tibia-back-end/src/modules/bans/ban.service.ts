@@ -2,7 +2,7 @@ import { AppError, ForbiddenError, NotFoundError } from "../../shared/errors.js"
 import { DAY_MS } from "../../shared/game-day.js";
 import { consoleLog, type Log } from "../../shared/log.js";
 import { TtlCache } from "../../shared/ttl-cache.js";
-import type { AuthService } from "../auth/auth.service.js";
+import type { SessionGuard } from "../auth/session-guard.js";
 import type { BanRepository } from "./ban.repository.js";
 
 export const BAN_RULES = {
@@ -40,7 +40,7 @@ export class BanService {
 
   constructor(
     private readonly bans: BanRepository,
-    private readonly auth: AuthService,
+    private readonly sessions: SessionGuard,
     private readonly now: () => number = Date.now,
     private readonly log: Log = consoleLog,
   ) {
@@ -58,12 +58,12 @@ export class BanService {
   }
 
   async list(author: BanAuthor) {
-    await this.auth.assertGm(author.userId);
+    await this.sessions.assertGm(author.userId);
     return this.bans.listActive(new Date(this.now()));
   }
 
   async ban(author: BanAuthor, order: BanOrder) {
-    await this.auth.assertGm(author.userId);
+    await this.sessions.assertGm(author.userId);
     const target = await this.bans.findTarget(order.characterName);
     if (!target) throw new NotFoundError("Character", "CHARACTER_NOT_FOUND");
     if (target.isGm) throw new ForbiddenError("A GM can't be banned", "GM_NOT_BANNABLE");
@@ -81,13 +81,13 @@ export class BanService {
   }
 
   async lift(author: BanAuthor, userId: number) {
-    await this.auth.assertGm(author.userId);
+    await this.sessions.assertGm(author.userId);
     if (!(await this.bans.lift(userId))) throw new NotFoundError("Ban", "BAN_NOT_FOUND");
     this.applied(userId);
   }
 
   private applied(userId: number) {
-    this.auth.forget(userId);
+    this.sessions.forget(userId);
     this.closed.clear();
   }
 }

@@ -1,6 +1,9 @@
 import { loadEnv } from "./config/env.js";
 import { createPool } from "./database/pool.js";
 import { createServices } from "./container.js";
+import { PgUnitOfWork } from "./database/unit-of-work.js";
+import { pgRepositories } from "./repositories.js";
+import { DjangoPasswordHasher } from "./shared/security/django-password.js";
 import { buildApp } from "./app.js";
 import { mailerFromEnv } from "./shared/mail/mailer.js";
 
@@ -9,7 +12,10 @@ const SHUTDOWN_MS = 20_000;
 
 const env = loadEnv();
 const db = createPool(env.DATABASE_URL);
-const app = await buildApp({ env, db, services: createServices(db, mailerFromEnv(env)) });
+const services = createServices(pgRepositories(db), {
+  uow: new PgUnitOfWork(db), hasher: new DjangoPasswordHasher(), mailer: mailerFromEnv(env),
+});
+const app = await buildApp({ env, db, services });
 
 let stopping = false;
 async function shutdown() {

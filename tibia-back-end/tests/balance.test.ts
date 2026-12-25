@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { ContentItem } from "../src/modules/content/content.repository.js";
 import { InMemoryContentRepository } from "../src/modules/content/content.memory-repository.js";
 import { blockedBy, simulateDuel, type DuelStats } from "../src/modules/duels/duel-rules.js";
-import { usesAmmo } from "../src/modules/inventory/bag.js";
+import { usesAmmo } from "../src/modules/inventory/worn-gear.js";
 import { protectionOf, skillOf, weaponElement } from "../src/modules/inventory/gear-effects.js";
 import { buildTestApp } from "./helpers.js";
 
