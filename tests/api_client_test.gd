@@ -56,6 +56,7 @@ func _run() -> void:
 	_check(not api.wear.rules.is_empty() and not api.enchantments.rules.is_empty() and api.outfits.catalog.size() > 1, "and the smith, the enchantments and the outfits")
 	_check(api.skills.skills.size() == 2 and api.skills.points == 0, "and what training raised")
 	await _training_filter_and_friends(api, str(second.data.name))
+	await _gem_shop(api)
 	api.wallet.set_gems(-1)
 	await api.town.refresh()
 	_check(api.wallet.gems == 30, "the next time in town it asks again")
@@ -126,6 +127,15 @@ func _letters(n: int) -> String:
 		out += char(97 + n % 26)
 		n /= 26
 	return out.substr(0, 8)
+
+
+func _gem_shop(api: Node) -> void:
+	var seen: Dictionary = await api.gem_shop.refresh()
+	_check(seen.ok and api.gem_shop.is_open and api.gem_shop.packs.size() == 3, "the packs of gems: %s" % seen.error)
+	var bought: Dictionary = await api.gem_shop.buy("small")
+	_check(bought.ok and int(api.gem_shop.order.get("gems", 0)) == 300 and api.gem_shop.seconds_left() > 1700, "a Pix to pay: %s" % bought.error)
+	var waiting: Dictionary = await api.gem_shop.check()
+	_check(waiting.ok and not api.gem_shop.order.is_empty(), "it waits until paid: %s" % waiting.error)
 
 
 func _training_filter_and_friends(api: Node, other: String) -> void:

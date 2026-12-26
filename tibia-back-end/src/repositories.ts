@@ -1,3 +1,5 @@
+import type { GemOrderRepository } from "./modules/gem-shop/gem-order.repository.js";
+import { PgGemOrderRepository } from "./modules/gem-shop/gem-order.pg-repository.js";
 import type { BestiaryRepository } from "./modules/bestiary/bestiary.repository.js";
 import { PgBestiaryRepository } from "./modules/bestiary/bestiary.pg-repository.js";
 import type { VipRepository } from "./modules/vip/vip.repository.js";
@@ -110,6 +112,7 @@ export interface Repositories {
   bestiary: BestiaryRepository;
   vip: VipRepository;
   gemOffers: GemOfferRepository;
+  gemOrders: GemOrderRepository;
   skills: SkillRepository;
   lootFilter: LootFilterRepository;
   quests: QuestRepository;
@@ -152,6 +155,7 @@ export function pgRepositories(db: Db): Repositories {
     bestiary: new PgBestiaryRepository(db),
     vip: new PgVipRepository(db),
     gemOffers: new PgGemOfferRepository(db),
+    gemOrders: new PgGemOrderRepository(db),
     skills: new PgSkillRepository(db),
     lootFilter: new PgLootFilterRepository(db),
     quests: new PgQuestRepository(db),

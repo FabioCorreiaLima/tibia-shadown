@@ -16,6 +16,10 @@ func _fill_list() -> void:
 	_list.add_child(_benefits_card(status["benefits"]))
 	for plan: Dictionary in status["plans"]:
 		_list.add_child(_plan_card(plan))
+	var shop := PixelUI.make_button("Comprar gemas", Vector2(0, 46), true)
+	shop.name = "VipGemShop"
+	shop.pressed.connect(_hub.windows.gem_shop.open_shop)
+	_list.add_child(shop)
 	var exchange := PixelUI.make_button("Trocar ouro por gemas", Vector2(0, 46), true)
 	exchange.name = "VipExchange"
 	exchange.pressed.connect(_hub.windows.gem_exchange.open_exchange)

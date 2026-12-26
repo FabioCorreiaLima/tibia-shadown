@@ -17,6 +17,7 @@ var forge: ForgeWindow
 var friend_chat: FriendChatWindow
 var friends: FriendsWindow
 var gem_exchange: GemExchangeWindow
+var gem_shop: GemShopWindow
 var guild: GuildWindow
 var items: ItemCatalogWindow
 var market: MarketWindow
@@ -47,6 +48,7 @@ func _init(hub: HubWorld) -> void:
 	friend_chat = FriendChatWindow.new(hub)
 	friends = FriendsWindow.new(hub)
 	gem_exchange = GemExchangeWindow.new(hub)
+	gem_shop = GemShopWindow.new(hub)
 	guild = GuildWindow.new(hub)
 	items = ItemCatalogWindow.new(hub)
 	market = MarketWindow.new(hub)

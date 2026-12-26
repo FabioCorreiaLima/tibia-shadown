@@ -730,7 +730,7 @@ id bigint!, transaction_type varchar(10)!, amount int!, timestamp timestamptz!, 
 ```
 
 ### home_transaction
-Pagamentos de VIP e produtos. Sem API.
+Pagamentos de VIP e produtos. A API grava só os Pix de gemas (`gem-shop`): `product` = `gems:<pacote>`, `status` = `pending`, `paid`, `expired`, `refunded` ou `failed`, `payment_id` = ordem no Mercado Pago, `extra_data.gems` = gemas do pacote.
 - PK(id); player_id -> home_player
 ```
 id bigint!, product varchar(255)!, status varchar(20)!, amount numeric(10,2)!, transaction_date timestamptz!, payment_date timestamptz, qrcode text, payment_code text, payment_id text, vip_days int!, player_id bigint!, email_sent bool!, extra_data jsonb, vocation_applied bool!

@@ -39,3 +39,9 @@ services:
         sync: false
       - key: MAIL_FROM
         sync: false
+      # Pix of the gem shop: the production access token of Mercado Pago and the
+      # secret signature of its webhook. Without them the shop shows as closed.
+      - key: MERCADO_PAGO_ACCESS_TOKEN
+        sync: false
+      - key: MERCADO_PAGO_WEBHOOK_SECRET
+        sync: false
