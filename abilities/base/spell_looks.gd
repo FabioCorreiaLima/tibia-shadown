@@ -18,9 +18,11 @@ extends RefCounted
 ##   strike:     played on the target of a single-target spell
 ##   pattern:    how an area's "piece" moves (see SpellPatterns); instead of ring
 ##   base:       a sheet as big as the area, on the ground, below everyone and the pattern
-##   orbit:      looping sheet that turns around the caster while a field lasts
-##               (SpellOrbit); "outward" points it away from the caster and
-##               "pieces" says how many
+##   field:      a sheet as big as the area that turns on the ground around the
+##               caster while a field lasts (SpellOrbit); "field_frame" holds one
+##               of its frames
+##   orbit:      looping sheet that turns at the edge of the field; "pieces" says
+##               how many
 ##   under:      a "blast" lies on the ground, under whoever is there
 ##   ring:       small sheet repeated around the caster at the spell's radius
 ##   turn:       ring pieces face along the circle (sword swings)
@@ -83,14 +85,14 @@ const LOOKS := {
 	"exevo vis lux": {"cls": "sorcerer", "pattern": "swell", "piece": "fx/storm_ring"},
 	"exori flam": {"cls": "sorcerer", "projectile": "fx/fireball", "size": 1.6, "tail": true, "hit": "fx/fire_explosion"},
 	"exori mort": {"cls": "sorcerer", "projectile": "dark_skull", "path": "weave", "hit": "soul_burst"},
-	"utori mort": {"cls": "sorcerer", "orbit": "force_fist", "outward": true},
+	"utori mort": {"cls": "sorcerer", "field": "shadow_vortex", "field_frame": 3, "orbit": "fx/crackle"},
 	"exevo gran vis lux": {"cls": "sorcerer", "pattern": "rays", "piece": "fx/lightning_strike", "base": "storm_burst"},
 	"exori gran mort": {"cls": "sorcerer", "projectile": "dark_skull", "size": 1.7, "path": "weave", "tail": true, "hit": "shadow_vortex"},
 	"exori gran flam": {"cls": "sorcerer", "projectile": "fx/fireball", "size": 2.6, "tail": true, "hit": "fx/fire_explosion", "hit_size": 1.8},
 	"exori gran vis": {"cls": "sorcerer", "projectile": "fx/spark_orb", "size": 2.0, "tail": true, "hit": "fx/lightning_strike"},
 	"exevo ultra mas flam": {"cls": "sorcerer", "pattern": "rain", "piece": "fx/fire_explosion", "base": "fx/fire_explosion", "ground": "fx/burning_ground"},
 	"exevo ultra mas vis": {"cls": "sorcerer", "pattern": "rain", "piece": "fx/lightning_strike", "size": 1.3, "base": "storm_burst"},
-	"utori gran mort": {"cls": "sorcerer", "orbit": "force_fist", "outward": true, "size": 1.4, "pieces": 9, "ground": "fx/void_impact"},
+	"utori gran mort": {"cls": "sorcerer", "field": "shadow_vortex", "field_frame": 3, "orbit": "fx/crackle", "size": 1.4, "pieces": 9, "ground": "fx/void_impact"},
 	# Druid: ice, earth and nature.
 	"exori frigo": {"cls": "druid", "projectile": "fx/ice_shard", "hit": "fx/ice_shatter"},
 	"exevo frigo hur": {"cls": "druid", "pattern": "rays", "piece": "fx/ice_spikes", "size": 1.4, "center": "fx/frost_nova"},

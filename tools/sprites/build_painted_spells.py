@@ -45,7 +45,6 @@ SHEETS = {
     "dark_skull": ("sorcerer", BOLT, SQUARE, "purple"),
     "soul_burst": ("sorcerer", BOLT, TALL, "purple"),
     "shadow_vortex": ("sorcerer", AREA, TALL, "purple"),
-    "force_fist": ("sorcerer", BOLT, TALL, "glow"),
     "storm_burst": ("sorcerer", AREA, (288, 582), "purple"),
 }
 

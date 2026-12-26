@@ -148,6 +148,23 @@ func _check_always_three(um: Node) -> void:
 	um.spell_book = before
 
 
+## A field is there without anyone near, never waits and grows the moment it gets a star.
+func _check_field_always_on(book, player: Node2D) -> void:
+	var field: SpellData = load("res://abilities/spells/sorcerer/punhos_de_forca.tres")
+	book.learn(field)
+	var radius: float = book._copies[field.spell_name].area_radius
+	await create_timer(1.0).timeout
+	var shown = player.get_node_or_null("Field")
+	_check(shown != null and is_equal_approx(shown._radius, radius), "the field is up")
+	_check(book.cooldown_seconds(field.spell_name) == 0.0, "and shows no wait")
+	for star in [2, 3]:
+		book._set_star(field.spell_name, star)
+	await create_timer(1.0).timeout
+	_check(is_instance_valid(shown) and shown._radius > radius * 1.15, "the third star opens it up at once")
+	var casts := current_scene.get_children().filter(func(c: Node) -> bool: return c is SpellEffect and c.spell_data.spell_name == field.spell_name)
+	_check(casts.size() == 1, "one field at a time (%d)" % casts.size())
+
+
 ## What the list gives, for every vocation: the same support and as many supreme spells.
 func _check_even_classes() -> void:
 	for id: String in ["knight", "paladin", "sorcerer", "druid"]:
@@ -263,6 +280,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	await _check_field(current_scene.get_node("%Player"))
+	await _check_field_always_on(book, current_scene.get_node("%Player"))
 	await _check_companion(book, current_scene.get_node("%Player"))
 	var hud := current_scene.get_node_or_null("GameHUD")
 	_check(hud != null, "stage has the HUD")
