@@ -15,6 +15,7 @@ import { PgGoldRepository } from "../../src/modules/gold/gold.pg-repository.js";
 import { PgUnitOfWork } from "../../src/database/unit-of-work.js";
 import { pgRepositories } from "../../src/repositories.js";
 import { DjangoPasswordHasher } from "../../src/shared/security/django-password.js";
+import { FakePayments } from "../fake-payments.js";
 import { MemoryMailer } from "../../src/shared/mail/mailer.js";
 import { brokenByHostileInputs } from "../hostile-inputs.js";
 import { MIGRATIONS, siteSchemaSql } from "./site-schema.js";
@@ -29,6 +30,7 @@ const SERVER = process.env.TEST_DATABASE_URL;
 describe.skipIf(!SERVER)("with a real database", () => {
   const name = `game_test_${randomUUID().replaceAll("-", "")}`;
   const mailer = new MemoryMailer();
+  const payments = new FakePayments();
   let admin: Database;
   let db: Database;
   let app: FastifyInstance;
@@ -48,7 +50,7 @@ describe.skipIf(!SERVER)("with a real database", () => {
     expect(new Set(applied.flat()).size).toBe(applied.flat().length);
     expect(applied.flat().length).toBeGreaterThan(30);
     const env = loadEnv({ NODE_ENV: "test", DATABASE_URL: url.href, JWT_SECRET: "a-secret-only-for-tests-0123456789abcdef", AUTH_RATE_LIMIT: "1000", ACCOUNTS_PER_ADDRESS: "1000" });
-    services = createServices(pgRepositories(db), { uow: new PgUnitOfWork(db), hasher: new DjangoPasswordHasher(), mailer });
+    services = createServices(pgRepositories(db), { uow: new PgUnitOfWork(db), hasher: new DjangoPasswordHasher(), mailer, payments });
     app = await buildApp({ env, db, services });
   }, 60_000);
 
@@ -769,6 +771,24 @@ describe.skipIf(!SERVER)("with a real database", () => {
     const { until, active } = (await call(p.token, "GET", `/players/${p.id}/vip`)).body;
     expect(active).toBe(true);
     expect((Date.parse(until) - Date.now()) / 86_400_000).toBeCloseTo(14, 1);
+  });
+
+  it("sells gems for Pix and gives them once", async () => {
+    const p = await newPlayer();
+    const bought = await Promise.all([1, 2].map(() => call(p.token, "POST", `/players/${p.id}/gem-shop`, { pack: "medium" })));
+    expect(statuses(bought)).toEqual([201, 201]);
+    const { order } = bought[0]!.body;
+    expect(bought[1]!.body.order.id).toBe(order.id);
+    expect((await call(p.token, "GET", `/players/${p.id}/gem-shop`)).body.waiting).toMatchObject({ pack: "medium", gems: 1000, cents: 2990 });
+    const { rows } = await db.query("select payment_id, amount from home_transaction where id = $1", [order.id]);
+    payments.set(rows[0].payment_id, "paid", 2990);
+    const notice = () => app.inject({ method: "POST", url: `/payments/mercado-pago?data.id=${rows[0].payment_id}`, headers: { "x-signature": "genuine" } });
+    const seen = await Promise.all([notice(), notice(), call(p.token, "GET", `/players/${p.id}/gem-shop/${order.id}`)]);
+    expect(seen.map((r) => "statusCode" in r ? r.statusCode : r.status)).toEqual([200, 200, 200]);
+    expect((await call(p.token, "GET", `/players/${p.id}/gem-shop`)).body.gems).toBe(1030);
+    payments.set(rows[0].payment_id, "refunded", 2990);
+    await Promise.all([notice(), notice()]);
+    expect((await call(p.token, "GET", `/players/${p.id}/gem-shop`)).body).toMatchObject({ gems: 30, waiting: null });
   });
 
   it("drinks one stamina potion a day", async () => {

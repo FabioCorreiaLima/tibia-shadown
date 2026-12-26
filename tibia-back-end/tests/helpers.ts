@@ -31,6 +31,8 @@ import { InMemoryVipRepository } from "../src/modules/vip/vip.memory-repository.
 import { InMemoryGemOfferRepository } from "../src/modules/gem-exchange/gem-offer.memory-repository.js";
 import { InMemorySkillRepository } from "../src/modules/skills/skill.memory-repository.js";
 import { InMemoryLootFilterRepository } from "../src/modules/loot-filter/loot-filter.memory-repository.js";
+import { InMemoryGemOrderRepository } from "../src/modules/gem-shop/gem-order.memory-repository.js";
+import { FakePayments } from "./fake-payments.js";
 import { InMemoryQuestRepository } from "../src/modules/quests/quest.memory-repository.js";
 import { InMemoryFriendRepository } from "../src/modules/friends/friend.memory-repository.js";
 import { DjangoPasswordHasher } from "../src/shared/security/django-password.js";
@@ -79,6 +81,8 @@ export async function buildTestApp(options: { authRateLimit?: number; accountsPe
   const accountOf = (id: number) => playerRepo.players.find((p) => p.id === id)?.accountId ?? -id;
   const gemRepo = new InMemoryGemRepository(accountOf);
   const vipRepo = new InMemoryVipRepository(accountOf);
+  const gemOrderRepo = new InMemoryGemOrderRepository();
+  const payments = new FakePayments();
   const gemOfferRepo = new InMemoryGemOfferRepository((id) => playerRepo.players.find((p) => p.id === id)?.name ?? `#${id}`);
   const bestiaryRepo = new InMemoryBestiaryRepository([{ key: "skeleton", name: "Esqueleto", level: 1 }],
     (id, key) => goldRepo.count(id, "bestiary", `${key}:`));
@@ -119,7 +123,7 @@ export async function buildTestApp(options: { authRateLimit?: number; accountsPe
   const questRepo = new InMemoryQuestRepository(TEST_STORY, async (id) => goldRepo.ledger.filter((l) => l.playerId === id && l.reason === "quest").map((l) => l.ref!));
   const outfitRepo = new InMemoryOutfitRepository(playerRepo.players);
   stores.push(users, playerRepo, stageRepo, gemRepo, goldRepo, bankRepo, dustRepo, itemsRepo, marketRepo, forgeRepo, enchantmentRepo, wearRepo, guildRepo,
-    dailyTaskRepo, staminaRepo, trainingRepo, duelRepo, loyaltyRepo, outfitRepo, vipRepo, gemOfferRepo, bestiaryRepo,
+    dailyTaskRepo, staminaRepo, trainingRepo, duelRepo, loyaltyRepo, outfitRepo, vipRepo, gemOfferRepo, gemOrderRepo, bestiaryRepo,
     skillRepo, lootFilterRepo, friendRepo);
   const rememberedRepo = new InMemoryRememberedLoginRepository();
   const services = createServices({
@@ -128,11 +132,11 @@ export async function buildTestApp(options: { authRateLimit?: number; accountsPe
     stages: stageRepo, gems: gemRepo, gold: goldRepo, dailyTasks: dailyTaskRepo, dailyCreatures: new InMemoryDailyCreatureRepository(),
     enchantments: enchantmentRepo, wear: wearRepo, outfits: outfitRepo, loyalty: loyaltyRepo, feedback: feedbackRepo, dust: dustRepo, forge: forgeRepo,
     duels: duelRepo, offline: trainingRepo, stamina: staminaRepo, bank: bankRepo, content, guilds: guildRepo,
-    vip: vipRepo, gemOffers: gemOfferRepo, bestiary: bestiaryRepo,
+    vip: vipRepo, gemOffers: gemOfferRepo, gemOrders: gemOrderRepo, bestiary: bestiaryRepo,
     skills: skillRepo, lootFilter: lootFilterRepo, friends: friendRepo, quests: questRepo,
     updates: { latest: async () => [{ date: new Date(0), text: "Versão nova\n Uma coisa\n\nOutra" }] },
   }, {
-    uow, hasher, mailer, now: options.clock, log: silentLog,
+    uow, hasher, mailer, payments, now: options.clock, log: silentLog,
     rolls: { loot: options.lootRoll, forge: options.forgeRoll, chest: options.chestRoll, roulette: options.rouletteRoll, duel: options.duelRoll },
   });
   // Most tests count gems exactly; the boss of the day would add its own.
@@ -146,5 +150,5 @@ export async function buildTestApp(options: { authRateLimit?: number; accountsPe
     clock: options.clock,
   });
   const { players, stages, raidRewards, wear, gold, playerItems, loot, duels } = services;
-  return { app, rememberedRepo, players, stages, raidRewards, lootTables, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, forgeRepo, dustRepo, enchantmentRepo, wearRepo, wear, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, loot, duelRepo, duels, loyaltyRepo, feedbackRepo, marketRepo, bestiaryRepo, skillRepo, services };
+  return { app, rememberedRepo, players, stages, raidRewards, lootTables, users, playerRepo, stageRepo, mailer, resetCodes, gemRepo, guildRepo, forgeRepo, dustRepo, enchantmentRepo, wearRepo, wear, dailyTaskRepo, gold, goldRepo, gameStates, itemsRepo, playerItems, loot, duelRepo, duels, loyaltyRepo, feedbackRepo, marketRepo, bestiaryRepo, skillRepo, payments, services };
 }

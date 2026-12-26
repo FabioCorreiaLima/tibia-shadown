@@ -51,6 +51,10 @@ func can_cast(spell: SpellData) -> bool:
 func cooldown_left(spell: SpellData) -> float:
 	return _cooldown_remaining.get(spell.spell_name, 0.0)
 
+## The spell can be cast again right away.
+func forget_wait(spell: SpellData) -> void:
+	_cooldown_remaining.erase(spell.spell_name)
+
 func cast_by_name(spell_name: String, target: Node2D = null) -> bool:
 	for spell in spells:
 		if spell != null and spell.spell_name == spell_name:

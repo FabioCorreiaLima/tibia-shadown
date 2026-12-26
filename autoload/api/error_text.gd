@@ -29,6 +29,11 @@ const BY_CODE := {
 	"WHEEL_NOT_FOUND": "Essa roleta não existe mais. Feche e abra de novo.",
 	"DAILY_CLAIMED": "Você já pegou a recompensa de hoje.",
 	"VIP_PLAN_NOT_FOUND": "Esse VIP não está mais à venda. Feche e abra de novo.",
+	"GEM_SHOP_CLOSED": "A venda de gemas ainda não abriu.",
+	"GEM_PACK_NOT_FOUND": "Esse pacote não está mais à venda. Feche e abra de novo.",
+	"ORDER_NOT_FOUND": "Esse pedido não existe mais. Feche e abra de novo.",
+	"TOO_MANY_ORDERS": "Você já abriu muitos pedidos hoje. Tente de novo amanhã.",
+	"PAYMENT_UNAVAILABLE": "O Mercado Pago não respondeu. Tente de novo em alguns minutos.",
 	"VIP_PAID": "Esse VIP já foi pago.",
 	# Bag, gear and merchants
 	"BAG_FULL": "A bolsa está cheia.",

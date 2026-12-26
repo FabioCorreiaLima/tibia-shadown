@@ -71,7 +71,7 @@ Os capítulos ficam na tabela `home_quest` do banco. `modules/quests/quest.servi
 
 As fases não dão gemas: pagam experiência, ouro, itens e pontos de treino.
 
-Gastam gemas: levantar na fase (15), fundar guilda (20), trajes, compras no mercado e o VIP. Quem tem ouro consegue gemas de outros jogadores na [troca de gemas](#troca-de-gemas-por-ouro).
+Gastam gemas: levantar na fase (15), fundar guilda (20), trajes, compras no mercado e o VIP. Mais gemas: [comprar com Pix](#comprar-gemas-com-pix) ou, com ouro, de outros jogadores na [troca de gemas](#troca-de-gemas-por-ouro).
 
 `modules/gems/gem.service.ts`
 
@@ -94,6 +94,20 @@ Vale para todos os personagens da conta e se compra com gemas, em Menu > VIP. Co
 O VIP dá tempo e conforto, nunca dano ou defesa. Sem gastar dinheiro, as gemas vêm das tarefas do dia, da invasão, da roleta e da troca por ouro.
 
 `modules/vip/vip-rules.ts`, `modules/stamina/stamina-rules.ts`
+
+## Comprar gemas com Pix
+
+Em Menu > VIP > Comprar gemas. O jogo mostra o QR code e o código para copiar, que valem 30 minutos, e as gemas entram sozinhas depois do pagamento.
+
+| Pacote | Preço |
+|---|---|
+| 300 gemas | R$ 9,90 |
+| 1.000 gemas | R$ 29,90 |
+| 3.500 gemas | R$ 89,90 |
+
+São até 10 pedidos por dia. Enquanto o Mercado Pago não estiver ligado no servidor, a loja aparece fechada: veja [como ligar](../tibia-back-end/README.md#venda-de-gemas-por-pix).
+
+`modules/gem-shop/gem-shop-rules.ts`
 
 ## Troca de gemas por ouro
 

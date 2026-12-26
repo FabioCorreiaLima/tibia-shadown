@@ -15,8 +15,6 @@ const ATTACK_SLOTS := 4
 const SUPPORT_SLOTS := 4
 const CAST_CHECK_INTERVAL := 0.15
 const CAST_RANGE := 420.0
-## An enemy this near is reason enough to raise a field.
-const FIELD_REACH := 260.0
 const ATTACK_REACH := 400.0
 const MIN_AREA_REACH := 60.0
 ## A passive spell is never cast, so what it looks like shows for this long when it gets stronger.
@@ -202,7 +200,9 @@ func has_evolved(spell: SpellData) -> bool:
 
 ## Seconds until the spell can be cast again.
 func cooldown_seconds(spell_name: String) -> float:
-	return caster.cooldown_left(_copies[spell_name]) if _copies.has(spell_name) else 0.0
+	if not _copies.has(spell_name) or _copies[spell_name].cast_type == SpellData.CastType.FIELD:
+		return 0.0
+	return caster.cooldown_left(_copies[spell_name])
 
 
 ## The same as a share of its whole recharge.
@@ -235,6 +235,9 @@ func _set_star(spell_name: String, star: int) -> void:
 	spells.assign(_copies.values())
 	_give_to_caster(spells)
 	boons.give(spells)
+	if _source[spell_name].cast_type == SpellData.CastType.FIELD:
+		# It never waits, so the new star shows at once.
+		caster.forget_wait(_source[spell_name])
 	_show_always_on(_copies[spell_name])
 	spells_changed.emit()
 
@@ -287,7 +290,8 @@ func _should_cast(spell: SpellData, nearest: float) -> bool:
 		return _health_share() < HEAL_UNDER
 	match spell.cast_type:
 		SpellData.CastType.FIELD:
-			return nearest < FIELD_REACH
+			# It is around the character all the time.
+			return true
 		SpellData.CastType.AREA, SpellData.CastType.WAVE:
 			return nearest < maxf(spell.area_radius * 0.9, MIN_AREA_REACH)
 		_:

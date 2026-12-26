@@ -50,7 +50,7 @@ Fora a Exura e o companheiro, todas ficam **sempre ativas**: valem assim que sã
 
 ### Campos físicos
 
-Cada vocação tem um: **Utori Kor**, **Utori San**, **Utori Pox** e **Utori Mort**. Ele anda com você e fere quem está perto uma vez por segundo. Ocupa um espaço de ataque e vale o mesmo nas quatro: 14 de dano numa área de 72 no começo; com 4 estrelas, 20% mais dano e 20% mais área.
+Cada vocação tem um: **Utori Kor**, **Utori San**, **Utori Pox** e **Utori Mort**. Ele anda com você e fere quem está perto uma vez por segundo. Fica sempre ligado, sem recarga, e abre na hora em que ganha uma estrela de área. O desenho é um redemoinho do tamanho exato da área que fere: vermelho no Cavaleiro, dourado no Paladino, escuro no Feiticeiro e verde no Druida. Ocupa um espaço de ataque e vale o mesmo nas quatro: 14 de dano numa área de 72 no começo; com 4 estrelas, 20% mais dano e 20% mais área.
 
 ### Supremas
 

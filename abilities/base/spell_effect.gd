@@ -101,7 +101,8 @@ func _advance(delta: float) -> bool:
 			return not _chain.advance(delta)
 		SpellData.CastType.FIELD:
 			_beat()
-			return false
+			# A stronger field takes the place of this one.
+			return not SpellOrbit.is_held_by(caster, self)
 		SpellData.CastType.GRENADE:
 			queue_redraw()
 			return _elapsed >= GRENADE_FUSE and _explode()
@@ -251,7 +252,7 @@ func _start_visuals() -> void:
 		SpellData.CastType.AREA:
 			_show_area()
 		SpellData.CastType.FIELD:
-			add_child(SpellOrbit.new(look, spell_data.area_radius))
+			SpellOrbit.put_on(caster, look, spell_data.area_radius, self)
 		SpellData.CastType.WAVE:
 			if look.has("pattern"):
 				_show_area()

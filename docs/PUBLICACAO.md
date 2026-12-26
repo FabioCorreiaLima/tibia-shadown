@@ -35,6 +35,7 @@ Nunca vão para o repositório, nem com ele privado.
 |---|---|---|
 | `DATABASE_URL`, `JWT_SECRET` | Render | Banco e login |
 | `RESEND_API_KEY`, `MAIL_FROM` | Render | E-mail do "Esqueci a senha" |
+| `MERCADO_PAGO_ACCESS_TOKEN`, `MERCADO_PAGO_WEBHOOK_SECRET` | Render | Pix da [venda de gemas](../tibia-back-end/README.md#venda-de-gemas-por-pix) |
 | `RENDER_API_DEPLOY_HOOK`, `RENDER_SITE_DEPLOY_HOOK` | GitHub | Deploy automático |
 | `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD` | GitHub | Assinar o aplicativo |
 

@@ -164,6 +164,10 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
 | GET | /updates | não | novidades do jogo, a mais nova primeiro |
 | GET | /players/:id/vip | sim | se a conta é VIP, até quando, o que ele dá e os planos |
 | POST | /players/:id/vip | sim | compra um plano (`plan`) com gemas; os dias se somam |
+| GET | /players/:id/gem-shop | sim | pacotes de gemas em reais, se a loja está aberta e o Pix que ainda espera |
+| POST | /players/:id/gem-shop | sim | abre um pedido (`pack`) e devolve o QR code e o código Pix |
+| GET | /players/:id/gem-shop/:orderId | sim | como está o pedido; pergunta ao Mercado Pago enquanto ele espera |
+| POST | /payments/mercado-pago | assinatura | aviso do Mercado Pago de que um pagamento mudou |
 | GET | /players/:id/gem-offers | sim | gemas à venda por ouro (as mais baratas primeiro), as próprias ofertas e as regras |
 | POST | /players/:id/gem-offers | sim | põe gemas à venda (`gems`, `gold` pelo total) |
 | POST | /players/:id/gem-offers/:offerId/buy | sim | compra uma oferta inteira |
@@ -220,6 +224,34 @@ Resend, por exemplo `Sombraval <nao-responda@seudominio.com>`). Sem essas
 duas variáveis, em produção a rota responde 503 e o jogo avisa que a
 recuperação ainda não está ligada; em desenvolvimento o código aparece no
 console do servidor.
+
+## Venda de gemas por Pix
+
+1. O jogador escolhe um pacote (`gem-shop-rules.ts`). O servidor grava o pedido em
+   `home_transaction`, cria a cobrança no Mercado Pago (API de Orders) e devolve o
+   QR code e o "copia e cola", que valem 30 minutos.
+2. O Mercado Pago avisa em `POST /payments/mercado-pago`. O aviso só vale com a
+   assinatura certa e, mesmo assim, o servidor pergunta ao Mercado Pago se foi pago.
+   A janela do jogo também pergunta a cada 5 segundos, então as gemas entram mesmo
+   que o aviso se perca.
+3. As gemas entram uma única vez por pedido (`home_gemledger`, motivo `purchase`).
+   Se o dinheiro for devolvido, saem as gemas que ainda restarem.
+
+Para ligar:
+
+1. No Mercado Pago, cadastre uma chave Pix na conta que vai receber.
+2. Em [Suas integrações](https://www.mercadopago.com.br/developers/panel/app), crie
+   uma aplicação e copie o **Access Token de produção**.
+3. Em **Webhooks**, modo produção, cadastre
+   `https://<seu-servidor>/payments/mercado-pago` com o evento **Order** e copie a
+   **assinatura secreta**.
+4. No Render, em Environment do servidor, crie `MERCADO_PAGO_ACCESS_TOKEN` e
+   `MERCADO_PAGO_WEBHOOK_SECRET` com esses valores. Sem o primeiro a loja aparece
+   fechada; sem o segundo os avisos são recusados e só a janela do jogo confirma.
+5. Compre o pacote menor para conferir.
+
+O e-mail da conta vai para o Mercado Pago, que exige o do pagador. A versão da Play
+Store não pode usar esta loja: lá a venda é pelo faturamento do Google Play.
 
 ## Conta de GM (testes)
 

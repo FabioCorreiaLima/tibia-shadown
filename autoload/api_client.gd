@@ -49,6 +49,7 @@ var outfits := OutfitsApi.new(self)
 var market := MarketApi.new(self)
 var gem_exchange := GemExchangeApi.new(self)
 var vip := VipApi.new(self)
+var gem_shop := GemShopApi.new(self)
 var bestiary := BestiaryApi.new(self)
 var skills := SkillsApi.new(self)
 var loot_filter := LootFilterApi.new(self)
@@ -62,7 +63,7 @@ var feedback := FeedbackApi.new(self)
 var bans := BansApi.new(self)
 ## The ones that keep something of the character being played.
 var _of_character: Array[ApiPart] = [items, town, character, stages, danger, outfits, wallet, bank, roulette,
-	forge, wear, enchantments, idle, stamina, daily, gem_exchange, vip, bestiary, skills, loot_filter, quests, friends]
+	forge, wear, enchantments, idle, stamina, daily, gem_exchange, vip, gem_shop, bestiary, skills, loot_filter, quests, friends]
 
 
 func _ready() -> void:

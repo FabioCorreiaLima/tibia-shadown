@@ -36,6 +36,8 @@ import { IdleTrainingService } from "./modules/idle-training/idle-training.servi
 import { BestiaryService } from "./modules/bestiary/bestiary.service.js";
 import { GemExchangeService } from "./modules/gem-exchange/gem-exchange.service.js";
 import { PotionService } from "./modules/potions/potion.service.js";
+import { GemShopService } from "./modules/gem-shop/gem-shop.service.js";
+import type { PaymentGateway } from "./modules/gem-shop/payment-gateway.js";
 import { VipService } from "./modules/vip/vip.service.js";
 import { StaminaService } from "./modules/stamina/stamina.service.js";
 import { DailyBossService } from "./modules/daily-boss/daily-boss.service.js";
@@ -74,6 +76,7 @@ export interface AppServices {
   idleTraining: IdleTrainingService;
   stamina: StaminaService;
   vip: VipService;
+  gemShop: GemShopService;
   bestiary: BestiaryService;
   gemExchange: GemExchangeService;
   potions: PotionService;
@@ -107,6 +110,7 @@ interface ServiceSetup {
   uow: UnitOfWork;
   hasher: PasswordHasher;
   mailer: Mailer;
+  payments: PaymentGateway;
   /** Clock, log and luck: the real ones unless a test brings its own. */
   now?: () => number;
   log?: Log;
@@ -117,7 +121,7 @@ interface ServiceSetup {
  * Ties the services to each other. The one place that does it: the server
  * gives it the repositories of PostgreSQL and the tests the ones in memory.
  */
-export function createServices(repos: Repositories, { uow, hasher, mailer, now, log, rolls = {} }: ServiceSetup): AppServices {
+export function createServices(repos: Repositories, { uow, hasher, mailer, payments, now, log, rolls = {} }: ServiceSetup): AppServices {
   const players = new PlayerService(repos.players, uow);
   const world = new WorldService(repos.world);
   const content = new ContentService(repos.content, now);
@@ -169,6 +173,7 @@ export function createServices(repos: Repositories, { uow, hasher, mailer, now, 
     idleTraining: new IdleTrainingService({ ...hunt, sessions: repos.offline, runs: repos.stages }),
     stamina,
     vip,
+    gemShop: new GemShopService(repos.gemOrders, payments, repos.users, players, gems, uow, now, log),
     bestiary,
     gemExchange: new GemExchangeService(repos.gemOffers, players, gems, gold, uow),
     potions: new PotionService(players, playerItems, stamina, uow),

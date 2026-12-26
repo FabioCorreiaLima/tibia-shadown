@@ -9,7 +9,7 @@ extends SceneTree
 const FOLDERS := ["knight", "paladin", "sorcerer", "druid", "shared", "bosses", "enemies"]
 const CLASSES := ["knight", "paladin", "sorcerer", "druid"]
 const LASTING_KEYS := ["shield", "status", "mark"]
-const SHEET_KEYS := ["projectile", "piece", "hit", "strike", "ring", "center", "aura", "plus", "flash", "ground", "link", "base", "orbit"]
+const SHEET_KEYS := ["projectile", "piece", "hit", "strike", "ring", "center", "aura", "plus", "flash", "ground", "link", "base", "orbit", "field"]
 
 var _failures := 0
 var _looks: GDScript
@@ -86,8 +86,8 @@ func _check_no_twins() -> void:
 			replaced[attack[0]] = attack[2]
 		for attack in _stage_attacks(folder):
 			var look: Dictionary = attack[1]
-			_check(look.has("pattern") or look.has("projectile") or look.has("strike") or look.has("orbit"), "%s não tem desenho próprio" % attack[0])
-			for key in ["pattern", "projectile", "hit", "orbit"]:
+			_check(look.has("pattern") or look.has("projectile") or look.has("strike") or look.has("field"), "%s não tem desenho próprio" % attack[0])
+			for key in ["pattern", "projectile", "hit", "field"]:
 				var mine := "%s %s" % [key, look.get(key, "")]
 				# The same movement with other drawings is another blow.
 				if key == "pattern":
@@ -139,10 +139,12 @@ func _check_scene() -> void:
 	enemy.add_to_group("enemy")
 	_cast("sorcerer/exevo_gran_mas_flam", world, caster, enemy)
 	_visuals.on_caster(caster, {"cls": "sorcerer", "shield": "arcane"}, 5.0)
+	_cast("sorcerer/punhos_de_forca", world, caster, enemy)
 	await process_frame
 	await process_frame
 	_check(enemy.has_node("Lasting_burn"), "o inimigo ferido pelo fogo fica marcado")
 	_check(not caster.has_node("Lasting_burn"), "quem lançou não fica marcado")
+	_check(caster.has_node("Field"), "o campo cerca quem lançou")
 	var shield: Node = caster.get_node_or_null("Lasting_arcane")
 	_check(shield != null, "o escudo subiu")
 	if shield != null:

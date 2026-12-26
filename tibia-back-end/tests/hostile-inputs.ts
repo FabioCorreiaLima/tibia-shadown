@@ -62,6 +62,8 @@ export const WRITE_ROUTES: WriteRoute[] = [
   own("POST", "/gem-offers/:offerId/buy"),
   own("POST", "/gem-offers/:offerId/cancel"),
   own("POST", "/vip", { plan: "week" }),
+  own("POST", "/gem-shop", { pack: "small" }),
+  { method: "POST", url: "/payments/mercado-pago" },
   own("POST", "/bestiary/:monster/claim"),
   own("POST", "/skills/train", { skill: "attack" }),
   own("POST", "/loot-filter", { item: "potion_health", ignored: true }),

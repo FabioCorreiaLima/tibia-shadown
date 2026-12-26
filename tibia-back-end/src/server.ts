@@ -5,6 +5,7 @@ import { PgUnitOfWork } from "./database/unit-of-work.js";
 import { pgRepositories } from "./repositories.js";
 import { DjangoPasswordHasher } from "./shared/security/django-password.js";
 import { buildApp } from "./app.js";
+import { paymentsFromEnv } from "./modules/gem-shop/mercado-pago.js";
 import { mailerFromEnv } from "./shared/mail/mailer.js";
 
 /** Longest wait for what is under way; hosts kill the process some time after asking it to stop. */
@@ -13,7 +14,7 @@ const SHUTDOWN_MS = 20_000;
 const env = loadEnv();
 const db = createPool(env.DATABASE_URL);
 const services = createServices(pgRepositories(db), {
-  uow: new PgUnitOfWork(db), hasher: new DjangoPasswordHasher(), mailer: mailerFromEnv(env),
+  uow: new PgUnitOfWork(db), hasher: new DjangoPasswordHasher(), mailer: mailerFromEnv(env), payments: paymentsFromEnv(env),
 });
 const app = await buildApp({ env, db, services });
 
