@@ -86,8 +86,8 @@ func _check_no_twins() -> void:
 			replaced[attack[0]] = attack[2]
 		for attack in _stage_attacks(folder):
 			var look: Dictionary = attack[1]
-			_check(look.has("pattern") or look.has("projectile") or look.has("strike") or look.has("orbit"), "%s não tem desenho próprio" % attack[0])
-			for key in ["pattern", "projectile", "hit", "orbit"]:
+			_check(look.has("pattern") or look.has("projectile") or look.has("strike") or look.has("field"), "%s não tem desenho próprio" % attack[0])
+			for key in ["pattern", "projectile", "hit", "field"]:
 				var mine := "%s %s" % [key, look.get(key, "")]
 				# The same movement with other drawings is another blow.
 				if key == "pattern":

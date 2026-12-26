@@ -52,9 +52,6 @@ func _init(look: Dictionary) -> void:
 		if _disc != null:
 			_disc.z_index = SpellVisuals.GROUND_LAYER
 			_disc.modulate.a = DISC_ALPHA
-			if look.has("field_frame"):
-				_disc.stop()
-				_disc.frame = look["field_frame"]
 	_ring.position = SpellVisuals.CHEST if _disc == null else Vector2.ZERO
 	add_child(_ring)
 	if look.has("orbit"):
