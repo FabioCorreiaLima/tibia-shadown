@@ -80,6 +80,15 @@ static func picture_of(enemy: Node) -> Texture2D:
 	return picture(frames_for(str(entry.get("family", ""))), bool(entry.get("small", false)))
 
 
+## The same for a monster that is not in the stage, by its id.
+static func picture_by_id(id: String) -> Texture2D:
+	var entry: Dictionary = roster_by_id().get(id, {})
+	if not entry.is_empty():
+		return picture(frames_for(str(entry.get("family", ""))), bool(entry.get("small", false)))
+	var own := classic(id)
+	return null if own.is_empty() else _from_scene(own)["picture"]
+
+
 static func roster_by_id() -> Dictionary:
 	if _roster.is_empty():
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(ROSTER_PATH))

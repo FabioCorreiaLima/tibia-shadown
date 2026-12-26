@@ -265,13 +265,11 @@ func unequip(slot: String) -> String:
 	return ""
 
 
-## Consumables: spends one and reports the effect.
+## Consumables: spends one and reports the effect. The server applies what it does to the character.
 func use_at(index: int) -> String:
 	if index < 0 or index >= bag.size():
 		return ""
 	var item_id: String = bag[index]["id"]
-	if not ItemDatabase.is_usable(item_id):
-		return ""
 	_remove_at_local(index, 1)
 	_tell_server("use", {"index": index})
 	return str(ItemDatabase.get_item(item_id).get("effect", "Usado"))

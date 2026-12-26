@@ -28,6 +28,8 @@ const BY_CODE := {
 	"NO_SPINS_LEFT": "Você já usou os giros de hoje. Volte amanhã.",
 	"WHEEL_NOT_FOUND": "Essa roleta não existe mais. Feche e abra de novo.",
 	"DAILY_CLAIMED": "Você já pegou a recompensa de hoje.",
+	"VIP_PLAN_NOT_FOUND": "Esse VIP não está mais à venda. Feche e abra de novo.",
+	"VIP_PAID": "Esse VIP já foi pago.",
 	# Bag, gear and merchants
 	"BAG_FULL": "A bolsa está cheia.",
 	"ITEM_NOT_IN_BAG": "Esse item não está mais na bolsa.",
@@ -87,6 +89,9 @@ const BY_CODE := {
 	"TRAINING_ACTIVE": "Seu personagem está treinando ou caçando offline. Volte para a cidade antes.",
 	"TRAINING_NOT_ACTIVE": "Seu personagem já voltou para a cidade.",
 	"NOT_ENOUGH_STAMINA": "Falta stamina. Ela volta sozinha com o tempo: veja no alto da cidade quando chega o próximo ponto.",
+	"STAMINA_POTION_USED": "Você já bebeu a poção de stamina de hoje. Amanhã pode outra.",
+	"STAMINA_FULL": "Sua stamina já está cheia.",
+	"BESTIARY_NOTHING": "Não há prêmio deste monstro para pegar agora.",
 	"OFFLINE_HUNT_LEVEL": "Seu nível ainda não basta para caçar offline.",
 	"MARKET_LEVEL": "Seu nível ainda não basta para usar o mercado.",
 	"GUILD_LEVEL": "Seu nível ainda não basta para guildas.",

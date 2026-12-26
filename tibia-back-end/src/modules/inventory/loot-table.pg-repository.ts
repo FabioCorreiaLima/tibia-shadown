@@ -13,7 +13,8 @@ export class PgLootTableRepository implements LootTableSource {
          from home_location l
          join home_locationmonster lm on lm.location_id = l.id
          join home_monster m on m.id = lm.monster_id and m.game_key is not null and m.status
-         left join (home_monsterloot x join home_item i on i.id = x.item_id and i.game_key is not null) on x.monster_id = m.id
+         left join (home_monsterloot x join home_item i on i.id = x.item_id and i.game_key is not null)
+           on x.monster_id = m.id and x.drop_chance > 0
         where l.game_key is not null order by lm.id, i.game_key`,
     );
     const stages = new Map<string, Map<string, StageCreature>>();

@@ -4,7 +4,7 @@ import { buildTestApp } from "./helpers.js";
 /** Each part of the town's answer and the address that gives only it. */
 const PARTS = {
   danger: "/stages/danger", boss: "/daily-boss", forge: "/forge", wear: "/wear", enchantments: "/enchantments", items: "/items",
-  outfits: "/outfits", gems: "/gems", gold: "/gold", training: "/training", stamina: "/stamina",
+  outfits: "/outfits", gems: "/gems", gold: "/gold", training: "/training", stamina: "/stamina", vip: "/vip", bestiary: "/bestiary",
 };
 
 async function hero(t: Awaited<ReturnType<typeof buildTestApp>>, name: string) {

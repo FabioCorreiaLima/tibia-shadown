@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { dangerLevel, fortuneSteps, gameKey, killCount, rowId } from "../shared/http/fields.js";
+import { dangerLevel, fortuneSteps, gameKey, killCount, killsByMonster, rowId } from "../shared/http/fields.js";
 import type { ArenaSpell } from "./arena-rules.js";
 import type { StaminaView } from "../modules/stamina/stamina.service.js";
 import type { LootPlan } from "../modules/inventory/loot.service.js";
@@ -32,6 +32,7 @@ export const clientMessage = z.discriminatedUnion("t", [
     cleared: z.boolean(),
     kills: killCount,
     fortune: fortuneSteps.default(0),
+    monsters: killsByMonster.default({}),
   }).strict(),
   z.object({ t: z.literal("revive") }).strict(),
   z.object({ t: z.literal("raid_hit"), id: rowId }).strict(),
@@ -91,7 +92,9 @@ export type ServerMessage =
       goldGained: number; gold: number | null;
       experienceGained: number; level: number; experience: number; levelsGained: number; dailyBossGems: number; events: string[];
       /** What the hunt earned, how many drops didn't fit, and the bag after it, all from the server. */
-      loot: unknown[]; lootLost: number; items: unknown; gear: unknown }
+      loot: unknown[]; lootLost: number; items: unknown; gear: unknown;
+      /** Steps of the bestiary this hunt reached. */
+      bestiary: unknown[] }
   | { t: "revived"; gems: number; spent: number }
   | { t: "raid_state"; active: boolean; endsAt: number | null; invaders: { id: number; x: number; y: number; hp: number; max: number }[]; portal: { boss: string; x: number; y: number } | null }
   | { t: "raid_start"; endsAt: number | null; count: number }

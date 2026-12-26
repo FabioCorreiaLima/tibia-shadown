@@ -29,6 +29,7 @@ func _run() -> void:
 	_check_messages()
 	var arena := await _open(net)
 	await _check_fight(arena, net)
+	await _check_potions(arena)
 	net.raid.ended.emit(true)
 	net.raid.rewarded.emit(150, 3, {})
 	await process_frame
@@ -69,6 +70,30 @@ func _open(net: Node) -> Node:
 	await process_frame
 	await process_frame
 	return current_scene
+
+
+func _check_potions(arena: Node) -> void:
+	var inventory: Node = root.get_node("PlayerInventory")
+	var health: Node = arena.player.health_component
+	inventory.bag = [{"id": "potion_strong_health", "qty": 1}, {"id": "potion_health", "qty": 2}]
+	inventory.changed.emit()
+	var button := arena.find_child("PotionButton", true, false) as Button
+	health.current_health = health.max_health
+	health.health_changed.emit()
+	button.drink()
+	_check(inventory.count_of("potion_health") == 2, "full life has nothing to heal, so the button is off")
+	health.current_health = health.max_health * 0.25
+	health.health_changed.emit()
+	button.drink()
+	_check(is_equal_approx(health.current_health, health.max_health * 0.65), "40%% of the life comes back, got %s of %s" % [health.current_health, health.max_health])
+	_check(inventory.count_of("potion_health") == 1 and inventory.count_of("potion_strong_health") == 1, "the weak one is spent first")
+	button.drink()
+	_check(inventory.count_of("potion_health") == 1, "it rests before the next")
+	inventory.bag = []
+	inventory.changed.emit()
+	_check(not button.visible, "no potion, no button")
+	health.current_health = health.max_health
+	await process_frame
 
 
 func _check_fight(arena: Node, net: Node) -> void:

@@ -40,7 +40,7 @@ export function starterKit(): PlayerItems {
   return {
     slots: BAG_SLOTS,
     bag: [
-      ["potion_health", 5], ["potion_mana", 3], ["potion_antidote", 1],
+      ["potion_health", 5],
       ["rope", 1], ["torch", 6], ["escudo_basico", 1], ["capacete_basico", 1],
       ["varinha_basica", 1], ["arco_basico", 1], ["flecha_basica", 50], ["anel_do_tempo", 1], ["scroll_xp", 1],
     ].map(([id, qty]) => ({ id: id as string, qty: qty as number })),

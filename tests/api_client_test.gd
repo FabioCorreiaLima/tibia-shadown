@@ -62,8 +62,8 @@ func _run() -> void:
 	# changes made in the game reach it in order, and the save no longer carries them.
 	var inv: Node = root.get_node("PlayerInventory")
 	var items: Dictionary = await api.items.refresh()
-	_check(items.ok and items.data.bag.size() == 12, "server bag holds the starter kit: %s" % items.error)
-	_check(inv.bag.size() == 12 and inv.equipped("weapon") == "espada_basica", "the game shows the server bag")
+	_check(items.ok and items.data.bag.size() == 10, "server bag holds the starter kit: %s" % items.error)
+	_check(inv.bag.size() == 10 and inv.equipped("weapon") == "espada_basica", "the game shows the server bag")
 	var helmet := -1
 	for i in inv.bag.size():
 		if inv.bag[i]["id"] == "capacete_basico":
@@ -75,7 +75,7 @@ func _run() -> void:
 	var after: Dictionary = await api.request("GET", "/players/%d/items" % int(api.active_player.id))
 	_check(after.ok and str(after.data.equipment.get("head", "")) == "capacete_basico", "the server has the helmet on")
 	_check(after.ok and after.data.bag.size() == inv.bag.size() and str(after.data.bag[3].id) == str(inv.bag[3]["id"]), "the server bag matches the game's")
-	var bought: String = await inv.buy("potion_health", "general")
+	var bought: String = await inv.buy("potion_health", "alchemy")
 	_check(bought == "" and inv.count_of("potion_health") == 6, "buying puts the potion in the server bag: %s" % bought)
 	var saved: Dictionary = await api.character.push_save()
 	var again: Dictionary = await api.request("GET", "/players/%d/state" % int(api.active_player.id))

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
 import { consoleLog, type Log } from "../../shared/log.js";
+import type { BestiaryService } from "../bestiary/bestiary.service.js";
 import type { DailyBossService } from "../daily-boss/daily-boss.service.js";
 import type { DailyCreatureService } from "../daily-creature/daily-creature.service.js";
 import type { DailyTaskService } from "../daily-tasks/daily-task.service.js";
@@ -14,6 +15,7 @@ import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { LoyaltyService } from "../loyalty/loyalty.service.js";
 import type { PlayerService } from "../players/player.service.js";
 import type { StaminaService, StaminaView } from "../stamina/stamina.service.js";
+import type { VipService } from "../vip/vip.service.js";
 import type { WearService } from "../wear/wear.service.js";
 import { DANGER_RULES } from "./danger-rules.js";
 import { LootPlans } from "./loot-plans.js";
@@ -39,6 +41,8 @@ interface StageDeps {
   offline: Pick<IdleTrainingRepository, "find">;
   stamina: StaminaService;
   loyalty: LoyaltyService;
+  vip: Pick<VipService, "experienceMultiplier">;
+  bestiary: Pick<BestiaryService, "recordRun">;
   dailyBoss: DailyBossService;
   /** Ending a run records it and pays for it in one transaction. */
   uow: UnitOfWork;
@@ -46,8 +50,8 @@ interface StageDeps {
   log?: Log;
 }
 
-/** How a run ended, as the game tells it. The server caps the kills by the time played. */
-export interface RunClaim { cleared: boolean; kills: number; fortune: number }
+/** How a run ended, as the game tells it. The server caps the kills by the time played; `monsters` says how many of each kind they were. */
+export interface RunClaim { cleared: boolean; kills: number; fortune: number; monsters: Record<string, number> }
 
 /**
  * The runs in the stages: how they start, end, are recorded and paid.
@@ -133,16 +137,17 @@ export class StageService {
    * run open to be sent again, and a run can never pay twice.
    */
   async finishRun(accountId: number, playerId: number, stageId: string, runId: string,
-      { cleared: claimedCleared, kills: claimedKills, fortune }: RunClaim) {
+      { cleared: claimedCleared, kills: claimedKills, fortune, monsters }: RunClaim) {
     // Ownership first, so nobody can use up another character's run.
     await this.players.getOwned(accountId, playerId);
     const stage = await this.deps.catalog.require(stageId);
     // Playing a stage counts the day for loyalty.
     await this.quietly("loyalty day", () => this.deps.loyalty.markPlayed(accountId));
     const bonus = eventBonuses(this.now());
-    const [loyal, creature] = await Promise.all([
-      this.deps.loyalty.experienceMultiplier(accountId), this.deps.dailyCreature.experienceMultiplier(stageId)]);
-    const experienceMultiplier = bonus.experienceMultiplier * loyal * creature;
+    const [loyal, creature, vip] = await Promise.all([
+      this.deps.loyalty.experienceMultiplier(accountId), this.deps.dailyCreature.experienceMultiplier(stageId),
+      this.deps.vip.experienceMultiplier(playerId)]);
+    const experienceMultiplier = bonus.experienceMultiplier * loyal * creature * vip;
 
     const done = await this.deps.uow.run(async () => {
       const player = await this.players.lockOwned(accountId, playerId);
@@ -160,8 +165,9 @@ export class StageService {
     const { player, plan: _plan, result, gems, ...rest } = done;
     const boss = await this.quietly("daily boss", async () => this.deps.dailyBoss.recordRun(player, stageId, result.cleared));
     await this.quietly("daily tasks", () => this.deps.dailyTasks.recordRun(player, result));
+    const bestiary = await this.quietly("bestiary", () => this.deps.bestiary.recordRun(playerId, stageId, monsters, result.kills));
     return {
-      ...rest, result, events: bonus.events, dailyBossGems: boss?.gained ?? 0,
+      ...rest, result, events: bonus.events, bestiary: bestiary ?? [], dailyBossGems: boss?.gained ?? 0,
       gems: { gained: gems.gained + (boss?.gained ?? 0), balance: boss?.balance ?? gems.balance },
     };
   }

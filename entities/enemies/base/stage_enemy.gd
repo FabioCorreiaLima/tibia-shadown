@@ -24,10 +24,12 @@ func title() -> String:
 	return StageCreatures.name_of(self)
 
 
-## Its life at the danger level being played.
+## Its life at the danger level being played, and how much the character has
+## already learned to hurt its kind.
 func _set_life(amount: float) -> void:
 	health_component.max_health = amount * ApiClient.danger.health_multiplier()
 	health_component.current_health = health_component.max_health
+	health_component.weakness = 1.0 + ApiClient.bestiary.damage_percent(StageCreatures.id_of(self)) / 100.0
 
 
 func _set_speed(speed: int) -> void:

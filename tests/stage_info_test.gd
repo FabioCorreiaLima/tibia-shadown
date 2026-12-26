@@ -9,7 +9,7 @@ const INFO := {
 	"huntSeconds": 300, "experiencePerKill": 0.45, "goldPerKill": 1, "clearGems": 5, "firstClearGems": 20,
 	"loot": {
 		"monsters": {"creatures": [
-			{"key": "poisonslime", "name": "Slime Venenoso", "items": [{"id": "potion_health", "chance": 0.75}, {"id": "potion_antidote", "chance": 0.25}]},
+			{"key": "poisonslime", "name": "Slime Venenoso", "items": [{"id": "potion_health", "chance": 0.75}, {"id": "torch", "chance": 0.25}]},
 			{"key": "skeleton", "name": "Esqueleto", "items": [{"id": "espada_basica", "chance": 1.0}]}],
 			"killsPerDropMin": 12, "killsPerDropMax": 36, "maxDrops": 6},
 		"boss": {"items": [{"id": "botas_basicas", "chance": 1.0}], "count": 2, "materials": ["totem_de_lama"], "materialMin": 1, "materialMax": 2, "key": {"id": "chave_de_bronze", "chance": 0.3}},

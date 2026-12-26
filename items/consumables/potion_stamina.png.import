@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cb8h3304sfalk"
-path="res://.godot/imported/potion_strong_mana_frames.png-343a13809ec196037f1345223a62028e.ctex"
+uid="uid://bxdklqj6oy2yc"
+path="res://.godot/imported/potion_stamina.png-410d507cf3307a416c287a58b6c7e5ad.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://items/consumables/potion_strong_mana_frames.png"
-dest_files=["res://.godot/imported/potion_strong_mana_frames.png-343a13809ec196037f1345223a62028e.ctex"]
+source_file="res://items/consumables/potion_stamina.png"
+dest_files=["res://.godot/imported/potion_stamina.png-410d507cf3307a416c287a58b6c7e5ad.ctex"]
 
 [params]
 

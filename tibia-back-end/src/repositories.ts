@@ -1,3 +1,9 @@
+import type { BestiaryRepository } from "./modules/bestiary/bestiary.repository.js";
+import { PgBestiaryRepository } from "./modules/bestiary/bestiary.pg-repository.js";
+import type { VipRepository } from "./modules/vip/vip.repository.js";
+import { PgVipRepository } from "./modules/vip/vip.pg-repository.js";
+import type { GemOfferRepository } from "./modules/gem-exchange/gem-offer.repository.js";
+import { PgGemOfferRepository } from "./modules/gem-exchange/gem-offer.pg-repository.js";
 import type { Db } from "./database/pool.js";
 import { CachedLootTableRepository } from "./modules/inventory/loot-table.cached-repository.js";
 import { PgUserRepository } from "./modules/auth/user.pg-repository.js";
@@ -92,6 +98,9 @@ export interface Repositories {
   bank: BankRepository;
   content: ContentRepository;
   guilds: GuildRepository;
+  bestiary: BestiaryRepository;
+  vip: VipRepository;
+  gemOffers: GemOfferRepository;
 }
 
 export function pgRepositories(db: Db): Repositories {
@@ -126,5 +135,8 @@ export function pgRepositories(db: Db): Repositories {
     bank: new PgBankRepository(db),
     content: new PgContentRepository(db),
     guilds: new PgGuildRepository(db),
+    bestiary: new PgBestiaryRepository(db),
+    vip: new PgVipRepository(db),
+    gemOffers: new PgGemOfferRepository(db),
   };
 }

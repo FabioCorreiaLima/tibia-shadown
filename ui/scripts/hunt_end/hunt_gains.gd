@@ -42,6 +42,8 @@ func show_result(result: Dictionary) -> void:
 		_add_line("1 item ficou para trás: a mochila encheu." if lost == 1 else "%d itens ficaram para trás: a mochila encheu." % lost)
 	elif items.is_empty():
 		_add_line("Nenhum item caiu desta vez.")
+	for step: Dictionary in result.get("bestiary", []):
+		add_child(PixelUI.make_label("Bestiário: %d de %s! Pegue o prêmio com o Caçador Davi." % [int(step["kills"]), step["name"]], 15, PixelUI.GOLD, true))
 	for line in GearNews.lines(result.get("gear")):
 		add_child(PixelUI.make_label(line, 15, PixelUI.GOLD, true))
 

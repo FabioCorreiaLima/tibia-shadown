@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
-import { refill, STAMINA_RULES } from "../src/modules/stamina/stamina.service.js";
+import { STAMINA_RULES } from "../src/modules/stamina/stamina-rules.js";
+import { refill } from "../src/modules/stamina/stamina.service.js";
 import { buildTestApp } from "./helpers.js";
 
 let app: FastifyInstance;
@@ -11,11 +12,11 @@ const POINT = free.secondsPerPoint * 1000;
 
 describe("stamina", () => {
   it("comes back with time, up to the plan's limit", () => {
-    const saved = { points: 10, updatedAt: new Date(0) };
-    expect(refill(saved, free, POINT * 2.5)).toEqual({ points: 12, updatedAt: new Date(POINT * 2) });
+    const saved = { points: 10, updatedAt: new Date(0), potionDay: null };
+    expect(refill(saved, free, POINT * 2.5)).toEqual({ points: 12, updatedAt: new Date(POINT * 2), potionDay: null });
     expect(refill(saved, free, POINT * 500).points).toBe(free.max);
     // The site's own number counts as full.
-    expect(refill({ points: 2520, updatedAt: new Date(0) }, free, 1).points).toBe(free.max);
+    expect(refill({ points: 2520, updatedAt: new Date(0), potionDay: null }, free, 1).points).toBe(free.max);
   });
 
   it("pays for hunts and training, refuses without enough, and keeps the clock running", async () => {
@@ -30,7 +31,7 @@ describe("stamina", () => {
     const stamina = async () => (await app.inject({ method: "GET", url: `/players/${id}/stamina`, headers })).json();
     const post = (path: string) => app.inject({ method: "POST", url: `/players/${id}/${path}`, headers, payload: {} });
 
-    expect(await stamina()).toEqual({ current: 30, max: 30, secondsPerPoint: free.secondsPerPoint, nextIn: 0, costs });
+    expect(await stamina()).toEqual({ current: 30, max: 30, secondsPerPoint: free.secondsPerPoint, nextIn: 0, costs, potion: { points: 10, available: true } });
     expect((await post("training/start")).json().stamina.current).toBe(20);
     // A hunt refused for another reason takes nothing.
     expect((await post("stages/dark_forest/start")).json().error).toBe("TRAINING_ACTIVE");

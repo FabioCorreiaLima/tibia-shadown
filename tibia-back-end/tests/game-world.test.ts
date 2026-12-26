@@ -109,7 +109,7 @@ describe("game world", () => {
       finishRun: () => new Promise((_, reject) => { finish = () => reject(new Error("saved")); }),
     });
     await world.handle(1, { t: "enter_stage", stageId: "dark_forest", danger: 0 });
-    void world.handle(1, { t: "stage_result", cleared: true, kills: 1, fortune: 0 });
+    void world.handle(1, { t: "stage_result", cleared: true, kills: 1, fortune: 0, monsters: {} });
     await new Promise((r) => setTimeout(r));
     let stopped = false;
     const stop = world.stop().then(() => { stopped = true; });
@@ -130,7 +130,7 @@ describe("game world", () => {
       leaveRun: async () => { left++; },
     });
     await world.handle(1, { t: "enter_stage", stageId: "dark_forest", danger: 0 });
-    const result = world.handle(1, { t: "stage_result", cleared: true, kills: 1, fortune: 0 });
+    const result = world.handle(1, { t: "stage_result", cleared: true, kills: 1, fortune: 0, monsters: {} });
     const leave = world.handle(1, { t: "leave_stage" });
     await new Promise((r) => setTimeout(r));
     world.leave(1, a);

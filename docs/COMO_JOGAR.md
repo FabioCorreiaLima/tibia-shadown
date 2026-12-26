@@ -48,7 +48,7 @@ O golpe da arma usa o elemento dela, nas quatro vocações, e aparece na cor del
 
 ## Stamina
 
-Cada personagem tem até 30 pontos e recupera 1 a cada 10 minutos.
+Cada personagem tem até 30 pontos e recupera 1 a cada 10 minutos. Com [VIP](SISTEMAS.md#vip) são 60 pontos, 1 a cada 5 minutos. A poção de stamina, da **Alquimista Nádia**, dá 10 pontos, uma vez por dia.
 
 | Aventura | Custo |
 |---|---|
@@ -75,5 +75,6 @@ O dia vira à meia-noite de Brasília.
 
 - 100 de ouro e 3 tarefas pagas em gemas, com a **Mestra Iara**.
 - 10 gemas a mais para vencer a fase do chefe do dia.
+- Prêmios do [bestiário](SISTEMAS.md#bestiário), com o **Caçador Davi**, por 100, 500 e 2.000 abates de cada monstro.
 - Um tipo de monstro deixa experiência em dobro.
 - Eventos com hora marcada: veja em [Sistemas](SISTEMAS.md#eventos).

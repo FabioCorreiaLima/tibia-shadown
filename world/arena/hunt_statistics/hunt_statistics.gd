@@ -1,8 +1,8 @@
 class_name HuntStatistics
 extends Node
 ## What happened in this hunt, for the window at its end: the damage of each
-## spell, the monsters that fell and who hurt the character. Only to look at:
-## what the hunt pays is worked out by the server.
+## spell, the monsters that fell and who hurt the character. What the
+## hunt pays is worked out by the server, which only takes `fallen` for the bestiary.
 
 ## Seconds of play, without the pauses.
 var seconds := 0.0
@@ -15,6 +15,8 @@ var taken_from: Dictionary = {}
 var taken_as: Dictionary = {}
 ## Monster name -> how many fell.
 var kills: Dictionary = {}
+## Monster id -> how many fell; bosses are not in the bestiary.
+var fallen: Dictionary = {}
 ## Monster name -> its picture.
 var pictures: Dictionary = {}
 
@@ -57,6 +59,9 @@ func _on_enemy_died(enemy: Node2D, _data: Resource) -> void:
 		return
 	var monster := (enemy as EnemyBase).title()
 	_add(kills, monster, 1.0)
+	var id := StageCreatures.id_of(enemy)
+	if not id.is_empty():
+		fallen[id] = int(fallen.get(id, 0)) + 1
 	if not pictures.has(monster):
 		pictures[monster] = StageCreatures.picture_of(enemy)
 

@@ -7,7 +7,8 @@ import type { Ledger } from "../wallet/ledger.js";
  */
 export type GemReason =
   | "welcome" | "stage_clear" | "first_clear" | "revive" | "daily_task" | "daily_boss"
-  | "guild_create" | "market_buy" | "market_sale" | "raid" | "outfit" | "roulette";
+  | "guild_create" | "market_buy" | "market_sale" | "raid" | "outfit" | "roulette"
+  | "bestiary" | "vip" | "exchange_offer" | "exchange_back" | "exchange_buy";
 
 /** Given once to the whole account, whichever character asks first. The others count for each character. */
 export const ONCE_PER_ACCOUNT: ReadonlySet<GemReason> = new Set<GemReason>(["welcome"]);

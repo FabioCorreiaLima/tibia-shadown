@@ -33,6 +33,10 @@ import { FeedbackService } from "./modules/feedback/feedback.service.js";
 import { ForgeService } from "./modules/forge/forge.service.js";
 import { DuelService } from "./modules/duels/duel.service.js";
 import { IdleTrainingService } from "./modules/idle-training/idle-training.service.js";
+import { BestiaryService } from "./modules/bestiary/bestiary.service.js";
+import { GemExchangeService } from "./modules/gem-exchange/gem-exchange.service.js";
+import { PotionService } from "./modules/potions/potion.service.js";
+import { VipService } from "./modules/vip/vip.service.js";
 import { StaminaService } from "./modules/stamina/stamina.service.js";
 import { DailyBossService } from "./modules/daily-boss/daily-boss.service.js";
 import { BankService } from "./modules/bank/bank.service.js";
@@ -64,6 +68,10 @@ export interface AppServices {
   dailyCreature: DailyCreatureService;
   idleTraining: IdleTrainingService;
   stamina: StaminaService;
+  vip: VipService;
+  bestiary: BestiaryService;
+  gemExchange: GemExchangeService;
+  potions: PotionService;
   dailyBoss: DailyBossService;
   forge: ForgeService;
   enchantments: EnchantmentService;
@@ -113,7 +121,8 @@ export function createServices(repos: Repositories, { uow, hasher, mailer, now, 
   const enchantments = new EnchantmentService(repos.enchantments, players, gold, playerItems, uow, now);
   const wear = new WearService(repos.wear, players, content, playerItems, gold, enchantments, uow);
   const forge = new ForgeService(repos.forge, players, gold, repos.dust, content, playerItems, uow, rolls.forge);
-  const stamina = new StaminaService(repos.stamina, players, uow, now);
+  const vip = new VipService(repos.vip, players, gems, uow, now);
+  const stamina = new StaminaService(repos.stamina, players, vip, uow, now);
 
   // What it hunts and what the day brings.
   const loot = new LootService(content, repos.lootTables, rolls.loot);
@@ -123,6 +132,7 @@ export function createServices(repos: Repositories, { uow, hasher, mailer, now, 
   const dailyTasks = new DailyTaskService(repos.dailyTasks, players, gems, uow, now);
   const dailyCreature = new DailyCreatureService(repos.dailyCreatures, repos.lootTables, now);
   const dailyBoss = new DailyBossService(stageCatalog, players, gems, now);
+  const bestiary = new BestiaryService(repos.bestiary, repos.lootTables, players, gold, gems, uow, now);
   const hunt = { catalog: stageCatalog, access: stageAccess, players, stamina, gold, items: playerItems, loot, wear, uow, now };
 
   return {
@@ -134,7 +144,7 @@ export function createServices(repos: Repositories, { uow, hasher, mailer, now, 
     bans: new BanService(repos.bans, sessions, now, log),
     players,
     gameState: new GameStateService(repos.gameStates, players),
-    stages: new StageService({ ...hunt, stages: repos.stages, offline: repos.offline, gems, dailyTasks, dailyCreature, dailyBoss, loyalty, log }),
+    stages: new StageService({ ...hunt, stages: repos.stages, offline: repos.offline, gems, dailyTasks, dailyCreature, dailyBoss, loyalty, vip, bestiary, log }),
     stageCatalog,
     stageAccess,
     gems,
@@ -146,6 +156,10 @@ export function createServices(repos: Repositories, { uow, hasher, mailer, now, 
     dailyCreature,
     idleTraining: new IdleTrainingService({ ...hunt, sessions: repos.offline, runs: repos.stages }),
     stamina,
+    vip,
+    bestiary,
+    gemExchange: new GemExchangeService(repos.gemOffers, players, gems, gold, uow),
+    potions: new PotionService(players, playerItems, stamina, uow),
     dailyBoss,
     enchantments,
     wear,
@@ -158,7 +172,7 @@ export function createServices(repos: Repositories, { uow, hasher, mailer, now, 
     loot,
     vocations: repos.vocations,
     world,
-    market: new MarketService(repos.market, players, gems, gold, playerItems, content, uow, now),
+    market: new MarketService(repos.market, players, gems, gold, playerItems, content, vip, uow, now),
     ranking: new RankingService(repos.ranking, players, now),
     content,
     guilds: new GuildService(repos.guilds, players, gems, uow),

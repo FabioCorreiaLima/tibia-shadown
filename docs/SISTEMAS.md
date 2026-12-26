@@ -7,20 +7,20 @@ Quem decide é sempre o servidor. Cada seção diz o arquivo com os números, em
 | Morador | O que faz |
 |---|---|
 | Guarda Rui | Fases e caça offline |
-| Mercador Bruno | Loja geral, mercado dos jogadores e catálogo de itens |
+| Mercador Bruno | Loja geral, mercado dos jogadores, troca de gemas por ouro e catálogo de itens |
 | Ferreira Tália | Armas e armaduras, forja e conserto |
 | Maga Selene | Varinhas, bastões, livros e encantamentos |
-| Alquimista Nádia | Poções, antídotos e pergaminhos |
+| Alquimista Nádia | Poções de vida e de stamina, pergaminhos, corda e tocha |
 | Banqueira Odete | Banco, baús e roleta |
 | Mestra Iara | Ouro do dia, tarefas, ranking, duelos e fidelidade |
-| Caçador Davi | Livro dos chefes e catálogo de itens |
+| Caçador Davi | Bestiário (monstros e chefes) e catálogo de itens |
 | Viajante Caio | Trajes e histórias |
 | Sacerdotisa Lúcia, Aventureiro Téo | Conselhos e dicas |
 
 ## Nível e experiência
 
 - Para passar do nível N são precisos N × 5 de experiência. O máximo é 400.
-- Uma fase paga, por monstro, 0,45 × (1 + (nível da fase − 1) ÷ 40). A de nível 41 paga o dobro das primeiras.
+- Uma fase paga, por monstro, 0,225 × (1 + (nível da fase − 1) ÷ 40). A de nível 41 paga o dobro das primeiras.
 - Um ponto de talento a cada 2 níveis.
 
 `modules/stages/run-experience.ts`
@@ -28,7 +28,7 @@ Quem decide é sempre o servidor. Cada seção diz o arquivo com os números, em
 ## Ouro
 
 - O personagem começa com 300.
-- Cada monstro da fase vale 1, com mais 25% por nível de perigo.
+- Cada monstro da fase vale 0,5, com mais 25% por nível de perigo.
 - **Banco:** o ouro guardado rende 1% por dia, até 1.000 por dia. Quem fica fora recebe no máximo 30 dias.
 
 `modules/gold/gold.service.ts`, `modules/bank/bank.service.ts`
@@ -43,10 +43,69 @@ Quem decide é sempre o servidor. Cada seção diz o arquivo com os números, em
 | Fase do chefe do dia | 10 a mais |
 | Tarefas do dia | 4 a 18 cada |
 | Invasão vencida | 3 |
+| Bestiário, por monstro | 1, 3 e 6 |
 
-Gastam gemas: levantar na fase (15), fundar guilda (20), trajes e compras no mercado. O jogo não vende gemas por dinheiro.
+Gastam gemas: levantar na fase (15), fundar guilda (20), trajes, compras no mercado e o VIP. Quem tem ouro consegue gemas de outros jogadores na [troca de gemas](#troca-de-gemas-por-ouro).
 
 `modules/gems/gem.service.ts`
+
+## VIP
+
+Vale para todos os personagens da conta e se compra com gemas, em Menu > VIP. Comprar de novo soma os dias.
+
+| Plano | Gemas |
+|---|---|
+| 7 dias | 300 |
+| 30 dias | 1.000 |
+
+| | Sem VIP | Com VIP |
+|---|---|---|
+| Stamina máxima | 30 | 60 |
+| Um ponto de stamina a cada | 10 minutos | 5 minutos |
+| Experiência nas fases | normal | +10% |
+| Ofertas no mercado ao mesmo tempo | 10 | 20 |
+
+O VIP dá tempo e conforto, nunca dano ou defesa. Quem caça todo dia junta perto de 90 gemas por dia, então dá para ser VIP só jogando.
+
+`modules/vip/vip-rules.ts`, `modules/stamina/stamina-rules.ts`
+
+## Troca de gemas por ouro
+
+Um jogador põe gemas à venda por ouro e outro compra a oferta inteira, com o Mercador Bruno ou pela janela do VIP.
+
+- Abre no nível 10, como o mercado. São até 5 ofertas por personagem, de 5 a 5.000 gemas cada.
+- O preço é de quem vende, até 1.000.000 de ouro. A troca fica com 5% do ouro.
+- As gemas saem da conta ao entrar na oferta e voltam se ela for retirada. A oferta não vence.
+
+`modules/gem-exchange/gem-exchange.service.ts`
+
+## Bestiário
+
+O jogo conta quantos de cada monstro o personagem venceu nas fases. Cada passo paga uma vez e deixa os golpes dele mais fortes contra aquele monstro.
+
+| Abates | Dano contra ele | Ouro | Gemas |
+|---|---|---|---|
+| 100 | +1% | 50 | 1 |
+| 500 | +3% | 150 | 3 |
+| 2.000 | +5% | 400 | 6 |
+
+O dano não se soma: no fim são 5%. O ouro é o das primeiras fases e cresce com o nível da fase onde o monstro vive, como a experiência. Chefes e caça offline não contam. O prêmio se pega com o Caçador Davi; o dano vale assim que o passo é alcançado.
+
+`modules/bestiary/bestiary-rules.ts`
+
+## Poções
+
+Só a Alquimista Nádia vende; os monstros não soltam mais. As de vida também saem na roleta.
+
+| Poção | Ouro | O que faz |
+|---|---|---|
+| Vida | 45 | Recupera 40% da vida |
+| Forte de Vida | 115 | Recupera 80% da vida |
+| Stamina | 500 | +10 de stamina, uma por dia |
+
+As de vida são só para a arena do chefe da invasão: o botão da poção aparece na tela e descansa 10 segundos entre uma e outra. Nas fases não se usa poção. A de stamina se bebe na mochila, e só quando a stamina não está cheia.
+
+`world/raid_arena/potion_button/`, `modules/potions/potion.service.ts`
 
 ## Perigo
 
@@ -172,7 +231,7 @@ Quem já está numa guilda ou já saiu para caçar continua, e retirar uma ofert
 
 ## Mercado dos jogadores
 
-- Até 10 ofertas por personagem, em ouro ou gemas, por 7 dias.
+- Até 10 ofertas por personagem (20 com VIP), em ouro ou gemas, por 7 dias.
 - O mercado fica com 5% da venda, no mínimo 1.
 
 `modules/market/market.service.ts`

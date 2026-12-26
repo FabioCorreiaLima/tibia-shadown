@@ -1,7 +1,7 @@
 class_name RaidArenaHud
 extends CanvasLayer
 ## Over the arena of the invasion's boss: its name and life, the time left, who
-## is fighting, the way out and how it ended.
+## is fighting, the healing potion, the way out and how it ended.
 
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
 const LEAVE := "Sair"
@@ -17,7 +17,7 @@ var _prize: Label
 var _ends_at_ms := 0.0
 
 
-func setup(boss_name: String, ends_at_ms: float) -> void:
+func setup(boss_name: String, ends_at_ms: float, health: HealthComponent) -> void:
 	layer = 5
 	_ends_at_ms = ends_at_ms
 	var column := PixelUI.add_hud_column(self)
@@ -29,6 +29,7 @@ func setup(boss_name: String, ends_at_ms: float) -> void:
 	PixelUI.outline(_message, 10, Color("#1A0B05"))
 	_message.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_message)
+	column.add_child(RaidPotionButton.new(health))
 
 
 func _build_top(boss_name: String) -> Control:

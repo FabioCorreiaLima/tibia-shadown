@@ -7,10 +7,13 @@ import type { GoldService } from "../gold/gold.service.js";
 import type { PlayerItemsService } from "../inventory/player-items.service.js";
 import type { PlayerService } from "../players/player.service.js";
 import { assertUnlocked } from "../players/unlock-rules.js";
+import { VIP_RULES } from "../vip/vip-rules.js";
+import type { VipService } from "../vip/vip.service.js";
 import type { MarketCurrency, MarketFilter, MarketListing, MarketRepository, TakenListing } from "./market.repository.js";
 
 /** The player market's numbers. Prices are for the whole offer, in the gold or gems the seller chose. */
 export const MARKET_RULES = {
+  /** The VIP has VIP_RULES.marketListings. */
   maxListings: 10,
   minPrice: 2,
   /** Above what a merchant pays for the dearest item. */
@@ -38,6 +41,7 @@ export class MarketService {
     private readonly gold: GoldService,
     private readonly items: PlayerItemsService,
     private readonly content: ContentService,
+    private readonly vip: Pick<VipService, "isActive">,
     /** Each sale, purchase and cancel is one transaction: all of it happens or none. */
     private readonly uow: UnitOfWork,
     private readonly clock: () => number = Date.now,
@@ -69,7 +73,7 @@ export class MarketService {
   async mine(accountId: number, playerId: number) {
     await this.players.getOwned(accountId, playerId);
     const listings = await this.market.bySeller(playerId);
-    return { rules: MARKET_RULES, listings: listings.map((l) => ({ ...l, expired: this.expired(l) })) };
+    return { rules: { ...MARKET_RULES, maxListings: await this.maxListings(playerId) }, listings: listings.map((l) => ({ ...l, expired: this.expired(l) })) };
   }
 
   /**
@@ -89,13 +93,18 @@ export class MarketService {
       // Taking the item first locks the seller's bag, so two offers at once
       // from the same seller are counted one after the other.
       const { items: bag, piece } = await this.items.takeForSale(playerId, offer.item, offer.quantity, offer.index);
-      if ((await this.market.bySeller(playerId)).length >= MARKET_RULES.maxListings) {
-        throw new AppError(`At most ${MARKET_RULES.maxListings} offers at a time`, 422, "TOO_MANY_LISTINGS");
+      const most = await this.maxListings(playerId);
+      if ((await this.market.bySeller(playerId)).length >= most) {
+        throw new AppError(`At most ${most} offers at a time`, 422, "TOO_MANY_LISTINGS");
       }
       const listing = await this.market.create({ sellerId: playerId, itemKey: offer.item, quantity: offer.quantity, price: offer.price, currency, stackable, quality: piece?.quality });
       if (!listing) throw new AppError("Unknown item", 404, "ITEM_NOT_FOUND");
       return { listing, fee: marketFee(offer.price), items: bag };
     });
+  }
+
+  private async maxListings(playerId: number) {
+    return (await this.vip.isActive(playerId)) ? VIP_RULES.marketListings : MARKET_RULES.maxListings;
   }
 
   /**

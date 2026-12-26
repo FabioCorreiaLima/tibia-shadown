@@ -147,13 +147,21 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
 | GET | /players/:id/town | sim | tudo o que a cidade mostra ao entrar, numa resposta só; cada parte é igual à da rota dela |
 | GET | /players/:id/roulette | sim | roletas, prêmios com chances e giros que restam hoje |
 | POST | /players/:id/roulette/spin | sim | paga um giro (`wheel`) e recebe o prêmio sorteado |
+| GET | /players/:id/bestiary | sim | abates de cada monstro, os prêmios de cada passo e os que já pegou |
+| POST | /players/:id/bestiary/:monster/claim | sim | recebe todos os prêmios desse monstro que estão esperando |
+| GET | /players/:id/vip | sim | se a conta é VIP, até quando, o que ele dá e os planos |
+| POST | /players/:id/vip | sim | compra um plano (`plan`) com gemas; os dias se somam |
+| GET | /players/:id/gem-offers | sim | gemas à venda por ouro (as mais baratas primeiro), as próprias ofertas e as regras |
+| POST | /players/:id/gem-offers | sim | põe gemas à venda (`gems`, `gold` pelo total) |
+| POST | /players/:id/gem-offers/:offerId/buy | sim | compra uma oferta inteira |
+| POST | /players/:id/gem-offers/:offerId/cancel | sim | retira a própria oferta; as gemas voltam |
 | PATCH | /players/:id/progress | sim | salva vida, mana e lugar; o resto é do servidor: valor maior é recusado (422) e valor menor é ignorado |
 | GET/PUT | /players/:id/state | sim | o save, montado das tabelas do personagem; o PUT só grava os talentos (`home_player_talent`) |
 | GET | /players/:id/stages | sim | progresso nas fases |
 | GET | /stages/drops | não | o que cada monstro e chefe solta em cada fase, para o catálogo de itens |
 | GET | /stages/:stageId/info | não | tempo, ganhos e itens possíveis da fase, com a chance de cada um |
 | POST | /players/:id/stages/:stageId/start | sim | começa uma partida e devolve o `runId`; o servidor marca a hora. Dentro da mesma fase no mundo online, devolve a partida que já está aberta |
-| POST | /players/:id/stages/:stageId/runs | sim | encerra a partida com `{runId, cleared, kills}`; tempo, pontos e itens (`loot`, `lootLost`, `items`) vêm do servidor |
+| POST | /players/:id/stages/:stageId/runs | sim | encerra a partida com `{runId, cleared, kills}` e, para o bestiário, `monsters` (quantos caíram de cada um); tempo, pontos e itens (`loot`, `lootLost`, `items`) vêm do servidor |
 | GET | /stages | não | fases |
 | GET | /vocations | não | vocações |
 | GET | /content/version | não | número da versão do conteúdo do jogo (`home_content_version`) |

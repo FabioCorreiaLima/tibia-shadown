@@ -6,6 +6,8 @@ extends RefCounted
 ## Equipment slots in the order the paperdoll shows them.
 const SLOTS := ["amulet", "head", "backpack", "weapon", "body", "shield", "ring", "legs", "ammo", "boots", "trinket"]
 const DATA_PATH := "res://items/data/items.json"
+## The potion whose effect the server gives when it is used from the bag.
+const STAMINA_POTION := "potion_stamina"
 
 const SLOT_NAMES := {
 	"amulet": "Amuleto",
@@ -208,8 +210,10 @@ static func is_equipment(item_id: String) -> bool:
 	return not str(get_item(item_id).get("slot", "")).is_empty()
 
 
+## What the bag's "Usar" works on. The healing potions are drunk in the arena of
+## the invasion's boss (RaidPotionButton).
 static func is_usable(item_id: String) -> bool:
-	return str(get_item(item_id).get("type", "")) == "consumable"
+	return item_id == STAMINA_POTION
 
 
 static func max_stack(item_id: String) -> int:

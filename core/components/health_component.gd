@@ -21,6 +21,8 @@ var current_health: float
 var hold_death := false
 ## When on, nothing takes life away (a GM testing a stage); healing still works.
 var invulnerable := false
+## How much harder every blow lands: 1.05 is 5% more.
+var weakness := 1.0
 var _down := false
 var _parent_entity: Node = null
 
@@ -44,8 +46,9 @@ static func hit(target: Node, amount: float, element: int = -1) -> float:
 	return CANT_BE_HURT
 
 
-## A blow after what its owner resists of the element. Weapons go through armor.
+## A blow after its owner's weakness and what it resists of the element. Weapons go through armor.
 func resist(amount: float, element: int) -> float:
+	amount *= weakness
 	var entity := _get_target() as EntityBase
 	return amount if entity == null else DamageCalculator.resist(amount, entity.stats.resistance_to(element))
 

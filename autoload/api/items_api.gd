@@ -50,6 +50,7 @@ func change(action: String, body: Dictionary) -> void:
 		if answered(result):
 			var data: Dictionary = result.data
 			last = data["items"] if data.get("items") is Dictionary else data
+			_api.stamina.apply(data.get("stamina"))
 		elif result.code != _api.OTHER_CHARACTER:
 			failed = result
 			_queue.clear()

@@ -9,7 +9,7 @@ const TOWN := "res://world/town/hub_world.tscn"
 const WINDOWS := {
 	"PlayerMarketButton": "Mercado dos jogadores", "ForgeButton": "Forja", "EnchantButton": "Encantamentos",
 	"BankButton": "Banco", "ChestsButton": "Baús", "RouletteButton": "Roleta da sorte", "RankingButton": "Classificação", "DuelsButton": "Duelos ranqueados",
-	"LoyaltyButton": "Fidelidade", "BestiaryButton": "Chefões", "CatalogButton": "Catálogo de itens", "OutfitsButton": "Trajes", "PortalButton": "Portal",
+	"LoyaltyButton": "Fidelidade", "BestiaryButton": "Bestiário", "GemExchangeButton": "Troca de gemas", "CatalogButton": "Catálogo de itens", "OutfitsButton": "Trajes", "PortalButton": "Portal",
 }
 ## Buttons that open a full screen instead.
 const SCREENS := ["TradeButton", "MissionsButton"]

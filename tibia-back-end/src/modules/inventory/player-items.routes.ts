@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { bagIndex, gameKey, MOST_AT_ONCE, quantityUpTo } from "../../shared/http/fields.js";
 import { ownCharacter, requireAuth } from "../../shared/http/auth.js";
+import type { PotionService } from "../potions/potion.service.js";
 import { EQUIPMENT_COLUMNS } from "./worn-gear.js";
 import type { PlayerItemsService } from "./player-items.service.js";
 
@@ -17,7 +18,7 @@ const lockBody = z.union([
 ]);
 
 /** The bag and gear as the game plays them; each change is checked on the server. */
-export async function playerItemsRoutes(app: FastifyInstance, opts: { items: PlayerItemsService }) {
+export async function playerItemsRoutes(app: FastifyInstance, opts: { items: PlayerItemsService; potions: PotionService }) {
   app.addHook("preHandler", requireAuth);
   const items = opts.items;
 
@@ -35,7 +36,7 @@ export async function playerItemsRoutes(app: FastifyInstance, opts: { items: Pla
   });
 
   app.post("/players/:id/items/use", async (request) =>
-    items.use(...ownCharacter(request), indexBody.parse(request.body).index));
+    opts.potions.drink(...ownCharacter(request), indexBody.parse(request.body).index));
 
   app.post("/players/:id/items/lock", async (request) => {
     const { locked, ...where } = lockBody.parse(request.body);
