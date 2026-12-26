@@ -75,6 +75,13 @@ describe("gem shop", () => {
     expect((await ana.call("GET", "/gem-shop")).json().gems).toBe(0);
   });
 
+  it("opens one order for two taps at once", async () => {
+    const { ana, payments } = await shop();
+    const taps = await Promise.all([1, 2, 3].map(() => ana.call("POST", "/gem-shop", { pack: "small" })));
+    expect(new Set(taps.map((r) => r.json().order.id)).size).toBe(1);
+    expect(payments.asked.length).toBe(1);
+  });
+
   it("refuses what it can't sell", async () => {
     const { ana, payments } = await shop();
     const bia = await signUp(app, "Bia");

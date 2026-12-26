@@ -49,16 +49,17 @@ export class GemShopService {
     if (!pack) throw new NotFoundError("Gem pack", "GEM_PACK_NOT_FOUND");
     const user = await this.users.findById(userId);
     if (!user) throw new NotFoundError("Account");
-    const { order, isNew } = await this.uow.run(async () => {
+    const order = await this.uow.run(async () => {
       await this.players.lockOwned(accountId, playerId);
       const today = await this.today(playerId);
-      const waiting = today.find((o) => o.pack === packKey && this.isWaiting(o));
-      if (waiting) return { order: waiting, isNew: false };
+      const waiting = today.find((o) => o.pack === packKey && this.canBePaid(o));
+      if (waiting) return waiting;
       if (today.length >= GEM_SHOP_RULES.ordersPerDay) throw new AppError("Too many orders today", 429, "TOO_MANY_ORDERS");
       const id = await this.orders.create({ playerId, pack: packKey, gems: pack.gems, cents: pack.cents, createdAt: new Date(this.now()) });
-      return { order: (await this.orders.find(id))!, isNew: true };
+      return (await this.orders.find(id))!;
     });
-    return { order: this.view(isNew ? await this.charge(order, user.email, pack.title) : order) };
+    // Two taps at once find the same order with no charge yet: both ask for it by the same name and get one.
+    return { order: this.view(order.charge ? order : await this.charge(order, user.email, pack.title)) };
   }
 
   /** How an order is; asks the payment company while it waits. */
@@ -85,6 +86,8 @@ export class GemShopService {
       await this.orders.setCharge(order.id, charge);
       return { ...order, charge };
     } catch (err) {
+      const made = await this.orders.find(order.id);
+      if (made?.charge) return made;
       this.log.error({ err, orderId: order.id }, "could not make a Pix charge");
       await this.orders.move(order.id, ["pending"], "failed", new Date(this.now()));
       throw new AppError("The payment company did not answer", 502, "PAYMENT_UNAVAILABLE");
@@ -104,7 +107,7 @@ export class GemShopService {
       await this.players.lock(order.playerId);
       const at = new Date(this.now());
       if (state === "paid") {
-        if (await this.orders.move(order.id, ["pending", "expired"], "paid", at)) await this.gems.reward(order.playerId, order.gems, "purchase", `order:${order.id}`);
+        if (await this.orders.move(order.id, ["pending", "expired", "failed"], "paid", at)) await this.gems.reward(order.playerId, order.gems, "purchase", `order:${order.id}`);
       } else if (state === "expired") {
         await this.orders.move(order.id, ["pending"], "expired", at);
       } else if (await this.orders.move(order.id, ["paid"], "refunded", at)) {
@@ -143,7 +146,11 @@ export class GemShopService {
   }
 
   private isWaiting(order: GemOrder) {
-    return order.status === "pending" && order.charge !== null && this.expiry(order) > this.now();
+    return this.canBePaid(order) && order.charge !== null;
+  }
+
+  private canBePaid(order: GemOrder) {
+    return order.status === "pending" && this.expiry(order) > this.now();
   }
 
   private expiry(order: GemOrder) {

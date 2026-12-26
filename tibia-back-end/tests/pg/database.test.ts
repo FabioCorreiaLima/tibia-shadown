@@ -778,6 +778,7 @@ describe.skipIf(!SERVER)("with a real database", () => {
     const bought = await Promise.all([1, 2].map(() => call(p.token, "POST", `/players/${p.id}/gem-shop`, { pack: "medium" })));
     expect(statuses(bought)).toEqual([201, 201]);
     const { order } = bought[0]!.body;
+    expect(bought[1]!.body.order.id).toBe(order.id);
     expect((await call(p.token, "GET", `/players/${p.id}/gem-shop`)).body.waiting).toMatchObject({ pack: "medium", gems: 1000, cents: 2990 });
     const { rows } = await db.query("select payment_id, amount from home_transaction where id = $1", [order.id]);
     payments.set(rows[0].payment_id, "paid", 2990);

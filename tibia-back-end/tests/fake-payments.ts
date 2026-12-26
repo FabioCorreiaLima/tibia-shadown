@@ -9,9 +9,14 @@ export class FakePayments implements PaymentGateway {
 
   async createPix(request: PixRequest) {
     if (this.isOut) throw new Error("out");
-    this.asked.push(request);
-    const paymentId = `ORD${this.asked.length}`;
-    this.charges.set(paymentId, { state: "pending", cents: 0 });
+    // As the real one, a repeated name answers with the first charge, after a moment.
+    await new Promise((done) => setTimeout(done, 20));
+    let place = this.asked.findIndex((r) => r.ref === request.ref);
+    if (place < 0) {
+      place = this.asked.push(request) - 1;
+      this.charges.set(`ORD${place + 1}`, { state: "pending", cents: 0 });
+    }
+    const paymentId = `ORD${place + 1}`;
     return { paymentId, code: `pix-${paymentId}`, qrCode: "iVBORw0KGgo=" };
   }
 
