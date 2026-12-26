@@ -4,6 +4,7 @@ import type { ItemCatalog, PlayerItems } from "../inventory/bag.js";
 import { usesAmmo } from "../inventory/worn-gear.js";
 import { protectionOf, skillOf, weaponElement } from "../inventory/gear-effects.js";
 import type { Player } from "../players/player.types.js";
+import { skillPercent } from "../skills/skill-rules.js";
 import type { DuelStats } from "./duel-rules.js";
 
 /** Everything that makes a character stronger or weaker in a duel. */
@@ -29,7 +30,7 @@ export function fighterStats(fighter: Fighter): DuelStats {
     health: Math.max(player.healthMax, 150 + (player.level - 1) * 10),
   };
   const armed = withGear(base, fighter);
-  const { attack, defense, health } = withEnchantments(armed, fighter);
+  const { attack, defense, health } = withTraining(withEnchantments(armed, fighter), player);
   const working = Object.fromEntries(Object.entries(gear.equipment).filter(([, key]) => !broken.has(key)));
   return {
     playerId: player.id, name: player.name, level: player.level,
@@ -64,6 +65,14 @@ function withEnchantments({ attack, defense, health }: Strength, { gear, broken,
     health += Number(rule.maxHealth ?? 0);
   }
   return { attack: Math.round(attack * (1 + damagePercent / 100)), defense, health };
+}
+
+/** The training points spent count here as they do in the stages. */
+function withTraining({ attack, defense, health }: Strength, player: Player): Strength {
+  const more = (amount: number, percent: number) => Math.round(amount * (1 + percent / 100));
+  return {
+    attack: more(attack, skillPercent("attack", player.skillAttack)), defense: more(defense, skillPercent("defense", player.skillDefense)), health,
+  };
 }
 
 /** 15 for a weapon with a damage of "10-20". */

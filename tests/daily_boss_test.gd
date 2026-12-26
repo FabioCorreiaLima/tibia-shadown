@@ -25,7 +25,7 @@ func _run() -> void:
 	await process_frame
 	var api: Node = root.get_node("ApiClient")
 	_check(api.daily.boss_stage_id() == "", "no boss before the server answers")
-	var boss := {"day": "2026-12-18", "bonusGems": 10, "claimed": false, "stage": {"id": "dark_forest", "title": "Floresta Sombria", "levelRequired": 1}}
+	var boss := {"day": "2026-12-18", "bonusGold": 100, "claimed": false, "stage": {"id": "dark_forest", "title": "Floresta Sombria", "levelRequired": 1}}
 	api.daily.apply_boss(boss)
 	_check(api.daily.boss_stage_id() == "dark_forest", "today's boss stage is known")
 
@@ -35,7 +35,7 @@ func _run() -> void:
 	var town := current_scene
 	api.daily.apply_boss(boss)
 	var label: Label = town.get_node("TownHud").find_child("DailyBossLabel", true, false)
-	_check(label != null and label.visible and label.text == "Chefe do dia: Floresta Sombria, +10 gemas", "town shows the boss, got %s" % (label.text if label != null else "<none>"))
+	_check(label != null and label.visible and label.text == "Chefe do dia: Floresta Sombria, +100 de ouro", "town shows the boss, got %s" % (label.text if label != null else "<none>"))
 	town.windows.portal.open_portal()
 	await _frames(3)
 	var card: Node = town.find_child("Stage_dark_forest", true, false)

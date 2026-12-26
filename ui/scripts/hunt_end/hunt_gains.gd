@@ -1,6 +1,6 @@
 class_name HuntGains
 extends VBoxContainer
-## What the server paid for a hunt: experience, gold, gems and items as one
+## What the server paid for a hunt: experience, gold and items as one
 ## grid of pictures with the amount on each. Touching an item explains it.
 
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
@@ -30,7 +30,7 @@ func show_result(result: Dictionary) -> void:
 	add_child(grid)
 	_add_counter(grid, "experience", int(result.get("experienceGained", 0)), "Experiência")
 	_add_counter(grid, "gold", int(result.get("goldGained", 0)), "Ouro")
-	_add_counter(grid, "gem", int(result.get("gemsGained", 0)), "Gemas")
+	_add_counter(grid, "training", _training(result.get("training")), "Pontos de treino")
 	var loot: Variant = result.get("loot")
 	var items := _known(loot if loot is Array else [])
 	for entry in items:
@@ -42,8 +42,23 @@ func show_result(result: Dictionary) -> void:
 		_add_line("1 item ficou para trás: a mochila encheu." if lost == 1 else "%d itens ficaram para trás: a mochila encheu." % lost)
 	elif items.is_empty():
 		_add_line("Nenhum item caiu desta vez.")
+	for line in sold_lines(result.get("sold")):
+		_add_line(line)
+	for step: Dictionary in result.get("bestiary", []):
+		add_child(PixelUI.make_label("Bestiário: %d de %s! Pegue o prêmio com o Caçador Davi." % [int(step["kills"]), step["name"]], 15, PixelUI.GOLD, true))
 	for line in GearNews.lines(result.get("gear")):
 		add_child(PixelUI.make_label(line, 15, PixelUI.GOLD, true))
+
+
+static func _training(raw: Variant) -> int:
+	return int(raw.get("gained", 0)) if raw is Dictionary else 0
+
+
+## What the item filter sold in the hunt; none when it sold nothing.
+static func sold_lines(sold: Variant) -> Array[String]:
+	if not sold is Dictionary or int(sold.get("items", 0)) <= 0:
+		return []
+	return ["Seu filtro vendeu %s por %d de ouro." % [PixelUI.count_text(int(sold["items"]), "item", "itens"), int(sold["gold"])]]
 
 
 ## The items this version of the game knows, equipment first.

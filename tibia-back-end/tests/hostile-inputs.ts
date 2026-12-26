@@ -33,7 +33,7 @@ export const WRITE_ROUTES: WriteRoute[] = [
   own("POST", "/shop/buy", { merchant: "", item: "potion_health", quantity: 1 }),
   own("POST", "/shop/sell", { item: "potion_health", quantity: 1, index: 0 }),
   own("POST", "/stages/:stageId/start", { danger: 0 }),
-  own("POST", "/stages/:stageId/runs", { runId: RUN, cleared: true, kills: 1 }),
+  own("POST", "/stages/:stageId/runs", { runId: RUN, cleared: true, kills: 1, fortune: 0, monsters: { skeleton: 1 } }),
   own("POST", "/stages/:stageId/revive", { runId: RUN }),
   own("POST", "/chests/open", { chest: "wood" }),
   own("POST", "/feedback", { kind: "suggestion", message: "Mais fases" }),
@@ -58,6 +58,18 @@ export const WRITE_ROUTES: WriteRoute[] = [
   own("POST", "/market", { item: "potion_health", quantity: 1, price: 2, index: 0, currency: "gold" }),
   own("POST", "/market/:listingId/buy"),
   own("POST", "/market/:listingId/cancel"),
+  own("POST", "/gem-offers", { gems: 5, gold: 100 }),
+  own("POST", "/gem-offers/:offerId/buy"),
+  own("POST", "/gem-offers/:offerId/cancel"),
+  own("POST", "/vip", { plan: "week" }),
+  own("POST", "/bestiary/:monster/claim"),
+  own("POST", "/skills/train", { skill: "attack" }),
+  own("POST", "/loot-filter", { item: "potion_health", ignored: true }),
+  own("POST", "/quests/:quest/claim"),
+  own("POST", "/friends", { name: "Ana" }),
+  own("POST", "/friends/:friendId/accept"),
+  own("DELETE", "/friends/:friendId"),
+  own("POST", "/friends/:friendId/messages", { text: "Oi" }),
 ];
 
 const SEARCHES = [

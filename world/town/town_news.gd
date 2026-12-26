@@ -16,6 +16,7 @@ func _hear_network() -> void:
 	NetworkManager.status_changed.connect(_hub.hud.top.show_net_status)
 	NetworkManager.server_error.connect(_hub.toast)
 	NetworkManager.chat.received.connect(func(_channel: String, _from: String, _text: String) -> void: _hub.hud.refresh_chat())
+	NetworkManager.friends.news.connect(_on_friend_news)
 	NetworkManager.raid.changed.connect(_hub.raid.sync)
 	NetworkManager.raid.started.connect(func(_count: int) -> void:
 		_hub.notice("Invasão! Monstros cercam a praça. Quem lutar ganha ouro."))
@@ -44,7 +45,17 @@ func _hear_api() -> void:
 	ApiClient.daily.boss_changed.connect(top.on_daily_boss)
 	ApiClient.daily.events_changed.connect(top.on_timed_events)
 	ApiClient.wallet.gems_changed.connect(top.on_gems_changed)
+	ApiClient.friends.waiting_changed.connect(_hub.hud.show_waiting)
 	_hub.hud.events_refresh_due.connect(_refresh_day)
+
+
+## With the friends open, their window shows it by itself.
+func _on_friend_news() -> void:
+	if _hub.windows.friends.is_open():
+		return
+	await ApiClient.friends.refresh()
+	if ApiClient.friends.waiting > 0:
+		_hub.notice("Novidade dos seus amigos: abra Menu > Amigos.")
 
 
 ## Shows what is already known.
@@ -54,6 +65,7 @@ func show_known() -> void:
 	_hub.hud.top.on_daily_boss(ApiClient.daily.boss)
 	_hub.hud.top.on_timed_events(ApiClient.daily.events)
 	_hub.hud.top.on_gems_changed(ApiClient.wallet.gems)
+	_hub.hud.show_waiting(ApiClient.friends.waiting)
 	_hub.hud.refresh_chat()
 
 

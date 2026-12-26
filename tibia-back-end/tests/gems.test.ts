@@ -50,26 +50,18 @@ describe("gems", () => {
     expect(await gemsOf(playerId)).toBe(GEM_RULES.welcome - 15);
   });
 
-  it("pays for clears, more for the first clear of a stage", async () => {
+  it("never pays gems for a stage", async () => {
     let now = 9_000_000;
-    ({ app } = await buildTestApp({ clock: () => now }));
+    const built = await buildTestApp({ clock: () => now, dailyBoss: true });
+    app = built.app;
     const { token, playerId } = await newCharacter("clear@example.com");
     const base = `/players/${playerId}/stages/dark_forest`;
-    const run = async (cleared: boolean, seconds: number) => {
-      const runId = (await app.inject({ method: "POST", url: `${base}/start`, headers: auth(token) })).json().runId;
-      now += seconds * 1000;
-      const res = await app.inject({ method: "POST", url: `${base}/runs`, headers: auth(token), payload: { runId, cleared, kills: 10 } });
-      expect(res.statusCode).toBe(201);
-      return res.json().gems as { gained: number; balance: number };
-    };
-    expect(await run(false, 60)).toEqual({ gained: 0, balance: GEM_RULES.welcome });
-    // Claiming a clear too early is not a clear, so it pays nothing.
-    expect((await run(true, 30)).gained).toBe(0);
-    const first = await run(true, 300);
-    expect(first.gained).toBe(GEM_RULES.stageClear + GEM_RULES.firstClear);
-    const second = await run(true, 300);
-    expect(second.gained).toBe(GEM_RULES.stageClear);
-    expect(second.balance).toBe(GEM_RULES.welcome + 2 * GEM_RULES.stageClear + GEM_RULES.firstClear);
+    const runId = (await app.inject({ method: "POST", url: `${base}/start`, headers: auth(token) })).json().runId;
+    now += 300_000;
+    const done = await app.inject({ method: "POST", url: `${base}/runs`, headers: auth(token), payload: { runId, cleared: true, kills: 100 } });
+    expect(done.json()).toMatchObject({ clears: 1, dailyBossGold: 100 });
+    expect(done.json().gold.gained).toBeGreaterThan(0);
+    expect((await app.inject({ method: "GET", url: `/players/${playerId}/gems`, headers: auth(token) })).json().gems).toBe(GEM_RULES.welcome);
   });
 
   it("charges a revive once per run and refuses without enough gems", async () => {

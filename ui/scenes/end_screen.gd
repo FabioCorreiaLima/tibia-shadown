@@ -15,6 +15,8 @@ var _defeated := false
 var _recorded := false
 ## True once the online world said it could not record the hunt.
 var _refused := false
+## How many fell of each monster, for the bestiary.
+var _fallen: Dictionary = {}
 var _facts := HFlowContainer.new()
 ## The gains, or how the recording of the hunt is going.
 var _gains := HuntGains.new()
@@ -38,6 +40,8 @@ func _ready() -> void:
 	_facts.add_sibling(_gains)
 	HuntStatisticsWindow.add_button(self, continue_button.get_parent(), 0)
 	var statistics := HuntStatistics.of_stage(get_tree())
+	if statistics != null:
+		_fallen = statistics.fallen
 	_show_facts(int(statistics.seconds) if statistics != null else 0, GameEvents.stage_kills)
 	# set_defeat() runs right after this node enters the tree, so report on the next frame.
 	_record_run.call_deferred()
@@ -83,7 +87,7 @@ func _report_run() -> void:
 	_say("Registrando a caçada...")
 	var cleared := not _defeated
 	# Online, the server measures the run itself; this only says how it ended.
-	if NetworkManager.stage.report_result(cleared, GameEvents.stage_kills, SpellBoons.fortune(self)):
+	if NetworkManager.stage.report_result(cleared, GameEvents.stage_kills, SpellBoons.fortune(self), _fallen):
 		NetworkManager.stage.recorded.connect(_on_stage_recorded, CONNECT_ONE_SHOT)
 		NetworkManager.server_error.connect(_on_server_error, CONNECT_ONE_SHOT)
 		var deadline := Time.get_ticks_msec() + int(RECORD_SECONDS * 1000.0)
@@ -101,7 +105,7 @@ func _report_over_http(stage_id: String, cleared: bool) -> void:
 	for attempt in TRIES:
 		if attempt > 0:
 			await get_tree().create_timer(RETRY_SECONDS).timeout
-		result = await ApiClient.stages.report(stage_id, cleared, GameEvents.stage_kills, SpellBoons.fortune(self))
+		result = await ApiClient.stages.report(stage_id, cleared, GameEvents.stage_kills, SpellBoons.fortune(self), _fallen)
 		# The answer of the online world may still arrive while this waits.
 		if _recorded:
 			return

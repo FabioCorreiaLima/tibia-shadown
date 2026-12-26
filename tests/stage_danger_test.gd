@@ -32,7 +32,7 @@ func _run() -> void:
 	_check(api.danger.current == 0, "town starts at normal danger")
 	_check(is_equal_approx(api.danger.health_multiplier(), 1.0), "normal danger keeps monsters as they are")
 	api.danger.apply({
-		"rules": {"maxLevel": 5, "winsToOpen": 8, "monsterHealthPerLevel": 0.3, "monsterDamagePerLevel": 0.15, "experiencePerLevel": 0.25, "gemsPerLevel": 2},
+		"rules": {"maxLevel": 5, "winsToOpen": 8, "monsterHealthPerLevel": 0.3, "monsterDamagePerLevel": 0.15, "experiencePerLevel": 0.25},
 		"items": [{"stageId": "dark_forest", "bestCleared": 1, "wins": 9, "unlocked": 2}, {"stageId": "poison_swamp", "bestCleared": -1, "wins": 0, "unlocked": 0}],
 	})
 	_check(api.danger.unlocked_for("dark_forest") == 2 and api.danger.unlocked_for("poison_swamp") == 0, "unlocked levels stored")

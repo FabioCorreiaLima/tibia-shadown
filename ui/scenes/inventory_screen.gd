@@ -179,6 +179,10 @@ func _unequip(slot_name: String) -> void:
 
 func _use(index: int) -> void:
 	var item_id: String = PlayerInventory.bag[index]["id"]
+	var problem := ApiClient.stamina.potion_problem() if item_id == ItemDatabase.STAMINA_POTION else ""
+	if not problem.is_empty():
+		Toasts.say(self, problem, PixelUI.ERROR_TEXT)
+		return
 	var effect := PlayerInventory.use_at(index)
 	# The last of the stack is gone: don't leave "Usar" over the next item.
 	if index >= PlayerInventory.bag.size() or PlayerInventory.bag[index]["id"] != item_id:

@@ -25,7 +25,7 @@ func _run() -> void:
 	_check(inv.bag.size() == 1, "shield left the bag")
 	_check(inv.gear.totals()["defense"] == 5, "defense adds sword and shield")
 
-	_check(inv.use_at(0) != "", "use potion")
+	_check(inv.use_at(0) != "", "a potion is spent")
 	_check(int(inv.bag[0]["qty"]) == 1, "one potion spent")
 
 	_check(inv.unequip("shield") == "", "unequip shield")

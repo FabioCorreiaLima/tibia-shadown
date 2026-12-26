@@ -63,15 +63,17 @@ func seconds_away() -> float:
 	return minf(seconds, rule("maxHours") * 3600.0)
 
 
-## {experience, gold} earned by now, with the pace the server gave. The server
+## {experience, gold, training} earned by now, with the pace the server gave. The server
 ## still decides what is paid, and which items the monsters left.
 func gains() -> Dictionary:
 	var seconds := seconds_away()
 	var hours := seconds / 3600.0 if seconds >= rule("minMinutes") * 60.0 else 0.0
-	return {"experience": floori(hours * rule("experiencePerHour")), "gold": floori(hours * rule("goldPerHour"))}
+	return {"experience": floori(hours * rule("experiencePerHour")), "gold": floori(hours * rule("goldPerHour")),
+		"training": floori(hours * rule("trainingPerHour"))}
 
 
-## One number of the server's pace: experiencePerHour, goldPerHour, maxHours or minMinutes.
+## One number of the server's pace: experiencePerHour, goldPerHour,
+## trainingPerHour, maxHours or minMinutes.
 func rule(key: String) -> float:
 	return float(_rules().get(key, 0))
 

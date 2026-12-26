@@ -49,10 +49,10 @@ func revive() -> Dictionary:
 
 ## Sends the end of a stage run; the server measures the time itself.
 ## Returns false when there is no online run to report.
-func report_result(cleared: bool, kills: int = 0, fortune: int = 0) -> bool:
+func report_result(cleared: bool, kills: int = 0, fortune: int = 0, monsters: Dictionary = {}) -> bool:
 	if not _net.is_online() or current.is_empty():
 		return false
-	_net.send({"t": "stage_result", "cleared": cleared, "kills": maxi(kills, 0), "fortune": fortune})
+	_net.send({"t": "stage_result", "cleared": cleared, "kills": maxi(kills, 0), "fortune": fortune, "monsters": monsters})
 	return true
 
 
@@ -76,7 +76,7 @@ func _on_left_stage(message: Dictionary) -> void:
 	_net.room.move_to(message)
 
 
-## The server's word on a finished stage: gems, gold, level and items.
+## The server's word on a finished stage: gold, level and items.
 func _on_recorded(message: Dictionary) -> void:
 	ApiClient.take_balance(message)
 	if message.has("level"):

@@ -17,8 +17,8 @@ describe("timed events", () => {
     expect(activeEvents(brt(2026, 12, 18, 21, 0)).map((e) => e.key)).toEqual(["invasao_noite"]);
     expect(activeEvents(brt(2026, 12, 18, 22, 0))).toEqual([]);
     // Saturday 15:00: gem rain; Saturday 20:10: golden hour.
-    expect(activeEvents(brt(2026, 12, 19, 15)).map((e) => e.key)).toEqual(["chuva_de_gemas"]);
-    expect(eventBonuses(brt(2026, 12, 19, 15))).toEqual({ experienceMultiplier: 1, clearGems: 3, events: ["chuva_de_gemas"] });
+    expect(activeEvents(brt(2026, 12, 19, 15)).map((e) => e.key)).toEqual(["chuva_de_ouro"]);
+    expect(eventBonuses(brt(2026, 12, 19, 15))).toEqual({ experienceMultiplier: 1, goldMultiplier: 1.5, events: ["chuva_de_ouro"] });
     expect(eventBonuses(brt(2026, 12, 19, 20, 10)).experienceMultiplier).toBe(1.5);
 
     // Friday 10:00: invasion at noon, golden hour at 20:00, invasion at 21:00, gem rain tomorrow at 14:00.
@@ -27,7 +27,7 @@ describe("timed events", () => {
       ["invasao_meio_dia", "2026-12-18T15:00:00.000Z"],
       ["hora_dourada", "2026-12-18T23:00:00.000Z"],
       ["invasao_noite", "2026-12-19T00:00:00.000Z"],
-      ["chuva_de_gemas", "2026-12-19T17:00:00.000Z"],
+      ["chuva_de_ouro", "2026-12-19T17:00:00.000Z"],
     ]);
   });
 

@@ -43,12 +43,12 @@ func start_for_scene(scene_path: String) -> void:
 
 
 ## Says how the run ended. Time, score, experience and gold are worked out by
-## the server, so the game only sends whether the stage was cleared, the kills and
-## the luck with items (SpellBoons).
-func report(stage_id: String, cleared: bool, kills: int = 0, fortune: int = 0) -> Dictionary:
+## the server, so the game only sends whether the stage was cleared, the kills,
+## the luck with items (SpellBoons) and how many fell of each monster.
+func report(stage_id: String, cleared: bool, kills: int = 0, fortune: int = 0, monsters: Dictionary = {}) -> Dictionary:
 	if str(run.get("stage_id", "")) != stage_id:
 		return _api.fail(0, "Esta partida não foi iniciada no servidor")
-	var body := {"runId": run.run_id, "cleared": cleared, "kills": maxi(kills, 0), "fortune": fortune}
+	var body := {"runId": run.run_id, "cleared": cleared, "kills": maxi(kills, 0), "fortune": fortune, "monsters": monsters}
 	var result: Dictionary = await _api.player_request("POST", "/stages/%s/runs" % stage_id, body)
 	# Without an answer the run stays open on the server, so it can be sent again; it pays only once.
 	if result.ok or str(result.code) == "RUN_NOT_OPEN":

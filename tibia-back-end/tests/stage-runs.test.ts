@@ -40,7 +40,7 @@ describe("stage runs", () => {
     // The arena asks for its run on loading, already inside the stage.
     expect((await t.post("start", {})).body.runId).toBe(online.runId);
     now += 310_000;
-    await t.stages.finishRun(t.accountId, t.id, "dark_forest", online.runId, { cleared: true, kills: 10, fortune: 0 });
+    await t.stages.finishRun(t.accountId, t.id, "dark_forest", online.runId, { cleared: true, kills: 10, fortune: 0, monsters: {} });
     const again = await t.post("runs", { runId: online.runId, cleared: true, kills: 10 });
     expect(again).toMatchObject({ status: 409, body: { error: "RUN_NOT_OPEN" } });
     // With that one over, asking again opens another.
@@ -54,7 +54,7 @@ describe("stage runs", () => {
     const second = await t.stages.enterOnline(t.accountId, t.id, "dark_forest");
     expect(second.loot).toEqual(first.loot);
     now += 310_000;
-    await t.stages.finishRun(t.accountId, t.id, "dark_forest", second.runId, { cleared: true, kills: 1_000, fortune: 0 });
+    await t.stages.finishRun(t.accountId, t.id, "dark_forest", second.runId, { cleared: true, kills: 1_000, fortune: 0, monsters: {} });
     expect((await t.stages.enterOnline(t.accountId, t.id, "dark_forest")).loot).not.toBe(first.loot);
   });
 

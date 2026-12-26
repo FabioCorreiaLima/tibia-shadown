@@ -350,8 +350,10 @@ godot --headless --path . --audio-driver Dummy --script res://tests/player_compo
 | **Missões** | `ui/scenes/missions_screen.tscn` | Lista de missões com progresso e recompensa em moeda. |
 | **Mercado** | `ui/scenes/shop_screen.tscn` | Itens compráveis (poções, impulso de XP) com débito da moeda do save. |
 | **Mochila** | `ui/scenes/inventory_screen.tscn` | Inventário de itens com quantidade e descrição. O equipamento vestido fica em `ui/scripts/inventory/paperdoll.gd`. |
+| **Bestiário** | `world/town/bestiary_window/` | Abates, prêmios e dano a mais de cada monstro, e os chefes em outra aba. Aberto pelo Caçador Davi (`ApiClient.bestiary`). |
+| **VIP** | `world/town/vip_window/` | O que o VIP dá, até quando, e os planos pagos com gemas. Aberto pelo menu (`ApiClient.vip`). |
+| **Troca de gemas** | `world/town/gem_exchange_window/` | Gemas por ouro entre jogadores. Aberto pelo Mercador Bruno e pela janela do VIP (`ApiClient.gem_exchange`). |
 | **Catálogo de itens** | `world/town/item_catalog_window/` | Todos os itens, com busca, atributos e onde conseguir cada um (loja, monstro ou chefe, de `GET /stages/drops`). Aberto pelo Mercador Bruno e pelo Caçador Davi. |
-| **Bestiário** | `world/town/bestiary_window/` | Chefões com vida, elemento e história, abertos pelo NPC da cidade. |
 
 ### Fluxo de navegação
 
@@ -698,7 +700,7 @@ fica em `STAMINA_RULES` (`tibia-back-end/src/modules/stamina/`); o plano do VIP 
 `StaminaPill` mostra na cidade. Os bonecos do campo de treino não gastam. GM não gasta.
 
 Moradores novos na cidade: Caçador Davi (mostra o livro dos chefões),
-Alquimista Nádia (vende poções, antídotos e pergaminhos), Viajante Caio,
+Alquimista Nádia (vende poções e pergaminhos), Viajante Caio,
 Sacerdotisa Lúcia e Aventureiro Téo (contam histórias e dicas, uma por vez em "Contar mais").
 
 Teste: `godot --headless --path . --script res://tests/boss_npc_test.gd`.

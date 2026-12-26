@@ -147,7 +147,7 @@ func on_daily_boss(boss: Dictionary) -> void:
 	if bool(boss.get("claimed", false)):
 		_boss.text = "Chefe do dia: %s (bônus recebido)" % title
 	else:
-		_boss.text = "Chefe do dia: %s, +%d gemas" % [title, int(boss.get("bonusGems", 0))]
+		_boss.text = "Chefe do dia: %s, +%d de ouro" % [title, int(boss.get("bonusGold", 0))]
 
 
 func _multiplier_text(value: float) -> String:

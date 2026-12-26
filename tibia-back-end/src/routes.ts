@@ -19,6 +19,9 @@ import { loyaltyRoutes } from "./modules/loyalty/loyalty.routes.js";
 import { feedbackRoutes } from "./modules/feedback/feedback.routes.js";
 import { guildRoutes } from "./modules/guilds/guild.routes.js";
 import { forgeRoutes } from "./modules/forge/forge.routes.js";
+import { bestiaryRoutes } from "./modules/bestiary/bestiary.routes.js";
+import { gemExchangeRoutes } from "./modules/gem-exchange/gem-exchange.routes.js";
+import { vipRoutes } from "./modules/vip/vip.routes.js";
 import { staminaRoutes } from "./modules/stamina/stamina.routes.js";
 import { idleTrainingRoutes } from "./modules/idle-training/idle-training.routes.js";
 import { dailyBossRoutes } from "./modules/daily-boss/daily-boss.routes.js";
@@ -32,6 +35,11 @@ import { duelRoutes } from "./modules/duels/duel.routes.js";
 import { eventRoutes } from "./modules/events/events.routes.js";
 import { townRoutes } from "./modules/town/town.routes.js";
 import { goldRoutes } from "./modules/gold/gold.routes.js";
+import { skillRoutes } from "./modules/skills/skill.routes.js";
+import { lootFilterRoutes } from "./modules/loot-filter/loot-filter.routes.js";
+import { questRoutes } from "./modules/quests/quest.routes.js";
+import { friendRoutes } from "./modules/friends/friend.routes.js";
+import { updateRoutes } from "./modules/updates/update.routes.js";
 import { TownService } from "./modules/town/town.service.js";
 
 /** Every address of the HTTP API; each module has its own. */
@@ -49,6 +57,9 @@ export async function httpRoutes(app: FastifyInstance, { env, db, clock, service
   await app.register(dailyCreatureRoutes, { dailyCreature: s.dailyCreature });
   await app.register(idleTrainingRoutes, { idleTraining: s.idleTraining });
   await app.register(staminaRoutes, { stamina: s.stamina });
+  await app.register(vipRoutes, { vip: s.vip });
+  await app.register(bestiaryRoutes, { bestiary: s.bestiary });
+  await app.register(gemExchangeRoutes, { exchange: s.gemExchange });
   await app.register(forgeRoutes, { forge: s.forge });
   await app.register(bankRoutes, { bank: s.bank });
   await app.register(chestRoutes, { chests: s.chests });
@@ -59,7 +70,7 @@ export async function httpRoutes(app: FastifyInstance, { env, db, clock, service
   await app.register(loyaltyRoutes, { loyalty: s.loyalty });
   await app.register(feedbackRoutes, { feedback: s.feedback });
   await app.register(dailyBossRoutes, { dailyBoss: s.dailyBoss });
-  await app.register(playerItemsRoutes, { items: s.playerItems });
+  await app.register(playerItemsRoutes, { items: s.playerItems, potions: s.potions });
   await app.register(vocationRoutes, { vocations: s.vocations });
   await app.register(worldRoutes, { world: s.world });
   await app.register(marketRoutes, { market: s.market });
@@ -70,4 +81,9 @@ export async function httpRoutes(app: FastifyInstance, { env, db, clock, service
   await app.register(goldRoutes, { gold: s.gold });
   await app.register(contentRoutes, { content: s.content });
   await app.register(guildRoutes, { guilds: s.guilds });
+  await app.register(skillRoutes, { skills: s.skills });
+  await app.register(lootFilterRoutes, { lootFilter: s.lootFilter });
+  await app.register(questRoutes, { quests: s.quests });
+  await app.register(friendRoutes, { friends: s.friends });
+  await app.register(updateRoutes, { updates: s.updates });
 }

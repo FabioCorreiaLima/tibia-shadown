@@ -2,14 +2,10 @@ import { AppError } from "../../shared/errors.js";
 import type { PlayerService } from "../players/player.service.js";
 import type { GemReason, GemRepository } from "./gem.repository.js";
 
-/** How gems are earned and spent. The game only shows them; these numbers live here. */
+/** How gems are given and spent; stages never pay them. The game only shows them; these numbers live here. */
 export const GEM_RULES = {
   /** Given once to every account, the first time its gems are read. */
   welcome: 30,
-  /** For each cleared stage run. */
-  stageClear: 5,
-  /** Extra, the first time a character clears a stage. */
-  firstClear: 20,
   /** Cost of getting back up after falling in a stage; once per run. */
   revive: 15,
 } as const;
@@ -49,16 +45,6 @@ export class GemService {
   async ensureWelcome(playerId: number) {
     if (await this.gems.has(playerId, "welcome", "welcome")) return;
     await this.gems.grant(playerId, GEM_RULES.welcome, "welcome", "welcome");
-  }
-
-  /** Gems for a finished run; `firstClear` is true when this run was the character's first clear of the stage. */
-  async rewardRun(playerId: number, stageId: string, runId: string, cleared: boolean, firstClear: boolean, bonus = 0): Promise<GemReward> {
-    if (!cleared) return { gained: 0, balance: await this.balanceOf(playerId) };
-    // A higher danger level pays a little more for the same clear.
-    const clear = await this.reward(playerId, GEM_RULES.stageClear + Math.max(0, Math.floor(bonus)), "stage_clear", `run:${runId}`);
-    if (!firstClear) return clear;
-    const first = await this.reward(playerId, GEM_RULES.firstClear, "first_clear", stageId);
-    return { gained: clear.gained + first.gained, balance: first.balance };
   }
 
   /** Gives gems for something; `ref` names it (the invasion, the day and task), so it pays once. */

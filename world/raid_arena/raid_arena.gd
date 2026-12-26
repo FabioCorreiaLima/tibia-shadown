@@ -84,7 +84,7 @@ func _add_boss(opened: Dictionary) -> bool:
 	add_child(boss)
 	hud.name = "RaidArenaHud"
 	add_child(hud)
-	hud.setup(boss.boss_data.display_name, opened["endsAt"])
+	hud.setup(boss.boss_data.display_name, opened["endsAt"], player.health_component)
 	hud.left.connect(_leave)
 	_blows.name = "RaidBlows"
 	add_child(_blows)

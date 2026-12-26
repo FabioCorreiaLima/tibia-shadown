@@ -17,8 +17,8 @@ export interface TimedEvent {
   endHour: number;
   /** Multiplies the experience of a stage run finished during the event. */
   experienceMultiplier?: number;
-  /** Extra gems for each stage cleared during the event. */
-  clearGems?: number;
+  /** Multiplies the gold of a stage run finished during the event. */
+  goldMultiplier?: number;
 }
 
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6] as const;
@@ -34,13 +34,13 @@ export const TIMED_EVENTS: readonly TimedEvent[] = [
     experienceMultiplier: 1.5,
   },
   {
-    key: "chuva_de_gemas",
-    title: "Chuva de gemas",
-    description: "Cada fase vencida dá 3 gemas a mais.",
+    key: "chuva_de_ouro",
+    title: "Chuva de ouro",
+    description: "Caçadas dão 50% a mais de ouro.",
     days: [0, 6],
     startHour: 14,
     endHour: 17,
-    clearGems: 3,
+    goldMultiplier: 1.5,
   },
   {
     key: "invasao_meio_dia",
@@ -122,13 +122,13 @@ function whenText(w: EventWindow, now: number): string {
 export function eventBonuses(now: number, events: readonly TimedEvent[] = TIMED_EVENTS) {
   const running = new Set(activeEvents(now, events).map((w) => w.key));
   let experienceMultiplier = 1;
-  let clearGems = 0;
+  let goldMultiplier = 1;
   for (const e of events) {
     if (!running.has(e.key)) continue;
     experienceMultiplier *= e.experienceMultiplier ?? 1;
-    clearGems += e.clearGems ?? 0;
+    goldMultiplier *= e.goldMultiplier ?? 1;
   }
-  return { experienceMultiplier, clearGems, events: [...running] };
+  return { experienceMultiplier, goldMultiplier, events: [...running] };
 }
 
 /** The events running now and the next ones, as the game shows them. */

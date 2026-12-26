@@ -18,6 +18,7 @@ const HUD_LAYER := 3
 ## Gold, gems, the character and the notices of the day.
 var top := TownTopPanel.new()
 var hud_chat: Label
+var menu_button: Button
 var raid_banner: Label
 var talk_button: Button
 var idle_button: Button
@@ -98,6 +99,7 @@ func _build_menu_buttons() -> HBoxContainer:
 		button.add_theme_constant_override("icon_max_width", 18)
 		button.pressed.connect((entry[2] as Signal).emit)
 		buttons.add_child(button)
+	menu_button = buttons.get_node("MenuButton")
 	return buttons
 
 
@@ -111,6 +113,15 @@ func _action_button(button_name: String, height: float, style: String, font_size
 	btn.pressed.connect(pressed_signal.emit)
 	btn.visible = false
 	return btn
+
+
+## "Menu" with how many requests and messages of friends wait inside.
+func show_waiting(waiting: int) -> void:
+	menu_button.text = with_waiting("Menu", waiting)
+
+
+static func with_waiting(text: String, waiting: int) -> String:
+	return text if waiting <= 0 else "%s (%d)" % [text, waiting]
 
 
 func show_talk_button(text: String) -> void:

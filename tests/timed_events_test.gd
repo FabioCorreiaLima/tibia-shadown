@@ -32,12 +32,12 @@ func _run() -> void:
 	_check(banner != null, "the town has an event banner")
 	_check(town.find_child("EventRefreshTimer", true, false) != null, "the banner refreshes itself")
 	api.daily.events = {"active": [{"key": "hora_dourada", "title": "Hora dourada", "description": "Caçadas dão 50% a mais de experiência.", "when": "até 21:00"}],
-		"upcoming": [{"key": "chuva_de_gemas", "title": "Chuva de gemas", "when": "amanhã às 14:00"}]}
+		"upcoming": [{"key": "chuva_de_ouro", "title": "Chuva de ouro", "when": "amanhã às 14:00"}]}
 	api.daily.events_changed.emit(api.daily.events)
 	_check(banner != null and banner.visible and banner.text == "Hora dourada agora: Caçadas dão 50% a mais de experiência. Vale até 21:00.", "a running event comes first")
-	api.daily.events = {"active": [], "upcoming": [{"key": "chuva_de_gemas", "title": "Chuva de gemas", "when": "sábado às 14:00"}]}
+	api.daily.events = {"active": [], "upcoming": [{"key": "chuva_de_ouro", "title": "Chuva de ouro", "when": "sábado às 14:00"}]}
 	api.daily.events_changed.emit(api.daily.events)
-	_check(banner != null and banner.text == "Próximo evento: Chuva de gemas, sábado às 14:00.", "otherwise the next event")
+	_check(banner != null and banner.text == "Próximo evento: Chuva de ouro, sábado às 14:00.", "otherwise the next event")
 	api.daily.events = {}
 	api.daily.events_changed.emit(api.daily.events)
 	_check(banner != null and not banner.visible, "no events hides the banner")

@@ -2,7 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { publicFor } from "../../shared/http/cache.js";
 import { z } from "zod";
 import { keyInAddress, ownCharacter, requireAuth } from "../../shared/http/auth.js";
-import { dangerLevel, fortuneSteps, killCount } from "../../shared/http/fields.js";
+import { dangerLevel, fortuneSteps, killCount, killsByMonster } from "../../shared/http/fields.js";
 import type { StageAccess } from "./stage-access.js";
 import type { StageCatalog } from "./stage-catalog.js";
 import type { StageService } from "./stage.service.js";
@@ -14,6 +14,7 @@ const runBody = z.strictObject({
   cleared: z.boolean(),
   kills: killCount.default(0),
   fortune: fortuneSteps.default(0),
+  monsters: killsByMonster.default({}),
 });
 
 const startBody = z.strictObject({ danger: dangerLevel });

@@ -235,7 +235,7 @@ describe("player items on the server", () => {
     const res = await app.inject({ method: "GET", url: `/stages/${stage.id}/info` });
     expect(res.statusCode).toBe(200);
     const info = res.json();
-    expect(info).toMatchObject({ stageId: stage.id, huntSeconds: 300, goldPerKill: GOLD_RULES.perKill, clearGems: 5 });
+    expect(info).toMatchObject({ stageId: stage.id, huntSeconds: 300, goldPerKill: GOLD_RULES.perKill });
     const { monsters, boss } = info.loot;
     // The level 30 axe is out of reach of a low stage; materials only come from the boss.
     const ids = monsters.items.map((i: { id: string }) => i.id);

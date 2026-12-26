@@ -32,6 +32,8 @@ export function createWorld(s: AppServices, log: Log, now?: () => number): GameW
   // Who trains or hunts offline disappears from the town until they come back.
   s.idleTraining.onChange = (playerId, away) => world.setAway(playerId, away);
   s.players.onLevel = (playerId, level) => world.setLevel(playerId, level);
+  s.friends.isOnline = (playerId) => world.isOnline(playerId);
+  s.friends.onNews = (playerId) => world.tellFriendNews(playerId);
   s.guilds.onMembershipChange = (playerId) => world.refreshGuild(playerId);
   return world;
 }

@@ -57,8 +57,8 @@ export class GoldService {
   }
 
   /** Gold for a finished run, from the kills the server already capped. */
-  async rewardRun(playerId: number, runId: string, kills: number, danger: number): Promise<GoldReward> {
-    const amount = Math.max(0, Math.round(kills * GOLD_RULES.perKill * (1 + GOLD_RULES.dangerShare * danger)));
+  async rewardRun(playerId: number, runId: string, kills: number, danger: number, eventMultiplier = 1): Promise<GoldReward> {
+    const amount = Math.max(0, Math.round(kills * GOLD_RULES.perKill * (1 + GOLD_RULES.dangerShare * danger) * eventMultiplier));
     if (amount === 0) return { gained: 0, balance: await this.gold.balance(playerId) };
     const change = await this.gold.grant(playerId, amount, "stage_run", `run:${runId}`);
     return { gained: change.done ? amount : 0, balance: change.balance };

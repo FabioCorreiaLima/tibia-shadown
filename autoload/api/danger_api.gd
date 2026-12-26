@@ -3,7 +3,7 @@ extends ApiPart
 ## Danger levels: what each stage has unlocked and what the chosen level changes.
 
 ## Mirrors the server's DANGER_RULES until it answers.
-var rules := {"maxLevel": 10, "winsToOpen": 8, "monsterHealthPerLevel": 0.3, "monsterDamagePerLevel": 0.15, "experiencePerLevel": 0.25, "gemsPerLevel": 2}
+var rules := {"maxLevel": 10, "winsToOpen": 8, "monsterHealthPerLevel": 0.3, "monsterDamagePerLevel": 0.15, "experiencePerLevel": 0.25}
 ## The highest level the character may pick, by stage.
 var unlocked: Dictionary = {}
 ## How many times the character won each stage, by stage.

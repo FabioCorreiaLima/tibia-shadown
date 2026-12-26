@@ -20,24 +20,22 @@ SLOT = {
 R = "common"; U = "uncommon"; RA = "rare"; E = "epic"; L = "legendary"
 
 ITEMS = [
-    ("potion_health", "Poção de Vida", "consumable", R, 1, "", {"effect": "Recupera 150 de vida", "stack": 100}, 45, "Líquido vermelho de gosto amargo."),
-    ("potion_mana", "Poção de Mana", "consumable", R, 1, "", {"effect": "Recupera 80 de mana", "stack": 100}, 50, "Brilha em azul mesmo no escuro."),
-    ("potion_strong_health", "Poção Forte de Vida", "consumable", U, 50, "KP", {"effect": "Recupera 400 de vida", "stack": 100}, 115, "Para quem enfrenta o que não deveria."),
-    ("potion_strong_mana", "Poção Forte de Mana", "consumable", U, 50, "SD", {"effect": "Recupera 200 de mana", "stack": 100}, 95, "Concentrada e muito forte."),
-    ("potion_antidote", "Antídoto", "consumable", R, 1, "", {"effect": "Cura envenenamento", "stack": 100}, 30, "Feito com ervas do pântano."),
+    ("potion_health", "Poção de Vida", "consumable", R, 1, "", {"effect": "Recupera 40% da vida contra o chefe da invasão", "stack": 100}, 45, "Líquido vermelho de gosto amargo."),
+    ("potion_strong_health", "Poção Forte de Vida", "consumable", U, 1, "", {"effect": "Recupera 80% da vida contra o chefe da invasão", "stack": 100}, 115, "Para quem enfrenta o que não deveria."),
+    ("potion_stamina", "Poção de Stamina", "consumable", U, 1, "", {"effect": "+10 de stamina, uma por dia", "stack": 20}, 500, "Tem gosto de sol da manhã e de café requentado."),
     ("scroll_xp", "Pergaminho da Sabedoria", "consumable", RA, 1, "", {"effect": "+25% de experiência na próxima caçada", "stack": 20}, 150, "Palavras antigas que aguçam a mente."),
     ("rope", "Corda", "tool", R, 1, "", {"effect": "Sobe por buracos"}, 50, "Útil para escapar de armadilhas."),
     ("torch", "Tocha", "tool", R, 1, "", {"effect": "Ilumina por 60s", "stack": 20}, 4, "Ilumina áreas escuras."),
 ]
 
-# Which NPC sells what.  Order is the order shown in the market. The strong
+# Which NPC sells what.  Order is the order shown in the market. The
 # potions are sold only by the alchemist ("without").
 MERCHANTS = {
     "general": {
         "name": "Mercado",
         "types": ["consumable", "tool", "backpack", "amulet", "ring", "trinket"],
         "max_level": 60,
-        "without": ["potion_strong_health", "potion_strong_mana"],
+        "without": ["potion_health", "potion_strong_health", "potion_stamina"],
     },
     "smith": {
         "name": "Ferreiro",
@@ -48,7 +46,7 @@ MERCHANTS = {
         "name": "Loja de Magia",
         "types": ["wand", "rod", "spellbook", "amulet", "ring", "consumable"],
         "max_level": 60,
-        "without": ["potion_strong_health", "potion_strong_mana"],
+        "without": ["potion_health", "potion_strong_health", "potion_stamina"],
         "vocations": ["sorcerer", "druid", ""],
     },
     "alchemy": {

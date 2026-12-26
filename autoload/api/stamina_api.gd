@@ -9,7 +9,7 @@ const STAGE := "stage"
 const TRAINING := "training"
 const RAID_BOSS := "raidBoss"
 
-## From the server: {current, max, secondsPerPoint, nextIn, costs}; empty until known.
+## From the server: {current, max, secondsPerPoint, nextIn, costs, potion}; empty until known.
 var status: Dictionary = {}
 ## When the last answer was read, to count on from there with the local clock.
 var _read_at := 0.0
@@ -19,8 +19,14 @@ func forget() -> void:
 	apply({})
 
 
+func refresh() -> Dictionary:
+	var result: Dictionary = await _api.player_request("GET", "/stamina")
+	if answered(result):
+		apply(result.data)
+	return result
 
-## Stores the server's {current, max, secondsPerPoint, nextIn, costs}; answers
+
+## Stores the server's status; answers
 ## without stamina (null) change nothing.
 func apply(data: Variant) -> void:
 	if not data is Dictionary:
@@ -54,6 +60,14 @@ func cost(use: String) -> int:
 ## Before the first answer nothing is refused here: the server checks anyway.
 func has_enough(use: String) -> bool:
 	return status.is_empty() or points() >= cost(use)
+
+
+## Why the alchemist's potion would do nothing now; empty when it can be drunk.
+func potion_problem() -> String:
+	if not status.is_empty() and points() >= most():
+		return ErrorText.BY_CODE["STAMINA_FULL"]
+	var potion: Dictionary = status.get("potion", {})
+	return "" if potion.get("available", true) else ErrorText.BY_CODE["STAMINA_POTION_USED"]
 
 
 ## What a button says after its name: " (10 de stamina)", or nothing when it is free.

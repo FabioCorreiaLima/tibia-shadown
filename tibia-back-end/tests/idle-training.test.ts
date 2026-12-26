@@ -18,16 +18,16 @@ function swords() {
 describe("idle training", () => {
   it("pays by the hour, nothing before the minimum and no more after the cap", () => {
     const training = (ms: number) => gainsOf(ms, paceOf(null));
-    expect(training(5 * 60_000)).toEqual({ experience: 0, gold: 0, kills: 0 });
-    expect(training(HOUR).experience).toBe(6);
-    expect(training(30 * HOUR)).toEqual({ experience: 72, gold: 0, kills: 0 });
+    expect(training(5 * 60_000)).toEqual({ training: 0, experience: 0, gold: 0, kills: 0 });
+    expect(training(HOUR)).toEqual({ training: 5, experience: 0, gold: 0, kills: 0 });
+    expect(training(30 * HOUR)).toEqual({ training: 60, experience: 0, gold: 0, kills: 0 });
   });
 
   it("pays more in the harder stages, for eight hours", () => {
     const night = (level: number) => gainsOf(30 * HOUR, paceOf(level));
-    expect(night(1)).toEqual({ experience: 36, gold: 80, kills: 160 });
-    expect(night(60)).toEqual({ experience: 89, gold: 198, kills: 160 });
-    expect(night(130)).toEqual({ experience: 152, gold: 338, kills: 160 });
+    expect(night(1)).toEqual({ training: 0, experience: 36, gold: 80, kills: 160 });
+    expect(night(60)).toEqual({ training: 0, experience: 89, gold: 198, kills: 160 });
+    expect(night(130)).toEqual({ training: 0, experience: 152, gold: 338, kills: 160 });
   });
 
   it("keeps the best pieces for the higher stages", async () => {
@@ -38,7 +38,7 @@ describe("idle training", () => {
     expect([await best("rare"), await best()]).toEqual(["rare", "legendary"]);
   });
 
-  it("trains, blocks hunting meanwhile and gives the experience once", async () => {
+  it("trains, blocks hunting meanwhile and gives the training points once", async () => {
     let now = 7_000_000;
     ({ app } = await buildTestApp({ clock: () => now }));
     const reg = await app.inject({
@@ -61,11 +61,12 @@ describe("idle training", () => {
 
     now += 2 * HOUR;
     const status = (await app.inject({ method: "GET", url: base, headers: auth(token) })).json();
-    expect([status.training, status.experienceReady]).toEqual([true, 12]);
+    expect([status.training, status.trainingReady]).toEqual([true, 10]);
     const claim = await app.inject({ method: "POST", url: `${base}/claim`, headers: auth(token) });
     expect(claim.statusCode).toBe(200);
-    // 12 experience: level 1 needs 5, level 2 needs 10, so level 2 with 7.
-    expect(claim.json().experience).toEqual({ gained: 12, level: 2, experience: 7, levelsGained: 1 });
+    expect(claim.json().training).toEqual({ gained: 10, points: 10 });
+    // The camp makes nobody grow in level.
+    expect(claim.json().experience).toEqual({ gained: 0, level: 1, experience: 0, levelsGained: 0 });
     expect((await app.inject({ method: "POST", url: `${base}/claim`, headers: auth(token) })).statusCode).toBe(409);
     expect((await app.inject({ method: "POST", url: `/players/${playerId}/stages/dark_forest/start`, headers: auth(token), payload: {} })).statusCode).toBe(201);
   });

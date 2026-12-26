@@ -31,6 +31,10 @@ export const dangerLevel = z.number().int().min(0).max(20).default(0);
 /** Monsters the game says it beat; the server counts only what fits in the time played. */
 export const killCount = z.number().int().min(0).max(100_000);
 
+/** The same kills by kind of monster; the bestiary counts only the ones of the stage, which has some six. */
+export const killsByMonster = z.record(gameKey, killCount)
+  .refine((kills) => Object.keys(kills).length <= 40, "Too many kinds of monsters");
+
 /** The luck with items the game says the character had; the drops ask for LOOT_RULES.fortune.steps at most. */
 export const fortuneSteps = z.number().int().min(0).max(100);
 

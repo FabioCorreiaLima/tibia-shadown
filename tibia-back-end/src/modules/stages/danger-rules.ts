@@ -4,7 +4,7 @@ import type { StageDanger } from "./stage.repository.js";
  * Danger levels: enough wins in a stage open its danger, and from there each
  * level cleared opens the next one.
  * The game makes monsters stronger and leave more experience; the server
- * checks which levels are open and pays the extra gems.
+ * checks which levels are open and pays the extra gold.
  */
 export const DANGER_RULES = {
   /** The strongest stage is of level 120: the last levels are for characters far above it. */
@@ -14,7 +14,6 @@ export const DANGER_RULES = {
   monsterHealthPerLevel: 0.3,
   monsterDamagePerLevel: 0.15,
   experiencePerLevel: 0.25,
-  gemsPerLevel: 2,
 } as const;
 
 /**

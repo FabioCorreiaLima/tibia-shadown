@@ -2,7 +2,7 @@ import type { AppServices } from "../../container.js";
 import { eventsView } from "../events/timed-events.js";
 
 type TownServices = Pick<AppServices,
-  "players" | "stageAccess" | "dailyCreature" | "dailyBoss" | "forge" | "wear" | "enchantments" | "playerItems" | "outfits" | "gems" | "gold" | "idleTraining" | "stamina">;
+  "players" | "stageAccess" | "dailyCreature" | "dailyBoss" | "forge" | "wear" | "enchantments" | "playerItems" | "outfits" | "gems" | "gold" | "idleTraining" | "stamina" | "vip" | "bestiary" | "skills" | "lootFilter" | "friends">;
 
 /**
  * Everything the town shows as the character enters it, in one answer: each
@@ -15,11 +15,12 @@ export class TownService {
   async view(accountId: number, playerId: number) {
     const { s } = this;
     const player = await s.players.getOwned(accountId, playerId);
-    const [danger, creature, boss, forge, wear, enchantments, items, outfits, gems, gold, training, stamina] = await Promise.all([
+    const [danger, creature, boss, forge, wear, enchantments, items, outfits, gems, gold, training, stamina, vip, bestiary, skills, lootFilter, friends] = await Promise.all([
       s.stageAccess.dangerLevelsOf(player), s.dailyCreature.today(), s.dailyBoss.todayOf(player), s.forge.statusOf(playerId), s.wear.statusOf(playerId),
       s.enchantments.statusOf(playerId), s.playerItems.viewOf(playerId), s.outfits.statusOf(player), s.gems.walletOf(playerId), s.gold.walletOf(playerId),
-      s.idleTraining.statusOf(playerId), s.stamina.statusOf(playerId),
+      s.idleTraining.statusOf(playerId), s.stamina.statusOf(playerId), s.vip.statusOf(playerId), s.bestiary.statusOf(playerId),
+      s.skills.statusOf(player), s.lootFilter.statusOf(playerId), s.friends.waitingFor(playerId),
     ]);
-    return { danger, creature, boss, events: eventsView(this.now()), forge, wear, enchantments, items, outfits, gems, gold, training, stamina };
+    return { danger, creature, boss, events: eventsView(this.now()), forge, wear, enchantments, items, outfits, gems, gold, training, stamina, vip, bestiary, skills, lootFilter, friends };
   }
 }

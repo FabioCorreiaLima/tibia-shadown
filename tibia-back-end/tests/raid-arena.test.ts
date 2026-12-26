@@ -71,7 +71,7 @@ function world(fee?: { take: () => Promise<StaminaView>; giveBack: () => Promise
   return { w, join, pass, beat, clearSquare };
 }
 
-const STAMINA = { current: 20, max: 30, secondsPerPoint: 600, nextIn: 600, costs: { stage: 5, training: 10, raidBoss: 10 } };
+const STAMINA = { current: 20, max: 30, secondsPerPoint: 600, nextIn: 600, costs: { stage: 5, training: 10, raidBoss: 10 }, potion: { points: 10, available: true } };
 
 describe("the arena of the invasion's boss", () => {
   it("takes the fee once, shares the boss and brings everyone home when it falls", async () => {

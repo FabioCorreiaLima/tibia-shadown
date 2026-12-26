@@ -2,7 +2,7 @@
 
 Página gerada dos dados do jogo por `tools/docs/build_catalog.gd`. Não edite à mão: rode a ferramenta de novo.
 
-333 itens. Ataque, defesa e armadura são os da peça comum; a raridade de cada peça soma por cima.
+331 itens. Ataque, defesa e armadura são os da peça comum; a raridade de cada peça soma por cima.
 O que cada monstro solta está no jogo, em "Catálogo de itens".
 
 ## Armas e munição
@@ -354,11 +354,9 @@ O que cada monstro solta está no jogo, em "Catálogo de itens".
 
 | Item | Tipo | Nível | Vocação | Ataque | Defesa | Elemento | Bônus | Protege de | Compra | Venda | Pó |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Antídoto | Consumível | 1 | Todas |  |  |  | Cura envenenamento |  | 30 | 8 | 0 |
 | Pergaminho da Sabedoria | Consumível | 1 | Todas |  |  |  | +25% de experiência na próxima caçada |  | 150 | 38 | 0 |
-| Poção de Mana | Consumível | 1 | Todas |  |  |  | Recupera 80 de mana |  | 50 | 12 | 0 |
-| Poção de Vida | Consumível | 1 | Todas |  |  |  | Recupera 150 de vida |  | 45 | 11 | 0 |
-| Poção Forte de Mana | Consumível | 50 | Feiticeiro, Druida |  |  |  | Recupera 200 de mana |  | 95 | 24 | 0 |
-| Poção Forte de Vida | Consumível | 50 | Cavaleiro, Paladino |  |  |  | Recupera 400 de vida |  | 115 | 29 | 0 |
+| Poção Forte de Vida | Consumível | 1 | Todas |  |  |  | Recupera 80% da vida contra o chefe da invasão |  | 115 | 29 | 0 |
+| Poção de Stamina | Consumível | 1 | Todas |  |  |  | +10 de stamina, uma por dia |  | 500 | 125 | 0 |
+| Poção de Vida | Consumível | 1 | Todas |  |  |  | Recupera 40% da vida contra o chefe da invasão |  | 45 | 11 | 0 |
 | Corda | Ferramenta | 1 | Todas |  |  |  | Sobe por buracos |  | 50 | 12 | 0 |
 | Tocha | Ferramenta | 1 | Todas |  |  |  | Ilumina por 60s |  | 4 | 1 | 0 |

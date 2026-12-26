@@ -10,7 +10,7 @@ signal boss_changed(boss: Dictionary)
 var creature: Dictionary = {}
 ## {active: [...], upcoming: [...]}, each with title, description and when.
 var events: Dictionary = {}
-## {day, bonusGems, stage: {id, title, levelRequired} or null, claimed}, for the active character.
+## {day, bonusGold, stage: {id, title, levelRequired} or null, claimed}, for the active character.
 var boss: Dictionary = {}
 
 

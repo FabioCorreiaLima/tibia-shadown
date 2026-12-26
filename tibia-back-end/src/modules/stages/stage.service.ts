@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
 import { consoleLog, type Log } from "../../shared/log.js";
+import type { BestiaryService } from "../bestiary/bestiary.service.js";
 import type { DailyBossService } from "../daily-boss/daily-boss.service.js";
 import type { DailyCreatureService } from "../daily-creature/daily-creature.service.js";
 import type { DailyTaskService } from "../daily-tasks/daily-task.service.js";
@@ -10,10 +11,13 @@ import type { GemService } from "../gems/gem.service.js";
 import type { GoldService } from "../gold/gold.service.js";
 import type { IdleTrainingRepository } from "../idle-training/idle-training.repository.js";
 import type { LootService } from "../inventory/loot.service.js";
-import type { PlayerItemsService } from "../inventory/player-items.service.js";
+import type { LootFilterService } from "../loot-filter/loot-filter.service.js";
 import type { LoyaltyService } from "../loyalty/loyalty.service.js";
 import type { PlayerService } from "../players/player.service.js";
+import { runPoints } from "../skills/skill-rules.js";
+import type { SkillService } from "../skills/skill.service.js";
 import type { StaminaService, StaminaView } from "../stamina/stamina.service.js";
+import type { VipService } from "../vip/vip.service.js";
 import type { WearService } from "../wear/wear.service.js";
 import { DANGER_RULES } from "./danger-rules.js";
 import { LootPlans } from "./loot-plans.js";
@@ -30,7 +34,8 @@ interface StageDeps {
   players: PlayerService;
   gems: GemService;
   gold: GoldService;
-  items: PlayerItemsService;
+  lootFilter: Pick<LootFilterService, "deliver">;
+  skills: Pick<SkillService, "reward">;
   loot: LootService;
   wear: WearService;
   dailyTasks: DailyTaskService;
@@ -39,6 +44,8 @@ interface StageDeps {
   offline: Pick<IdleTrainingRepository, "find">;
   stamina: StaminaService;
   loyalty: LoyaltyService;
+  vip: Pick<VipService, "experienceMultiplier">;
+  bestiary: Pick<BestiaryService, "recordRun">;
   dailyBoss: DailyBossService;
   /** Ending a run records it and pays for it in one transaction. */
   uow: UnitOfWork;
@@ -46,8 +53,8 @@ interface StageDeps {
   log?: Log;
 }
 
-/** How a run ended, as the game tells it. The server caps the kills by the time played. */
-export interface RunClaim { cleared: boolean; kills: number; fortune: number }
+/** How a run ended, as the game tells it. The server caps the kills by the time played; `monsters` says how many of each kind they were. */
+export interface RunClaim { cleared: boolean; kills: number; fortune: number; monsters: Record<string, number> }
 
 /**
  * The runs in the stages: how they start, end, are recorded and paid.
@@ -133,23 +140,24 @@ export class StageService {
    * run open to be sent again, and a run can never pay twice.
    */
   async finishRun(accountId: number, playerId: number, stageId: string, runId: string,
-      { cleared: claimedCleared, kills: claimedKills, fortune }: RunClaim) {
+      { cleared: claimedCleared, kills: claimedKills, fortune, monsters }: RunClaim) {
     // Ownership first, so nobody can use up another character's run.
     await this.players.getOwned(accountId, playerId);
     const stage = await this.deps.catalog.require(stageId);
     // Playing a stage counts the day for loyalty.
     await this.quietly("loyalty day", () => this.deps.loyalty.markPlayed(accountId));
     const bonus = eventBonuses(this.now());
-    const [loyal, creature] = await Promise.all([
-      this.deps.loyalty.experienceMultiplier(accountId), this.deps.dailyCreature.experienceMultiplier(stageId)]);
-    const experienceMultiplier = bonus.experienceMultiplier * loyal * creature;
+    const [loyal, creature, vip] = await Promise.all([
+      this.deps.loyalty.experienceMultiplier(accountId), this.deps.dailyCreature.experienceMultiplier(stageId),
+      this.deps.vip.experienceMultiplier(playerId)]);
+    const experienceMultiplier = bonus.experienceMultiplier * loyal * creature * vip;
 
     const done = await this.deps.uow.run(async () => {
       const player = await this.players.lockOwned(accountId, playerId);
       const run = await this.stages.takeRun(runId);
       if (!run || run.playerId !== playerId || run.stageId !== stageId || this.expired(run)) throw runNotOpen();
       const settled = settleRun(this.now() - run.startedAt.getTime(), claimedCleared, claimedKills);
-      return { player, danger: run.danger, ...(await this.payRun(run, stage, settled, experienceMultiplier, bonus.clearGems, fortune)) };
+      return { player, danger: run.danger, ...(await this.payRun(run, stage, settled, experienceMultiplier, bonus.goldMultiplier, fortune)) };
     });
     this.onlineRuns.delete(playerId);
     if (done.result.cleared || done.plan.drops.some((d) => d.kill <= done.result.kills)) this.plans.spend(playerId, stageId, done.danger);
@@ -157,31 +165,31 @@ export class StageService {
     // The run is saved and paid; a failure here only costs that extra.
     // Both go by the level the character entered with.
     // The plan stays here: what didn't fall may still wait for the next hunt.
-    const { player, plan: _plan, result, gems, ...rest } = done;
+    const { player, plan: _plan, result, gold, ...rest } = done;
     const boss = await this.quietly("daily boss", async () => this.deps.dailyBoss.recordRun(player, stageId, result.cleared));
     await this.quietly("daily tasks", () => this.deps.dailyTasks.recordRun(player, result));
+    const bestiary = await this.quietly("bestiary", () => this.deps.bestiary.recordRun(playerId, stageId, monsters, result.kills));
     return {
-      ...rest, result, events: bonus.events, dailyBossGems: boss?.gained ?? 0,
-      gems: { gained: gems.gained + (boss?.gained ?? 0), balance: boss?.balance ?? gems.balance },
+      ...rest, result, events: bonus.events, bestiary: bestiary ?? [], dailyBossGold: boss?.gained ?? 0,
+      gold: { gained: gold.gained + (boss?.gained ?? 0), balance: boss?.balance ?? gold.balance },
     };
   }
 
   /** Records a run that ended and pays for it, inside the transaction that took it. */
   private async payRun({ id: runId, playerId, stageId, danger }: OpenStageRun, stage: Stage, settled: StageRunResult,
-      experienceMultiplier: number, eventGems: number, fortune: number) {
+      experienceMultiplier: number, goldMultiplier: number, fortune: number) {
     const plan = this.plans.get(playerId, stageId, danger) ?? (await this.deps.loot.rollLoot(stage, danger));
     // Experience is worked out here, from the kills the server already capped.
     const baseExperience = runExperience(settled.kills, stage.levelRequired, danger, DANGER_RULES.experiencePerLevel);
     const result = { ...settled, experienceGained: Math.round(baseExperience * experienceMultiplier) };
     const progress = await this.stages.recordRun(playerId, stageId, result, danger);
-    const firstClear = result.cleared && progress.clears === 1;
-    const gems = await this.deps.gems.rewardRun(playerId, stageId, runId, result.cleared, firstClear, danger * DANGER_RULES.gemsPerLevel + eventGems);
     const experience = await this.players.grantExperience(playerId, result.experienceGained);
-    const gold = await this.deps.gold.rewardRun(playerId, runId, result.kills, danger);
-    const earned = await this.deps.items.grantLoot(playerId, plan, { kills: result.kills, cleared: result.cleared, fortune });
+    const gold = await this.deps.gold.rewardRun(playerId, runId, result.kills, danger, goldMultiplier);
+    const training = await this.deps.skills.reward(playerId, runPoints(result.kills, result.cleared, danger));
+    const { balance, ...earned } = await this.deps.lootFilter.deliver(playerId, plan, { kills: result.kills, cleared: result.cleared, fortune }, `run:${runId}`);
     // Win or lose, the hunt spends one use of what the character wore.
     const gear = await this.deps.wear.spendUse(playerId, earned.items.equipment);
-    return { plan, result, progress, gems, experience, gold, ...earned, gear };
+    return { plan, result, progress, experience, training, gold: { ...gold, balance: balance ?? gold.balance }, ...earned, gear };
   }
 
   /** Runs an extra that must never undo what was already saved; its failure goes to the log. */

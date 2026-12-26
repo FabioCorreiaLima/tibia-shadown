@@ -10,6 +10,7 @@ const PORTRAIT := "res://entities/npcs/portraits/npc_%s.png"
 const PICTURES := {
 	"TradeButton": "trade",
 	"PlayerMarketButton": "player_market",
+	"GemExchangeButton": "gem",
 	"CatalogButton": "catalog",
 	"ForgeButton": "forge",
 	"RepairButton": "repair",
@@ -17,6 +18,7 @@ const PICTURES := {
 	"BankButton": "gold",
 	"ChestsButton": "chest_gold",
 	"RouletteButton": "roulette",
+	"QuestsButton": "talk",
 	"MissionsButton": "tasks",
 	"RankingButton": "ranking",
 	"DuelsButton": "duel",
@@ -77,6 +79,7 @@ func _options(data: Dictionary, shell: Dictionary, speech: Control) -> Array:
 		"quests":
 			return [
 				["", "DailyButton", _claim_daily.bind(shell)],
+				["Missões", "QuestsButton", _close_then(shell, _hub.windows.quests.open_quests)],
 				["Tarefas do dia", "MissionsButton", _close_then(shell, _hub.desk.open_missions)],
 				["Ver a classificação", "RankingButton", _close_then(shell, _hub.windows.ranking.open_ranking)],
 				["Duelos ranqueados", "DuelsButton", _close_then(shell, _hub.windows.duels.open_duels)],
@@ -84,7 +87,7 @@ func _options(data: Dictionary, shell: Dictionary, speech: Control) -> Array:
 			]
 		"bestiary":
 			return [
-				["Ver os chefões", "BestiaryButton", _close_then(shell, _hub.windows.bestiary.open_bestiary)],
+				["Bestiário", "BestiaryButton", _close_then(shell, _hub.windows.bestiary.open_bestiary)],
 				["Catálogo de itens", "CatalogButton", _close_then(shell, _hub.windows.items.open_catalog)],
 			]
 		"lore":
@@ -102,6 +105,7 @@ func _shop_options(merchant: String, shell: Dictionary) -> Array:
 	match merchant:
 		"general":
 			options.append(["Mercado dos jogadores", "PlayerMarketButton", _close_then(shell, _hub.windows.market.open_market)])
+			options.append(["Trocar gemas por ouro", "GemExchangeButton", _close_then(shell, _hub.windows.gem_exchange.open_exchange)])
 			options.append(["Catálogo de itens", "CatalogButton", _close_then(shell, _hub.windows.items.open_catalog)])
 		"smith":
 			options.append(["Forjar equipamento", "ForgeButton", _close_then(shell, _hub.windows.forge.open_forge)])

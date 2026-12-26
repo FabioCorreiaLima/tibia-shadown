@@ -35,7 +35,7 @@
   "green": [
    "colar_da_corrupcao", "anel_da_corrupcao", "botas_da_corrupcao", "capacete_de_corrupcao", "espada_da_corrupcao",
    "calcas_da_corrupcao", "armadura_da_corrupcao", "livro_da_corrupcao", "arco_da_corrupcao", "besta_da_corrupcao",
-   "machado_da_corrupcao", "escudo_da_corrupcao", "flecha_venenosa", "virote_venenoso", "estrela_vibora", "potion_antidote"
+   "machado_da_corrupcao", "escudo_da_corrupcao", "flecha_venenosa", "virote_venenoso", "estrela_vibora"
   ],
   "purple": [
    "espada_amaldicoada", "machado_amaldicoado", "capacete_de_guerreiro_maldito", "capacete_de_arqueiro_maldito",
@@ -53,11 +53,10 @@
   ],
   "cyan": [
    "tunica_magica_de_minotauro", "calcas_magicas_de_minotauro", "botas_magicas_de_minotauro", "capacete_magico_de_minotauro", "espada_mistica", "espada_magica",
-   "espada_longa_magica", "alabarda", "armadura_de_placa_magica", "amuleto_runico", "mochila_fantasma", "pena_eterea",
-   "potion_mana", "potion_strong_mana"
+   "espada_longa_magica", "alabarda", "armadura_de_placa_magica", "amuleto_runico", "mochila_fantasma", "pena_eterea"
   ],
   "gold": [
-   "capturador_de_sol", "colar_sagrado_forte"
+   "capturador_de_sol", "colar_sagrado_forte", "potion_stamina"
   ]
  },
  "shine": {

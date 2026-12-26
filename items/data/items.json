@@ -5896,20 +5896,7 @@
    "price": 45,
    "sell": 11,
    "desc": "Líquido vermelho de gosto amargo.",
-   "effect": "Recupera 150 de vida",
-   "stack": 100
-  },
-  "potion_mana": {
-   "name": "Poção de Mana",
-   "type": "consumable",
-   "slot": "",
-   "rarity": "common",
-   "level": 1,
-   "vocations": [],
-   "price": 50,
-   "sell": 12,
-   "desc": "Brilha em azul mesmo no escuro.",
-   "effect": "Recupera 80 de mana",
+   "effect": "Recupera 40% da vida contra o chefe da invasão",
    "stack": 100
   },
   "potion_strong_health": {
@@ -5917,45 +5904,26 @@
    "type": "consumable",
    "slot": "",
    "rarity": "uncommon",
-   "level": 50,
-   "vocations": [
-    "knight",
-    "paladin"
-   ],
+   "level": 1,
+   "vocations": [],
    "price": 115,
    "sell": 29,
    "desc": "Para quem enfrenta o que não deveria.",
-   "effect": "Recupera 400 de vida",
+   "effect": "Recupera 80% da vida contra o chefe da invasão",
    "stack": 100
   },
-  "potion_strong_mana": {
-   "name": "Poção Forte de Mana",
+  "potion_stamina": {
+   "name": "Poção de Stamina",
    "type": "consumable",
    "slot": "",
    "rarity": "uncommon",
-   "level": 50,
-   "vocations": [
-    "sorcerer",
-    "druid"
-   ],
-   "price": 95,
-   "sell": 24,
-   "desc": "Concentrada e muito forte.",
-   "effect": "Recupera 200 de mana",
-   "stack": 100
-  },
-  "potion_antidote": {
-   "name": "Antídoto",
-   "type": "consumable",
-   "slot": "",
-   "rarity": "common",
    "level": 1,
    "vocations": [],
-   "price": 30,
-   "sell": 8,
-   "desc": "Feito com ervas do pântano.",
-   "effect": "Cura envenenamento",
-   "stack": 100
+   "price": 500,
+   "sell": 125,
+   "desc": "Tem gosto de sol da manhã e de café requentado.",
+   "effect": "+10 de stamina, uma por dia",
+   "stack": 20
   },
   "scroll_xp": {
    "name": "Pergaminho da Sabedoria",
@@ -6090,9 +6058,6 @@
     "bolsa_de_racao",
     "mochila_alforje",
     "mochila_alada",
-    "potion_health",
-    "potion_mana",
-    "potion_antidote",
     "scroll_xp",
     "rope",
     "torch",
@@ -6213,9 +6178,6 @@
     "amuleto_da_salvacao",
     "cajado_magico_nobre",
     "varinha_magica_nobre",
-    "potion_health",
-    "potion_mana",
-    "potion_antidote",
     "scroll_xp",
     "cajado_de_gelo",
     "varinha_do_dragao",
@@ -6227,10 +6189,8 @@
    "name": "Laboratório da Alquimista",
    "items": [
     "potion_health",
-    "potion_mana",
     "potion_strong_health",
-    "potion_strong_mana",
-    "potion_antidote",
+    "potion_stamina",
     "scroll_xp",
     "rope",
     "torch"

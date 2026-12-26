@@ -15,7 +15,7 @@ const PICTURE := 40.0
 
 
 func open_menu() -> void:
-	var shell: Dictionary = _hub.desk.open_modal("Menu", "", Vector2(440, 600 if ApiClient.is_gm() else 540))
+	var shell: Dictionary = _hub.desk.open_modal("Menu", "", Vector2(440, 640))
 	var scroll := TouchScroll.new(0, GridContainer.new())
 	var grid := scroll.content as GridContainer
 	grid.columns = COLUMNS
@@ -35,6 +35,12 @@ func _entries() -> Array:
 		["BagButton", "Mochila", "trade", _hub.desk.open_screen.bind(INVENTORY_SCREEN)],
 		["CharacterButton", "Personagem", "person", _hub.desk.open_screen.bind(PROFILE_SCREEN)],
 		["TalentsButton", "Talentos", "talents", _hub.desk.open_screen.bind(TALENT_SCREEN)],
+		["SkillsButton", "Treino", "training", _hub.windows.skills.open_skills],
+		["QuestsButton", "Missões", "tasks", _hub.windows.quests.open_quests],
+		["FriendsButton", TownHud.with_waiting("Amigos", ApiClient.friends.waiting), "guild", _hub.windows.friends.open_friends],
+		["ItemsButton", "Itens e filtro", "catalog", _hub.windows.items.open_catalog],
+		["VipButton", "VIP", "gem", _hub.windows.vip.open_vip],
+		["UpdatesButton", "Novidades", "portal", _hub.windows.updates.open_updates],
 		["OptionsButton", "Opções", "options", _hub.desk.open_screen.bind(OPTIONS_SCREEN)],
 		["FeedbackButton", "Enviar feedback", "feedback", _hub.desk.open_feedback],
 		["SwitchCharacterButton", "Trocar personagem", "switch", ScreenTransition.transition_to_scene.bind(CHARACTER_SELECT)],

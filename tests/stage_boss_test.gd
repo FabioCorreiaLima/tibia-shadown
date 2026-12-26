@@ -22,7 +22,7 @@ func _run() -> void:
 	await process_frame
 	_check_every_stage_has_a_boss()
 	root.get_node("NetworkManager").stage.loot = {
-		"drops": [{"kill": 1, "monster": "nobody", "id": "potion_health", "qty": 1}, {"kill": 1, "monster": "skeletonelite", "id": "rope", "qty": 1}, {"kill": 500, "monster": "skeleton", "id": "potion_mana", "qty": 1}],
+		"drops": [{"kill": 1, "monster": "nobody", "id": "potion_health", "qty": 1}, {"kill": 1, "monster": "skeletonelite", "id": "rope", "qty": 1}, {"kill": 500, "monster": "skeleton", "id": "scroll_xp", "qty": 1}],
 		"boss": [{"id": "espada_basica", "qty": 1}],
 	}
 	change_scene_to_file("res://world/stages/mina_abandonada.tscn")

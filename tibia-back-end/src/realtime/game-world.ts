@@ -254,6 +254,15 @@ export class GameWorld {
     this.rooms.broadcast(s.room, { t: "outfit", id: s.id, outfit });
   }
 
+  isOnline(playerId: number) {
+    return this.rooms.get(playerId) !== undefined;
+  }
+
+  /** A friend asked, answered or wrote: whoever is online looks at once. */
+  tellFriendNews(playerId: number) {
+    this.rooms.get(playerId)?.conn.send({ t: "friend_news" });
+  }
+
   /** A character who is online reached another level. */
   setLevel(playerId: number, level: number) {
     const s = this.rooms.get(playerId);

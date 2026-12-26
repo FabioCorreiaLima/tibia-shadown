@@ -26,18 +26,18 @@ func _frames(n: int) -> void:
 func _run() -> void:
 	await process_frame
 	var api: Node = root.get_node("ApiClient")
-	var training := {"experiencePerHour": 6, "goldPerHour": 0, "maxHours": 12, "minMinutes": 10}
+	var training := {"experiencePerHour": 0, "goldPerHour": 0, "trainingPerHour": 5, "maxHours": 12, "minMinutes": 10}
 	var hunting := {"experiencePerHour": 9.0, "goldPerHour": 20.0, "maxHours": 8, "minMinutes": 10}
 	var away := func(seconds: int, stage: Variant = null) -> void:
 		api.idle.apply({"training": true, "stageId": stage, "elapsedSeconds": seconds, "rules": training if stage == null else hunting})
 	away.call(5 * 60)
-	_check(api.idle.gains() == {"experience": 0, "gold": 0}, "nothing before 10 minutes")
+	_check(api.idle.gains() == {"experience": 0, "gold": 0, "training": 0}, "nothing before 10 minutes")
 	away.call(2 * 3600)
-	_check(api.idle.gains() == {"experience": 12, "gold": 0}, "two hours of training make 12")
+	_check(api.idle.gains() == {"experience": 0, "gold": 0, "training": 10}, "two hours of training make 10 points and nothing else")
 	away.call(40 * 3600)
-	_check(api.idle.gains()["experience"] == 72 and api.idle.seconds_away() == 12 * 3600, "capped at 12 hours")
+	_check(api.idle.gains()["training"] == 60 and api.idle.seconds_away() == 12 * 3600, "capped at 12 hours")
 	away.call(40 * 3600, "dark_forest")
-	_check(api.idle.gains() == {"experience": 72, "gold": 160} and api.idle.seconds_away() == 8 * 3600, "a hunt pays gold too, for 8 hours: %s" % api.idle.gains())
+	_check(api.idle.gains() == {"experience": 72, "gold": 160, "training": 0} and api.idle.seconds_away() == 8 * 3600, "a hunt pays gold too, for 8 hours: %s" % api.idle.gains())
 	api.idle.apply({})
 
 	# Nobody answers there: the real server would refuse this login in the middle of the test.
@@ -72,7 +72,7 @@ func _check_town(town: Node, api: Node, away: Callable) -> void:
 	_check(not player.visible and not player.can_process(), "who trains disappears and stands still")
 	_check(not town.training.is_active(), "and stops hitting the dummies")
 	_check(panel.visible and not button.visible, "the panel takes the place of the button")
-	_check(_text(town, "AwayClock") == "01:02:05" and _text(town, "AwayGains") == "+6 de experiência", "it counts: %s %s" % [_text(town, "AwayClock"), _text(town, "AwayGains")])
+	_check(_text(town, "AwayClock") == "01:02:05" and _text(town, "AwayGains") == "+5 pontos de treino", "it counts: %s %s" % [_text(town, "AwayClock"), _text(town, "AwayGains")])
 	town.trips.choose_stage(_stage())
 	_check(not town.trips.is_portal_open(), "nobody hunts while training")
 
@@ -91,8 +91,10 @@ func _check_town(town: Node, api: Node, away: Callable) -> void:
 	await _frames(2)
 	_check(_text(town, "AwayTitle") == "Caçando offline: Floresta Sombria", "the panel names the stage: %s" % _text(town, "AwayTitle"))
 	_check(_text(town, "AwayGains").begins_with("Começa a render"), "and says it still earns nothing")
-	var paid := {"stageId": "dark_forest", "experience": {"gained": 54}, "gold": {"gained": 120}, "loot": [{}, {}], "lootLost": 1}
-	_check(town.idle_training._report(paid) == "Caçada offline: +54 de experiência, +120 de ouro e 2 itens.\nMochila cheia: 1 item ficou para trás.", "tells what it paid: %s" % town.idle_training._report(paid))
+	var paid := {"stageId": "dark_forest", "experience": {"gained": 54}, "gold": {"gained": 120}, "loot": [{}, {}], "lootLost": 1, "sold": {"items": 3, "gold": 40}}
+	var trained: String = town.idle_training._report({"stageId": null, "experience": {"gained": 0}, "training": {"gained": 60, "points": 75}})
+	_check(trained == "Treino: +60 pontos. Gaste em Menu > Treino.", "the camp pays training points: %s" % trained)
+	_check(town.idle_training._report(paid) == "Caçada offline: +54 de experiência, +120 de ouro e 2 itens.\nMochila cheia: 1 item ficou para trás.\nSeu filtro vendeu 3 itens por 40 de ouro.", "tells what it paid: %s" % town.idle_training._report(paid))
 
 
 func _text(town: Node, label: String) -> String:

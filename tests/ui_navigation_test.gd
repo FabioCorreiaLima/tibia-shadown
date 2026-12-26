@@ -162,7 +162,7 @@ func _check_town() -> void:
 			_failures.append("Fase futura deveria aparecer como Em breve")
 		portal.queue_free()
 	await _frames(2)
-	for entry in [["BagButton", "Mochila"], ["CharacterButton", "Personagem"], ["TalentsButton", "Talentos"], ["OptionsButton", "Opções"], ["FeedbackButton", "Enviar feedback"]]:
+	for entry in [["BagButton", "Mochila"], ["CharacterButton", "Personagem"], ["TalentsButton", "Talentos"], ["SkillsButton", "Treino"], ["QuestsButton", "Missões"], ["FriendsButton", "Amigos"], ["ItemsButton", "Itens"], ["UpdatesButton", "Novidades"], ["OptionsButton", "Opções"], ["FeedbackButton", "Enviar feedback"]]:
 		(town.find_child("MenuButton", true, false) as Button).pressed.emit()
 		await _frames(2)
 		var menu := _last_modal(town)

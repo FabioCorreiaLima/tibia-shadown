@@ -78,18 +78,20 @@ func _set_busy(on: bool) -> void:
 func _report(paid: Dictionary) -> String:
 	var hunted := paid.get("stageId") != null
 	var title := "Caçada offline" if hunted else "Treino"
-	var experience := _number(paid.get("experience"), "gained")
-	if experience <= 0:
+	var earned := _number(paid.get("experience" if hunted else "training"), "gained")
+	if earned <= 0:
 		return "%s: pouco tempo, ainda não rendeu nada." % title
-	var text := "%s: +%d de experiência" % [title, experience]
-	if hunted:
-		text += ", +%d de ouro" % _number(paid.get("gold"), "gained")
-		var found: Array = paid.get("loot", [])
-		if not found.is_empty():
-			text += " e " + PixelUI.count_text(found.size(), "item", "itens")
+	if not hunted:
+		return "%s: +%s. Gaste em Menu > Treino." % [title, PixelUI.count_text(earned, "ponto", "pontos")]
+	var text := "%s: +%d de experiência" % [title, earned]
+	text += ", +%d de ouro" % _number(paid.get("gold"), "gained")
+	var found: Array = paid.get("loot", [])
+	if not found.is_empty():
+		text += " e " + PixelUI.count_text(found.size(), "item", "itens")
 	var lines: Array[String] = [text + "."]
 	if int(paid.get("lootLost", 0)) > 0:
 		lines.append("Mochila cheia: %s para trás." % PixelUI.count_text(int(paid["lootLost"]), "item ficou", "itens ficaram"))
+	lines.append_array(HuntGains.sold_lines(paid.get("sold")))
 	return "\n".join(lines + GearNews.lines(paid.get("gear")))
 
 

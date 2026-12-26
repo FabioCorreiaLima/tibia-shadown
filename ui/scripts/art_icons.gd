@@ -21,6 +21,7 @@ const _PICTURES := {
 	"forge": _TALENTS % "weapon_mastery",
 	"repair": _TALENTS % "bulwark",
 	"enchant": _TALENTS % "mana_affinity",
+	"training": _TALENTS % "battle_rhythm",
 	"tasks": _TALENTS % "hunter_instinct",
 	"ranking": _TALENTS % "vocation_master",
 	"duel": _TALENTS % "critical_strike",

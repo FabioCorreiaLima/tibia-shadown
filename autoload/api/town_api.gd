@@ -44,7 +44,8 @@ func apply(data: Dictionary) -> void:
 		"items": _api.items.apply, "wear": _api.wear.apply, "forge": _api.forge.apply, "enchantments": _api.enchantments.apply,
 		"gems": _api.wallet.apply_gems, "gold": _api.wallet.apply_gold, "outfits": _api.outfits.apply, "stamina": _api.stamina.apply,
 		"training": _api.idle.apply, "danger": _api.danger.apply, "creature": _api.daily.apply_creature,
-		"boss": _api.daily.apply_boss, "events": _api.daily.apply_events,
+		"boss": _api.daily.apply_boss, "events": _api.daily.apply_events, "vip": _api.vip.apply, "bestiary": _api.bestiary.apply,
+		"skills": _api.skills.apply, "lootFilter": _api.loot_filter.apply, "friends": _api.friends.apply_waiting,
 	}
 	for part: String in takers:
 		if data.get(part) is Dictionary:
