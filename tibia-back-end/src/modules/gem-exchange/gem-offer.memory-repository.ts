@@ -32,4 +32,6 @@ export class InMemoryGemOfferRepository implements GemOfferRepository, Snapshott
     this.offers.delete(offerId);
     return offer;
   }
+
+  async logSale() {}
 }

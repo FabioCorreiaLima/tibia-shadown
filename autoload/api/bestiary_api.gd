@@ -3,7 +3,7 @@ extends ApiPart
 ## How many monsters of each kind the character beat, what they still pay and
 ## how much harder it hits them for it.
 
-## From the server: [{kills, damagePercent, gems}], the easiest first.
+## From the server: [{kills, damagePercent}], the easiest first.
 var steps: Array = []
 ## Monster id -> {key, name, level, kills, claimed, gold: gold of each step}.
 var monsters: Dictionary = {}
@@ -47,14 +47,13 @@ func reached(monster_id: String) -> int:
 	return steps.filter(func(step: Dictionary) -> bool: return kills_of(monster_id) >= int(step["kills"])).size()
 
 
-## The prizes to collect: {gold, gems}; both 0 when there is none.
-func waiting(monster_id: String) -> Dictionary:
-	var prize := {"gold": 0, "gems": 0}
+## The gold to collect; 0 when there is none.
+func waiting(monster_id: String) -> int:
+	var gold := 0
 	var monster: Dictionary = monsters.get(monster_id, {})
 	for step in range(int(monster.get("claimed", 0)), reached(monster_id)):
-		prize["gold"] += int(monster["gold"][step])
-		prize["gems"] += int(steps[step]["gems"])
-	return prize
+		gold += int(monster["gold"][step])
+	return gold
 
 
 func has_prize(monster_id: String) -> bool:

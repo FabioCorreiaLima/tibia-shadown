@@ -18,7 +18,7 @@ func open_bestiary() -> void:
 	_busy = false
 	var tabs := PixelUI.make_tabs(TABS, _tab, "BestiaryTab", _show_tab)
 	body.add_child(tabs)
-	_balance = _add_balance(body, "gem", "BestiaryGems")
+	_balance = _add_balance(body, "gold", "BestiaryGold")
 	_list = PagedList.new("BestiaryList")
 	_list.tiles.columns = 1
 	body.add_child(_list)
@@ -40,7 +40,7 @@ func _show_tab(tab: String) -> void:
 
 
 func _fill(from_start: bool) -> void:
-	_balance.text = _gems_text()
+	_balance.text = _gold_text()
 	if _tab == "bosses":
 		_list.fill(BossRegistry.all(), _boss_card, "", from_start)
 	else:
@@ -69,23 +69,18 @@ func _monster_card(id: String) -> IconCard:
 	if step < bestiary.steps.size():
 		var next: Dictionary = bestiary.steps[step]
 		card.add_bar(bestiary.kills_of(id), int(next["kills"]))
-		card.add_text("Próximo: +%d%% de dano, %d de ouro e %s" % [int(next["damagePercent"]), int(monster["gold"][step]), _gems(int(next["gems"]))])
+		card.add_text("Próximo: +%d%% de dano, %d de ouro" % [int(next["damagePercent"]), int(monster["gold"][step])])
 	else:
 		card.add_text("Completo: %d abates" % bestiary.kills_of(id), PixelUI.GOLD)
 	if bestiary.has_prize(id):
 		card.set_outline(PixelUI.GOLD)
 		var prize := bestiary.waiting(id)
-		card.add_price("gold", prize["gold"], prize["gold"])
-		card.add_price("gem", prize["gems"], prize["gems"])
+		card.add_price("gold", prize, prize)
 		var button := PixelUI.make_button("Pegar", Vector2.ZERO, true)
 		button.name = "Claim_%s" % id
 		button.pressed.connect(_claim.bind(id, button))
 		card.add_action(button)
 	return card
-
-
-static func _gems(amount: int) -> String:
-	return PixelUI.count_text(amount, "gema", "gemas")
 
 
 func _claim(id: String, button: Button) -> void:
@@ -96,8 +91,7 @@ func _claim(id: String, button: Button) -> void:
 	var answer: Dictionary = await ApiClient.bestiary.claim(id)
 	_busy = false
 	if answer.ok:
-		var gained: Dictionary = answer.data["gained"]
-		Toasts.say(_hub, "Você recebeu %d de ouro e %s." % [int(gained["gold"]), _gems(int(gained["gems"]))], PixelUI.GREEN)
+		Toasts.say(_hub, "Você recebeu %d de ouro." % int(answer.data["gained"]["gold"]), PixelUI.GREEN)
 	else:
 		Toasts.say(_hub, str(answer.error), PixelUI.ERROR_TEXT)
 	if is_instance_valid(_list):

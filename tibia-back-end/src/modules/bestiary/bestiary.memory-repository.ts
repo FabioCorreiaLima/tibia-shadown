@@ -1,13 +1,14 @@
 import { snapshotOf } from "../../database/snapshot.js";
 import type { Snapshottable } from "../../database/unit-of-work.js";
-import type { BestiaryMonster, BestiaryRepository, MonsterKills } from "./bestiary.repository.js";
+import type { BestiaryMonster, BestiaryRepository } from "./bestiary.repository.js";
 
 /** In-memory version for tests. */
 export class InMemoryBestiaryRepository implements BestiaryRepository, Snapshottable {
   /** By character and monster: "1:skeleton". */
-  private readonly rows = new Map<string, MonsterKills>();
+  private readonly rows = new Map<string, number>();
 
-  constructor(private readonly known: BestiaryMonster[]) {}
+  /** `paid` counts the prizes already paid for a monster. */
+  constructor(private readonly known: BestiaryMonster[], private readonly paid: (playerId: number, key: string) => Promise<number>) {}
 
   snapshot() {
     return snapshotOf(this.rows);
@@ -18,22 +19,18 @@ export class InMemoryBestiaryRepository implements BestiaryRepository, Snapshott
   }
 
   async kills(playerId: number) {
-    return [...this.rows].filter(([id]) => id.startsWith(`${playerId}:`)).map(([, row]) => ({ ...row }));
+    const own = [...this.rows].filter(([id]) => id.startsWith(`${playerId}:`));
+    return Promise.all(own.map(async ([id, kills]) => {
+      const key = id.slice(id.indexOf(":") + 1);
+      return { key, kills, claimed: await this.paid(playerId, key) };
+    }));
   }
 
-  async add(playerId: number, kills: ReadonlyMap<string, number>) {
-    return [...kills].map(([key, more]) => {
-      const row = this.rows.get(`${playerId}:${key}`) ?? { key, kills: 0, claimed: 0 };
-      row.kills += more;
-      this.rows.set(`${playerId}:${key}`, row);
-      return { ...row };
+  async add(playerId: number, more: ReadonlyMap<string, number>) {
+    return [...more].map(([key, amount]) => {
+      const kills = (this.rows.get(`${playerId}:${key}`) ?? 0) + amount;
+      this.rows.set(`${playerId}:${key}`, kills);
+      return { key, kills };
     });
-  }
-
-  async claim(playerId: number, key: string, claimed: number) {
-    const row = this.rows.get(`${playerId}:${key}`);
-    if (!row || row.claimed >= claimed) return false;
-    row.claimed = claimed;
-    return true;
   }
 }

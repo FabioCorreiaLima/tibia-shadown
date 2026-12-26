@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildTestApp } from "./helpers.js";
-import { GEM_RULES } from "../src/modules/gems/gem.service.js";
+import { GOLD_RULES } from "../src/modules/gold/gold.service.js";
 import { DANGER_RULES, highestOpen } from "../src/modules/stages/danger-rules.js";
 
 let app: FastifyInstance;
@@ -29,7 +29,7 @@ describe("stage danger levels", () => {
     expect(highestOpen({ bestCleared: DANGER_RULES.maxLevel, wins: 50 })).toBe(DANGER_RULES.maxLevel);
   });
 
-  it("opens after enough wins, then a level for each clear, which pays more gems", async () => {
+  it("opens after enough wins, then a level for each clear, which pays more gold", async () => {
     let now = 9_000_000;
     ({ app } = await buildTestApp({ clock: () => now }));
     const { token, playerId } = await newCharacter("perigo@example.com");
@@ -52,9 +52,9 @@ describe("stage danger levels", () => {
       now += 300_000;
       const done = await app.inject({ method: "POST", url: `${base}/runs`, headers: auth(token), payload: { runId: res.json().runId, cleared: true, kills: 10 } });
       expect(done.statusCode).toBe(201);
-      return done.json().gems as { gained: number };
+      return done.json().gold as { gained: number };
     };
-    expect((await clear(0)).gained).toBe(GEM_RULES.stageClear + GEM_RULES.firstClear);
+    expect((await clear(0)).gained).toBe(10 * GOLD_RULES.perKill);
     for (let wins = 1; wins < DANGER_RULES.winsToOpen; wins++) {
       expect((await start(1)).statusCode).toBe(422);
       await clear(0);
@@ -62,7 +62,7 @@ describe("stage danger levels", () => {
       now += 3_600_000;
     }
     expect((await levels()).items.find((i: { stageId: string }) => i.stageId === "dark_forest").unlocked).toBe(1);
-    expect((await clear(1)).gained).toBe(GEM_RULES.stageClear + DANGER_RULES.gemsPerLevel);
+    expect((await clear(1)).gained).toBe(Math.round(10 * GOLD_RULES.perKill * (1 + GOLD_RULES.dangerShare)));
     expect((await levels()).items.find((i: { stageId: string }) => i.stageId === "dark_forest")).toEqual({ stageId: "dark_forest", bestCleared: 1, wins: DANGER_RULES.winsToOpen + 1, unlocked: 2 });
     expect((await start(3)).json().error).toBe("DANGER_LOCKED");
     // A lost run at a level doesn't open the next one.

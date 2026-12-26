@@ -1,6 +1,5 @@
 import { NotFoundError } from "../../shared/errors.js";
 import { TtlCache } from "../../shared/ttl-cache.js";
-import { GEM_RULES } from "../gems/gem.service.js";
 import { GOLD_RULES } from "../gold/gold.service.js";
 import type { LootService } from "../inventory/loot.service.js";
 import { EXPERIENCE_RULES, stageShare } from "./run-experience.js";
@@ -48,8 +47,6 @@ export class StageCatalog {
       huntSeconds: HUNT_SECONDS,
       experiencePerKill: EXPERIENCE_RULES.experiencePerKill * stageShare(stage.levelRequired),
       goldPerKill: GOLD_RULES.perKill,
-      clearGems: GEM_RULES.stageClear,
-      firstClearGems: GEM_RULES.firstClear,
       loot: await this.loot.possibleLoot(stage),
     };
   }

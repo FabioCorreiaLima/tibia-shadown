@@ -29,6 +29,7 @@ Quem decide é sempre o servidor. Cada seção diz o arquivo com os números, em
 
 - O personagem começa com 300.
 - Cada monstro da fase vale 0,5, com mais 25% por nível de perigo.
+- A primeira vitória do dia na fase do chefe do dia dá 100, e mais nas fases altas.
 - **Banco:** o ouro guardado rende 1% por dia, até 1.000 por dia. Quem fica fora recebe no máximo 30 dias.
 
 `modules/gold/gold.service.ts`, `modules/bank/bank.service.ts`
@@ -38,12 +39,10 @@ Quem decide é sempre o servidor. Cada seção diz o arquivo com os números, em
 | De onde vêm | Gemas |
 |---|---|
 | Boas-vindas, uma vez por conta | 30 |
-| Vencer uma fase | 5, mais 2 por nível de perigo |
-| Primeira vitória na fase | 20 a mais |
-| Fase do chefe do dia | 10 a mais |
 | Tarefas do dia | 4 a 18 cada |
 | Invasão vencida | 3 |
-| Bestiário, por monstro | 1, 3 e 6 |
+
+As fases não dão gemas: pagam experiência, ouro e itens.
 
 Gastam gemas: levantar na fase (15), fundar guilda (20), trajes, compras no mercado e o VIP. Quem tem ouro consegue gemas de outros jogadores na [troca de gemas](#troca-de-gemas-por-ouro).
 
@@ -65,7 +64,7 @@ Vale para todos os personagens da conta e se compra com gemas, em Menu > VIP. Co
 | Experiência nas fases | normal | +10% |
 | Ofertas no mercado ao mesmo tempo | 10 | 20 |
 
-O VIP dá tempo e conforto, nunca dano ou defesa. Quem caça todo dia junta perto de 90 gemas por dia, então dá para ser VIP só jogando.
+O VIP dá tempo e conforto, nunca dano ou defesa. Sem gastar dinheiro, as gemas vêm das tarefas do dia, da invasão, da roleta e da troca por ouro.
 
 `modules/vip/vip-rules.ts`, `modules/stamina/stamina-rules.ts`
 
@@ -83,11 +82,11 @@ Um jogador põe gemas à venda por ouro e outro compra a oferta inteira, com o M
 
 O jogo conta quantos de cada monstro o personagem venceu nas fases. Cada passo paga uma vez e deixa os golpes dele mais fortes contra aquele monstro.
 
-| Abates | Dano contra ele | Ouro | Gemas |
-|---|---|---|---|
-| 100 | +1% | 50 | 1 |
-| 500 | +3% | 150 | 3 |
-| 2.000 | +5% | 400 | 6 |
+| Abates | Dano contra ele | Ouro |
+|---|---|---|
+| 100 | +1% | 50 |
+| 500 | +3% | 150 |
+| 2.000 | +5% | 400 |
 
 O dano não se soma: no fim são 5%. O ouro é o das primeiras fases e cresce com o nível da fase onde o monstro vive, como a experiência. Chefes e caça offline não contam. O prêmio se pega com o Caçador Davi; o dano vale assim que o passo é alcançado.
 
@@ -258,7 +257,7 @@ Horário de Brasília.
 |---|---|---|
 | Invasão da cidade | Todo dia, 12h às 13h e 21h às 22h | Limpe a praça e vença o chefe no portal vermelho: 150 de ouro e 3 gemas; sem a vitória, 60 de ouro para quem ajudou |
 | Hora dourada | Todo dia, 20h às 21h | 50% a mais de experiência nas fases |
-| Chuva de gemas | Sábado e domingo, 14h às 17h | 3 gemas a mais por fase vencida |
+| Chuva de ouro | Sábado e domingo, 14h às 17h | 50% a mais de ouro nas fases |
 
 As gemas da invasão são só de quem feriu o chefe. Na arena dele, todos lutam contra o mesmo chefe, e a vida cresce a cada um que entra.
 

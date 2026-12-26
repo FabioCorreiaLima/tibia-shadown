@@ -6,7 +6,7 @@ extends SceneTree
 ## Prints "STAGE_INFO_TEST_PASSED" and exits 0 on success.
 
 const INFO := {
-	"huntSeconds": 300, "experiencePerKill": 0.45, "goldPerKill": 1, "clearGems": 5, "firstClearGems": 20,
+	"huntSeconds": 300, "experiencePerKill": 0.45, "goldPerKill": 1,
 	"loot": {
 		"monsters": {"creatures": [
 			{"key": "poisonslime", "name": "Slime Venenoso", "items": [{"id": "potion_health", "chance": 0.75}, {"id": "torch", "chance": 0.25}]},

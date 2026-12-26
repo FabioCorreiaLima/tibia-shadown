@@ -131,8 +131,8 @@ export function createServices(repos: Repositories, { uow, hasher, mailer, now, 
   const loyalty = new LoyaltyService(repos.loyalty, players, now);
   const dailyTasks = new DailyTaskService(repos.dailyTasks, players, gems, uow, now);
   const dailyCreature = new DailyCreatureService(repos.dailyCreatures, repos.lootTables, now);
-  const dailyBoss = new DailyBossService(stageCatalog, players, gems, now);
-  const bestiary = new BestiaryService(repos.bestiary, repos.lootTables, players, gold, gems, uow, now);
+  const dailyBoss = new DailyBossService(stageCatalog, players, gold, now);
+  const bestiary = new BestiaryService(repos.bestiary, repos.lootTables, players, gold, uow, now);
   const hunt = { catalog: stageCatalog, access: stageAccess, players, stamina, gold, items: playerItems, loot, wear, uow, now };
 
   return {

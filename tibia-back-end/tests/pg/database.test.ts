@@ -799,6 +799,13 @@ describe.skipIf(!SERVER)("with a real database", () => {
     const ledger = await db.query("select count(*)::int as n from home_gold_ledger where reason in ('exchange_buy', 'exchange_sale') and ref = $1", [String(ofA)]);
     expect(ledger.rows[0].n).toBe(3);
     expect((await call(a.token, "GET", `/players/${a.id}/gem-offers`)).body.offers).toMatchObject([{ gems: 50, gold: 1_000 }]);
+    // They are in the market's tables, but the market neither shows nor sells them.
+    const [left] = (await db.query("select o.id::int as id from home_marketitem o join home_item i on i.id = o.item_id where i.game_key = 'gem'")).rows;
+    expect((await call(a.token, "GET", "/market?pageSize=40")).body.items.filter((l: { itemKey: string }) => l.itemKey === "gem")).toEqual([]);
+    expect((await call(c.token, "GET", `/players/${c.id}/market`)).body.listings).toEqual([]);
+    expect((await call(a.token, "POST", `/players/${a.id}/market/${left.id}/buy`)).body.error).toBe("LISTING_GONE");
+    expect((await call(c.token, "POST", `/players/${c.id}/market/${left.id}/cancel`)).body.error).toBe("LISTING_GONE");
+    expect((await db.query("select count(*)::int as n from home_markettransactionlog x join home_item i on i.id = x.item_id where i.game_key = 'gem'")).rows[0].n).toBe(2);
   });
 
   it("sells potions only at the alchemist, and 057 and 058 can be undone", async () => {
@@ -821,7 +828,7 @@ describe.skipIf(!SERVER)("with a real database", () => {
     expect(await sellers("potion_stamina")).toEqual([]);
     expect(await drops()).toBeGreaterThan(50);
     expect((await call(p.token, "GET", `/players/${p.id}/gems`)).body.gems).toBe(before);
-    await run("057_bestiary_and_gem_exchange.sql");
+    await run("057_gem_and_potion_day.sql");
     await run("058_potions.sql");
     expect(await sellers("potion_stamina")).toEqual(["alchemy"]);
     expect(await drops()).toBe(0);

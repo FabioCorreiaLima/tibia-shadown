@@ -13,6 +13,9 @@ interface ListingRow extends QualityRow {
 const COLUMNS = `m.id, m.quantity::int as quantity, m.price::int as price, m.currency, m.stackable, m.created_at, m.item_id::int as item_id,
   i.name as item_name, i.item_type, i.image, i.game_key, m.seller_id::int as seller_id, p.name as seller_name,
   ${qualityColumns("m")}`;
+/** The item that stands for gems on sale: offers of the gem exchange, which the market leaves alone. */
+export const GEM_ITEM = "(select id from home_item where game_key = 'gem')";
+const NOT_GEMS = `item_id is distinct from ${GEM_ITEM}`;
 const FROM = `from home_marketitem m join home_item i on i.id = m.item_id join home_player p on p.id = m.seller_id`;
 
 const toListing = (r: ListingRow): MarketListing => ({
@@ -42,7 +45,7 @@ export class PgMarketRepository implements MarketRepository {
   constructor(private readonly db: Queryable) {}
 
   async list(filter: MarketFilter): Promise<Page<MarketListing>> {
-    const where: string[] = [];
+    const where = [`m.${NOT_GEMS}`];
     const params: unknown[] = [];
     if (filter.itemId) {
       params.push(filter.itemId);
@@ -60,7 +63,7 @@ export class PgMarketRepository implements MarketRepository {
       params.push(filter.since);
       where.push(`m.created_at >= $${params.length}`);
     }
-    const clause = where.length ? `where ${where.join(" and ")}` : "";
+    const clause = `where ${where.join(" and ")}`;
     // The seller is not needed to count, and the item only when something of it is searched.
     const counted = filter.search || filter.itemKeys ? "from home_marketitem m join home_item i on i.id = m.item_id" : "from home_marketitem m";
     const total = await this.db.query<{ n: number }>(`select count(*)::int as n ${counted} ${clause}`, params);
@@ -73,13 +76,13 @@ export class PgMarketRepository implements MarketRepository {
   }
 
   async find(listingId: number) {
-    const { rows } = await this.db.query<ListingRow>(`select ${COLUMNS} ${FROM} where m.id = $1`, [listingId]);
+    const { rows } = await this.db.query<ListingRow>(`select ${COLUMNS} ${FROM} where m.id = $1 and m.${NOT_GEMS}`, [listingId]);
     return rows[0] ? toListing(rows[0]) : null;
   }
 
   async bySeller(sellerId: number) {
     const { rows } = await this.db.query<ListingRow>(
-      `select ${COLUMNS} ${FROM} where m.seller_id = $1 order by m.created_at desc`,
+      `select ${COLUMNS} ${FROM} where m.seller_id = $1 and m.${NOT_GEMS} order by m.created_at desc`,
       [sellerId],
     );
     return rows.map(toListing);
@@ -97,13 +100,13 @@ export class PgMarketRepository implements MarketRepository {
   }
 
   async take(listingId: number) {
-    const { rows } = await this.db.query<TakenRow>(`delete from home_marketitem where id = $1 ${TAKEN}`, [listingId]);
+    const { rows } = await this.db.query<TakenRow>(`delete from home_marketitem where id = $1 and ${NOT_GEMS} ${TAKEN}`, [listingId]);
     return rows[0] ? toTaken(rows[0]) : null;
   }
 
   async takeBack(listingId: number, sellerId: number) {
     const { rows } = await this.db.query<TakenRow>(
-      `delete from home_marketitem where id = $1 and seller_id = $2 ${TAKEN}`,
+      `delete from home_marketitem where id = $1 and seller_id = $2 and ${NOT_GEMS} ${TAKEN}`,
       [listingId, sellerId],
     );
     return rows[0] ? toTaken(rows[0]) : null;

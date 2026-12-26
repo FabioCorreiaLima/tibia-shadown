@@ -1,8 +1,6 @@
 import type { Db } from "../../database/pool.js";
 import type { BestiaryMonster, BestiaryRepository, MonsterKills } from "./bestiary.repository.js";
 
-const COLUMNS = "m.game_key as key, k.kills, k.claimed";
-
 export class PgBestiaryRepository implements BestiaryRepository {
   constructor(private readonly db: Db) {}
 
@@ -20,31 +18,31 @@ export class PgBestiaryRepository implements BestiaryRepository {
 
   async kills(playerId: number) {
     const { rows } = await this.db.query<MonsterKills>(
-      `select ${COLUMNS} from home_monster_kills k join home_monster m on m.id = k.monster_id where k.player_id = $1`, [playerId]);
+      `with paid as (
+         select split_part(ref, ':', 1) as key, count(*)::int as steps from home_gold_ledger
+          where player_id = $1 and currency = 'gold' and reason = 'bestiary' group by 1)
+       select m.game_key as key, k.total_kills::int as kills, coalesce(paid.steps, 0) as claimed
+         from home_monsterkillcount k
+         join home_monster m on m.id = k.monster_id and m.game_key is not null
+         left join paid on paid.key = m.game_key
+        where k.player_id = $1`,
+      [playerId],
+    );
     return rows;
   }
 
   async add(playerId: number, kills: ReadonlyMap<string, number>) {
     // In the order of the monsters, so two hunts saved at once never wait on each other.
-    const { rows } = await this.db.query<MonsterKills>(
+    const { rows } = await this.db.query<{ key: string; kills: number }>(
       `with k as (
-         insert into home_monster_kills (player_id, monster_id, kills)
+         insert into home_monsterkillcount (player_id, monster_id, total_kills)
          select $1, m.id, c.kills from unnest($2::text[], $3::int[]) as c(key, kills)
            join home_monster m on m.game_key = c.key order by m.id
-         on conflict (player_id, monster_id) do update set kills = home_monster_kills.kills + excluded.kills
-         returning monster_id, kills, claimed)
-       select ${COLUMNS} from k join home_monster m on m.id = k.monster_id`,
+         on conflict (monster_id, player_id) do update set total_kills = home_monsterkillcount.total_kills + excluded.total_kills
+         returning monster_id, total_kills)
+       select m.game_key as key, k.total_kills::int as kills from k join home_monster m on m.id = k.monster_id`,
       [playerId, [...kills.keys()], [...kills.values()]],
     );
     return rows;
-  }
-
-  async claim(playerId: number, key: string, claimed: number) {
-    const { rowCount } = await this.db.query(
-      `update home_monster_kills k set claimed = $3 from home_monster m
-        where m.id = k.monster_id and m.game_key = $2 and k.player_id = $1 and k.claimed < $3`,
-      [playerId, key, claimed],
-    );
-    return (rowCount ?? 0) > 0;
   }
 }

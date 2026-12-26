@@ -4,8 +4,8 @@ extends SceneTree
 ## Run: godot --headless --path . --audio-driver Dummy --script res://tests/bestiary_test.gd
 
 const STEPS := [
-	{"kills": 100, "damagePercent": 1, "gems": 1}, {"kills": 500, "damagePercent": 3, "gems": 3},
-	{"kills": 2000, "damagePercent": 5, "gems": 6}]
+	{"kills": 100, "damagePercent": 1}, {"kills": 500, "damagePercent": 3},
+	{"kills": 2000, "damagePercent": 5}]
 
 var _failures := 0
 
@@ -36,7 +36,7 @@ func _run() -> void:
 		_monster("mummy", 0, 0), _monster("skeleton", 600, 1), _monster("orc", 2000, 3), _monster("bat", 99, 0)]}
 	api.town.apply({"bestiary": status})
 	_check(api.bestiary.damage_percent("skeleton") == 3 and api.bestiary.damage_percent("bat") == 0, "bonus of the step reached")
-	_check(api.bestiary.waiting("skeleton") == {"gold": 150, "gems": 3}, "only the step not paid yet: %s" % api.bestiary.waiting("skeleton"))
+	_check(api.bestiary.waiting("skeleton") == 150, "only the step not paid yet: %s" % api.bestiary.waiting("skeleton"))
 	_check(not api.bestiary.has_prize("orc") and not api.bestiary.has_prize("nobody"), "nothing more to pay")
 
 	await _check_hunt()

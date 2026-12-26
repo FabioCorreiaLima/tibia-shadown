@@ -330,9 +330,10 @@ linha feita pelo site muda. Desfazer: `migrations/undo/056_undo.sql` (as linhas 
 - `effect_data.title`: o nome que o jogo mostra, porque `name` não pode repetir na tabela.
 - `effect_data.evolves_with`: o suporte que a suprema pede.
 
-**Migração 057** (bestiário e troca de gemas): duas tabelas novas, `home_monster_kills` e `home_gem_offer`, e a coluna anulável
-`stamina_potion_day` em `home_player`. O VIP não precisou de nada: usa `home_account.vip_time`, que o site já tinha.
-Desfazer: `migrations/undo/057_undo.sql` (as gemas à venda voltam para o dono; os abates contados se perdem).
+**Migração 057** (bestiário, VIP e troca de gemas): nenhuma tabela nova, porque o site já tinha quase tudo. Os abates vão para
+`home_monsterkillcount`, os prêmios para `home_gold_ledger`, o VIP para `home_account.vip_time` e as gemas à venda para
+`home_marketitem`. Entram só a coluna anulável `last_used_day` em `home_playerpotionusage` e a linha `gem` em `home_item`, com
+`status = false` (não aparece em loja, monstro nem bolsa). Desfazer: `migrations/undo/057_undo.sql` (as gemas à venda voltam para o dono).
 
 **Migração 058** (poções): uma linha nova em `home_item`, `potion_stamina`. As poções de mana, a forte de mana e o antídoto, que não
 faziam nada no jogo, ficam com `status = false`, e quem as tinha na bolsa ou no mercado recebe poção de vida da mesma força.
@@ -426,13 +427,13 @@ do personagem desde a migração 019; só muda junto com uma linha em
 `home_outfit`; vazio = traje de aventureiro), desde a migração 022; antes
 estava vazio para todos. `dust` é o pó de itens desmanchados, gasto na forja (vazio = 0, migração
 034). `bank_gold` é o ouro guardado no banco (vazio = 0) e `bank_interest_day` o último dia de jogo
-cujo rendimento já foi pago (migração 037). `stamina_potion_day` é o último dia de jogo em que bebeu a poção de stamina (migração 057). `stamina_amount` e `stamina_updated_at` são a stamina
+cujo rendimento já foi pago (migração 037). `stamina_amount` e `stamina_updated_at` são a stamina
 do jogo: os pontos na última vez que mudaram e quando; o resto se conta pelo relógio
 (`STAMINA_RULES`). O 2520 que o site grava vale como cheia. `stamina`, `staminamax` e
 `stamina_last_change` são só do site. API: stamina, players, market, stages, gold, bank, outfits, forge.
 - PK(id); UNIQUE(name); account_id -> home_account; vocation_id -> home_vocation; server_id -> home_server; town_id -> home_city; current_location_id -> home_location; destination_id -> home_location; potion_to_heal_id -> home_item; potion_to_mana_id -> home_item
 ```
-id bigint!, name varchar(255)!, level int!, health int!, healthmax int!, experience bigint!, lookprimary int!, looksecondary int!, lookhead int!, lookdetail int!, maglevel int!, mana int!, manamax int!, percentage_heal float8!, percentage_mana float8!, pos int!, conditions bytea!, sex int!, lastlogin bigint!, firstlogin bool!, lastip int!, skull smallint!, skulltime bigint!, lastlogout bigint!, onlinetime int!, balance bigint!, stamina_amount int!, stamina_updated_at timestamptz!, skill_attack int!, skill_defense int!, skill_fishing int!, xpboost_stamina int, xpboost_value int, task_points bigint!, boss_points int!, in_combat bool!, is_online bool!, travel_end_time timestamptz, movement_speed_to_travel int!, energy_to_travel int!, inventory_minimized bool!, travel_minimized bool!, monsters_minimized bool!, combatpvelog_minimized bool!, playerinfo_minimized bool!, equipment_minimized bool!, npc_minimized bool!, profile_minimized bool!, spells_minimized bool!, players_minimized bool!, account_id bigint!, current_location_id bigint, destination_id bigint, potion_to_heal_id bigint, potion_to_mana_id bigint, town_id bigint, server_id bigint, vocation_id bigint, lookaddon1 bool!, lookaddon2 bool!, outfit_name varchar(255)!, mount_name varchar(255)!, chat_minimized bool!, atualizacoes_minimized bool!, combatpvplog_minimized bool!, toppvp_minimized bool!, last_death_at timestamptz, map_minimized bool!, tutorial_001 bool!, tutorial_002 bool!, tutorial_003 bool!, tutorial_004 bool!, energy_to_travel_reduction int!, movement_speed_to_travel_reduction int!, monstersdead_minimized bool!, auto_organize bool!, hide_empty_slots bool!, globalcombatpvelog_minimized bool!, pvp_mode bool!, allow_game_sound bool!, topbestiary_minimized bool!, friends_minimized bool!, monsterskilled_minimized bool!, stamina int!, stamina_last_change int!, staminamax int!, travel_start_time timestamptz, npc_company timestamptz, dust bigint, bank_gold bigint, bank_interest_day date, stamina_potion_day date
+id bigint!, name varchar(255)!, level int!, health int!, healthmax int!, experience bigint!, lookprimary int!, looksecondary int!, lookhead int!, lookdetail int!, maglevel int!, mana int!, manamax int!, percentage_heal float8!, percentage_mana float8!, pos int!, conditions bytea!, sex int!, lastlogin bigint!, firstlogin bool!, lastip int!, skull smallint!, skulltime bigint!, lastlogout bigint!, onlinetime int!, balance bigint!, stamina_amount int!, stamina_updated_at timestamptz!, skill_attack int!, skill_defense int!, skill_fishing int!, xpboost_stamina int, xpboost_value int, task_points bigint!, boss_points int!, in_combat bool!, is_online bool!, travel_end_time timestamptz, movement_speed_to_travel int!, energy_to_travel int!, inventory_minimized bool!, travel_minimized bool!, monsters_minimized bool!, combatpvelog_minimized bool!, playerinfo_minimized bool!, equipment_minimized bool!, npc_minimized bool!, profile_minimized bool!, spells_minimized bool!, players_minimized bool!, account_id bigint!, current_location_id bigint, destination_id bigint, potion_to_heal_id bigint, potion_to_mana_id bigint, town_id bigint, server_id bigint, vocation_id bigint, lookaddon1 bool!, lookaddon2 bool!, outfit_name varchar(255)!, mount_name varchar(255)!, chat_minimized bool!, atualizacoes_minimized bool!, combatpvplog_minimized bool!, toppvp_minimized bool!, last_death_at timestamptz, map_minimized bool!, tutorial_001 bool!, tutorial_002 bool!, tutorial_003 bool!, tutorial_004 bool!, energy_to_travel_reduction int!, movement_speed_to_travel_reduction int!, monstersdead_minimized bool!, auto_organize bool!, hide_empty_slots bool!, globalcombatpvelog_minimized bool!, pvp_mode bool!, allow_game_sound bool!, topbestiary_minimized bool!, friends_minimized bool!, monsterskilled_minimized bool!, stamina int!, stamina_last_change int!, staminamax int!, travel_start_time timestamptz, npc_company timestamptz, dust bigint, bank_gold bigint, bank_interest_day date
 ```
 
 ### home_vocation
@@ -671,10 +672,11 @@ id bigint!, item_id bigint!, player_id bigint!
 ```
 
 ### home_playerpotionusage
-Quantas poções de cada tipo o personagem usou. Sem API.
+Quantas poções de cada tipo o personagem usou e o último dia de jogo em que usou (`last_used_day`, migração 057). O jogo
+só conta aqui a de stamina, que é uma por dia. API: stamina.
 - PK(id); item_id -> home_item; player_id -> home_player
 ```
-id bigint!, total_used bigint!, item_id bigint!, player_id bigint!
+id bigint!, total_used bigint!, item_id bigint!, player_id bigint!, last_used_day date
 ```
 
 ### home_itemdestroylog
@@ -687,7 +689,7 @@ id bigint!, item_name varchar(100)!, quantity bigint!, destroyed_at timestamptz!
 ## Mercado e lojas (`home_*`)
 
 ### home_marketitem
-Ofertas do mercado entre jogadores. API: market (lista as ofertas, põe à venda, compra e retira). O preço vale para a oferta inteira, na moeda de `currency` (`gold` ou `gems`, escolhida por quem vende; migração 019); a peça vai e volta com a raridade e os bônus dela, como em `home_inventoryitem`. Uma oferta fica à venda por 7 dias; depois só o vendedor a vê, para retirar.
+Ofertas do mercado entre jogadores. API: market (lista as ofertas, põe à venda, compra e retira). O preço vale para a oferta inteira, na moeda de `currency` (`gold` ou `gems`, escolhida por quem vende; migração 019); a peça vai e volta com a raridade e os bônus dela, como em `home_inventoryitem`. Uma oferta fica à venda por 7 dias; depois só o vendedor a vê, para retirar. As linhas do item `gem` são gemas à venda por ouro (`quantity` gemas, sem prazo): só o módulo gem-exchange as lê.
 - PK(id); item_id -> home_item; seller_id -> home_player
 ```
 id bigint!, quantity bigint!, price bigint!, currency varchar(8)! (padrão 'gems'), stackable bool!, created_at timestamptz!, item_id bigint!, seller_id bigint!, bonus_equipment_attack int!, bonus_equipment_defense int!, bonus_equipment_magic int!, bonus_equipment_slots int!, bonus_food_heal_amount int!, bonus_food_mana_amount int!, bonus_potion_attack_amount int!, bonus_potion_defense_amount int!, bonus_potion_effect_duration int!, bonus_potion_heal_amount int!, bonus_potion_mana_amount int!, bonus_equipment_movement_speed_to_travel int!, bonus_potion_magic_amount int!, bonus_potion_movement_speed_to_travel_amount int!, rarity varchar(16)
@@ -739,23 +741,6 @@ As famílias de monstros que podem ser a criatura do dia (`family` é a do
 family varchar(32)!, game_order smallint!, name varchar(60)!, description text!, experience_multiplier numeric(4,2)!, active boolean!
 ```
 
-### home_monster_kills
-Bestiário: quantos de cada monstro o personagem venceu nas fases e quantos prêmios já pegou (`claimed`, de 0 a 3).
-Os abates de cada prêmio ficam na API (`BESTIARY_RULES`). `home_bestiarytask` não serve para isto: é uma tarefa de NPC, com
-uma linha a cada vez que alguém a pega. Migração 057. API: bestiary.
-- PK(player_id, monster_id); player_id -> home_player (cascade); monster_id -> home_monster (cascade)
-```
-player_id bigint!, monster_id bigint!, kills int!, claimed smallint! (padrão 0)
-```
-
-### home_gem_offer
-Gemas à venda por ouro, entre jogadores. As gemas saem da conta de quem vende ao entrar aqui; `gold` é o preço da oferta
-inteira. A linha some quando alguém compra ou quando o dono retira. Migração 057. API: gem-exchange.
-- PK(id); seller_id -> home_player (cascade)
-```
-id bigint!, seller_id bigint!, gems int!, gold int!, created_at timestamptz! (padrão now())
-```
-
 ### home_idle_training
 O que cada personagem faz offline: `stage_key` vazio é treino (6 de experiência
 por hora, até 12 horas), preenchido é caça na fase com esse `game_key` (experiência
@@ -798,11 +783,11 @@ linhas de antes da 026 o `balance_after` das gemas é o saldo só daquele person
 `forge_refund`, `enchantment`, `enchantment_refund`, `starter` (300 para cada
 personagem novo, `ref = 'new-character'`), `duel` (20 de ouro para quem vence um duelo ranqueado,
 `ref = 'duel:<id em home_pvpcombatlog>'`), `raid` (prêmio da invasão da cidade,
-`ref = 'raid:<evento>:<início>'`, uma vez por invasão), `bestiary` (`ref = '<monstro>:<abates>'`), `exchange_buy` e `exchange_sale`
+`ref = 'raid:<evento>:<início>'`, uma vez por invasão), `daily_boss` (chefe do dia, `ref` = o dia), `bestiary` (`ref = '<monstro>:<abates>'`), `exchange_buy` e `exchange_sale`
 (troca de gemas por ouro, `ref` = a oferta). Um `ref` repetido para o mesmo motivo não
 paga duas vezes. Migração 019. API: gold, gems.
 
-`reason` das gemas: site_coins (moedas que a conta já tinha no site), welcome (uma vez por conta), stage_clear, first_clear, revive, daily_task, daily_boss (`ref` = o dia, então paga uma vez por dia), forge (tentativa de forja), forge_refund (gemas de uma forja que não salvou) enchantment (encantamento da maga), guild_create (fundar guilda), guild_refund (gemas de uma guilda que não foi criada), market_buy (compra no mercado, `ref` = a oferta), market_refund (compra que outro jogador fez antes) market_sale (pagamento ao vendedor, já sem a taxa de 5%) raid (3 gemas para quem ajudou a vencer a invasão da cidade, uma vez por invasão) e outfit (compra de um traje, `ref` = `outfit:<traje>`, então cada traje se paga uma vez) e roulette (gemas ganhas na roleta), bestiary (prêmio do bestiário), vip (dias de VIP), exchange_offer (gemas postas à venda), exchange_back (oferta retirada) e exchange_buy (gemas compradas de outro jogador).
+`reason` das gemas: site_coins (moedas que a conta já tinha no site), welcome (uma vez por conta), revive, daily_task, stage_clear, first_clear e daily_boss (só linhas antigas: as fases não pagam mais gemas), forge (tentativa de forja), forge_refund (gemas de uma forja que não salvou) enchantment (encantamento da maga), guild_create (fundar guilda), guild_refund (gemas de uma guilda que não foi criada), market_buy (compra no mercado, `ref` = a oferta), market_refund (compra que outro jogador fez antes) market_sale (pagamento ao vendedor, já sem a taxa de 5%) raid (3 gemas para quem ajudou a vencer a invasão da cidade, uma vez por invasão) e outfit (compra de um traje, `ref` = `outfit:<traje>`, então cada traje se paga uma vez) e roulette (gemas ganhas na roleta), vip (dias de VIP), exchange_offer (gemas postas à venda), exchange_back (oferta retirada) e exchange_buy (gemas compradas de outro jogador).
 
 - PK(id); player_id -> home_player (cascade); UNIQUE(player_id, currency, reason, ref) quando `ref` não é nulo
 ```
@@ -913,7 +898,8 @@ id bigint!, winner int, initial_attacker_health int!, initial_defender_health in
 ```
 
 ### home_monsterkillcount
-Quantos de cada monstro o personagem matou.
+Quantos de cada monstro o personagem matou. É a conta do bestiário; os prêmios já pagos são as linhas
+`bestiary` de `home_gold_ledger`, e os abates de cada um ficam na API (`BESTIARY_RULES`). API: bestiary.
 - PK(id); UNIQUE(monster_id, player_id); monster_id -> home_monster; player_id -> home_player
 ```
 id bigint!, total_kills bigint!, monster_id bigint!, player_id bigint!

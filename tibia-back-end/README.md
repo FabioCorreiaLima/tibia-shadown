@@ -284,7 +284,7 @@ a mesma partida por HTTP; ela paga uma vez só e fica aberta por até 2 horas.
 Começar o treino ou a caça offline fecha a partida aberta, sem pagar.
 
 O combate dentro das fases ainda roda no aparelho: o servidor não vê cada golpe,
-só limita o resultado. Experiência, ouro, gemas e itens são calculados por ele.
+só limita o resultado. Experiência, ouro e itens são calculados por ele.
 
 ## Hospedagem (Render, Railway ou Fly.io)
 

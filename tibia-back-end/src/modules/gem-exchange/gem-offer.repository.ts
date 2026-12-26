@@ -1,4 +1,4 @@
-/** Gems a character put on sale for gold (home_gem_offer). */
+/** Gems a character put on sale for gold (home_marketitem, with the item 'gem'). */
 export interface GemOffer {
   id: number;
   sellerId: number;
@@ -16,4 +16,6 @@ export interface GemOfferRepository {
   create(sellerId: number, gems: number, gold: number): Promise<number>;
   /** Removes an offer; null when it is gone. Only one caller gets it. */
   take(offerId: number): Promise<GemOffer | null>;
+  /** Writes the sale down in the market's history. */
+  logSale(offer: GemOffer, buyerId: number): Promise<void>;
 }

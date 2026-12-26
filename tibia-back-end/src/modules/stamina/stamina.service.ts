@@ -70,7 +70,9 @@ export class StaminaService {
       const today = gameDay(this.now());
       if (before.potionDay === today) throw new AppError("One stamina potion a day", 422, "STAMINA_POTION_USED");
       if (before.points >= plan.max) throw new AppError("The stamina is already full", 422, "STAMINA_FULL");
-      return this.save(playerId, { ...before, points: before.points + STAMINA_RULES.potion.points, potionDay: today }, plan);
+      const after = await this.save(playerId, { ...before, points: before.points + STAMINA_RULES.potion.points, potionDay: today }, plan);
+      await this.stamina.drankPotion(playerId, STAMINA_RULES.potion.item, today);
+      return after;
     });
   }
 

@@ -88,9 +88,8 @@ export type ServerMessage =
   | { t: "stage_entered"; stageId: string; danger: number; loot: LootPlan | null; stamina: StaminaView }
   | { t: "stage_left"; room: string; x: number; y: number }
   | { t: "stage_recorded"; stageId: string; cleared: boolean; timeSeconds: number; score: number; kills: number;
-      gemsGained: number; gems: number;
       goldGained: number; gold: number | null;
-      experienceGained: number; level: number; experience: number; levelsGained: number; dailyBossGems: number; events: string[];
+      experienceGained: number; level: number; experience: number; levelsGained: number; dailyBossGold: number; events: string[];
       /** What the hunt earned, how many drops didn't fit, and the bag after it, all from the server. */
       loot: unknown[]; lootLost: number; items: unknown; gear: unknown;
       /** Steps of the bestiary this hunt reached. */

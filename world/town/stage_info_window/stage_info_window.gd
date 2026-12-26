@@ -106,7 +106,6 @@ func _add_facts(list: VBoxContainer, info: Dictionary) -> void:
 	_add_fact(list, "Tempo até o chefe", "%02d:%02d" % [seconds / 60, seconds % 60])
 	_add_fact(list, "Experiência (%d monstros)" % KILLS_SHOWN, str(roundi(float(info.get("experiencePerKill", 0)) * KILLS_SHOWN)))
 	_add_fact(list, "Ouro (%d monstros)" % KILLS_SHOWN, str(roundi(float(info.get("goldPerKill", 0)) * KILLS_SHOWN)), "gold")
-	_add_fact(list, "Gemas ao vencer", "%d (+%d na primeira vez)" % [int(info.get("clearGems", 0)), int(info.get("firstClearGems", 0))], "gem")
 
 
 func _add_fact(list: VBoxContainer, what: String, value: String, icon: String = "") -> void:

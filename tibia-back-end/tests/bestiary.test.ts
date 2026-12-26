@@ -38,7 +38,7 @@ describe("bestiary", () => {
 
     const paid = await claim();
     expect(paid.statusCode).toBe(200);
-    expect(paid.json().gained).toEqual({ gold: before.monsters[0].gold[0] + before.monsters[0].gold[1], gems: 4 });
+    expect(paid.json().gained).toEqual({ gold: before.monsters[0].gold[0] + before.monsters[0].gold[1] });
     expect(paid.json().monster.claimed).toBe(2);
     expect((await claim()).json().error).toBe("BESTIARY_NOTHING");
     expect((await app.inject({ method: "POST", url: `/players/${id}/bestiary/nobody/claim`, headers })).statusCode).toBe(404);

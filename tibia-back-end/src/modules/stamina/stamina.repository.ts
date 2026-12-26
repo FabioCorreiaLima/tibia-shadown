@@ -6,8 +6,11 @@ export interface StoredStamina {
   potionDay: string | null;
 }
 
-/** Stamina of each character (home_player.stamina_amount, stamina_updated_at and stamina_potion_day). */
+/** Stamina of each character (home_player) and the day of its last potion (home_playerpotionusage). */
 export interface StaminaRepository {
   find(playerId: number): Promise<StoredStamina | null>;
+  /** Keeps the points; the potion's day only changes in drankPotion(). */
   save(playerId: number, stamina: StoredStamina): Promise<void>;
+  /** Counts a potion (item key) drunk on this game day. The character's row is locked. */
+  drankPotion(playerId: number, item: string, day: string): Promise<void>;
 }

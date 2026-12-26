@@ -10,17 +10,15 @@ export interface BestiaryMonster {
 export interface MonsterKills {
   key: string;
   kills: number;
-  /** Steps whose prize was already taken. */
+  /** Steps whose prize was already paid, from the gold's history. */
   claimed: number;
 }
 
-/** The kills of each character by kind of monster (home_monster_kills). */
+/** The kills of each character by kind of monster (home_monsterkillcount). */
 export interface BestiaryRepository {
   /** Every common monster that lives in an open stage, the first stages first. */
   monsters(): Promise<BestiaryMonster[]>;
   kills(playerId: number): Promise<MonsterKills[]>;
   /** Adds to the kinds beaten and says how many of each there are now. */
-  add(playerId: number, kills: ReadonlyMap<string, number>): Promise<MonsterKills[]>;
-  /** Marks the prizes up to `claimed` as taken; false when they already were. */
-  claim(playerId: number, key: string, claimed: number): Promise<boolean>;
+  add(playerId: number, kills: ReadonlyMap<string, number>): Promise<{ key: string; kills: number }[]>;
 }

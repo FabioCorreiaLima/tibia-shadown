@@ -7,7 +7,6 @@ interface BestiaryStep {
   damagePercent: number;
   /** Gold in the first stages; the later ones pay more, as they do for experience. */
   gold: number;
-  gems: number;
 }
 
 /**
@@ -16,9 +15,9 @@ interface BestiaryStep {
  */
 export const BESTIARY_RULES = {
   steps: [
-    { kills: 100, damagePercent: 1, gold: 50, gems: 1 },
-    { kills: 500, damagePercent: 3, gold: 150, gems: 3 },
-    { kills: 2_000, damagePercent: 5, gold: 400, gems: 6 },
+    { kills: 100, damagePercent: 1, gold: 50 },
+    { kills: 500, damagePercent: 3, gold: 150 },
+    { kills: 2_000, damagePercent: 5, gold: 400 },
   ] as readonly BestiaryStep[],
 } as const;
 

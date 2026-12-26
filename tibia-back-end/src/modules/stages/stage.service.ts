@@ -154,7 +154,7 @@ export class StageService {
       const run = await this.stages.takeRun(runId);
       if (!run || run.playerId !== playerId || run.stageId !== stageId || this.expired(run)) throw runNotOpen();
       const settled = settleRun(this.now() - run.startedAt.getTime(), claimedCleared, claimedKills);
-      return { player, danger: run.danger, ...(await this.payRun(run, stage, settled, experienceMultiplier, bonus.clearGems, fortune)) };
+      return { player, danger: run.danger, ...(await this.payRun(run, stage, settled, experienceMultiplier, bonus.goldMultiplier, fortune)) };
     });
     this.onlineRuns.delete(playerId);
     if (done.result.cleared || done.plan.drops.some((d) => d.kill <= done.result.kills)) this.plans.spend(playerId, stageId, done.danger);
@@ -162,32 +162,30 @@ export class StageService {
     // The run is saved and paid; a failure here only costs that extra.
     // Both go by the level the character entered with.
     // The plan stays here: what didn't fall may still wait for the next hunt.
-    const { player, plan: _plan, result, gems, ...rest } = done;
+    const { player, plan: _plan, result, gold, ...rest } = done;
     const boss = await this.quietly("daily boss", async () => this.deps.dailyBoss.recordRun(player, stageId, result.cleared));
     await this.quietly("daily tasks", () => this.deps.dailyTasks.recordRun(player, result));
     const bestiary = await this.quietly("bestiary", () => this.deps.bestiary.recordRun(playerId, stageId, monsters, result.kills));
     return {
-      ...rest, result, events: bonus.events, bestiary: bestiary ?? [], dailyBossGems: boss?.gained ?? 0,
-      gems: { gained: gems.gained + (boss?.gained ?? 0), balance: boss?.balance ?? gems.balance },
+      ...rest, result, events: bonus.events, bestiary: bestiary ?? [], dailyBossGold: boss?.gained ?? 0,
+      gold: { gained: gold.gained + (boss?.gained ?? 0), balance: boss?.balance ?? gold.balance },
     };
   }
 
   /** Records a run that ended and pays for it, inside the transaction that took it. */
   private async payRun({ id: runId, playerId, stageId, danger }: OpenStageRun, stage: Stage, settled: StageRunResult,
-      experienceMultiplier: number, eventGems: number, fortune: number) {
+      experienceMultiplier: number, goldMultiplier: number, fortune: number) {
     const plan = this.plans.get(playerId, stageId, danger) ?? (await this.deps.loot.rollLoot(stage, danger));
     // Experience is worked out here, from the kills the server already capped.
     const baseExperience = runExperience(settled.kills, stage.levelRequired, danger, DANGER_RULES.experiencePerLevel);
     const result = { ...settled, experienceGained: Math.round(baseExperience * experienceMultiplier) };
     const progress = await this.stages.recordRun(playerId, stageId, result, danger);
-    const firstClear = result.cleared && progress.clears === 1;
-    const gems = await this.deps.gems.rewardRun(playerId, stageId, runId, result.cleared, firstClear, danger * DANGER_RULES.gemsPerLevel + eventGems);
     const experience = await this.players.grantExperience(playerId, result.experienceGained);
-    const gold = await this.deps.gold.rewardRun(playerId, runId, result.kills, danger);
+    const gold = await this.deps.gold.rewardRun(playerId, runId, result.kills, danger, goldMultiplier);
     const earned = await this.deps.items.grantLoot(playerId, plan, { kills: result.kills, cleared: result.cleared, fortune });
     // Win or lose, the hunt spends one use of what the character wore.
     const gear = await this.deps.wear.spendUse(playerId, earned.items.equipment);
-    return { plan, result, progress, gems, experience, gold, ...earned, gear };
+    return { plan, result, progress, experience, gold, ...earned, gear };
   }
 
   /** Runs an extra that must never undo what was already saved; its failure goes to the log. */

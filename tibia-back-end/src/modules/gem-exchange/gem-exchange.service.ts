@@ -65,6 +65,7 @@ export class GemExchangeService {
       const gold = await this.gold.spend(playerId, offer.gold, "exchange_buy", ref, "This offer");
       await this.gold.grant(offer.sellerId, offer.gold - marketFee(offer.gold), "exchange_sale", ref);
       const { balance: gems } = await this.gems.reward(playerId, offer.gems, "exchange_buy", ref);
+      await this.offers.logSale(offer, playerId);
       return { bought: offer.gems, spent: offer.gold, gold, gems };
     });
   }

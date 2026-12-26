@@ -1,6 +1,6 @@
 class_name HuntGains
 extends VBoxContainer
-## What the server paid for a hunt: experience, gold, gems and items as one
+## What the server paid for a hunt: experience, gold and items as one
 ## grid of pictures with the amount on each. Touching an item explains it.
 
 const PixelUI = preload("res://ui/scripts/pixel_ui.gd")
@@ -30,7 +30,6 @@ func show_result(result: Dictionary) -> void:
 	add_child(grid)
 	_add_counter(grid, "experience", int(result.get("experienceGained", 0)), "Experiência")
 	_add_counter(grid, "gold", int(result.get("goldGained", 0)), "Ouro")
-	_add_counter(grid, "gem", int(result.get("gemsGained", 0)), "Gemas")
 	var loot: Variant = result.get("loot")
 	var items := _known(loot if loot is Array else [])
 	for entry in items:

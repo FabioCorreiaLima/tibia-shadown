@@ -76,7 +76,7 @@ func _on_left_stage(message: Dictionary) -> void:
 	_net.room.move_to(message)
 
 
-## The server's word on a finished stage: gems, gold, level and items.
+## The server's word on a finished stage: gold, level and items.
 func _on_recorded(message: Dictionary) -> void:
 	ApiClient.take_balance(message)
 	if message.has("level"):

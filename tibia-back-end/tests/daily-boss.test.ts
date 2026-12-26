@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildTestApp } from "./helpers.js";
-import { GEM_RULES } from "../src/modules/gems/gem.service.js";
 import { DAILY_BOSS_RULES } from "../src/modules/daily-boss/daily-boss.service.js";
 
 let app: FastifyInstance;
@@ -22,7 +21,7 @@ describe("daily boss", () => {
 
     const today = (await app.inject({ method: "GET", url: `/players/${playerId}/daily-boss`, headers: auth(token) })).json();
     // At level 1 only the dark forest is open, so it is the boss of the day.
-    expect(today).toMatchObject({ day: "2026-12-18", bonusGems: DAILY_BOSS_RULES.bonusGems, claimed: false,
+    expect(today).toMatchObject({ day: "2026-12-18", bonusGold: DAILY_BOSS_RULES.bonusGold, claimed: false,
       stage: { id: "dark_forest", title: "Floresta Sombria", levelRequired: 1 } });
 
     const clear = async () => {
@@ -32,14 +31,14 @@ describe("daily boss", () => {
         payload: { runId: run.json().runId, cleared: true, kills: 0 } })).json();
     };
     const first = await clear();
-    expect(first.dailyBossGems).toBe(DAILY_BOSS_RULES.bonusGems);
-    expect(first.gems.gained).toBe(GEM_RULES.stageClear + GEM_RULES.firstClear + DAILY_BOSS_RULES.bonusGems);
+    expect(first.dailyBossGold).toBe(DAILY_BOSS_RULES.bonusGold);
+    expect(first.gold.gained).toBe(DAILY_BOSS_RULES.bonusGold);
     const second = await clear();
-    expect(second.dailyBossGems).toBe(0);
+    expect(second.dailyBossGold).toBe(0);
     expect((await app.inject({ method: "GET", url: `/players/${playerId}/daily-boss`, headers: auth(token) })).json().claimed).toBe(true);
 
     // The next day pays again.
     now += 24 * 3_600_000;
-    expect((await clear()).dailyBossGems).toBe(DAILY_BOSS_RULES.bonusGems);
+    expect((await clear()).dailyBossGold).toBe(DAILY_BOSS_RULES.bonusGold);
   });
 });

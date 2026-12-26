@@ -37,7 +37,7 @@ Ataques e magias saem sozinhos quando há um inimigo por perto.
 - O botão "1x / 2x" acelera a caçada. Monstro deixado vivo ganha borda colorida e fica mais forte.
 - Vença a mesma fase 8 vezes para abrir o perigo dela.
 - Você tem 2 corações. Ao cair, perde um e volta na hora com a vida cheia. Sem corações, levante mais uma vez com 15 gemas.
-- No fim, o servidor paga experiência, ouro, gemas e os itens que caíram.
+- No fim, o servidor paga experiência, ouro e os itens que caíram.
 - Terminar uma fase gasta 1 uso de cada equipamento que está vestido.
 
 Antes de entrar, "Informações" mostra a fraqueza de cada monstro e o que ele solta.
@@ -74,7 +74,7 @@ Sair antes de 10 minutos não dá nada. A caça rende mais nas fases de nível m
 O dia vira à meia-noite de Brasília.
 
 - 100 de ouro e 3 tarefas pagas em gemas, com a **Mestra Iara**.
-- 10 gemas a mais para vencer a fase do chefe do dia.
+- 100 de ouro ou mais para vencer a fase do chefe do dia.
 - Prêmios do [bestiário](SISTEMAS.md#bestiário), com o **Caçador Davi**, por 100, 500 e 2.000 abates de cada monstro.
 - Um tipo de monstro deixa experiência em dobro.
 - Eventos com hora marcada: veja em [Sistemas](SISTEMAS.md#eventos).

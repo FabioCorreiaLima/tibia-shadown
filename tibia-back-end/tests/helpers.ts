@@ -67,7 +67,8 @@ export async function buildTestApp(options: { authRateLimit?: number; accountsPe
   const gemRepo = new InMemoryGemRepository(accountOf);
   const vipRepo = new InMemoryVipRepository(accountOf);
   const gemOfferRepo = new InMemoryGemOfferRepository((id) => playerRepo.players.find((p) => p.id === id)?.name ?? `#${id}`);
-  const bestiaryRepo = new InMemoryBestiaryRepository([{ key: "skeleton", name: "Esqueleto", level: 1 }]);
+  const bestiaryRepo = new InMemoryBestiaryRepository([{ key: "skeleton", name: "Esqueleto", level: 1 }],
+    (id, key) => goldRepo.count(id, "bestiary", `${key}:`));
   const dailyTaskRepo = new InMemoryDailyTaskRepository();
   const staminaRepo = new InMemoryStaminaRepository();
   const trainingRepo = new InMemoryIdleTrainingRepository();

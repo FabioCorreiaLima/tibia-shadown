@@ -1,7 +1,6 @@
 import type { UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError, NotFoundError } from "../../shared/errors.js";
 import { TtlCache } from "../../shared/ttl-cache.js";
-import type { GemService } from "../gems/gem.service.js";
 import type { GoldService } from "../gold/gold.service.js";
 import type { LootTableRepository } from "../inventory/loot-table.repository.js";
 import type { PlayerService } from "../players/player.service.js";
@@ -23,8 +22,7 @@ export class BestiaryService {
     private readonly residents: LootTableRepository,
     private readonly players: PlayerService,
     private readonly gold: GoldService,
-    private readonly gems: GemService,
-    /** Marking a prize as taken and paying it are one transaction. */
+    /** The steps of a monster are paid together or not at all. */
     private readonly uow: UnitOfWork,
     now: () => number = Date.now,
   ) {
@@ -40,7 +38,7 @@ export class BestiaryService {
   async statusOf(playerId: number) {
     const kills = new Map((await this.bestiary.kills(playerId)).map((k) => [k.key, k]));
     return {
-      steps: BESTIARY_RULES.steps.map(({ kills: needed, damagePercent, gems }) => ({ kills: needed, damagePercent, gems })),
+      steps: BESTIARY_RULES.steps.map(({ kills: needed, damagePercent }) => ({ kills: needed, damagePercent })),
       monsters: (await this.list()).map((m) => viewOf(m, kills.get(m.key))),
     };
   }
@@ -68,21 +66,18 @@ export class BestiaryService {
       if (!monster) throw new NotFoundError("Monster");
       const row = (await this.bestiary.kills(playerId)).find((k) => k.key === key);
       const reached = stepsReached(row?.kills ?? 0);
-      if (!row || row.claimed >= reached || !(await this.bestiary.claim(playerId, key, reached))) {
+      if (!row || row.claimed >= reached) {
         throw new AppError("There is no prize for this monster now", 409, "BESTIARY_NOTHING");
       }
-      const paid = { gold: 0, gems: 0 };
-      const balance = { gold: 0, gems: 0 };
+      let gained = 0;
+      let balance = 0;
       for (let step = row.claimed; step < reached; step++) {
         const rule = BESTIARY_RULES.steps[step]!;
-        const ref = `${key}:${rule.kills}`;
         const gold = stepGold(rule, monster.level);
-        balance.gold = await this.gold.grant(playerId, gold, "bestiary", ref);
-        balance.gems = (await this.gems.reward(playerId, rule.gems, "bestiary", ref)).balance;
-        paid.gold += gold;
-        paid.gems += rule.gems;
+        balance = await this.gold.grant(playerId, gold, "bestiary", `${key}:${rule.kills}`);
+        gained += gold;
       }
-      return { monster: viewOf(monster, { ...row, claimed: reached }), gained: paid, ...balance };
+      return { monster: viewOf(monster, { ...row, claimed: reached }), gained: { gold: gained }, gold: balance };
     });
   }
 

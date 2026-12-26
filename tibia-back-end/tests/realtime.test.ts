@@ -276,7 +276,7 @@ describe("online world", () => {
     now += 300_000;
     await a.sock.send({ t: "stage_result", cleared: true, kills: 400 });
     expect(await a.sock.next("stage_recorded")).toMatchObject({ cleared: true, timeSeconds: 300, kills: 400, score: 4000,
-      gemsGained: 25, gems: 55 });
+      goldGained: 200 });
 
     const progress = await app.inject({
       method: "GET", url: `/players/${a.playerId}/stages`, headers: { authorization: `Bearer ${a.token}` },
