@@ -340,6 +340,23 @@ faziam nada no jogo, ficam com `status = false`, e quem as tinha na bolsa ou no 
 As poções de vida saem dos monstros (`drop_chance = 0` em `home_monsterloot`; nenhuma linha é apagada) e só a
 alquimista vende poções. Desfazer: `migrations/undo/058_undo.sql` (o que virou poção de vida na bolsa continua assim).
 
+**Migração 059** (pontos de treino): coluna anulável `training_points` em `home_player`, os pontos ainda não gastos. O que
+eles sobem já existia: `skill_attack` e `skill_defense` (10 para todos). Desfazer: `migrations/undo/059_undo.sql`.
+
+**Migração 060** (missões com história): usa `home_quest`, `home_quest_rewards` e `home_npc`, que o site já tinha. Colunas anuláveis
+em `home_quest` (`game_key`, `game_order`, `kind`, `target_key`, `target_amount`, `gold_reward`, `training_reward`) e em
+`home_quest_rewards` (`quantity`); 26 capítulos, os itens deles e a moradora `Mestra Iara`, sem `game_key` porque só mercador tem.
+O capítulo pago fica em `home_gold_ledger` com `reason = 'quest'`. Desfazer: `migrations/undo/060_undo.sql`.
+
+**Migração 061** (recados de amigos): coluna anulável `unread` em `home_chatlog` e um índice só das não lidas. As amizades usam
+`home_friendrelation` como estava. Desfazer: `migrations/undo/061_undo.sql`.
+
+**Migração 062** (novidades): uma linha em `home_updatelog` com `update_type = 'game'`. Uma versão nova pede outra linha assim: a
+primeira linha do texto é o título e as outras são o que mudou. Desfazer: `migrations/undo/062_undo.sql`.
+
+O filtro de itens não precisou de migração: usa `home_ignoredloot` como o site deixou, e o ouro da venda entra em
+`home_gold_ledger` com `reason = 'loot_sale'`.
+
 ## Como ler
 
 - `coluna tipo`; `!` no fim do tipo = NOT NULL (obrigatória).
@@ -430,10 +447,11 @@ estava vazio para todos. `dust` é o pó de itens desmanchados, gasto na forja (
 cujo rendimento já foi pago (migração 037). `stamina_amount` e `stamina_updated_at` são a stamina
 do jogo: os pontos na última vez que mudaram e quando; o resto se conta pelo relógio
 (`STAMINA_RULES`). O 2520 que o site grava vale como cheia. `stamina`, `staminamax` e
-`stamina_last_change` são só do site. API: stamina, players, market, stages, gold, bank, outfits, forge.
+`stamina_last_change` são só do site. `skill_attack` e `skill_defense` sobem com os pontos de treino, e
+`training_points` são os que ainda não foram gastos (migração 059). API: skills, stamina, players, market, stages, gold, bank, outfits, forge.
 - PK(id); UNIQUE(name); account_id -> home_account; vocation_id -> home_vocation; server_id -> home_server; town_id -> home_city; current_location_id -> home_location; destination_id -> home_location; potion_to_heal_id -> home_item; potion_to_mana_id -> home_item
 ```
-id bigint!, name varchar(255)!, level int!, health int!, healthmax int!, experience bigint!, lookprimary int!, looksecondary int!, lookhead int!, lookdetail int!, maglevel int!, mana int!, manamax int!, percentage_heal float8!, percentage_mana float8!, pos int!, conditions bytea!, sex int!, lastlogin bigint!, firstlogin bool!, lastip int!, skull smallint!, skulltime bigint!, lastlogout bigint!, onlinetime int!, balance bigint!, stamina_amount int!, stamina_updated_at timestamptz!, skill_attack int!, skill_defense int!, skill_fishing int!, xpboost_stamina int, xpboost_value int, task_points bigint!, boss_points int!, in_combat bool!, is_online bool!, travel_end_time timestamptz, movement_speed_to_travel int!, energy_to_travel int!, inventory_minimized bool!, travel_minimized bool!, monsters_minimized bool!, combatpvelog_minimized bool!, playerinfo_minimized bool!, equipment_minimized bool!, npc_minimized bool!, profile_minimized bool!, spells_minimized bool!, players_minimized bool!, account_id bigint!, current_location_id bigint, destination_id bigint, potion_to_heal_id bigint, potion_to_mana_id bigint, town_id bigint, server_id bigint, vocation_id bigint, lookaddon1 bool!, lookaddon2 bool!, outfit_name varchar(255)!, mount_name varchar(255)!, chat_minimized bool!, atualizacoes_minimized bool!, combatpvplog_minimized bool!, toppvp_minimized bool!, last_death_at timestamptz, map_minimized bool!, tutorial_001 bool!, tutorial_002 bool!, tutorial_003 bool!, tutorial_004 bool!, energy_to_travel_reduction int!, movement_speed_to_travel_reduction int!, monstersdead_minimized bool!, auto_organize bool!, hide_empty_slots bool!, globalcombatpvelog_minimized bool!, pvp_mode bool!, allow_game_sound bool!, topbestiary_minimized bool!, friends_minimized bool!, monsterskilled_minimized bool!, stamina int!, stamina_last_change int!, staminamax int!, travel_start_time timestamptz, npc_company timestamptz, dust bigint, bank_gold bigint, bank_interest_day date
+id bigint!, name varchar(255)!, level int!, health int!, healthmax int!, experience bigint!, lookprimary int!, looksecondary int!, lookhead int!, lookdetail int!, maglevel int!, mana int!, manamax int!, percentage_heal float8!, percentage_mana float8!, pos int!, conditions bytea!, sex int!, lastlogin bigint!, firstlogin bool!, lastip int!, skull smallint!, skulltime bigint!, lastlogout bigint!, onlinetime int!, balance bigint!, stamina_amount int!, stamina_updated_at timestamptz!, skill_attack int!, skill_defense int!, skill_fishing int!, xpboost_stamina int, xpboost_value int, task_points bigint!, boss_points int!, in_combat bool!, is_online bool!, travel_end_time timestamptz, movement_speed_to_travel int!, energy_to_travel int!, inventory_minimized bool!, travel_minimized bool!, monsters_minimized bool!, combatpvelog_minimized bool!, playerinfo_minimized bool!, equipment_minimized bool!, npc_minimized bool!, profile_minimized bool!, spells_minimized bool!, players_minimized bool!, account_id bigint!, current_location_id bigint, destination_id bigint, potion_to_heal_id bigint, potion_to_mana_id bigint, town_id bigint, server_id bigint, vocation_id bigint, lookaddon1 bool!, lookaddon2 bool!, outfit_name varchar(255)!, mount_name varchar(255)!, chat_minimized bool!, atualizacoes_minimized bool!, combatpvplog_minimized bool!, toppvp_minimized bool!, last_death_at timestamptz, map_minimized bool!, tutorial_001 bool!, tutorial_002 bool!, tutorial_003 bool!, tutorial_004 bool!, energy_to_travel_reduction int!, movement_speed_to_travel_reduction int!, monstersdead_minimized bool!, auto_organize bool!, hide_empty_slots bool!, globalcombatpvelog_minimized bool!, pvp_mode bool!, allow_game_sound bool!, topbestiary_minimized bool!, friends_minimized bool!, monsterskilled_minimized bool!, stamina int!, stamina_last_change int!, staminamax int!, travel_start_time timestamptz, npc_company timestamptz, dust bigint, bank_gold bigint, bank_interest_day date, training_points int
 ```
 
 ### home_vocation
@@ -499,7 +517,7 @@ id bigint!, status bool!, player_id bigint!, spell_id bigint!
 ```
 
 ### home_npc
-Moradores (os 4 mercadores do jogo têm `game_key`). API: content.
+Moradores (os 4 mercadores do jogo têm `game_key`; a Mestra Iara, das missões, não). API: content, quests.
 - PK(id); location_id -> home_location
 ```
 id bigint!, name varchar(100)!, npc_type varchar(50)!, location_id bigint, status bool!, game_key varchar(64)
@@ -565,17 +583,19 @@ id bigint!, quantity int!, location_id bigint!, monster_id bigint!
 ```
 
 ### home_quest
-Missões dadas por um morador. Sem API.
+Missões dadas por um morador. As do jogo têm `game_key` e seguem `game_order`: uma de cada vez. `kind` diz o que pedem: `kills`
+(derrotar `target_amount` do monstro `target_key`), `clear` (vencer a fase `target_key` tantas vezes) ou `danger` (vencê-la nesse
+nível de perigo). API: quests.
 - PK(id); npc_id -> home_npc
 ```
-id bigint!, name varchar(100)!, description text!, required_level int!, experience_reward bigint!, npc_id bigint!
+id bigint!, name varchar(100)!, description text!, required_level int!, experience_reward bigint!, npc_id bigint!, game_key varchar(64), game_order int, kind varchar(16), target_key varchar(64), target_amount int, gold_reward int, training_reward int
 ```
 
 ### home_quest_rewards
-Itens de recompensa de cada missão. Sem API.
+Itens de recompensa de cada missão, com a quantidade (vazio = 1). API: quests.
 - PK(id); UNIQUE(item_id, quest_id); item_id -> home_item; quest_id -> home_quest
 ```
-id int!, quest_id bigint!, item_id bigint!
+id int!, quest_id bigint!, item_id bigint!, quantity int
 ```
 
 ### home_forgerecipe
@@ -665,7 +685,7 @@ id bigint!, quantity int!, created_at timestamptz!, item_id bigint, player_id bi
 ```
 
 ### home_ignoredloot
-Itens que o personagem não quer pegar. Sem API.
+Itens que o personagem não quer carregar: saem da caçada já vendidos, pelo preço do mercador. API: loot-filter.
 - PK(id); UNIQUE(item_id, player_id); item_id -> home_item; player_id -> home_player
 ```
 id bigint!, item_id bigint!, player_id bigint!
@@ -923,17 +943,18 @@ id bigint!, travel_time interval!, travel_end_time timestamptz!, travel_effect t
 ## Social (`home_*`, sem API)
 
 ### home_friendrelation
-Pedidos e amizades entre personagens.
+Pedidos (`pending`) e amizades (`accepted`) entre personagens. API: friends.
 - PK(id); UNIQUE(from_player_id, to_player_id); from_player_id -> home_player; to_player_id -> home_player
 ```
 id bigint!, status varchar(10)!, created_at timestamptz!, from_player_id bigint!, to_player_id bigint!
 ```
 
 ### home_chatlog
-Mensagens do chat.
+Recados entre amigos. `unread` (migração 061) é verdadeiro até quem recebeu ler; vazio nas mensagens antigas do site. O chat da
+cidade não é guardado. API: friends.
 - PK(id); receiver_id -> home_player; sender_id -> home_player
 ```
-id bigint!, timestamp timestamptz!, message text!, is_system bool!, receiver_id bigint, sender_id bigint
+id bigint!, timestamp timestamptz!, message text!, is_system bool!, receiver_id bigint, sender_id bigint, unread bool
 ```
 
 ### home_group / home_groupmembership / home_groupwaitinglist
@@ -987,7 +1008,7 @@ id bigint!, ban_date timestamptz!, ban_duration interval!, ban_reason text!, use
 ```
 
 ### home_updatelog
-Notas de atualização mostradas no site.
+Notas de atualização. As do jogo têm `update_type = 'game'` e `status = 'published'`. API: updates.
 - PK(id)
 ```
 id bigint!, date timestamptz!, update_type varchar(50)!, description text!, status varchar(50)!

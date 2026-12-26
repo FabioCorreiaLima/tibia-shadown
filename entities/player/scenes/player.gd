@@ -51,6 +51,7 @@ func _set_strength() -> void:
 	health_component.max_health = vocation_data.health_at(PlayerInventory.player_level())
 	_apply_equipment_bonuses()
 	_apply_stage_bonuses()
+	base_damage_multiplier *= 1.0 + ApiClient.skills.percent(SkillsApi.ATTACK) / 100.0
 	if ApiClient.is_gm():
 		health_component.invulnerable = true
 		base_damage_multiplier *= GM_DAMAGE
@@ -84,6 +85,11 @@ func check_deal_damage() -> void:
 func take_monster_hit(damage: float, element: int, attacker: String) -> void:
 	var softened := DamageCalculator.soften(DamageCalculator.resist(damage, stats.resistance_to(element)), stats.defense)
 	damage_taken.emit(attacker, element, apply_damage(softened, element))
+
+
+## The trained defense takes its share of every blow, whoever gave it.
+func apply_damage(amount: float, element: int = -1) -> float:
+	return super(amount * (1.0 - ApiClient.skills.percent(SkillsApi.DEFENSE) / 100.0), element)
 
 
 func on_body_entered(body: Node2D) -> void:

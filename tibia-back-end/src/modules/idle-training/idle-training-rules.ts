@@ -5,14 +5,14 @@ import { EXPERIENCE_RULES, stageShare } from "../stages/run-experience.js";
 /**
  * Offline time: the character leaves the town to train at the camp or to hunt
  * in a stage and earns by the hour, with the game open or closed. Training pays
- * experience only; hunting also pays gold and what the monsters drop, more in
- * the harder stages. Both are much slower than playing, stop counting after a
+ * training points only; hunting pays experience, gold and what the monsters
+ * drop, more in the harder stages. Both are much slower than playing, stop counting after a
  * while and keep the character away from everything else until they end.
  */
 const IDLE_TRAINING_RULES = {
   /** Ending sooner than this gives nothing. */
   minMinutes: 10,
-  training: { experiencePerHour: 6, maxHours: 12 },
+  training: { trainingPerHour: 5, maxHours: 12 },
   hunt: {
     maxHours: 8,
     killsPerHour: 20,
@@ -25,6 +25,7 @@ const IDLE_TRAINING_RULES = {
 
 /** What an hour pays and how long it counts. The game counts on with these numbers. */
 interface OfflinePace {
+  trainingPerHour: number;
   experiencePerHour: number;
   goldPerHour: number;
   killsPerHour: number;
@@ -35,9 +36,10 @@ interface OfflinePace {
 /** The pace of a hunt in a stage of this level or, with null, of the training. */
 export function paceOf(stageLevel: number | null): OfflinePace {
   const { training, hunt, minMinutes } = IDLE_TRAINING_RULES;
-  if (stageLevel === null) return { ...training, goldPerHour: 0, killsPerHour: 0, minMinutes };
+  if (stageLevel === null) return { ...training, experiencePerHour: 0, goldPerHour: 0, killsPerHour: 0, minMinutes };
   const share = stageShare(stageLevel);
   return {
+    trainingPerHour: 0,
     experiencePerHour: hunt.killsPerHour * hunt.experiencePerKill * share,
     goldPerHour: hunt.killsPerHour * hunt.goldPerKill * share,
     killsPerHour: hunt.killsPerHour,
@@ -51,6 +53,7 @@ export function gainsOf(elapsedMs: number, pace: OfflinePace) {
   const seconds = Math.min(Math.max(0, Math.floor(elapsedMs / 1000)), pace.maxHours * 3600);
   const hours = seconds < pace.minMinutes * 60 ? 0 : seconds / 3600;
   return {
+    training: Math.floor(hours * pace.trainingPerHour),
     experience: Math.floor(hours * pace.experiencePerHour),
     gold: Math.floor(hours * pace.goldPerHour),
     kills: Math.floor(hours * pace.killsPerHour),

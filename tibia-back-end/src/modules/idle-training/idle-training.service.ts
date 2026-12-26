@@ -2,9 +2,10 @@ import type { UnitOfWork } from "../../database/unit-of-work.js";
 import { AppError } from "../../shared/errors.js";
 import type { GoldService } from "../gold/gold.service.js";
 import type { LootService } from "../inventory/loot.service.js";
-import type { PlayerItemsService } from "../inventory/player-items.service.js";
+import type { LootFilterService } from "../loot-filter/loot-filter.service.js";
 import type { PlayerService } from "../players/player.service.js";
 import { assertUnlocked } from "../players/unlock-rules.js";
+import type { SkillService } from "../skills/skill.service.js";
 import type { StageAccess } from "../stages/stage-access.js";
 import type { Stage, StageRepository } from "../stages/stage.repository.js";
 import type { StageCatalog } from "../stages/stage-catalog.js";
@@ -21,7 +22,8 @@ interface IdleTrainingDeps {
   catalog: Pick<StageCatalog, "find">;
   stamina: StaminaService;
   gold: GoldService;
-  items: PlayerItemsService;
+  lootFilter: Pick<LootFilterService, "deliver">;
+  skills: Pick<SkillService, "reward">;
   loot: LootService;
   wear: WearService;
   /** Ending the session and paying for it are one transaction. */
@@ -77,7 +79,7 @@ export class IdleTrainingService {
 
   /** Ends the session and gives what it earned. */
   async claim(accountId: number, playerId: number) {
-    const { players, sessions, uow } = this.deps;
+    const { players, sessions, skills, uow } = this.deps;
     await players.getOwned(accountId, playerId);
     const paid = await uow.run(async () => {
       await players.lock(playerId);
@@ -91,6 +93,7 @@ export class IdleTrainingService {
         elapsedSeconds: Math.max(0, Math.floor(elapsedMs / 1000)),
         kills: gains.kills,
         experience: await players.grantExperience(playerId, gains.experience),
+        training: await skills.reward(playerId, gains.training),
         ...(stage && gains.kills > 0 && (await this.payHunt(playerId, stage, session.startedAt, gains))),
       };
     });
@@ -101,9 +104,10 @@ export class IdleTrainingService {
   /** The gold and the drops of a hunt. No boss, no bonus of the day and no place in the ranking. */
   private async payHunt(playerId: number, stage: Stage, startedAt: Date, { gold, kills }: { gold: number; kills: number }) {
     const plan = await this.deps.loot.rollLoot(stage, 0, bestRarityAt(stage.levelRequired));
-    const balance = await this.deps.gold.grant(playerId, gold, "stage_run", `offline:${startedAt.getTime()}`);
-    const earned = await this.deps.items.grantLoot(playerId, plan, { kills, cleared: false });
-    return { gold: { gained: gold, balance }, ...earned, gear: await this.deps.wear.spendUse(playerId, earned.items.equipment) };
+    const ref = `offline:${startedAt.getTime()}`;
+    const paid = await this.deps.gold.grant(playerId, gold, "stage_run", ref);
+    const { balance, ...earned } = await this.deps.lootFilter.deliver(playerId, plan, { kills, cleared: false }, ref);
+    return { gold: { gained: gold, balance: balance ?? paid }, ...earned, gear: await this.deps.wear.spendUse(playerId, earned.items.equipment) };
   }
 
   /** The stage of the hunt; null while training. */
@@ -115,7 +119,7 @@ export class IdleTrainingService {
   private async describe(session: OfflineSession | null) {
     const elapsedMs = session ? this.now() - session.startedAt.getTime() : 0;
     const pace = paceOf((await this.stageOf(session))?.levelRequired ?? null);
-    const { experience, gold } = gainsOf(elapsedMs, pace);
+    const { experience, gold, training } = gainsOf(elapsedMs, pace);
     return {
       rules: pace,
       training: session !== null,
@@ -124,6 +128,7 @@ export class IdleTrainingService {
       elapsedSeconds: Math.max(0, Math.floor(elapsedMs / 1000)),
       experienceReady: experience,
       goldReady: gold,
+      trainingReady: training,
     };
   }
 }

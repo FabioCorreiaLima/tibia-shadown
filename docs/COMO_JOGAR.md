@@ -37,7 +37,7 @@ Ataques e magias saem sozinhos quando há um inimigo por perto.
 - O botão "1x / 2x" acelera a caçada. Monstro deixado vivo ganha borda colorida e fica mais forte.
 - Vença a mesma fase 8 vezes para abrir o perigo dela.
 - Você tem 2 corações. Ao cair, perde um e volta na hora com a vida cheia. Sem corações, levante mais uma vez com 15 gemas.
-- No fim, o servidor paga experiência, ouro e os itens que caíram.
+- No fim, o servidor paga experiência, ouro, [pontos de treino](SISTEMAS.md#pontos-de-treino) e os itens que caíram.
 - Terminar uma fase gasta 1 uso de cada equipamento que está vestido.
 
 Antes de entrar, "Informações" mostra a fraqueza de cada monstro e o que ele solta.
@@ -65,9 +65,15 @@ O personagem continua com o jogo fechado, some da cidade e faz uma coisa de cada
 | Onde começa | Campo de treino | Guarda Rui, "Caçar offline" |
 | Abre no nível | 1 | 30 |
 | Tempo máximo | 12 horas | 8 horas |
-| Ganhos | 6 de experiência por hora | Experiência, ouro e itens da fase escolhida |
+| Ganhos | 5 pontos de treino por hora | Experiência, ouro e itens da fase escolhida |
 
 Sair antes de 10 minutos não dá nada. A caça rende mais nas fases de nível maior e gasta 1 uso do equipamento. Ela não conta para ranking, chefe do dia nem tarefas.
+
+## Ficar mais forte
+
+- Gaste os pontos de treino em Menu > Treino: ataque ou defesa.
+- Siga as [missões](SISTEMAS.md#missões) da **Mestra Iara**: cada capítulo diz onde ir e paga um prêmio.
+- Mochila enchendo? Escolha em Menu > Itens e filtro o que vira ouro no fim da caçada.
 
 ## Todo dia
 

@@ -90,10 +90,15 @@ export type ServerMessage =
   | { t: "stage_recorded"; stageId: string; cleared: boolean; timeSeconds: number; score: number; kills: number;
       goldGained: number; gold: number | null;
       experienceGained: number; level: number; experience: number; levelsGained: number; dailyBossGold: number; events: string[];
+      /** Training points gained and how many there are now. */
+      training: { gained: number; points: number };
       /** What the hunt earned, how many drops didn't fit, and the bag after it, all from the server. */
       loot: unknown[]; lootLost: number; items: unknown; gear: unknown;
+      /** What the item filter sold instead of carrying. */
+      sold: { items: number; gold: number };
       /** Steps of the bestiary this hunt reached. */
       bestiary: unknown[] }
+  | { t: "friend_news" }
   | { t: "revived"; gems: number; spent: number }
   | { t: "raid_state"; active: boolean; endsAt: number | null; invaders: { id: number; x: number; y: number; hp: number; max: number }[]; portal: { boss: string; x: number; y: number } | null }
   | { t: "raid_start"; endsAt: number | null; count: number }

@@ -14,6 +14,8 @@ var duel_invites: DuelInvites
 var duels: DuelsWindow
 var enchantments: EnchantmentsWindow
 var forge: ForgeWindow
+var friend_chat: FriendChatWindow
+var friends: FriendsWindow
 var gem_exchange: GemExchangeWindow
 var guild: GuildWindow
 var items: ItemCatalogWindow
@@ -21,10 +23,13 @@ var market: MarketWindow
 var menu: MenuWindow
 var outfits: OutfitsWindow
 var portal: PortalWindow
+var quests: QuestsWindow
 var ranking: RankingWindow
 var repair: RepairWindow
 var roulette: RouletteWindow
+var skills: SkillsWindow
 var stage_info: StageInfoWindow
+var updates: UpdatesWindow
 var vip: VipWindow
 
 
@@ -39,6 +44,8 @@ func _init(hub: HubWorld) -> void:
 	duels = DuelsWindow.new(hub)
 	enchantments = EnchantmentsWindow.new(hub)
 	forge = ForgeWindow.new(hub)
+	friend_chat = FriendChatWindow.new(hub)
+	friends = FriendsWindow.new(hub)
 	gem_exchange = GemExchangeWindow.new(hub)
 	guild = GuildWindow.new(hub)
 	items = ItemCatalogWindow.new(hub)
@@ -46,8 +53,11 @@ func _init(hub: HubWorld) -> void:
 	menu = MenuWindow.new(hub)
 	outfits = OutfitsWindow.new(hub)
 	portal = PortalWindow.new(hub)
+	quests = QuestsWindow.new(hub)
 	ranking = RankingWindow.new(hub)
 	repair = RepairWindow.new(hub)
 	roulette = RouletteWindow.new(hub)
+	skills = SkillsWindow.new(hub)
 	stage_info = StageInfoWindow.new(hub)
+	updates = UpdatesWindow.new(hub)
 	vip = VipWindow.new(hub)

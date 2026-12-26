@@ -94,11 +94,14 @@ func _check_window(stage: Node, statistics: Node) -> void:
 	await create_timer(0.1).timeout
 	_check(screen.description_label.text == "Mina Abandonada", "names the stage")
 	var item := {"id": "potion_health", "qty": 3}
-	screen._on_stage_recorded({"timeSeconds": 321, "kills": 87, "experienceGained": 40, "goldGained": 12, "gemsGained": 0, "loot": [item], "lootLost": 1})
+	screen._on_stage_recorded({"timeSeconds": 321, "kills": 87, "experienceGained": 40, "goldGained": 12, "gemsGained": 0, "loot": [item], "lootLost": 1, "training": {"gained": 9, "points": 20}, "sold": {"items": 1, "gold": 7}})
 	var facts: Array = screen._facts.get_children().filter(func(n: Node) -> bool: return not n.is_queued_for_deletion()).map(func(n: Label) -> String: return n.text)
 	_check(facts == ["Tempo 05:21", "Abates 87"], "the server's time and kills: %s" % str(facts))
 	var grid: Node = screen._gains.get_node("Grid")
 	_check(grid.get_node_or_null("Gain_experience") != null and grid.get_node_or_null("Gain_gem") == null, "shows only what was gained")
+	_check(grid.get_node_or_null("Gain_training") != null, "and the training points")
+	var said: Array = screen._gains.find_children("*", "Label", true, false).map(func(n: Label) -> String: return n.text)
+	_check("Seu filtro vendeu 1 item por 7 de ouro." in said, "and what the filter sold: %s" % str(said))
 	var slot: Button = grid.get_node("Info_potion_health")
 	slot.pressed.emit()
 	_check(screen._gains.get_node_or_null("ItemInfo") != null, "touching an item explains it")

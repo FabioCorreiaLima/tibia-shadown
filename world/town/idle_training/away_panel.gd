@@ -65,7 +65,7 @@ func _gains_text(stage_id: String, seconds: int) -> String:
 		return "Começa a render depois de %d minutos." % least
 	var gains := ApiClient.idle.gains()
 	if stage_id.is_empty():
-		return "+%d de experiência" % gains["experience"]
+		return "+%s" % PixelUI.count_text(gains["training"], "ponto de treino", "pontos de treino")
 	return "+%d de experiência, +%d de ouro e itens da fase" % [gains["experience"], gains["gold"]]
 
 

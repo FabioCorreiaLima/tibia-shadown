@@ -7,7 +7,7 @@
    - 2% por ponto de ataque dos equipamentos;
    - 1% por ponto de habilidade ("+1 habilidade");
    - o bônus de dano das peças e dos encantamentos.
-3. Vezes o bônus de dano dos talentos.
+3. Vezes o bônus de dano dos talentos e, depois, o do ataque treinado ([até +25%](SISTEMAS.md#pontos-de-treino)).
 4. Vezes a resistência do inimigo ao elemento.
 5. Nas magias, menos a defesa do inimigo. Ela e a resistência nunca tiram mais que metade de um golpe no chefe.
 
@@ -98,7 +98,7 @@ As naturezas ficam em `entities/enemies/components/enemy_nature.gd`; as dos chef
 
 ## Sua defesa
 
-A armadura tira uma parte do golpe do monstro, nunca mais que metade. A vida cresce 1% da vida inicial da vocação por nível.
+A armadura tira uma parte do golpe do monstro, nunca mais que metade. A defesa treinada tira depois até 15% do que sobrou. A vida cresce 1% da vida inicial da vocação por nível.
 
 ## Força dos monstros
 
@@ -126,6 +126,7 @@ Cada passo leva 20 segundos para os monstros do começo da caçada, quando você
 ## Lutas entre jogadores
 
 - O ataque vem do nível, dos equipamentos, da forja, da raridade e dos encantamentos. Cada ponto de habilidade vale 1 de ataque.
+- Cada passo de treino dá +0,5% de ataque ou +0,3% de defesa.
 - A defesa corta 50% do valor dela contra o Cavaleiro, 45% contra o Paladino e 42% contra Feiticeiro e Druida.
 - A proteção por elemento vale um quarto. Inteira, ela decidia quase todos os duelos.
 - 8% de chance de golpe crítico, com 1,5 vez o dano.

@@ -58,13 +58,13 @@ export class StagePortal {
       throw err;
     }
     if (!this.deps.isHere(s)) return;
-    const { result, gold, experience, dailyBossGold, events, loot, lootLost, items, gear, bestiary } = done;
+    const { result, gold, experience, dailyBossGold, events, loot, lootLost, items, gear, bestiary, training, sold } = done;
     s.level = experience.level;
     s.conn.send({
       t: "stage_recorded", stageId: stage.id, cleared: result.cleared, timeSeconds: result.timeSeconds, score: result.score, kills: result.kills,
       goldGained: gold.gained, gold: gold.balance,
       experienceGained: experience.gained, level: experience.level, experience: experience.experience, levelsGained: experience.levelsGained,
-      dailyBossGold, events, loot, lootLost, items, gear, bestiary,
+      dailyBossGold, events, loot, lootLost, items, gear, bestiary, training, sold,
     });
     this.deps.backToTown(s);
   }

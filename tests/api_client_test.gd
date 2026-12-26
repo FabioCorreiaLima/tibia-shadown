@@ -54,6 +54,8 @@ func _run() -> void:
 	_check(api.stamina.most() == 30 and api.idle.rule("maxHours") > 0.0, "and the stamina and the training")
 	_check(api.danger.unlocked.has("dark_forest") and not api.daily.boss.is_empty() and not api.daily.events.is_empty(), "and the danger levels, the boss and the events")
 	_check(not api.wear.rules.is_empty() and not api.enchantments.rules.is_empty() and api.outfits.catalog.size() > 1, "and the smith, the enchantments and the outfits")
+	_check(api.skills.skills.size() == 2 and api.skills.points == 0, "and what training raised")
+	await _training_filter_and_friends(api, str(second.data.name))
 	api.wallet.set_gems(-1)
 	await api.town.refresh()
 	_check(api.wallet.gems == 30, "the next time in town it asks again")
@@ -124,6 +126,24 @@ func _letters(n: int) -> String:
 		out += char(97 + n % 26)
 		n /= 26
 	return out.substr(0, 8)
+
+
+func _training_filter_and_friends(api: Node, other: String) -> void:
+	var trained: Dictionary = await api.skills.train(SkillsApi.ATTACK)
+	_check(trained.code == "NOT_ENOUGH_TRAINING", "training asks for points: %s" % trained.code)
+	var filtered: Dictionary = await api.loot_filter.set_ignored("faca", true)
+	_check(filtered.ok and api.loot_filter.ignored == ["faca"], "an item goes to the filter: %s" % filtered.error)
+	await api.loot_filter.set_ignored("faca", false)
+	_check(api.loot_filter.ignored.is_empty(), "and leaves it")
+	var story: Dictionary = await api.quests.refresh()
+	_check(story.ok and api.quests.done == 0, "the story opens: %s" % story.error)
+	var asked: Dictionary = await api.friends.ask(other)
+	_check(asked.ok and api.friends.list.size() == 1 and api.friends.list[0]["status"] == FriendsApi.SENT, "a friend is asked: %s" % asked.error)
+	var written: Dictionary = await api.friends.write(int(api.friends.list[0]["playerId"]), "Oi")
+	_check(written.code == "NOT_FRIENDS", "only friends write: %s" % written.code)
+	await api.friends.remove(int(api.friends.list[0]["playerId"]))
+	_check(api.friends.list.is_empty(), "the request is taken back")
+	_check((await api.updates.latest()).ok, "the news need no login")
 
 
 ## "Continuar conectado": the device comes back by itself until it signs out.

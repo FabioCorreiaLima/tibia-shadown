@@ -808,6 +808,89 @@ describe.skipIf(!SERVER)("with a real database", () => {
     expect((await db.query("select count(*)::int as n from home_markettransactionlog x join home_item i on i.id = x.item_id where i.game_key = 'gem'")).rows[0].n).toBe(2);
   });
 
+  it("spends each training point once, even with two requests at the same time", async () => {
+    const p = await newPlayer();
+    expect((await call(p.token, "GET", `/players/${p.id}/skills`)).body).toMatchObject({ points: 0, skills: [{ step: 0 }, { step: 0 }] });
+    await services.skills.reward(p.id, 24);
+    const trains = await Promise.all(["attack", "defense", "attack"].map((skill) => call(p.token, "POST", `/players/${p.id}/skills/train`, { skill })));
+    expect(statuses(trains)).toEqual([200, 200, 422]);
+    const { points, skills } = (await call(p.token, "GET", `/players/${p.id}/skills`)).body;
+    expect(points + skills.reduce((sum: number, s: { step: number }) => sum + (s.step === 1 ? 10 : s.step === 2 ? 25 : 0), 0)).toBe(24);
+  });
+
+  it("sells the items a character doesn't want as the hunt ends", async () => {
+    const p = await newPlayer();
+    const { items } = (await call(p.token, "GET", "/content")).body;
+    const [id, item] = Object.entries(items as Record<string, { sell: number; type: string }>).find(([, i]) => i.sell > 0 && i.type === "material")!;
+    for (let twice = 0; twice < 2; twice++) await call(p.token, "POST", `/players/${p.id}/loot-filter`, { item: id, ignored: true });
+    expect((await call(p.token, "GET", `/players/${p.id}/loot-filter`)).body.ignored).toEqual([id]);
+    const plan = { drops: [{ kill: 1, monster: "skeleton", id, qty: 3 }], boss: [] };
+    const got = await services.lootFilter.deliver(p.id, plan, { kills: 10, cleared: false }, "run:test");
+    expect(got).toMatchObject({ loot: [], lootLost: 0, sold: { items: 3, gold: 3 * item.sell } });
+    expect((await call(p.token, "GET", `/players/${p.id}/gold`)).body.gold).toBe(got.balance);
+    expect((await call(p.token, "POST", `/players/${p.id}/loot-filter`, { item: id, ignored: false })).body.ignored).toEqual([]);
+  });
+
+  it("tells a story whose every chapter can be done, and pays each once", async () => {
+    const { rows: wrong } = await db.query(
+      `select q.game_key from home_quest q
+        where q.game_key is not null and not case when q.kind = 'kills'
+          then exists (select 1 from home_monster m join home_locationmonster lm on lm.monster_id = m.id and lm.quantity > 0
+                         join home_location l on l.id = lm.location_id and l.status and l.game_key is not null
+                        where m.game_key = q.target_key and m.status and l.level_requirement <= q.required_level)
+          else exists (select 1 from home_location l where l.game_key = q.target_key and l.status and l.level_requirement <= q.required_level) end`);
+    expect(wrong).toEqual([]);
+
+    const p = await newPlayer();
+    const { chapters, done } = (await call(p.token, "GET", `/players/${p.id}/quests`)).body;
+    expect([done, chapters.length]).toEqual([0, 26]);
+    const levels = chapters.map((c: { requiredLevel: number }) => c.requiredLevel);
+    expect(levels).toEqual([...levels].sort((a, b) => a - b));
+    expect(chapters.every((c: { target: string; targetName: string; reward: { gold: number } }) => c.targetName !== c.target && c.reward.gold > 0)).toBe(true);
+    const { rows: [{ n: prizes }] } = await db.query("select count(*)::int as n from home_quest_rewards where quantity is not null");
+    expect(chapters.flatMap((c: { reward: { items: unknown[] } }) => c.reward.items)).toHaveLength(prizes);
+
+    const [first, second] = chapters;
+    await db.query(`insert into home_monsterkillcount (player_id, monster_id, total_kills) select $1, id, $3 from home_monster where game_key = $2`, [p.id, first.target, first.amount]);
+    const claims = await Promise.all([1, 2].map(() => call(p.token, "POST", `/players/${p.id}/quests/${first.key}/claim`)));
+    expect(statuses(claims)).toEqual([200, 409]);
+    expect((await call(p.token, "POST", `/players/${p.id}/quests/${second.key}/claim`)).body.error).toBe("QUEST_NOT_DONE");
+    expect((await call(p.token, "GET", `/players/${p.id}/skills`)).body.points).toBe(first.reward.training);
+  });
+
+  it("keeps friends and their messages, and two who ask each other at once become friends", async () => {
+    const [a, b] = [await newPlayer(), await newPlayer()];
+    const nameOf = async (id: number) => (await db.query<{ name: string }>("select name from home_player where id = $1", [id])).rows[0]!.name;
+    const [nameA, nameB] = [await nameOf(a.id), await nameOf(b.id)];
+    const asks = await Promise.all([
+      call(a.token, "POST", `/players/${a.id}/friends`, { name: nameB.toUpperCase() }), call(b.token, "POST", `/players/${b.id}/friends`, { name: nameA })]);
+    expect(statuses(asks)).toEqual([200, 200]);
+    expect((await call(a.token, "GET", `/players/${a.id}/friends`)).body.friends).toMatchObject([{ playerId: b.id, status: "friend", unread: 0 }]);
+
+    // A message of the old site is part of the conversation, but doesn't wait to be read.
+    await db.query(`insert into home_chatlog (sender_id, receiver_id, message, "timestamp", is_system) values ($1, $2, 'Antiga', now(), false)`, [a.id, b.id]);
+    expect((await call(a.token, "POST", `/players/${a.id}/friends/${b.id}/messages`, { text: "Oi, tudo bem?" })).body.messages).toHaveLength(2);
+    expect((await call(b.token, "GET", `/players/${b.id}/town`)).body.friends).toEqual({ waiting: 1 });
+    expect((await call(b.token, "GET", `/players/${b.id}/friends/${a.id}/messages`)).body.messages.map((m: { text: string }) => m.text)).toEqual(["Antiga", "Oi, tudo bem?"]);
+    expect((await call(b.token, "GET", `/players/${b.id}/friends`)).body.friends[0].unread).toBe(0);
+    expect((await call(b.token, "DELETE", `/players/${b.id}/friends/${a.id}`)).body.friends).toEqual([]);
+    expect((await call(a.token, "POST", `/players/${a.id}/friends/${b.id}/messages`, { text: "Oi" })).body.error).toBe("NOT_FRIENDS");
+  });
+
+  it("shows the notes of the game, and 059 to 062 can be undone", async () => {
+    expect((await call("", "GET", "/updates")).body.items).toMatchObject([{ title: "Treino, missões e amigos" }]);
+    const run = async (file: string) => db.transaction(async (client) => client.query(await readFile(join(MIGRATIONS, file), "utf8")));
+    const files = ["059_training_points.sql", "060_story_missions.sql", "061_friend_messages.sql", "062_update_notes.sql"];
+    for (const file of [...files].reverse()) await run(`undo/${file.slice(0, 3)}_undo.sql`);
+    const left = await db.query(
+      `select column_name from information_schema.columns where (table_name, column_name) in
+        (('home_player', 'training_points'), ('home_quest', 'game_key'), ('home_quest_rewards', 'quantity'), ('home_chatlog', 'unread'))`);
+    expect(left.rows).toEqual([]);
+    for (const file of files) await run(file);
+    const p = await newPlayer();
+    expect((await call(p.token, "GET", `/players/${p.id}/quests`)).body.chapters).toHaveLength(26);
+  });
+
   it("sells potions only at the alchemist, and 057 and 058 can be undone", async () => {
     const run = async (file: string) => db.transaction(async (client) => client.query(await readFile(join(MIGRATIONS, file), "utf8")));
     const sellers = async (item: string) => (await db.query<{ key: string }>(

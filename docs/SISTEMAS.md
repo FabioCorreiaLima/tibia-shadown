@@ -12,7 +12,7 @@ Quem decide é sempre o servidor. Cada seção diz o arquivo com os números, em
 | Maga Selene | Varinhas, bastões, livros e encantamentos |
 | Alquimista Nádia | Poções de vida e de stamina, pergaminhos, corda e tocha |
 | Banqueira Odete | Banco, baús e roleta |
-| Mestra Iara | Ouro do dia, tarefas, ranking, duelos e fidelidade |
+| Mestra Iara | Missões, ouro do dia, tarefas, ranking, duelos e fidelidade |
 | Caçador Davi | Bestiário (monstros e chefes) e catálogo de itens |
 | Viajante Caio | Trajes e histórias |
 | Sacerdotisa Lúcia, Aventureiro Téo | Conselhos e dicas |
@@ -24,6 +24,33 @@ Quem decide é sempre o servidor. Cada seção diz o arquivo com os números, em
 - Um ponto de talento a cada 2 níveis.
 
 `modules/stages/run-experience.ts`
+
+## Pontos de treino
+
+Sobem só o ataque e a defesa, em Menu > Treino. Não dão experiência.
+
+| De onde vêm | Pontos |
+|---|---|
+| Fase | 1 a cada 40 monstros, mais 10 pela vitória; +10% por nível de perigo |
+| Campo de treino | 5 por hora, até 12 horas |
+| Missões | 17 a 60 cada |
+
+Cada um tem 50 passos. O primeiro custa 10 pontos e cada passo seguinte custa 5 a mais.
+
+| | Por passo | No máximo |
+|---|---|---|
+| Ataque | +0,5% de dano causado | +25% |
+| Defesa | −0,3% de dano recebido | −15% |
+
+Nos duelos, cada passo dá +0,5% de ataque ou +0,3% de defesa.
+
+`modules/skills/skill-rules.ts`, `modules/idle-training/idle-training-rules.ts`
+
+## Missões
+
+A Mestra Iara conta a história de Sombraval em 26 capítulos, do nível 1 ao 130, um de cada vez. Cada um pede para derrotar monstros, vencer uma fase ou vencê-la num nível de perigo. O que você já fez antes conta. O prêmio é ouro, experiência, pontos de treino e, em alguns, poções ou chaves de baú.
+
+Os capítulos ficam na tabela `home_quest` do banco. `modules/quests/quest.service.ts`
 
 ## Ouro
 
@@ -42,7 +69,7 @@ Quem decide é sempre o servidor. Cada seção diz o arquivo com os números, em
 | Tarefas do dia | 4 a 18 cada |
 | Invasão vencida | 3 |
 
-As fases não dão gemas: pagam experiência, ouro e itens.
+As fases não dão gemas: pagam experiência, ouro, itens e pontos de treino.
 
 Gastam gemas: levantar na fase (15), fundar guilda (20), trajes, compras no mercado e o VIP. Quem tem ouro consegue gemas de outros jogadores na [troca de gemas](#troca-de-gemas-por-ouro).
 
@@ -141,6 +168,12 @@ Chefes e perigo maior aumentam a chance das melhores.
 ## Mochila
 
 São 20 espaços. Um item **travado** não pode ser vendido, gasto nem desmanchado. **Desmanchar** destrói o item e dá pó, usado na forja.
+
+## Filtro de itens
+
+No catálogo de itens (Menu > Itens e filtro), toque num item e escolha "Vender ao fim da caçada". No fim da fase ou da caça offline ele vira ouro, pelo preço do mercador, em vez de ocupar a mochila. Peça incomum, rara, épica ou lendária nunca é vendida assim.
+
+`modules/loot-filter/loot-filter.service.ts`
 
 ## Forja
 
@@ -241,6 +274,12 @@ Fundar custa 20 gemas. São até 30 membros, com pedidos aceitos pelo líder e u
 
 `modules/guilds/guild.service.ts`
 
+## Amigos
+
+Em Menu > Amigos: convide pelo nome do personagem, veja quem está online e mande recados, que chegam mesmo com o amigo fora do jogo. Cada personagem tem até 50 amigos e 20 pedidos sem resposta. Um recado tem até 200 letras, e são no máximo 200 por dia. O botão Menu mostra quantos pedidos e recados esperam.
+
+`modules/friends/friend.service.ts`
+
 ## Duelos e arena
 
 - Valem para personagens da mesma faixa de nível: 1–9, 10–29, 30–49, 50–100, 101–200, 201–300 e 301–400.
@@ -272,6 +311,10 @@ Cada 7 dias em que a conta joga valem um nível, até 10. Não precisam ser segu
 ## Trajes
 
 Só mudam a aparência. Custam de 15 a 80 gemas com o Viajante Caio, e alguns são de uma vocação só.
+
+## Novidades
+
+Menu > Novidades mostra o que mudou em cada versão. Cada versão é uma linha em `home_updatelog` com `update_type = 'game'`.
 
 ## Sugestões dos jogadores
 

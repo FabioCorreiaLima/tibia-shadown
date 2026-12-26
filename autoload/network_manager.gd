@@ -31,7 +31,8 @@ var stage := StageNet.new(self)
 var raid := RaidNet.new(self)
 var duels := DuelNet.new(self)
 var arena := ArenaNet.new(self)
-var _parts: Array[NetPart] = [stage, arena, raid, room, chat, duels]
+var friends := FriendNet.new(self)
+var _parts: Array[NetPart] = [stage, arena, raid, room, chat, duels, friends]
 
 var _link := ServerLink.new()
 var _want_online := false

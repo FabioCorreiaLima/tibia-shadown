@@ -5,6 +5,7 @@ import { buildTestApp } from "./helpers.js";
 const PARTS = {
   danger: "/stages/danger", boss: "/daily-boss", forge: "/forge", wear: "/wear", enchantments: "/enchantments", items: "/items",
   outfits: "/outfits", gems: "/gems", gold: "/gold", training: "/training", stamina: "/stamina", vip: "/vip", bestiary: "/bestiary",
+  skills: "/skills", lootFilter: "/loot-filter",
 };
 
 async function hero(t: Awaited<ReturnType<typeof buildTestApp>>, name: string) {
@@ -21,11 +22,12 @@ describe("entering the town", () => {
     const ana = await hero(t, "Ana");
     const town = await ana.get(`/players/${ana.id}/town`);
     expect(town.statusCode).toBe(200);
-    const { creature, events, ...parts } = town.json();
+    const { creature, events, friends, ...parts } = town.json();
     expect(Object.keys(parts).sort()).toEqual(Object.keys(PARTS).sort());
     for (const [part, path] of Object.entries(PARTS)) {
       expect(parts[part], part).toEqual((await ana.get(`/players/${ana.id}${path}`)).json());
     }
+    expect(friends).toEqual({ waiting: 0 });
     expect(creature).toEqual((await ana.get("/daily-creature")).json());
     expect(events).toEqual((await ana.get("/events")).json());
     // The very first read already shows the welcome gems everywhere.

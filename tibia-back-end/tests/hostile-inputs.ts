@@ -63,6 +63,13 @@ export const WRITE_ROUTES: WriteRoute[] = [
   own("POST", "/gem-offers/:offerId/cancel"),
   own("POST", "/vip", { plan: "week" }),
   own("POST", "/bestiary/:monster/claim"),
+  own("POST", "/skills/train", { skill: "attack" }),
+  own("POST", "/loot-filter", { item: "potion_health", ignored: true }),
+  own("POST", "/quests/:quest/claim"),
+  own("POST", "/friends", { name: "Ana" }),
+  own("POST", "/friends/:friendId/accept"),
+  own("DELETE", "/friends/:friendId"),
+  own("POST", "/friends/:friendId/messages", { text: "Oi" }),
 ];
 
 const SEARCHES = [

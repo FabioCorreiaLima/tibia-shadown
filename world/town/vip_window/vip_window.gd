@@ -20,7 +20,7 @@ func _fill_list() -> void:
 	exchange.name = "VipExchange"
 	exchange.pressed.connect(_hub.windows.gem_exchange.open_exchange)
 	_list.add_child(exchange)
-	_list.add_child(PixelUI.make_label("Gemas também vêm das tarefas do dia, do bestiário e dos chefes.", 13, PixelUI.MUTED_TEXT, true))
+	_list.add_child(PixelUI.make_label("Gemas também vêm das tarefas do dia, da invasão e da roleta.", 13, PixelUI.MUTED_TEXT, true))
 
 
 func _benefits_card(benefits: Dictionary) -> IconCard:

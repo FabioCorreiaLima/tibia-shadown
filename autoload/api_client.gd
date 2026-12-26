@@ -50,14 +50,19 @@ var market := MarketApi.new(self)
 var gem_exchange := GemExchangeApi.new(self)
 var vip := VipApi.new(self)
 var bestiary := BestiaryApi.new(self)
+var skills := SkillsApi.new(self)
+var loot_filter := LootFilterApi.new(self)
+var quests := QuestsApi.new(self)
+var friends := FriendsApi.new(self)
 var guilds := GuildApi.new(self)
 var ranking := RankingApi.new(self)
 var unlocks := UnlocksApi.new(self)
+var updates := UpdatesApi.new(self)
 var feedback := FeedbackApi.new(self)
 var bans := BansApi.new(self)
 ## The ones that keep something of the character being played.
 var _of_character: Array[ApiPart] = [items, town, character, stages, danger, outfits, wallet, bank, roulette,
-	forge, wear, enchantments, idle, stamina, daily, gem_exchange, vip, bestiary]
+	forge, wear, enchantments, idle, stamina, daily, gem_exchange, vip, bestiary, skills, loot_filter, quests, friends]
 
 
 func _ready() -> void:
@@ -154,13 +159,14 @@ func fail(status: int, message: String, code: String = "") -> Dictionary:
 	return ApiHttp.fail(status, message, code)
 
 
-## What many answers bring along: the gold, the gems, the dust and the bag as
-## they are now.
+## What many answers bring along: the gold, the gems, the dust, the bag and the
+## training points as they are now.
 func take_balance(data: Dictionary) -> void:
 	wallet.set_gold(_balance(data.get("gold"), wallet.gold))
 	wallet.set_gems(_balance(data.get("gems"), wallet.gems))
 	forge.dust = _balance(data.get("dust"), forge.dust)
 	items.apply(data.get("items"))
+	skills.take_points(data.get("training"))
 
 
 ## An amount alone or inside {"balance": amount}; what there was when there is none.

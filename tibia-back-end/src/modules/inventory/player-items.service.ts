@@ -162,16 +162,19 @@ export class PlayerItemsService {
   /**
    * Puts in the bag what the hunt earned: the drops up to the kills the server
    * accepted, and the boss's share when the stage was cleared. What doesn't
-   * fit is left behind.
+   * fit is left behind, and what `refuses` turns away comes back in `refused`.
    */
-  async grantLoot(playerId: number, plan: LootPlan, { kills, cleared, fortune = 0 }: { kills: number; cleared: boolean; fortune?: number }) {
+  async grantLoot(playerId: number, plan: LootPlan, { kills, cleared, fortune = 0 }: { kills: number; cleared: boolean; fortune?: number },
+      refuses: (stack: BagStack) => boolean = () => false) {
     const catalog = await this.catalog();
     const earned: BagStack[] = plan.drops.filter((d) => d.kill <= kills && (d.fortune ?? 0) <= fortune)
      .map(({ id, qty, quality }) => ({ id, qty, ...(quality && { quality }) }));
     if (cleared) earned.push(...plan.boss);
+    const refused = earned.filter(refuses);
+    const wanted = earned.filter((s) => !refused.includes(s));
     const { items, result } = await this.items.update(playerId, (it) =>
-      earned.filter((s) => addItem(it, catalog, s.id, s.qty, s.quality)));
-    return { loot: result, lootLost: earned.length - result.length, items: itemsView(items) };
+      wanted.filter((s) => addItem(it, catalog, s.id, s.qty, s.quality)));
+    return { loot: result, lootLost: wanted.length - result.length, refused, items: itemsView(items) };
   }
 
   private addAll(items: PlayerItems, catalog: ItemCatalog, wanted: BagStack[]) {

@@ -18,6 +18,7 @@ const PICTURES := {
 	"BankButton": "gold",
 	"ChestsButton": "chest_gold",
 	"RouletteButton": "roulette",
+	"QuestsButton": "talk",
 	"MissionsButton": "tasks",
 	"RankingButton": "ranking",
 	"DuelsButton": "duel",
@@ -78,6 +79,7 @@ func _options(data: Dictionary, shell: Dictionary, speech: Control) -> Array:
 		"quests":
 			return [
 				["", "DailyButton", _claim_daily.bind(shell)],
+				["Missões", "QuestsButton", _close_then(shell, _hub.windows.quests.open_quests)],
 				["Tarefas do dia", "MissionsButton", _close_then(shell, _hub.desk.open_missions)],
 				["Ver a classificação", "RankingButton", _close_then(shell, _hub.windows.ranking.open_ranking)],
 				["Duelos ranqueados", "DuelsButton", _close_then(shell, _hub.windows.duels.open_duels)],

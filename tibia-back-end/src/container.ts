@@ -44,6 +44,11 @@ import { RouletteService } from "./modules/roulette/roulette.service.js";
 import { ChestService } from "./modules/chests/chest.service.js";
 import { ContentService } from "./modules/content/content.service.js";
 import { GuildService } from "./modules/guilds/guild.service.js";
+import { SkillService } from "./modules/skills/skill.service.js";
+import { LootFilterService } from "./modules/loot-filter/loot-filter.service.js";
+import { QuestService } from "./modules/quests/quest.service.js";
+import { FriendService } from "./modules/friends/friend.service.js";
+import { UpdateService } from "./modules/updates/update.service.js";
 import { RaidRewardService } from "./modules/raid/raid-reward.service.js";
 
 /** Everything the routes and the online world need. */
@@ -90,6 +95,11 @@ export interface AppServices {
   content: ContentService;
   guilds: GuildService;
   raidRewards: RaidRewardService;
+  skills: SkillService;
+  lootFilter: LootFilterService;
+  quests: QuestService;
+  friends: FriendService;
+  updates: UpdateService;
 }
 
 /** What the services need besides their repositories. */
@@ -123,6 +133,8 @@ export function createServices(repos: Repositories, { uow, hasher, mailer, now, 
   const forge = new ForgeService(repos.forge, players, gold, repos.dust, content, playerItems, uow, rolls.forge);
   const vip = new VipService(repos.vip, players, gems, uow, now);
   const stamina = new StaminaService(repos.stamina, players, vip, uow, now);
+  const skills = new SkillService(repos.skills, players, uow);
+  const lootFilter = new LootFilterService(repos.lootFilter, players, content, playerItems, gold, uow);
 
   // What it hunts and what the day brings.
   const loot = new LootService(content, repos.lootTables, rolls.loot);
@@ -133,7 +145,7 @@ export function createServices(repos: Repositories, { uow, hasher, mailer, now, 
   const dailyCreature = new DailyCreatureService(repos.dailyCreatures, repos.lootTables, now);
   const dailyBoss = new DailyBossService(stageCatalog, players, gold, now);
   const bestiary = new BestiaryService(repos.bestiary, repos.lootTables, players, gold, uow, now);
-  const hunt = { catalog: stageCatalog, access: stageAccess, players, stamina, gold, items: playerItems, loot, wear, uow, now };
+  const hunt = { catalog: stageCatalog, access: stageAccess, players, stamina, gold, lootFilter, skills, loot, wear, uow, now };
 
   return {
     auth,
@@ -177,5 +189,10 @@ export function createServices(repos: Repositories, { uow, hasher, mailer, now, 
     content,
     guilds: new GuildService(repos.guilds, players, gems, uow),
     raidRewards: new RaidRewardService(players, gold, gems, wear, uow),
+    skills,
+    lootFilter,
+    quests: new QuestService({ quests: repos.quests, bestiary: repos.bestiary, stages: repos.stages, players, gold, skills, items: playerItems, uow, now }),
+    friends: new FriendService(repos.friends, players, uow, now),
+    updates: new UpdateService(repos.updates, now),
   };
 }

@@ -149,6 +149,19 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
 | POST | /players/:id/roulette/spin | sim | paga um giro (`wheel`) e recebe o prêmio sorteado |
 | GET | /players/:id/bestiary | sim | abates de cada monstro, os prêmios de cada passo e os que já pegou |
 | POST | /players/:id/bestiary/:monster/claim | sim | recebe todos os prêmios desse monstro que estão esperando |
+| GET | /players/:id/skills | sim | pontos de treino e o que ataque e defesa já dão, com o preço do próximo passo |
+| POST | /players/:id/skills/train | sim | gasta pontos no próximo passo de `skill` (`attack` ou `defense`) |
+| GET | /players/:id/quests | sim | os capítulos da história, quantos já fez e o progresso do atual |
+| POST | /players/:id/quests/:quest/claim | sim | recebe o prêmio do capítulo atual e abre o próximo |
+| GET | /players/:id/loot-filter | sim | itens que este personagem vende na hora em vez de carregar |
+| POST | /players/:id/loot-filter | sim | põe (`ignored: true`) ou tira um `item` dessa lista |
+| GET | /players/:id/friends | sim | amigos e pedidos, quem está online e quantos recados esperam |
+| POST | /players/:id/friends | sim | pede amizade a `name`; se ele já tinha pedido, viram amigos |
+| POST | /players/:id/friends/:friendId/accept | sim | aceita o pedido |
+| DELETE | /players/:id/friends/:friendId | sim | desfaz a amizade, recusa ou retira o pedido |
+| GET | /players/:id/friends/:friendId/messages | sim | os últimos recados com um amigo; ler marca como lido |
+| POST | /players/:id/friends/:friendId/messages | sim | manda um recado (`text`), só para amigos |
+| GET | /updates | não | novidades do jogo, a mais nova primeiro |
 | GET | /players/:id/vip | sim | se a conta é VIP, até quando, o que ele dá e os planos |
 | POST | /players/:id/vip | sim | compra um plano (`plan`) com gemas; os dias se somam |
 | GET | /players/:id/gem-offers | sim | gemas à venda por ouro (as mais baratas primeiro), as próprias ofertas e as regras |
@@ -353,6 +366,14 @@ que se roda à mão.
 | 052 | elemento das armas: preenche `dano_elemental` em `home_item` nas 50 armas e munições elementais |
 | 053 | menos tipos de monstro por fase: muda só as quantidades em `home_locationmonster` |
 | 054 | banimento por IP: `last_address`, `ban_address` e `ban_address_until` em `home_customuser` |
+| 055 | campos físicos e supremas: 12 magias novas em `home_spells` |
+| 056 | suportes e supremas da segunda lista: 30 magias novas e 15 antigas desligadas em `home_spells` |
+| 057 | bestiário, VIP e troca de gemas: `last_used_day` em `home_playerpotionusage` e o item `gem`, desligado |
+| 058 | só poções de vida e de stamina, e só com a alquimista |
+| 059 | pontos de treino: coluna `training_points` em `home_player` |
+| 060 | a história da Mestra Iara: 26 capítulos em `home_quest`, com os prêmios em `home_quest_rewards` |
+| 061 | recados de amigos: coluna `unread` em `home_chatlog` |
+| 062 | as novidades desta versão em `home_updatelog` |
 
 ### Render com o Blueprint (recomendado)
 

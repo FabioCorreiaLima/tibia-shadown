@@ -4,6 +4,15 @@ import type { VipRepository } from "./modules/vip/vip.repository.js";
 import { PgVipRepository } from "./modules/vip/vip.pg-repository.js";
 import type { GemOfferRepository } from "./modules/gem-exchange/gem-offer.repository.js";
 import { PgGemOfferRepository } from "./modules/gem-exchange/gem-offer.pg-repository.js";
+import type { SkillRepository } from "./modules/skills/skill.repository.js";
+import { PgSkillRepository } from "./modules/skills/skill.pg-repository.js";
+import type { LootFilterRepository } from "./modules/loot-filter/loot-filter.repository.js";
+import { PgLootFilterRepository } from "./modules/loot-filter/loot-filter.pg-repository.js";
+import type { QuestRepository } from "./modules/quests/quest.repository.js";
+import { PgQuestRepository } from "./modules/quests/quest.pg-repository.js";
+import type { FriendRepository } from "./modules/friends/friend.repository.js";
+import { PgFriendRepository } from "./modules/friends/friend.pg-repository.js";
+import { PgUpdateRepository, type UpdateRepository } from "./modules/updates/update.repository.js";
 import type { Db } from "./database/pool.js";
 import { CachedLootTableRepository } from "./modules/inventory/loot-table.cached-repository.js";
 import { PgUserRepository } from "./modules/auth/user.pg-repository.js";
@@ -101,6 +110,11 @@ export interface Repositories {
   bestiary: BestiaryRepository;
   vip: VipRepository;
   gemOffers: GemOfferRepository;
+  skills: SkillRepository;
+  lootFilter: LootFilterRepository;
+  quests: QuestRepository;
+  friends: FriendRepository;
+  updates: UpdateRepository;
 }
 
 export function pgRepositories(db: Db): Repositories {
@@ -138,5 +152,10 @@ export function pgRepositories(db: Db): Repositories {
     bestiary: new PgBestiaryRepository(db),
     vip: new PgVipRepository(db),
     gemOffers: new PgGemOfferRepository(db),
+    skills: new PgSkillRepository(db),
+    lootFilter: new PgLootFilterRepository(db),
+    quests: new PgQuestRepository(db),
+    friends: new PgFriendRepository(db),
+    updates: new PgUpdateRepository(db),
   };
 }

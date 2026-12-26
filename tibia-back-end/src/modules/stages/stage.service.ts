@@ -11,9 +11,11 @@ import type { GemService } from "../gems/gem.service.js";
 import type { GoldService } from "../gold/gold.service.js";
 import type { IdleTrainingRepository } from "../idle-training/idle-training.repository.js";
 import type { LootService } from "../inventory/loot.service.js";
-import type { PlayerItemsService } from "../inventory/player-items.service.js";
+import type { LootFilterService } from "../loot-filter/loot-filter.service.js";
 import type { LoyaltyService } from "../loyalty/loyalty.service.js";
 import type { PlayerService } from "../players/player.service.js";
+import { runPoints } from "../skills/skill-rules.js";
+import type { SkillService } from "../skills/skill.service.js";
 import type { StaminaService, StaminaView } from "../stamina/stamina.service.js";
 import type { VipService } from "../vip/vip.service.js";
 import type { WearService } from "../wear/wear.service.js";
@@ -32,7 +34,8 @@ interface StageDeps {
   players: PlayerService;
   gems: GemService;
   gold: GoldService;
-  items: PlayerItemsService;
+  lootFilter: Pick<LootFilterService, "deliver">;
+  skills: Pick<SkillService, "reward">;
   loot: LootService;
   wear: WearService;
   dailyTasks: DailyTaskService;
@@ -182,10 +185,11 @@ export class StageService {
     const progress = await this.stages.recordRun(playerId, stageId, result, danger);
     const experience = await this.players.grantExperience(playerId, result.experienceGained);
     const gold = await this.deps.gold.rewardRun(playerId, runId, result.kills, danger, goldMultiplier);
-    const earned = await this.deps.items.grantLoot(playerId, plan, { kills: result.kills, cleared: result.cleared, fortune });
+    const training = await this.deps.skills.reward(playerId, runPoints(result.kills, result.cleared, danger));
+    const { balance, ...earned } = await this.deps.lootFilter.deliver(playerId, plan, { kills: result.kills, cleared: result.cleared, fortune }, `run:${runId}`);
     // Win or lose, the hunt spends one use of what the character wore.
     const gear = await this.deps.wear.spendUse(playerId, earned.items.equipment);
-    return { plan, result, progress, experience, gold, ...earned, gear };
+    return { plan, result, progress, experience, training, gold: { ...gold, balance: balance ?? gold.balance }, ...earned, gear };
   }
 
   /** Runs an extra that must never undo what was already saved; its failure goes to the log. */

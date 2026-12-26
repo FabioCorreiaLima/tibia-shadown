@@ -83,6 +83,8 @@ func _stats_card() -> PanelContainer:
 		["Velocidade", "movement_speed", vocation.movement_speed, Color("#8EE08A"), "speed"],
 	]:
 		_stats_grid_add(stats_grid, attribute[0], str(int(SaveManager.get_player_stat(attribute[1], attribute[2]))), attribute[3], attribute[4])
+	_stats_grid_add(stats_grid, "Ataque treinado", "+" + SkillsApi.percent_text(ApiClient.skills.percent(SkillsApi.ATTACK)), Color("#F0A65E"), "training")
+	_stats_grid_add(stats_grid, "Defesa treinada", "-" + SkillsApi.percent_text(ApiClient.skills.percent(SkillsApi.DEFENSE)) + " de dano", Color("#E9C46A"), "defense")
 	return stats_card
 
 
